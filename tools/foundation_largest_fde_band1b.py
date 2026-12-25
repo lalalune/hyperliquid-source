@@ -102,6 +102,12 @@ def _exact_int(value, what):
     return value
 
 
+def _exact_qword(value, what):
+    _exact_int(value, what)
+    assert 0 <= value <= _MASK64, what + ' is not a qword address'
+    return value
+
+
 def hexs(data):
     _exact_bytes(data, 'hex input')
     return ' '.join('{:02x}'.format(byte) for byte in data)
@@ -198,7 +204,7 @@ def _check_encoding(enc, what, allow_indirect, applications):
 
 def decode_pointer(buf, pos, enc, field_va):
     '''Decode one FDE initial-location pointer: absolute or pc-relative only.'''
-    _exact_int(field_va, 'encoded pointer field address')
+    _exact_qword(field_va, 'encoded pointer field address')
     _check_encoding(enc, 'DW_EH_PE', allow_indirect=False,
                     applications=(0x00, 0x10))
     value, pos = read_raw(buf, pos, enc & 0x0F)
@@ -385,9 +391,9 @@ def parse_fde(body, rec_start, body_start, sec_va, cie, cie_off):
     _exact_bytes(body, 'FDE body')
     for value, what in ((rec_start, 'FDE record offset'),
                         (body_start, 'FDE body offset'),
-                        (sec_va, '.eh_frame address'),
                         (cie_off, 'CIE record offset')):
         _exact_int(value, what)
+    _exact_qword(sec_va, '.eh_frame address')
     assert type(cie) is dict, 'CIE is not a record'
     assert len(body) >= 4, 'truncated FDE'
     assert int.from_bytes(body[0:4], 'little') == body_start - cie_off, \
@@ -435,6 +441,8 @@ def parse_fde(body, rec_start, body_start, sec_va, cie, cie_off):
 
 
 def _record_body(section_bytes, offset, what):
+    _exact_bytes(section_bytes, what + ' record input')
+    _exact_int(offset, what + ' record offset')
     assert offset % 4 == 0, what + ' record is not 4-byte aligned'
     assert 0 <= offset and offset + 4 <= len(section_bytes), \
         what + ' record header outside .eh_frame'
@@ -449,7 +457,7 @@ def _record_body(section_bytes, offset, what):
 
 def parse_eh_frame(section_bytes, section_va):
     _exact_bytes(section_bytes, '.eh_frame bytes')
-    _exact_int(section_va, '.eh_frame address')
+    _exact_qword(section_va, '.eh_frame address')
     cies = {}
     fdes = []
     pos = 0
@@ -481,7 +489,7 @@ def parse_eh_frame(section_bytes, section_va):
 
 def parse_record_at(section_bytes, section_va, cies, offset):
     _exact_bytes(section_bytes, '.eh_frame bytes')
-    _exact_int(section_va, '.eh_frame address')
+    _exact_qword(section_va, '.eh_frame address')
     _exact_int(offset, 'record offset')
     assert type(cies) is dict, 'CIE table is not a record'
     body, length = _record_body(section_bytes, offset, 'record')

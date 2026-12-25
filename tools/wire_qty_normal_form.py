@@ -281,12 +281,13 @@ def analyze(data):
         c=struct.unpack('<I',_read(secs,data,site+3,4)[1])[0]
         shr=_read(secs,data,shift_site,3)[1]
         _require(shr[:2]==b'\xc1\xe8','small-limb shift instruction changed')
-        proofs.append(reciprocal(c,shr[2],5,n))
+        shift=shr[2]
+        proofs.append(reciprocal(c,shift,5,n))
         if _read(secs,data,mask_site,3)[1]!=b'\x83\xe0'+bytes([mask]) or n*c>U32:
             raise ValueError('small-limb mask/product certificate changed')
         # Exhaustive bounded high-word subdomains, at most 21475 values.
         for h in range(n+1):
-            q=(h*c)>>shift
+            q=(h*c)>>shr[2]
             twice=q&(~1 if mask==0xfe else 0x3e)
             if twice*5!=10*(h//10) or not 0<=h-twice*5<10:
                 raise ValueError('small-limb remainder certificate failed')

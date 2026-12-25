@@ -7,6 +7,8 @@ prints ALL TESTS PASSED when every check passes.
 """
 
 import json
+from decimal import Decimal
+from fractions import Fraction
 import sys
 from pathlib import Path
 
@@ -436,8 +438,10 @@ def test_respelled_field_keys_refuse_and_unread_arms_stay_unread():
     holders = []
     for name in ("flag10", "inner", "flag11", "cb_arg"):
         holders.append(respell(make_holder(flag10=1), name))
-    for name in ("first", "field20"):
-        holder = make_holder(flag10=1)
+    # field20 is loaded only when first is null.
+    for name, first in (("first", "obj"), ("field20", None)):
+        holder = make_holder(flag10=1, inner={
+            "first": first, "field20": 0, "field10": 100})
         respell(holder["inner"], name)
         holders.append(holder)
     for holder in holders:
@@ -479,6 +483,88 @@ def test_callee_respelling_flag11_refuses_store():
     else:
         raise AssertionError("respelled flag11 store accepted")
     assert [type(k) for k in holder if k == "flag11"] == [Resp]
+
+
+def test_pointer_slots_refuse_decimal_fraction_spellings():
+    # Decimal/Fraction spellings compare/hash as the qword they
+    # equal but are not pointer tokens: Decimal(0) as [inner]
+    # read as live, so the callback subtracted from field10 and
+    # the variant invoked the callback on a null slot, exactly
+    # the arm 0.0 is already refused on.
+    for bad in (Decimal(0), Decimal(1), Fraction(0, 1),
+                Fraction(1, 1)):
+        obj = {"first": bad, "field20": 0, "field10": 100}
+        seen = []
+        try:
+            callback(obj, 5, lambda o: seen.append("170"),
+                     lambda o: seen.append("delegate"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Decimal/Fraction first accepted: %r"
+                                 % (bad,))
+        assert obj["field10"] == 100 and seen == []
+        holder = make_holder(flag10=1, flag11=0,
+                             inner={"first": bad, "field20": 0,
+                                    "field10": 100})
+        calls = []
+        try:
+            variant_init(holder, lazy_init_stub(calls),
+                         lambda inner, arg: calls.append(arg))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Decimal/Fraction first accepted: %r"
+                                 % (bad,))
+        assert calls == [] and holder["flag11"] == 0
+
+
+def test_refused_values_are_not_rendered_in_refusal_messages():
+    # Refusals must not render the refused caller-supplied value:
+    # formatting it invokes its __repr__, so an exploding __repr__
+    # would replace the ValueError with its own exception.
+    repr_calls = []
+
+    class Boom:
+        def __repr__(self):
+            repr_calls.append(1)
+            raise RuntimeError("repr exploded")
+
+    class BoomFloat(float):
+        def __repr__(self):
+            repr_calls.append(1)
+            raise RuntimeError("repr exploded")
+
+    # _flag_byte: exploding-repr flag10.
+    try:
+        variant_init(make_holder(flag10=Boom()), lazy_init_stub([]),
+                     callback_recorder([]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr flag10 accepted")
+    # _qword: exploding-repr field20.
+    seen = []
+    try:
+        callback({"first": "x", "field20": Boom(), "field10": 100}, 5,
+                 lambda o: seen.append("170"),
+                 lambda o: seen.append("delegate"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr field20 accepted")
+    assert seen == []
+    # _is_null_ptr: exploding-repr float-spelling pointer slot.
+    obj = {"first": BoomFloat(0.0), "field20": 0, "field10": 100}
+    try:
+        callback(obj, 5, lambda o: seen.append("170"),
+                 lambda o: seen.append("delegate"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr pointer spelling accepted")
+    assert obj["field10"] == 100 and seen == []
+    assert repr_calls == []
 
 
 TESTS = [v for k, v in sorted(globals().items())

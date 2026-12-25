@@ -1,0 +1,16 @@
+[package]
+name = "hx"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+members = ["base", "vals", "c10", "s7", "s8"]
+[dependencies]
+c10 = { path = "c10" }
+s7 = { path = "s7" }
+s8 = { path = "s8" }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

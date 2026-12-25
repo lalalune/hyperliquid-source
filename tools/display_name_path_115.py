@@ -254,8 +254,8 @@ class Image:
         self.sections = sections(data)
 
     def offset(self, va, size=1, *, executable=False):
-        if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
-            raise ValueError('invalid address or size')
+        if type(va) is not int or type(size) is not int or type(executable) is not bool or va < 0 or size <= 0:
+            raise ValueError('exact int va/size and bool executable required')
         matches = [s for s in self.sections
                    if s['type'] != 8 and (not executable or s['flags'] & 4)
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
@@ -272,6 +272,8 @@ class Image:
         return bytes(self.data[off:off + size])
 
     def section(self, name):
+        if type(name) is not str:
+            raise ValueError('exact str section name required')
         found = [s for s in self.sections if s['name'] == name and s['type'] != 8]
         if len(found) != 1:
             raise ValueError('missing or duplicate file-backed section')
@@ -322,6 +324,8 @@ def branch(image, va):
 
 
 def rip_target(image, va, prefix):
+    if type(prefix) is not bytes:
+        raise ValueError('exact bytes prefix required')
     raw = image.read(va, len(prefix) + 4, executable=True)
     if not raw.startswith(prefix):
         raise ValueError('unexpected RIP-relative opcode')
@@ -571,6 +575,12 @@ def write_tsv(path, header, rows):
 
 
 def generate(data, out):
+    if not isinstance(out, Path) or not str(out):
+        raise ValueError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("generate requires an exact out path")
     verify_digest(data)
     image = Image(data)
     windows = verify_windows(image)
@@ -685,10 +695,18 @@ def generate(data, out):
     return summary
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     generate(TARGET.read_bytes(), args.out)
 
 

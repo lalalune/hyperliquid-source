@@ -1,0 +1,104 @@
+RE-007 #3916 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 research/work-items/RE-007-node115-new23-risk-523-proof/verify.py
+capstone 5.0.7 pyelftools 0.32
+FDE 0x446c200..0x4472001
+0x44713ab lea rdi, [rsp + 0x70]
+0x44713b0 call 0x3da3bd0
+0x44713b5 mov rax, qword ptr [rsp + 0x110]
+0x44713bd test rax, rax
+0x44713c0 je 0x44713d4
+0x44713c2 imul rsi, rax, 0x288
+0x44713c9 mov rdi, r14
+0x44713cc xor edx, edx
+0x44713ce call qword ptr [rip + 0x206e0cc]
+FDE 0x3da3bd0..0x3da3c0c
+0x3da3bd0 push r14
+0x3da3bd2 push rbx
+0x3da3bd3 push rax
+0x3da3bd4 mov r14, qword ptr [rdi + 0x10]
+0x3da3bd8 test r14, r14
+0x3da3bdb je 0x3da3c04
+0x3da3bdd mov rbx, qword ptr [rdi + 8]
+0x3da3be1 nop word ptr cs:[rax + rax]
+0x3da3bf0 mov rdi, rbx
+0x3da3bf3 call 0x3d96a20
+0x3da3bf8 add rbx, 0x288
+0x3da3bff dec r14
+0x3da3c02 jne 0x3da3bf0
+0x3da3c04 add rsp, 8
+0x3da3c08 pop rbx
+0x3da3c09 pop r14
+0x3da3c0b ret
+FDE 0x3d96a20..0x3d96ad9
+FDE 0x635de30..0x635ded5
+R_X86_64_RELATIVE 0x64df4a0 -> 0x635de30 _rjem_sdallocx 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+0x3d96a20 push r14
+0x3d96a22 push rbx
+0x3d96a23 push rax
+0x3d96a24 mov rbx, rdi
+0x3d96a27 mov rsi, qword ptr [rdi + 0xb8]
+0x3d96a2e mov rax, rsi
+0x3d96a31 neg rax
+0x3d96a34 jo 0x3d96a4b
+0x3d96a36 jae 0x3d96a4b
+0x3d96a38 mov rdi, qword ptr [rbx + 0xc0]
+0x3d96a3f shl rsi, 5
+0x3d96a43 xor edx, edx
+0x3d96a45 call qword ptr [rip + 0x2748a55]
+0x3d96a4b movabs r14, 0x8000000000000000
+0x3d96a55 cmp dword ptr [rbx + 0x30], 2
+0x3d96a59 je 0x3d96a79
+0x3d96a5b mov rsi, qword ptr [rbx + 0x58]
+0x3d96a5f cmp rsi, r14
+0x3d96a62 je 0x3d96a79
+0x3d96a64 test rsi, rsi
+0x3d96a67 je 0x3d96a79
+0x3d96a69 mov rdi, qword ptr [rbx + 0x60]
+0x3d96a6d shl rsi, 5
+0x3d96a71 xor edx, edx
+0x3d96a73 call qword ptr [rip + 0x2748a27]
+0x3d96a79 mov rsi, qword ptr [rbx + 0x1d8]
+0x3d96a80 cmp rsi, r14
+0x3d96a83 je 0x3d96a9d
+0x3d96a85 test rsi, rsi
+0x3d96a88 je 0x3d96a9d
+0x3d96a8a mov rdi, qword ptr [rbx + 0x1e0]
+0x3d96a91 shl rsi, 5
+0x3d96a95 xor edx, edx
+0x3d96a97 call qword ptr [rip + 0x2748a03]
+0x3d96a9d cmp dword ptr [rbx + 0x150], 2
+0x3d96aa4 je 0x3d96ad1
+0x3d96aa6 mov rsi, qword ptr [rbx + 0x178]
+0x3d96aad cmp rsi, r14
+0x3d96ab0 je 0x3d96ad1
+0x3d96ab2 test rsi, rsi
+0x3d96ab5 je 0x3d96ad1
+0x3d96ab7 mov rdi, qword ptr [rbx + 0x180]
+0x3d96abe shl rsi, 5
+0x3d96ac2 xor edx, edx
+0x3d96ac4 add rsp, 8
+0x3d96ac8 pop rbx
+0x3d96ac9 pop r14
+0x3d96acb jmp qword ptr [rip + 0x27489cf]
+0x3d96ad1 add rsp, 8
+0x3d96ad5 pop rbx
+0x3d96ad6 pop r14
+0x3d96ad8 ret
+decoded (tag, capacity, pointer) [(None, 184, 192), (48, 88, 96), (None, 472, 480), (336, 376, 384)]
+rejected entry+0x15 xor 1: unexpected jo at 0x3d96a34
+rejected entry+0x38 xor 1: tag test
+rejected entry+0xad xor 1: allocator edge
+rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked -j2 --release --manifest-path src/node115-risk-adl-slice-drop/Cargo.toml --target-dir WORK -- --nocapture
+test tests::empty_and_three_elements_preserve_storage ... ok
+test connected_cleanup ... ok
+1024 entries, ordered events 1536 90bd81eb1e35293458c855424bd8a90ce3d4f54ba92fcb98d8d5022cf589e11c
+cargo +1.95.0 rustc --offline --locked -j2 --release --manifest-path src/node115-risk-adl-slice-drop/Cargo.toml --target-dir WORK --lib -- --emit=obj -C relocation-model=static
+drop_elements 60 415653504c8b77104d85f67427488b5f086666666666662e0f1f8400000000004889dfe8000000004881c38802000049ffce75ec4883c4085b415ec3
+RELA (offset,type,symbol,addend) [(36, 4, 'entry_drop', -4)]
+loop 56/60 raw, differences 36..39, 56/56 outside RELA
+rustc +1.95.0 --edition=2021 --crate-type=lib -O -C panic=abort -C relocation-model=static --emit=obj --extern node115_risk_adl_slice_drop=WORK/release/libnode115_risk_adl_slice_drop.rlib src/node115-risk-adl-slice-drop/src/cleanup.rs -o WORK/entry.o
+entry_drop 207 534889fb488bb7b8000000488d0475000000004885c07508837b3002751aeb29488bbbc000000048c1e60531d2e800000000837b30027411488b7358488d0475000000004885c0751f488bb3d8010000488d0475000000004885c0752e83bb50010000027540eb52488b7b6048c1e60531d2e800000000488bb3d8010000488d0475000000004885c074d2488bbbe001000048c1e60531d2e80000000083bb50010000027414488bb378010000488d0475000000004885c075025bc3488bbb8001000048c1e60531d25be900000000
+RELA (offset,type,symbol,addend) [(46, 4, '_rjem_sdallocx', -4), (115, 4, '_rjem_sdallocx', -4), (153, 4, '_rjem_sdallocx', -4), (203, 4, '_rjem_sdallocx', -4)]
+entry positional raw equal 13 of 185 target bytes, extra source bytes 22
+PASS

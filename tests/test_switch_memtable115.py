@@ -341,5 +341,12 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(len(m.COLD_RELOCATIONS.split(";")), 13)
 
 
+class CommandLineTests(unittest.TestCase):
+    def test_unknown_flag_is_a_usage_error(self):
+        # A mistyped flag used to run nothing and exit 0, like a passed check.
+        for argv in ([], ["--verify-case"], ["--verify-cases", "--bogus"]):
+            self.assertEqual(m.main(argv), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

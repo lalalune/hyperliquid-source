@@ -1,0 +1,182 @@
+{
+ "work_item": "RE-012-i3921-user-reply-drop-29f09e0",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2024",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=6",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "research/work-items/RE-012-i3921-user-reply-drop-29f09e0/harness/drop.rs"
+  ]
+ ],
+ "bodies_sha256": "90762989153dec0ef84ee6a5098ec4d5cd9a17d54c8a39994581d919adb4d6f3",
+ "sources": {
+  "research/work-items/RE-012-i3921-user-reply-drop-29f09e0/harness/drop.rs": "e1d1afdcbfd50ab64644192612a30f0c87e2304986d44b88d3a4209876954ebf"
+ },
+ "records": [
+  {
+   "start": 43977184,
+   "end": 43977537,
+   "symbol": "_ZN4core3ptr29drop_in_place$LT$m..Reply$GT$17hc1c4c0640141a6e3E",
+   "source_offset": 0,
+   "target_sha256": "8be11c6730f223e1c42827348ee340f92531bad555ae07d7d98de92ebb769557",
+   "source_body_sha256": "90762989153dec0ef84ee6a5098ec4d5cd9a17d54c8a39994581d919adb4d6f3",
+   "relocations": [
+    {
+     "offset": 36,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr25drop_in_place$LT$m..A$GT$17hd5d555cbdcdb73e3E.llvm.1738906749791113822",
+     "constant": null
+    },
+    {
+     "offset": 75,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 87,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc80828aac18376a2E",
+     "constant": null
+    },
+    {
+     "offset": 111,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 158,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr25drop_in_place$LT$m..C$GT$17h3ba9d2baf23ee608E.llvm.1738906749791113822",
+     "constant": null
+    },
+    {
+     "offset": 205,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 247,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 259,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN4core3ptr48drop_in_place$LT$alloc..vec..Vec$LT$m..C$GT$$GT$17h1b949f402703edd9E",
+     "constant": null
+    },
+    {
+     "offset": 267,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "constant": null
+    },
+    {
+     "offset": 302,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr25drop_in_place$LT$m..C$GT$17h3ba9d2baf23ee608E.llvm.1738906749791113822",
+     "constant": null
+    },
+    {
+     "offset": 335,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 343,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "constant": null
+    },
+    {
+     "offset": 349,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    36694176,
+    105772192,
+    36870528,
+    105772192,
+    36760496,
+    105772192,
+    105772192,
+    43988688,
+    105772224,
+    36760496,
+    105772192,
+    104794704,
+    105772224
+   ],
+   "comparison": {
+    "bytes": 353,
+    "raw_equal_bytes": 303,
+    "relocation_bytes": 52,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "other_difference_offsets": []
+  }
+ ]
+}

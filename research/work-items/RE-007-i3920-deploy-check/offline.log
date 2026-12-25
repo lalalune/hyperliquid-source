@@ -1,0 +1,66 @@
++ cargo +1.95.0 test --jobs 1 --offline --release --locked --target-dir <scratch>/devtests -- --test-threads=1
+   Compiling node115-token-id-permutation-adapter v0.1.0 (<root>/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (<root>/src/node115-token-id)
+   Compiling node115-deploy-check v0.1.0 (<root>/research/work-items/RE-007-i3920-deploy-check)
+    Finished `release` profile [optimized] target(s) in 20.31s
+     Running unittests register.rs (<scratch>/devtests/release/deps/deploy_check-92440d5e2aa28bf9)
+
+running 14 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::caller_and_record_layout ... ok
+test tests::canonical_names_require_all_twenty_owner_bytes ... ok
+test tests::duplicate_bypass_does_not_bypass_id_check ... ok
+test tests::exact_bootstrap_and_decimal_limits ... ok
+test tests::first_sixteen_digest_bytes_and_new_record ... ok
+test tests::hype_uses_exact_name_and_no_deployer ... ok
+test tests::id_map_promotion_and_name_map_demotion ... ok
+test tests::last_admitted_index_and_gate_order ... ok
+test tests::lengths_count_utf8_bytes_and_precede_fee ... ok
+test tests::lookup_overflow_unwinds_before_mutation ... ok
+test tests::perp_asset_match_precedes_decimals ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
++ python3 -B verify.py --write --registration <scratch>/registration.json
+Linux x86-64 #115, static verification. Python 3.12.3 Capstone 5.0.7
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Node SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Existing helper and caller windows replayed 17
+Request calls ['0x2c54fa9', '0x55c7809', '0x55c7a69'] via 0x64e7d08
++ cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir target -j1 --bin deploy_check -- --cfg comparison -Csymbol-mangling-version=v0 -Csave-temps -Clinker=true
+   Compiling node115-token-id-permutation-adapter v0.1.0 (<scratch>/tmp6strpxst/first/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (<scratch>/tmp6strpxst/first/src/node115-token-id)
+   Compiling node115-deploy-check v0.1.0 (<scratch>/tmp6strpxst/first/research/work-items/RE-007-i3920-deploy-check)
+    Finished `release` profile [optimized] target(s) in 9.11s
++ cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir target -j1 --bin deploy_check -- --cfg comparison -Csymbol-mangling-version=v0 -Csave-temps -Clinker=true
+   Compiling node115-token-id-permutation-adapter v0.1.0 (<scratch>/tmp6strpxst/second/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (<scratch>/tmp6strpxst/second/src/node115-token-id)
+   Compiling node115-deploy-check v0.1.0 (<scratch>/tmp6strpxst/second/research/work-items/RE-007-i3920-deploy-check)
+    Finished `release` profile [optimized] target(s) in 10.99s
+Two independent builds agree on body, all links and exception data 2d52ce6830ee5e01757335357499930f76fe088a9ea0bc68a38b71836b14db26
++ cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu --target-dir target -j1 --bin deploy_check -- --cfg comparison -Csymbol-mangling-version=v0 -Csave-temps -Clinker=true
+   Compiling node115-token-id-permutation-adapter v0.1.0 (<scratch>/tmp6strpxst/control/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (<scratch>/tmp6strpxst/control/src/node115-token-id)
+   Compiling node115-deploy-check v0.1.0 (<scratch>/tmp6strpxst/control/research/work-items/RE-007-i3920-deploy-check)
+    Finished `release` profile [optimized] target(s) in 9.96s
+Control mismatch offsets [797, 798, 800]
+Mutation checks {'flips': 1746, 'rejected_fixed': 1618, 'rejected_placed': 1746, 'rejected_wrong_destinations': 32, 'shifted_start': True, 'unwind': ['cfa', 'cie', 'lsda']}
+Full FDE 0x3c48b40 0x3c49212 instruction count 357
+Raw equal 1626 / 1746 fixed equal 1618 / 1618
+Placement equal at declared addresses 84d1f30971a26651e016176591a20c9d4964b05280d28204ad04f738e74163b8
+CFI, CIE, personality, LSDA and types equal. Cleanup rows [(200, 1041, 1692, 0), (1307, 9, 1712, 0), (1316, 430, 0, 0)]
+records.json 9234619675b3fb75d3c082917c70228b4fb988f3dd60908ea67a47a8ec925c06
+body.bin 2d52ce6830ee5e01757335357499930f76fe088a9ea0bc68a38b71836b14db26
+target.asm 5f8a1b3a7d185288db3911253ea7a182f44f580b5621bd6faefe26286deae716
+PASS

@@ -6,6 +6,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import ReplacedRows
 PACKET = ROOT / 'research/work-items/RE-002-node115-data-equal-functions'
 SHARD = ROOT / 'research/byte-windows/data-equal-functions.json'
 saved_path, saved_scan = list(sys.path), sys.modules.pop('scan', None)
@@ -34,13 +36,15 @@ class DataEqualFunctions(unittest.TestCase):
 
     def test_shard_matches_packet(self):
         self.assertEqual(len(self.shard), len(self.doc['windows']))
+        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        rows = ReplacedRows(ROOT, index)
         for i, (row, w) in enumerate(zip(self.shard, self.doc['windows'])):
             self.assertEqual(row['id'], f"data-equal-{w['start']:x}")
             self.assertEqual((row['start'], row['end'], row['component'], row.get('dependency')),
                              (w['start'], w['end'], w['component'], w['dependency']))
-            self.assertEqual(row['relocations']['pointer'], ['windows', i, 'relocations'])
-            self.assertEqual(row['source']['body_sha256'], w['body_sha256'])
-        index = json.loads((ROOT / 'research/byte-windows.json').read_text())
+            # a later packet may have replaced the row with a better body
+            old = rows.pinned(row, lambda r: r['source']['body_sha256'] == w['body_sha256'])
+            self.assertEqual(old['relocations']['pointer'], ['windows', i, 'relocations'])
         self.assertIn('research/byte-windows/data-equal-functions.json', index['shards'])
 
     def test_listed_and_skipped(self):

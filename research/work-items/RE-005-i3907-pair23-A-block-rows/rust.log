@@ -1,0 +1,45 @@
+RE-005 #3907 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rust 1.95.0 host aarch64-apple-darwin. All checks used CARGO_BUILD_JOBS=1.
+Library cross-built for x86_64-unknown-linux-gnu. Only the host test executable ran.
+Commands are relative to the isolated patched source. Build paths and thread IDs omitted.
+
+cargo +1.95.0 test --test block_rows_115 --manifest-path src/bincode-fork/Cargo.toml --locked --offline
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.89s
+running 1 test
+test block_rows_match_both_node115_passes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.05s
+
+cargo +1.95.0 test --test block_rows_115 --release --features node115-writers --manifest-path src/bincode-fork/Cargo.toml --locked --offline
+    Finished `release` profile [optimized] target(s) in 52.35s
+running 1 test
+test block_rows_match_both_node115_passes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.44s
+
+cargo +1.95.0 build --target x86_64-unknown-linux-gnu --release --features node115-writers --target-dir linux1 --manifest-path src/bincode-fork/Cargo.toml --locked --offline
+    Finished `release` profile [optimized] target(s) in 33.11s
+8c17c68c80181037e08a959a35dea5fdfe63de0b1359012a13bc0228f066c17c  libbincode_fork.rlib
+
+cargo +1.95.0 build --target x86_64-unknown-linux-gnu --release --features node115-writers --target-dir linux2 --manifest-path src/bincode-fork/Cargo.toml --locked --offline
+    Finished `release` profile [optimized] target(s) in 24.94s
+8c17c68c80181037e08a959a35dea5fdfe63de0b1359012a13bc0228f066c17c  libbincode_fork.rlib
+
+Negative control after replacing the fixed field write with individual byte writes
+cargo +1.95.0 test --test block_rows_115 --manifest-path src/bincode-fork/Cargo.toml --locked --offline
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.15s
+running 1 test
+test block_rows_match_both_node115_passes ... FAILED
+assertion `left == right` failed: ["grow", "envelope", "3", "251", "18446744073709551615", "31", "2", "refused", "66", "45", "a0a102fdffffffffffffffffabababababababababababababababababababababababababababababababab03", "66,132"]
+  left: Ok(())
+ right: Err(Other("allocation failed"))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.84s
+error: test failed, to rerun pass `--test block_rows_115`
+
+Original fixed field write restored
+cargo +1.95.0 test --test block_rows_115 --manifest-path src/bincode-fork/Cargo.toml --locked --offline
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.22s
+running 1 test
+test block_rows_match_both_node115_passes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.15s
+
+python3 -OB research/work-items/RE-005-i3907-pair23-A-block-rows/verify.py
+assertions required

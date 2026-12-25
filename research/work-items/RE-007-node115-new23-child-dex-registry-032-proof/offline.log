@@ -1,0 +1,28 @@
+RE-007-node115-new23-child-dex-registry-032-proof a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 research/work-items/RE-007-node115-new23-child-dex-registry-032-proof/verify.py
+FDE 0x1188994 [0x2bf2ed0,0x2bf8ad4) 23556B 4091 instructions
+FDE 0x12a5278 [0x447ab80,0x447aded) 621B 144 instructions
+FDE 0x11370c8 [0x274f9d0,0x274fb92) 450B 92 instructions
++056 type=4 00000000 vs 36f86101 -> 0x3d6f260
++05d type=2 00000000 vs cf21d0fd -> 0x451c00
++0ba type=4 00000000 vs 32ce5a00 -> 0x2cfc8c0
++180 type=4 00000000 vs 9c985c00 -> 0x2d193f0
++1b6 type=9 00000000 vs 16f9d803 -> 0x64df4a0
++1be type=4 00000000 vs be0eca03 -> 0x63f0a50
+refresh 428/450 raw equal, 22 different in 24 relocation bytes, outside=0
+gate 0x2bf3165 via 0x64e79c0 -> 0x447ab80
+CFG to 0x447ad7e: 114 instructions, 14 structural paths
+gate returns 6 x 16 + 8 bytes from post-call lists
+CFG to 0x2bf3401: 234 instructions, 260 structural paths
+i < R[+7d0] and i < R[+3ad0]; slot=ptr(+7c8)+510*i peer=ptr(+3ac8)+200*i
+gate input 104B; result [0,50) -> S+880, [50,68) -> S+5a0 (hex)
+R+60..6c -> slot+4f0 and S+250; mode byte +b9a; adjacent address +b9b
+CFG to 0x274fb4f: 74 instructions, 2 structural paths
+update(slot+148) args +38 first +48 slot +50 peer +58 adjacent +60 last +68 time +74 mode
+2bf2f19 4869ca10050000 imul rcx, rdx, 0x510
+2bf30c9 48c1e009 shl rax, 9
+2bf3165 ff1555488f03 call qword ptr [rip + 0x38f4855]
+2bf3401 e8cac5b5ff call 0x274f9d0
+274fb4f e89c985c00 call 0x2d193f0
+rejected corrupt gate RELATIVE
+rejected corrupt split

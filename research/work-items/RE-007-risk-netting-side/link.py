@@ -30,6 +30,10 @@ def build(root, deps, name="convert", *, source=reader.source, vt_fields=(0x5bf,
     rlib = root / ("lib" + name + ".rlib")
     subprocess.run(SIDE + deps + ["--extern", "convert=" + str(rlib), src, "--out-dir", root], check=True)
     archive = root / "libside.a"
+    return inspect_archive(archive, name, vt_fields)
+
+
+def inspect_archive(archive, name, vt_fields):
     rows, lazy = reader.bind_archive(archive)
     units = {}
     for member in subprocess.check_output(["ar", "t", archive], text=True).splitlines():

@@ -1,0 +1,55 @@
+ruint-1.20.0.crate f5e99bff0393163bb25029a6af25d3d8d202ba5b5438a74d1bd8789f5c822970
+ruint-macro-1.2.1.crate 48fd7bd8a6377e15ad9d42a8ec25371b94ddc67abe7c8b9127bec79bebaaae18
+rustc 1.95.0 (59807616e 2026-04-14)
+probe sum size hex 0000000000000134
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inventory 11 paths, first 0x433a50, version absent
+memset tails via GOT and r13 -> rax
+FDE 0xea5900 start=0x43c1f50 bytes=6477 insns=1671 jumps=176
+FDE 0xd786dc start=0x29fe430 bytes=343 insns=87 jumps=6
+calls 0x29fe4fc->0x64dfb80->0x144dde0 0x29fe567->0x64e6f50->0x43c1f50 carry=0x29fe555 [rsp+32]=1
+FDE 0xea5984 start=0x43c38a0 bytes=343 insns=87 jumps=6
+calls 0x43c396c->0x64dfb80->0x144dde0 0x43c39d7->0x64e6f50->0x43c1f50 carry=0x43c39c5 [rsp+32]=1
+FDE 0xf8235c start=0x546b020 bytes=429 insns=101 jumps=7
+calls 0x546b134->0x64dfb80->0x144dde0 0x546b192->0x64e6f50->0x43c1f50 carry=0x546b181 [rsp+64]=1
+source _ZN5ruint7modular42_$LT$impl$u20$ruint..Uint$LT$_$C$_$GT$$GT$21div_rem_bits_plus_one17hcdb3deb4c949e88dE ca118560c16432385e1ef3f7cf3e17c3cad932bdc3c8231cbff0c954d2e23d83
+reciprocal 0x944462 8b408ead863f2f5ee70ebae15f8cf153075b8801234366e88a3a059947f000a7
++01cb type=9 0x64dfa58 _ZN5ruint10algorithms3div10reciprocal15reciprocal_mg105TABLE17h7bd05eee2e0d3980E
++0356 type=9 0x64dfa58 _ZN5ruint10algorithms3div10reciprocal15reciprocal_mg105TABLE17h7bd05eee2e0d3980E
++06cc type=9 0x64dfa58 _ZN5ruint10algorithms3div10reciprocal15reciprocal_mg105TABLE17h7bd05eee2e0d3980E
++088d type=9 0x64dfa58 _ZN5ruint10algorithms3div10reciprocal15reciprocal_mg105TABLE17h7bd05eee2e0d3980E
++0f10 type=9 0x64df508 memcpy
++0f2f type=9 0x64df568 memmove
++0f65 type=9 0x64df750 memset
++120e type=9 0x64dfa58 _ZN5ruint10algorithms3div10reciprocal15reciprocal_mg105TABLE17h7bd05eee2e0d3980E
++1755 type=9 0x64df508 memcpy
++1760 type=9 0x64df750 memset
++1873 type=2 0x6487850 /z_vendor/ruint/src/algorithms/div/small.rs:318:13
++1879 type=9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
++1896 type=2 0x64877d8 /z_vendor/ruint/src/algorithms/div/knuth.rs:141:36
++189c type=9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
++18a3 type=2 0x64877f0 /z_vendor/ruint/src/algorithms/div/knuth.rs:143:32
++18a9 type=9 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
++18c6 type=2 0x6487808 /z_vendor/ruint/src/algorithms/div/knuth.rs:149:21
++18cc type=9 0x64df840 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow
++18d3 type=2 0x6487820 /z_vendor/ruint/src/algorithms/div/knuth.rs:149:48
++18d9 type=9 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
++18e8 type=2 0x6487778 /z_vendor/ruint/src/algorithms/div/reciprocal.rs:95:53
++18ee type=9 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
++18f5 type=2 0x6487838 /z_vendor/ruint/src/algorithms/div/small.rs:229:13
++18fb type=9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
++1902 type=2 0x64877c0 /z_vendor/ruint/src/algorithms/div/knuth.rs:138:18
++1908 type=9 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
++190f type=2 0x64877a8 /z_vendor/ruint/src/algorithms/div/knuth.rs:125:51
++1915 type=9 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
++191c type=2 0x6487880 /z_vendor/ruint/src/algorithms/div/small.rs:188:54
++1922 type=9 0x64df840 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow
++1929 type=2 0x6487868 /z_vendor/ruint/src/algorithms/div/small.rs:83:19
++192f type=9 0x64df840 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow
++1936 type=2 0x6487898 /z_vendor/ruint/src/algorithms/div/small.rs:177:17
++193c type=9 0x64df840 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_shl_overflow
++1943 type=2 0x6487790 /z_vendor/ruint/src/algorithms/div/mod.rs:66:17
++1949 type=9 0x64df878 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const23panic_const_div_by_zero
+mismatching bytes raw/run1/run2/run3 144 39 39 0
+corrupt displacement +0x1cb rejected
+unmasked 6477/6477 9b589ae93f401dbf302337a6315cdad1b25cde8f2a80df75378f1bf4f3d0fe1d

@@ -78,6 +78,9 @@ fn sorted(v: Vec<Row>) -> Prices {
     }
 }
 
+#[path = "l1/src/qtys/mod.rs"]
+mod qtys;
+
 #[unsafe(no_mangle)]
 pub fn gate(s: &State, mut l: Lists, b: Option<&u64>) -> Lists {
     filter(&mut l, s, &b);
@@ -86,7 +89,7 @@ pub fn gate(s: &State, mut l: Lists, b: Option<&u64>) -> Lists {
         let p = prices(marks(l.mark.iter()));
         if let Some(x) = total(s, p) {
             let y = hl_num::finite_clamp(0.1 * x as f64, i64::MIN as f64, i64::MAX as f64);
-            if (y as i64) <= i64::try_from(cap).unwrap() {
+            if (y as i64) <= qtys::Cap(cap).signed() {
                 return l;
             }
             let mut msg = format!(

@@ -529,5 +529,102 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_and_foreign_fields_refuse_before_mutating(self):
+        # del div.faults crashed Div.__call__ with AttributeError
+        # only after the request had been appended to the log;
+        # a record missing a field KeyErrored after divide
+        # requests were logged, a foreign key hid beside it.
+        div = tool.Div({})
+        del div.faults
+        with self.assertRaises(ValueError):
+            div(10, 3)
+        self.assertEqual(div.log, [])
+        before = bytes(tool.OUT - tool.HEAP_BASE + tool.OUT_SIZE)
+        for mutate in (lambda c: delattr(c, "rec"),
+                       lambda c: delattr(c, "kind"),
+                       lambda c: c.rec.pop("kr"),
+                       lambda c: c.rec.update(foreign=1)):
+            case = tool.Case("probe", tool.RATE, rec=tool.record())
+            mutate(case)
+            with self.assertRaises(ValueError):
+                tool.spec_run(case, before)
+        case = tool.Case("probe", tool.RATE, rec=tool.record())
+        self.assertEqual(tool.spec_run(case, before)[0], "xmm")
+        self.assertEqual(tool.Div({})(10, 3), 3)
+
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+class Surrogate0345Test(unittest.TestCase):
+    def test_refuses_malformed_input_0345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.to_float('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            tool.to_float(True)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.to_bits('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.to_bits(True)
+        self.assertEqual(tool.to_float(tool.to_bits(1.5)), 1.5)
+        self.assertEqual(tool.to_bits(0.0), 0)
+
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.low('\ud800')
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.low(-1)
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.high('\ud800')
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.high(-1)
+        with self.assertRaisesRegex(ValueError, "128-bit"):
+            tool.high(1 << 128)
+        self.assertEqual(tool.low((1 << 64) | 5), 5)
+        self.assertEqual(tool.high((1 << 64) | 5), 1)
+        self.assertEqual(tool.low(tool.TOP128), tool.TOP)
+        self.assertEqual(tool.high(tool.TOP128), tool.TOP)
+
+
+class MemoryResetGuard(unittest.TestCase):
+    def test_reset_requires_exact_heap_extent_before_mutating(self):
+        # reset(-1) refilled heap[:-1], reset(True) one byte, and an
+        # extent past HEAP_SIZE truncated silently via slice semantics.
+        class IntSubclass(int):
+            pass
+
+        for bad in (-1, True, 1.0, IntSubclass(8), tool.HEAP_SIZE + 1):
+            memory = tool.Memory(None)
+            memory.stack[:] = bytes(len(memory.stack))
+            memory.heap[:] = bytes(len(memory.heap))
+            with self.assertRaises(ValueError):
+                memory.reset(bad)
+            self.assertEqual(bytes(memory.stack), bytes(len(memory.stack)))
+            self.assertEqual(bytes(memory.heap), bytes(len(memory.heap)))
+        memory = tool.Memory(None)
+        memory.heap[:] = bytes(len(memory.heap))
+        memory.reset(tool.USED)
+        self.assertEqual(bytes(memory.heap[:tool.USED]),
+                         bytes([tool.STACK_MARK]) * tool.USED)
+        self.assertEqual(bytes(memory.heap[tool.USED:]),
+                         bytes(len(memory.heap) - tool.USED))
+
 if __name__ == "__main__":
     unittest.main()

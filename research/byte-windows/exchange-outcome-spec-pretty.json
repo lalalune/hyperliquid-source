@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-outcome-spec-pretty-2badf50",
+   "label": "orderbook trading state: Serialize for PriorityRateDelayParams, serde_json PrettyFormatter (no skip_serializing_if; Duration serde(transparent)) (0x2badf50)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 45801296,
+   "end": 45801927,
+   "target_body_sha256": "11c387b8c739d02dd424fda64d03413904924276e03004b2008830a036d3b16d",
+   "source": {
+    "path": "research/work-items/RE-002-node115-outcome-spec-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "2ef20c906f13cda5c81c1730cadb9aff7baba33804d05ca41232af84f708ec56"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-outcome-spec-pretty-2bb1680",
+   "label": "exchange trading state: Serialize for OutcomeSpec, serde_json PrettyFormatter (no skip_serializing_if on d, D, f) (0x2bb1680)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 45815424,
+   "end": 45815921,
+   "target_body_sha256": "37779a722718ae4c1074a3e92053f073b5ec0eee98d54adcea9686b622dacb19",
+   "source": {
+    "path": "research/work-items/RE-002-node115-outcome-spec-pretty/bodies.bin",
+    "encoding": "binary",
+    "offset": 631,
+    "body_sha256": "6f1890ef9f7d2238330fb7f56a90e0c9fcf188a34bfb398cd725c0b45d388bb0"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-outcome-spec-pretty/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ]
+}

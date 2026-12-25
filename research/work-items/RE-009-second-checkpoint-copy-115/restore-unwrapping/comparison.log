@@ -1,0 +1,143 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed 0x4db00 0x1680c30 82
+source 554889e54883ec4048897df0488975f8488955e048894de8488d45f0488945c0488d0519190000488945c8488d45e0488945d0488d05e6180000488945d8488d3d85ecfbff488d75c04c89c2ff15365e0000
+target 554889e54883ec4048897df0488975f8488955e048894de8488d45f0488945c0488d0539690000488945c8488d45e0488945d0488d05f6650000488945d8488d3d30f8dafe488d75c04c89c2ff1536eae504
+relocation 35 000000000004db23 0000000300000002 R_X86_64_PC32 0000000000013a90 .text + 3b9ac
+resolved 0x4f440 0x1687590
+relocation 54 000000000004db36 0000000300000002 R_X86_64_PC32 0000000000013a90 .text + 3b98c
+resolved 0x4f420 0x1687260
+relocation 65 000000000004db41 0000030b00000002 R_X86_64_PC32 000000000000c7ca .Lanon.58baeeae7d5fe476157d296c9f08f803.131 - 4
+resolved 0xc7ca 0x4304a5
+relocation 78 000000000004db4e 0000038100000009 R_X86_64_GOTPCREL 000000000004dd50 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt - 4
+resolved 0x4dd50 0x1680e80
+raw equal 71 masked 16 mutants rejected 82
+_RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_ 0x4f440 0x1687590 19
+source 4889f0488b37488b57084889c7ff252d490000
+target 4889f0488b37488b57084889c7ff257d81e504
+relocation 15 000000000004f44f 0000040500000009 R_X86_64_GOTPCREL 000000000004c9f0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad - 4
+resolved 0x4c9f0 0x167fa70
+raw equal 15 masked 4 mutants rejected 19
+_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRDNtB6_5DebugEL_Bx_3fmtB8_ 0x4f420 0x1687260 16
+source 488b07488b4f08488b49184889c7ffe1
+target 488b07488b4f08488b49184889c7ffe1
+raw equal 16 masked 0 mutants rejected 16
+_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x4dd50 0x1680e80 44
+source 554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff15145a0000
+target 554889e54883ec3048897df0488975f8488d45f0488945d8488955e066c745e80100488d7dd8ff158410e604
+relocation 40 000000000004dd78 0000033d00000009 R_X86_64_GOTPCREL 0000000000029e10 _RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind - 4
+resolved 0x29e10 0x5c826c0
+raw equal 40 masked 4 mutants rejected 44
+0x4468379 ff15998607024885c00f85f4040000 0x446887c 4889442408488d3d8aa936fc488d0d493d02024c8d052a300202488d542408be2b000000ff15fa6d0702
+0x15028f0 0x648b8c0 000000000000000011000000000000002301000058000000 0x448051 291 88
+branch and operand mutants rejected 46
+0x4468700 ff15128307024885c00f856d010000 0x446887c 4889442408488d3d8aa936fc488d0d493d02024c8d052a300202488d542408be2b000000ff15fa6d0702
+0x15028f0 0x648b8c0 000000000000000011000000000000002301000058000000 0x448051 291 88
+branch and operand mutants rejected 46
+0x44684dc ff15368507024c8d7424484c8d6c24284885c00f85f1030000 0x44688e6 4889442408488d3d20a936fc488d0ddf3c02024c8d05f02f0202488d542408be2b000000ff15906d0702
+0x15028f0 0x648b8f0 000000000000000011000000000000002e0100006a000000 0x448051 302 106
+branch and operand mutants rejected 46
+0x446860a ff15488407024885c00f8537030000 0x4468950 4889442448488d3db6a836fc488d0d753c02024c8d05b62f0202488d542448be2b000000ff15266d0702
+0x1505de0 0x648b920 000000000000000011000000000000003601000022000000 0x448051 310 34
+branch and operand mutants rejected 46
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000001457040:
+ 1457040:	48 8b 3f             	mov    rdi,QWORD PTR [rdi]
+ 1457043:	ff 25 cf 8b 08 05    	jmp    QWORD PTR [rip+0x5088bcf]        # 64dfc18
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004468379:
+ 4468379:	ff 15 99 86 07 02    	call   QWORD PTR [rip+0x2078699]        # 64e0a18
+ 446837f:	48 85 c0             	test   rax,rax
+ 4468382:	0f 85 f4 04 00 00    	jne    446887c
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044684dc:
+ 44684dc:	ff 15 36 85 07 02    	call   QWORD PTR [rip+0x2078536]        # 64e0a18
+ 44684e2:	4c 8d 74 24 48       	lea    r14,[rsp+0x48]
+ 44684e7:	4c 8d 6c 24 28       	lea    r13,[rsp+0x28]
+ 44684ec:	48 85 c0             	test   rax,rax
+ 44684ef:	0f 85 f1 03 00 00    	jne    44688e6
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446860a:
+ 446860a:	ff 15 48 84 07 02    	call   QWORD PTR [rip+0x2078448]        # 64e0a58
+ 4468610:	48 85 c0             	test   rax,rax
+ 4468613:	0f 85 37 03 00 00    	jne    4468950
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004468700:
+ 4468700:	ff 15 12 83 07 02    	call   QWORD PTR [rip+0x2078312]        # 64e0a18
+ 4468706:	48 85 c0             	test   rax,rax
+ 4468709:	0f 85 6d 01 00 00    	jne    446887c
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000446887c:
+ 446887c:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 4468881:	48 8d 3d 8a a9 36 fc 	lea    rdi,[rip+0xfffffffffc36a98a]        # 7d3212
+ 4468888:	48 8d 0d 49 3d 02 02 	lea    rcx,[rip+0x2023d49]        # 648c5d8
+ 446888f:	4c 8d 05 2a 30 02 02 	lea    r8,[rip+0x202302a]        # 648b8c0
+ 4468896:	48 8d 54 24 08       	lea    rdx,[rsp+0x8]
+ 446889b:	be 2b 00 00 00       	mov    esi,0x2b
+ 44688a0:	ff 15 fa 6d 07 02    	call   QWORD PTR [rip+0x2076dfa]        # 64df6a0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044688e6:
+ 44688e6:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 44688eb:	48 8d 3d 20 a9 36 fc 	lea    rdi,[rip+0xfffffffffc36a920]        # 7d3212
+ 44688f2:	48 8d 0d df 3c 02 02 	lea    rcx,[rip+0x2023cdf]        # 648c5d8
+ 44688f9:	4c 8d 05 f0 2f 02 02 	lea    r8,[rip+0x2022ff0]        # 648b8f0
+ 4468900:	48 8d 54 24 08       	lea    rdx,[rsp+0x8]
+ 4468905:	be 2b 00 00 00       	mov    esi,0x2b
+ 446890a:	ff 15 90 6d 07 02    	call   QWORD PTR [rip+0x2076d90]        # 64df6a0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004468950:
+ 4468950:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+ 4468955:	48 8d 3d b6 a8 36 fc 	lea    rdi,[rip+0xfffffffffc36a8b6]        # 7d3212
+ 446895c:	48 8d 0d 75 3c 02 02 	lea    rcx,[rip+0x2023c75]        # 648c5d8
+ 4468963:	4c 8d 05 b6 2f 02 02 	lea    r8,[rip+0x2022fb6]        # 648b920
+ 446896a:	48 8d 54 24 48       	lea    rdx,[rsp+0x48]
+ 446896f:	be 2b 00 00 00       	mov    esi,0x2b
+ 4468974:	ff 15 26 6d 07 02    	call   QWORD PTR [rip+0x2076d26]        # 64df6a0

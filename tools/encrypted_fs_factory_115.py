@@ -120,10 +120,28 @@ class ControlBlock:
     def release(self):
         use = _exact(_field(self, "use_count"), "use count", 0xFFFFFFFF)
         weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
-        self.weak_count = weak
-        self.use_count = (use - 1) & 0xFFFFFFFF
-        if self.use_count == 0:
+        dispose = getattr(self, "dispose", None)
+        if use == 1 and weak == 1:
+            # 0x5d350c0 (1,1) fast path: movq $0x0, 0x8(%rdi) zeroes both
+            # counts before _M_dispose and _M_destroy.
+            self.use_count = 0
+            self.weak_count = 0
+            if callable(dispose):
+                dispose()
             self.destroyed = True
+            return True
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        self.weak_count = weak
+        if use == 1:
+            # 0x5d350c0 -> 0x5d35070 slow last-use path: _M_dispose (*0x10)
+            # runs first, then 0x5d3508a reloads and decrements weak_count (+0x0c);
+            # _M_destroy runs iff the post-dispose old weak_count == 1.
+            if callable(dispose):
+                dispose()
+            post_weak = _exact(_field(self, "weak_count"), "weak count", 0xFFFFFFFF)
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
+                self.destroyed = True
             return True
         return False
 
@@ -196,7 +214,7 @@ class FileSystemWrapper:
         self.fs_vtable = VTABLE_FS
         self.groups = []
         # Wrapper ctor: copy the wrapped shared_ptr to +0x20/+0x28.
-        self.wrapped_fs = wrapped.copy() if wrapped is not None else SharedPtr()
+        self.wrapped_fs = SharedPtr() if _is_null_pointer(wrapped) else wrapped.copy()
         # Register the empty-named group with the target map.
         self.groups.append(("", TARGET_MAP))
 
@@ -213,7 +231,7 @@ class EncryptedFileSystemImpl(FileSystemWrapper):
         self.vtable = VTABLE_IMPL
         # The factory zeroes +0x38, then copies the cipher shared_ptr
         # to +0x30/+0x38 with a use-count bump.
-        self.cipher = cipher.copy() if cipher is not None else SharedPtr()
+        self.cipher = SharedPtr() if _is_null_pointer(cipher) else cipher.copy()
         self.groups.append((GROUP_NAME, GROUP_MAP))
         self.destroyed = False
         self.destroy_log = []

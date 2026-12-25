@@ -2,6 +2,33 @@
  "schema_version": 1,
  "windows": [
   {
+   "id": "node115-i3906-tld-16e5710",
+   "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x16e5710)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 24008464,
+   "end": 24009619,
+   "target_body_sha256": "0959f1afead768700df23d1690171180c588bacac54ccffb8476b54a22c1dcba",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1155,
+    "body_sha256": "fa998fa6d45969bd8a5af24e74c1139bb00967c6ce131ef5fe17b3a802b8b6c6"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-transport-p01-greeting-232b9b0",
    "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
    "component": "transport",
@@ -85,7 +112,7 @@
   {
    "id": "node115-transport-p01-enc-28b49a0",
    "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b49a0)",
-   "component": "transport",
+   "component": "orderbook",
    "target": "node115",
    "start": 42682784,
    "end": 42683776,
@@ -112,7 +139,7 @@
   {
    "id": "node115-transport-p01-enc-28b4d80",
    "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b4d80)",
-   "component": "transport",
+   "component": "orderbook",
    "target": "node115",
    "start": 42683776,
    "end": 42684571,
@@ -228,7 +255,7 @@
    "source": {
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 2012,
     "length": 1276,
     "body_sha256": "b970b3f4dc44d09979d2dccf4bb66d9fa5b0b4222f34e1c09336d4b817f69f31"
    },
@@ -239,7 +266,7 @@
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
     "pointer": [
      "records",
-     0,
+     2,
      "relocations"
     ]
    }
@@ -328,7 +355,7 @@
   {
    "id": "node115-transport-p01-enc-420f3f0",
    "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f3f0)",
-   "component": "transport",
+   "component": "orderbook",
    "target": "node115",
    "start": 69268464,
    "end": 69269259,
@@ -355,7 +382,7 @@
   {
    "id": "node115-transport-p01-enc-420f710",
    "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f710)",
-   "component": "transport",
+   "component": "orderbook",
    "target": "node115",
    "start": 69269264,
    "end": 69270256,
@@ -490,7 +517,7 @@
   {
    "id": "node115-transport-p01-enc-537c680",
    "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537c680)",
-   "component": "transport",
+   "component": "orderbook",
    "target": "node115",
    "start": 87541376,
    "end": 87542368,
@@ -517,7 +544,7 @@
   {
    "id": "node115-transport-p01-enc-537cd00",
    "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537cd00)",
-   "component": "transport",
+   "component": "orderbook",
    "target": "node115",
    "start": 87543040,
    "end": 87543835,
@@ -660,7 +687,7 @@
    "source": {
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
     "encoding": "binary",
-    "offset": 1276,
+    "offset": 3288,
     "length": 1087,
     "body_sha256": "a3bbd149b63eecdf1db613ac8f445462fbc4cf54859b7fc3b30059674dfc27d6"
    },
@@ -671,7 +698,7 @@
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
     "pointer": [
      "records",
-     1,
+     3,
      "relocations"
     ]
    }
@@ -687,7 +714,7 @@
    "source": {
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
     "encoding": "binary",
-    "offset": 2363,
+    "offset": 4375,
     "length": 980,
     "body_sha256": "2d96fabc162ea4724a289a3397424e243640b4af190a9033fc4b3d42f188fbec"
    },
@@ -698,7 +725,7 @@
     "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
     "pointer": [
      "records",
-     2,
+     4,
      "relocations"
     ]
    }
@@ -812,6 +839,60 @@
    }
   },
   {
+   "id": "node115-transport-p01-timed-58606f0",
+   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x58606f0)",
+   "component": "transport",
+   "target": "node115",
+   "start": 92669680,
+   "end": 92669997,
+   "target_body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700",
+   "source": {
+    "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 317,
+    "body_sha256": "d7c39999361b61d81670a72593ecafab45f25493f4b6985dd303b2c2aa0721f3"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-transport-p01-timed-5860830",
+   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860830)",
+   "component": "transport",
+   "target": "node115",
+   "start": 92670000,
+   "end": 92670317,
+   "target_body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a",
+   "source": {
+    "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 317,
+    "body_sha256": "d7c39999361b61d81670a72593ecafab45f25493f4b6985dd303b2c2aa0721f3"
+   },
+   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+   "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-transport-p01-timed-5860970",
    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860970)",
    "component": "transport",
@@ -822,7 +903,7 @@
    "source": {
     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 317,
     "length": 282,
     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
    },
@@ -833,7 +914,7 @@
     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
     "pointer": [
      "records",
-     0,
+     2,
      "relocations"
     ]
    }
@@ -849,7 +930,7 @@
    "source": {
     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 317,
     "length": 282,
     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
    },
@@ -860,7 +941,7 @@
     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
     "pointer": [
      "records",
-     1,
+     3,
      "relocations"
     ]
    }
@@ -876,7 +957,7 @@
    "source": {
     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 317,
     "length": 282,
     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
    },
@@ -887,7 +968,7 @@
     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
     "pointer": [
      "records",
-     2,
+     4,
      "relocations"
     ]
    }
@@ -903,7 +984,7 @@
    "source": {
     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
     "encoding": "binary",
-    "offset": 282,
+    "offset": 599,
     "length": 308,
     "body_sha256": "aa6a5e3035091738dfaa994b252788f2ca66ae8e45e73ac4bdec11a226c86b6f"
    },
@@ -914,7 +995,7 @@
     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
     "pointer": [
      "records",
-     3,
+     5,
      "relocations"
     ]
    }
@@ -930,7 +1011,7 @@
    "source": {
     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 317,
     "length": 282,
     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
    },
@@ -941,7 +1022,7 @@
     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
     "pointer": [
      "records",
-     4,
+     6,
      "relocations"
     ]
    }

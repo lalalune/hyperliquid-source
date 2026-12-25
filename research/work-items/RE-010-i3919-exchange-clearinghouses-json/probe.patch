@@ -1,0 +1,40 @@
+--- a/l/src/locus.rs
++++ b/l/src/locus.rs
+@@ -8,8 +8,34 @@
+ /// The perpetual clearinghouses, one per dex (`tuple struct Clearinghouses`, 0x510-byte items).
+ #[derive(De)] pub struct Clearinghouses(pub Vec<ClsItem>);
+-/// Stand-in for the node's `struct Clearinghouse` (19 elements, 0x510 bytes); the harness's own
+-/// `oracle_hip3::Clearinghouse` is 0x570 bytes, so some of its field types are still wrong.
+-#[derive(De)] pub struct ClsItem { pub meta: trackers::PerpMeta, pub user_states: trackers::UserStates, pub oracle: oracle_hip3::Oracle, pub moh: oracle_hip3::MainOrHip3, pub pad: [u64; 17] }
++// Model the 19 field names and 0x510 stride. The scalars at halted_assets,
++// override_max_signed_distances_from_oracle and isolated_* stand in for
++// unresolved collections. This is only a probe for the enclosing vector.
++#[derive(De)]
++#[serde(rename = "Clearinghouse")]
++pub struct ClsItem {
++    pub meta: trackers::PerpMeta,
++    pub user_states: trackers::UserStates,
++    pub oracle: oracle_hip3::Oracle,
++    pub total_net_deposit: Ntli,
++    pub total_non_bridge_deposit: Ntl,
++    pub perform_auto_deleveraging: bool,
++    pub adl_shortfall_remaining: Ntl,
++    pub bridge2_withdraw_fee: UsdcNtl,
++    #[serde(default)]
++    pub daily_exchange_scaled_and_raw_vlms: book::DailyScaledVlms,
++    pub halted_assets: u32,
++    pub override_max_signed_distances_from_oracle: u64,
++    pub max_withdraw_leverage: oracle_hip3::MaxLeverage,
++    pub last_set_global_time: Time,
++    #[serde(default)]
++    pub lnsgt: Time,
++    pub usdc_ntl_scale: oracle_hip3::UsdcNtlScaleSerde,
++    pub isolated_external: u64,
++    pub isolated_oracle: u32,
++    pub moh: oracle_hip3::MainOrHip3,
++    #[serde(default)]
++    pub znfn: Ntl,
++}
+ /// Stand-in for the `ust` value, the node's `struct UserState` read by 0x33a2a10 (fields include `fb`, `ln`, `s`):
+ /// 64 bytes without drop glue (the map's entries are 0x60 bytes and are freed without a drop loop, 0x30017d0).
+ #[derive(De)] pub struct UstUserState(pub [u64; 8]);

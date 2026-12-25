@@ -1,0 +1,37 @@
+{
+ "auto_readme": {
+  "title": "RE-010 #11389 #3929: functions of node #115 from the i3912-action-onlybytes harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "alt-action-harness-u3": {
+   "manifest": "../RE-010-i3912-action-onlybytes/harness/Cargo.toml",
+   "package": "alt-action-harness",
+   "target": "alt-action-harness",
+   "cargo": [
+    "--bin",
+    "alt-action-harness",
+    "--config",
+    "profile.release.package.alt-action-harness.codegen-units=3",
+    "--config",
+    "profile.release.package.node115-alt-trading-action-serialize.codegen-units=3"
+   ],
+   "own_units": 3
+  }
+ },
+ "bindings": {
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_18alt_action_harness(\\.llvm\\.\\d+)?$": "0x43bd550",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_18alt_action_harness(\\.llvm\\.\\d+)?$": "0x43bd910"
+ },
+ "cases": [
+  {
+   "address": "0x4199190",
+   "build": "alt-action-harness-u3",
+   "symbol": "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer13serialize_f32Cs[0-9A-Za-z]+_18alt_action_harness(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serialize",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

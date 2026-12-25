@@ -1,0 +1,35 @@
+2 copy calls, 3 format records, typed-marker branch and historical operands matched
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 redirected state-word controls passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 11 full decodes 67 redirects rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+1 probes=2 outcome=copy
+2 probes=2 outcome=copy
+3 probes=1 outcome=copy
+4 probes=2 outcome=skip
+5 probes=2 outcome=reject
+6 probes=2 outcome=reject
+7 probes=1 outcome=reject
+8 probes=2 outcome=copy
+9 probes=3 outcome=copy
+10 probes=3 outcome=copy
+11 probes=2 outcome=copy
+elf_mutants: 26/26 KILLED (semantic_only=26/26, objdump_verified=21/21, rodata=5/5)
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+complete

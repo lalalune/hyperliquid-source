@@ -31,7 +31,7 @@ captured binary is read, never run, and the harness binary is built but never ru
 
 ## Result
 
-1 new consensus window, 484 bytes, relocation-qualified (444/444 non-relocation bytes equal).
+1 new window (now action-wire, see Notes), 484 bytes, relocation-qualified (444/444 non-relocation bytes equal).
 No target bytes are written into the archived body: bodies.bin is the harness body with the
 ten relocation fields zeroed, and the section-relative jump-table addend is recorded as 0.
 The overlap scan (tools/byte_window_overlaps.py) printed nothing after registration.
@@ -46,8 +46,10 @@ The overlap scan (tools/byte_window_overlaps.py) printed nothing after registrat
   473-byte body. Their type is unknown: u64, i64, [u8; 8] and [u32; 2] give the same 484 bytes;
   f64 gives 514 bytes (variants.py).
 - inline(never) on X::clone stands in for the #115 caller keeping it out of line.
-- Attribution to consensus follows the residual ledger and the shared caller with the consensus
-  window 0x5b5c100; no string in this function names the owning type.
+- Owner correction (2026-12-23): the only caller, FDE 0x5b3ea20, is now registered as
+  <Action as core::clone::Clone>::clone (action-wire, RE-005-i3912-action-clone). This window and
+  0x5b5c100 are therefore registered to action-wire. The original consensus attribution came from the
+  residual ledger's neighbour inference; no string in this function names the owning type.
 
 ## Reproduce
 

@@ -393,5 +393,49 @@ class TestBindings(unittest.TestCase):
         self.assertEqual(m.COLD_LSDA_VA, 0x42247c)
 
 
+
+class ExactNativeTypeTests(unittest.TestCase):
+    def test_scalar_width_and_exact_type_refused(self):
+        cases = [
+            {"keep_log_file_num": 2**64},
+            {"keep_log_file_num": -1},
+            {"keep_log_file_num": True},
+            {"create_if_missing": 1},
+            {"create_if_missing": 2},
+            {"info_log_level": 256},
+            {"info_log_level": True},
+            {"max_subcompactions": 2**32},
+            {"max_open_files": True},
+            {"max_open_files": 2**31},
+            {"env": 2**64},
+            {"env": True},
+            {"wal_filter": False},
+            {"db_paths": [{"path": b"a", "target_size": 2**64}]},
+        ]
+        for overrides in cases:
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(TypeError):
+                    _copy(**overrides)
+
+    def test_scalar_boundaries_still_copied(self):
+        result = _copy(keep_log_file_num=2**64 - 1,
+                       max_subcompactions=2**32 - 1,
+                       max_open_files=-2**31, info_log_level=255,
+                       env=2**64 - 1)
+        self.assertEqual(_u64(result["image"], 0xF0), 2**64 - 1)
+        self.assertEqual(_i32(result["image"], 0x44), -2**31)
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FIELDS', lambda: m.default_fields()), ('DBOPTIONS_SIZE', lambda: m.build_image(m.default_fields(), 'src')), ('hashlib', lambda: m.copy_db_options(m.default_fields())), ('struct', lambda: m._put_u64(bytearray(8), 0, 1)), ('PAD_DESTROYED', lambda: m.copy_db_options(m.default_fields())), ('THIS_BASE', lambda: m.build_image(m.default_fields(), 'src')), ('FIELD_BY_NAME', lambda: m.run_case({'case_id': 'x-001', 'group': 'x', 'overrides': {}}))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

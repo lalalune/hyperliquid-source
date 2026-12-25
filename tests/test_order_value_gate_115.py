@@ -591,5 +591,49 @@ class ExactStoredFieldControls(unittest.TestCase):
             tool.spec(case)
         self.assertEqual(tool.spec(base_case()), ("tag", tool.TAG_OK))
 
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "known flaw"):
+            tool.spec(tool.Case(), flaw='\ud800')
+        with self.assertRaisesRegex(ValueError, "known flaw"):
+            tool.spec(tool.Case(), flaw=True)
+        with self.assertRaisesRegex(ValueError, "known flaw"):
+            tool.spec(tool.Case(), flaw='no_such_flaw')
+        self.assertEqual(tool.spec(tool.Case()), ("tag", tool.TAG_NOT_ENABLED))
+        self.assertEqual(tool.spec(tool.Case(), flaw='no_skip'), ("tag", tool.TAG_NOT_ENABLED))
+
+class Surrogate0915Test(unittest.TestCase):
+    def test_refuses_malformed_input_0915(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "tsv"):
+            tool.tsv(['\ud800'], [])
+        with self.assertRaisesRegex(ValueError, "tsv"):
+            tool.tsv(['a'], [['\ud800']])
+        with self.assertRaisesRegex(ValueError, "tsv"):
+            tool.tsv(['a'], [[['\ud800']]])
+        with self.assertRaisesRegex(tool.ToolError, "analyse"):
+            tool.analyse('\ud800')
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate('\ud800')
+        with self.assertRaisesRegex(tool.ToolError, "check_target"):
+            tool.check_target('\ud800')
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(tool.tsv(['a'], [['1']]), 'a\n1\n')
+        with self.assertRaisesRegex(tool.ToolError, "target hash"):
+            tool.check_target(b"")
 if __name__ == "__main__":
     unittest.main()

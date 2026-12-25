@@ -1,0 +1,77 @@
+Issue #18080. Offline Sync replay on Linux x86-64.
+Regression base
+c5921af4f0f81028add32c3e3355cd4758953f89
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+df150c690fcc9c373b47e14d819a1d5d0c645cb9b88695dded35c506c1949c6f  tools/sync115.py
+4d659d3584034625b2e739de4cd96eb6dc28aa9327ccceb3cf4e532e91f0c573  research/work-items/re-002-node115-rocksdb-writable-file-writer-sync-115/cases.tsv
+$ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -B -m pytest -p no:cacheprovider -q tests/test_sync115.py -k bad_canary
+FAILED tests/test_sync115.py::test_bad_canary_after_sync_internal - Assertion...
+FAILED tests/test_sync115.py::test_bad_canary_before_sync_internal - Assertio...
+2 failed, 1 passed, 15 deselected in 0.52s
+After model fix, against the previous ledger
+$ python3 -B tools/sync115.py --verify-cases
+20 mismatches / 300 cases
+After regeneration
+Integration base
+c4f82de698d7e9a8aaf17444c6727d842cca1986
+1c8c1276a4fa6325d41e579d1a2ad5e058928df6f09809cc1e1780b7a066ab57  tools/sync115.py
+750d35d69f21019b779dc660b99f24d41e4336b0a156ea6a2528625be8dc8350  tests/test_sync115.py
+342c484ae3def7a698c9e4278cc1938fd9fe6025f91829f453a97db37499d892  research/work-items/re-002-node115-rocksdb-writable-file-writer-sync-115/cases.tsv
+$ python3 -B tools/sync115.py --verify-cases
+300 cases, 0 mismatches
+$ python3 -B tools/sync115.py --live
+PASS artifact digest
+PASS body length 494
+PASS body hash
+PASS source hash (zero 11 census relocations)
+PASS cold body length 87
+PASS cold body hash
+PASS cold source hash (zero 6 relocations)
+PASS main FDE length 0x34
+PASS main FDE initial_location 0x6052800
+PASS main FDE range 0x1ee
+PASS main FDE aug_len 4 (LSDA pointer)
+PASS main LSDA at 0x41ea39
+PASS main LSDA: 3 call-site entries (pads 0x1d6/0x1e2)
+PASS cold FDE length 0x1c
+PASS cold FDE initial_location 0x60527a6
+PASS cold FDE range 0x57
+PASS cold FDE aug_len 4 (LSDA pointer)
+PASS cold LSDA at 0x41ea4d
+PASS cold LSDA: 1 call-site entry, no pad
+PASS 116 main instructions verbatim (116 decoded)
+PASS 20 cold instructions verbatim (20 decoded)
+PASS 8 calls in main: 7 direct + 1 indirect (8 found)
+PASS direct call to Flush 0x6051a20
+PASS direct call to SyncInternal 0x604c900
+PASS 1 operator new[] call (0x63f0e30)
+PASS 3 operator delete[] calls (0x63f0dc0)
+PASS indirect call to vtable slot 12 (use_direct_io)
+PASS 1 ret
+PASS all conditional jumps stay inside the main FDE
+PASS the only out-of-FDE jumps are the two LSDA stubs to .cold
+PASS 26-char prev-error message bytes
+PASS caller census: 11 direct calls, 0 jumps, 0 LEA refs (11 validated)
+PASS model end-to-end (prev-error / flush-fail / direct-io skip / pending_sync clear / ok / seen_error set / sev reset / wrapper-vs-target / throws / bad-alloc / bad-canary)
+33/33 live legs pass
+$ python3 -B tools/run_tests.py --only test_sync115.py
+
+[1/1] test_sync115.py
+..................                                                       [100%]
+18 passed in 3.44s
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 -B "$p/replay.py" work/i18080/prior.tsv
+4d659d3584034625b2e739de4cd96eb6dc28aa9327ccceb3cf4e532e91f0c573 {'rows': 40, 'different': 20, 'sync': 0}
+342c484ae3def7a698c9e4278cc1938fd9fe6025f91829f453a97db37499d892 {'rows': 40, 'different': 0, 'sync': 0}
+A NUL byte at offset 55 of a temporary copy of the prior TSV was rejected
+    assert hashlib.sha256(raw).hexdigest() == expected_hash
+AssertionError
+$ python3 -B "$p/branches.py"
+{'paired': 18, 'mismatch': 0, 'sync': 9, '0x6052883': 12, '0x60527e9': 6}
+bad-canary combinations 1728 {'0x6052883': 852, '0x60527e9': 156, 'flush': 288, '0x60527c2': 432}
+$ python3 -B "$p/nested-guards/unwind/trace.py"
+inner_ok False outer_ok False ['0x63f0d70']
+inner_ok False outer_ok True ['0x63f0d70']
+inner_ok True outer_ok False ['0x63f0a50', '0x63f0d70']
+inner_ok True outer_ok True ['0x63f0a50', '0x63f0a50']

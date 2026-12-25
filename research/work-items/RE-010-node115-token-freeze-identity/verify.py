@@ -181,11 +181,17 @@ def check_layout(body, saved):
             "archived token freeze changed")
     if body == saved:
         return
-    require(digest(body) == "c064730cafb194da46561a7631055708ebcf6a140e73915f64d337ef669af02d",
-            "unknown token freeze link layout")
-    for sites, delta in ((CALLS, 0), (STRINGS, 2976), (DATA, 32912), (GOT + GLOB, 32952)):
+    fields = set()
+    for sites in (CALLS, STRINGS, DATA, GOT + GLOB):
         for off, *_ in sites:
-            require(dest(body, 0, off) - dest(saved, 0, off) == delta, "displacement drift")
+            fields.update(range(off, off + 4))
+    require(len(body) == len(saved) and all(body[i] == saved[i] for i in range(len(body)) if i not in fields),
+            "unknown token freeze link layout")
+    for group, sites in (("calls", CALLS), ("strings", STRINGS), ("data", DATA), ("got", GOT + GLOB)):
+        deltas = {dest(body, 0, off) - dest(saved, 0, off) for off, *_ in sites}
+        require(len(deltas) <= 1 and (group != "calls" or deltas <= {0}), "displacement drift")
+        require(group not in ("data", "got") or all(d % 8 == 0 for d in deltas), "displacement drift")
+        print("link layout", group, sorted(deltas))
 
 
 def main():

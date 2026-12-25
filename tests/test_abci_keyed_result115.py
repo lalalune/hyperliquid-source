@@ -97,7 +97,7 @@ class PacketControls(unittest.TestCase):
         altered = bytearray(self.data)
         altered[off] ^= 1
         with self.assertRaisesRegex(ValueError, 'FDE/header mismatch'):
-            packet.selected_fdes(altered, self.secs)
+            packet.selected_fdes(bytes(altered), self.secs)
 
     def test_corrupted_descriptor_relocation_bytes_are_rejected(self):
         altered = bytearray(self.data)
@@ -491,6 +491,32 @@ class ExactDecodeTransferTest(unittest.TestCase):
             packet.decode_transfer(0x1000, FakeRaw(raw))
         self.assertEqual(packet.decode_transfer(0x1000, raw),
                          ('rel32_call', 0x1000 + 5 - 10))
+
+
+class SectionFdeExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_section_and_fde_fields_refused(self):
+        class Resp(str):
+            pass
+
+        sec = dict(name='.text', type=1, flags=6, address=0x1000,
+                   offset=0, size=32)
+        self.assertIs(packet.section_by_name([sec], '.text'), sec)
+        # An unrelated respelled extra key stays unread.
+        extra = dict(sec)
+        extra[Resp('bogus')] = 1
+        self.assertIs(packet.section_by_name([extra], '.text'), extra)
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in sec.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packet.section_by_name([respelled], '.text')
+        fde = dict(start=0x2000, end=0x2010, lsda=None, role='r')
+        self.assertEqual(packet.lsda_rows(b'\x00', [], fde), [])
+        for field in ('lsda', 'role', 'start', 'end'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in fde.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packet.lsda_rows(b'\x00', [], respelled)
 
 
 if __name__ == '__main__':

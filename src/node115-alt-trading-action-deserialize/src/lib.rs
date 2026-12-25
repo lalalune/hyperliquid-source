@@ -193,6 +193,28 @@ mod tests {
     }
 
     #[test]
+    fn order_builder_without_sub_builder_shares_decodes() {
+        // The signed builder body omits `s` when shares are empty
+        // (action-wire Builder), so the JSON form with only `b`/`f`
+        // must decode the same as an explicit empty `s`.
+        let user = format!("0x{}", "11".repeat(20));
+        for builder in [
+            format!(r#"{{"b":"{user}","f":10}}"#),
+            format!(r#"{{"b":"{user}","f":10,"s":[]}}"#),
+        ] {
+            let text = format!(
+                r#"{{"type":"order","orders":[{{"a":1,"b":true,"p":"2.5","s":"1","r":true,"t":{{"trigger":{{"isMarket":true,"triggerPx":"2.4","tpsl":"sl"}}}}}}],"grouping":"normalTpsl","builder":{builder}}}"#
+            );
+            let Ok(Action::Order(action)) = read(&text) else {
+                panic!("{text}")
+            };
+            let info = action.builder.expect("builder present");
+            assert_eq!(info.f.0, 10);
+            assert!(info.s.is_empty());
+        }
+    }
+
+    #[test]
     fn votes_use_their_wire_letters() {
         let vote = |body: &str| match read(&format!(r#"{{"type":"VoteGlobalAction",{body}}}"#)) {
             Ok(Action::VoteGlobal(vote)) => vote,
@@ -260,33 +282,51 @@ mod tests {
     }
 
     #[test]
+    fn perp_deploy_null_cap_and_null_cancel_all_assets_decode() {
+        // A null cap removes the cap and null cancelAll assets cancel every
+        // asset (action-wire PerpDeploy/SetOpenInterestCaps and ProxyAction).
+        assert!(read(
+            r#"{"type":"perpDeploy","setOpenInterestCaps":[["xyz:ABC",null],["xyz:DEF",5]]}"#
+        )
+        .is_ok());
+        let user = format!("0x{}", "01".repeat(20));
+        assert!(read(&format!(
+            r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["{user}",{{"cancelAll":{{"assets":null}}}}]}}}}}}"#
+        ))
+        .is_ok());
+        assert!(read(&format!(
+            r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["{user}",{{"cancelAll":{{"assets":[7]}}}}]}}}}}}"#
+        ))
+        .is_ok());
+    }
+
+    #[test]
     fn unknown_action_types_are_rejected() {
         assert!(error(r#"{"type":"cancelEverything"}"#).contains("unknown variant"));
         assert!(error(r#"{"cancels":[]}"#).contains("missing field `type`"));
     }
 
     #[test]
-    fn validator_profile_rejects_trailing_segments() {
+    fn validator_profile_ignores_trailing_segments_like_115() {
+        // decode.rs and bytes.rs keep the #115 readers: three segments here, any after them ignored.
+        // The four decoder edits of 2026-12-19 (70aab5258d, 9f2f97903f, fa3460fab7, 7eaa0026c8) changed
+        // registered RE-010-alt-action-deserializers windows; with all four reverted (2026-12-22) the rebuild
+        // reproduces the stored bodies (source-edits-2026-12-22.log in that packet).
         use crate::types::ValidatorProfile;
         let val = format!("0x{}", "11".repeat(20));
         let signer = format!("0x{}", "22".repeat(20));
-
-        let Ok(profile) =
-            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}""#))
-        else {
-            panic!("valid 3-part validator profile must deserialize");
-        };
-        assert_eq!(profile.power, 100);
-        assert_eq!(profile.validator.0 .0, [0x11; 20]);
-        assert_eq!(profile.signer.0 .0, [0x22; 20]);
-
-        assert!(
-            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}-extra""#))
-                .is_err()
-        );
-        assert!(
-            serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}-{signer}-""#))
-                .is_err()
-        );
+        for text in [
+            format!(r#""100-{val}-{signer}""#),
+            format!(r#""100-{val}-{signer}-extra""#),
+            format!(r#""100-{val}-{signer}-""#),
+        ] {
+            let Ok(profile) = serde_json::from_str::<ValidatorProfile>(&text) else {
+                panic!("#115 accepts {text}");
+            };
+            assert_eq!(profile.power, 100);
+            assert_eq!(profile.validator.0 .0, [0x11; 20]);
+            assert_eq!(profile.signer.0 .0, [0x22; 20]);
+        }
+        assert!(serde_json::from_str::<ValidatorProfile>(&format!(r#""100-{val}""#)).is_err());
     }
 }

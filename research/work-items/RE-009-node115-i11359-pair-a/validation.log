@@ -1,0 +1,38 @@
+RE-009 #11359 | bash research/work-items/RE-009-node115-i11359-pair-a/check.sh
+c4db87ea0eec8e557ab3191dcd55b63777366089
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+101ccc7dd3732ecf15ac4fd3aa16d22a465f0d6d0e4b7f92502d52f731ec12fa  src/hl-node/src/checkpoint_root/reserve_accumulators.rs
+0a6957c08810a1a5403d5c44b8e4b253b0d489da5ea5ff12d5e594c5d6b6e9f0  src/hl-node/src/checkpoint_root/ring_maps/trees.rs
+790ed89f4cf5cea1009860de93efdd54412c0d770b5b0e57b5d80fbdcab9101a  src/node115-abci/src/state/state_trackers.rs
+aa455947d7f26442c233fbe7ef79ffe38707fdc5c79e335bf4f3fbb1ad758d38  research/work-items/RE-009-node115-i11359-pair-a/child.rs
+e8573cb356bcba2bf962e8c51a6254cad4d1fce188f715f06e0529fe8d09f1f7  research/work-items/RE-009-node115-i11359-pair-a/verify.py
++ cargo build --quiet --locked --offline -j 1 --lib --manifest-path src/node115-abci/Cargo.toml
++ for pass in child repeat
++ rustc --edition=2024 research/work-items/RE-009-node115-i11359-pair-a/child.rs -L dependency=work/i11359-pair-a/target/debug/deps --extern node115_abci=work/i11359-pair-a/target/debug/libnode115_abci.rlib -o work/i11359-pair-a/child
++ for pass in child repeat
++ rustc --edition=2024 research/work-items/RE-009-node115-i11359-pair-a/child.rs -L dependency=work/i11359-pair-a/target/debug/deps --extern node115_abci=work/i11359-pair-a/target/debug/libnode115_abci.rlib -o work/i11359-pair-a/repeat
++ cmp work/i11359-pair-a/child work/i11359-pair-a/repeat
++ python3 -B research/work-items/RE-009-node115-i11359-pair-a/verify.py
+RE-009-node115-i11359-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+ 0 rows: named=22 positional=1 node=71 0a7588209748ebea3c0d458c27b084c3aeffd150018244965a24903b3dc150a8
+ 1 rows: named=155 positional=56 node=783 e058fe06204b08de07703b61cea2ce5b3c46f2c4126d254d7c6b28cf72a47217
+ 6 rows: named=842 positional=353 node=783 f976e30d4e94508d2a8875c4b3aee59f14f23635cc0426eade56004c24ddf009
+11 rows: named=1515 positional=636 node=783 f161fa3bf917a0e5ec9bbc4d935dff5685975c26e6251d41be2d78c9ac6421ba
+15 rows: named=2037 positional=846 node=783 3b2a43a14e2f734f3050638f27c07d8f4d9be04da64e8d75406b1d22ca03ef9d
+16 rows: named=2172 positional=903 node=783 f94be09b3fdaf101701cf642d88192440ea582137fe65f0371d441e8db8ebef1
+truncated_integer eof_data
+reserved_key marker:c1
+pair_arity invalid_length:1
+duplicate_key custom:duplicate key
+missing_spot missing_field:spot
+wrong_clock invalid_type:bool:false
+negative_named custom:invalid Duration
+negative_positional custom:invalid Duration
+FDEs 57, reached writer/collector entries 47, registry matches 55
+PASS 35 comparisons x (named + positional + compact + digest), 14 accepted reads, 8 rejections, 6 unsupported images

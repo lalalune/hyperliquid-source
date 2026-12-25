@@ -1,0 +1,106 @@
+RE-012 #3927 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE 117c598 2aeaef0..2af0654
+2af015f f20f118350010000 movsd qword ptr [rbx + 0x150], xmm0
+2af0167 c683e001000000 mov byte ptr [rbx + 0x1e0], 0
+2af016e 4c8dbb50010000 lea r15, [rbx + 0x150]
+2af0175 4c89ff mov rdi, r15
+2af0178 488b742418 mov rsi, qword ptr [rsp + 0x18]
+2af017d e8ce08faff call 0x2a90a50
+FDE 116fce4 2a90a50..2a90e0b
+2a90c45 488d0d74659b03 lea rcx, [rip + 0x39b6574]
+2a90c4c 488d7c2420 lea rdi, [rsp + 0x20]
+2a90c51 ff154907a503 call qword ptr [rip + 0x3a50749]
+FDE 13d4374 5cf2150..5cf22e9
+5cf2150 55 push rbp
+5cf2151 4157 push r15
+5cf2153 4156 push r14
+5cf2155 4155 push r13
+5cf2157 4154 push r12
+5cf2159 53 push rbx
+5cf215a 4883ec18 sub rsp, 0x18
+5cf215e 4989ce mov r14, rcx
+5cf2161 4189d4 mov r12d, edx
+5cf2164 4989f5 mov r13, rsi
+5cf2167 4889fb mov rbx, rdi
+5cf216a bf01000000 mov edi, 1
+5cf216f e86c21f9ff call 0x5c842e0
+5cf2174 4989c7 mov r15, rax
+5cf2177 4d01ef add r15, r13
+5cf217a 0f90c0 seto al
+5cf217d 4d85ed test r13, r13
+5cf2180 0f98c1 sets cl
+5cf2183 30c1 xor cl, al
+5cf2185 752a jne 0x5cf21b1
+5cf2187 89d5 mov ebp, edx
+5cf2189 4401e5 add ebp, r12d
+5cf218c 81fd00ca9a3b cmp ebp, 0x3b9aca00
+5cf2192 0f8296000000 jb 0x5cf222e
+5cf2198 49ffc7 inc r15
+5cf219b 0f90c0 seto al
+5cf219e 81c5003665c4 add ebp, 0xc4653600
+5cf21a4 81fd00ca9a3b cmp ebp, 0x3b9aca00
+5cf21aa 0f94c1 sete cl
+5cf21ad 08c1 or cl, al
+5cf21af 747d je 0x5cf222e
+5cf21b1 bf01000000 mov edi, 1
+5cf21b6 e82521f9ff call 0x5c842e0
+5cf21bb 4989c7 mov r15, rax
+5cf21be 4981c700096438 add r15, 0x38640900
+5cf21c5 0f80d5000000 jo 0x5cf22a0
+5cf21cb 89d5 mov ebp, edx
+5cf21cd 81fa00ca9a3b cmp edx, 0x3b9aca00
+5cf21d3 720f jb 0x5cf21e4
+5cf21d5 49ffc7 inc r15
+5cf21d8 0f80c2000000 jo 0x5cf22a0
+5cf21de 81c5003665c4 add ebp, 0xc4653600
+5cf21e4 4c89f7 mov rdi, r14
+5cf21e7 ff155be67e00 call qword ptr [rip + 0x7ee65b]
+5cf21ed 4889442408 mov qword ptr [rsp + 8], rax
+5cf21f2 4889542410 mov qword ptr [rsp + 0x10], rdx
+5cf21f7 488d8a40020000 lea rcx, [rdx + 0x240]
+5cf21fe 488db260010000 lea rsi, [rdx + 0x160]
+5cf2205 a801 test al, 1
+5cf2207 480f45ce cmovne rcx, rsi
+5cf220b 81b99000000000ca9a3b cmp dword ptr [rcx + 0x90], 0x3b9aca00
+5cf2215 754a jne 0x5cf2261
+5cf222e 4c89f7 mov rdi, r14
+5cf2231 ff1511e67e00 call qword ptr [rip + 0x7ee611]
+5cf2237 4889442408 mov qword ptr [rsp + 8], rax
+5cf223c 4889542410 mov qword ptr [rsp + 0x10], rdx
+5cf2241 488d8a40020000 lea rcx, [rdx + 0x240]
+5cf2248 488db260010000 lea rsi, [rdx + 0x160]
+5cf224f a801 test al, 1
+5cf2251 480f45ce cmovne rcx, rsi
+5cf2255 81b99000000000ca9a3b cmp dword ptr [rcx + 0x90], 0x3b9aca00
+5cf225f 7428 je 0x5cf2289
+5cf2261 4c897b60 mov qword ptr [rbx + 0x60], r15
+5cf2265 896b68 mov dword ptr [rbx + 0x68], ebp
+5cf2268 488903 mov qword ptr [rbx], rax
+5cf226b 48895308 mov qword ptr [rbx + 8], rdx
+5cf226f 48c7431002000000 mov qword ptr [rbx + 0x10], 2
+5cf22a0 488d3d1a80c5fa lea rdi, [rip - 0x53a7fe6]
+5cf22a7 488d15e21d7d00 lea rdx, [rip + 0x7d1de2]
+5cf22ae be28000000 mov esi, 0x28
+5cf22b3 ff15b7d47e00 call qword ptr [rip + 0x7ed4b7]
+FDE 13cc9e0 5c842e0..5c843a9
+5c842e0 55 push rbp
+5c842e1 4889e5 mov rbp, rsp
+5c842e4 53 push rbx
+5c842e5 4883ec18 sub rsp, 0x18
+5c842e9 488d75e0 lea rsi, [rbp - 0x20]
+5c842ed ff1555cf8500 call qword ptr [rip + 0x85cf55]
+5c842f3 83f8ff cmp eax, -1
+5c842f6 7449 je 0x5c84341
+5c842f8 488b55e8 mov rdx, qword ptr [rbp - 0x18]
+5c842fc 4881fa00ca9a3b cmp rdx, 0x3b9aca00
+5c84303 730b jae 0x5c84310
+5c84305 488b45e0 mov rax, qword ptr [rbp - 0x20]
+5c84309 4883c418 add rsp, 0x18
+5c8430d 5b pop rbx
+5c8430e 5d pop rbp
+5c8430f c3 ret
+64e13a0 RELATIVE 5cf2150; 64e1248 GLOB_DAT clock_gettime
+overflow when adding duration to instant
+Rust vs flag model 972 mismatches 0 Counter({'1 read(s)': 522, '2 read(s)': 300, 'overflow': 150})
+corrupt 5cf21be 4981c700096438 -> 4981c701096438 mismatches 300

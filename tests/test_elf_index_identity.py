@@ -10,6 +10,7 @@ bare KeyError on a malformed expected artifact, and dropped a dotted
 output prefix's suffix so two prefixes wrote the same files.
 """
 import hashlib
+import mmap
 from pathlib import Path
 import struct
 import sys
@@ -88,10 +89,20 @@ class UnwindIdentityTests(unittest.TestCase):
             with self.subTest(**kwargs):
                 with self.assertRaises(ValueError):
                     sections(build(**kwargs))
-        for data in (bytearray(build()), 'ELF', None, 42):
+        for data in ('ELF', None, 42, list(build())):
             with self.subTest(data=type(data).__name__):
                 with self.assertRaises(ValueError):
                     sections(data)
+
+    def test_section_table_reads_every_image_type(self):
+        # Corruption controls edit a bytearray and several tools map the target.
+        image = build()
+        expected = sections(image)
+        self.assertEqual(sections(bytearray(image)), expected)
+        self.assertEqual(sections(memoryview(image)), expected)
+        with mmap.mmap(-1, len(image)) as mapped:
+            mapped[:] = image
+            self.assertEqual(sections(mapped), expected)
 
 
 class ReleaseAndGenerateIdentityTests(unittest.TestCase):

@@ -1,9 +1,9 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-data-inventory/coverage.py
-addresses 1939
+addresses 2481
 snapshot: .data other                          0 of     4 covered by a data window
-snapshot: .data.rel.ro location                0 of   155 covered by a data window
-snapshot: .data.rel.ro pointer-table           0 of   165 covered by a data window
-snapshot: .data.rel.ro vtable                  0 of   255 covered by a data window
-snapshot: .rodata constant                   522 of  1360 covered by a data window
-snapshot: covering window component {'action-wire': 8, 'fees': 1, 'library:foundation': 9, 'orderbook': 504}
-coverage.tsv 7ebba655d9661ff846e532a45c8ba4210b86e48e76284a4e97f7209073dd06cb
+snapshot: .data.rel.ro location              184 of   184 covered by a data window
+snapshot: .data.rel.ro pointer-table         205 of   213 covered by a data window
+snapshot: .data.rel.ro vtable                298 of   340 covered by a data window
+snapshot: .rodata constant                  1654 of  1740 covered by a data window
+snapshot: covering window component {'abci': 6, 'action-wire': 103, 'assets': 61, 'bridge': 1, 'consensus': 2, 'dex-registry': 9, 'evm': 6, 'exchange': 8, 'fees': 2, 'foundation': 22, 'info-api': 1, 'l1-shared': 4, 'library:action-wire': 37, 'library:bridge': 5, 'library:foundation': 321, 'library:l1-shared': 2, 'library:orderbook': 47, 'library:serialization': 8, 'library:storage': 6, 'library:vaults': 1, 'orderbook': 1676, 'risk': 8, 'serialization': 2, 'vaults': 3}
+coverage.tsv bd4997e41db3d0b70a4cdd020aebfce752ca1303a29a697dd65d94db5b6b293d

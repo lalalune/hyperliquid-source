@@ -52,6 +52,10 @@ WITNESSES = {
 def require(condition, message):
     if type(condition) is not bool or type(message) is not str:
         raise ValueError('require requires exact bool condition and str message')
+    try:
+        message.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('require requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 
@@ -64,6 +68,13 @@ def _section(sec, fields):
     # negative offset return a negative file offset (which a later
     # slice reads from the end of the buffer).
     if type(sec) is not dict or any(type(key) is not str for key in sec):
+        raise ValueError('section requires exact dict with exact str keys')
+    try:
+        for key in sec:
+            key.encode("utf-8")
+        if type(sec.get('name')) is str:
+            sec['name'].encode("utf-8")
+    except UnicodeEncodeError:
         raise ValueError('section requires exact dict with exact str keys')
     for field in fields:
         if field not in sec:
@@ -129,6 +140,11 @@ def relocation_targets(data, secs, wanted):
 def extract(data, *, expected_digest=TARGET_SHA256):
     if type(data) is not bytes or (expected_digest is not None and type(expected_digest) is not str):
         raise ValueError('extract requires exact bytes data and str expected_digest')
+    if expected_digest is not None:
+        try:
+            expected_digest.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError('extract requires exact bytes data and str expected_digest')
     digest = hashlib.sha256(data).hexdigest()
     if expected_digest is not None:
         require(len(data) == TARGET_SIZE and digest == expected_digest,
@@ -228,6 +244,14 @@ def extract(data, *, expected_digest=TARGET_SHA256):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--binary', type=Path, default=TARGET)

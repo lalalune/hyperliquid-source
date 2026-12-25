@@ -1,49 +1,72 @@
-# RE-012-i3929-hl-node-docker-delivery
+# RE-012 · Docker delivery of `hl-node` with RocksDB and OpenSSL (RR-07)
 
-Offline reproducible Linux/amd64 Docker build, full 100%-permissive SBOM license closure, bundled third-party notice verification, and container acceptance evidence for Issue `#3929` targeting Linux x86-64 node `#115`.
+- Component: `src/hl-node` image; issue #3929, release requirement 7. It also repeats the container part of RR-05 and RR-09.
+- Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Source: commit `52e0d59c4936ee2545b9beb19437cdde18b7e3de`.
+- Status: delivery check of existing reconstructions, and a repair of the shipped notices. It has no new target observation and
+  requests no gate. The captured node was not run.
 
-- **Target artifact:** `artifacts/node/115/hl-node`
-- **Target SHA-256:** `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- **Dockerfile:** `src/hl-node/Dockerfile` (SHA-256 `fef5232d6aded603edd721907496455c181b17d385a3ba8b715fdd6760fb58eb`)
-- **Cargo workspace lock:** `src/hl-node/Cargo.lock` (SHA-256 `2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c`)
+## Question
 
-## Verified Supply-Chain & License Closure (`sbom.json`)
+The previous run (`319336771e`, 385 packages) predates native RocksDB and OpenSSL. Does `src/hl-node/Dockerfile` still build without a
+network, give the same binary twice, ship the needed notices, and run?
 
-- **Total locked Cargo packages:** `385`
-- **Linked top-level `src/*` directories:** `323` (**100% of compatible first-party library crates in `src/*`**; `unlinked_compatible_library_crates = 0`; remaining `40` unlinked top-level `src/*` crates are classified in `bom.json`: `{'binary_only_probe': 37, 'incompatible_pinned_probe': 2, 'symbol_name_collision_probe': 1}`)
-- **Remote source packages (`source != null`):** `0`
-- **Vendored crates missing permissive license:** `0`
-- **First-party crates missing permissive license:** `0` (100% permissive license closure across all `385` locked packages)
-- **License errors:** `0`
-- **Bundled runtime image notices (`/usr/share/doc/hl-node`):** root MIT `LICENSE` + 6 Rust 1.95.0 stdlib/backtrace HTML notices + non-empty license notices for all **37/37** linked vendored crates (`missing=0`)
-- **Unsafe code audit:** `#![forbid(unsafe_code)]` enforced in `src/hl-node/src/{lib,main}.rs`
+## Result
 
-## Verified Reproducible Linux/amd64 Docker Build & Acceptance (`container-acceptance.log`)
+Yes, with one repair to the notices. [container-acceptance.log](container-acceptance.log) and
+[container-trades.log](container-trades.log) hold the output.
 
-Two independent `--no-cache --network=none --platform=linux/amd64` builds (`SOURCE_DATE_EPOCH=1704067200`, Docker `29.7.0`, pinned `rust:1.95.0-bookworm@sha256:...` + `ubuntu:24.04@sha256:...`, zero proprietary `hl-visor`/`hl-node` downloads):
+| Check | Result |
+| --- | --- |
+| Two builds with `--no-cache --network=none`, one after the other | same binary, SHA-256 `d048ac56bc12f3511588d235ae1d85929afe6eb0f0f6334817203f708404b2cb`, and same notices |
+| Build time | the second build took 1,667 s, with four jobs on a machine shared with two test suites |
+| Builder image | needs no change: `librocksdb-sys` has stored bindings for this target, so libclang is not used |
+| Shared libraries | the 7 of #115, all present in the pinned `ubuntu:24.04` |
+| Notices in `/usr/share/doc/hl-node` | 64 of 64 linked vendored packages, the MIT licence, and 7 files for the Rust standard library |
+| Run as UID 10000, read-only root, no capabilities, no network | `/health`, `/info`, `/evm`; a request over 1 MiB gets 413; `POST /shutdown` exits 0 |
+| Restart from the volume, and after SIGKILL | same state root |
+| Corrupt `lt_hashes.json` | refused with exit code 4 |
+| Two containers | the follower fetches three blocks with a trade and a funding payment, and keeps root and account state after a kill |
 
-- **Trial 1 image ID:** `sha256:24456df63c29323f1b01cae59da07041d0d8e82c068c8bebda17feacb2ff595b`
-- **Trial 2 image ID:** `sha256:2f6a77482f0373b7217b8765d69d8bfa2b64fc83ebadb35baccd107f86f2ba68`
-- **Byte-identical `/usr/local/bin/hl-node` SHA-256 (both trials):** `05c035bf7fe0dc9c5a29087d70c191997593b8b659a4f3ba21505a0ff63730fe`
-- **Unprivileged runtime identity:** `uid=10000(hluser) gid=10000(hluser)`
-- **Dynamic linkage (`ldd /usr/local/bin/hl-node`):** `libgcc_s.so.1`, `libc.so.6`, `ld-linux-x86-64.so.2`
-- **Third-party notices (`/usr/share/doc/hl-node`):** `notices_root_license=OK`, `rust_stdlib_notices=6`, `vendored_packages=37`, `missing=0`
-- **Boot #1 (`--network=none` + persistent volume):**
-  - `GET /health` -> HTTP `200 OK`
-  - `POST /info` (`exchangeStatus`, `spotMeta`, `extraAgents`, `openOrders`) -> HTTP `200 OK` (`clearinghouseState` fail-closed HTTP `500` when state unloaded)
-  - `POST /evm` (`eth_chainId`) -> HTTP `200 OK` (`0x3e6`)
-  - `POST /evm` (JSON-RPC 2.0 batch `[eth_chainId, eth_blockNumber]`) -> HTTP `200 OK`
-  - `POST /evm` (oversized `Content-Length: 1048577 > 1 MiB`) -> HTTP `413 Payload Too Large`
-  - `POST /shutdown` -> HTTP `200 OK`, clean checkpoint flush (`checkpoint/0/*`), container exit code `0`
-- **Boot #2 (clean restart recovery from persistent volume):**
-  - `GET /health` -> HTTP `200 OK`, `POST /shutdown` -> exit `0`
-- **Boot #3 (`SIGKILL` crash-restart recovery, matching `STOPSIGNAL SIGKILL`):**
-  - `docker kill -s SIGKILL` -> exit `137`, subsequent restart `GET /health` -> HTTP `200 OK`, `POST /shutdown` -> exit `0`
-- **Negative control (corrupted `lt_hashes.json`):**
-  - Fail-closed startup rejection -> exit code `4`
+This is the second run of the packet. The first, on commit `a1b7eedacf5c`, came before `shlex` was linked and before later engine changes.
 
-## Honest Remaining Scope Boundaries (`docs/SCOPE.md`)
+- The first try of build 2 ended after 77 s, before any compilation, with "frontend grpc server closed unexpectedly" from BuildKit on
+  a loaded machine. It was started again from the same source archive (SHA-256 `8d64b340…`).
+- With the block data of the first run, the follower refused the blocks: it computed another state root for height 4 than they state.
+  Data written by `seed.rs` from this commit has the computed root, and the run passes. Roots 1 and 2 are the same in both sets, 3 and 4
+  are not. So the data must come from the same source as the image. Which engine change moved root 3 was not looked up.
 
-- Live Hyperliquid Mainnet/Testnet peer sync requires explicit operator authorization and is intentionally NOT performed in offline acceptance.
-- `RR-06` full executable parity (real `librocksdb` storage linkage and TLS/live peer networking matching `#115` `DT_NEEDED` system libraries `libstdc++`, `libssl`, `libcrypto`, `libm`) remains open and is recorded honestly in `ldd` output above.
-- Component-level whole-ELF `identity` gates in `research/progress.json` remain governed by `make catalogue` and full-scope binary-equivalence evidence; this packet proves offline source-built integration, license/notice closure, and reproducible container delivery only.
+- `sbom.json` describes the built commit, with `src/hl-node/Cargo.lock` `227678dc…`. A later lock adds the missing `l1-shared` edge of
+  `node115-scale-zero-caller`. No image was built with it.
+
+## Repaired: notices that only a source header states
+
+`collect-notices.sh` copied licence files only. Three groups of compiled files have a notice that binary copies must include, but that no
+licence file repeats: xxHash and XXPH3 in RocksDB (Yann Collet, BSD-2-Clause), the C interface of snappy (Martin Gieseking, BSD-3-Clause) and
+divsufsort in zstd (Yuta Mori, MIT). The script now also copies four of these source files. `tests/test_hl_node_notices_115.py` derives the
+holders from the recorded list of compiled files and fails without the copies.
+
+## Repeat
+
+```sh
+mkdir -p work
+git ls-files -z -- LICENSE src rust-toolchain.toml | tar -cf work/context.tar --null -T -
+for t in 1 2; do docker build --no-cache --platform linux/amd64 --network none --build-arg SOURCE_DATE_EPOCH=1704067200 \
+    -t hl-node115:$t -f src/hl-node/Dockerfile - < work/context.tar; done
+p=research/work-items
+bash $p/RE-012-i3929-hl-node-docker-delivery/acceptance.sh hl-node115:1 hl-node115:2 "$(git rev-parse HEAD)"
+bash $p/RE-012-i3929-container-trades/acceptance.sh hl-node115:2 "$PWD/work/data"     # data from its seed.rs
+python3 $p/RE-012-i3929-hl-node-docker-delivery/verify.py
+```
+
+Do not run the two builds at the same time. BuildKit can share equal steps between running builds, and they would not be independent.
+
+## Limits
+
+- The image IDs differ. Only the binary and the notices are claimed to be reproducible.
+- The binary is also not that of a build on the host, whose paths and C++ compiler are different.
+- `RE-012-i3929-container-sync/acceptance.sh` no longer runs with this image: it reads orders from `webData2`, which the node now refuses
+  while its state is not loaded. `container-trades` covers sync, restart and corruption.
+- The notice test uses the compiled files recorded for the RocksDB crate alone. `hl-node` links the same vendored versions.
+- State roots are those of this engine. Blocks come from a trusted local peer. Live networking stays disabled (RR-08).

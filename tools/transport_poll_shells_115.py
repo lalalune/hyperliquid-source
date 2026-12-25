@@ -45,6 +45,10 @@ class Fault(Exception):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -1127,6 +1131,14 @@ def emit(out, result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True, type=Path)
     args = ap.parse_args(argv)

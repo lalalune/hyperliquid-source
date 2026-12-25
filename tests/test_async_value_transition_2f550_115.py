@@ -315,6 +315,64 @@ def test_env_and_events_must_be_exact():
           and env.copy == 0.0 and len(events) == 2)
 
 
+
+def test_base_exception_unwinds_run_the_pads():
+    # The helper/destructor/poison pads caught only Exception:
+    # a helper raising KeyboardInterrupt left the slot live and
+    # state at 3 (next resume re-enters the helper arm instead
+    # of the panicking guard), and a destructor raising
+    # SystemExit skipped the +0x28 release. The pads run on
+    # BaseException too; terminal cleanup panics still bypass.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        env = Env(state=3, tag=3)
+        events, drops = [], []
+        def helper(*_):
+            raise error
+        try:
+            transition(env, helper, None, events,
+                       on_drop=drops.append)
+        except BaseException as exc:
+            check("helper BaseException identity", exc is error)
+        else:
+            raise AssertionError("helper BaseException swallowed")
+        check("helper BaseException drops slot and poisons",
+              drops == [ARC_DTOR_FLAG_CLEAR, RELEASE]
+              and env.arc_count == 0 and env.state == 2
+              and events[-1] == "state := 2; resume unwind")
+        # False verdict, destructor itself raises BaseException:
+        # the +0x28 release still runs exactly once, then poison.
+        env = Env(state=3, tag=3)
+        events, drops = [], []
+        def on_drop(addr):
+            drops.append(addr)
+            if addr == ARC_DTOR_FLAG_CLEAR:
+                raise error
+        try:
+            transition(env, helper_false, None, events,
+                       on_drop=on_drop)
+        except BaseException as exc:
+            check("destructor BaseException identity", exc is error)
+        else:
+            raise AssertionError("destructor BaseException swallowed")
+        check("destructor BaseException still releases +0x28",
+              drops == [ARC_DTOR_FLAG_CLEAR, RELEASE]
+              and env.state == 2)
+        # Second BaseException during cleanup is terminal.
+        env = Env(state=3, tag=3)
+        events = []
+        def on_drop_both(addr):
+            raise error
+        try:
+            transition(env, helper_false, None, events,
+                       on_drop=on_drop_both)
+        except CleanupPanic:
+            check("cleanup BaseException panics",
+                  env.state == 3
+                  and events[-1].startswith("cleanup panic"))
+        else:
+            raise AssertionError("cleanup BaseException resumed")
+
+
 def main():
     check("routine address", ROUTINE == 0x5A2F550)
     check("jump table", JUMP_TABLE == 0x938F54)
@@ -499,6 +557,7 @@ def main():
 
     test_read_fields_must_be_exact_ints()
     test_env_and_events_must_be_exact()
+    test_base_exception_unwinds_run_the_pads()
 
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))

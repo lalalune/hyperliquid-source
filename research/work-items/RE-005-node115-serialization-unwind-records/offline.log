@@ -1,0 +1,796 @@
+$ git rev-parse --short HEAD
+35feb19c03
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/collect.py $TMPDIR/uw   (2026-12-22, the first 73 lines of packets.txt at the time, about 25 min, rustc 1.95.0)
+RE-005-i3907-serialization-drop-and-vec-decode-wave1 rc=0 66s objects=50
+RE-005-i3907-serialization-drops-and-decoders-wave2 rc=0 37s objects=23
+RE-005-i3907-serialization-size-encoders-wave1 rc=0 9s objects=1
+RE-005-i3907-serialization-vec-decoders-and-encoders-wave3 rc=0 37s objects=25
+RE-005-node115-bincode-fork-cgu-reloc-placements rc=0 37s objects=24
+RE-005-node115-bincode-fork-cross-cgu-reloc-placements rc=0 15s objects=3
+RE-005-node115-bincode-fork-owned-element-decoders rc=0 79s objects=57
+RE-005-node115-bincode-fork-residual-reloc-placements rc=0 14s objects=2
+RE-005-node115-bincode-fork-vec-encode-reloc-placements rc=1 80s objects=29
+RE-005-node115-serialization-abci-greeting-decode-from-slice rc=0 38s objects=37
+RE-005-node115-serialization-addr20-signature-decode rc=0 4s objects=1
+RE-005-node115-serialization-addr20-u64-decode rc=0 5s objects=1
+RE-005-node115-serialization-address20-reader rc=0 1s objects=8
+RE-005-node115-serialization-address-set-encoders rc=0 6s objects=24
+RE-005-node115-serialization-batch-cleanup rc=0 1s objects=8
+RE-005-node115-serialization-block-record-writers rc=0 6s objects=24
+RE-005-node115-serialization-box-record3-decode rc=0 33s objects=37
+RE-005-node115-serialization-client-owners rc=0 1s objects=11
+RE-005-node115-serialization-client-specialization rc=0 1s objects=12
+RE-005-node115-serialization-codec-wave4 rc=0 12s objects=39
+RE-005-node115-serialization-codec-wave5 rc=0 12s objects=53
+RE-005-node115-serialization-codec-wave6 rc=0 10s objects=41
+RE-005-node115-serialization-composite-vec-encoders rc=0 4s objects=1
+RE-005-node115-serialization-datetime-decode rc=0 33s objects=57
+RE-005-node115-serialization-encode-to-vec rc=0 10s objects=33
+RE-005-node115-serialization-enum3-size-encode rc=0 3s objects=1
+RE-005-node115-serialization-enum-size-encoders rc=0 14s objects=34
+RE-005-node115-serialization-envelope12-vec rc=0 4s objects=24
+RE-005-node115-serialization-evmkvs-decode-from-slice rc=0 39s objects=37
+RE-005-node115-serialization-forward-frame-encoders rc=0 12s objects=35
+RE-005-node115-serialization-gossip-request-writer rc=0 10s objects=25
+RE-005-node115-serialization-greeting-hash rc=0 1s objects=24
+RE-005-node115-serialization-greeting-maps rc=0 1s objects=12
+RE-005-node115-serialization-greeting-signature rc=0 1s objects=7
+RE-005-node115-serialization-grouped-records rc=0 1s objects=16
+RE-005-node115-serialization-header-pair rc=0 13s objects=47
+RE-005-node115-serialization-heartbeat-snapshot rc=0 2s objects=27
+RE-005-node115-serialization-key32-arc-vec-decode rc=0 39s objects=39
+RE-005-node115-serialization-l1map-validator-decode rc=0 38s objects=47
+RE-005-node115-serialization-msg rc=0 1s objects=13
+RE-005-node115-serialization-msg-joint rc=0 3s objects=18
+RE-005-node115-serialization-newtype-u8x32-decode rc=0 5s objects=1
+RE-005-node115-serialization-paired-maps rc=0 1s objects=16
+RE-005-node115-serialization-peer-entry-decode rc=0 38s objects=37
+RE-005-node115-serialization-peer-row-encoders rc=0 7s objects=27
+RE-005-node115-serialization-proof-block rc=0 1s objects=5
+RE-005-node115-serialization-qc-inline-votes rc=0 1s objects=16
+RE-005-node115-serialization-qc-outlined-votes rc=0 1s objects=16
+RE-005-node115-serialization-relocations-raw-equal rc=0 5s objects=0
+RE-005-node115-serialization-relocations-raw-equal-wave2 rc=0 8s objects=0
+RE-005-node115-serialization-rpc-response rc=0 1s objects=17
+RE-005-node115-serialization-shared-blob rc=0 1s objects=3
+RE-005-node115-serialization-signed-bundle rc=0 1s objects=16
+RE-005-node115-serialization-signed-deque-encoders rc=0 7s objects=34
+RE-005-node115-serialization-signed-heartbeat rc=0 1s objects=12
+RE-005-node115-serialization-signed-pair rc=0 1s objects=10
+RE-005-node115-serialization-signed-rows rc=1 1s objects=0
+RE-005-node115-serialization-size-frontier-wave1 rc=0 14s objects=32
+RE-005-node115-serialization-size-record-encoders rc=0 10s objects=35
+RE-005-node115-serialization-three-codecs rc=0 18s objects=39
+RE-005-node115-serialization-timeout-inline-votes rc=0 2s objects=24
+RE-005-node115-serialization-tree-encoders rc=0 7s objects=23
+RE-005-node115-serialization-u64-key32-decode-from-slice rc=0 36s objects=37
+RE-005-node115-serialization-u8x2048-inline-usize-pair-decode rc=0 37s objects=37
+RE-005-node115-serialization-u8x2048-usize-pair-decode rc=0 3s objects=1
+RE-005-node115-serialization-upstream-seq-varint rc=0 20s objects=0
+RE-005-node115-serialization-vec-key32-arc-decode rc=0 38s objects=50
+RE-005-node115-serialization-vec-t96-decode rc=0 34s objects=39
+RE-005-node115-serialization-vec-u8-decode-232bd60 rc=0 29s objects=41
+RE-005-node115-serialization-vec-u8-decode-5824b60 rc=0 30s objects=1
+RE-005-node115-serialization-vec-u8-decode-narrowing rc=0 127s objects=0
+RE-005-node115-serialization-vec-writer-twins rc=0 17s objects=40
+RE-005-node115-serialization-vote-triples rc=0 1s objects=6
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/collect.py $TMPDIR/uw <the last three lines of packets.txt>
+RE-005-node115-serialization-header-pair@split.py rc=0 19s objects=70
+RE-005-node115-serialization-header-inline-address@replay.py rc=0 14s objects=68
+RE-005-node115-resolve-serialization-58235d0-proof@build.sh rc=1 0s objects=2
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --write $TMPDIR/uw/*
+0x16087a0	2381	equal	RE-005-node115-bincode-fork-cgu-reloc-placements	761f62b3a2cf3677	_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hb8613edd1fe8eb59E
+0x1609100	513	equal	RE-005-node115-bincode-fork-cgu-reloc-placements	761f62b3a2cf3677	_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5f29d4d978595143E
+0x1609930	47	equal	RE-005-node115-bincode-fork-cgu-reloc-placements	761f62b3a2cf3677	_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hff6dfeecc4fa0b4aE
+0x1609a40	44	equal	RE-005-node115-bincode-fork-cgu-reloc-placements	3ac62e7d0f3021b5	_RNvXse_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_9ErrorKindNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+0x1609a70	58	equal	RE-005-node115-bincode-fork-cgu-reloc-placements	761f62b3a2cf3677	_ZN67_$LT$bincode_cgu_lib..DecodeError$u20$as$u20$core..fmt..Display$GT$3fmt17h3e928af5ca3160bdE
+0x22faa70	48	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	997a3c507959d947	_ZN4core3ptr106drop_in_place$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$17h6e39ee7536e69245E
+0x232b1b0	89	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs0_NtCs4j20JkY2wRI_12bincode_fork2dehNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x232b4e0	885	equal	RE-005-node115-bincode-fork-owned-element-decoders	ed22d2a1ffb55ca4	_ZN90_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h5fe0b8d0b9793d41E
+0x232bc10	327	padding	RE-005-node115-bincode-fork-vec-encode-reloc-placements	ef57418567cf46c7	_ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE
+0x232bd60	295	padding	RE-005-node115-serialization-vec-u8-decode-232bd60	ee0ca2993b0a93b5	_RINvNtCskXugAcv34E5_12bincode_fork6vecmod15decode_vec_withhINtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app
+0x232be90	687	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h7bad474107769804E
+0x232c140	635	call-site-ranges	RE-005-i3907-serialization-drop-and-vec-decode-wave1	997a3c507959d947	_ZN12bincode_fork15decode_vec_with17h228325497149fea5E
+0x232c3c0	555	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h5aabfe4a7b8984c9E
+0x232c5f0	687	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h7bad474107769804E
+0x232c8a0	693	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h3c238a428481dd1dE
+0x232cb60	547	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h0ca295b0dfb7aff8E
+0x232cd90	578	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17hafa49f1f6df3228eE
+0x232cfe0	642	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17ha8b7aba4673ce3eaE
+0x232d270	687	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h7bad474107769804E
+0x232d520	547	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h0ca295b0dfb7aff8E
+0x232d750	347	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN73_$LT$bincode_fork..VecBeFlag$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17hb41a4b229f105e41E
+0x232dae0	591	equal	RE-005-node115-bincode-fork-owned-element-decoders	afa92352dda08dc2	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h830a8867d5f5eb75E
+0x232dd30	605	equal	RE-005-node115-serialization-vec-key32-arc-decode	5a338a6e34986aea	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h1bc063586ea72a1dE
+0x2455370	428	equal	RE-005-node115-serialization-addr20-signature-decode	ad894c4a208cc16a	addr_sig
+0x24e80f0	428	equal	RE-005-node115-serialization-addr20-signature-decode	ad894c4a208cc16a	addr_sig
+0x26e2c30	579	equal	RE-005-node115-serialization-datetime-decode	6a9eb208ca791ba1	_RINvXs5_Csc2YRsVa4Jcd_12bincode_forkINtNtCsluQWhG5dMYH_6chrono8datetime8DateTimeNtNtNtBD_6offset3utc3UtcENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECs6LIDfvrHDC7_3app
+0x26e5710	456	padding	RE-005-node115-serialization-codec-wave4	8deaf10d18615546	_RINvXs8_Cs4j20JkY2wRI_12bincode_forkTNtNtCsjWwcjhVAHE5_10peer_entry13gossip_config6NodeIpNtNtBD_10gossip_rpc20PeerConnectionStatusENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBD_
+0x2702610	278	padding	RE-005-node115-serialization-block-record-writers	674c10c1aeb90d93	_RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair
+0x2702730	205	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN57_$LT$app..TwoNiches32$u20$as$u20$bincode_fork..Encode$GT$6encode17h5cfffe152a543e39E
+0x2702800	856	equal	RE-005-node115-serialization-heartbeat-snapshot	1e6c15e5efa5be75	_RINvXs2_Cs6qLrfgYOrCK_4nodeNtB6_8SnapshotNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBF_11SliceReaderEB6_
+0x2706b60	1073	equal	RE-005-node115-serialization-msg-joint	b229123001b01d8f	_RINvCs6qLrfgYOrCK_4node7messageINtCs4j20JkY2wRI_12bincode_fork11DecoderImplNtBw_11SliceReaderNtBw_13ConfigurationEEB2_
+0x2706fa0	1086	equal	RE-005-node115-serialization-msg-joint	b229123001b01d8f	_RINvCs6qLrfgYOrCK_4node4pairINtCs4j20JkY2wRI_12bincode_fork11DecoderImplNtBt_11SliceReaderNtBt_13ConfigurationEEB2_
+0x27073e0	638	padding	RE-005-node115-serialization-client-specialization	aa7d90ab381a5f0a	_RNvCs6qLrfgYOrCK_4node6client
+0x2707930	353	equal	RE-005-node115-serialization-greeting-maps	c9da4cc5c4c9eecd	_RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_5GroupNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBC_11SliceReaderEB6_
+0x27392f0	634	equal	RE-005-node115-serialization-heartbeat-snapshot	0979685ad5e1e9cf	_RINvXs_NtCs6qLrfgYOrCK_4node4pairNtB5_4PairNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBH_11SliceReaderEB7_
+0x2787fd0	118	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj14_INtB2_11EncoderImplNtNtB2_5write9VecWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x2788050	151	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	ce2809f6eb9a2c8a	_RINvXs1_NtCs4j20JkY2wRI_12bincode_fork3encAyj4_NtB6_6Encode6encodeINtB6_11EncoderImplNtNtB6_5write10SizeWriterNtB8_13ConfigurationEECs2KtEIk7Qijg_8caller_c
+0x27880f0	43	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj20_INtB2_11EncoderImplNtNtB2_5write10SizeWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x2788120	120	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj20_INtB2_11EncoderImplNtNtB2_5write9VecWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x282daa0	1000	padding	RE-005-node115-serialization-proof-block	b64d0b78c81896e2	_RINvXs3_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_9BlockWireNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB18_11DecoderImplNtB18_11SliceReaderNtB18_13ConfigurationEEBa_
+0x2831880	744	equal	RE-005-node115-serialization-proof-block	b64d0b78c81896e2	_RINvXs2_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_11CommitProofNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB1b_11DecoderImplNtB1b_11SliceReaderNtB1b_13ConfigurationEEBa_
+0x29356c0	228	equal	RE-005-node115-serialization-addr20-u64-decode	5b09fa7eacef2eba	_RINvXs0_CscXhAL1GJQcU_4pairNtB6_1SNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBy_11SliceReaderEB6_
+0x29357b0	428	equal	RE-005-node115-serialization-addr20-signature-decode	ad894c4a208cc16a	addr_sig
+0x2935960	375	equal	RE-005-node115-serialization-addr20-signature-decode	ad894c4a208cc16a	addr_u64_sig
+0x2941350	115	equal	RE-005-node115-serialization-greeting-hash	cc08dd7868be1c50	_RINvXNtCs6qLrfgYOrCK_4node4lastNtB3_4LastNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_
+0x2a01180	374	equal	RE-005-node115-serialization-vec-writer-twins	a9c838bc165b57d2	three_size
+0x2a01300	597	padding	RE-005-node115-serialization-vec-writer-twins	a9c838bc165b57d2	three_vec
+0x2a95010	48	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	997a3c507959d947	_ZN4core3ptr106drop_in_place$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$17h6e39ee7536e69245E
+0x2aa0ec0	256	equal	RE-005-i3907-serialization-drops-and-decoders-wave2	fe74f19ed4ab920e	_ZN4core3ptr53drop_in_place$LT$ser_drops_decoders_w2..Struct2aa$GT$17h281b72ee09ad6b4eE
+0x2ac2f30	95	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	fc1e87b32476ce68	_ZN4core3ptr37drop_in_place$LT$app_cgu2..Drop95$GT$17h43b4591f720a8df6E
+0x2b6aea0	3145	equal	RE-005-node115-serialization-msg	d2c8204dfc0ff14a	_RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_6PacketNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBC_11DecoderImplNtBC_11SliceReaderNtBC_13ConfigurationEEB5_
+0x2cd6aa0	817	equal	RE-005-node115-serialization-enum-size-encoders	9cf8b9cd259426d3	_RINvXNtCs5IUjQ2pnOSt_13enum6_ordered7m_outerNtB3_5Enum6NtCs6JkjE7E9p7T_10size_model6Encode6encodeNtBT_5SizerEB5_
+0x2cd6de0	1305	equal	RE-005-node115-serialization-vec-writer-twins	40e1b599c8f45a7c	_RINvXNtCscAEuU5ehQ2G_3app7m_outerNtB3_5Enum6NtCs6JkjE7E9p7T_10size_model6Encode6encodeNtBI_5VecerEB5_
+0x2cd7960	89	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs0_NtCs4j20JkY2wRI_12bincode_fork2dehNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x2cd79c0	243	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs1_NtCs4j20JkY2wRI_12bincode_fork2demNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x2cd7ac0	229	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs2_NtCs4j20JkY2wRI_12bincode_fork2deyNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x2cd7bb0	229	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs3_NtCs4j20JkY2wRI_12bincode_fork2dejNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x2cd7ca0	115	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de15decode_u8_arrayKj20_NtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x2cd7d20	102	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de15decode_u8_arrayKj14_NtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x2cd7d90	540	equal	RE-005-node115-bincode-fork-residual-reloc-placements	aa04323f3735a7e9	_ZN5limbs5limbs17hc7ba669c3256bd76E
+0x2cd9710	308	padding	RE-005-node115-serialization-u8x2048-inline-usize-pair-decode	fa7e1600843ff9be	_RINvXNtCskE4R78MFThr_3app3msgNtB3_1SNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBA_11DecoderImplNtBA_11SliceReaderNtBA_13ConfigurationEEB5_
+0x2cdc130	1697	padding	RE-005-node115-serialization-header-inline-address@replay.py	721d8c359d6d3a1e	_RNvMNtNtNtCs5o8q5Nv5Q8C_4node9consensus12client_block2bhNtB2_11BlockHeader6decode
+0x2ce1730	602	equal	RE-005-node115-serialization-codec-wave5	dba659d70bda96b2	_RINvXCsfyK77O4Mm3x_2l1NtB3_12GossipStatusNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB3_
+0x2ce1dc0	3186	equal	RE-005-node115-serialization-greeting-hash	3ba7bb61eed5cd5e	_RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_
+0x2ceaf00	920	padding	RE-005-node115-serialization-codec-wave5	32326fe1efdfbfb0	_RINvXs_CsfyK77O4Mm3x_2l1NtB5_18AbciStreamGreetingNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBN_11DecoderImplNtBN_11SliceReaderNtBN_13ConfigurationEEB5_
+0x2cf04a0	741	equal	RE-005-node115-serialization-heartbeat-snapshot	09204d1251348f4b	_RINvXs1_Cs6qLrfgYOrCK_4nodeNtB6_6PrefixNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBD_11SliceReaderEB6_
+0x2dd25f0	453	equal	RE-005-node115-serialization-greeting-maps	c9da4cc5c4c9eecd	_RINvXNtNtCs6qLrfgYOrCK_4node4pair4mapsNtB5_6ProofsNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBO_11SliceReaderEB7_
+0x2dd27c0	445	equal	RE-005-node115-serialization-greeting-maps	c9da4cc5c4c9eecd	_RINvXCs6qLrfgYOrCK_4nodeNtB3_7WeightsNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBB_11SliceReaderEB3_
+0x2dd2980	599	equal	RE-005-node115-serialization-codec-wave5	41bffa5863992e81	_RINvXs_CsfyK77O4Mm3x_2l1INtB5_3MapNtCs4yl8gpUj1E0_11types_crate6NodeIpNtBy_20PeerConnectionStatusENtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB1A_11DecoderImplNtB1A_11SliceReaderNtB1A_13ConfigurationEEB5_
+0x2e37230	296	equal	RE-005-node115-serialization-key32-arc-vec-decode	3913af33f62be2c1	_RINvXs_CskE4R78MFThr_3appNtB5_1SNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBw_11DecoderImplNtBw_11SliceReaderNtBw_13ConfigurationEEB5_
+0x2e37360	372	equal	RE-005-node115-serialization-gossip-request-writer	3d89ecfa4001262f	request
+0x2e374e0	192	equal	RE-005-node115-serialization-enum3-size-encode	4a1e015f33042d8b	_RINvXs_CscnbMJttvEB5_5enum3NtB5_1RNtNtCs4j20JkY2wRI_12bincode_fork3enc6Encode6encodeINtBy_11EncoderImplNtNtBy_5write10SizeWriterNtBA_13ConfigurationEEB5_
+0x2e3c0f0	482	equal	RE-005-node115-serialization-greeting-signature	f15407d7ef54f5d4	_RINvXCs6qLrfgYOrCK_4nodeNtB3_17GreetingSignatureNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBM_11DecoderImplNtBM_11SliceReaderNtBM_13ConfigurationEEB3_
+0x2e3c2e0	985	padding	RE-005-node115-serialization-qc-inline-votes	944f0f750039fc56	_RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBE_11SliceReaderEB5_
+0x2e3c6c0	1183	equal	RE-005-node115-serialization-header-pair	5e11d312362f0c9f	_RINvXNtCs6qLrfgYOrCK_4node7timeoutNtB3_7TimeoutNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBL_11DecoderImplNtBL_11SliceReaderNtBL_13ConfigurationEEB5_
+0x2e41660	560	equal	RE-005-node115-serialization-grouped-records	08e1ca2a5a6359be	_RINvXs2_Cs6qLrfgYOrCK_4nodeNtB6_10RecordHashNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBI_11SliceReaderEB6_
+0x2e41ae0	513	equal	RE-005-node115-serialization-grouped-records	08e1ca2a5a6359be	_RINvXs4_Cs6qLrfgYOrCK_4nodeNtB6_11RecordOuterNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBJ_11SliceReaderEB6_
+0x2e466b0	761	equal	RE-005-node115-serialization-rpc-response	60c5c79bfa42d541	_RINvXs1_NtCs6qLrfgYOrCK_4node10gossip_rpcNtB6_17GossipRpcResponseNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB13_11DecoderImplNtB13_11SliceReaderNtB13_13ConfigurationEEB8_
+0x2e4c0d0	115	equal	RE-005-node115-serialization-greeting-hash	cc08dd7868be1c50	_RINvXNtCs6qLrfgYOrCK_4node4lastNtB3_4LastNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_
+0x4de6040	453	equal	RE-005-node115-serialization-greeting-maps	c9da4cc5c4c9eecd	_RINvXNtNtCs6qLrfgYOrCK_4node4pair4mapsNtB5_6ProofsNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBO_11SliceReaderEB7_
+0x4de6210	599	equal	RE-005-node115-serialization-codec-wave5	41bffa5863992e81	_RINvXs_CsfyK77O4Mm3x_2l1INtB5_3MapNtCs4yl8gpUj1E0_11types_crate6NodeIpNtBy_20PeerConnectionStatusENtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB1A_11DecoderImplNtB1A_11SliceReaderNtB1A_13ConfigurationEEB5_
+0x4de6470	453	equal	RE-005-node115-serialization-greeting-maps	c9da4cc5c4c9eecd	_RINvXNtNtCs6qLrfgYOrCK_4node4pair4mapsNtB5_6ProofsNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBO_11SliceReaderEB7_
+0x4e04fc0	89	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs0_NtCs4j20JkY2wRI_12bincode_fork2dehNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x4e05c10	456	equal	RE-005-i3907-serialization-drops-and-decoders-wave2	fe74f19ed4ab920e	_ZN21ser_drops_decoders_w226decode_box_arr3_struct206417hd846ce66b17be1eaE
+0x4e05f10	199	padding	RE-005-node115-serialization-shared-blob	95c1eaa91696e581	_RNvCs6qLrfgYOrCK_4node6shared
+0x4e09dd0	528	equal	RE-005-node115-serialization-size-frontier-wave1	2159f67116797cc1	_RINvXNtCsyiVfIgkohK_12state_record7m_stateNtB3_11StateRecordNtCs6JkjE7E9p7T_10size_model6Encode6encodeNtBY_5SizerEB5_
+0x4e09fe0	534	equal	RE-005-node115-serialization-vec-writer-twins	ce22f95ace49a954	_RINvXNtCscAEuU5ehQ2G_3app7m_stateNtB3_11StateRecordNtCs6JkjE7E9p7T_10size_model6Encode6encodeNtBP_5VecerEB5_
+0x4e182e0	115	equal	RE-005-node115-serialization-greeting-hash	cc08dd7868be1c50	_RINvXNtCs6qLrfgYOrCK_4node4lastNtB3_4LastNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_
+0x4ece880	579	equal	RE-005-node115-serialization-datetime-decode	6a9eb208ca791ba1	_RINvXs5_Csc2YRsVa4Jcd_12bincode_forkINtNtCsluQWhG5dMYH_6chrono8datetime8DateTimeNtNtNtBD_6offset3utc3UtcENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECs6LIDfvrHDC7_3app
+0x4eff5f0	854	equal	RE-005-node115-serialization-three-codecs	31d428beef9a8240	_RINvXCs6qLrfgYOrCK_4nodeNtB3_19ClientBlockWireOrTxNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBO_11DecoderImplNtBO_11SliceReaderNtBO_13ConfigurationEEB3_
+0x4f2f630	256	equal	RE-005-i3907-serialization-drops-and-decoders-wave2	fe74f19ed4ab920e	_ZN4core3ptr53drop_in_place$LT$ser_drops_decoders_w2..Struct2aa$GT$17h281b72ee09ad6b4eE
+0x4f353a0	95	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	fc1e87b32476ce68	_ZN4core3ptr37drop_in_place$LT$app_cgu2..Drop95$GT$17h43b4591f720a8df6E
+0x4fb5ae0	512	equal	RE-005-i3907-serialization-vec-decoders-and-encoders-wave3	47ad3d4c086316a4	_ZN46_$LT$$RF$T$u20$as$u20$bincode_fork..Encode$GT$6encode17hdaa4103d318f9785E
+0x4fb5ce0	706	equal	RE-005-node115-serialization-codec-wave4	60dcef837e273ae3	_RNvCshvLKDIAg7lk_13enum_two_arcs2go
+0x4fb5fb0	384	equal	RE-005-node115-serialization-block-record-writers	674c10c1aeb90d93	_RNvNtCs1Vq4MNMdEbO_7records5entry12slice_blocks
+0x4fb6130	245	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN52_$LT$$u5b$T$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17h983569f8e74fc4bdE
+0x4fb64c0	289	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN54_$LT$$LP$A$C$B$RP$$u20$as$u20$bincode_fork..Encode$GT$6encode17hd709dc745a7b8ef6E
+0x4fb65f0	317	padding	RE-005-node115-serialization-block-record-writers	77804a330eae1200	_RINvXsa_Cs6JkjE7E9p7T_10size_modelINtB6_6RecordINtNtCslNYArtu3iFV_5alloc4sync3ArcNtNtCs1Vq4MNMdEbO_7records7records14CommittedBlockEIBK_NtNtB1l_9stand_ins12TransactionsEENtB6_6Encode6encodeNtB6_6BufferEB1l_
+0x4fb7760	1014	equal	RE-005-node115-serialization-codec-wave6	ec09fcb0335945c3	_RINvXs6_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_9BlockWireNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB18_11DecoderImplNtB18_11SliceReaderNtB18_13ConfigurationEEBa_
+0x4fbad90	632	padding	RE-005-node115-serialization-client-owners	289c7d768007d081	_RNvCs6qLrfgYOrCK_4node6client
+0x4fbb010	743	equal	RE-005-node115-serialization-codec-wave6	ec09fcb0335945c3	_RINvXs5_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_11CommitProofNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB1b_11DecoderImplNtB1b_11SliceReaderNtB1b_13ConfigurationEEBa_
+0x5200490	886	equal	RE-005-node115-serialization-three-codecs	aa911044b262e5ad	vec_map
+0x542bfd0	702	equal	RE-005-node115-serialization-vote-triples	e7cf7fc0a6f5356c	_RINvXs5_Cs4j20JkY2wRI_12bincode_forkTNtCs6qLrfgYOrCK_4node4AddrNtBB_9SignatureENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBB_
+0x542c290	617	equal	RE-005-node115-serialization-vote-triples	e7cf7fc0a6f5356c	_RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_5TimedNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBB_11DecoderImplNtBB_11SliceReaderNtBB_13ConfigurationEEB5_
+0x542cc40	896	equal	RE-005-node115-serialization-envelope12-vec	23d7ddcb7e963f8a	_ZN5probe2go17h8cd3a9825b85320eE
+0x542cfc0	762	equal	RE-005-node115-serialization-enum-size-encoders	c7d4c54f5ee342f7	_RNvCs6CwH5uOCR21_6enum122go
+0x542efe0	482	equal	RE-005-node115-serialization-greeting-signature	f15407d7ef54f5d4	_RINvXCs6qLrfgYOrCK_4nodeNtB3_17GreetingSignatureNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBM_11DecoderImplNtBM_11SliceReaderNtBM_13ConfigurationEEB3_
+0x5434b30	115	equal	RE-005-node115-serialization-greeting-hash	cc08dd7868be1c50	_RINvXNtCs6qLrfgYOrCK_4node4lastNtB3_4LastNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_
+0x57d7100	48	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	997a3c507959d947	_ZN4core3ptr106drop_in_place$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$17h6e39ee7536e69245E
+0x57e1ab0	140	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	997a3c507959d947	_ZN4core3ptr157drop_in_place$LT$core..option..Option$LT$alloc..vec..Vec$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$$GT$$GT$17hbd2d955a93e8a7eeE
+0x57e26b0	64	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	fc1e87b32476ce68	_ZN4core3ptr126drop_in_place$LT$$LP$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$9$u5d$$GT$$C$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$9$u5d$$GT$$RP$$GT$17h4f53b7e5834df0a2E
+0x581d360	2244	equal	RE-005-node115-serialization-three-codecs	a3ca51461f4d8a46	_RINvXNtCs5gxfCMuXQ6y_9body9_vec7m_body9NtB3_5Body9NtCs62Q7bTEdIYC_13bincode_model6Encode6encodeNtBO_6VecEncEB5_
+0x581dc30	1824	equal	RE-005-node115-serialization-forward-frame-encoders	f0be83b3c89cf2d3	_RINvXNtCslU8tehgyS2k_10body9_size7m_body9NtB3_5Body9NtCs62Q7bTEdIYC_13bincode_model6Encode6encodeNtBQ_5SizerEB5_
+0x581ec90	1217	equal	RE-005-node115-serialization-forward-frame-encoders	7acaa4ea763cf0b2	_RINvXs_NtCs3rtClXqvJFk_12forward_size7m_frameNtB5_12ForwardFrameNtCs62Q7bTEdIYC_13bincode_model6Encode6encodeNtB12_5SizerEB7_
+0x581f160	1591	equal	RE-005-node115-serialization-forward-frame-encoders	7d0ce96dc8eff58b	_RINvXs_NtCskAvzou3iNS2_11forward_vec7m_frameNtB5_12ForwardFrameNtCs62Q7bTEdIYC_13bincode_model6Encode6encodeNtB11_6VecEncEB7_
+0x581fec0	141	equal	RE-005-node115-serialization-address20-reader	c7c3e274275c8b9b	_RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_7AddressNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtB5_5InputEB5_
+0x58200f0	792	equal	RE-005-node115-serialization-enum-size-encoders	8d47ec584cbb957f	_RINvXNtCso6C5wcARgW_11enum6_usize7m_outerNtB3_5Enum6NtCs6JkjE7E9p7T_10size_model6Encode6encodeNtBQ_5SizerEB5_
+0x5820410	1286	equal	RE-005-node115-serialization-vec-writer-twins	d2d99a99c81718eb	_RNvMNtCscAEuU5ehQ2G_3app7m_outerNtB2_5Enum66encode
+0x5820c70	469	equal	RE-005-node115-serialization-address20-reader	c7c3e274275c8b9b	_RINvCs6qLrfgYOrCK_4node4voteNtB2_5InputNtB2_5TimedEB2_
+0x5820e50	463	equal	RE-005-node115-serialization-address20-reader	c7c3e274275c8b9b	_RINvCs6qLrfgYOrCK_4node4voteNtB2_5InputNtB2_3SigEB2_
+0x5821150	243	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs1_NtCs4j20JkY2wRI_12bincode_fork2demNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5821250	229	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs2_NtCs4j20JkY2wRI_12bincode_fork2deyNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5821340	229	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs3_NtCs4j20JkY2wRI_12bincode_fork2dejNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5821430	115	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de15decode_u8_arrayKj20_NtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x58214b0	141	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de15decode_u8_arrayKj800_NtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5821540	479	equal	RE-005-node115-bincode-fork-residual-reloc-placements	bb62bde3539f868f	_ZN5limbs5limbs17hc7ba669c3256bd76E
+0x5821720	531	equal	RE-005-node115-serialization-u64-key32-decode-from-slice	7f295dd9af69f31e	_RINvCskXugAcv34E5_12bincode_fork17decode_from_sliceNtNtCskE4R78MFThr_3app3msg1SNtB2_13ConfigurationEBR_
+0x5821940	342	padding	RE-005-node115-serialization-evmkvs-decode-from-slice	56477240959c3db2	_RINvCskXugAcv34E5_12bincode_fork17decode_from_sliceNtCskE4R78MFThr_3app9EvmKvsMsgNtB2_13ConfigurationEBP_
+0x5821aa0	1159	equal	RE-005-node115-serialization-abci-greeting-decode-from-slice	a229c7c5661a7b2f	_RINvCskXugAcv34E5_12bincode_fork17decode_from_sliceNtCskE4R78MFThr_3app18AbciStreamGreetingNtB2_13ConfigurationEBP_
+0x5821f30	422	equal	RE-005-node115-resolve-serialization-58235d0-proof@build.sh	6d7f6e55c37be9b3	_ZN4wire4word17h5af4ac35b5fc0530E
+0x58220e0	119	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs_NtCs4j20JkY2wRI_12bincode_fork3encmNtB5_6Encode6encodeINtB5_11EncoderImplNtNtB5_5write10SizeWriterNtB7_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x5822160	119	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs_NtCs4j20JkY2wRI_12bincode_fork3encmNtB5_6Encode6encodeINtB5_11EncoderImplQNtNtB5_5write10SizeWriterNtB7_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x58221e0	118	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj14_INtB2_11EncoderImplNtNtB2_5write9VecWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x5822260	120	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj20_INtB2_11EncoderImplNtNtB2_5write9VecWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x58222e0	140	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	bb74a480d35dbaad	_RINvXs1_NtCs4j20JkY2wRI_12bincode_fork3encAyj4_NtB6_6Encode6encodeINtB6_11EncoderImplQNtNtB6_5write10SizeWriterNtB8_13ConfigurationEECs6sYbdLm5Jku_8caller_b
+0x5822370	43	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj20_INtB2_11EncoderImplNtNtB2_5write10SizeWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x58223a0	43	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj14_INtB2_11EncoderImplNtNtB2_5write10SizeWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x58223d0	143	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	bb74a480d35dbaad	_RINvXs1_NtCs4j20JkY2wRI_12bincode_fork3encAyj4_NtB6_6Encode6encodeINtB6_11EncoderImplNtNtB6_5write10SizeWriterNtB8_13ConfigurationEECs6sYbdLm5Jku_8caller_b
+0x5822460	45	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc15encode_u8_arrayKj20_INtB2_11EncoderImplQNtNtB2_5write10SizeWriterNtB4_13ConfigurationEECsaH7w92RwbFL_8caller_a
+0x5822490	293	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de22varint_decode_u32_slowNtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x58225c0	316	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de22varint_decode_u64_slowNtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5822700	14	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de27invalid_varint_discriminantjECsaH7w92RwbFL_8caller_a
+0x5822710	316	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvNtCs4j20JkY2wRI_12bincode_fork2de24varint_decode_usize_slowNtB2_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5822850	180	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN12bincode_fork19varint_encode_usize17hdd0ed279d28dbbb5E
+0x5822910	640	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	bb74a480d35dbaad	_RINvNtCs4j20JkY2wRI_12bincode_fork3enc17varint_encode_u64NtNtB2_5write9VecWriterECs6sYbdLm5Jku_8caller_b
+0x5822b90	180	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN12bincode_fork19varint_encode_usize17hdd0ed279d28dbbb5E
+0x5822c50	793	equal	RE-005-node115-serialization-codec-wave4	28dc11d7ecaebc12	_ZN12bincode_fork17encode_to_vec_ref17hdcaaf04bfd32f1baE
+0x5822f70	327	padding	RE-005-node115-bincode-fork-vec-encode-reloc-placements	ef57418567cf46c7	_ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE
+0x58230c0	327	padding	RE-005-node115-bincode-fork-vec-encode-reloc-placements	ef57418567cf46c7	_ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE
+0x5823210	621	equal	RE-005-node115-serialization-encode-to-vec	0f576a01656042b6	_RINvCs6JkjE7E9p7T_10size_model17encode_to_vec_refNtNtCscAEuU5ehQ2G_3app5m_seq3SeqEBP_
+0x5823480	327	padding	RE-005-node115-bincode-fork-vec-encode-reloc-placements	ef57418567cf46c7	_ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE
+0x58235d0	372	equal	RE-005-node115-resolve-serialization-58235d0-proof@build.sh	6d7f6e55c37be9b3	_ZN4wire6header17h1bb52bb4d537851fE
+0x5823750	322	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	ef57418567cf46c7	_ZN12bincode_fork17encode_to_vec_ref17h8447796b1a2ab179E
+0x58239f0	456	equal	RE-005-i3907-serialization-vec-decoders-and-encoders-wave3	f789066f668674f9	_ZN12bincode_fork19encode_to_vec_sized17h3d48b6c9b52edf0aE
+0x5823bc0	484	equal	RE-005-node115-serialization-encode-to-vec	0f576a01656042b6	_RINvCs6JkjE7E9p7T_10size_model17encode_to_vec_refNtNtCscAEuU5ehQ2G_3app5m_seq3OptEBP_
+0x58241f0	327	padding	RE-005-node115-bincode-fork-vec-encode-reloc-placements	ef57418567cf46c7	_ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE
+0x5824340	555	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h5aabfe4a7b8984c9E
+0x5824570	716	equal	RE-005-node115-bincode-fork-owned-element-decoders	e68098621354f4b9	_ZN12bincode_fork15decode_vec_with17hfc55cd4642b70de1E
+0x5824f20	626	equal	RE-005-node115-bincode-fork-owned-element-decoders	e68098621354f4b9	_ZN12bincode_fork15decode_vec_with17hbb6817e99009d6deE
+0x58251a0	578	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17hafa49f1f6df3228eE
+0x58253f0	639	call-site-ranges	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h1903cf772a5ae08fE
+0x5825670	633	equal	RE-005-node115-bincode-fork-owned-element-decoders	e68098621354f4b9	_ZN12bincode_fork15decode_vec_with17hdbecaa237340bdafE
+0x58258f0	693	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h3c238a428481dd1dE
+0x5825bb0	687	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h7bad474107769804E
+0x5825e60	687	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h7bad474107769804E
+0x5826110	687	equal	RE-005-node115-bincode-fork-vec-encode-reloc-placements	1cd95872a585ed04	_ZN12bincode_fork15decode_vec_with17h7bad474107769804E
+0x58290f0	277	equal	RE-005-node115-serialization-size-record-encoders	b51a1dcc5614a5d4	signed
+0x582b520	1992	padding	RE-005-node115-serialization-greeting-hash	a95db8713adf93fc	_RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_
+0x582bf00	182	equal	RE-005-node115-serialization-composite-vec-encoders	3f41dfc473124f01	tail_buffer
+0x5861e30	149	equal	RE-005-node115-serialization-batch-cleanup	17bd2baf6f5b6bc3	cost
+0x5968840	320	equal	RE-005-i3907-serialization-drops-and-decoders-wave2	fe74f19ed4ab920e	_ZN21ser_drops_decoders_w217decode_struct206417hee9bc0c4f265cf13E
+0x5968d20	494	equal	RE-005-node115-serialization-grouped-records	08e1ca2a5a6359be	_RINvXs3_Cs6qLrfgYOrCK_4nodeNtB6_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBF_11SliceReaderEB6_
+0x5968f10	886	equal	RE-005-node115-serialization-timeout-inline-votes	a17141a838ca6e45	_RINvXNtCs6qLrfgYOrCK_4node7timeoutNtB3_7TimeoutNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBL_11SliceReaderEB5_
+0x59d5ea0	1654	equal	RE-005-node115-serialization-header-pair@split.py	5a90c6f1cd6b8369	_RINvXNtNtNtCs5o8q5Nv5Q8C_4node9consensus12client_block2bhNtB3_11BlockHeaderNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB1d_11DecoderImplNtB1d_11SliceReaderNtB1d_13ConfigurationEEB9_
+0x5aaa460	456	padding	RE-005-node115-serialization-codec-wave4	8deaf10d18615546	_RINvXs8_Cs4j20JkY2wRI_12bincode_forkTNtNtCsjWwcjhVAHE5_10peer_entry13gossip_config6NodeIpNtNtBD_10gossip_rpc20PeerConnectionStatusENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBD_
+0x5aabd20	602	equal	RE-005-node115-serialization-codec-wave5	dba659d70bda96b2	_RINvXCsfyK77O4Mm3x_2l1NtB3_12GossipStatusNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB3_
+0x5aac7c0	1122	equal	RE-005-node115-serialization-codec-wave6	9f2bef2060d491a5	_RINvXs0_NtCs6qLrfgYOrCK_4node10gossip_rpcNtB6_17GossipRpcResponseNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB13_11DecoderImplNtB13_11SliceReaderNtB13_13ConfigurationEEB8_
+0x5ab7ae0	184	equal	RE-005-i3907-serialization-drop-and-vec-decode-wave1	fc1e87b32476ce68	_ZN8app_cgu217encode_two_niches17h9cb6acee98e221aaE
+0x5ab7ba0	188	equal	RE-005-node115-serialization-composite-vec-encoders	3f41dfc473124f01	map_pair_buffer
+0x5ab7f10	74	equal	RE-005-node115-serialization-client-owners	289c7d768007d081	_RNvCs6qLrfgYOrCK_4node7adapter
+0x5ad0aa0	740	equal	RE-005-node115-serialization-paired-maps	8e9bf8cf2e459928	_RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_4PairNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBA_11SliceReaderEB5_
+0x5b3e0b0	585	equal	RE-005-node115-serialization-vec-writer-twins	337ebd6625415571	three_vec
+0x5b3e300	362	equal	RE-005-node115-serialization-size-record-encoders	b51a1dcc5614a5d4	chunks
+0x5b56660	748	padding	RE-005-node115-serialization-signed-bundle	1c7d3193a906d907	_RINvXs2_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_6BundleNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB15_11DecoderImplNtB15_11SliceReaderNtB15_13ConfigurationEEBa_
+0x5b56950	89	equal	RE-005-node115-bincode-fork-cross-cgu-reloc-placements	4ae4ac431afb2b40	_RINvXs0_NtCs4j20JkY2wRI_12bincode_fork2dehNtB6_6Decode6decodeNtB6_11SliceReaderECsaH7w92RwbFL_8caller_a
+0x5b569b0	266	equal	RE-005-node115-serialization-batch-cleanup	17bd2baf6f5b6bc3	batch
+0x5b56ac0	289	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17h51cf1a72857fbb26E
+0x5b56bf0	289	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17h51cf1a72857fbb26E
+0x5b56f70	282	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17h00c836ab199e0002E
+0x5b57090	347	equal	RE-005-i3907-serialization-size-encoders-wave1	6f8db3cdd6aee93d	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17he215d0ce008ae928E
+0x5b571f0	638	equal	RE-005-node115-serialization-block-record-writers	8b8a15c3f737c7c2	_RINvXs8_Cs6JkjE7E9p7T_10size_modelINtNtCslNYArtu3iFV_5alloc3vec3VecNtNtCs1Vq4MNMdEbO_7records7records9FullBlockENtB6_6Encode6encodeNtB6_6BufferEB17_
+0x5b57470	429	equal	RE-005-i3907-serialization-drops-and-decoders-wave2	fe74f19ed4ab920e	_ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Encode$GT$6encode17ha266877015a61767E
+summary call-site-ranges=11 equal=159 padding=22
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=159 padding=22
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5821940 bulk equal here padding
+codecs without a bulk result: 148: call-site-ranges=8 equal=122 padding=18
+equal: 159 codecs, 81037 B of code
+padding: 0x232bc10 0x232bd60 0x26e5710 0x2702610 0x27073e0 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x2ceaf00 0x2e3c2e0 0x4e05f10 0x4fb65f0 0x4fbad90 0x5821940 0x5822f70 0x58230c0 0x5823480 0x58241f0 0x582b520 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bc10	327	56	52	1	1	0x232be90	341
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x2702610	278	48	44	1	1	0x2702730	8013
+0x27073e0	638	72	68	1	1	0x2707850	2840
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2a01300	597	64	60	1	1	0x2a01560	3060
+0x2cd9710	308	48	44	1	1	0x2cda9a0	1281
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x2ceaf00	920	72	68	1	1	0x2ceb2a0	1451
+0x2e3c2e0	985	72	68	1	1	0x2e3c6c0	29
+0x4e05f10	199	60	56	1	1	0x4e09ab0	3
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x4fbad90	632	64	60	1	1	0x4fbb010	51
+0x5821940	342	36	32	1	1	0x5821aa0	286
+0x5822f70	327	56	52	1	1	0x58230c0	283
+0x58230c0	327	56	52	1	1	0x5823210	282
+0x5823480	327	56	52	1	1	0x58235d0	280
+0x58241f0	327	56	52	1	1	0x5824340	273
+0x582b520	1992	72	68	1	1	0x582c300	255
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 22; compiled side padded with all other fields equal: 22; #115 FDE not last in its object: 22 (FDEs after it in the object: min 3, max 13970)
+control: the #115 program of 0x232bc10 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/lastfde.py
+rustc 1.95.0 (59807616e 2026-04-14)
+flags: --crate-type=lib -O -C codegen-units=1 --emit=obj
+alone: 1 FDEs, ends 0x38; non-last 4-aligned and last 8-aligned: True
+followed: 2 FDEs, ends 0x34 0x50; non-last 4-aligned and last 8-aligned: True
+keep code bytes equal: True (16 B)
+keep unwind fields that differ: cfa
+keep program: last-FDE build 16 B, followed build 12 B, difference 4 B, trimmed equal: True
+last-FDE program tail: 00000000
+control: the four extra DW_CFA_nop bytes follow from being last in the object
+
+$ python3 -B collect.py OUTDIR (the 16 harness lines of the padding rows; objects not committed)
+RE-005-node115-bincode-fork-vec-encode-reloc-placements rc=1 81s objects=29
+RE-005-node115-serialization-block-record-writers rc=0 7s objects=24
+RE-005-node115-serialization-client-owners rc=0 1s objects=11
+RE-005-node115-serialization-client-specialization rc=0 1s objects=12
+RE-005-node115-serialization-codec-wave4 rc=0 13s objects=39
+RE-005-node115-serialization-codec-wave5 rc=0 11s objects=53
+RE-005-node115-serialization-evmkvs-decode-from-slice rc=0 36s objects=37
+RE-005-node115-serialization-greeting-hash rc=0 1s objects=24
+RE-005-node115-serialization-header-inline-address@replay.py rc=0 17s objects=68
+RE-005-node115-serialization-proof-block rc=0 1s objects=5
+RE-005-node115-serialization-qc-inline-votes rc=0 1s objects=16
+RE-005-node115-serialization-shared-blob rc=0 1s objects=3
+RE-005-node115-serialization-signed-bundle rc=0 1s objects=16
+RE-005-node115-serialization-u8x2048-inline-usize-pair-decode rc=0 38s objects=37
+RE-005-node115-serialization-vec-u8-decode-232bd60 rc=0 34s objects=41
+RE-005-node115-serialization-vec-writer-twins rc=0 20s objects=40
+$ python3 -B position.py --write OUTDIR/*
+padding rows: 22; compiled FDE last in its object: 22; objects with exactly one padded FDE: 22; distinct objects: 17
+$ python3 -B position.py --check
+padding rows: 22; compiled FDE last in its object: 22; objects with exactly one padded FDE: 22; distinct objects: 17
+positions.tsv against results.tsv: agrees
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py OUTDIR   (rerun after variant.py --write OUTDIR set 5 rows equal; same object hash ee8fbfd29fa4389d as the --write run)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=164 padding=17
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x2702610	278	48	44	1	1	0x2702730	8013
+0x27073e0	638	72	68	1	1	0x2707850	2840
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2a01300	597	64	60	1	1	0x2a01560	3060
+0x2cd9710	308	48	44	1	1	0x2cda9a0	1281
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x2ceaf00	920	72	68	1	1	0x2ceb2a0	1451
+0x2e3c2e0	985	72	68	1	1	0x2e3c6c0	29
+0x4e05f10	199	60	56	1	1	0x4e09ab0	3
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x4fbad90	632	64	60	1	1	0x4fbb010	51
+0x5821940	342	36	32	1	1	0x5821aa0	286
+0x582b520	1992	72	68	1	1	0x582c300	255
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 17; compiled side padded with all other fields equal: 17; #115 FDE not last in its object: 17 (FDEs after it in the object: min 3, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 17; compiled FDE last in its object: 17; objects with exactly one padded FDE: 17; distinct objects: 16
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5821940 bulk equal here padding
+codecs without a bulk result: 148: call-site-ranges=8 equal=127 padding=13
+equal: 164 codecs, 82672 B of code
+padding: 0x232bd60 0x26e5710 0x2702610 0x27073e0 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x2ceaf00 0x2e3c2e0 0x4e05f10 0x4fb65f0 0x4fbad90 0x5821940 0x582b520 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write OUTDIR   (all six variants)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+block-record-writers 0x2702610 1984d4fb7e3bed4b _RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair fde 18 of 19: equal
+block-record-writers 0x2702610: equal (was padding)
+codec-wave5 0x2ceaf00 5dbce78e18efcf89 _RINvXs_CsfyK77O4Mm3x_2l1NtB5_18AbciStreamGreetingNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBN_11DecoderImplNtBN_11SliceReaderNtBN_13ConfigurationEEB5_ fde 8 of 10: equal
+codec-wave5 0x2ceaf00: equal (was padding)
+qc-inline-votes 0x2e3c2e0 26b085f149223b7d _RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBE_11SliceReaderEB5_ fde 8 of 10: equal
+qc-inline-votes 0x2e3c2e0: equal (was padding)
+shared-blob 0x4e05f10 ce4cb6789f9bced3 _RNvCs6qLrfgYOrCK_4node6shared fde 13 of 14: equal
+shared-blob 0x4e05f10: equal (was padding)
+greeting-hash 0x582b520 faafb59f5842b32d _RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_ fde 13 of 15: equal
+greeting-hash 0x582b520: equal (was padding)
+rows set equal: 10
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=169 padding=12
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x27073e0	638	72	68	1	1	0x2707850	2840
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2a01300	597	64	60	1	1	0x2a01560	3060
+0x2cd9710	308	48	44	1	1	0x2cda9a0	1281
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x4fbad90	632	64	60	1	1	0x4fbb010	51
+0x5821940	342	36	32	1	1	0x5821aa0	286
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 12; compiled side padded with all other fields equal: 12; #115 FDE not last in its object: 12 (FDEs after it in the object: min 51, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 12; compiled FDE last in its object: 12; objects with exactly one padded FDE: 12; distinct objects: 11
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5821940 bulk equal here padding
+codecs without a bulk result: 148: call-site-ranges=8 equal=132 padding=8
+equal: 169 codecs, 87046 B of code
+padding: 0x232bd60 0x26e5710 0x27073e0 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x4fb65f0 0x4fbad90 0x5821940 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write OUTDIR   (eight variants)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+block-record-writers 0x2702610 1984d4fb7e3bed4b _RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair fde 18 of 19: equal
+block-record-writers 0x2702610: equal (was equal)
+codec-wave5 0x2ceaf00 5dbce78e18efcf89 _RINvXs_CsfyK77O4Mm3x_2l1NtB5_18AbciStreamGreetingNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBN_11DecoderImplNtBN_11SliceReaderNtBN_13ConfigurationEEB5_ fde 8 of 10: equal
+codec-wave5 0x2ceaf00: equal (was equal)
+qc-inline-votes 0x2e3c2e0 26b085f149223b7d _RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBE_11SliceReaderEB5_ fde 8 of 10: equal
+qc-inline-votes 0x2e3c2e0: equal (was equal)
+shared-blob 0x4e05f10 ce4cb6789f9bced3 _RNvCs6qLrfgYOrCK_4node6shared fde 13 of 14: equal
+shared-blob 0x4e05f10: equal (was equal)
+greeting-hash 0x582b520 faafb59f5842b32d _RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_ fde 13 of 15: equal
+greeting-hash 0x582b520: equal (was equal)
+client-specialization 0x27073e0 64e735bec66ae907 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-specialization 0x27073e0: equal (was padding)
+client-owners 0x4fbad90 b226d14f80f2f284 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-owners 0x4fbad90: equal (was padding)
+rows set equal: 12
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=171 padding=10
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2a01300	597	64	60	1	1	0x2a01560	3060
+0x2cd9710	308	48	44	1	1	0x2cda9a0	1281
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x5821940	342	36	32	1	1	0x5821aa0	286
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 10; compiled side padded with all other fields equal: 10; #115 FDE not last in its object: 10 (FDEs after it in the object: min 286, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 10; compiled FDE last in its object: 10; objects with exactly one padded FDE: 10; distinct objects: 9
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5821940 bulk equal here padding
+codecs without a bulk result: 148: call-site-ranges=8 equal=134 padding=6
+equal: 171 codecs, 88316 B of code
+padding: 0x232bd60 0x26e5710 0x282daa0 0x2a01300 0x2cd9710 0x2cdc130 0x4fb65f0 0x5821940 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write OUTDIR   (ten variants, before evmkvs was added)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+block-record-writers 0x2702610 1984d4fb7e3bed4b _RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair fde 18 of 19: equal
+block-record-writers 0x2702610: equal (was equal)
+codec-wave5 0x2ceaf00 5dbce78e18efcf89 _RINvXs_CsfyK77O4Mm3x_2l1NtB5_18AbciStreamGreetingNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBN_11DecoderImplNtBN_11SliceReaderNtBN_13ConfigurationEEB5_ fde 8 of 10: equal
+codec-wave5 0x2ceaf00: equal (was equal)
+qc-inline-votes 0x2e3c2e0 26b085f149223b7d _RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBE_11SliceReaderEB5_ fde 8 of 10: equal
+qc-inline-votes 0x2e3c2e0: equal (was equal)
+shared-blob 0x4e05f10 ce4cb6789f9bced3 _RNvCs6qLrfgYOrCK_4node6shared fde 13 of 14: equal
+shared-blob 0x4e05f10: equal (was equal)
+greeting-hash 0x582b520 faafb59f5842b32d _RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_ fde 13 of 15: equal
+greeting-hash 0x582b520: equal (was equal)
+client-specialization 0x27073e0 64e735bec66ae907 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-specialization 0x27073e0: equal (was equal)
+client-owners 0x4fbad90 b226d14f80f2f284 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-owners 0x4fbad90: equal (was equal)
+vec-writer-twins 0x2a01300 246b905a3a188d61 three_vec fde 5 of 6: equal
+vec-writer-twins 0x2a01300: equal (was equal)
+u8x2048-inline-usize-pair-decode 0x2cd9710 abf46bf4364b6437 _RINvXNtCskE4R78MFThr_3app3msgNtB3_1SNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBA_11DecoderImplNtBA_11SliceReaderNtBA_13ConfigurationEEB5_ fde 0 of 2: equal
+u8x2048-inline-usize-pair-decode 0x2cd9710: equal (was padding)
+rows set equal: 14
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --only=evmkvs-decode-from-slice OUTDIR   (rerun after --write --only=evmkvs-decode-from-slice set it equal; same object hash)
+evmkvs-decode-from-slice 0x5821940 2dace77649be998e _RINvCskXugAcv34E5_12bincode_fork17decode_from_sliceNtCskE4R78MFThr_3app9EvmKvsMsgNtB2_13ConfigurationEBP_ fde 7 of 8: equal
+evmkvs-decode-from-slice 0x5821940: equal (was equal)
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=174 padding=7
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x282daa0	1000	72	68	1	1	0x2830710	1370
+0x2cdc130	1697	72	68	1	1	0x2cdc7e0	1467
+0x4fb65f0	317	52	48	1	1	0x4fb6730	13584
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+0x5b56660	748	72	68	1	1	0x5b57860	360
+padding rows: 7; compiled side padded with all other fields equal: 7; #115 FDE not last in its object: 7 (FDEs after it in the object: min 360, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 7; compiled FDE last in its object: 7; objects with exactly one padded FDE: 7; distinct objects: 6
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x2cd9710 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+codecs without a bulk result: 148: call-site-ranges=8 equal=135 padding=5
+equal: 174 codecs, 89563 B of code
+padding: 0x232bd60 0x26e5710 0x282daa0 0x2cdc130 0x4fb65f0 0x5aaa460 0x5b56660
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=block-record-writers,signed-bundle,proof-block OUTDIR
+block-record-writers 0x2702610 5efe6227eef85410 _RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair fde 18 of 19: equal
+block-record-writers 0x2702610: equal (was equal)
+block-record-writers 0x4fb65f0 77acf2929af774cf _RINvXsa_Cs6JkjE7E9p7T_10size_modelINtB6_6RecordINtNtCslNYArtu3iFV_5alloc4sync3ArcNtNtCs1Vq4MNMdEbO_7records7records14CommittedBlockEIBK_NtNtB1l_9stand_ins12TransactionsEENtB6_6Encode6encodeNtB6_6BufferEB1l_ fde 8 of 11: equal
+block-record-writers 0x4fb65f0: equal (was padding)
+signed-bundle 0x5b56660 9ff58071131dac3f _RINvXs2_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_6BundleNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB15_11DecoderImplNtB15_11SliceReaderNtB15_13ConfigurationEEBa_ fde 7 of 9: equal
+signed-bundle 0x5b56660: equal (was padding)
+proof-block 0x282daa0 57b6c0561594e953 _RINvXs3_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_9BlockWireNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB18_11DecoderImplNtB18_11SliceReaderNtB18_13ConfigurationEEBa_ fde 8 of 10: equal
+proof-block 0x282daa0: equal (was padding)
+rows set equal: 4
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=header-inline-address OUTDIR
+header-inline-address 0x2cdc130 bcd57dcdb64d4059 _RNvMNtNtNtCs5o8q5Nv5Q8C_4node9consensus12client_block2bhNtB2_11BlockHeader6decode fde 5 of 6: equal
+header-inline-address 0x2cdc130: equal (was padding)
+rows set equal: 1
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py OUTDIR   (all 19 variants, final variant.py, no --write)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+block-record-writers 0x2702610 5efe6227eef85410 _RNvNtCs1Vq4MNMdEbO_7records5entry9rows_pair fde 18 of 19: equal
+block-record-writers 0x2702610: equal (was equal)
+block-record-writers 0x4fb65f0 77acf2929af774cf _RINvXsa_Cs6JkjE7E9p7T_10size_modelINtB6_6RecordINtNtCslNYArtu3iFV_5alloc4sync3ArcNtNtCs1Vq4MNMdEbO_7records7records14CommittedBlockEIBK_NtNtB1l_9stand_ins12TransactionsEENtB6_6Encode6encodeNtB6_6BufferEB1l_ fde 8 of 11: equal
+block-record-writers 0x4fb65f0: equal (was equal)
+codec-wave5 0x2ceaf00 5dbce78e18efcf89 _RINvXs_CsfyK77O4Mm3x_2l1NtB5_18AbciStreamGreetingNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBN_11DecoderImplNtBN_11SliceReaderNtBN_13ConfigurationEEB5_ fde 8 of 10: equal
+codec-wave5 0x2ceaf00: equal (was equal)
+qc-inline-votes 0x2e3c2e0 26b085f149223b7d _RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_8RecordQcNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBE_11SliceReaderEB5_ fde 8 of 10: equal
+qc-inline-votes 0x2e3c2e0: equal (was equal)
+shared-blob 0x4e05f10 ce4cb6789f9bced3 _RNvCs6qLrfgYOrCK_4node6shared fde 13 of 14: equal
+shared-blob 0x4e05f10: equal (was equal)
+greeting-hash 0x582b520 faafb59f5842b32d _RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_12GreetingHashNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtBK_11DecoderImplNtBK_11SliceReaderNtBK_13ConfigurationEEB6_ fde 13 of 15: equal
+greeting-hash 0x582b520: equal (was equal)
+client-specialization 0x27073e0 64e735bec66ae907 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-specialization 0x27073e0: equal (was equal)
+client-owners 0x4fbad90 b226d14f80f2f284 _RNvCs6qLrfgYOrCK_4node6client fde 14 of 15: equal
+client-owners 0x4fbad90: equal (was equal)
+vec-writer-twins 0x2a01300 246b905a3a188d61 three_vec fde 5 of 6: equal
+vec-writer-twins 0x2a01300: equal (was equal)
+u8x2048-inline-usize-pair-decode 0x2cd9710 abf46bf4364b6437 _RINvXNtCskE4R78MFThr_3app3msgNtB3_1SNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBA_11DecoderImplNtBA_11SliceReaderNtBA_13ConfigurationEEB5_ fde 0 of 2: equal
+u8x2048-inline-usize-pair-decode 0x2cd9710: equal (was equal)
+evmkvs-decode-from-slice 0x5821940 2dace77649be998e _RINvCskXugAcv34E5_12bincode_fork17decode_from_sliceNtCskE4R78MFThr_3app9EvmKvsMsgNtB2_13ConfigurationEBP_ fde 7 of 8: equal
+evmkvs-decode-from-slice 0x5821940: equal (was equal)
+signed-bundle 0x5b56660 9ff58071131dac3f _RINvXs2_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_6BundleNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB15_11DecoderImplNtB15_11SliceReaderNtB15_13ConfigurationEEBa_ fde 7 of 9: equal
+signed-bundle 0x5b56660: equal (was equal)
+proof-block 0x282daa0 57b6c0561594e953 _RINvXs3_NtNtCs6qLrfgYOrCK_4node9consensus12client_blockNtB6_9BlockWireNtCs4j20JkY2wRI_12bincode_fork6Decode6decodeINtB18_11DecoderImplNtB18_11SliceReaderNtB18_13ConfigurationEEBa_ fde 8 of 10: equal
+proof-block 0x282daa0: equal (was equal)
+header-inline-address 0x2cdc130 bcd57dcdb64d4059 _RNvMNtNtNtCs5o8q5Nv5Q8C_4node9consensus12client_block2bhNtB2_11BlockHeader6decode fde 5 of 6: equal
+header-inline-address 0x2cdc130: equal (was equal)
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=178 padding=3
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+0x232bd60	295	64	60	1	1	0x232d750	13970
+0x26e5710	456	48	44	1	1	0x26e5b70	8082
+0x5aaa460	456	48	44	1	1	0x5aaa630	1519
+padding rows: 3; compiled side padded with all other fields equal: 3; #115 FDE not last in its object: 3 (FDEs after it in the object: min 1519, max 13970)
+control: the #115 program of 0x232bd60 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 3; compiled FDE last in its object: 3; objects with exactly one padded FDE: 3; distinct objects: 2
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 41
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x2cd9710 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+codecs without a bulk result: 148: call-site-ranges=8 equal=139 padding=1
+equal: 178 codecs, 93325 B of code
+padding: 0x232bd60 0x26e5710 0x5aaa460
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=vec-u8-decode-232bd60,codec-wave4 OUTDIR
+vec-u8-decode-232bd60 0x232bd60 9b97c4124d92c102 _RINvNtCskXugAcv34E5_12bincode_fork6vecmod15decode_vec_withhINtB4_11DecoderImplNtB4_11SliceReaderNtB4_13ConfigurationEECskE4R78MFThr_3app fde 0 of 2: equal
+vec-u8-decode-232bd60 0x232bd60: equal (was padding)
+codec-wave4 0x26e5710 6ecd4097ad3c02a0 _RINvXs8_Cs4j20JkY2wRI_12bincode_forkTNtNtCsjWwcjhVAHE5_10peer_entry13gossip_config6NodeIpNtNtBD_10gossip_rpc20PeerConnectionStatusENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBD_ fde 0 of 2: equal
+codec-wave4 0x26e5710: equal (was padding)
+codec-wave4 0x5aaa460 6ecd4097ad3c02a0 _RINvXs8_Cs4j20JkY2wRI_12bincode_forkTNtNtCsjWwcjhVAHE5_10peer_entry13gossip_config6NodeIpNtNtBD_10gossip_rpc20PeerConnectionStatusENtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEEBD_ fde 0 of 2: equal
+codec-wave4 0x5aaa460: equal (was padding)
+rows set equal: 3
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; call-site-ranges=11 equal=181
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+padding rows: 0; compiled side padded with all other fields equal: 0; #115 FDE not last in its object: 0 (FDEs after it in the object: min -, max -)
+control: the #115 program of 0x16087a0 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 0; compiled FDE last in its object: 0; objects with exactly one padded FDE: 0; distinct objects: 0
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 39
+  differs 0x26e5710 bulk padding here equal
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x2cd9710 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5aaa460 bulk padding here equal
+codecs without a bulk result: 148: call-site-ranges=8 equal=140
+equal: 181 codecs, 94532 B of code
+padding: 
+call-site-ranges: 0x232be90 0x232c140 0x232c3c0 0x232c5f0 0x232c8a0 0x232cb60 0x232cd90 0x232cfe0 0x232d270 0x232d520 0x58253f0
+no-candidate: 
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=vec-decode-varint OUTDIR   (2026-12-23; 0x58253f0 was then still in its list)
+vec-decode-varint 0x232be90 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h7bad474107769804E fde 3 of 6: equal
+vec-decode-varint 0x232be90: equal (was call-site-ranges)
+vec-decode-varint 0x232c3c0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h5aabfe4a7b8984c9E fde 2 of 6: equal
+vec-decode-varint 0x232c3c0: equal (was call-site-ranges)
+vec-decode-varint 0x232c5f0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h7bad474107769804E fde 3 of 6: equal
+vec-decode-varint 0x232c5f0: equal (was call-site-ranges)
+vec-decode-varint 0x232c8a0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h3c238a428481dd1dE fde 1 of 6: equal
+vec-decode-varint 0x232c8a0: equal (was call-site-ranges)
+vec-decode-varint 0x232cb60 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h0ca295b0dfb7aff8E fde 0 of 6: equal
+vec-decode-varint 0x232cb60: equal (was call-site-ranges)
+vec-decode-varint 0x232cd90 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17hafa49f1f6df3228eE fde 5 of 6: equal
+vec-decode-varint 0x232cd90: equal (was call-site-ranges)
+vec-decode-varint 0x232cfe0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17ha8b7aba4673ce3eaE fde 4 of 6: equal
+vec-decode-varint 0x232cfe0: equal (was call-site-ranges)
+vec-decode-varint 0x232d270 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h7bad474107769804E fde 3 of 6: equal
+vec-decode-varint 0x232d270: equal (was call-site-ranges)
+vec-decode-varint 0x232d520 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h0ca295b0dfb7aff8E fde 0 of 6: equal
+vec-decode-varint 0x232d520: equal (was call-site-ranges)
+vec-decode-varint 0x58253f0 9ca4725f2ba8dc20 _ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h5d89278647a92141E fde 22 of 23: cfa, lsda
+vec-decode-varint 0x58253f0: not equal (was call-site-ranges)
+rows set equal: 9
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=drop-and-vec-decode-wave1-varint OUTDIR
+drop-and-vec-decode-wave1-varint 0x232c140 208d14038b1f6d8f _ZN12bincode_fork15decode_vec_with17h228325497149fea5E fde 17 of 19: equal
+drop-and-vec-decode-wave1-varint 0x232c140: equal (was call-site-ranges)
+rows set equal: 1
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --write --only=vec-decode-elem-unwind OUTDIR
+vec-decode-elem-unwind 0x58253f0 9c504364b780241e _ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h1903cf772a5ae08fE fde 19 of 20: equal
+vec-decode-elem-unwind 0x58253f0: equal (was call-site-ranges)
+rows set equal: 1
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/variant.py --only=encode-to-vec-val,vec-decode-varint,drop-and-vec-decode-wave1-varint,vec-decode-elem-unwind OUTDIR   (rerun with the final variant.py, no --write; encode-to-vec-val checks the new app*.o glob)
+vec-decode-elem-unwind 0x58253f0 9c504364b780241e _ZN65_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$bincode_fork..Decode$GT$6decode17h1903cf772a5ae08fE fde 19 of 20: equal
+vec-decode-elem-unwind 0x58253f0: equal (was equal)
+drop-and-vec-decode-wave1-varint 0x232c140 208d14038b1f6d8f _ZN12bincode_fork15decode_vec_with17h228325497149fea5E fde 17 of 19: equal
+drop-and-vec-decode-wave1-varint 0x232c140: equal (was equal)
+vec-decode-varint 0x232be90 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h7bad474107769804E fde 3 of 6: equal
+vec-decode-varint 0x232be90: equal (was equal)
+vec-decode-varint 0x232c3c0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h5aabfe4a7b8984c9E fde 2 of 6: equal
+vec-decode-varint 0x232c3c0: equal (was equal)
+vec-decode-varint 0x232c5f0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h7bad474107769804E fde 3 of 6: equal
+vec-decode-varint 0x232c5f0: equal (was equal)
+vec-decode-varint 0x232c8a0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h3c238a428481dd1dE fde 1 of 6: equal
+vec-decode-varint 0x232c8a0: equal (was equal)
+vec-decode-varint 0x232cb60 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h0ca295b0dfb7aff8E fde 0 of 6: equal
+vec-decode-varint 0x232cb60: equal (was equal)
+vec-decode-varint 0x232cd90 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17hafa49f1f6df3228eE fde 5 of 6: equal
+vec-decode-varint 0x232cd90: equal (was equal)
+vec-decode-varint 0x232cfe0 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17ha8b7aba4673ce3eaE fde 4 of 6: equal
+vec-decode-varint 0x232cfe0: equal (was equal)
+vec-decode-varint 0x232d270 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h7bad474107769804E fde 3 of 6: equal
+vec-decode-varint 0x232d270: equal (was equal)
+vec-decode-varint 0x232d520 b6bb90ce5a7178a6 _ZN12bincode_fork15decode_vec_with17h0ca295b0dfb7aff8E fde 0 of 6: equal
+vec-decode-varint 0x232d520: equal (was equal)
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x232bc10 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x232bc10: equal (was equal)
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5822f70 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5822f70: equal (was equal)
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58230c0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58230c0: equal (was equal)
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x5823480 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x5823480: equal (was equal)
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hafa7f0d35133d6c1E fde 22 of 24: equal
+encode-to-vec-val 0x58241f0 ee8fbfd29fa4389d _ZN12bincode_fork17encode_to_vec_val17hc5863c18c9bfeeecE fde 23 of 24: equal
+encode-to-vec-val 0x58241f0: equal (was equal)
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/unwind.py --check
+check: 192 codecs, 192 records, 0 disagreements; equal=192
+control: one-bit change to the #115 call frame program of 0x16087a0 is detected
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/padding.py
+padding rows: 0; compiled side padded with all other fields equal: 0; #115 FDE not last in its object: 0 (FDEs after it in the object: min -, max -)
+control: the #115 program of 0x16087a0 with four DW_CFA_nop bytes appended is judged padded
+padding.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/position.py --check
+padding rows: 0; compiled FDE last in its object: 0; objects with exactly one padded FDE: 0; distinct objects: 0
+positions.tsv against results.tsv: agrees
+$ python3 -B research/work-items/RE-005-node115-serialization-unwind-records/bulk.py
+codecs with a bulk RE-002 result: 44, same result: 36
+  differs 0x232be90 bulk call-site-ranges here equal
+  differs 0x232c5f0 bulk call-site-ranges here equal
+  differs 0x232d270 bulk call-site-ranges here equal
+  differs 0x26e5710 bulk padding here equal
+  differs 0x2cd7ca0 bulk padding here equal
+  differs 0x2cd9710 bulk padding here equal
+  differs 0x5821430 bulk padding here equal
+  differs 0x5aaa460 bulk padding here equal
+codecs without a bulk result: 148: equal=148
+equal: 192 codecs, 101429 B of code
+padding: 
+call-site-ranges: 
+no-candidate: 

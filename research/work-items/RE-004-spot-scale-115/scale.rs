@@ -43,6 +43,8 @@ pub struct Row {
     address: [u8; 20],
     key: [u8; 17],
 }
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 // One rounding after each multiply, including beyond 10^22.
 const POW: [f64; 256] = {
     let mut a = [1.0; 256];
@@ -61,8 +63,8 @@ pub fn convert([a, b]: [Rec; 2], index: &Cell<usize>, meta: &Meta) -> [Row; 2] {
         let pair = [r.start[0], r.start[1]];
         let amount = if r.kind == 1 {
             let base = index.get();
-            let which = meta.pairs[base][0];
-            let token = meta.tokens.get(which).unwrap();
+            let which = meta.pair(base)[0];
+            let token = meta.token(which);
             r.balance[0] as f64 / POW[token.decimals as usize]
         } else {
             0.0

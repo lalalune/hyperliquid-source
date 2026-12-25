@@ -41,6 +41,10 @@ REGS = {
 
 
 def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not ok:
         raise ValueError(message)
 
@@ -298,6 +302,8 @@ def caller_scan(data, text, fdes):
 
 def _analyze(data):
     """Strict structural checks below the public hash gate, exposed for controls."""
+    if isinstance(data, mmap.mmap):
+        data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
     require(len({s['name'] for s in secs}) == len(secs), 'Duplicate ELF section')
     text = next(s for s in secs if s['name'] == '.text')

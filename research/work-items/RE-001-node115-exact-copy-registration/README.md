@@ -74,6 +74,13 @@ RE-004-node115-wei-two-leg-settle and RE-004-i3908-b5-prices-at-precision name t
 re-pointed them by hand). The order is now `strict` 0x4529a30, 0x5afb3b0, 0x5bd0470 and `differing` 0x54c8980, 0x55debb0,
 0x5a00b00, 0x5a00cc0 at records 0 to 3; `--check` requires it.
 
+Other packets have the same problem without being in that list. One that replaces a copy archives its registry
+row (`prior_candidate`), and that row names the record by index and the filled body by offset. By 2026-12-25 reruns
+had moved the records under 23 such rows, which now point at `RE-001-node115-exact-copy-archive`. So `--register` and
+`--fill` no longer move anything: a record keeps its index, a new one goes to the end, and `placed-*.bin` only
+grow. A record whose function another packet has taken stays too, marked `replaced`. It has no window and does
+not count in `summary` or in the tables here.
+
 ## Owners
 
 `owners.py` places each copy by its own evidence and falls back to the source window's owner only when there
@@ -93,6 +100,10 @@ is none. `owner_rule` and `owner_evidence` in each record say which applied.
    frame `Kind` and hpack `NeedMore` (vendored-crates), `std::io::ErrorKind` (rust-std), and the order `Tif`
    (action-wire). 5 are exact copies of `<&&str as Debug>` and `<&Utf8Error as Debug>` whose source windows now
    carry rust-core. No byte credit changes.
+   Five unit-enum decoders (kind `decoded-variants`) are placed by the variant names their name visitor loads:
+   0x14bcbe0 and 0x467f590 read `Chain` (constants), 0x3d4f010 reads `BoleOperation` (exchange), 0x28dca60 and
+   0x46aefe0 read `SignatureTrackerName` (action-wire). A `--register` run on 2026-12-25 had put the two `Chain`
+   decoders back to the owner of their source window, because the records did not hold the reviewed owner.
 1. `own-type`, `own-location`, `crate-location`: a proved row of
    [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
    type string or panic Locations.

@@ -27,9 +27,9 @@ base + 0x10, in which case disposal frees nothing; otherwise disposal
 is a sized delete of (pointer, capacity + 1).
 
 Lists are modelled as a sequence of chunks; each chunk is a list of
-elements (None for a null slot). Popping the last element of a chunk
-frees that chunk's 0x200 buffer (a chunk_reset operation) and popping
-continues from the next chunk. The chunk-chain fields themselves are
+elements (None or a zero qword for a null slot). Popping the last
+element of a chunk frees that chunk's 0x200 buffer (a chunk_reset
+operation) and popping continues from the next chunk. The chunk-chain fields themselves are
 recorded literally in the packet; their linking invariant is an
 assumption, not a pinned claim.
 
@@ -67,9 +67,45 @@ def _dword(value, name):
     return value & MASK32
 
 
+def _pointer(value):
+    """Spell a zero pointer qword as None; other ids stay opaque.
+
+    The routine tests elements (0x5d52ed4, 0x5d52f4a) and successor
+    links (0x5d53067, 0x5d531a0) as whole qwords against zero.
+    """
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _field(record, name):
+    _exact_dict(record, "record")
+    if name not in record:
+        raise ValueError("record is missing field %s" % name)
+    return record[name]
+
+
+def _string_pair(string, label, check_capacity=True):
+    if type(string) is not tuple or len(string) != 2:
+        raise ValueError(
+            "%s string must be an exact (text, capacity) tuple" % label)
+    text, heap_cap = string
+    if type(text) is not str:
+        raise ValueError("%s string text must be an exact string" % label)
+    if check_capacity and heap_cap is not None:
+        _qword(heap_cap, "string capacity")
+    return text, heap_cap
+
+
 def _dispose_string(label, string):
     """Disposal operation for a (text, heap_capacity_or_None) string."""
-    _text, heap_cap = string
+    _text, heap_cap = _string_pair(string, label)
     if heap_cap is None:
         return ("dispose_string", label, "short")
     return ("dispose_string", label, "sized",
@@ -89,17 +125,25 @@ def drain(chunks, label, destroy_size, entry_guard=True):
     the cursor that sees the end. Popping the last slot of a chunk
     frees that chunk's 0x200 buffer before the guard close.
     """
+    if type(label) is not str:
+        raise ValueError("label must be an exact string")
+    if type(destroy_size) is not int:
+        raise ValueError("destroy size must be an exact integer")
+    if type(entry_guard) is not bool:
+        raise ValueError("entry_guard must be an exact bool")
     ops = []
     if entry_guard:
         ops.append(("guard_open", GUARD_OPEN))
     for chunk in chunks:
+        if type(chunk) is not list:
+            raise ValueError("chunk must be an exact list")
         if not chunk:
             continue
         for position, element in enumerate(chunk):
             if position == len(chunk) - 1:
                 ops.append(("chunk_reset", CHUNK_SIZE))
             ops.append(("guard_close", GUARD_CLOSE))
-            if element is None:
+            if _pointer(element) is None:
                 ops.append(("skip_null", label))
             else:
                 ops.append(("destroy", label, destroy_size, element))
@@ -119,19 +163,32 @@ def unlink(table, head, record_id, records, modulus):
     binary's order: cross-bucket predecessor store, head store, bucket
     clear, predecessor link.
     """
+    _exact_dict(table, "table")
+    _exact_dict(records, "records")
     modulus = _qword(modulus, "table modulus")
-    key = _qword(records[record_id]["key"], "record key")
+    if modulus == 0:
+        raise ValueError("table modulus must be nonzero")
+    if record_id not in records:
+        # Static refusal: never render the refused id, whose
+        # __repr__ may itself raise instead of this ValueError.
+        raise ValueError("record not present")
+    key = _qword(_field(records[record_id], "key"), "record key")
     return _unlink(table, head, record_id, records, modulus, key)
 
 
 def _unlink(table, head, record_id, records, modulus, key):
     ops = []
     record = records[record_id]
+    _exact_dict(record, "record")
     index = key % modulus
     bucket_head = table.get(index)
 
     def nxt(node):
-        return head if node == HEAD else records[node]["next"]
+        if node == HEAD:
+            return head
+        if node not in records:
+            raise ValueError("record not present")
+        return _pointer(_field(records[node], "next"))
 
     cur = bucket_head
     while True:
@@ -142,7 +199,7 @@ def _unlink(table, head, record_id, records, modulus, key):
         if following is None:
             raise ValueError("record not present in its bucket chain")
         cur = following
-    succ = record["next"]
+    succ = _pointer(_field(record, "next"))
     if pred == bucket_head:
         if succ is None:
             if pred == HEAD:
@@ -151,7 +208,8 @@ def _unlink(table, head, record_id, records, modulus, key):
             table[index] = None
             ops.append(("store", ("bucket", index), None))
         else:
-            succ_index = _qword(records[succ]["key"], "record key") % modulus
+            succ_index = _qword(_field(records[succ], "key"),
+                                "record key") % modulus
             if succ_index != index:
                 table[succ_index] = pred
                 ops.append(("store", ("bucket", succ_index), pred))
@@ -167,7 +225,8 @@ def _unlink(table, head, record_id, records, modulus, key):
         ops.append(("store", ("next", pred), succ))
     else:
         if succ is not None:
-            succ_index = _qword(records[succ]["key"], "record key") % modulus
+            succ_index = _qword(_field(records[succ], "key"),
+                                "record key") % modulus
             if succ_index != index:
                 table[succ_index] = pred
                 ops.append(("store", ("bucket", succ_index), pred))
@@ -181,8 +240,6 @@ def _unlink(table, head, record_id, records, modulus, key):
 
 def flush(chunks_a, chunks_b, records, table, modulus, head, count,
           tail_counter, build=None):
-    if type(chunks_a) is not list or type(chunks_b) is not list or type(records) is not dict or type(table) is not dict or type(modulus) is not int or type(count) is not int or type(tail_counter) is not int:
-        raise ValueError('flush requires exact list chunks, dict records/table and int modulus/count/tail_counter')
     """Run the whole 0x5d52e60 behaviour; return (ops, state).
 
     records maps node id to a dict with keys "next", "key", "str_a",
@@ -199,24 +256,45 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))
     # The first count check at 0x5d52f80 follows both drains.
     count = _qword(count, "record count")
-    table = dict(table)
+    # A zero count leaves the contents of records/table, the modulus
+    # and build unread, as pinned; a caller may pass modulus None.
+    _exact_dict(table, "table")
+    _exact_dict(records, "records")
+    if modulus is not None:
+        _qword(modulus, "table modulus")
     if count:
-        records = {k: dict(v) for k, v in records.items()}
+        # A callable build refuses before the first record instead
+        # of crashing raw after the drains.
+        if not callable(build):
+            raise ValueError("build is not callable")
+        records = {k: dict(_exact_dict(v, "record"))
+                   for k, v in records.items()}
+    table = dict(table)
     while count > 0:
         if head is None:
             raise ValueError("record count nonzero but head is null")
+        if head not in records:
+            raise ValueError("head record not present")
         record = records[head]
-        out_a = build(record["str_a"][0])
-        ops.append(("build", "A", record["str_a"][0]))
-        out_b = build(record["str_b"][0])
-        ops.append(("build", "B", record["str_b"][0]))
+        # String pair shapes are read for the builds; capacities
+        # stay unread until disposal, after the callback fields.
+        text_a, _cap_a = _string_pair(_field(record, "str_a"), "A",
+                                      check_capacity=False)
+        text_b, _cap_b = _string_pair(_field(record, "str_b"), "B",
+                                      check_capacity=False)
+        out_a = _string_pair(build(text_a), "outA")
+        ops.append(("build", "A", text_a))
+        out_b = _string_pair(build(text_b), "outB")
+        ops.append(("build", "B", text_b))
         # Preserve the registers loaded at 0x5d5300d..0x5d53032 before
         # division and unlinking. The record is freed before the callback.
-        f58 = _qword(record["f58"], "f58")
+        f58 = _qword(_field(record, "f58"), "f58")
         divisor = _qword(modulus, "table modulus")
-        f50 = _dword(record["f50"], "f50")
-        key = _qword(record["key"], "record key")
-        f60 = _dword(record["f60"], "f60")
+        f50 = _dword(_field(record, "f50"), "f50")
+        key = _qword(_field(record, "key"), "record key")
+        f60 = _dword(_field(record, "f60"), "f60")
+        if divisor == 0:
+            raise ValueError("table modulus must be nonzero")
         removed = head
         head, link_ops = _unlink(table, head, removed, records, divisor, key)
         ops.extend(link_ops)

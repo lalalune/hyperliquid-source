@@ -1,0 +1,53 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_count": 1,
+ "total_bytes": 33,
+ "total_raw_equal_bytes": 27,
+ "bodies_sha256": "7ed1b322046de3099949f00f4d35a88349b1d75bfbc64ef677a21c095a476794",
+ "windows": [
+  {
+   "start": 44666256,
+   "end": 44666289,
+   "component": "node-runtime",
+   "call_sites": [
+    44634733,
+    45020085
+   ],
+   "symbol": "drop_in_place::<serve::{closure}>",
+   "offset": 0,
+   "length": 33,
+   "body_sha256": "7ed1b322046de3099949f00f4d35a88349b1d75bfbc64ef677a21c095a476794",
+   "target_body_sha256": "9422d29dc033c5508f376c99c5536ef69b7e43394ece94dc88168ff03536a0b7",
+   "raw_equal_bytes": 27,
+   "relocation_qualified": true,
+   "callees": [
+    {
+     "offset": 11,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr33drop_in_place$LT$main..Router$GT$17hc0214f425ded6fa5E",
+     "destination": 44762304
+    },
+    {
+     "offset": 28,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr33drop_in_place$LT$main..Server$GT$17hc183b8cdf9aaecfbE",
+     "destination": 44735696
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

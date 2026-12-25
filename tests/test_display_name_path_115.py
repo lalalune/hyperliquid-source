@@ -16,7 +16,7 @@ class DisplayNameEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         # The fixture is required. A missing target is a failure, not a skip.
         cls.data = bytearray(evidence.TARGET.read_bytes())
-        evidence.verify_digest(cls.data)
+        evidence.verify_digest(bytes(cls.data))
         cls.image = evidence.Image(cls.data)
         cls.frame_map = evidence.frames(cls.image)
         cls.relocs = evidence.relocations(cls.image)
@@ -37,8 +37,8 @@ class DisplayNameEvidenceTests(unittest.TestCase):
         offset = self.image.offset(0x2392218)
         with self.changed(offset, bytes([self.data[offset] ^ 1])):
             with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
-                evidence.verify_digest(self.data)
-        evidence.verify_digest(self.data)
+                evidence.verify_digest(bytes(self.data))
+        evidence.verify_digest(bytes(self.data))
 
     def test_fde_and_independent_formatter_binding(self):
         self.assertEqual(self.count, 92)
@@ -219,7 +219,7 @@ class DisplayNameEvidenceTests(unittest.TestCase):
                     'branch-vectors.tsv', 'summary.json'}
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
-            summary = evidence.generate(self.data, out)
+            summary = evidence.generate(bytes(self.data), out)
             self.assertEqual({path.name for path in out.iterdir()}, expected)
             self.assertEqual(summary['selected_tag'], 153)
             for name in sorted(expected):
@@ -275,5 +275,56 @@ class ExactTypeControls(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'exact'):
                     fn(*args)
 
+
+class ExactOffsetControls(unittest.TestCase):
+    def test_exact_operands(self):
+        class Blob(bytes):
+            pass
+        class Text(str):
+            pass
+        image = object.__new__(evidence.Image)
+        image.data = bytes([0x48, 0x8B, 0x05, 1, 0, 0, 0] + [0] * 9)
+        image.sections = [{'name': '.text', 'type': 1, 'flags': 4,
+                           'address': 0, 'size': 16, 'offset': 0}]
+        self.assertEqual(image.offset(2, 3), 2)
+        self.assertEqual(image.offset(0, 1, executable=True), 0)
+        self.assertEqual(image.section('.text')['address'], 0)
+        self.assertEqual(evidence.rip_target(image, 0, b'\x48\x8b\x05'), 8)
+        for fn, args, kwargs in (
+                (image.offset, (True, 2), {}), (image.offset, (0, True), {}),
+                (image.offset, (0, 1), {'executable': 1}),
+                (image.section, (Text('.text'),), {}),
+                (evidence.rip_target, (image, 0, bytearray(b'\x48\x8b\x05')), {}),
+                (evidence.rip_target, (image, 0, Blob(b'\x48\x8b\x05')), {})):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args, **kwargs)
+
+
+class Surrogate1045Test(unittest.TestCase):
+    def test_refuses_malformed_input_1045(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(b'', evidence.Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(b'', '')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(b'', '\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            evidence.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        # An empty capture is exact bytes, so the digest check refuses it.
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            evidence.generate(b'', evidence.Path('out'))
+        for data in ('\ud800', bytearray(), None):
+            with self.assertRaisesRegex(ValueError, "exact bytes"):
+                evidence.generate(data, evidence.Path('out'))
 if __name__ == '__main__':
     unittest.main()

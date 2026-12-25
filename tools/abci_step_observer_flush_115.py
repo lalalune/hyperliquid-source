@@ -209,6 +209,10 @@ LOCATIONS = {LOC_PARSE: (b'base/src/liner.rs', 17, 74), LOC_CHECK: (b'base/src/l
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    # A negative size matched a section and sliced to b''; a va/size
+    # outside the qword address space is not a native read either.
+    if not 0 <= va < (1 << 64) or size < 0 or va + size > (1 << 64):
+        raise ValueError('read requires a qword va and non-negative size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -221,6 +225,11 @@ def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes \
             or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    # The displacement is disp8 or disp32 (an immediate tail may
+    # follow disp32); widths 0/2/3 reached struct.unpack_from and
+    # raised struct.error, and an empty prefix matched any bytes.
+    if not prefix or length - len(prefix) in (0, 2, 3) or length < len(prefix):
+        raise ValueError('rip target requires a prefix and disp8/disp32 width')
     _, raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -232,6 +241,11 @@ def rip_target(data, va, prefix, length):
 def fixed(data, va, expect):
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed check requires exact bytes data, int va and str expect')
+    # An empty expect passed vacuously and bytes.fromhex silently
+    # ignores spaces, so '90 90' was not the pinned byte string.
+    if not expect or len(expect) % 2 or any(
+            c not in '0123456789abcdefABCDEF' for c in expect):
+        raise ValueError('fixed check requires non-empty even hex expect')
     if read_va(data, va, len(expect) // 2)[1] != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
@@ -258,16 +272,36 @@ def dynamic_symbol_name(data, index):
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol lookup requires exact bytes data and int index')
     secs = sections(data)
-    dynsym = next(s for s in secs if s['name'] == '.dynsym')
-    dynstr = next(s for s in secs if s['name'] == '.dynstr')
+    dynsym = next((s for s in secs if s['name'] == '.dynsym'), None)
+    dynstr = next((s for s in secs if s['name'] == '.dynstr'), None)
+    # A negative index read the bytes before .dynsym (returning b''
+    # for the fixture) and a huge index raised struct.error; the
+    # name must also terminate inside .dynstr, not later in the file.
+    if dynsym is None or dynstr is None or not 0 <= index < dynsym['size'] // 24:
+        raise ValueError('dynamic symbol index out of range')
     name_off = struct.unpack_from('<I', data, dynsym['offset'] + 24 * index)[0]
+    if name_off >= dynstr['size']:
+        raise ValueError('dynamic symbol name out of range')
     start = dynstr['offset'] + name_off
-    return data[start:data.index(b'\0', start)]
+    end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+    if end < 0:
+        raise ValueError('dynamic symbol name is not terminated in .dynstr')
+    return data[start:end]
 
 
 def frame(fdes, va):
     if type(va) is not int:
         raise ValueError('frame lookup requires an exact int va')
+    if type(fdes) not in (list, tuple) or type(va) is not int:
+        raise ValueError('frame lookup requires exact list/tuple fdes and int va')
+    if any(type(f) is not dict for f in fdes):
+        raise ValueError('frame lookup requires exact dict FDE entries')
+    # Bool/float bounds aliased qword FDE extents: (True, 16.0) was
+    # returned as a frame. Bounds are exact qword start < end.
+    if not 0 <= va < (1 << 64) or any(
+            type(f.get('start')) is not int or type(f.get('end')) is not int
+            or not 0 <= f['start'] < f['end'] <= (1 << 64) for f in fdes):
+        raise ValueError('frame lookup requires exact qword FDE bounds')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -285,6 +319,10 @@ def rip_refs(data, lo, hi):
     """Instructions in .text with a mod=00 rm=101 (rip-relative) ModRM whose
     disp32 resolves into [lo, hi), for no immediate, imm8 or imm32 tails.
     Returns the ModRM addresses."""
+    if type(data) is not bytes or type(lo) is not int or type(hi) is not int:
+        raise ValueError('rip-ref census requires exact bytes data and int lo/hi')
+    if not 0 <= lo <= hi <= (1 << 64):
+        raise ValueError('rip-ref census requires a qword lo/hi range')
     base, raw = text(data)
     out = set()
     unpack = struct.unpack_from
@@ -302,6 +340,8 @@ def slot_calls(data, slot):
     """FF 15 rel32 calls in .text through a GOT slot."""
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
+    if not 0 <= slot < (1 << 64):
+        raise ValueError('slot-call census requires a qword slot')
     base, raw = text(data)
     out, start = [], 0
     while True:
@@ -336,6 +376,8 @@ def state_copies(data):
 
 
 def location(data, va):
+    if type(data) is not bytes or type(va) is not int:
+        raise ValueError('location lookup requires exact bytes data and int va')
     _, raw = read_va(data, va, 24)
     rel, _ = relocations(data)
     if va not in rel:
@@ -356,6 +398,8 @@ def accepted(value):
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) not in (list, tuple):
+        raise ValueError('bind requires exact bytes data and list/tuple fdes')
     rel, glob = relocations(data)
     for slot, target in SLOTS.items():
         if rel.get(slot) != target:
@@ -500,6 +544,34 @@ def render(result):
     _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted as if they were evidence,
+        # and a cyclic exact dict/list reached json.dumps instead
+        # of refusing here. Require exact acyclic evidence values
+        # throughout; a shared acyclic sub-record still renders in
+        # each place it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires an exact dict result')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires an exact dict result')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires an exact dict result')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

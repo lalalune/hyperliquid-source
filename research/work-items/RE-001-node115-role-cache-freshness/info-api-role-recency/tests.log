@@ -1,0 +1,40 @@
+test role_cache::tests::busy_entry_is_reused_across_midnight ... ok
+test role_cache::tests::cancelled_miss_does_not_evict_or_reserve_capacity ... ok
+test role_cache::tests::count_is_kept_only_within_the_same_date_and_hour ... ok
+test role_cache::tests::entry_expires_exactly_two_minutes_after_it_was_written ... ok
+test role_cache::tests::leap_second_at_year_end_normalizes_before_comparison ... ok
+test role_cache::tests::missing_entry_refreshes_from_zero ... ok
+test role_cache::tests::reuse_needs_more_than_sixty_requests ... ok
+test role_cache::tests::rollback_still_uses_expiry_and_count ... ok
+test role_cache::tests::stored_count_saturates ... ok
+test role_cache::tests::suspended_refresh_writes_once_then_next_request_reuses ... ok
+test role_cache::tests::suspended_request_uses_original_count_after_concurrent_replacement ... ok
+test role_cache::tests::unrepresentable_expiry_counts_as_the_last_time ... ok
+test result: ok. 95 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rows 2160 reuse 525 writes 1635
+original mismatches 0 86d8807798937f4c020b22c08201214100b44553d2b10525cf8f619e5c7cc087
+record[20] == 4 mismatches 450 f4aa9269b6ec46c9e88d565c905fa1be7cff7baa37fdff90f71addecb8d30fe8
+count.wrapping_add mismatches 50 74b69f35d4dd921566fb89fe8f5f3dee402512dec6ff4bfadf4532a435f21e0e
+&[0; 21]); mismatches 1635 769f849e48d3a0975aca94cbb8c623a2918f8ab7e6b9637a320ba17826061589

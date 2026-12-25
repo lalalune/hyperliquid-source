@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 WORK = ROOT / 'work' / 'RE-004-node115-fees-builder-vtables'
 RE002 = ROOT / 'research/work-items/RE-002-node115-data-objects'
-FLAGS = ['--edition=2021', '-C', 'opt-level=3', '-C', 'overflow-checks=yes', '-C', 'lto=thin']
+FLAGS = ['--edition=2021', '-C', 'opt-level=3', '-C', 'overflow-checks=yes', '-C', 'lto=thin', '-C', 'codegen-units=16']
 VTABLES = ['0x64503a0', '0x64526c0', '0x6452ba8', '0x6452bc8']
 FUNCTIONS = ['0x2d48450', '0x2d48b00', '0x4301aa0', '0x2e21fb0', '0x2c7c7e0', '0x22f4a30']
 

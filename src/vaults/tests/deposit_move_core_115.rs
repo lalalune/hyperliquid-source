@@ -151,6 +151,29 @@ fn deposit_move_core_replays_node115_tsv_bit_for_bit() {
             |_, _, _, _, _| {},
         );
 
+        // Compare the native stores independently of the typed outcome checks.
+        for fill in [0xa5, 0x5a] {
+            let mut expected = [fill; 36];
+            let returned = match cols[15] {
+                "ok" => {
+                    expected[..8].copy_from_slice(&0x8000_0000_0000_0004u64.to_le_bytes());
+                    expected[8..16].copy_from_slice(&parse_hex_u64(cols[17]).to_le_bytes());
+                    expected[16..].copy_from_slice(&parse_addr(cols[18]));
+                    true
+                }
+                "err" => {
+                    expected[..8].copy_from_slice(&0x8000_0000_0000_0019u64.to_le_bytes());
+                    expected[16..18].copy_from_slice(&parse_hex_u16(cols[16]).to_le_bytes());
+                    true
+                }
+                "panic_neg" | "panic_missing" => false,
+                other => panic!("unexpected outcome {other} on case {name}"),
+            };
+            let mut actual = [fill; 36];
+            assert_eq!(got.write_result_prefix(&mut actual), returned, "{name}");
+            assert_eq!(actual, expected, "result prefix {name}");
+        }
+
         match cols[15] {
             "ok" => {
                 ok_count += 1;

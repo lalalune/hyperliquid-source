@@ -1,0 +1,21 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b41b70 0x2b43283 1206 4deba244201c82d2810633699ca22d693931b3e243ae75b0fa1742923376eff7
+0x2af0660 0x2af45e1 2688 8e90b7b9af8aba89a03905047677e56f0729ecda03fc1a48615c35d2636d6ab6
+0x2b41d3c 0x64e7720 0x595b1a0 0x595b512
+0x2b41f2d 0x64e7728 0x3c12800 0x3c12af5
+0x2b41f75 0x64e4f30 0x38d8240 0x38d8416
+(0, 0, 0, None) load=0,continue
+(0, 0, 0, 0) load=0,continue
+(0, 0, 0, 1) load=0,continue
+(0, 1, 0, None) probe,load=0,release18,release10,complete
+(0, 1, 0, 0) probe,load=0,release18,release10,complete
+(0, 1, 0, 1) probe,invalid starting height=0 last_applied_height=1
+(0, 2, 0, None) load=0,release18,release10,complete
+(0, 2, 0, 0) load=0,release18,release10,complete
+(0, 2, 0, 1) load=0,release18,release10,complete
+6144 traces agree
+0x2b41bcd test byte ptr [rbx], 2 3072 mismatches
+0x2b41d32 cmp r12b, 2 24 mismatches
+0x2b41ebb jbe 0x2b42d07 4 mismatches
+0x2b41f3d jne 0x2b41f5d 3068 mismatches
+0x2b429b6 mov rax, qword ptr [rbx + 0x28] 3056 mismatches

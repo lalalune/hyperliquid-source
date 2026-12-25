@@ -1,0 +1,164 @@
+"""Three OutcomeTracker drops and the landing pads that disambiguate them."""
+from pathlib import Path
+import json
+import struct
+import sys
+sys.path.insert(0,'research/work-items/RE-001-node115-bound-fields')
+from rebuild import Target,ROOTS,refs,compare,sha,uw,a
+
+assert __debug__ and sys.argv[2:] in ([],['--write'])
+here = Path(__file__).resolve().parent
+t = Target()
+assert sha(t.data)==a.SHA
+image = uw.Image(t.data)
+print('Linux x86-64 #115',a.SHA)
+F,P,R,O = 0x64df4a0,0x64df4c0,0x63f0a50,0x64df520
+assert [t.relative[x] for x in (F,P,O)]==[0x635de30,0x1680cab,0x1681da0]
+assert a.imports(t)[R]=='_Unwind_Resume'
+L,H = 0x647a820,0x647a910
+C,D = 0x3da54c0,0x3d94d60
+names = {F:'_rjem_sdallocx',O:'panic_const_add_overflow',P:'panic_in_cleanup',R:'_Unwind_Resume',
+         0x458e210:'VecDeque',0x393e140:'IntoIter',0x3932d00:'BTreeMap',0x458bff0:'VecDeque',
+         0x392f8e0:'BTreeMap',C:'vec..Vec',D:'Bucket'}
+rows = [
+ (0x302fa40,0x30266a0,0x3015a50,0x30065a0,0x3017040,0x3016040,0x30116c0,0x3012980),
+ (0x3d11ee0,0x3d09ce0,0x3cfb4f0,0x3cf0680,0x3cfc150,0x3cfb890,0x3cf7210,0x3cf8520),
+ (0x3f42440,0x3f39200,0x3f2d8d0,0x3f20dd0,0x3f2e8e0,0x3f2dc70,0x3f2b210,0x3f2bda0)]
+roots = [r[0] for r in rows]
+assert ROOTS['0x3d1cac0']['fields'][11][:5]==[72,'0x6478440',472,8,'0x3d11ee0']
+assert t.relative[0x6478440]==roots[1] and t.relative[0x6478458]==0x3b84370
+assert [d for _,d in refs(t,0x3d1cac0,t.body(0x3d1cac0)).values()].count(0x6478440)==1
+fields = ROOTS['0x3b84370']['fields']
+assert [(r[0],r[2]) for r in fields[14:]]==[(288,32),(320,32),(440,24),(0,72),(72,72),(144,72),(216,72)]
+for off,slot,size,align,drop,*_ in fields[14:]:
+    address = int(slot,16)
+    assert t.relative[address]==int(drop,16)
+    assert struct.unpack('<QQ',t.read(address+8,16))==(size,align)
+
+
+def load(units):
+    result = {}
+    for f in (Path(sys.argv[1])/str(units)).glob('field.field.*.rcgu.o'):
+        e = uw.Object(f.read_bytes())
+        for syms,sec,pos,n in e.functions():
+            for name in syms:
+                assert name not in result
+                result[name]=e,sec,pos,e.body(sec,pos,n)[0]
+    return result
+
+
+def location(e,s,d):
+    if not e.syms[s][2]:
+        label = e.symbol(s)
+        e,s = next((obj,j) for obj in units for j,row in enumerate(obj.syms)
+                   if row[2] and obj.symbol(j)==label)
+    _,_,sec,pos,_ = e.syms[s]
+    kind,label,add = e.relocations(sec)[pos]
+    _,_,buf,off,_ = e.syms[label]
+    n,line,col = struct.unpack('<QII',e.section(sec)[pos+8:pos+24])
+    m,x,y = struct.unpack('<QII',t.read(d+8,16))
+    suffix = b'/hashbrown-0.15.2/src/raw/mod.rs'
+    actual = t.read(t.relative[d],m)
+    compiled = e.section(buf)[off+add:off+add+n]
+    assert kind==1 and actual.endswith(suffix) and compiled.endswith(suffix)
+    assert (line,col)==(x,y)==((2489,9) if d==L else (169,43))
+    return dict(path_suffix=suffix.decode(),line=line,column=col,target_length=m)
+
+
+objects = load(16)
+units = {row[0] for row in objects.values()}
+root, = [s for s in objects if 'field..State' in s]
+bad = load(4)[root][-1]
+assert len(bad)==1092
+doc = dict(target_sha256=a.SHA,control=[len(bad),sha(bad)],records=[],prior=[],gaps=[],fields=fields)
+symbols = {v:root for v in roots}
+
+
+def check(v,expected):
+    name = symbols[v]
+    e,sec,pos,code = objects[name]
+    native = t.body(v)
+    assert len(code)==len(native)
+    rel = {k-pos:r for k,r in sorted(e.relocations(sec).items()) if pos<=k<pos+len(code)}
+    observed = refs(t,v,native)
+    assert list(rel)==list(observed)
+    masks,links = [],[]
+    for (k,(kind,s,add)),dst in zip(rel.items(),expected,strict=True):
+        ins,d = observed[k]
+        sym = e.symbol(s)
+        assert dst==d and add==-4 and code[k:k+4]==bytes(4)
+        record = dict(site=hex(ins.address),instruction=ins.bytes.hex(),destination=hex(d))
+        if d in (L,H):
+            assert kind==2 and ins.mnemonic=='lea'
+            record.update(location(e,s,d))
+        else:
+            assert kind==(9 if d in (F,P,O) else 4)
+            assert names[d] in sym and symbols.setdefault(d,sym)==sym
+            record['symbol']=sym
+        masks.append(dict(offset=k,width=4,kind=kind,addend=add))
+        links.append(record)
+    result = compare(code,native,masks)
+    assert result['relocation_qualified']
+    assert not compare(bytes([code[0]^1])+code[1:],native,masks)['relocation_qualified']
+    for k in rel:
+        changed = bytearray(native)
+        changed[k]^=1
+        assert compare(code,changed,masks)['relocation_qualified']
+        assert refs(t,v,changed)[k][1]!=observed[k][1]
+    frame,target = e.frame(sec,pos),image.frame(v)
+    assert set(uw.differences(frame,target)) <= {'cfa','personality'}
+    assert (frame['personality'],target['personality']) in [(None,None),('rust_eh_personality','0x5cad7b0')]
+    end = uw.program_end(frame['cfa'])
+    assert end==uw.program_end(target['cfa']) and frame['cfa'][:end]==target['cfa'][:end]
+    assert not any(frame['cfa'][end:]) and not any(target['cfa'][end:])
+    assert 'range' in uw.differences(dict(frame,range=len(code)-1),target)
+    r = dict(start=v,end=v+len(code),fde=hex(t.fdes[v]['fde']),target_body_sha256=sha(native),
+             source_body_sha256=sha(code),symbol=name,comparison=result,relocations=masks,
+             bindings=links,frame=target,source_frame=frame)
+    if v in roots:
+        peers = [x for x,row in t.fdes.items() if row['end']==x+len(code)]
+        matches = sorted(x for x in peers if compare(code,t.body(x),masks)['relocation_qualified'])
+        assert matches==roots
+        assert [x for x in matches if [d for _,d in refs(t,x,t.body(x)).values()]==expected]==[v]
+        print('peers',len(peers),'fixed',list(map(hex,matches)),'bound',hex(v))
+        r.update(source_offset=0,peers=len(peers),fixed_matches=matches)
+        doc['records'].append(r)
+    else:
+        r.update(source_hex=code.hex())
+        doc['prior'].append(r)
+    print(hex(v),len(code),'raw',result['raw_equal_bytes'],'fixed',result['non_relocation_bytes'],'fields',len(rel))
+    return r
+
+
+for v,parent,b,i,vd,vc,ic,idrop in rows:
+    names.update({b:'field..M',i:'IndexMap',vd:'vec..Vec',vc:'vec..Vec',ic:'IndexMap',idrop:'IndexMap'})
+    order = [0x458e210,F,0x393e140,0x3932d00,0x458bff0,F,0x392f8e0,F,F,F,F,F,C,F,F,D,F]
+    order += [L,H,O]*4+[F,F,b,0x392f8e0,F,i,vd,P,vc,P,F,F,i,ic,idrop,P,D,F,R,P]
+    r = check(v,order)
+    calls = [ins.address for ins,d in refs(t,parent,t.body(parent)).values() if d==v]
+    assert len(t.body(parent))==1994 and calls==[parent+0x4e7,parent+0x796]
+    assert all(t.body(parent)[s-parent-4:s-parent].hex()=='488d7b48' for s in calls)
+    r.update(parent=hex(parent),calls=list(map(hex,calls)),parent_sha256=sha(t.body(parent)))
+    check(b,[0x3932d00,0x458bff0,F,F,R])
+    check(i,[F,F,L,H,O,F,R])
+    check(vd,[D,F,D,F,R,P])
+    check(vc,[C,F,F,R])
+    check(ic,[F,C,F,L,H,O,F,R,vc,R,P])
+    check(idrop,[F,D,F,L,H,O,vd,P,D,F,R,P])
+check(C,[F])
+for dst in (0x458e210,0x393e140,0x3932d00,0x458bff0,0x392f8e0,D):
+    model = objects[symbols[dst]][-1]
+    print('unresolved',hex(dst),len(model),len(t.body(dst)))
+    doc['gaps'].append(dict(start=dst,source_size=len(model),target_size=len(t.body(dst)),
+                            source_sha256=sha(model),target_sha256=sha(t.body(dst))))
+    if len(model)==len(t.body(dst)):
+        e,sec,pos,_ = objects[symbols[dst]]
+        mask = [dict(offset=k-pos,width=4,kind=kind,addend=add)
+                for k,(kind,sym,add) in sorted(e.relocations(sec).items()) if pos<=k<pos+len(model)]
+        outcome = compare(model,t.body(dst),mask)
+        doc['gaps'][-1].update(comparison=outcome,relocations=mask,source_hex=model.hex())
+        print(hex(dst),outcome['equal_non_relocation_bytes'],outcome['non_relocation_bytes'])
+for file,data in [('bodies.bin',objects[root][-1]),('census.json',json.dumps(doc,indent=2,default=bytes.hex).encode()+b'\n')]:
+    if sys.argv[2:]:
+        (here/file).write_bytes(data)
+    assert (here/file).read_bytes()==data

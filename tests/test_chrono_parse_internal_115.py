@@ -280,5 +280,55 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 list(fn(*args)) if fn is tool.lcg else fn(*args)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('struct', lambda: tool.word(0,1)), ('INITIAL', lambda: tool.initial_state(tool.Case([]))), ('hashlib', lambda: tool.digest(('ok',))), ('U64', lambda: next(tool.lcg(1))), ('WHITESPACE', lambda: tool.Spec.trim_count(b' x')), ('WEEKDAYS', lambda: tool.Spec().weekday(b'Mon',0)), ('MONTHS', lambda: tool.Spec().month(b'Jan',0)), ('FILL', lambda: tool.Spec.pack()), ('NUMERIC_KINDS', lambda: tool.Spec().numeric(b'1',0,0,bytearray(tool.INITIAL)))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
+
+class PinnedConstants2215Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2215(self):
+        # WEEKDAYS={}/MONTHS={} spelled Mon/Jan invalid;
+        # LONG_MONTH_SUFFIX=()/LONG_WEEKDAY_SUFFIX=()
+        # crashed the long-name scans raw with IndexError.
+        saved = (tool.WEEKDAYS, tool.MONTHS,
+                 tool.LONG_MONTH_SUFFIX, tool.LONG_WEEKDAY_SUFFIX)
+        fields = ('WEEKDAYS', 'MONTHS', 'LONG_MONTH_SUFFIX',
+                  'LONG_WEEKDAY_SUFFIX')
+        try:
+            for field, bad, call in (
+                    ('WEEKDAYS', {},
+                     lambda: tool.Spec().weekday(b'Mon', 0)),
+                    ('MONTHS', {},
+                     lambda: tool.Spec().month(b'Jan', 0)),
+                    ('LONG_MONTH_SUFFIX', (),
+                     lambda: tool.Spec().long_month(b'January', 0)),
+                    ('LONG_WEEKDAY_SUFFIX', (),
+                     lambda: tool.Spec().long_weekday(b'Monday', 0))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[fields.index(field)])
+        finally:
+            (tool.WEEKDAYS, tool.MONTHS, tool.LONG_MONTH_SUFFIX,
+             tool.LONG_WEEKDAY_SUFFIX) = saved
+        self.assertEqual(tool.Spec().weekday(b'Mon', 0), ('ok', 3, 0))
+        self.assertEqual(tool.Spec().month(b'Jan', 0), ('ok', 3, 0))
+        self.assertEqual(tool.Spec().long_month(b'January', 0),
+                         ('ok', 7, 0))
+        self.assertEqual(tool.Spec().long_weekday(b'Monday', 0),
+                         ('ok', 6, 0))
+
 if __name__ == "__main__":
     unittest.main()

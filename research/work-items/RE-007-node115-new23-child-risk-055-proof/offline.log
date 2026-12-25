@@ -1,0 +1,28 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x1223d74 0x38ffff0..0x3900105 277
+FDE 0x1223f9c 0x3904b80..0x3904f2a 938
+FDE 0x1247574 0x3c6df60..0x3c6e0df 383
+FDE 0xe60270 0x3d66a60..0x3d66dd6 886
+FDE 0x126ac94 0x3dad900..0x3dadc5a 858
+FDE 0xea1920 0x4363500..0x4363679 377
+FDE 0xebc478 0x4479a20..0x4479c89 617
+FDE 0x12aa238 0x451e9b0..0x451eadc 300
+E8 -> 0x3c6df60 0x4479be8
+E8 -> 0x451e9b0 0x4479c70
+E8 -> 0x3dad900 0x451e9de
+E8 -> 0x3d66a60 0x3dad91c 0x3dadad0
+selector +457 .text._ZN8selector3map17h3804de03f44ca5e7E raw=00000000 target=73437fff changed=4
+selector +593 .text._ZN8selector7consume17h876ef8678378797cE raw=00000000 target=3b4d0a00 changed=3
+selector 596/617 raw, 593/593 outside 6 ELF fields
+PASS selector -> 136-byte iterator -> first/refill -> 48-byte copy -> short sort
+0x3d66b18 4c8b7c0720 mov r15, qword ptr [rdi + rax + 0x20]
+0x3d66b58 4c8b7cc810 mov r15, qword ptr [rax + rcx*8 + 0x10]
+0x3d66d0e 4c8b7c0720 mov r15, qword ptr [rdi + rax + 0x20]
+0x3d66d4c 4c8b7cc810 mov r15, qword ptr [rax + rcx*8 + 0x10]
+0x3d66db2 410f104f18 movups xmm1, xmmword ptr [r15 + 0x18]
+0x3d66dbb 0f114b18 movups xmmword ptr [rbx + 0x18], xmm1
+REJECT missing final return 0x3d66dd5
+REJECT misbound vector helper 0x3dad91c
+rustc 1.95.0 (59807616e 2026-04-14)
+Rust into_deficits 4889f8488b4e2848894f100f1046180f1107c3 ELF relocations=0 helpers=0
+PASS rows::L1Map forward projection 0/64/65, empty refill, distinct inner user, None/Some

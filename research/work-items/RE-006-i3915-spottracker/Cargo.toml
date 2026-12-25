@@ -1,0 +1,31 @@
+[package]
+name = "spot-tracker-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "tracker.rs"
+crate-type = ["staticlib"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_boundary)', 'cfg(feature, values("dev"))'] }
+
+[dependencies]
+indexmap = "=2.7.1"
+fixed-hash = { version = "=0.8.0", default-features = false }
+rustc-hash = "=2.1.0"
+
+[patch.crates-io]
+equivalent = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+rustc-hash = { path = "../../../src/node115-base/vendor/rustc-hash-2.1.0" }
+fixed-hash = { path = "../../../src/node115-risk-outcome-rmp/vendor/fixed-hash-0.8.0" }
+static_assertions = { path = "../../../src/node115-risk-outcome-rmp/vendor/static_assertions-1.1.0" }

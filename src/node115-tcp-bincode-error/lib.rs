@@ -45,9 +45,12 @@ const INTEGER_NAMES: [&str; 12] = [
 /// fields and other variants are not modeled. Cached backtrace state 1 is a
 /// premise for the selected native ownership/destructor continuation.
 /// Raw selected decoder layout: tag at byte0, tag0 u64 at +8; tag3 expected
-/// and found type tags at +1/+2. Input must be a valid decoded value. The
-/// native caller materializes the string and 80-byte owner before frame release.
+/// and found type tags at +1/+2. Tag 4 has one type at +1, tag 9 has
+/// required/found qwords at +8/+16 and tag 14 has position at +8.
+/// Input must be a valid decoded value. The native caller materializes
+/// the string and 80-byte owner before frame release.
 pub fn convert(raw: &[u8; 24], frame: Vec<u8>) -> Result<Output, BeforeFormat> {
+    use std::fmt::Write;
     let mut message = String::from("TcpRead::bincode err: ");
     match raw[0] {
         0 => {
@@ -76,6 +79,30 @@ pub fn convert(raw: &[u8; 24], frame: Vec<u8>) -> Result<Output, BeforeFormat> {
             message.push_str(", found: ");
             message.push_str(found);
             message.push_str(" }");
+        }
+        4 => {
+            let Some(name) = INTEGER_NAMES.get(raw[1] as usize) else {
+                return Err(BeforeFormat {
+                    boundary: Boundary::UnsupportedIntegerType(raw[1]),
+                    frame,
+                });
+            };
+            message.push_str("NonZeroTypeIsZero { non_zero_type: ");
+            message.push_str(name);
+            message.push_str(" }");
+        }
+        9 => {
+            let required = u64::from_le_bytes(raw[8..16].try_into().unwrap());
+            let found = u64::from_le_bytes(raw[16..24].try_into().unwrap());
+            write!(
+                message,
+                "ArrayLengthMismatch {{ required: {required}, found: {found} }}"
+            )
+            .unwrap();
+        }
+        14 => {
+            let position = u64::from_le_bytes(raw[8..16].try_into().unwrap());
+            write!(message, "CStringNulError {{ position: {position} }}").unwrap();
         }
         tag => {
             return Err(BeforeFormat {
@@ -167,9 +194,9 @@ mod tests {
                 owner_bytes: 80
             }
         );
-        raw[0] = 4;
+        raw[0] = 5;
         let e = convert(&raw, vec![9]).unwrap_err();
-        assert_eq!(e.boundary, Boundary::UnsupportedTag(4));
+        assert_eq!(e.boundary, Boundary::UnsupportedTag(5));
         assert_eq!(e.frame, vec![9]);
         raw[0] = 3;
         raw[1] = 12;

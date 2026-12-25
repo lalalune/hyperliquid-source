@@ -37,11 +37,32 @@ def _byte(value, name):
 
 
 def _qword(value, name):
-    return _exact(value, name) & MASK
+    value = _exact(value, name)
+    # MASK is the routine's 64-bit wrap: a rebound or deleted
+    # module constant is not that mask -- MASK=0 zeroed every
+    # qword read (slot identities included) and the stored
+    # counter, and a deleted constant crashed raw. Checked here,
+    # on the qword reads that use it; arms that read no qword
+    # (null counter, flag21 byte 0) stay unread.
+    if type(globals().get("MASK")) is not int or \
+            globals().get("MASK") != (1 << 64) - 1:
+        raise ValueError("counter mask constant is not the 64-bit mask")
+    return value & MASK
+
+
+def _pinned_identity(name, expected):
+    # The known producer/handler addresses are pinned identities:
+    # rebound, the delegate/direct and known/direct-call arms
+    # swap for the genuine slot values; deleted, the comparison
+    # crashed raw. Checked only where the identity is compared.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned identity" % name)
 
 
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
+    _pinned_identity("KNOWN_HANDLER", 0x5D48960)
     if _qword(slot_c8, "slot_c8") != KNOWN_HANDLER:
         # Direct-call arm: the waiter byte is never read.
         ops.append(("handler", "direct_call"))
@@ -73,6 +94,7 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
     flag20 = _byte(flag20, "flag20")
+    _pinned_identity("KNOWN_PRODUCER", 0x5D4D490)
     if _qword(slot98, "slot98") == KNOWN_PRODUCER:
         ops.append(("producer", "delegate"))
     else:

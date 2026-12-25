@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-subaccount/verify.py --build
+BUILD: {"harness": {"bound": 16, "functions": 28, "name": "research/work-items/RE-007-node115-risk-exchange-vaults-logic-byte-matches/main.rs", "new_equal": 44, "new_windows": 44, "note": "", "seconds": 0}, "totals": {"equal": {"fde_bytes": 108, "lsda_bytes": 0, "windows": 2}}}
+CHECK PASS: 2 rows recheck against #115: {"equal": {"fde_bytes": 108, "lsda_bytes": 0, "windows": 2}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-subaccount/verify.py
+CHECK PASS: 2 rows recheck against #115: {"equal": {"fde_bytes": 108, "lsda_bytes": 0, "windows": 2}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+$ tools/unwind_registry import of this results.tsv (verdicts for the two windows)
+0x366af60 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-subaccount/results.tsv
+0x366b040 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-subaccount/results.tsv

@@ -100,7 +100,8 @@ class TestLuNextnode(unittest.TestCase):
             [str(p.relative_to(PACKET)) for p in PACKET.iterdir()
              if p.is_file() and p.name != "MANIFEST.sha256"]
             + ["../../../tools/node115_lu_nextnode.py",
-               "../../../tests/test_node115_lu_nextnode.py"]
+               "../../../tests/test_node115_lu_nextnode.py",
+               "../../../tests/test_node115_lu_nextnode_identity.py"]
         )
         self.assertEqual(listed, actual)
         for sha, rel in entries:

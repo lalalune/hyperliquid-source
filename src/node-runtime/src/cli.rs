@@ -201,33 +201,43 @@ pub struct CliArgs {
 /// (`node115-startup-output`).
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut chains = Vec::new();
+    let mut interrupted_chain = false;
+    let mut interrupted_key = false;
+    let mut repeated_key = false;
     let mut key = None;
     let mut subcmd_idx = None;
     let mut i = 0;
     while i < args.len() {
         let tok = args[i].as_ref();
-        if tok == "--chain" {
-            let val = args
-                .get(i + 1)
-                .ok_or_else(|| NodeError::Cli("missing value for --chain".into()))?;
-            chains.push(val.as_ref());
-            i += 2;
-        } else if tok == "--key" || tok.starts_with("--key=") {
-            let value = match tok.strip_prefix("--key=") {
-                Some(value) => value,
-                None => {
-                    i += 1;
-                    args.get(i)
-                        .map(AsRef::as_ref)
-                        .filter(|v| !v.starts_with("--"))
-                        .ok_or_else(|| NodeError::Cli("missing value for --key".into()))?
-                }
-            };
-            if key.replace(value.to_owned()).is_some() {
-                return Err(NodeError::Cli(
-                    "The argument '--key' was provided more than once, but cannot be used multiple times".into(),
-                ));
+        // A final marker or pending value returns to the scanner. At EOF
+        // 0x1632f8d selects missing-command help before parent validation.
+        let pending = matches!(tok, "--chain" | "--key");
+        let marker = i + usize::from(pending);
+        if args.get(marker).is_some_and(|arg| arg.as_ref() == "--") {
+            if let Some(arg) = args.get(marker + 1) {
+                return Err(unexpected_positional(arg.as_ref()));
             }
+            break;
+        }
+        if pending {
+            i += 1;
+            let Some(next) = args.get(i).map(AsRef::as_ref) else {
+                break;
+            };
+            // 0x1631290 skips consumption but 0x163a239 counts the option.
+            if starts_option_token(next) {
+                interrupted_chain |= tok == "--chain";
+                interrupted_key |= tok == "--key";
+                continue;
+            }
+            if tok == "--chain" {
+                chains.push(next);
+            } else {
+                repeated_key |= key.replace(next.to_owned()).is_some();
+            }
+            i += 1;
+        } else if let Some(value) = tok.strip_prefix("--key=") {
+            repeated_key |= key.replace(value.to_owned()).is_some();
             i += 1;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
             chains.push(rest);
@@ -236,13 +246,18 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             subcmd_idx = Some(i);
             break;
         } else {
+            if let Some(first) = tok.strip_prefix('-').and_then(|s| s.chars().next())
+                && !matches!(first, '-' | 'h' | 'V')
+            {
+                return Err(NodeError::Cli(unknown_short_reason(first)));
+            }
             return Err(NodeError::Cli(format!("unexpected top-level flag: {tok}")));
         }
     }
 
-    if chains.is_empty() {
-        return Err(ChainError::Missing.into());
-    }
+    // The recursive parser returns child errors at 0x163451b without
+    // reaching parent validation (0x16343d1). With a child, leave the
+    // required-chain check to validate_chains below.
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
@@ -342,7 +357,23 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             "unexpected option for {subcmd}: --{key}"
         )));
     }
+    // Matched buckets with no values take 0x1650c72 after child success.
+    if interrupted_chain && chains.is_empty() {
+        return Err(NodeError::Cli("missing value for --chain".into()));
+    }
     let chain = validate_chains(&chains)?.into();
+    // Only supplied values reach the callback before the count at 0x1651a06.
+    if interrupted_chain {
+        return Err(ChainError::Repeated.into());
+    }
+    if interrupted_key && key.is_none() {
+        return Err(NodeError::Cli("missing value for --key".into()));
+    }
+    if repeated_key || interrupted_key {
+        return Err(NodeError::Cli(
+            "The argument '--key' was provided more than once, but cannot be used multiple times".into(),
+        ));
+    }
     Ok(CliArgs { chain, key, command })
 }
 
@@ -375,6 +406,25 @@ pub fn run_switch(name: &str) -> Option<&'static str> {
         .find(|&candidate| candidate == key)
 }
 
+/// For the captured options without AllowLeadingHyphen, a separate
+/// token of two or more bytes starting with '-' returns to the scanner.
+/// The scanner handles the '--' terminator itself (0x162ce12..0x162ce55).
+pub fn starts_option_token(token: &str) -> bool {
+    token.len() >= 2 && token.starts_with('-')
+}
+
+/// The short lookup formats just the failing character at 0x1630730
+/// and passes it to the unknown-argument formatter (0x1673d77).
+pub fn unknown_short_reason(first: char) -> String {
+    format!("Found argument '-{first}' which wasn't expected, or isn't valid in this context")
+}
+
+fn unexpected_positional(token: &str) -> NodeError {
+    NodeError::Cli(format!(
+        "Found argument '{token}' which wasn't expected, or isn't valid in this context"
+    ))
+}
+
 type ParsedFlags<'a> = (BTreeSet<&'a str>, BTreeMap<&'a str, &'a str>);
 
 fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, NodeError> {
@@ -401,11 +451,12 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
         ],
         _ => &[],
     };
-    let mut missing = None;
+    let mut interrupted = Vec::new();
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
     let mut repeated = None;
     let mut invalid_style = None;
+    let mut previous_values = Vec::new();
     let mut trailing = false;
     let mut i = 0;
     while i < rest.len() {
@@ -419,16 +470,15 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
         }
         if trailing || !tok.starts_with('-') || tok == "-" {
             let Some(&name) = positional.iter().find(|name| !values.contains_key(*name)) else {
-                return Err(NodeError::Cli(format!(
-                    "Found argument '{tok}' which wasn't expected, or isn't valid in this context"
-                )));
+                return Err(unexpected_positional(tok));
             };
             values.insert(name, tok);
             i += 1;
             continue;
         }
         let Some(key) = tok.strip_prefix("--") else {
-            return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
+            let first = tok[1..].chars().next().expect("lone dash consumed as a value");
+            return Err(NodeError::Cli(unknown_short_reason(first)));
         };
         let (name, inline) = key
             .split_once('=')
@@ -457,40 +507,72 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             let value = match inline {
                 Some(value) => value,
                 None => {
-                    let Some(value) = rest.get(i).filter(|v| !v.starts_with("--")) else {
+                    let Some(value) = rest.get(i).filter(|v| !starts_option_token(v)) else {
                         // A lookup error on the next token precedes final validation.
-                        missing.get_or_insert(name);
+                        interrupted.push(name);
                         continue;
                     };
                     i += 1;
                     *value
                 }
             };
-            // Unknown long names fail while scanning (0x1631f8d), before
+            // Unknown names fail while scanning (0x16307c0, 0x1631f8d), before
             // the validation walk invokes callbacks or checks repetition.
             if name == "replica-cmds-style" && ReplicaStyle::parse_bytes(value.as_bytes()).is_err()
             {
                 invalid_style.get_or_insert(value);
             }
-            if values.contains_key(name) {
+            if let Some(previous) = values.insert(name, value) {
                 repeated.get_or_insert(name);
+                if subcmd == "change-validator-profile" {
+                    previous_values.push((name, previous));
+                }
             }
-            values.insert(name, value);
         } else {
             return Err(NodeError::Cli(format!(
                 "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
             )));
         }
     }
-    if let Some(name) = missing {
-        return Err(NodeError::Cli(format!("missing value for --{name}")));
+    // Bare options increment the same bucket at 0x163a239. The
+    // zero-value check (0x1650c72) reads the whole bucket, while
+    // the count check (0x1651a06) follows its value callbacks.
+    for name in interrupted {
+        if !values.contains_key(name) {
+            return Err(NodeError::Cli(format!("missing value for --{name}")));
+        }
+        repeated.get_or_insert(name);
     }
     if let Some(value) = invalid_style {
         return Err(NodeError::Cli(format!(
             "Matching variant not found for --replica-cmds-style: {value:?}"
         )));
     }
+    // The matched option's callback loop (0x1651585, stride 24) runs
+    // before its count check (0x1651a06). Single values are converted
+    // during command construction. Order across distinct keys is unknown.
     if let Some(name) = repeated {
+        for value in previous_values
+            .iter()
+            .filter_map(|&(key, value)| (key == name).then_some(value))
+            .chain(values.get(name).copied())
+        {
+            match name {
+                "commission-bps" => {
+                    parse_u64_validated(value, name)?;
+                }
+                "disable-delegations" => {
+                    parse_bool_validated(value, name)?;
+                }
+                "signer" => {
+                    parse_address(value, name)?;
+                }
+                "node-ip" => {
+                    validate_node_ip(value.as_bytes()).map_err(|e| NodeError::Cli(e.into()))?;
+                }
+                _ => {}
+            }
+        }
         return Err(NodeError::Cli(format!(
             "The argument '--{name}' was provided more than once, but cannot be used multiple times"
         )));

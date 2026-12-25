@@ -1,0 +1,10 @@
+$ (cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/fbp RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+warning: `exchange` (lib) generated 25 warnings
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 44.41s
+$ python3 compare.py --build $TMPDIR/fbp --write
+verified {"windows": 1, "bytes": 515, "raw_equal_bytes": 464, "equal_outside_relocations": 463, "constants_equal": 5}
+0x3699410 backstop 515 bytes, relocation bytes 52 differing [] constants equal 5 of 5
+$ python3 compare.py
+verified {"windows": 1, "bytes": 515, "raw_equal_bytes": 464, "equal_outside_relocations": 463, "constants_equal": 5}
+0x3699410 backstop 515 bytes, relocation bytes 52 differing [] constants equal 5 of 5

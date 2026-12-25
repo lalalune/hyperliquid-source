@@ -1,0 +1,60 @@
+Static comparison only. Executed test program is built from checks.rs.
+Python 3.12.3
+Capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -B research/work-items/RE-009-node115-abci-exchange-writer/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE [0x3c13960,0x3c154c1)
+rustc 1.95.0, identical builds x2, object SHA-256 b8b4cc879c384ce85345c8760700e41c6a17941a3a9536e7ca63b349d785df09
+writer SHA-256 49575bb8d4ca3a18882b0ac771b925704d5b5c0b1640974c21f83a9dde1ed584
+raw 6239/7009, outside relocations 6077/6077, 932 RELA bytes
+1466 instructions, 217 internal jumps, 161 direct calls, 72 literal references
+120 wire fields, 31 parent keys, 56 fixed child keys, 33 dynamic child keys
+6 raw iterator copies, CIE and FDE instructions checked, no LSDA
++ rustup run 1.95.0 rustc --edition=2021 --test -Copt-level=2 -Coverflow-checks=true research/work-items/RE-009-node115-abci-exchange-writer/checks.rs -o work/exchange-writer-checks
++ work/exchange-writer-checks --test-threads=1
+
+running 3 tests
+test compact_layout_and_carriers ... ok
+test every_backend_failure_stops_immediately ... ok
+test wire_order_named_and_positional ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
++ python3 -B -m unittest discover -s tests -p test_abci_exchange_writer_115.py -v
+test_complete_compiler_body_callees_and_unwind (test_abci_exchange_writer_115.ExchangeWriter115.test_complete_compiler_body_callees_and_unwind) ... ok
+test_named_positional_wrapped_tree_and_failure_prefixes (test_abci_exchange_writer_115.ExchangeWriter115.test_named_positional_wrapped_tree_and_failure_prefixes) ... ok
+test_nested_counts_layout_and_stride (test_abci_exchange_writer_115.ExchangeWriter115.test_nested_counts_layout_and_stride) ... ok
+test_rejects_changed_code_and_nonzero_rel_fields (test_abci_exchange_writer_115.ExchangeWriter115.test_rejects_changed_code_and_nonzero_rel_fields) ... ok
+test_rejects_changed_iterator_and_cfi (test_abci_exchange_writer_115.ExchangeWriter115.test_rejects_changed_iterator_and_cfi) ... ok
+test_rejects_changed_parent_and_child_literals (test_abci_exchange_writer_115.ExchangeWriter115.test_rejects_changed_parent_and_child_literals) ... ok
+test_rejects_moved_masks_and_swapped_callee (test_abci_exchange_writer_115.ExchangeWriter115.test_rejects_moved_masks_and_swapped_callee) ... ok
+test_rejects_same_size_direct_collection (test_abci_exchange_writer_115.ExchangeWriter115.test_rejects_same_size_direct_collection) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.041s
+
+OK
++ Comparison controls, body offsets in decimal
+Direct collection source SHA-256 df77412e36ab3a7834dd7df166f37664f673d665abe842fd94af4e2241b46175
+Direct collection body SHA-256 226df1a8d6ce02207eac4c8845d43b12e8b307f3b28bc63d563859dd31948c04
+bytes 7009
+raw_equal_bytes 6197
+relocation_bytes 932
+non_relocation_bytes 6077
+equal_non_relocation_bytes 6035
+non_relocation_difference_offsets [893, 905, 912, 1013, 1044, 1068, 1073, 1735, 1747, 1754, 1791, 1822, 1846, 1851, 1954, 1966, 1973, 2010, 2041, 2065, 2070, 2173, 2185, 2192, 2229, 2260, 2284, 2289, 3041, 3053, 3060, 3097, 3128, 3152, 3157, 3252, 3264, 3271, 3308, 3339, 3363, 3368]
+relocation_qualified False
+Unregistered aux child 0x3d30460, model body SHA-256 ee716722dfae218bb491247a0fbdda7c765865d2705f713243423fdedc644ae8
+bytes 131
+raw_equal_bytes 111
+relocation_bytes 12
+non_relocation_bytes 119
+equal_non_relocation_bytes 109
+non_relocation_difference_offsets [97, 99, 100, 101, 102, 103, 104, 105, 106, 107]
+relocation_qualified False

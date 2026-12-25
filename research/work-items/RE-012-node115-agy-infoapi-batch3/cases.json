@@ -1,0 +1,47 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_18agy_infoapi_batch35model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN7sampler15lookup_perp_dex17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446af70",
+  "^_RNvNtCs[0-9A-Za-z]+_18agy_infoapi_batch35model15collect_2eed380(\\.llvm\\.\\d+)?$": "0x2eed380",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_18agy_infoapi_batch34lock5TimedTINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_5model7PerpRowENtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29eac20",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_18agy_infoapi_batch35model7PerpRowENtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB1D_(\\.llvm\\.\\d+)?$": "0x29e56e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_18agy_infoapi_batch35model7PerpRowENtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEB1E_(\\.llvm\\.\\d+)?$": "0x29e7e90",
+  "^_ZN7sampler14reader_2a47db017h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f0eeb0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_18agy_infoapi_batch34lock8TimedRwhTNtCs[0-9A-Za-z]+_7sampler7Reply38INtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e7910",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7sampler7Reply38ECs[0-9A-Za-z]+_18agy_infoapi_batch3(\\.llvm\\.\\d+)?$": "0x29ef680",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtCs[0-9A-Za-z]+_7sampler7Reply38INtNtB4_6option6OptiondEEECs[0-9A-Za-z]+_18agy_infoapi_batch3(\\.llvm\\.\\d+)?$": "0x29e2f90"
+ },
+ "cases": [
+  {
+   "address": "0x2a4ea20",
+   "symbol": "^_RNCINvM.*r_2a4ea20",
+   "component": "info-api",
+   "label": "profiled read closure: perpDexAssets by DEX name (0x2eed380)",
+   "build": "main"
+  },
+  {
+   "address": "0x2a47db0",
+   "symbol": "^_RNCINvM.*r_2a47db0",
+   "component": "info-api",
+   "label": "profiled read closure: user query returning 0x38-byte owned reply (0x2f0eeb0)",
+   "build": "main"
+  }
+ ]
+}

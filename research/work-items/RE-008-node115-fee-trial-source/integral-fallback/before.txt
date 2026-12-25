@@ -1,0 +1,34 @@
+   Compiling node115-daycount-date v0.1.0 (/var/lib/ascii-lazy/retired/home/project/work/i3913/base/node115-daycount-date)
+   Compiling node115-fee-trial v0.1.0 (/var/lib/ascii-lazy/retired/home/project/work/i3913/base/node115-fee-trial)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.73s
+     Running tests/contract.rs (target/debug/deps/contract-b350d57d383dc03c)
+
+running 2 tests
+test integral_fallback_truncation ... FAILED
+test integral_fallback_limits ... FAILED
+
+failures:
+
+---- integral_fallback_truncation stdout ----
+
+thread 'integral_fallback_truncation' (80317) panicked at tests/contract.rs:568:5:
+assertion `left == right` failed
+  left: UnsupportedString { field: 0 }
+ right: Status(418)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- integral_fallback_limits stdout ----
+
+thread 'integral_fallback_limits' (80316) panicked at tests/contract.rs:524:13:
+assertion `left == right` failed: 79228162514264355185729994752 0
+  left: UnsupportedString { field: 0 }
+ right: Status(176)
+
+
+failures:
+    integral_fallback_limits
+    integral_fallback_truncation
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test contract`

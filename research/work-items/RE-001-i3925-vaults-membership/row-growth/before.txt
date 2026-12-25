@@ -1,0 +1,12 @@
+error[E0599]: no method named `apply_indexed_growing` found for enum `Movement` in the current scope
+  --> research/work-items/RE-001-i3925-vaults-membership/row-growth/probe.rs:31:31
+   |
+31 |         let result = movement.apply_indexed_growing(
+   |                      ---------^^^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `apply_indexed` with a similar name, but with different arguments
+  --> membership.rs:395:4
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

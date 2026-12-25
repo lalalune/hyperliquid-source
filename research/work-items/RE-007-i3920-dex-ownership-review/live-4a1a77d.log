@@ -1,0 +1,34 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pair-a 0x38cca40 437/477 raw, 434 outside fields
+pair-a 0x23e6390 438/477 raw, 434 outside fields
+historical shared {'count': 143, 'bytes': 838111}
+historical dex-only {'count': 134, 'bytes': 291760}
+historical compared {'count': 116, 'bytes': 62162}
+batch9 17 visitors / 34 direct call targets verified
+replayed 1063 rows using 453 authenticated evidence files
+original first-party 476 allocated {'dex-registry': 391, 'exchange': 34, 'action-wire': 44, 'info-api': 6, 'risk': 1}
+reviewed additional open ['0x4469de0', '0x448cad0', '0x45294a0', '0x469e2e0']
+live first-party {'count': 580, 'bytes': 694351, 'raw_equal_bytes': 653636, 'matches': {'raw': 144, 'relocated': 435, 'different': 1}} dependencies {'count': 133, 'bytes': 72619, 'raw_equal_bytes': 69207, 'matches': {'relocated': 127, 'raw': 6}}
+unregistered ['0x1c31270', '0x1e14ba0', '0x23e6390', '0x3c48b40', '0x4ae7bd0'] unqualified ['0x38cca40']
+outbound 1504 distinct FDE starts, 42 open, 905 unclassified call/jump sites
+bracketed 31 outside union and unregistered 10
+source 140 outside union and unregistered 10
+open-callees 42 outside union and unregistered 9
+controls rejected 4 missing DEX operation callsites
+controls rejected 34 in-mask call redirects, 34 removed masks, 17 non-field flips,
+  overlap, extent, target digest, source digest and visitor owner mutations
+ef2290b1471ba48b95c9937ef74c3cc9826df159f31b4f38b80166856f6288ca anchors.tsv
+cebbeff3f1e442c1f09e26ae177aebe8b86a8c2930ae27cd6c0b5ec344250a8a batch9.tsv
+3cbd34ecf64370cce283c67387006198f3952fd2230e320d339cd7260bfa261e inbound.tsv
+b2b85b2888a4926854186c3ceb51b2348f9891f96a529e7ec83e335ba4a654e7 inventory.tsv
+changed inventory.tsv
+row 0x40d4800 {'start': '0x40d4800', 'end': '0x40d59fa', 'size': '4602', 'original': '-', 'legacy476': '0', 'previous': '-', 're001': 'component:foundation', 'registered': 'dex-registry', 'match': 'relocated', 'review': 'conflict:oracle', 'registered_callers': 'n/a'}
+84533eb6c4f828f720886b4183b242de9652db5d4273af44fd435f4c16919dd9 locations.tsv
+b1b15776a0f2cac503564884f06c42b0a13ba279542482d7cd4cdaf258288ed4 replay.tsv
+changed replay.tsv
+faf3fa0b80effa27522b4ab70385bb70dee7e2ce67168450c2f83303e608f191 screen.tsv
+changed screen.tsv
+699d8aa571edac746eef0948a5878f8d153e4c70020707242624e875d3ed8a20 shared.tsv
+60d056adf1ec9498db85664dd222abd6f12fcc40c617d383df85a601d4983872 summary.json
+changed summary.json
+PASS

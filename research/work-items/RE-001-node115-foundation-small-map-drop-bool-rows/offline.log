@@ -1,0 +1,9 @@
+$ bash build.sh $TMPDIR/b2
+$ python3 verify.py $TMPDIR/b2/reference/objects
+RE-001-node115-foundation-small-map-drop-bool-rows a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 1 bytes 294 raw equal 271 controls rejected 1
+$ python3 verify.py
+RE-001-node115-foundation-small-map-drop-bool-rows a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+windows 1 bytes 294 raw equal 271 controls rejected 1
+scratch scan: #115 FDEs of 294 bytes equal to the drop_only body outside its relocation fields:
+0x2de1da0

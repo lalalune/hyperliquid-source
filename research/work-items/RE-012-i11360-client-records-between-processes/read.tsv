@@ -1,0 +1,33 @@
+row	sender	message	lz4	body_bytes	body_sha256_16	read_and_written
+limits/no-quorum	dialer	greeting	0	3	fb50dc0717ff266c	1:0 =
+limits/no-quorum	listener	reply	0	1	dbc1b4c900ffe48d	no-quorum =
+limits/not-verified	dialer	greeting	0	3	709e80c88487a241	0:0 =
+limits/not-verified	listener	reply	0	0	-	closed
+limits/state-rate	dialer	greeting	0	3	fb50dc0717ff266c	1:0 =
+limits/state-rate	listener	reply	0	1	e77b9a9ae9e30b0d	rate-limited =
+limits/third-stream	dialer	greeting	0	3	709e80c88487a241	0:0 =
+limits/third-stream	listener	reply	0	0	-	closed
+limits/ninth-address	dialer	greeting	0	3	709e80c88487a241	0:0 =
+limits/ninth-address	listener	reply	0	1	e52d9c508c502347	at-capacity =
+limits/connections	dialer	request	0	1	dbc1b4c900ffe48d	status =
+limits/connections	listener	response	0	0	-	closed
+limits/block-rate	dialer	request	0	3	d4cd20ac51b68a85	blocks:1:100 =
+limits/block-rate	listener	response	0	3	b744d600fbe38537	refused =
+limits/stranger	dialer	request	0	3	d4cd20ac51b68a85	blocks:1:100 =
+limits/stranger	listener	response	0	3	faee935763044f12	refused =
+limits/request-rate	dialer	request	0	1	4bf5122f344554c5	peers =
+limits/request-rate	listener	response	0	0	-	closed
+sync/status	dialer	request	0	1	dbc1b4c900ffe48d	status =
+sync/status	listener	response	0	8	7227eff4d3e53905	response =
+sync/blocks-1-3	dialer	request	0	3	b744d600fbe38537	blocks:1:3 =
+sync/blocks-1-3	listener	response	1	1925	aabdd3a1280c3c57	clients:3 =
+sync/greeting-0	dialer	greeting	0	3	709e80c88487a241	0:0 =
+sync/greeting-0	listener	reply	0	1	084fed08b978af4d	live =
+sync/greeting-1	dialer	greeting	0	3	faee935763044f12	0:1 =
+sync/greeting-1	listener	reply	0	1	084fed08b978af4d	live =
+sync/blocks-4-5	dialer	request	0	3	a2e0b76c05511e50	blocks:4:5 =
+sync/blocks-4-5	listener	response	1	1647	af8f64af19820423	clients:2 =
+sync/stream-0-4	listener	stream	0	491	c82d5231e3231172	block:1 =
+sync/stream-0-5	listener	stream	1	1157	3a1b19c072609c83	block:0 =
+sync/stream-1-4	listener	stream	0	491	c82d5231e3231172	block:1 =
+sync/stream-1-5	listener	stream	1	1156	16f7de85511e54b6	block:- =

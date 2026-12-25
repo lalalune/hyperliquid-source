@@ -1,0 +1,27 @@
+== two clean builds (compiler, LLVM and result lines of the cargo output)
+$ build.sh $TMPDIR/o/A; build.sh $TMPDIR/o/B
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 19.40s
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 22.79s
+EXIT
+
+$ python3 research/work-items/RE-002-node115-abci-rayon-joins/census.py --write $TMPDIR/o/A $TMPDIR/o/B
+2 identical builds; excluded {}
+verified {"checked_data_fields": 21, "locations": 18, "calls": 72, "callees_matching_this_build": 18, "functions": 3, "bytes": 3750, "raw_equal_bytes": 3355, "shapes": 1, "named_callees": 12}
+
+== codegen-unit sweep of the same probe source (scratch comparison by normalised instruction stream; the script is not committed)
+== ratio of equal normalised instructions, best join_context closure against 0x2953060 (1250 B)
+cgu 1: no join_context closure within 30 B of 1250
+cgu 2: 0.9926 1250 B (remaining lines: the two fs: thread-local offsets, which are relocation fields)
+cgu 4: 0.9926 1250 B
+cgu 8, 16, 32, 64, 256: best 0.672 (924 B) and 0.671 (943 B); injected is constant-folded (xor esi,esi / mov esi,1) and run_inline is not inlined
+
+$ python3 research/work-items/RE-002-node115-abci-rayon-joins/live_injected.py
+join_context closure windows in deps-rayon-bridge-jobs.json: 29
+with injected kept in a stack slot: 0
+0x2953060 injected kept in a stack slot: True
+0x29548f0 injected kept in a stack slot: True
+0x2958e40 injected kept in a stack slot: True

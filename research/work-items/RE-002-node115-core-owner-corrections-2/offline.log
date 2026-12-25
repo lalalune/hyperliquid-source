@@ -1,0 +1,11 @@
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-2/correct.py --scan  (before)
+research/byte-windows/foundation-alt-indexmap-dupkey-wave1.json	node115-alt-dupkey-w1-5c823d0	0x5c823d0	0x5c823ee	30	std	_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9call_onceNCNvNtBh_2rt7cleanup0E0INtNt
+research/byte-windows/foundation-alt-indexmap-dupkey-wave1.json	node115-alt-dupkey-w1-5c823f0	0x5c823f0	0x5c8240e	30	std	_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9call_onceNCNvNtBh_2rt7cleanup0E0INtNt
+research/byte-windows/foundation-alt-indexmap-dupkey-wave1.json	node115-alt-dupkey-w1-5c82420	0x5c82420	0x5c8243e	30	std	_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9call_onceNCNvNtBh_2rt7cleanup0E0INtNt
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-2/correct.py  (before, check only)
+ValueError: node115-alt-dupkey-w1-5c823d0: registered owner is rust-core
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-2/correct.py --apply
+corrections=3 bytes=90 changed=3
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-2/correct.py  (after)
+corrections=3 bytes=90 changed=0
+$ python3 research/work-items/RE-002-node115-core-owner-corrections-2/correct.py --scan  (after)

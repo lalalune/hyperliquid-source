@@ -1,0 +1,281 @@
+$ python3 research/work-items/RE-006-i3916-user-data-pretty/verify.py
+RE-006-i3916-user-data-pretty a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected user_data_pretty opcode +0 - difference outside relocation fields
+rejected user_data_pretty target +100 - difference outside relocation fields
+rejected user_data_pretty target end - difference outside relocation fields
+rejected user_data_pretty short - extent
+rejected user_data_pretty placed - unplaced field at +118
+rejected user_data_pretty missing relocation - difference outside relocation fields
+rejected user_data_pretty other callee - call at +131
+rejected user_data_pretty other GOT symbol - GOT slot 64df508
+rejected user_data_pretty other string - data bytes at +118
+rejected user_data_pretty other line - location fields at +693
+rejected user_data_pretty other file - location file at +693
+user_data_pretty object 554157415641554154534883ec284c8b66184983fcff0f84960200004889fb4c8b7f304c8b6f484c8b36498d44240148894618c6462000498b46104939060f84f6010000498b4e08c604017b48ffc0498946104c89f94c09e9744466c70424000148897424084d85ed0f8428010000488d4b48488d35000000004889e7ba01000000e8000000004885c00f85570100000fb60c244d85ff0f8505010000eb294c8966184939060f84b8010000498b4e08c604017d48ffc04989461066c704240000488974240831c931c0f6c1010f8514010000807c2401000f84090100004c8b6424084d8b6c24184d85ed0f84ce010000498b1c2449ffcd4d896c241841807c2420000f84c30000004c8b73104c39330f8478010000488b430842c604300a49ffc64c8973104d85ed0f84a10000004d8b7c24104d85ff0f84b90000004d8b642408488b2d000000000f1f8000000000488b034c29f04939c7771d488b7b084c01f74c89e64c89faffd54d01fe4c89731049ffcd75daeb58b90100000041b8010000004889df4c89f64c89fae8000000004c8b7310ebc431c94d85ff0f8426ffffff80f9017479488d35000000004889e7ba010000004889d9e8000000004885c075240fb60c24e9fcfeffff4c8b73104c3933742a488b430842c604307d49ffc64c89731031c04883c4285b415c415d415e415f5dc34c8973104c393375d6ba01000000b90100000041b8010000004889df4c89f6e8000000004c8b7310ebb548c74424100a000000488d7c241031f631d2ff1500000000ebadba01000000b90100000041b8010000004c89f74889f54889c6e8000000004889ee498b4610e9e0fdffffba01000000b90100000041b8010000004c89f74889f34889c6e8000000004889de498b4610e91efeffffba01000000b90100000041b8010000004889df4c89f6e8000000004c8b7310e964feffff488d3d00000000ff1500000000488d3d00000000ff1500000000
+user_data_pretty target 554157415641554154534883ec284c8b66184983fcff0f84960200004889fb4c8b7f304c8b6f484c8b36498d44240148894618c6462000498b46104939060f84f6010000498b4e08c604017b48ffc0498946104c89f94c09e9744466c70424000148897424084d85ed0f8428010000488d4b48488d359fb934fc4889e7ba01000000e8c93e1c004885c00f85570100000fb60c244d85ff0f8505010000eb294c8966184939060f84b8010000498b4e08c604017d48ffc04989461066c704240000488974240831c931c0f6c1010f8514010000807c2401000f84090100004c8b6424084d8b6c24184d85ed0f84ce010000498b1c2449ffcd4d896c241841807c2420000f84c30000004c8b73104c39330f8478010000488b430842c604300a49ffc64c8973104d85ed0f84a10000004d8b7c24104d85ff0f84b90000004d8b642408488b2dffa105020f1f8000000000488b034c29f04939c7771d488b7b084c01f74c89e64c89faffd54d01fe4c89731049ffcd75daeb58b90100000041b8010000004889df4c89f64c89fae8bf85f3ff4c8b7310ebc431c94d85ff0f8426ffffff80f9017479488d3520b634fc4889e7ba010000004889d9e8a2291e004885c075240fb60c24e9fcfeffff4c8b73104c3933742a488b430842c604307d49ffc64c89731031c04883c4285b415c415d415e415f5dc34c8973104c393375d6ba01000000b90100000041b8010000004889df4c89f6e83685f3ff4c8b7310ebb548c74424100a000000488d7c241031f631d2ff1510b70502ebadba01000000b90100000041b8010000004c89f74889f54889c6e8f884f3ff4889ee498b4610e9e0fdffffba01000000b90100000041b8010000004c89f74889f34889c6e8ce84f3ff4889de498b4610e91efeffffba01000000b90100000041b8010000004889df4c89f6e8a784f3ff4c8b7310e964feffff488d3d7f7b0002ff15a1a00502488d3d5a7b0002ff15bca30502
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "user_data_pretty",
+      "component": "orderbook",
+      "start": 71848384,
+      "end": 71849100,
+      "symbol": "<book::open_orders::UserData as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "source_sha256": "fe18ac528b6121aa82bd1553ac55b7cc47fdc5c8d07207a715ba5b941cc3a419",
+      "target_body_sha256": "075613f9bc6b1eea74d03ccf18b58cf0454b73b331f5aba2cf0e8502ba775b52",
+      "raw_equal": 660,
+      "non_relocation_equal": 656,
+      "differing_offsets": [
+        118,
+        119,
+        120,
+        121,
+        131,
+        132,
+        133,
+        325,
+        326,
+        327,
+        328,
+        397,
+        398,
+        399,
+        400,
+        426,
+        427,
+        428,
+        429,
+        442,
+        443,
+        444,
+        534,
+        535,
+        536,
+        537,
+        564,
+        565,
+        566,
+        567,
+        596,
+        597,
+        598,
+        599,
+        638,
+        639,
+        640,
+        641,
+        677,
+        678,
+        679,
+        680,
+        693,
+        694,
+        696,
+        699,
+        700,
+        701,
+        702,
+        706,
+        707,
+        709,
+        712,
+        713,
+        714,
+        715
+      ],
+      "callers": [
+        73844701
+      ],
+      "caller_fdes": [
+        [
+          73843888,
+          73845607
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 397,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 442,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 534,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 564,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 638,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 677,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 706,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 118,
+          "source": "data:.rodata.anon.f7b5a49b3166cfe9047e2e997a393363.6.llvm.6113403622761452432",
+          "target": "data:.rodata.anon.f7b5a49b3166cfe9047e2e997a393363.6.llvm.6113403622761452432 bytes 'e' at 7d0bd9 equal"
+        },
+        {
+          "offset": 131,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, u64>",
+          "target": "direct call to FDE 4649110..464920c"
+        },
+        {
+          "offset": 325,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 397,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 426,
+          "source": "data:.rodata.anon.f7b5a49b3166cfe9047e2e997a393363.7.llvm.6113403622761452432",
+          "target": "data:.rodata.anon.f7b5a49b3166cfe9047e2e997a393363.7.llvm.6113403622761452432 bytes 'a' at 7d098e equal"
+        },
+        {
+          "offset": 442,
+          "source": "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, seqmap::SeqMap<u64, book::open_orders::PerpData>>",
+          "target": "direct call to FDE 4667d20..46683ca"
+        },
+        {
+          "offset": 534,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 564,
+          "source": "<serde_json::error::Error>::syntax",
+          "target": "GOT 64e0b08 -> RELATIVE 5c54800 (FDE start)"
+        },
+        {
+          "offset": 596,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 638,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 677,
+          "source": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "target": "direct call to FDE 43bd910..43bd99e"
+        },
+        {
+          "offset": 693,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+          "target": "Location 648cff8: /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2022:9"
+        },
+        {
+          "offset": 699,
+          "source": "core::panicking::panic_const::panic_const_add_overflow",
+          "target": "GOT 64df520 -> RELATIVE 1681da0 (FDE start)"
+        },
+        {
+          "offset": 706,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+          "target": "Location 648cfe0: /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:2032:9"
+        },
+        {
+          "offset": 712,
+          "source": "core::panicking::panic_const::panic_const_sub_overflow",
+          "target": "GOT 64df848 -> RELATIVE 1681e40 (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "118": "65",
+        "426": "61",
+        "693": "3b00000000000000e607000009000000",
+        "706": "3b00000000000000f007000009000000"
+      }
+    }
+  ]
+}
+user_data_pretty: 660/716 raw equal, 656/656 outside 15 relocation fields
+exit 0
+$ python3 tools/run_tests.py --only tests/test_user_data_pretty_115.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

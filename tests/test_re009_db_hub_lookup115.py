@@ -146,5 +146,17 @@ class ExactSpellingTests(unittest.TestCase):
                     subject.verify(**kwargs)
 
 
+
+class Surrogate0015Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0015(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re009_db_hub_lookup115 as _mod0015
+        header = "case\theight\tquery\tresult\tvalue_index\n"
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0015.verify_cases(header + "\ud800\t1\t0\tx\t0\n")
+        with self.assertRaisesRegex(ValueError, "wrong case count"):
+            _mod0015.verify_cases(header)
 if __name__ == "__main__":
     unittest.main()

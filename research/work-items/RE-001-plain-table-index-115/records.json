@@ -5150,7 +5150,7 @@
   "+0x75c": "u32 total keys recorded (incremented on every record-host call)",
   "+0x760": "u32 current run length (consecutive identical keys; reset to 0 when a new key arrives, recorded into the histogram when the key changes)",
   "+0x764": "u32 stored hash of the current key (rocksdb::Hash(key, 397))",
-  "+0x768": "u64 sampling interval: the counter path sets +0x759 when +0x760 is a non-zero multiple of it (0 disables the gate)",
+  "+0x768": "u64 sampling interval: the counter path sets +0x759 unconditionally when 0 (0x6198a36: test %rcx,%rcx; je 0x6198a45) or when +0x760 is a multiple of it",
   "+0x770": "u32 dump bucket count, computed by 0x6198230 at the start of the dump host",
   "+0x774": "u32 suffix-map payload size, computed by the gather (sum over multi-entry buckets of count*4 + varint_len(count))",
   "+0x778": "qword gate for the bucket-count computer (0 forces count 1)",
@@ -5188,7 +5188,7 @@
   ],
   "counter_path": [
    "*(this+0x760) += 1",
-   "if *(this+0x768) != 0 and *(this+0x760) % *(this+0x768) == 0, set *(this+0x759) = 1 (the next unchanged-key call re-appends)",
+   "if *(this+0x768) == 0 (0x6198a39: je 0x6198a45) or *(this+0x760) % *(this+0x768) == 0, set *(this+0x759) = 1 (the next unchanged-key call re-appends)",
    "*(this+0x758) = 0; canary check; return"
   ],
   "entry_test": "if *(this+0x758) == 0 take the compare path at 0x6198a80; otherwise increment +0x75c and go straight to the main body at 0x6198952 (no string compare, no run-length record)",
@@ -5268,7 +5268,7 @@
    "line 3: \"Percentiles: P50: %.2f P75: %.2f P99: %.2f P99.9: %.2f P99.99: %.2f\\n\"",
    "line 4: 54 dashes + \"\\n\" (55 bytes)",
    "one row per non-empty bucket: \"%c %7lu, %7lu ] %8lu %7.3f%% %7.3f%% \" ('[' with lower 0 for bucket 0, '(' with lower BOUNDARIES[i-1] otherwise; upper BOUNDARIES[i]; count; bucket percent; cumulative percent) then '#' repeated round(bucket_pct / 5) times, then \"\\n\"",
-   "percentile(pct) = threshold count*(pct/100.0); walk buckets until the running total strictly exceeds it (the signed path jumps only on running > threshold, so a threshold landing exactly on a bucket boundary continues to the next non-empty bucket and skips any empty bucket's range); value = lower + ((threshold - prev_cum) / bucket_count) * (upper - lower); an empty bucket returns its lower boundary; past the last bucket returns (double)max",
+   "percentile(pct) = threshold count*(pct/100.0); walk buckets until the running total reaches or exceeds it (0x606b2a9..0x606b2ad comisd + jae jumps when running >= threshold, and 0x606b2fb jb loops only while running < threshold); value = lower + ((threshold - prev_cum) / bucket_count) * (upper - lower); an empty bucket returns its lower boundary; past the last bucket returns (double)max",
    "average = 0.0 when count is 0, else sum / count; stddev = 0.0 when count is 0, else sqrt(max(0, (count*sumSq - sum*sum) / count*count))"
   ]
  },

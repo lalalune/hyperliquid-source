@@ -1,0 +1,223 @@
+$ PROBE_TARGET=$TMPDIR/lht python3 compare.py 16 8 64   (rustc 1.95.0, 2026-12-24T12:03Z)
+== codegen-units 16
+  lending_health: probe 658 B, node 2a8a360..2a8a5f2 658 B; 10 differing bytes outside relocations; 141/141 insns; 22 diff lines
+      -sub rsp, 0xf0
+      +sub rsp, 0x110
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -movaps xmmword ptr [rsp + 0xe0], xmm2
+      -movaps xmmword ptr [rsp + 0xd0], xmm1
+      -movaps xmmword ptr [rsp + 0xc0], xmm0
+      -lea rdi, [rsp + 0xc0]
+      +movaps xmmword ptr [rsp + 0xe0], xmm0
+      +movaps xmmword ptr [rsp + 0xf0], xmm1
+      +movaps xmmword ptr [rsp + 0x100], xmm2
+      +lea rdi, [rsp + 0xe0]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -add rsp, 0xf0
+      +add rsp, 0x110
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+  flag_if_unhealthy: probe 851 B, node 2a8a000..2a8a353 851 B; 640 differing bytes outside relocations; 195/200 insns; 49 diff lines
+      -sub rsp, 0xf8
+      +sub rsp, 0xd8
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -lea rdi, [rsp + 0x68]
+      +mov rdi, rsp
+      -cmp byte ptr [rsp + 0x68], 1
+      -jne X
+      -movzx ebp, byte ptr [rsp + 0x69]
+      +cmp byte ptr [rsp], 0
+      +je X
+      +movzx ebp, byte ptr [rsp + 1]
+      -movdqu xmm0, xmmword ptr [rsp + 0x70]
+      -movdqu xmm1, xmmword ptr [rsp + 0x80]
+      -movups xmm2, xmmword ptr [rsp + 0x90]
+      +movdqu xmm0, xmmword ptr [rsp + 8]
+      +movdqu xmm1, xmmword ptr [rsp + 0x18]
+      +movups xmm2, xmmword ptr [rsp + 0x28]
+      +movdqa xmmword ptr [rsp + 0xa0], xmm0
+      +movdqa xmmword ptr [rsp + 0xb0], xmm1
+      -movdqa xmmword ptr [rsp + 0xb0], xmm1
+      -movdqa xmmword ptr [rsp + 0xa0], xmm0
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -nop dword ptr [rax + rax]
+      +nop 
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -jb X
+      -jmp X
+      -nop dword ptr [rax + rax]
+      +nop dword ptr [rax]
+      +jmp X
+      +mov bpl, 0x11
+      +mov rax, qword ptr [rbx]
+      +mov rcx, rax
+      +neg rcx
+      +jo X
+      +jb X
+      -lea rdi, [rsp + 0xd8]
+      +lea rdi, [rsp + 0x68]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -nop word ptr [rax + rax]
+      +nop word ptr cs:[rax + rax]
+      -add rsp, 0xf8
+      +add rsp, 0xd8
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+== codegen-units 8
+  lending_health: probe 658 B, node 2a8a360..2a8a5f2 658 B; 10 differing bytes outside relocations; 141/141 insns; 22 diff lines
+      -sub rsp, 0xf0
+      +sub rsp, 0x110
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -movaps xmmword ptr [rsp + 0xe0], xmm2
+      -movaps xmmword ptr [rsp + 0xd0], xmm1
+      -movaps xmmword ptr [rsp + 0xc0], xmm0
+      -lea rdi, [rsp + 0xc0]
+      +movaps xmmword ptr [rsp + 0xe0], xmm0
+      +movaps xmmword ptr [rsp + 0xf0], xmm1
+      +movaps xmmword ptr [rsp + 0x100], xmm2
+      +lea rdi, [rsp + 0xe0]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -add rsp, 0xf0
+      +add rsp, 0x110
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+  flag_if_unhealthy: probe 851 B, node 2a8a000..2a8a353 851 B; 640 differing bytes outside relocations; 195/200 insns; 49 diff lines
+      -sub rsp, 0xf8
+      +sub rsp, 0xd8
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -lea rdi, [rsp + 0x68]
+      +mov rdi, rsp
+      -cmp byte ptr [rsp + 0x68], 1
+      -jne X
+      -movzx ebp, byte ptr [rsp + 0x69]
+      +cmp byte ptr [rsp], 0
+      +je X
+      +movzx ebp, byte ptr [rsp + 1]
+      -movdqu xmm0, xmmword ptr [rsp + 0x70]
+      -movdqu xmm1, xmmword ptr [rsp + 0x80]
+      -movups xmm2, xmmword ptr [rsp + 0x90]
+      +movdqu xmm0, xmmword ptr [rsp + 8]
+      +movdqu xmm1, xmmword ptr [rsp + 0x18]
+      +movups xmm2, xmmword ptr [rsp + 0x28]
+      +movdqa xmmword ptr [rsp + 0xa0], xmm0
+      +movdqa xmmword ptr [rsp + 0xb0], xmm1
+      -movdqa xmmword ptr [rsp + 0xb0], xmm1
+      -movdqa xmmword ptr [rsp + 0xa0], xmm0
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -nop dword ptr [rax + rax]
+      +nop 
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -jb X
+      -jmp X
+      -nop dword ptr [rax + rax]
+      +nop dword ptr [rax]
+      +jmp X
+      +mov bpl, 0x11
+      +mov rax, qword ptr [rbx]
+      +mov rcx, rax
+      +neg rcx
+      +jo X
+      +jb X
+      -lea rdi, [rsp + 0xd8]
+      +lea rdi, [rsp + 0x68]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -nop word ptr [rax + rax]
+      +nop word ptr cs:[rax + rax]
+      -add rsp, 0xf8
+      +add rsp, 0xd8
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+== codegen-units 64
+  lending_health: probe 658 B, node 2a8a360..2a8a5f2 658 B; 10 differing bytes outside relocations; 141/141 insns; 22 diff lines
+      -sub rsp, 0xf0
+      +sub rsp, 0x110
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -movaps xmmword ptr [rsp + 0xe0], xmm2
+      -movaps xmmword ptr [rsp + 0xd0], xmm1
+      -movaps xmmword ptr [rsp + 0xc0], xmm0
+      -lea rdi, [rsp + 0xc0]
+      +movaps xmmword ptr [rsp + 0xe0], xmm0
+      +movaps xmmword ptr [rsp + 0xf0], xmm1
+      +movaps xmmword ptr [rsp + 0x100], xmm2
+      +lea rdi, [rsp + 0xe0]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -add rsp, 0xf0
+      +add rsp, 0x110
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+  flag_if_unhealthy: probe 851 B, node 2a8a000..2a8a353 851 B; 640 differing bytes outside relocations; 195/200 insns; 49 diff lines
+      -sub rsp, 0xf8
+      +sub rsp, 0xd8
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -lea rdi, [rsp + 0x68]
+      +mov rdi, rsp
+      -cmp byte ptr [rsp + 0x68], 1
+      -jne X
+      -movzx ebp, byte ptr [rsp + 0x69]
+      +cmp byte ptr [rsp], 0
+      +je X
+      +movzx ebp, byte ptr [rsp + 1]
+      -movdqu xmm0, xmmword ptr [rsp + 0x70]
+      -movdqu xmm1, xmmword ptr [rsp + 0x80]
+      -movups xmm2, xmmword ptr [rsp + 0x90]
+      +movdqu xmm0, xmmword ptr [rsp + 8]
+      +movdqu xmm1, xmmword ptr [rsp + 0x18]
+      +movups xmm2, xmmword ptr [rsp + 0x28]
+      +movdqa xmmword ptr [rsp + 0xa0], xmm0
+      +movdqa xmmword ptr [rsp + 0xb0], xmm1
+      -movdqa xmmword ptr [rsp + 0xb0], xmm1
+      -movdqa xmmword ptr [rsp + 0xa0], xmm0
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -nop dword ptr [rax + rax]
+      +nop 
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -jb X
+      -jmp X
+      -nop dword ptr [rax + rax]
+      +nop dword ptr [rax]
+      +jmp X
+      +mov bpl, 0x11
+      +mov rax, qword ptr [rbx]
+      +mov rcx, rax
+      +neg rcx
+      +jo X
+      +jb X
+      -lea rdi, [rsp + 0xd8]
+      +lea rdi, [rsp + 0x68]
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]
+      -nop word ptr [rax + rax]
+      +nop word ptr cs:[rax + rax]
+      -add rsp, 0xf8
+      +add rsp, 0xd8
+      -call qword ptr [RIP]
+      +call qword ptr [RIP + X]

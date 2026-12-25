@@ -1,0 +1,17 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x1929ae0..0x192cc37, list writer 0x416a630, 59 more functions entered (68507 bytes)
+row: 148 inputs, 148 come back byte for byte, 0 in the kept order, 0 rejected
+positions: 216 inputs, 200 come back byte for byte, 13 in the kept order, 3 rejected
+days: 72 inputs, 55 come back byte for byte, 17 in the kept order, 0 rejected
+more: 17 inputs, 2 come back byte for byte, 12 in the kept order, 3 rejected
+3 rejected: duplicate key
+3 rejected: invalid value: integer `0`, expected a nonzero u32
+447 rewrites read again: each gives the same bytes and the same shape
+control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes
+mutation 0x2dac840 0x2dac7b0: cmp r12,64 -> 65: the most positions kept as a ring: changed: more positions=65
+mutation 0x2dac9de 0x2dac950: cmp r12,64 -> 65: the most days kept as a ring: changed: more days=65
+mutation 0x27df953 0x27df730: je -> jne: the branch to `duplicate key` for positions: changed: positions tree=3; more positions=64; more positions=65; more positions,repeat; more every field; more every field, three users; positions plain
+mutation 0x28198e0 0x28197a0: je -> jne: the branch to `duplicate key` for days: changed: days tree=3; more days=64; more days=65; more days,repeat; more every field; more every field, three users
+mutation 0x26f1103 0x26f1070: je -> jne after `test di,di`: the tag match in the probe of the table of users: stopped: unmodelled indirect call at 0x26f1522
+mutation 0x3486233 0x34861d0: jne -> je after `test r8d,r8d`: the test of a 32-bit number for zero: stopped: error kind 2
+ok

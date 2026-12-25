@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -48,16 +49,51 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
             for packet in ([row], {"windows": [row]}, {"records": [row]},
                            {"windows": {"named": row}}, {"windows": 1, "records": [row]},
                            {"windows": 1, "rows": [row]},
-                           {"windows": 1, "rows": [{"start": "0x10f", "size": 17}]}):
+                           {"windows": 1, "rows": [{"start": "0x10f", "size": 17}]},
+                           {"windows": 1, "window": row},
+                           {"windows": 1, "0x10f": {"length": 17}},
+                           {"windows": 1, "target_hex": "00", "frames": {
+                               "0x10f": {"size": 17, "sha256": hashlib.sha256(b"\0").hexdigest()},
+                               "0x200": {"size": 17, "sha256": "0" * 64}}}):
                 with self.subTest(packet=packet):
                     peer.write_text(json.dumps(packet), encoding="utf-8")
                     with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
                         verifier.check_disjointness(own, {})
             for packet in ({"windows": 2, "records": [row]}, {"windows": 0, "rows": [row]},
-                           {"windows": 1}, {"windows": 1, "rows": {}}):
+                           {"windows": 1}, {"windows": 1, "rows": {}}, {"windows": 2, "window": row},
+                           {"windows": 2, "0x10f": {"length": 17}},
+                           {"windows": 1, "target_hex": "00", "frames": {"0x10f": {"size": 17, "sha256": "0" * 64}}}):
                 peer.write_text(json.dumps(packet), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, "window count"):
                     verifier.check_disjointness(own, {})
+
+    def test_repeated_measurement_needs_the_one_registered_row(self) -> None:
+        spec = importlib.util.spec_from_file_location("stream_e2_repeats", VERIFY_PY)
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        body = "ab" * 32
+        own = [{"start_va": "0x100", "end_va": "0x110", "label": "local", "target_sha256": body}]
+        row = {"id": "node115-local", "target": "node115", "start": 0x100, "end": 0x110, "target_body_sha256": body}
+        again = {"start": "0x100", "bytes": 16}
+        with tempfile.TemporaryDirectory() as tmp:
+            verifier.REPO = Path(tmp)
+            verifier.BYTE_WINDOWS_PATH = Path(tmp) / "research/byte-windows.json"
+            peer = Path(tmp) / "research/work-items/peer/records.json"
+            peer.parent.mkdir(parents=True)
+
+            def check(registered, measured):
+                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": registered}))
+                peer.write_text(json.dumps([measured]))
+                verifier.check_disjointness(own, {})
+
+            check([row], again)
+            check([row], dict(again, target_sha256=body))
+            for registered, measured in (([], again), ([dict(row, target_body_sha256="0" * 64)], again),
+                                         ([row], dict(again, target_sha256="0" * 64)),
+                                         ([row], dict(again, bytes=15)), ([row], dict(again, start="0x108"))):
+                with self.subTest(registered=registered, measured=measured):
+                    with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
+                        check(registered, measured)
 
     def test_high_rate_probe_is_the_same_compiler_body(self) -> None:
         spec = importlib.util.spec_from_file_location("stream_e2_rates", VERIFY_PY)

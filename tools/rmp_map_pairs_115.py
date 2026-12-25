@@ -56,6 +56,18 @@ def fail(message):
 
 
 # ---------------------------------------------------------------- ELF image
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, check=True):
         if check and hashlib.sha256(data).hexdigest() != SHA256:
@@ -77,6 +89,7 @@ class Image:
         self.text = next(s for s in self.secs if s["name"] == ".text")
 
     def import_name(self, slot):
+        _require_fields(self, "data", "secs", "imports")
         dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
         dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
         name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
@@ -84,12 +97,14 @@ class Image:
         return self.data[dynstr["offset"] + name_off:end].decode("ascii")
 
     def section_of(self, va):
+        _require_fields(self, "mapped")
         for addr, off, size, name in self.mapped:
             if addr <= va < addr + size:
                 return name, va - addr + off
         return None, None
 
     def read(self, va, size):
+        _require_fields(self, "data", "mapped")
         name, off = self.section_of(va)
         if name is None:
             fail(f"read outside file-backed sections at {va:#x}")
@@ -97,11 +112,13 @@ class Image:
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
+        _require_fields(self, "data", "mapped", "relative")
         if va in self.relative:
             return self.relative[va]
         return struct.unpack("<Q", self.read(va, 8))[0]
 
     def code(self, va, size):
+        _require_fields(self, "data", "text")
         t = self.text
         if not (t["address"] <= va and va + size <= t["address"] + t["size"]):
             fail(f"code outside .text at {va:#x}")
@@ -195,15 +212,23 @@ def decode(code, va):
         p += 1
     elif op == 0x69:
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0x6b:
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
     elif op in (0x3d, 0x05):
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x34):
         form["imm"] = code[p]
         p += 1
@@ -236,14 +261,18 @@ def decode(code, va):
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
-            p += 4
+            if opsize == 16:
+                form["imm"] = struct.unpack_from("<h", code, p)[0]
+                p += 2
+            else:
+                form["imm"] = struct.unpack_from("<i", code, p)[0]
+                p += 4
     elif op == 0xa8:
         form["imm"] = code[p]
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -1721,6 +1750,16 @@ SAMPLE_EVERY = 2
 
 
 def generate(out, n=CASES, controls=True):
+    if not (type(out) is str or isinstance(out, pathlib.Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
+    if type(n) is not int or n < 0:
+        raise ToolError("generate requires an exact non-negative case count")
+    if type(controls) is not bool:
+        raise ToolError("generate requires an exact bool controls flag")
     image = Image(BINARY.read_bytes())
     rows, ext = static_rows(image)
     cases = all_cases(n)
@@ -1778,6 +1817,14 @@ def generate(out, n=CASES, controls=True):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
     ap.add_argument("--cases", type=int, default=CASES)

@@ -142,3 +142,22 @@ the shard mask, the ticker and histogram gates (including the
 boundary ids 0xb1/0xb2 and 0x33/0x34), the delegate forwards, the
 wrapper's canonical check and override bypass, and the seed-fallback
 path (including the double advance when a delegate is present).
+
+## Shard-index shift width (`0x606fbd2..0x606fbde`)
+
+All three record slots compute the shard index with 32-bit instructions (`mov 0x68(this),%ecx; mov $1,%edx; shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax; cltq`), masking the shift count modulo 32 and reading the low 32 bits of the source.
+
+## Evidence
+
+- `record.txt` (`0x606b130`):
+  - `606b15b: 48 8b 45 00 mov    0x0(%rbp),%rax`
+  - `606b15f: 48 39 c3    cmp    %rax,%rbx`
+  - `606b162: 72 3c       jb     606b1a0` (updates `min` only when unsigned `value < min`)
+  - `606b164: 48 8b 45 08 mov    0x8(%rbp),%rax`
+  - `606b168: 48 39 d8    cmp    %rbx,%rax`
+  - `606b16b: 72 40       jb     606b1ad` (updates `max` only when unsigned `value > max`)
+- Shared init (`0x606b020`) initializes `min` (`+0x00`) to `BOUNDARIES[-1]` (`13000000000000000000`) and `max` (`+0x08`) to `0`.
+
+## Model update
+
+- `Histogram.__init__()` / `Histogram.record()` in `tools/statistics_shard_record_115.py` now initialize `min = BOUNDARIES[-1]` and `max = 0` so recording values above the ceiling preserves `min == BOUNDARIES[-1]` per `record.txt` `0x606b15b..0x606b16b`.

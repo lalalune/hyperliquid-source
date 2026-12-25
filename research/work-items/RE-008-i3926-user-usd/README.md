@@ -21,3 +21,8 @@ receives credit. The type spelling is a model assumption.
 299/335 raw, 299/299 fixed. Check each compiler literal, all nine
 placements and a bit flip at every byte. The previous control at
 0x5afe850 differs at +132, the first key length.
+
+Owner (2026-12-23): l1-shared, not consensus. Both callers (0x536c740
+UniqueKeyState<UserUsd, ...> writer, 0x527f770 vote sequence writer) are
+l1-shared, and every other first-party UserUsd window is l1-shared or bridge.
+Recorded in [owner corrections](../RE-008-node115-consensus-owner-corrections/).

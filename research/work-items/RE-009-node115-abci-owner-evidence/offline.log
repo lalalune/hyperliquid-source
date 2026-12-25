@@ -64,3 +64,78 @@ Isolated unittest discovery: 1 files attempted; 0 failed.
  functions using each location [('l1/src/abci/state.rs', 102, 40, 3), ('l1/src/abci/state.rs', 113, 9, 2), ('node/src/hl_node.rs', 165, 47, 1), ('node/src/hl_node.rs', 179, 21, 1), ('node/src/hl_node.rs', 205, 88, 1), ('node/src/hl_node.rs', 206, 71, 1), ('node/src/hl_node.rs', 242, 13, 1), ('node/src/hl_node.rs', 282, 107, 1), ('node/src/hl_node.rs', 286, 55, 1), ('node/src/hl_node.rs', 289, 25, 1)]
   caller 0x2ae1690 4386 None [('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs', 50, 46), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs', 53, 9), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/handle.rs', 90, 25), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/park.rs', 107, 28)]
   first-party callees [('0x2600610', 'abci', 'ABCI state diagnostic message (0x2600610)'), ('0x2c7cba0', 'abci', 'ABCI restore publisher live 2 (0x2c7cba0)'), ('0x2c96b90', 'node-runtime', 'drop_in_place::<S245> (0x2c96b90)'), ('0x2ca1b80', 'node-runtime', 'drop_in_place of an async fn state machine (nested'), ('0x2cac980', 'node-runtime', 'Generated wallet result (0x2cac980)'), ('0x2cac9f0', 'node-runtime', 'Action decode result (0x2cac9f0)'), ('0x422ed40', 'abci', 'ABCI state writer write_value<T> (/dev/null skip, '), ('0x564a410', 'node-runtime', 'Wallet from Option<String> key, hl_node.rs:493-494'), ('0x564a680', 'abci', 'ABCI restore unwrap boundary (state.rs:102:40, hl_')]
+
+$ python3 -B research/work-items/RE-009-node115-abci-owner-evidence/detail.py --users 0x2d25620
+== 0x2d25620 8099
+ locations [('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs', 579, 14), ('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs', 2061, 38), ('base/src/l1_map/entry.rs', 64, 17), ('l1/src/abci/engine.rs', 316, 46), ('l1/src/exchange/exchange.rs', 607, 17)]
+ functions using each location [('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs', 579, 14, 14), ('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs', 2061, 38, 17), ('base/src/l1_map/entry.rs', 64, 17, 117), ('l1/src/abci/engine.rs', 316, 46, 1), ('l1/src/exchange/exchange.rs', 607, 17, 4)]
+  caller 0x2d23610 8204 None [('base/src/l1_map/entry.rs', 64, 17), ('l1/src/abci/engine.rs', 168, 13), ('l1/src/abci/engine.rs', 169, 13), ('l1/src/abci/engine.rs', 170, 13)]
+  caller 0x2d275d0 322 ('abci', None, 'Catch-up ABCI constructor with initial 0x2d25620 end step (0x2d275d0)') []
+  first-party callees [('0x22ed1f0', 'abci', 'state_save_and_link_live (0x22ed1f0)'), ('0x2bb37c0', 'abci', 'ABCI hash writer bridge (0x2bb37c0)'), ('0x2c7d760', 'abci', 'ABCI visor_abci_state save wrapper: write_value(va')]
+exit 0
+$ python3 -B research/work-items/RE-009-node115-abci-owner-evidence/structure.py
+== 0x2d25620 8099 B: 134 direct call sites, 36 indirect
+  0x2bb37c0 x1 abci/- ABCI hash writer bridge (0x2bb37c0)
+  0x235c070 x1 foundation/rust-alloc foundation from_iter (0x2380870) [FDE twin of 0x2380870; relocation de
+  0x2444fa0 x1 foundation/rust-alloc rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_ne
+  0x24c7660 x1 foundation/rust-alloc alloc collection VecDeque::binary_search_by emitted for L1 map (0x24c7
+  0x23b34d0 x1 foundation/rust-alloc foundation BTreeMap::from_iter (0x23b21a0) [FDE twin of 0x23b21a0; rel
+  0x24bc480 x1 foundation/rust-alloc rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut
+  0x2444fa0 x1 foundation/rust-alloc rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_ne
+  0x26d9cb0 x1 foundation/rust-alloc alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map5entry28V
+  0x239a3d0 x5 foundation/rust-alloc rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter:
+  0x2666c80 x45 foundation/- foundation base/src/l1_map Iter::next_back (0x2666c80)
+  0x2dd1b80 x1 foundation/- foundation base/src/l1_map L1Map::split_off (0x2dd1b80)
+  0x24738f0 x1 foundation/rust-alloc alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map.
+  0x22ed1f0 x1 abci/- state_save_and_link_live (0x22ed1f0)
+  0x452aab0 x1 abci/- Linked checkpoint run_maybe_blocking (0x452aab0)
+  0x2c7d760 x1 abci/- ABCI visor_abci_state save wrapper: write_value(value, &data_path(name
+  0x237bed0 x1 foundation/rust-alloc foundation from_iter (0x2380870) [FDE twin of 0x2380870; relocation de
+  0x2444fa0 x1 foundation/rust-alloc rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_ne
+  0x24c7660 x1 foundation/rust-alloc alloc collection VecDeque::binary_search_by emitted for L1 map (0x24c7
+  0x23a9160 x1 foundation/rust-alloc foundation BTreeMap::from_iter (0x23b21a0) [FDE twin of 0x23b21a0; rel
+  0x24bcd50 x1 foundation/rust-alloc rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut
+  0x2444fa0 x1 foundation/rust-alloc rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_ne
+  0x26de2a0 x1 foundation/rust-alloc alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map5entry28V
+  0x239a3d0 x4 foundation/rust-alloc rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter:
+  0x2666cd0 x46 foundation/- foundation base/src/l1_map Iter::next_back (0x2666cd0)
+  0x2dd0b50 x1 foundation/- foundation base/src/l1_map L1Map::split_off with inlined ring search (
+  0x24738f0 x1 foundation/rust-alloc alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map.
+  0x2d46820 x1 abci/rust-std spawn (std thread, hub maintenance spawn, 0x2d46820)
+  0x2e02160 x1 abci/rust-core Rust 1.95.0 ABCI live root drop (0x2e02160)
+  0x63f0a50 x1 unregistered
+  0x2df7230 x1 foundation/rust-core core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..er
+  0x2e02160 x1 abci/rust-core Rust 1.95.0 ABCI live root drop (0x2e02160)
+  0x63f0a50 x1 unregistered
+  0x2e02160 x1 abci/rust-core Rust 1.95.0 ABCI live root drop (0x2e02160)
+  0x63f0a50 x1 unregistered
+  0x2e02160 x1 abci/rust-core Rust 1.95.0 ABCI live root drop (0x2e02160)
+  0x63f0a50 x1 unregistered
+  0x2e02160 x1 abci/rust-core Rust 1.95.0 ABCI live root drop (0x2e02160)
+  0x63f0a50 x1 unregistered
+== 0x5a07ec0 2140 B: 10 direct call sites, 32 indirect
+  0x548dad0 x1 abci/- ABCI hash writer bridge (0x548dad0)
+  0x5a03fa0 x1 unregistered
+  0x5485a60 x1 abci/- state_save_and_link_slow_1 (0x5485a60)
+  0x452aab0 x1 abci/- Linked checkpoint run_maybe_blocking (0x452aab0)
+  0x5942b40 x1 abci/- ABCI replay visor state write (0x5942b40)
+  0x5a046f0 x1 unregistered
+  0x56141f0 x1 abci/rust-std same compiled body as node115-fp-abci-maintenance-thread-2d46820 (0x2d
+  0x5a4b8f0 x1 foundation/rust-core core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..er
+  0x5a4f110 x1 abci/rust-core Rust 1.95.0 ABCI replay root drop (0x5a4f110)
+  0x63f0a50 x1 unregistered
+== 0x5a03fa0 1868 B: 54 direct call sites, 1 indirect
+  0x4dd45c0 x1 foundation/- foundation L1Map<u64, [u8; 32]>::insert [layout stand-in types] (0x4dd
+  0x514dc20 x7 foundation/rust-alloc rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter:
+  0x4e2a530 x43 foundation/- foundation base/src/l1_map Iter::next_back (0x4e2a530)
+  0x4de5ad0 x1 foundation/- foundation base/src/l1_map L1Map::split_off (0x4de5ad0)
+  0x5248d30 x1 foundation/rust-alloc alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map.
+  0x63f0a50 x1 unregistered
+== 0x5a046f0 1868 B: 54 direct call sites, 1 indirect
+  0x4dce8b0 x1 foundation/- foundation L1Map<u64, [u8; 32]>::insert [layout stand-in types] (0x4dc
+  0x514dc20 x7 foundation/rust-alloc rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter:
+  0x4e2a4e0 x43 foundation/- foundation base/src/l1_map Iter::next_back (0x4e2a4e0)
+  0x4de4a60 x1 foundation/- L1Map::split_off over 40-byte history rows, inlined ring search
+  0x5248d30 x1 foundation/rust-alloc alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map.
+  0x63f0a50 x1 unregistered
+exit 0

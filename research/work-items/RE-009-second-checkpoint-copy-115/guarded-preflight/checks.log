@@ -1,0 +1,26 @@
+second-checkpoint-copy-115/verify
+2 copy calls, 3 format records, typed-marker branch and historical operands matched
+typed marker uses statx(flags=0) or stat64 and checks the referent's regular-file mode
+node115-checkpoint-probes/verify_probes
+0x1500a60 291 65 state reads 1
+0x1500d20 291 65 state reads 1
+0x1696780 231 64 state reads 1
+0x4468c20 518 140 state reads 2
+0x4468e30 2960 646 state reads 3
+0x25d3f20 3467 762 state reads 5
+0x59ffa30 3467 762 state reads 5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 redirected state-word controls passed
+node115-restore-metadata/verify_restore_metadata
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 11 full decodes 67 redirects rejected
+node115-restore-publication-staging/verify
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+passed

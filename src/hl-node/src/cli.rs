@@ -174,6 +174,10 @@ impl std::fmt::Display for CliError {
                 "The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\t{} help <subcommands>...\n\nFor more information try --help",
                 node_runtime::cli::PROGRAM_NAME
             ),
+            CliError::UnknownOption(o) if o.starts_with('-') && !o.starts_with("--") && o.len() > 1 => {
+                let first = o[1..].chars().next().expect("nonempty short option");
+                f.write_str(&node_runtime::cli::unknown_short_reason(first))
+            }
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
             CliError::RepeatedOption(o) => write!(
                 f,
@@ -295,59 +299,55 @@ where
     let mut idx = 0;
     let mut chains = Vec::new();
     let mut key: Option<String> = None;
-    let mut repeated_pending_chain = false;
+    let mut repeated_key = false;
+    let mut bare_chain = false;
+    let mut bare_key = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
-    let mut missing_value = None;
+    let mut interrupted = Vec::new();
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
     let mut trailing = false;
 
     while idx < items.len() {
         let tok = &items[idx];
+        // The root has no positionals. After 0x1631235 sets bit 34,
+        // 0x1631252 skips command, help and option dispatch entirely.
+        if subcommand.is_none() && tok == "--" {
+            if let Some(value) = items.get(idx + 1) {
+                return Err(CliError::UnexpectedArgument(value.clone()));
+            }
+            break;
+        }
         if let Some(action) = display_action(tok, subcommand).filter(|_| !trailing) {
             return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
-        if subcommand.is_none() && tok == "--chain" {
+        if subcommand.is_none() && matches!(tok.as_str(), "--chain" | "--key") {
             idx += 1;
-            let Some(raw) = items.get(idx) else {
-                if repeated_pending_chain {
-                    break;
-                }
-                return Err(CliError::MissingOptionValue("chain".to_string()));
+            // Pending tag 1 returns to the scanner at 0x1632945. EOF
+            // selects root help before either option's value check.
+            let Some(next) = items.get(idx) else {
+                break;
             };
-            // A separate display flag passes the pending-value classifier
-            // (0x162ce1d..0x162ce55) before chain validation.
-            if let Some(action) = display_action(raw, None) {
-                return Ok(action);
-            }
-            // At 0x1631290 a separate long name bypasses value consumption.
-            // Root lookup can fail before a later action or child is parsed.
-            if raw.starts_with("--") && raw.len() > 2 {
-                // The first occurrence is already counted (0x163a239).
-                repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
+            if node_runtime::cli::starts_option_token(next) {
+                bare_chain |= tok == "--chain";
+                bare_key |= tok == "--key";
                 continue;
             }
-            chains.push(raw.as_str());
+            if tok == "--chain" {
+                chains.push(next.as_str());
+            } else {
+                repeated_key |= key.replace(next.clone()).is_some();
+            }
             idx += 1;
             continue;
         }
-        if subcommand.is_none() && (tok == "--key" || tok.starts_with("--key=")) {
-            let value = match tok.strip_prefix("--key=") {
-                Some(value) => value.to_string(),
-                None => {
-                    idx += 1;
-                    match items.get(idx) {
-                        Some(next) if !next.starts_with("--") => next.clone(),
-                        _ => return Err(CliError::MissingOptionValue("key".to_string())),
-                    }
-                }
-            };
-            if key.replace(value).is_some() {
-                return Err(CliError::RepeatedOption("key".to_string()));
-            }
+        if subcommand.is_none()
+            && let Some(value) = tok.strip_prefix("--key=")
+        {
+            repeated_key |= key.replace(value.to_owned()).is_some();
             idx += 1;
             continue;
         }
@@ -427,26 +427,33 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
-                    // The classifier returns the next long name to the scanner
-                    // (0x162ce1d). Its error or action precedes finalization.
-                    let next = items.get(idx)
-                        .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?;
-                    let captured = !sub.uses_common_run_options()
-                        || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
-                    if captured && let Some(action) = display_action(next, subcommand) {
+                    // The classifier returns short and long options to the scanner
+                    // (0x162ce1d..0x162ce55). Scan errors precede finalization.
+                    let Some(next) = items.get(idx) else {
+                        interrupted.push(name);
+                        break;
+                    };
+                    // Local run values (--data-dir/--http-bind/--loopback-*)
+                    // follow the same pending-value rule as the captured
+                    // options: a following switch is not their value, so
+                    // `--data-dir --dry-run` reports the missing value
+                    // instead of using "--dry-run" as the directory and
+                    // dropping the switch. Attached `--data-dir=-x` still
+                    // spells a leading-hyphen value.
+                    if let Some(action) = display_action(next, subcommand) {
                         return Ok(action);
                     }
-                    if captured && next.starts_with("--") {
-                        missing_value.get_or_insert(name);
+                    if node_runtime::cli::starts_option_token(next) {
+                        interrupted.push(name);
                         continue;
                     }
                     next.clone()
                 }
             };
-            if let Some(previous) = values.insert(name.to_string(), val)
-                && (!sub.uses_common_run_options()
-                    || matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states"))
-            {
+            // Repeated values are an error for local run options too,
+            // not a silent last-wins override of e.g. --data-dir or
+            // the --loopback-peers list.
+            if let Some(previous) = values.insert(name.to_string(), val) {
                 earlier_values.push((name, previous));
             }
             idx += 1;
@@ -457,8 +464,13 @@ where
 
     let sub = subcommand.ok_or(CliError::MissingSubcommand)?;
 
-    if let Some(name) = missing_value {
-        return Err(CliError::MissingOptionValue(name.to_string()));
+    // The pending EOF check at 0x164eefb reads this key's entire
+    // value vector. Bare occurrences still count at 0x1651a06.
+    for &name in &interrupted {
+        let local = matches!(name, "data-dir" | "http-bind" | "loopback-listen" | "loopback-peers");
+        if local || !values.contains_key(name) {
+            return Err(CliError::MissingOptionValue(name.to_string()));
+        }
     }
 
     for req in required_options_for(sub) {
@@ -513,14 +525,19 @@ where
 
     // The style callback runs for each value before the occurrence limit.
     // A single style is checked by OutputSettings::read below.
-    if earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style") {
+    if interrupted.contains(&"replica-cmds-style")
+        || earlier_values.iter().any(|(key, _)| *key == "replica-cmds-style")
+    {
         for value in occurrences("replica-cmds-style") {
             ReplicaStyle::parse_bytes(value.as_bytes())
                 .map_err(|_| CliError::InvalidReplicaStyle(value.clone()))?;
         }
     }
 
-    if let Some(name) = repeated_flag.or_else(|| earlier_values.first().map(|&(name, _)| name)) {
+    if let Some(name) = repeated_flag
+        .or_else(|| earlier_values.first().map(|&(name, _)| name))
+        .or_else(|| interrupted.first().copied())
+    {
         return Err(CliError::RepeatedOption(name.to_string()));
     }
 
@@ -549,6 +566,11 @@ where
     };
 
     use node_runtime::cli::{ChainError, validate_chains};
+    // A bare occurrence is present but has no value (0x1650c72).
+    // A later supply fills the same bucket before the occurrence check.
+    if bare_chain && chains.is_empty() {
+        return Err(CliError::MissingOptionValue("chain".into()));
+    }
     let chain = validate_chains(&chains).map_err(|error| match error {
         ChainError::Missing => CliError::MissingRequiredOption("chain"),
         ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
@@ -556,8 +578,15 @@ where
     })?;
 
     // Value callbacks and child results precede the count test at 0x1651a06.
-    if repeated_pending_chain {
+    if bare_chain {
         return Err(CliError::RepeatedOption("chain".into()));
+    }
+
+    if bare_key && key.is_none() {
+        return Err(CliError::MissingOptionValue("key".into()));
+    }
+    if repeated_key || bare_key {
+        return Err(CliError::RepeatedOption("key".into()));
     }
 
     let aux_config = output_settings.as_ref().map(AuxStreamConfig::from);

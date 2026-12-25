@@ -44,7 +44,26 @@ class ActionWireRemainingRelocationsTests(unittest.TestCase):
         cov = mod.stage_check(ROOT, self.delta)
         aw = cov["components"]["action-wire"]
         self.assertGreaterEqual(aw["raw_equal_windows"], 261)
-        self.assertEqual(aw["relocation_qualified_windows"], aw["windows"])
+        # Check every staged body. The live registry also contains a separate
+        # raw-only trailingStop candidate from 24bbdf84312.
+        active = {w["id"]: w for w in cov["windows"] if w["component"] == "action-wire"}
+        for w in self.delta["windows"]:
+            self.assertTrue(active[w["id"]]["relocation_qualified"], w["id"])
+        failures = [w for w in active.values() if "dependency" not in w and not w["relocation_qualified"]]
+        self.assertEqual(aw["relocation_qualified_windows"], aw["windows"] - len(failures))
+        packet = ROOT / "research/work-items/RE-005-node115-m-action-wire-a"
+        candidate = json.loads((packet / "candidate.json").read_bytes())
+        # Other packets may register their own partial comparisons; none may come from this packet.
+        self.assertFalse([w["id"] for w in failures if w["evidence"].startswith(mod.PACKET_REL + "/")])
+        for row in [w for w in failures if w["id"] == candidate["id"]]:
+            for key in ("id", "start", "end", "source", "target_body_sha256", "evidence"):
+                self.assertEqual(row[key], candidate[key])
+            report = json.loads((packet / "comparison.json").read_bytes())
+            self.assertEqual((row["start"], row["bytes"], row["raw_equal_bytes"], row["relocation_bytes"]),
+                             (0x46D4190, 2667, 1534, 0))
+            self.assertEqual(row["non_relocation_difference_offsets"], report["raw_difference_offsets"])
+            self.assertEqual(bp.digest(json.dumps(report["raw_difference_offsets"]).encode()),
+                             "1a99a7fdf50b278b67a8cbf4139a662d142c2ecf09044bc7f7a0df7a9158eb54")
 
     def test_negative_controls_shift_bitflip_and_wrong_digest(self):
         # 1. Reversibility and shift/bitflip counters

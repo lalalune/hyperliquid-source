@@ -1,0 +1,59 @@
+RE-012 #3927 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 595b520..595bc3a decoded 415
+FDE 5152d00..515313a decoded 235
+FDE 1501290..150135b decoded 48
+FDE 15021d0..150229b decoded 48
+FDE 15b58c0..15b59d2 decoded 69
+FDE 15b59e0..15b5af2 decoded 69
+FDE 1539de0..1539eaf decoded 44
+595b553 ff150f54b800 call [64e0968] RELATIVE 1501290
+595b6a5 ff152553b800 call [64e09d0] RELATIVE 15021d0
+1501338 e883450b00 call 0x15b58c0
+1502278 e863370b00 call 0x15b59e0
+15b5945 e89644f8ff call 0x1539de0
+15b5a65 e87643f8ff call 0x1539de0
+595b698 488b7008 mov rsi, qword ptr [rax + 8]
+595b69c 488b5010 mov rdx, qword ptr [rax + 0x10]
+595b703 48894c2448 mov qword ptr [rsp + 0x48], rcx
+595b726 e8d5757fff call 0x5152d00
+5152d0e 488b4640 mov rax, qword ptr [rsi + 0x40]
+5152d15 743a je 0x5152d51
+5152d17 48ffc8 dec rax
+5152d1a 48894640 mov qword ptr [rsi + 0x40], rax
+5152d40 0f84a3010000 je 0x5152ee9
+5152d4c e9e7010000 jmp 0x5152f38
+5152ddf 48b80000000000000080 movabs rax, 0x8000000000000000
+5152de9 488903 mov qword ptr [rbx], rax
+5152e10 0fb79712010000 movzx edx, word ptr [rdi + 0x112]
+5152e17 488bbcd718010000 mov rdi, qword ptr [rdi + rdx*8 + 0x118]
+5152ebe 440fb7bf12010000 movzx r15d, word ptr [rdi + 0x112]
+5152ee3 0f855dfeffff jne 0x5152d46
+5152f00 4c8b37 mov r14, qword ptr [rdi]
+5152f10 440fb7bf10010000 movzx r15d, word ptr [rdi + 0x110]
+5152f2f 4d85ff test r15, r15
+5152f32 74cc je 0x5152f00
+5152f38 498d47ff lea rax, [r15 - 1]
+5152f45 0f84da000000 je 0x5153025
+5152f4b 4b8b94fe10010000 mov rdx, qword ptr [r14 + r15*8 + 0x110]
+5152f78 4a8b94ca18010000 mov rdx, qword ptr [rdx + r9*8 + 0x118]
+515301e 0fb78a12010000 movzx ecx, word ptr [rdx + 0x112]
+5153025 48895628 mov qword ptr [rsi + 0x28], rdx
+5153031 48894e38 mov qword ptr [rsi + 0x38], rcx
+5153035 488d0440 lea rax, [rax + rax*2]
+5153039 498b4cc618 mov rcx, qword ptr [r14 + rax*8 + 0x18]
+5153042 410f1044c608 movups xmm0, xmmword ptr [r14 + rax*8 + 8]
+595b733 48f7d8 neg rax
+595b736 0f8015020000 jo 0x595b951
+595b746 4983ff04 cmp r15, 4
+595b74a 0f828a010000 jb 0x595b8da
+595b756 433b443efc cmp eax, dword ptr [r14 + r15 - 4]
+595b75b 0f8579010000 jne 0x595b8da
+595b764 74ba je 0x595b720
+595b774 ebaa jmp 0x595b720
+595b8e4 e8173488ff call 0x51ded00
+595b93c 4d85ff test r15, r15
+595b945 41803e2f cmp byte ptr [r14], 0x2f
+0x595b750 8b052ee7affa eax, dword ptr [rip - 0x55018d2] 0x459e84 b'.lz4'
+REJECT 4b8b94fe18010000 5152f4b mov rdx, qword ptr [r14 + r15*8 + 0x118] != mov rdx, qword ptr [r14 + r15*8 + 0x110]
+REJECT 0f8479010000 595b75b je 0x595b8da != jne 0x595b8da
+PASS 1900 ELF-tail differential cases

@@ -1,0 +1,37 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 census.py --verify
+0x51fcd30   917 B raw-equal   821 relocations  24 action-dispatch: record an action (user, u64 id, hash, Action clone) in the open action journal: direct write, buffer push, or timed write with block height and time
+functions 1, bytes 917, raw-equal 821, differences outside relocation fields 0
+$ python3 census.py --operands
+0x51fcd30
+  +0x57 _ZN6chrono6offset3utc3Utc3now17h52a1f2455ce1e989E | 0x64e0990 .got -> 0x1629690
+  +0x67 .text._ZN17hl_i3908_p02l_bin6events7body_of17hbc4eb31110542e2fE | 0x51f5970 function of 4942 B
+  +0xd9 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0xf2 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h4ed1cae09b5a0f50E | 0x64ebc70 .got -> 0x5962e70
+  +0x110 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x136 .text._ZN17hl_i3908_p02l_bin6events5write17h9f6c28899f5ed55cE | 0x4e3af20 function of 477 B
+  +0x173 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x17e _ZN6chrono6offset3utc3Utc3now17h52a1f2455ce1e989E | 0x64e0990 .got -> 0x1629690
+  +0x1a2 .LCPI5_0 | 0x4593e0 .rodata b'\x9a\x99\x99\x99\x99\x99\xb9?\x00\x00\x00\x00\x00\x00$@NeedMore'
+  +0x1a8 _ZN12node115_base7cadence21duration_from_seconds17ha2d87aea19b67a5eE | 0x64e0f70 .got -> 0x15ed960
+  +0x205 _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h4f7f2b6533c94f71E | 0x64e0f78 .got -> 0x162a9a0
+  +0x270 _ZN6chrono5naive4date9NaiveDate8add_days17h5e630800b988ff5fE | 0x64e0aa0 .got -> 0x16290d0
+  +0x2b3 anon.c2c85c4d57523b98006423883cc5b9a9.30.llvm.4736445566788615714 | 0x4679d0 .rodata b'\xde\xd6\xff\x7f\x7fQ\x01\x00\xff\xc9\x9a;\x88\x9b\x10\x01\xa6\x9b\x10\x01t\x9b\x10\x01'
+  +0x2dd memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x31b .text._ZN17hl_i3908_p02l_bin6events11write_timed17hc28937445c6e5c1aE | 0x4e3c000 function of 477 B
+  +0x325 .text._ZN4core3ptr44drop_in_place$LT$hl_i3908_p02l_l1..Entry$GT$17h75f9f6124ebde3d2E | 0x51c1f00 function of 4179 B
+  +0x344 _ZN4core3ptr44drop_in_place$LT$hl_i3908_p02l_l1..Entry$GT$17hc9df0c083f6af4fbE.llvm.127218 | 0x51c1f00 function of 4179 B
+  +0x34c _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x359 .text._ZN4core3ptr44drop_in_place$LT$hl_i3908_p02l_l1..Entry$GT$17h75f9f6124ebde3d2E | 0x51c1f00 function of 4179 B
+  +0x36b .text._ZN4core3ptr44drop_in_place$LT$hl_i3908_p02l_l1..Entry$GT$17h75f9f6124ebde3d2E | 0x51c1f00 function of 4179 B
+  +0x373 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x383 .text._ZN4core3ptr44drop_in_place$LT$hl_i3908_p02l_l1..Entry$GT$17h75f9f6124ebde3d2E | 0x51c1f00 function of 4179 B
+  +0x38b _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x391 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+$ python3 census.py --rebuild  (cargo warnings about vendored chrono and tikv-jemallocator cfg values omitted)
+0x51fcd30   917 B raw-equal   821 relocations  24 action-dispatch: record an action (user, u64 id, hash, Action clone) in the open action journal: direct write, buffer push, or timed write with block height and time
+functions 1, bytes 917, raw-equal 821, differences outside relocation fields 0
+clean rebuild gives all 1 bodies

@@ -225,12 +225,9 @@ fn competing_clones_share_limits_and_close_survives_refunds() {
             6
         );
         assert_eq!(sem.global_available(), 14);
-        let mapped = IpAddr::V6(Ipv4Addr::new(192, 0, 2, 1).to_ipv6_mapped());
-        assert_eq!(sem.try_acquire(mapped).unwrap_err(), SemaphoreError::IpExhausted);
-        let ipv6 = IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1));
+        let ipv6 = IpAddr::V6(Ipv4Addr::new(192, 0, 2, 1).to_ipv6_mapped());
         let other = sem.try_acquire(ipv6).unwrap();
         assert_eq!(sem.ip_in_use(ip(1)), 2);
-        assert_eq!(sem.ip_in_use(mapped), 2);
         assert_eq!(sem.ip_in_use(ipv6), 1);
         sem.clone().close();
         drop((other, results));

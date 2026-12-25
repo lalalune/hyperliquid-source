@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-alloc-btree-range-search-1d66bc0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) NodeRef::find_leaf_edges_spanning_range for a BTreeMap with 20-byte memcmp keys and 56-byte values (built as BTreeMap<[u8; 20], [u64; 7]>, layout stand-ins) and a RangeToInclusive bound, reached from the foundation L1Map inclusive-prefix range (0x1d66bc0)",
+      "start": 30829504,
+      "end": 30830151,
+      "target_body_sha256": "d513448b654a59e19e6da7ceb85e206b9274cde72ac1bbf01875b32d9408e4fc",
+      "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+      "evidence": "research/work-items/RE-001-node115-alloc-btree-range-search/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-alloc-btree-range-search/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 647,
+        "body_sha256": "d21b5ff84c7096dbf5b45a8654bed365498e77691820f3d4b3bbdc0a7ae4b62a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-alloc-btree-range-search/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function; memcmp fields bound to the memcmp GOT slot, jump-table entries equal; node caller checked"
+    },
+    {
+      "id": "node115-alloc-btree-range-search-4d39390",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) NodeRef::find_leaf_edges_spanning_range for a BTreeMap with 20-byte memcmp keys and 56-byte values (built as BTreeMap<[u8; 20], [u64; 7]>, layout stand-ins) and a RangeToInclusive bound, reached from the foundation L1Map inclusive-prefix range; same compiled body as 0x1d66bc0 (0x4d39390)",
+      "start": 80974736,
+      "end": 80975383,
+      "target_body_sha256": "e338726a740ddfa71bbc24847cbb4cb38c8218b7658a0303d2065815ca4c873f",
+      "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1188268,
+        "length": 647,
+        "body_sha256": "bd71e79840d94378015a492753c3267f388ab35df9742dea4d99650e08fe9b73"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          1908,
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function; memcmp fields bound to the memcmp GOT slot, jump-table entries equal; node caller checked",
+      "prior_candidate": {
+        "id": "node115-alloc-btree-range-search-4d39390",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "label": "alloc (rustc 1.95.0) NodeRef::find_leaf_edges_spanning_range for a BTreeMap with 20-byte memcmp keys and 56-byte values (built as BTreeMap<[u8; 20], [u64; 7]>, layout stand-ins) and a RangeToInclusive bound, reached from the foundation L1Map inclusive-prefix range; same compiled body as 0x1d66bc0 (0x4d39390)",
+        "start": 80974736,
+        "end": 80975383,
+        "target_body_sha256": "e338726a740ddfa71bbc24847cbb4cb38c8218b7658a0303d2065815ca4c873f",
+        "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+        "evidence": "research/work-items/RE-001-node115-alloc-btree-range-search/records.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alloc-btree-range-search/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 647,
+          "body_sha256": "d21b5ff84c7096dbf5b45a8654bed365498e77691820f3d4b3bbdc0a7ae4b62a"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alloc-btree-range-search/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function; memcmp fields bound to the memcmp GOT slot, jump-table entries equal; node caller checked"
+      }
+    }
+  ]
+}

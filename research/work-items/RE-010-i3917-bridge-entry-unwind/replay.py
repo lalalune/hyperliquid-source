@@ -47,7 +47,7 @@ def decoder(data, size, starts):
         last_end = start + length
         require(last <= start < last_end <= size and start in starts and last_end in starts,
                 'protected range')
-        require(pad in starts and pad < size and action in (0, 1) and (not action or pad),
+        require(pad in starts and pad < size and action in (0, 1) and (not action or pad > 0),
                 'landing offset')
         last = last_end
         sites.append([start, length, pad, action])

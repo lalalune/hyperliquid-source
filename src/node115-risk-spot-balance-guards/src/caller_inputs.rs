@@ -1,7 +1,7 @@
 //! Guard inputs in node #115 callers 0x3bf2be0 and 0x3bf4430.
 //! Names describe observed data flow. The meaning of the three tags is open.
 
-fn tagged_user(tag: u8, id: u64) -> [u8; 20] {
+pub(crate) fn tagged_user(tag: u8, id: u64) -> [u8; 20] {
     let mut user = [0; 20];
     user[0] = tag;
     user[12..].copy_from_slice(&id.to_be_bytes());

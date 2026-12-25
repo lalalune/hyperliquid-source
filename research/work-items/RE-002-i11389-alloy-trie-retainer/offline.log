@@ -1,0 +1,58 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (two fresh target directories; harness = RE-002-i11389-alloy-trie-root harness, Cargo.lock pinned to ruint 1.20.0, bytes 1.11.1, smallvec 1.13.2)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+1 windows, 241 bytes, 229 raw-equal, 1 compiled bodies, 3 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 241 bytes, 229 raw-equal, 1 compiled bodies, 3 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+43155c0 241 bytes: qualified True, raw-equal 229, closest body length 241
+$ control: sh ../RE-002-i11389-alloy-trie-root/build.sh C (same source, that packet lock: ruint 1.21.1, bytes 1.12.2, smallvec 1.16.6); python3 -B census.py --survey C/x86_64-unknown-linux-gnu/release/deps
+43155c0 241 bytes: qualified False, raw-equal -1, closest body length 219
+$ python3 -B ruint_fit.py
+32 z_vendor/ruint positions
+ruint-1.12.3 5/32
+ruint-1.14.0 5/32
+ruint-1.15.0 5/32
+ruint-1.16.0 3/32
+ruint-1.17.0 4/32
+ruint-1.17.2 12/32
+ruint-1.18.0 19/32
+ruint-1.19.0 21/32
+ruint-1.20.0 32/32
+ruint-1.20.1 26/32
+ruint-1.21.1 16/32
+$ python3 -B census.py
+1 windows, 241 bytes, 229 raw-equal, 1 compiled bodies, 3 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ diagnostic only (not the recipe): same harness, ruint set with cargo update --offline -p ruint --precise V, fresh target per V; sizes of five alloy-trie symbols, then the best maybe_track_nontarget mnemonic ratio against 0x43155c0 (1.12.3-1.16.0 are not accepted by the lock)
+1.12.3 update-fail
+1.14.0 update-fail
+1.15.0 update-fail
+1.16.0 update-fail
+== 1.17.2
+967 hl_at_prs17h1abf59c1e745c235E
+342 hl_at_prb86d2c44230E
+26687 hl_at_cba3227668aaf36E
+965 hl_at_prnchecked17h0834bf0dac20b099E
+219 hl_at_prack_nontarget17h5fb2360f9cfe020fE
+0.803 219 hl_at_probe-315bb9e7d66cc aybe_track_nontarget17h5fb2360f9cfe020fE
+== 1.19.0
+967 hl_at_prs17h70c4b6effe0a75deE
+342 hl_at_pr78a0dc90bb2E
+26783 hl_at_3452a01cbe59ab4E
+967 hl_at_prnchecked17h6b1d435db950b5fcE
+241 hl_at_prack_nontarget17hd9957890297c93b2E
+0.956 241 hl_at_probe-23aba607f8036 aybe_track_nontarget17hd9957890297c93b2E
+== 1.20.1
+967 hl_at_prs17h28680eb631a31c9eE
+342 hl_at_pr8fe856d6922E
+26783 hl_at_bc91b648d222455E
+967 hl_at_prnchecked17h055028a93668d3d4E
+241 hl_at_prack_nontarget17he8af7c2a8f951f40E
+0.956 241 hl_at_probe-e553f40539a72 aybe_track_nontarget17he8af7c2a8f951f40E
+$ FDE sizes in node #115 and same-name body sizes in build A (python3 -B with census.Image and census.functions)
+node 430d990 25942
+node 4315280 825
+build A 26783 _ZN10alloy_trie12hash_builder20HashBuilder$LT$K$GT$6update17habd0d4dbca8a92a8E
+build A 967 _ZN10alloy_trie5proof8retainer22ProofRetainer$LT$K$GT$16retain_unchecked17he3fcf50291a29c2dE

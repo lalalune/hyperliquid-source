@@ -52,7 +52,8 @@ tail install? This packet pins, end to end:
   Status TryAgain (code 13) "key+seq exists".
 - the counters, path-specific: the flag!=0 path updates
   the caller's counters struct (count +1, total += key
-  total, typed +1 when type != 0) at 0x5f0eb0a and never
+  total, typed +1 when `(type & 0xff) == 0` per `test %r15b,%r15b;
+  jne 0x5f0eb26`) at 0x5f0eb0a and never
   touches the owner fields; the flag==0 path updates the
   owner fields +0xa70 (+1), +0xa68 (+= total) and
   +0xa78 (+1 for types 0, 7 and 20, the set bits of
@@ -64,26 +65,36 @@ tail install? This packet pins, end to end:
   +0xc58/+0xc60 filter's slot 0xa0 gates and slot 0x98
   supplies the hashed pair; the golden-ratio mixed hash
   sets two bits per probe for *(filter+0x4) probes,
-  rolling right by 12 each probe. When *(owner+0x30) != 0
-  a second insert runs on the same pair hashed directly
+  rolling right by 12 each probe. When filter state (+0xc60)
+  is non-null and byte *(owner+0x30) != 0 a second insert
+  runs on the same pair hashed directly — even when
+  *(owner+0xc58) is null (`0x5f0eb40 je 0x5f0ec17`)
   (0x5f0f206 on the flag!=0 path, 0x5f0f0a7 on the
   flag==0 path).
 - the +0xc18/+0xc20 min-install, which closes the open
-  unknown from #3322: block A installs the key-part when
+  unknown from #3322. The two commit paths differ. On the
+  flag!=0 path (0x5f0ec22..0x5f0ec64) block A installs the
+  key-part when
   (old - 1) >= key-part unsigned; block B, gated on +0xc20
   being the sentinel 0x00ffffffffffffff or the key-part
   being below +0xc20, installs it when +0xc18 equals
-  +0xc20, is the sentinel, or is above the key-part. When
-  +0xc18 is still 0 afterwards — exactly when the
-  key-part is 0 — the first-install path stores it and,
-  when +0xc20 is still the sentinel, copies it there too.
+  +0xc20, is the sentinel, or is above the key-part;
+  +0xc20 is never written there. On the flag==0 path
+  (0x5f0ef33..0x5f0ef3d, 0x5f0f188..0x5f0f1b7) only a zero
+  +0xc18 takes the key-part, which is also copied to
+  +0xc20 when that is still the sentinel; a nonzero
+  +0xc18 is left alone.
 - the type-0xf tail: one 0x48-byte control holding a
   0x38-byte cache object, then one 0x20-byte control per
   table entry (N = 1 << *(owner+0xd18)); the big control's
   use count ends at N; the +0xce8 mutex is held only when
-  the flag is non-zero; +0xa60 ends at 0. Any other type
-  runs the once helper 0x5f07490 and the lazy resolver
-  0x5f074e0 (#3304/#3322) on the owner instead.
+  the flag is non-zero; +0xa60 ends at 0.
+- the shared tail calls: the once helper 0x5f07490 runs on
+  the flag==0 path for every type (0x5f0ef46, ahead of the
+  type test at 0x5f0ef4b) and never on the flag!=0 path; the
+  lazy resolver 0x5f074e0 (#3304/#3322) runs for every type,
+  the type-0xf install rejoining it at 0x5f0ef58 through the
+  jump at 0x5f0f201.
 - the helpers pinned whole-function: the map find-or-insert
   0x5f0e660 (hash seed 0x18d, bucket = hash % bucket count,
   0x28-byte nodes), the 32-bit hash 0x61c34a0, the varint

@@ -1,0 +1,68 @@
+Linux x86_64. Offline replay. Crate inputs from 0e7e38069ef6be9e6f3d6228ea087fed9f6c2657.
+Candidate inputs
+87e29f72b7b4149bb547ced3946a85feb561984c43c363888b3dfa4d22e1b2b0  research/work-items/RE-009-node115-vtg-small-fields/oracle.json
+434311874416c9e1c4148474ec7e94df7cc668283c491466ca82c7ccdba81fff  research/work-items/RE-009-node115-vtg-small-fields/replay.py
+86e31d00958ed9216638963328ee81fefc2c3ca25bc735800d532a273d92578f  src/hl-node/src/checkpoint_root/vtg.rs
+ab91d83b672338ae7119ba2ec92f94c672de38fc865237b800673681d5d0419d  src/hl-node/tests/checkpoint_root.rs
+e6d5cac64111e254b123dc0db2ce9771c2199eaa01114cec3d69bc51d4483a1a  src/hl-node/tests/checkpoint_vtg.rs
+557dc6e6fa0979ed75cc058f27eb756e638ecb4dd8ffc0972f088f10d4f0f903  src/node115-abci/src/abci_hash/vtg_tracker.rs
+65bf1c9b4c20cfa625e14584ef607ad33c02008d4d5c6490032d18318c46245a  src/node115-abci/tests/vtg_p_root.rs
+
+Before, with new tests.
+prev70.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+9 arms, 22 FDEs, 29 single images, 39 cases, 29 padding and 29 selector controls
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... FAILED
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+missing slot 32
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+After, focused tests and static replay.
+small70.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+9 arms, 22 FDEs, 29 single images, 39 cases, 29 padding and 29 selector controls
+test unmapped_and_malformed_values_are_rejected ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.75s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test invalid_inner_discriminants_leave_the_tracker_unavailable ... ok
+test fixed_tags_and_word_pairs_match_the_interpreted_collector ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+Full offline --no-fail-fast. Totals are passed, failed, ignored. EXPLICIT runs ignored tests separately.
+full70.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+node115-abci
+TOTAL 229 0 1
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+EXPLICIT 1 0 0
+hl-node
+TOTAL 660 0 0

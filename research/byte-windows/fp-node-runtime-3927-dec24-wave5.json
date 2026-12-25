@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec24-w5-4e50550",
+   "label": "core drop_in_place of the profiled lock record holding a small-or-large map with plain 40-byte entries (layout stand-in) (0x4e50550)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 82117968,
+   "end": 82118306,
+   "target_body_sha256": "31fb0ba87c2d79fd5edb971c2830fcd631c936b5c500a3842f175352b10faae6",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave5/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 338,
+    "body_sha256": "39e965665b7a62df327d0ab1307a0998d27d2637ac89e2f58c8e89072f9a3a02"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-nr-dec24-w5-4df68c0",
+   "label": "core drop_in_place of a record that owns a tokio mpsc sender, an Arc and two values, with the sender release inlined (layout stand-in) (0x4df68c0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 81750208,
+   "end": 81750486,
+   "target_body_sha256": "b1fd424efbe5dced49d61f044a5ae21670ba1020da7642b2951f829edea919d3",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave5/bodies.bin",
+    "encoding": "binary",
+    "offset": 338,
+    "length": 278,
+    "body_sha256": "60dcf1b28a8bd7beba4d2030a0f7ecb7f589886a20a2bfe28092a0042f2e43cd"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave5/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ]
+}

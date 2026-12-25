@@ -99,7 +99,7 @@ class UsdSendDigestEvidenceTests(unittest.TestCase):
 
     def test_wrong_indirect_call_slot_is_rejected(self):
         changed = bytearray(self.data)
-        secs = sections(changed)
+        secs = sections(bytes(changed))
         _, off = evidence._section_for_va(changed, secs, 0x44339EE, 6)
         changed[off + 2] ^= 1
         with self.assertRaisesRegex(ValueError, "call 0x44339ee targets"):
@@ -107,7 +107,7 @@ class UsdSendDigestEvidenceTests(unittest.TestCase):
 
     def test_wrong_relocation_target_is_rejected(self):
         changed = bytearray(self.data)
-        secs = sections(changed)
+        secs = sections(bytes(changed))
         rela = next(s for s in secs if s["name"] == ".rela.dyn")
         for pos in range(rela["offset"], rela["offset"] + rela["size"], 24):
             offset = int.from_bytes(changed[pos:pos + 8], "little")
@@ -121,7 +121,7 @@ class UsdSendDigestEvidenceTests(unittest.TestCase):
 
     def test_wrong_prefix_is_rejected(self):
         changed = bytearray(self.data)
-        secs = sections(changed)
+        secs = sections(bytes(changed))
         _, off = evidence._section_for_va(changed, secs, evidence.PREFIX_VA, 2)
         changed[off] ^= 1
         with self.assertRaisesRegex(ValueError, "final EIP-712 prefix differs"):
@@ -153,5 +153,30 @@ class VectorExactFieldKeysTest(unittest.TestCase):
                 evidence.make_vector({**exact, "domain": domain})
 
 
+
+class Surrogate1345Test(unittest.TestCase):
+    def test_refuses_malformed_input_1345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(Path('target'), Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(Path('target'), '')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate(Path('\ud800'), Path('out'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            evidence.generate('', Path('out'))
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main(['--out', ''])
+        with self.assertRaisesRegex(ValueError, "main"):
+            evidence.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            evidence.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

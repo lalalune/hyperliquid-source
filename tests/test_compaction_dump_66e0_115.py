@@ -145,21 +145,40 @@ def test_accumulate_and_diff_wrap_at_packed_lane_widths():
     original = bytearray(make_struct({0: (1 << 63) - 1, 8: -(1 << 63),
                                       0x60: (1 << 63) - 1, 0x68: (1 << 31) - 1}))
     delta = bytearray(make_struct({0: 1, 8: -1, 0x60: 1, 0x68: 1}))
+    struct.pack_into("<i", original, 0x40, (1 << 31) - 1)
+    struct.pack_into("<i", delta, 0x40, 1)
+    struct.pack_into("<i", original, 0x48, (1 << 31) - 1)
+    struct.pack_into("<i", delta, 0x48, 1)
     struct.pack_into("<i", original, 0x6C, (1 << 31) - 1)
     struct.pack_into("<i", delta, 0x6C, 1)
     result = m.accumulate_192(bytearray(original), delta)
     assert m.struct_i64(result, 0) == -(1 << 63)
     assert m.struct_i64(result, 8) == (1 << 63) - 1
+    # +0x40..+0x4f uses paddd/psubd (filler.txt 0x5ef2210, main.txt 0x5ef6ec9):
+    # four independent 32-bit lanes, so wrap at +0x40/+0x48 must not carry into +0x44/+0x4c.
+    assert struct.unpack_from("<iiii", result, 0x40) == (-(1 << 31), 0, -(1 << 31), 0)
     assert m.struct_i64(result, 0x60) == -(1 << 63)
     assert struct.unpack_from("<i", result, 0x68)[0] == -(1 << 31)
     assert struct.unpack_from("<i", result, 0x6C)[0] == -(1 << 31)
     assert m.diff_192(result, delta) == original
+    # psubd borrow at +0x40 wraps in 32 bits without borrowing from +0x44.
+    zero_buf = bytes(192)
+    one_at_40 = bytearray(192)
+    struct.pack_into("<i", one_at_40, 0x40, 1)
+    diff_40 = m.diff_192(zero_buf, bytes(one_at_40))
+    assert struct.unpack_from("<iiii", diff_40, 0x40) == (-1, 0, 0, 0)
 
 
 def test_sum_s():
     check("sum_s empty", m.sum_s([]), 0)
     check("sum_s all null", m.sum_s([(True, 5), (True, 7)]), 0)
-    check("sum_s mixed", m.sum_s([(False, 10), (True, 99), (False, -3)]), 7)
+    # 0x5da4e0d..0x5da4e19: stops immediately on the first null pointer.
+    check("sum_s stops at first null",
+          m.sum_s([(False, 10), (True, 99), (False, -3)]), 10)
+    check("sum_s leading null stops",
+          m.sum_s([(True, 99), (False, 10)]), 0)
+    check("sum_s prefix before null",
+          m.sum_s([(False, 10), (False, -3), (True, 99)]), 7)
     check("sum_s negative wrap",
           m.sum_s([(False, -(2 ** 62)), (False, -(2 ** 62))]), -(2 ** 63))
 
@@ -261,16 +280,36 @@ def test_parse_u64_and_stall():
     check("parse_u64 spaces", m.parse_u64("   42"), 42)
     check("parse_u64 plus", m.parse_u64("+7"), 7)
     check("parse_u64 minus", m.parse_u64("-1"), 2 ** 64 - 1)
-    check("parse_u64 empty", m.parse_u64(""), 0)
-    check("parse_u64 no digits", m.parse_u64("abc"), 0)
+    # 0x61d15f4..0x61d15f7 -> 0x61d1756: no digits converted throws invalid_argument.
+    for no_digits in ("", "   ", "abc", "\u0665", "\uff14\uff12", "\x0042"):
+        try:
+            m.parse_u64(no_digits)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("parse_u64 should raise ValueError on %r" % (no_digits,))
     check("parse_u64 trailing junk", m.parse_u64("12x"), 12)
-    check("parse_u64 overflow", m.parse_u64("9" * 25), 2 ** 64 - 1)
+    # 0x61d15fd..0x61d1602 -> 0x61d1719: ERANGE (0x22) throws out_of_range (both signs).
+    for oob in ("9" * 25, "-" + "9" * 25, str(1 << 64)):
+        try:
+            m.parse_u64(oob)
+        except OverflowError:
+            pass
+        else:
+            raise AssertionError("parse_u64 should raise OverflowError on %r" % (oob,))
+    # 0x61d1630..0x61d1714: K/k (<<10), M/m (<<20), G/g (<<30), T/t (<<40) suffix shifts (u64 wrap).
+    check("parse_u64 K", m.parse_u64("4K"), 4 << 10)
+    check("parse_u64 k", m.parse_u64("4k"), 4 << 10)
+    check("parse_u64 M", m.parse_u64("2M"), 2 << 20)
+    check("parse_u64 m", m.parse_u64("2m"), 2 << 20)
+    check("parse_u64 G", m.parse_u64("3G"), 3 << 30)
+    check("parse_u64 g", m.parse_u64("3g"), 3 << 30)
+    check("parse_u64 T", m.parse_u64("5T"), 5 << 40)
+    check("parse_u64 t", m.parse_u64("5t"), 5 << 40)
+    check("parse_u64 T wrap", m.parse_u64(str(1 << 24) + "T"), 0)
+    check("parse_u64 nul stops strtoull", m.parse_u64("12\x0034"), 12)
     check("stall_sum", m.stall_sum("10", "32"), 42)
-    # strtoull consumes ASCII digits only: non-ASCII digit
-    # spellings parse as no digits / trailing junk, never as
-    # their ord() offset.
-    check("parse_u64 arabic-indic digit", m.parse_u64("\u0665"), 0)
-    check("parse_u64 fullwidth digits", m.parse_u64("\uff14\uff12"), 0)
+    check("stall_sum suffixes", m.stall_sum("1K", "2"), 1026)
     check("parse_u64 ascii then fullwidth", m.parse_u64("4\uff12"), 4)
     class LyingStr(str):
         pass
@@ -355,12 +394,100 @@ def test_exact_type_controls():
     check("sum_s exact", m.sum_s([(False, 10), (True, 99)]), 10)
 
 
+def test_native_widths_u64_conversions_and_comisd_nan():
+    # 0x5fcebc8..0x5fcebeb: priority_name compares 32-bit %esi.
+    check("priority_name u32 wrap", m.priority_name((1 << 32) | 2), "High")
+    # 0x5ef7451..0x5ef7468 + 0x5ef7c6e: uptime_line converts u64(now - prev)
+    # as unsigned (not signed i64).
+    got_up = m.uptime_line(0, 1_000_000, 0.0)
+    want_up_s = m.u64_to_double((1 << 64) - 1_000_000) / 1e6
+    check("uptime_line unsigned wrap", got_up,
+          "Uptime(secs): %.1f total, %.1f interval\n" % (want_up_s, want_up_s))
+    # 0x5ef76cd/0x5ef7c99 & 0x5ef7788/0x5ef7b98: compaction_lines converts
+    # secs_total and u64(secs_total - secs_prev) as unsigned u64->double.
+    cum_u, int_u = m.compaction_lines(0, 0, (1 << 64) + 2_000_000, 1.0,
+                                      0, 0, 5_000_000, 1.0)
+    want_int_s = m.u64_to_double((1 << 64) - 3_000_000) / 1e6
+    check("compaction_lines secs_total u64 wrap", cum_u.endswith(" 2.0 seconds\n"), True)
+    check("compaction_lines interval secs unsigned wrap",
+          int_u.endswith(" %.1f seconds\n" % want_int_s), True)
+    # 0x5ef773f/0x5ef77f9: comisd %xmm0, 0.001; ja takes 0.001 ONLY when
+    # 0.001 > uptime; NaN keeps NaN instead of clamping to 0.001.
+    cum_nan, int_nan = m.compaction_lines(2 ** 20, 2 ** 20, 0, float("nan"),
+                                          0, 0, 0, float("nan"))
+    check("compaction_lines NaN uptime keeps nan", "nan mb/s" in cum_nan.lower(), True)
+    check("compaction_lines NaN interval keeps nan", "nan mb/s" in int_nan.lower(), True)
+    # 0x5ef73e3..0x5ef7424: blob_line reads count/total/garbage as u64.
+    check("blob_line u64 wrap",
+          m.blob_line((1 << 64) + 3, 2 * 2 ** 30, (1 << 64) + 2 ** 30),
+          "\nBlob file count: 3, total size: 2.0 GB, "
+          "garbage size: 1.0 GB, space amp: 2.0\n\n")
+    # 0x5ef63c6..0x5ef63cc: stall_interval_line tests u64(total) == 0.
+    check("stall_interval_line u64 wrap to zero",
+          m.stall_interval_line(1 << 64, 5), "")
+
+
+
+def test_pinned_constants_2215():
+    # MASK64=255 spelled u64(256) as 0; MAGIC100=0 spelled
+    # div100(12345) as (0, 12345); MAGIC10000=0 spelled an
+    # 8-digit count as 9; a zeroed DIGIT_TABLE spelled 42
+    # as '00'; reversed PRIORITY_NAMES spelled Bottom as
+    # User; STRUCT_SIZE=64 counted 3 structs in 192 bytes;
+    # I64_LANES=() dropped the i64 lanes from accumulation;
+    # dropped suffix shifts spelled 1K as 1.
+    saved = {name: getattr(m, name) for name in (
+        'MASK64', 'MAGIC100', 'MAGIC10000', 'DIGIT_TABLE',
+        'PRIORITY_NAMES', 'STRUCT_SIZE', 'I64_LANES',
+        '_PARSE_U64_SUFFIX_SHIFTS')}
+    def accum():
+        dst, src = bytearray(192), bytearray(192)
+        src[0] = 1
+        return m.accumulate_192(dst, src)[0]
+    try:
+        for field, bad, call in (
+                ('MASK64', 255, lambda: m.u64(256)),
+                ('MAGIC100', 0, lambda: m.div100(12345)),
+                ('MAGIC10000', 0, lambda: m.digit_count(12345678)),
+                ('DIGIT_TABLE', b'00' * 100,
+                 lambda: m.to_decimal(42)),
+                ('PRIORITY_NAMES',
+                 ('User', 'High', 'Low', 'Bottom'),
+                 lambda: m.priority_name(0)),
+                ('STRUCT_SIZE', 64,
+                 lambda: m.priority_count(0, 192)),
+                ('I64_LANES', (), accum),
+                ('_PARSE_U64_SUFFIX_SHIFTS', {},
+                 lambda: m.parse_u64('1K'))):
+            setattr(m, field, bad)
+            try:
+                try:
+                    call()
+                except ValueError as exc:
+                    assert 'not the pinned value' in str(exc), exc
+                else:
+                    raise AssertionError(field + ' not refused')
+            finally:
+                setattr(m, field, saved[field])
+    finally:
+        for name, value in saved.items():
+            setattr(m, name, value)
+    check('pinned u64', m.u64(256), 256)
+    check('pinned div100', m.div100(12345), (123, 45))
+    check('pinned digit_count', m.digit_count(12345678), 8)
+    check('pinned to_decimal', m.to_decimal(12345), '12345')
+    check('pinned priority_name', m.priority_name(0), 'Bottom')
+    check('pinned priority_count', m.priority_count(0, 192), 1)
+    check('pinned accumulate lane', accum(), 1)
+    check('pinned parse_u64 suffix', m.parse_u64('1K'), 1024)
+
 def main():
     test_digit_table()
     test_to_decimal()
     test_labels()
     test_filler_skip()
     test_accumulate_and_diff()
+    test_accumulate_and_diff_wrap_at_packed_lane_widths()
     test_sum_s()
     test_ratios()
     test_blob_line()
@@ -368,6 +495,13 @@ def main():
     test_compaction_lines()
     test_parse_u64_and_stall()
     test_exact_type_controls()
+    test_native_widths_u64_conversions_and_comisd_nan()
+    test_pinned_constants_2215()
+    # Regression: level_label formats signed 32-bit %edx (0x5ef6941..0x5ef6a02).
+    assert m.level_label(-1) == "L-1"
+    assert m.level_label(-(1 << 31)) == "L-2147483648"
+    assert m.level_label((1 << 32) + 7) == "L7"
+    assert m.level_label((1 << 31) - 1) == "L2147483647"
     print("ALL TESTS PASSED")
 
 

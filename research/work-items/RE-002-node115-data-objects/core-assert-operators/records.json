@@ -1,0 +1,92 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "core": "16c05b682640f46ac302dd4de48f8fc148279407189e2d12508157ea0536cfbc",
+  "allocator": "4ce099a84a17a572d82a80b6ff2c1ee1edc424faec31610e9f70f4a1006af36d",
+  "source": [
+    ".text.unlikely._RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner:\n\n0000000000000000 <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner>:\n   0:\t55                   \tpush   %rbp\n   1:\t48 89 e5             \tmov    %rsp,%rbp\n   4:\t48 81 ec 80 00 00 00 \tsub    $0x80,%rsp\n   b:\t48 89 d0             \tmov    %rdx,%rax\n   e:\t48 8b 55 18          \tmov    0x18(%rbp),%rdx\n  12:\t48 89 75 f0          \tmov    %rsi,-0x10(%rbp)\n  16:\t48 89 45 f8          \tmov    %rax,-0x8(%rbp)\n  1a:\t48 89 4d e0          \tmov    %rcx,-0x20(%rbp)\n  1e:\t4c 89 45 e8          \tmov    %r8,-0x18(%rbp)\n  22:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 29 <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x29>\n\t\t\t25: R_X86_64_PC32\t.rodata..Lswitch.table._RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner.rel-0x4\n  29:\t40 0f b6 cf          \tmovzbl %dil,%ecx\n  2d:\t48 63 34 88          \tmovslq (%rax,%rcx,4),%rsi\n  31:\t48 01 c6             \tadd    %rax,%rsi\n  34:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 3b <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x3b>\n\t\t\t37: R_X86_64_PC32\t.rodata..Lswitch.table._RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner.4-0x4\n  3b:\t48 8b 04 c8          \tmov    (%rax,%rcx,8),%rax\n  3f:\t48 89 75 d0          \tmov    %rsi,-0x30(%rbp)\n  43:\t48 89 45 d8          \tmov    %rax,-0x28(%rbp)\n  47:\t4d 85 c9             \ttest   %r9,%r9\n  4a:\t75 42                \tjne    8e <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x8e>\n  4c:\t48 8d 45 d0          \tlea    -0x30(%rbp),%rax\n  50:\t48 8d 75 80          \tlea    -0x80(%rbp),%rsi\n  54:\t48 89 06             \tmov    %rax,(%rsi)\n  57:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 5e <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x5e>\n\t\t\t5a: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n  5e:\t48 89 46 08          \tmov    %rax,0x8(%rsi)\n  62:\t48 8d 45 f0          \tlea    -0x10(%rbp),%rax\n  66:\t48 89 46 10          \tmov    %rax,0x10(%rsi)\n  6a:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 71 <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x71>\n\t\t\t6d: R_X86_64_PC32\t.text._RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRDNtB6_5DebugEL_Bx_3fmtB8_-0x4\n  71:\t48 89 46 18          \tmov    %rax,0x18(%rsi)\n  75:\t48 8d 4d e0          \tlea    -0x20(%rbp),%rcx\n  79:\t48 89 4e 20          \tmov    %rcx,0x20(%rsi)\n  7d:\t48 89 46 28          \tmov    %rax,0x28(%rsi)\n  81:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # 88 <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x88>\n\t\t\t84: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.140-0x4\n  88:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # 8e <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0x8e>\n\t\t\t8a: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n  8e:\t48 8b 45 10          \tmov    0x10(%rbp),%rax\n  92:\t48 8d 4d c0          \tlea    -0x40(%rbp),%rcx\n  96:\t4c 89 09             \tmov    %r9,(%rcx)\n  99:\t48 89 41 08          \tmov    %rax,0x8(%rcx)\n  9d:\t48 8d 45 d0          \tlea    -0x30(%rbp),%rax\n  a1:\t48 8d 75 80          \tlea    -0x80(%rbp),%rsi\n  a5:\t48 89 06             \tmov    %rax,(%rsi)\n  a8:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # af <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0xaf>\n\t\t\tab: R_X86_64_PC32\t.text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtB8_-0x4\n  af:\t48 89 46 08          \tmov    %rax,0x8(%rsi)\n  b3:\t48 89 4e 10          \tmov    %rcx,0x10(%rsi)\n  b7:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # be <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0xbe>\n\t\t\tba: R_X86_64_GOTPCREL\t_RNvXs8_NtCsgEmfK2I1SDS_4core3fmtNtB5_9ArgumentsNtB5_7Display3fmt-0x4\n  be:\t48 89 46 18          \tmov    %rax,0x18(%rsi)\n  c2:\t48 8d 45 f0          \tlea    -0x10(%rbp),%rax\n  c6:\t48 89 46 20          \tmov    %rax,0x20(%rsi)\n  ca:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # d1 <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0xd1>\n\t\t\tcd: R_X86_64_PC32\t.text._RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRDNtB6_5DebugEL_Bx_3fmtB8_-0x4\n  d1:\t48 89 46 28          \tmov    %rax,0x28(%rsi)\n  d5:\t48 8d 4d e0          \tlea    -0x20(%rbp),%rcx\n  d9:\t48 89 4e 30          \tmov    %rcx,0x30(%rsi)\n  dd:\t48 89 46 38          \tmov    %rax,0x38(%rsi)\n  e1:\t48 8d 3d 00 00 00 00 \tlea    0x0(%rip),%rdi        # e8 <_RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner+0xe8>\n\t\t\te4: R_X86_64_PC32\t.Lanon.58baeeae7d5fe476157d296c9f08f803.141-0x4\n  e8:\tff 15 00 00 00 00    \tcall   *0x0(%rip)        # ee <anon.58baeeae7d5fe476157d296c9f08f803.346.llvm.5844774155465566772+0x2e>\n\t\t\tea: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4\n\n",
+    ".text._RNvXs8_NtCsgEmfK2I1SDS_4core3fmtNtB5_9ArgumentsNtB5_7Display3fmt:\n\n0000000000000000 <_RNvXs8_NtCsgEmfK2I1SDS_4core3fmtNtB5_9ArgumentsNtB5_7Display3fmt>:\n   0:\t48 8b 06             \tmov    (%rsi),%rax\n   3:\t48 8b 76 08          \tmov    0x8(%rsi),%rsi\n   7:\t48 8b 17             \tmov    (%rdi),%rdx\n   a:\t48 8b 4f 08          \tmov    0x8(%rdi),%rcx\n   e:\t48 89 c7             \tmov    %rax,%rdi\n  11:\tff 25 00 00 00 00    \tjmp    *0x0(%rip)        # 17 <.LCPI7_1+0x7>\n\t\t\t13: R_X86_64_GOTPCREL\t_RNvNtCsgEmfK2I1SDS_4core3fmt5write-0x4\n\n"
+  ],
+  "pc32": "Relocation section '.rela.rodata..Lswitch.table._RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner.rel' at offset 0x1fc00 contains 3 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  0000008000000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.137 + 0\n0000000000000004  0000008100000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.138 + 4\n0000000000000008  0000008200000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.139 + 8",
+  "shifted": "7a56ffff7c56ffff7e56ffff",
+  "data": {
+    ".ops": "3d3d213d6d617463686573",
+    ".delta": "7956ffff7b56ffff7d56ffff",
+    ".length": "020000000000000002000000000000000700000000000000"
+  },
+  "formats": [
+    "10617373657274696f6e20606c65667420c01720726967687460206661696c65640a20206c6566743a20c0090a2072696768743a20c000",
+    "10617373657274696f6e20606c65667420c01020726967687460206661696c65643a20c0090a20206c6566743a20c0090a2072696768743a20c000"
+  ],
+  "alt": "554889e54881ec800000004889d0488b5518488975f0488945f848894de04c8945e8488d050a86dffe400fb6cf486334884801c6488d050886dffe488b04c8488975d0488945d84d85c97542488d45d0488d7580488906488d05fd67000048894608488d45f048894610488d05ba64000048894618488d4de048894e2048894628488d3dda09dbfeff15b5f2e704488b4510488d4dc04c890948894108488d45d0488d7580488906488d05ac6700004889460848894e10488b05d5f2e70448894618488d45f048894620488d055a64000048894628488d4de048894e3048894638488d3db109dbfeff1555f2e704",
+  "edges": [
+    {
+      "base": 105772608,
+      "slot": 105772728,
+      "dest": 23596672,
+      "body": "554889e54881ec800000004889d0488b5518488975f0488945f848894de04c8945e8488d050a86dffe400fb6cf486334884801c6488d050886dffe488b04c8488975d0488945d84d85c97542488d45d0488d7580488906488d05fd67000048894608488d45f048894610488d05ba64000048894618488d4de048894e2048894628488d3d3a2bdbfeff15f5e8e504488b4510488d4dc04c890948894108488d45d0488d7580488906488d05ac6700004889460848894e10488b0515e9e50448894618488d45f048894620488d055a64000048894628488d4de048894e3048894638488d3d112bdbfeff1595e8e504"
+    },
+    {
+      "base": 105777736,
+      "slot": 105777936,
+      "dest": 23627648,
+      "body": "554889e54881ec800000004889d0488b5518488975f0488945f848894de04c8945e8488d050a86dffe400fb6cf486334884801c6488d050886dffe488b04c8488975d0488945d84d85c97542488d45d0488d7580488906488d05fd67000048894608488d45f048894610488d05ba64000048894618488d4de048894e2048894628488d3d3a2bdbfeff15fdfce504488b4510488d4dc04c890948894108488d45d0488d7580488906488d05ac6700004889460848894e10488b051dfde50448894618488d45f048894620488d055a64000048894628488d4de048894e3048894638488d3d112bdbfeff159dfce504"
+    },
+    {
+      "base": 105772696,
+      "slot": 105772784,
+      "dest": 23594240,
+      "body": "488b06488b7608488b17488b4f084889c7ff25596fe504"
+    }
+  ],
+  "got": "0000000000000000",
+  "rela": "100b4e060000000008000000000000008087680100000000",
+  "trial": {
+    ".f1680d35": "554889e54881ec800000004889d0488b5518488975f0488945f848894de04c8945e8488d050a86dffe400fb6cf486334884801c6488d050886dffe488b04c8488975d0488945d84d85c97542488d45d0488d7580488906488d05fd67000048894608488d45f048894610488d05ba64000048894618488d4de048894e2048894628488d3d3a2bdbfeff15b5f2e704488b4510488d4dc04c890948894108488d45d0488d7580488906488d05ac6700004889460848894e10488b05d5f2e70448894618488d45f048894620488d055a64000048894628488d4de048894e3048894638488d3d112bdbfeff1555f2e704",
+    ".f1688780": "488b06488b7608488b17488b4f084889c7ff25c178e704"
+  },
+  "placed": {
+    ".f1680d35": "554889e54881ec800000004889d0488b5518488975f0488945f848894de04c8945e8488d050a86dffe400fb6cf486334884801c6488d050886dffe488b04c8488975d0488945d84d85c97542488d45d0488d7580488906488d05fd67000048894608488d45f048894610488d05ba64000048894618488d4de048894e2048894628488d3d3a2bdbfeff15f5e8e504488b4510488d4dc04c890948894108488d45d0488d7580488906488d05ac6700004889460848894e10488b051dfde50448894618488d45f048894620488d055a64000048894628488d4de048894e3048894638488d3db109dbfeff1595e8e504",
+    ".f1688780": "488b06488b7608488b17488b4f084889c7ff25596fe504"
+  },
+  "fdes": [
+    [
+      "0x1680d35",
+      "0x1680e23",
+      "238",
+      ".text",
+      "0xcc3094"
+    ],
+    [
+      "0x1688780",
+      "0x1688797",
+      "23",
+      ".text",
+      "0xcc39b0"
+    ]
+  ],
+  "windows": [
+    {
+      "address": 4690792,
+      "section": ".rodata",
+      "size": 12,
+      "offset": 0,
+      "target_body_sha256": "6c4cd74150a3a7a9ef7cbacb7b6e1c4188856f6ebfee17025a2ec5d2dd46ee9b"
+    },
+    {
+      "address": 105777936,
+      "section": ".got",
+      "size": 8,
+      "offset": 12,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1280376,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 20,
+      "target_body_sha256": "5483e1ce47e057f052eedbc03faf77097570cc9c7a05073f389c9b3f52535fec"
+    }
+  ],
+  "rejected_flips": 6
+}

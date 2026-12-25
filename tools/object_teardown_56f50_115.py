@@ -73,6 +73,9 @@ buffer's size, a string's text, and pointer/member identities (only
 null-ness is read).
 """
 
+from decimal import Decimal
+from fractions import Fraction
+
 ENTRY_CALL = 0x5F3C850
 ENTRY_SIZE = 0x10
 RECORD_CALL = 0x5D8D820
@@ -86,13 +89,20 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
 def _is_null_pointer(value):
     """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
-    opaque non-integer tokens stay live."""
+    opaque non-integer tokens stay live. Inexact numeric spellings
+    (bool/int-subclass, float, complex, Decimal, Fraction) hash and
+    compare equal to the exact qwords they spell, so they are refused
+    rather than read as live pointers."""
+    if type(value) is bool or (isinstance(value, int)
+                               and type(value) is not int) or \
+            isinstance(value, (float, complex, Decimal, Fraction)):
+        raise ValueError("pointer is not an exact qword spelling")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -103,12 +113,11 @@ def _members(name, mapping, required):
     Extra members are never read and stay unread.
     """
     if type(mapping) is not dict:
-        raise ValueError("%s is not a plain dict: %r" % (name, mapping))
+        raise ValueError("%s is not a plain dict" % name)
     for key in mapping:
         if type(key) is not str and isinstance(key, str) and \
                 any(str.__eq__(key, req) for req in required):
-            raise ValueError(
-                "%s key is not a plain str: %r" % (name, key))
+            raise ValueError("%s key is not a plain str" % name)
     members = {}
     for key in required:
         if key not in mapping:
@@ -119,7 +128,7 @@ def _members(name, mapping, required):
 
 def _bool(name, value):
     if type(value) is not bool:
-        raise ValueError("%s is not a plain bool: %r" % (name, value))
+        raise ValueError("%s is not a plain bool" % name)
     return value
 
 
@@ -129,7 +138,7 @@ def _string(name, string):
     The text is never read; only the heap capacity is.
     """
     if type(string) is not tuple or len(string) != 2:
-        raise ValueError("%s is not a plain 2-tuple: %r" % (name, string))
+        raise ValueError("%s is not a plain 2-tuple" % name)
     heap_cap = string[1]
     if heap_cap is None:
         return None
@@ -156,7 +165,7 @@ def _buffer(name, buf, reset):
 
 def _vector(name, value):
     if type(value) is not list:
-        raise ValueError("%s is not a plain list: %r" % (name, value))
+        raise ValueError("%s is not a plain list" % name)
     return list(value)
 
 
@@ -167,7 +176,7 @@ def _strings(name, value):
 
 def _pair(name, value):
     if type(value) is not tuple or len(value) != 2:
-        raise ValueError("%s is not a plain 2-tuple: %r" % (name, value))
+        raise ValueError("%s is not a plain 2-tuple" % name)
     return value
 
 

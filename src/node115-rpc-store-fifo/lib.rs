@@ -3,6 +3,7 @@
 //! locks, allocation failure and payload destruction are not reimplemented.
 #![forbid(unsafe_code)]
 use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
+pub mod flat;
 pub type Key = [u8; 32];
 pub const INITIAL_LIMIT: usize = 100_000;
 

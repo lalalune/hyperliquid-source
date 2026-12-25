@@ -1,0 +1,31 @@
+$ python3 verify.py --write   (two clean builds of probe/, then compare with #115)
+two clean builds agree, 224 compiled bytes
+0x3f0e380 224 bytes, 200 equal outside 6 operands, raw differences at [52, 53, 54, 55, 83, 84, 85, 86, 106, 107, 108, 109, 206, 207, 208, 209, 214, 215, 216, 217, 220, 221, 222, 223]: l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker
+{'byte_flips_rejected': 224, 'omitted_operands_rejected': 6}
+
+$ python3 verify.py
+0x3f0e380 224 bytes, 200 equal outside 6 operands, raw differences at [52, 53, 54, 55, 83, 84, 85, 86, 106, 107, 108, 109, 206, 207, 208, 209, 214, 215, 216, 217, 220, 221, 222, 223]: l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker
+{'byte_flips_rejected': 224, 'omitted_operands_rejected': 6}
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*(64df480|64df498|64df4c0|64df508) "
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df498  0000000000000008 R_X86_64_RELATIVE                         141e264
+00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3691dee --stop-address=0x3691e15 artifacts/node/115/hl-node
+0000000003691dee <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x26b6642>:
+ 3691dee:	movsd  xmm0,QWORD PTR [r12+0x30]
+ 3691df5:	movsd  xmm1,QWORD PTR [r12+0x38]
+ 3691dfc:	lea    rsi,[rip+0xfffffffffd10b579]        # 79d37c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55ab0b4>
+ 3691e03:	lea    rdi,[rsp+0x80]
+ 3691e0b:	mov    edx,0xf
+ 3691e10:	call   3f0e380 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1e3a0b0>
+
+$ read 15 bytes at VA 0x79d37c (file offset 0x79d37c from readelf -lW LOAD segments)
+b'l1_vote_tracker'
+
+$ python3 research/work-items/RE-001-i3917-bridge-vote-tracker-new/verify.py   (bridge-lead 2026-12-23: component bridge -> l1-shared, label prefix; bodies unchanged)
+0x3f0e380 224 bytes, 200 equal outside 6 operands, raw differences at [52, 53, 54, 55, 83, 84, 85, 86, 106, 107, 108, 109, 206, 207, 208, 209, 214, 215, 216, 217, 220, 221, 222, 223]: l1-shared RawSignatureTracker constructor (owner from layout and caller, see README Owner): l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker
+{'byte_flips_rejected': 224, 'omitted_operands_rejected': 6}
+exit 0

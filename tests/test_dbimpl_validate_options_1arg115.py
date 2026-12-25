@@ -269,5 +269,55 @@ class BindingsTest(unittest.TestCase):
         self.assertEqual(a["result_sha256"], b["result_sha256"])
 
 
+class ExactNativeTypeTest(unittest.TestCase):
+    def test_u64_fields_refuse_wrap_bool_and_negative(self):
+        # 2**64 wraps to the qword 0 check 4 rejects natively; it
+        # must not read as a passing keep_log_file_num.
+        for name in ("keep_log_file_num",
+                     "writable_file_max_buffer_size"):
+            for bad in (2 ** 64, -1, True, 1.0, "1"):
+                with self.assertRaises(TypeError):
+                    m.validate_options(_db(**{name: bad}))
+
+    def test_bool_fields_refuse_non_bool(self):
+        for bad in (1, 0, "yes", None):
+            with self.assertRaises(TypeError):
+                m.validate_options(_db(allow_mmap_reads=bad,
+                                       use_direct_reads=True))
+
+    def test_db_paths_and_options_refuse_wrong_containers(self):
+        for bad in ("abcd", (1, 2), {"a": 1}):
+            with self.assertRaises(TypeError):
+                m.validate_options(_db(db_paths=bad))
+        with self.assertRaises(TypeError):
+            m.validate_options([("keep_log_file_num", 1)])
+
+    def test_simulation_flags_refuse_non_exact(self):
+        with self.assertRaises(TypeError):
+            m.validate_options(_db(), canary_ok=1)
+        with self.assertRaises(TypeError):
+            m.validate_options(_db(), alloc_ok=0)
+        for bad in (True, 0, 10, "4"):
+            with self.assertRaises(TypeError):
+                m.validate_options(_db(), fail_ctor_at=bad)
+
+    def test_native_boundary_values_still_pass(self):
+        st = m.validate_options(_db(keep_log_file_num=2 ** 64 - 1))
+        self.assertTrue(st.is_ok())
+
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: m._state_id('x')), ('CODE', lambda: m.Status.error('kInvalidArgument', 'x')), ('struct', lambda: m.Status.ok().image()), ('CHECKS', lambda: m.validate_options({})), ('DB_PATH_SIZE', lambda: m._failing_check({})), ('json', lambda: m.verify_cases()), ('CASES', lambda: m.verify_cases())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

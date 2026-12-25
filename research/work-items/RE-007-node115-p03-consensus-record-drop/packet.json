@@ -1,0 +1,16 @@
+{
+ "id_prefix": "node115-p03-consensus-record-drop-",
+ "shard": "research/byte-windows/dep-rust-core-p03-consensus-record-drop.json",
+ "source_kind": "Rust drop glue of layout-equivalent probe types, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x24ab6a0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a consensus record: a value dropped by 0x24b3f00, a byte vector, a value dropped through the GOT by 0x15516f0, two values dropped by 0x24a9f30 and an optional record with a 48-byte-bucket hash table (0x24b6bb0) (layout stand-ins)",
+   "component": "consensus",
+   "dependency": "rust-core"
+  }
+ }
+}

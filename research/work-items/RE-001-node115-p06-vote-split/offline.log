@@ -1,0 +1,43 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse --short HEAD (tree before this packet commit)
+7be682f9f8
+DEPS below = an earlier output of: bash research/work-items/RE-001-node115-median-rate-bucket-run/build.sh DEPS
+
+$ WRITE=1 DEPS=DEPS bash research/work-items/RE-001-node115-p06-vote-split/build.sh $TMPDIR/vs
+_ZN6driver5probe7split1017he6ef6b63b552ab88E size 1339 node 0x3673b80 1339 instructions 296 296 relocation fields 14 bytes differing outside them 0
+  +432 kind 4 .text._ZN6driver5probe10large_next17hd670bb33930c2bbdE rip-relative -> 0x37c3960 ok
+  +626 kind 2 .LCPI7_0 rip-relative -> 0x4593e8 ok
+  +632 kind 9 _ZN12node115_base7cadence21duration_from_seconds17hec835bc17008bf8eE GOT slot 0x64e0f70 -> 0x15ed960 ok
+  +709 kind 9 _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h1767def64730 GOT slot 0x64e0f78 -> 0x162a9a0 ok
+  +815 kind 9 _ZN6chrono5naive4date9NaiveDate8add_days17h2c8f2d9bf4564fcdE GOT slot 0x64e0aa0 -> 0x16290d0 ok
+  +875 kind 2 anon.5a5c0be2efdd00e0ea8566399a239def.35.llvm.9556582873527255058 rip-relative -> 0x4679d0 ok
+  +882 kind 2 anon.5a5c0be2efdd00e0ea8566399a239def.35.llvm.9556582873527255058 rip-relative -> 0x4679d0 ok
+  +889 kind 2 anon.5a5c0be2efdd00e0ea8566399a239def.35.llvm.9556582873527255058 rip-relative -> 0x4679d0 ok
+  +995 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h4a899c8c0377dcc0E GOT slot 0x64e6558 -> 0x43bc3d0 ok
+  +1166 kind 9 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h4a899c8c0377dcc0E GOT slot 0x64e6558 -> 0x43bc3d0 ok
+  +1276 kind 4 _Unwind_Resume rip-relative -> 0x63f0a50 ok
+  +1297 kind 9 _rjem_sdallocx GOT slot 0x64df4a0 -> 0x635de30 ok
+  +1327 kind 9 _rjem_sdallocx GOT slot 0x64df4a0 -> 0x635de30 ok
+  +1335 kind 4 _Unwind_Resume rip-relative -> 0x63f0a50 ok
+_ZN6driver5probe5split17h317c24bdf791b92aE size 1469 node 0x36740c0 1453 instructions 316 313 relocation fields 18 bytes differing outside them n/a (length differs)
+wrote bodies.bin and records.json e8ce98d8725841c71dcf77c1cae68192bc83da9b245c85c1e020c17d5f9a25e3
+
+$ CONTROL=plain DEPS=DEPS bash research/work-items/RE-001-node115-p06-vote-split/build.sh $TMPDIR/vs-plain
+_ZN6driver5probe7split1017he6ef6b63b552ab88E size 1773 node 0x3673b80 1339 instructions 400 296 relocation fields 17 bytes differing outside them n/a (length differs)
+_ZN6driver5probe5split17h317c24bdf791b92aE size 1469 node 0x36740c0 1453 instructions 316 313 relocation fields 18 bytes differing outside them n/a (length differs)
+
+$ CONTROL=kept-first DEPS=DEPS bash research/work-items/RE-001-node115-p06-vote-split/build.sh $TMPDIR/vs-kept-first
+_ZN6driver5probe7split1017he6ef6b63b552ab88E size 1336 node 0x3673b80 1339 instructions 296 296 relocation fields 14 bytes differing outside them n/a (length differs)
+_ZN6driver5probe5split17h317c24bdf791b92aE size 1469 node 0x36740c0 1453 instructions 316 313 relocation fields 18 bytes differing outside them n/a (length differs)
+
+$ CONTROL=ref-rows DEPS=DEPS bash research/work-items/RE-001-node115-p06-vote-split/build.sh $TMPDIR/vs-ref-rows
+_ZN6driver5probe7split1017he6ef6b63b552ab88E size 1281 node 0x3673b80 1339 instructions 288 296 relocation fields 14 bytes differing outside them n/a (length differs)
+_ZN6driver5probe5split17h317c24bdf791b92aE size 1469 node 0x36740c0 1453 instructions 316 313 relocation fields 18 bytes differing outside them n/a (length differs)
+
+$ NOUP=1 DEPS=DEPS bash research/work-items/RE-001-node115-p06-vote-split/build.sh $TMPDIR/vs-noup
+_ZN6driver5probe7split1017he6ef6b63b552ab88E size 1338 node 0x3673b80 1339 instructions 296 296 relocation fields 14 bytes differing outside them n/a (length differs)
+_ZN6driver5probe5split17h317c24bdf791b92aE size 1468 node 0x36740c0 1453 instructions 316 313 relocation fields 18 bytes differing outside them n/a (length differs)
+
+$ python3 research/work-items/RE-001-node115-p06-vote-split/compare.py $TMPDIR/vs/build/obj   (rerun on the kept build)
+_ZN6driver5probe7split1017he6ef6b63b552ab88E size 1339 node 0x3673b80 1339 instructions 296 296 relocation fields 14 bytes differing outside them 0

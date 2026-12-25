@@ -139,7 +139,13 @@ impl Exchange {
         }
     }
 
-    fn set_perp_peer(&mut self, asset: PerpAsset, user: &Address, oid: u64, peer: Option<u64>) {
+    pub(super) fn set_perp_peer(
+        &mut self,
+        asset: PerpAsset,
+        user: &Address,
+        oid: u64,
+        peer: Option<u64>,
+    ) {
         if let Some(book) = self.perp_books.get_mut(&asset) {
             if let Some(order) = book.get_order(oid) {
                 if &order.user == user {
@@ -160,7 +166,7 @@ impl Exchange {
         }
     }
 
-    fn set_perp_parent(
+    pub(super) fn set_perp_parent(
         &mut self,
         asset: PerpAsset,
         user: &Address,
@@ -222,7 +228,13 @@ impl Exchange {
         }
     }
 
-    fn detach_perp_child(&mut self, asset: PerpAsset, user: &Address, parent: u64, child: u64) {
+    pub(super) fn detach_perp_child(
+        &mut self,
+        asset: PerpAsset,
+        user: &Address,
+        parent: u64,
+        child: u64,
+    ) {
         if let Some(book) = self.perp_books.get_mut(&asset) {
             if let Some(row) = book.find_order_mut(user, parent) {
                 row.child_oids.retain(|&id| id != child);
@@ -321,34 +333,8 @@ impl Exchange {
                 if let Some(parent) = parent_oid {
                     self.detach_perp_child(asset, user, parent, oid);
                 }
-                let key = (asset, *user);
-                let removed = {
-                    let orders = self
-                        .open_orders
-                        .perp_stored
-                        .get_mut(&key)
-                        .ok_or(OrderError::InvalidLayout)?;
-                    let row = orders.remove(&oid).ok_or(OrderError::InvalidLayout)?;
-                    if orders.is_empty() {
-                        self.open_orders.perp_stored.remove(&key);
-                    }
-                    row
-                };
-                if matches!(
-                    removed.rule,
-                    crate::perp_stored_status::PerpTriggerRule::Trailing { .. }
-                ) {
-                    self.open_orders.perp_trailing.release(*user);
-                }
-                let count = self.open_orders.counts.entry(*user).or_default();
-                *count = count.saturating_sub(1);
-                if let Some(cloid) = removed.order.cloid {
-                    if let Some(book) = self.perp_books.get_mut(&asset) {
-                        book.untrack_cloid(*user, cloid, oid);
-                    }
-                }
                 Ok(Some(CancelledPerpOrder::Stored {
-                    removal: PerpStoredRemoval { removed, code: 2 },
+                    removal: self.take_perp_stored_for_cancel(asset, user, oid)?,
                     cancelled_children,
                 }))
             } else {
@@ -357,6 +343,44 @@ impl Exchange {
         };
         visiting.remove(&oid);
         outcome
+    }
+
+    /// Remove just this stored row with reason 2. A cancellation has
+    /// already descended into its children. A modification must preserve
+    /// those children for a possible relink after the placement.
+    pub(super) fn take_perp_stored_for_cancel(
+        &mut self,
+        asset: PerpAsset,
+        user: &Address,
+        oid: u64,
+    ) -> Result<PerpStoredRemoval, OrderError> {
+        let key = (asset, *user);
+        let removed = {
+            let orders = self
+                .open_orders
+                .perp_stored
+                .get_mut(&key)
+                .ok_or(OrderError::InvalidLayout)?;
+            let row = orders.remove(&oid).ok_or(OrderError::InvalidLayout)?;
+            if orders.is_empty() {
+                self.open_orders.perp_stored.remove(&key);
+            }
+            row
+        };
+        if matches!(
+            removed.rule,
+            crate::perp_stored_status::PerpTriggerRule::Trailing { .. }
+        ) {
+            self.open_orders.perp_trailing.release(*user);
+        }
+        let count = self.open_orders.counts.entry(*user).or_default();
+        *count = count.saturating_sub(1);
+        if let Some(cloid) = removed.order.cloid {
+            if let Some(book) = self.perp_books.get_mut(&asset) {
+                book.untrack_cloid(*user, cloid, oid);
+            }
+        }
+        Ok(PerpStoredRemoval { removed, code: 2 })
     }
 
     fn execute_single_perp_order<B: Book>(
@@ -378,6 +402,7 @@ impl Exchange {
                         let oid = ex.store_perp_trigger(
                             req.user,
                             req.order,
+                            req.builder,
                             context.pretrade.context.now,
                         )?;
                         return Ok(Placement {

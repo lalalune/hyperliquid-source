@@ -272,6 +272,40 @@ class DeletedFieldControls(unittest.TestCase):
         memory.write(T.STACK_TOP - 8, 8, 0x1122334455667788)
         self.assertEqual(memory.read(T.STACK_TOP - 8, 8), 0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(T.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
 
+
+
+class Surrogate1245Test(unittest.TestCase):
+    def test_refuses_malformed_input_1245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.EvidenceError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(T.EvidenceError, "generate"):
+            T.generate('')
+        with self.assertRaisesRegex(T.EvidenceError, "generate"):
+            T.generate('\ud800')
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', ''])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

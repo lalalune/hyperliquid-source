@@ -1,0 +1,193 @@
+--- a/src/voting.rs
++++ b/src/voting.rs
+@@ -385,9 +385,10 @@
+     /// committed batch -> its hash (`0x2cad030`).
+     pub committed_nonces: BTreeMap<(Address, u64), [u8; 32]>,
+     /// The first address set of the broadcaster check `0x57bbfd0` (state+0x300): a batch whose
+-    /// broadcaster is in it passes. The second set (+0x318, passing only some action kinds) is not
+-    /// modeled: it holds nothing.
++    /// broadcaster is in it passes.
+     pub allowed_broadcasters: BTreeSet<Address>,
++    /// State+0x318. This set is consulted again at vote time.
++    pub secondary_broadcasters: BTreeSet<Address>,
+     /// The check's action fast path, tried first (`0x57bbfe1..0x57bc024`): when the byte at
+     /// state+0x338 is zero (`Some`), a batch with at least one action, every action of kind 0xdc
+     /// (dword +0x10) whose qword +0x38 equals the qword at state+0x330 (the value held here),
+@@ -406,6 +407,8 @@
+     pub arrival: Option<PackedDateTime>,
+     pub weight: u64,
+     pub fast_path: Option<u64>,
++    /// Content property only. Membership can change while the batch is pending.
++    pub secondary_eligible: bool,
+ }
+
+ /// The commit drops a first-map batch whose arrival is more than 20 s (`.rodata 0x459b70`,
+--- a/src/voting/add_tx.rs
++++ b/src/voting/add_tx.rs
+@@ -22,7 +22,7 @@
+ //! The error is only written to the event log (records "add_tx" "ok"/"err") and dropped;
+ //! `add_tx` returns nothing. Not modeled: the record itself, the first map's representation
+ //! changes (`0x234cae0` below 32 entries of the tree form, `0x23b39d0` above 63 of the ring form;
+-//! `RE-001-node115-mempool-registry-hysteresis`), the broadcaster check's second set, and the
++//! `RE-001-node115-mempool-registry-hysteresis`), and the
+ //! weights of action kinds whose adjusted kind is 24, 52 or 68.
+
+ use super::commit_step::CommitReport;
+@@ -42,6 +42,8 @@
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub struct TxAction {
+     pub kind: u64,
++    /// Byte at action+0x18 for kind 0xc2, ignored for other kinds.
++    pub subtype: u8,
+     pub list_len: u64,
+     pub word_38: u64,
+ }
+@@ -70,6 +72,16 @@
+     }
+ }
+
++/// 0x57bc1a6..0x57bc201. The adjacent pair uses a dword comparison,
++/// while the subtype arm tests the entire adjusted qword.
++pub fn secondary_eligible(actions: &[TxAction]) -> bool {
++    !actions.is_empty() && actions.iter().all(|action| {
++        let selector = action.kind.checked_sub(0x86).unwrap_or(0x14);
++        (selector as u32).wrapping_sub(0x56) < 2
++            || (selector == 0x3c && action.subtype == 2)
++    })
++}
++
+ /// The fast path's view of the actions: `Some(word)` when there is at least one action and every
+ /// action has kind 0xdc (dword) and the same qword +0x38 `word`.
+ pub fn fast_path_word(actions: &[TxAction]) -> Option<u64> {
+@@ -169,8 +181,7 @@
+ }
+
+ impl HotStuffVoteState {
+-    /// The broadcaster check `0x57bbfd0` as far as it is modeled: the action fast path, then the
+-    /// first address set.
++    /// The broadcaster check `0x57bbfd0` checks the fast path, then the primary and secondary sets.
+     pub fn broadcaster_admitted(&self, meta: &BatchMeta) -> bool {
+         if let (Some(config), Some(word)) = (self.broadcaster_fast_path, meta.fast_path) {
+             if config == word {
+@@ -178,6 +189,8 @@
+             }
+         }
+         self.allowed_broadcasters.contains(&meta.broadcaster)
++            || (self.secondary_broadcasters.contains(&meta.broadcaster)
++                && meta.secondary_eligible)
+     }
+
+     /// Reconstructs `0x2e1a120`. `decode` stands for the decoder `0x36abb10` (`None`: failure).
+@@ -224,6 +237,7 @@
+                 .iter()
+                 .fold(0u64, |sum, action| sum.saturating_add(action_weight(action))),
+             fast_path: fast_path_word(&tx.actions),
++            secondary_eligible: secondary_eligible(&tx.actions),
+         };
+         if let Some(existing) = self.committed_nonces.get(&(meta.broadcaster, meta.nonce)) {
+             return AddTxOutcome::DuplicateBroadcasterNonce {
+@@ -262,7 +276,7 @@
+
+     #[test]
+     fn weights_and_fast_path() {
+-        let a = |kind, list_len, word_38| TxAction { kind, list_len, word_38 };
++        let a = |kind, list_len, word_38| TxAction { kind, list_len, word_38, subtype: 0 };
+         assert_eq!(action_weight(&a(0x88, 0, 0)), 1);
+         assert_eq!(action_weight(&a(0x88, 7, 0)), 7);
+         assert_eq!(action_weight(&a(0x86, 9, 0)), 1);
+--- a/tests/multistep_trace.rs
++++ b/tests/multistep_trace.rs
+@@ -548,8 +548,9 @@
+
+ #[test]
+ fn multistep_traces_match_node115() {
+-    let rows = table(TRACE);
+-    assert_eq!(rows.len(), 321);
++    let mut rows = table(TRACE);
++    rows.extend(table(include_str!("secondary.tsv")));
++    assert_eq!(rows.len(), 330);
+     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
+     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
+     // Trace I: the Keccak-256 key of each transaction add_tx saw, and those it sent on its channel.
+@@ -575,6 +576,15 @@
+             labels.insert(h("g0"), "g0".to_string());
+         }
+         let (vote, rounds) = state.as_mut().unwrap();
++        match id {
++            "J03" => {
++                vote.broadcaster_fast_path = None;
++                vote.secondary_broadcasters.extend([broadcaster("p"), broadcaster("q")]);
++            }
++            "J07" => vote.secondary_broadcasters.clear(),
++            "J08" => vote.secondary_broadcasters.extend([broadcaster("p"), broadcaster("q")]),
++            _ => {}
++        }
+         let schedule = Schedule::default();
+         match step {
+             "construct" => {}
+@@ -759,6 +769,7 @@
+                             // The aux word +0x40 is the weight 0x2e215f0 stores (trace I).
+                             weight: num(f[2]),
+                             fast_path: None,
++                            secondary_eligible: false,
+                         },
+                     );
+                 }
+@@ -1033,7 +1044,7 @@
+         assert_eq!(row["batches"], batch_view(vote, &labels, &sent), "{id}: batch state");
+         checked += 1;
+     }
+-    assert_eq!(checked, 321);
++    assert_eq!(checked, 330);
+ }
+
+ /// verify.py `tx_bytes`: the label, then '/' up to the size.
+@@ -1058,6 +1069,7 @@
+                 kind: u64::from_str_radix(kind, 16).unwrap(),
+                 list_len: num(count),
+                 word_38: 0,
++                subtype: 0,
+             }
+         })
+         .collect()
+@@ -1120,3 +1132,22 @@
+     }
+     panic!("{}: unknown highest QC hash", row["id"]);
+ }
++
++#[test]
++fn secondary_selector_matches_helper() {
++    use node115_consensus::voting::add_tx::secondary_eligible;
++    for line in include_str!("selectors.tsv").lines() {
++        let mut fields = line.split_whitespace();
++        let actions = fields.next().unwrap().split(',').map(|pair| {
++            let (kind, subtype) = pair.split_once('/').unwrap();
++            TxAction {
++                kind: kind.parse().unwrap(),
++                subtype: subtype.parse().unwrap(),
++                list_len: 0,
++                word_38: 0,
++            }
++        }).collect::<Vec<_>>();
++        let tag: u8 = fields.next().unwrap().parse().unwrap();
++        assert_eq!(if secondary_eligible(&actions) { 46 } else { 38 }, tag, "{line}");
++    }
++}
+--- a/tests/size_stats.rs
++++ b/tests/size_stats.rs
+@@ -24,6 +24,7 @@
+             arrival,
+             weight: u64::MAX,
+             fast_path: None,
++            secondary_eligible: false,
+         },
+     );
+ }
+--- a/tests/register_batches.rs
++++ b/tests/register_batches.rs
+@@ -26,4 +26,5 @@
+         weight: 4,
+         fast_path: None,
++        secondary_eligible: false,
+     }
+ }

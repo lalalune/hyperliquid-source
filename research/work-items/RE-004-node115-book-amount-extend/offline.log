@@ -20,3 +20,14 @@ fold body 518 B (target 518 B) relocation_qualified False raw_equal_bytes 356 no
 $ python3 research/work-items/RE-004-node115-book-amount-extend/census.py --verify --rebuild 2>&1 | tail -2
     Finished `release` profile [optimized] target(s) in 35.88s
 Verified 1 complete first-party assets FDE(s) (518 B, raw_equal=491 B / 94.79%)
+
+== 2026-12-22 operand-content audit (l1/src/asset/pdi.rs:32:14 (asset id encoding))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-book-amount-extend/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-book-amount-extend $T/x86_64-unknown-linux-gnu/release/deps
+0x37bfc90 518 node115-re004-bookamt-assets-37bfc90 ok _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h45483e1fe6f4f7b5E 7
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-book-amount-extend/census.py --verify --rebuild
+   Compiling hl_bv_bin v0.0.0 (research/work-items/RE-004-node115-book-amount-extend/harness/bin)
+    Finished `release` profile [optimized] target(s) in 27.17s
+Verified 1 complete first-party assets FDE(s) (518 B, raw_equal=491 B / 94.79%)

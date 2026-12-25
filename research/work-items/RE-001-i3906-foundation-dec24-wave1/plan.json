@@ -1,0 +1,14 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w1-",
+ "externs": {"error": {"path": "research/work-items/RE-012-node115-gossip-error-ownership/error.rs"}},
+ "cases": [
+  {"name": "generated_name", "units": 16, "externs": [], "symbol": "Map.*Iterator.*4fold", "component": "foundation", "dependency": null,
+   "label": "base short-name generator: append 'A' + hash((name, i)) % 26 for each i of a range", "starts": ["0x155ced0"]},
+  {"name": "join_result_drop", "units": 3, "externs": ["error"], "symbol": "drop_in_place.*Poll.*Result.*Result.*Rows|drop_in_place.*Poll.*Result.*Result.*Vec", "component": "foundation", "dependency": "rust-core",
+   "label": "drop_in_place::<Poll<Result<Result<Vec<(Box<[u8]>, Box<[u8]>)>, NodeError>, JoinError>>>", "starts": ["0x2df4850"]},
+  {"name": "twap_count", "units": 4, "externs": [], "symbol": "7tracker7pending", "component": "orderbook", "dependency": null,
+   "label": "TWAP per-user count, user by reference", "starts": ["0x2d35520", "0x2d357d0"]}
+ ]
+}

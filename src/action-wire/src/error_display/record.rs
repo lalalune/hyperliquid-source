@@ -5,6 +5,7 @@ use node115_date_time_display::{render, Date, Time};
 use std::fmt::Write;
 
 mod ethereum;
+pub use ethereum::revert_message;
 
 fn word(record: &[u8], offset: usize) -> Option<u64> {
     Some(u64::from_le_bytes(

@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-002-i11389-sentry-ips-seq-element-p08/rebuild.py --build $TMPDIR/pk2   (fresh build, rustc 1.95.0, codegen-units 3)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 317 distinct bodies 1 raw-equal bytes 294
+operands {'got': 2, 'location': 1, 'bytes': 1, 'callee': 2}
+compared callees with equal code 2 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 6}
+
+$ python3 research/work-items/RE-002-i11389-sentry-ips-seq-element-p08/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 317 distinct bodies 1 raw-equal bytes 294
+operands {'got': 2, 'location': 1, 'bytes': 1, 'callee': 2}
+compared callees with equal code 2 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 6}
+
+$ python3 research/work-items/RE-002-i11389-sentry-ips-seq-element-p08/control.py $TMPDIR/ctl   (fresh build, codegen-units 2)
+compiled 165 B differs <serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error> as serd
+control codegen-units=2: target 0x233d5b0 317 B reached by an equal body: False

@@ -1,0 +1,71 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "cargo build --release --locked of probe/ (bin, jemalloc, thin LTO, overflow-checks, opt-level 3, codegen-units 16), RUSTFLAGS -C save-temps (legacy mangling); post-ThinLTO objects of the bin",
+ "bodies": [
+  {
+   "key": "vec_clone",
+   "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h7dae98057524bff9E",
+   "offset": 0,
+   "length": 659,
+   "body_sha256": "566268ed6ad3a230b79ede7f71ad2826dd4dab2273cc98e2bc64d23fca10dd26",
+   "relocations": [
+    {
+     "offset": 50,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 82,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 319,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 523,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN68_$LT$node115_action_traits..Action$u20$as$u20$core..clone..Clone$GT$5clone17h66770e45fcc89944E"
+    },
+    {
+     "offset": 623,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 641,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr90drop_in_place$LT$alloc..vec..Vec$LT$p05_action_entry_vec_clone..ent..DelayedAction$GT$$GT$17h2a907ceb8e188957E"
+    },
+    {
+     "offset": 649,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 655,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

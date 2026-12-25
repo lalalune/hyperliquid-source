@@ -181,7 +181,7 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
 
     def test_staged_load_coverage(self):
         delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
         bw["windows"] = [w for w in bw["windows"] if not w["id"].startswith(prefix)] + delta["windows"]

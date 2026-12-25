@@ -132,6 +132,26 @@ def test_region_init():
     check(mem.read_qword(owner + 0xC38) == 0, "region +0xc38 zero")
 
 
+def test_region_init_keeps_gaps():
+    # The owner comes from _Znwm uninitialised; phase A stores only
+    # the field widths in 0x5f105a0..0x5f10766.
+    mem = m.Memory()
+    owner = mem.alloc(m.OWNER_SIZE)
+    mem.write_bytes(owner, b"\xa5" * m.OWNER_SIZE)
+    m.region_init(mem, owner, 0xFEED, 0xBEEF)
+    gaps = ((0xA61, 0xA68), (0xA8A, 0xA90), (0xA9C, 0xAA0), (0xAB1, 0xAC0),
+            (0xAD1, 0xAE0), (0xAFC, 0xB00), (0xB30, 0xB38), (0xB3C, 0xB40),
+            (0xBCE, 0xBD0), (0xBE1, 0xBF0), (0xBF1, 0xBF4), (0xC09, 0xC18))
+    for low, high in gaps:
+        check(mem.read_bytes(owner + low, high - low) == b"\xa5" * (high - low),
+              "region gap +%#x..+%#x untouched" % (low, high))
+    kept = {off for low, high in gaps for off in range(low, high)}
+    for off in range(0xA60, 0xC40):
+        if off not in kept:
+            check(mem.read_byte(owner + off) != 0xA5,
+                  "region +%#x written" % off)
+
+
 def test_elem_ctor_codes():
     check(m.elem_ctor_ok(0), "rwlock rc 0 accepted")
     check(m.elem_ctor_ok(0x10), "rwlock rc 0x10 accepted")
@@ -215,6 +235,18 @@ def test_tail_init():
     check(mem.read_qword(owner + 0xCE8) == 0, "tail +0xce8 zero")
     check(mem.read_qword(owner + 0xCF8) == 0, "tail +0xcf8 zero")
     check(mem.read_qword(owner + 0xD08) == 0, "tail +0xd08 zero")
+
+    # The owner comes from operator new (0x5d8ca1d), so its bytes are
+    # not zero on entry. The movups stores at 0x5f108fa, 0x5f10905 and
+    # 0x5f1090c are 16 bytes wide and the movq at 0x5f108ef is 8.
+    mem = m.Memory()
+    owner = mem.alloc(m.OWNER_SIZE)
+    mem.write_bytes(owner, b"\xa5" * m.OWNER_SIZE)
+    m.tail_init(mem, owner, opts, arg4)
+    check(mem.read_bytes(owner + 0xCD8, 0x38) == bytes(0x38),
+          "tail +0xcd8..+0xd10 zeroed over dirty memory")
+    check(mem.read_bytes(owner + 0xD10, 0x10) == b"\xa5" * 0x10,
+          "tail leaves +0xd10.. to the table init")
 
 
 def test_small_install_gate():
@@ -313,6 +345,28 @@ def test_install_table():
     check(old3.use == 2, "old control use 3 -> 2")
 
 
+def test_install_table_shift_count():
+    # 0x5f1094f mov 0xd18(%rbx),%ecx; 0x5f1099b shl %cl,%rax.
+    for log_k, count in ((64, 1), (66, 4)):
+        mem = m.Memory()
+        owner = mem.alloc(m.OWNER_SIZE)
+        table = mem.alloc(0x10 * 4)
+        # Bound the loop so an unmasked count fails instead of hanging.
+        budget = [count + 1]
+        alloc = mem.alloc
+
+        def counted(size, addr=None):
+            budget[0] -= 1
+            if budget[0] < 0:
+                raise AssertionError("install loop ran past %d" % count)
+            return alloc(size, addr)
+
+        mem.alloc = counted
+        big, smalls, _releases = m.install_table(mem, owner, table, log_k, {})
+        check(len(smalls) == count, "install count for log %d" % log_k)
+        check(big.use == 1 + count, "big use for log %d" % log_k)
+
+
 def test_release_paths():
     mem = m.Memory()
     ctl = m.Control(mem, mem.alloc(0x48), m.BIG_CONTROL_VTABLE,
@@ -370,6 +424,24 @@ def test_once_predicate():
     check(m.once_predicate(mem, owner, (3, 4)) is True,
           "predicate with nonzero slot15 returns")
     check(mem.read_qword(owner + 0xCD0) == 12, "+0xcd0 = 3+4+5")
+    # 0x5f073e2 / 0x5f073ee wrap total_sum modulo 2**64 before cmp %rsi,%r9.
+    mem.write_qword(owner + 0x78, 100)
+    mem.write_qword(owner + 0xA80, 0)
+    mem.write_qword(owner + 0xA00, 0)
+    mem.write_qword(owner + 0x9F8, (1 << 64) - 5)
+    mem.write_qword(base + 0x38, 10)
+    check(m.once_predicate(mem, owner) is True,
+          "predicate loop arm wraps u64 sum (5 < 25)")
+    # 0x5f0728a cvttsd2si yields 0x8000000000000000 on NaN/Inf -> shl $3,%esi == 0.
+    dest_nan = mem.alloc(0x80)
+    nan_bits = 0x7FF8000000000000
+    m.prologue_helper(
+        mem, dest_nan,
+        {0x298: 0, 0x2A0: 0, 0x218: 0, 0x260: 0, 0x220: 0, 0x1C8: 0},
+        {0x00: 1, 0x10: 0, 0x18: nan_bits, 0x20: 0, 0x28: 0, 0x30: 0, 0x38: 0, 0x1BC: 0},
+    )
+    check(mem.read_u32(dest_nan + 0x08) == 0,
+          "prologue_helper cvttsd2si NaN yields 0 after shl $3")
 
 
 def test_once_helper_latch():
@@ -398,6 +470,15 @@ def test_caller_args():
     check(m.OWNER_SIZE == 0xD20, "owner size 0xd20")
     check(m.CALLER_BIG_WINDOW == (0x5ED086C, 0x5ED08C6),
           "big caller window bounds")
+
+
+def test_caller_args_stack_word_is_32_bits():
+    # 0x5d8ca33 and 0x5ed08a8: mov (%reg),%eax; push %rax.
+    base = {0x40: 1, 0x368: 2, 0x8E0: 0xDEADBEEF12345678,
+            0x00: 0xDEADBEEF12345678}
+    check(m.caller_args(base, 5, 6) ==
+          (1, 2, 5, 0xDEADBEEF12345678, 6, 0x12345678),
+          "stack argument is the zero-extended dword at base+0")
 
 
 def test_vtables_and_typeinfo():
@@ -455,6 +536,7 @@ def test_vtables_and_typeinfo():
 def main():
     test_prologue_helper()
     test_region_init()
+    test_region_init_keeps_gaps()
     test_elem_ctor_codes()
     test_element_array()
     test_tail_init()
@@ -462,10 +544,12 @@ def main():
     test_descriptor_size()
     test_build_small_descriptor()
     test_install_table()
+    test_install_table_shift_count()
     test_release_paths()
     test_once_predicate()
     test_once_helper_latch()
     test_caller_args()
+    test_caller_args_stack_word_is_32_bits()
     test_vtables_and_typeinfo()
     print("all %d checks passed" % CHECKS)
 
@@ -587,6 +671,17 @@ class ExactTypeControls(unittest.TestCase):
         addr = mem.alloc(0x20)
         mem.write_qword(addr, 0x1122334455667788)
         self.assertEqual(mem.read_qword(addr), 0x1122334455667788)
+
+    def test_install_table_zero_old_control_qword(self):
+        mem = m.Memory()
+        owner = mem.alloc(m.OWNER_SIZE)
+        table = mem.alloc(2 * m.TABLE_ENTRY_SIZE)
+        big, smalls, releases = m.install_table(
+            mem, owner, table, 1, {0: 0, 1: 1 << 64})
+        self.assertEqual(releases, [None, None])
+        self.assertEqual(len(smalls), 2)
+        self.assertEqual(big.use, 3)
+        self.assertFalse(m._is_null_qword(False))
 
 import unittest as _unittest
 _suite = _unittest.TestLoader().loadTestsFromTestCase(ExactTypeControls)

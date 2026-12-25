@@ -62,12 +62,8 @@ mod scale {
     }
 }
 
-impl Meta {
-    #[inline]
-    fn base(&self, index: usize) -> usize {
-        self.pairs[index][0]
-    }
-}
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 #[track_caller]
 #[no_mangle]
 pub fn order(

@@ -70,3 +70,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b8_conv
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-19)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. It found panic locations in harness files (insufficient.rs, excess.rs, convert.rs) that node 115 does not have. These are now fixed, with no function body changed:
+
+- 0x2c01380 and 0x54eecb0 (token name) and 0x46aa2e0 (wei division): node 115 reports the token lookup at l1/src/spot_meta.rs:119:33 and the decimals unwrap at :1206:57. The token row and SpotMeta types now live in harness/l1/src/spot_meta.rs, with SpotMeta::token and TokenInfo::wei_per_sz on those lines. The insufficient-balance State holds a SpotMeta at +0x90, which keeps token_infos at +0xa8 as before.
+- 0x2f018d0: node 115 reports the signed notional add at l1/src/qtys/impl_ntl.rs:70:1, and the u64-to-i64 conversion at l1/src/qtys/mod.rs:847:1. This packet uses the qtys module of batches 3, 6 and 7. One change: the macro invoked on impl_ntl.rs line 70 generates both Add and Sub for SignedNtl, because node 115 reports this add at the same location as the subtraction in 0x4479470. The old qty.rs (track_caller Add) is removed.
+
+After the change all 8 windows pass the audit, and the rebuild reproduces every committed body (bodies.bin unchanged). The log is at the end of offline.log. Byte counts are unchanged. The lines of the node files between the recovered locations are not recovered.
+
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location that #115 loads in the windows. Four windows (0x5b72670, 0x5b93f40, 0x5b94100, 0x5b9a9e0) load l1/src/asset/pdi.rs:32:14, which the operand audit did not reach; the asset id now comes from asset::pdi::encode on that line. Census rebuild unchanged, all 10 first-party locations covered (offline.log).

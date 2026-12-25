@@ -1,0 +1,123 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source": "bodies.bin",
+ "records": [
+  {
+   "start": 59610816,
+   "end": 59612244,
+   "va": "0x38d96c0",
+   "symbol": "decode_action",
+   "source_offset": 0,
+   "source_body_sha256": "6bdb93811befa520fa22877cc6945a9a012b73162fa11fe4cc0fefdb3d4f8b8f",
+   "target_body_sha256": "ffcffaa73216190ede6b1210e99ce2f2c84fb5870a631de84acaf538573a85e2",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 482,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1244,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1271,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 52,
+     "type": "R_X86_64_PLT32",
+     "target": "0x38f6320",
+     "symbol": ".text._ZN4core3ptr54drop_in_place$LT$node115_signed_action_selector..E$GT$17h104588ef7dc61daaE"
+    },
+    {
+     "offset": 107,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36ac420",
+     "symbol": ".text._ZN30node115_signed_action_selector5dec_x17h16608b3cfdb6ec8aE"
+    },
+    {
+     "offset": 362,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36b6980",
+     "symbol": ".text._ZN30node115_signed_action_selector3des17hb2e1524915ee71c2E"
+    },
+    {
+     "offset": 482,
+     "type": "R_X86_64_PLT32",
+     "target": "0x3c262a0",
+     "symbol": ".text._ZN30node115_signed_action_selector5dec_y17hff9187ab2da1ba30E"
+    },
+    {
+     "offset": 1244,
+     "type": "R_X86_64_PLT32",
+     "target": "0x38f74f0",
+     "symbol": ".text._ZN4core3ptr59drop_in_place$LT$node115_signed_action_selector..Action$GT$17h63e39e1216a5082fE"
+    },
+    {
+     "offset": 1271,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df508",
+     "symbol": "memcpy"
+    }
+   ],
+   "bytes": 1428,
+   "raw_equal_bytes": 1407,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 1404,
+   "equal_non_relocation_bytes": 1404,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    52,
+    53,
+    54,
+    107,
+    108,
+    109,
+    110,
+    362,
+    363,
+    364,
+    365,
+    482,
+    483,
+    484,
+    1244,
+    1245,
+    1246,
+    1271,
+    1272,
+    1273,
+    1274
+   ],
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

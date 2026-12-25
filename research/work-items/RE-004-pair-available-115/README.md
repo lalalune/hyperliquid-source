@@ -34,3 +34,13 @@ The same build produces 289/289 raw for the deque search. It has 15 indistinguis
 ## Results and limitations
 
 Five Rust controls cover absent users and tokens, full key width, swapped and repeated inputs, a wrapped ring, a multi-level tree, exact and excessive holds, both legs reporting and maximum unsigned amounts. The caller's minimum is checked statically. 1,088 byte flips and 20 destination shifts must all fail placement. No whole-ELF or component identity claim.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the Location `l1/src/qtys/impl_wei.rs:6:1` in 0x46de870: the track_caller alert of the checked
+subtraction is attributed to a macro invocation on line 6, column 1 of that file. The harness had the subtraction
+inline in `balances.rs`. It now comes from `impl_qty_sub!(Wei)` invoked at `l1/src/qtys/impl_wei.rs:6:1` (a `[path]`
+module; macro and method names are provisional), and `replay.sh` passes `--remap-path-prefix PACKET/l1=l1`.
+The built object lists `l1/src/qtys/impl_wei.rs:6:1`; bodies.bin and census.json are unchanged, and
+`tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

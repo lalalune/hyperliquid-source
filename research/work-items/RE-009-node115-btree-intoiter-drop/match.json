@@ -1,0 +1,64 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "btree IntoIter<u64, Vec<Row>> Drop::drop",
+   "section": ".text._ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "start": 38290128,
+   "end": 38290507,
+   "bytes": 379,
+   "source_offset": 0,
+   "source_body_sha256": "2c3200b886a6938e2cddec213ffe60c981c60585e631e1c424120c201b5535f3",
+   "target_body_sha256": "2bffc70169386f47b791f5adbc6ab33f48c7cf52e593ad4f368a9ec91bf55b54",
+   "raw_equal_bytes": 365,
+   "masked_bytes": 12,
+   "unmasked_equal": false,
+   "unmasked_diff_offsets": [
+    228,
+    289
+   ],
+   "unmasked_diff": [
+    {
+     "offset": 228,
+     "target": 126,
+     "rebuilt": 116
+    },
+    {
+     "offset": 289,
+     "target": 142,
+     "rebuilt": 132
+    }
+   ],
+   "relocations_bound": 3,
+   "relocations": [
+    {
+     "offset": 28,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha442ec70cd3bae6eE.llvm.2114550967414423004",
+     "destination": "0x2441210",
+     "bound": true,
+     "resolution": "registered window node115-rust-vendor-w5-rust-alloc-2441210"
+    },
+    {
+     "offset": 59,
+     "type": 9,
+     "addend": -4,
+     "symbol": "sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": "GOT 0x64df4a0 .rela.dyn RELATIVE to 0x635de30, registered window node115-native-w3-tls-0320 (_rjem_sdallocx)"
+    },
+    {
+     "offset": 91,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha442ec70cd3bae6eE.llvm.2114550967414423004",
+     "destination": "0x2441210",
+     "bound": true,
+     "resolution": "registered window node115-rust-vendor-w5-rust-alloc-2441210"
+    }
+   ]
+  }
+ ]
+}

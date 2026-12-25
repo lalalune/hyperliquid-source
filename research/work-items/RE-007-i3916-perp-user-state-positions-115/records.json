@@ -1,0 +1,174 @@
+{
+  "callees": [
+    "0x41cfc10"
+  ],
+  "functions": {
+    "0x37c5ba0": {
+      "end": "0x37c5dc4",
+      "sha256": "a8f804b3b9d3327e1aaf492c36d4462e709ef802ad47ad9bf58dbb921ff3207e"
+    },
+    "0x4133590": {
+      "end": "0x41338cf",
+      "sha256": "260bf3950f0d085c73cda724ae3884c4e3f066957bececa2fc7e78a437421822"
+    },
+    "0x41c3b90": {
+      "end": "0x41c3dd3",
+      "sha256": "7bfb33c47370173dfa8c778c171b5f70830a8e37444de7213d5ce07495436fba"
+    },
+    "0x42065d0": {
+      "end": "0x4206905",
+      "sha256": "4e94b1eb5bd857f77e61e61c76a84478e25db17f3e17375c12e5823a9d4b580d"
+    },
+    "0x4209d60": {
+      "end": "0x420a0cd",
+      "sha256": "8bca837578df16cff329eb6c730a83c00614917e625b5967a6f1d970e97d9fec"
+    },
+    "0x448a480": {
+      "end": "0x448aa2b",
+      "sha256": "701cbe454462a3a35368af82d0e107b75a5ca7ecf3ce05e556e6fed6a25e61fc"
+    }
+  },
+  "list_sha256": [
+    "e92022a522e2ea17a8ecb613c649299d6a40ba2514919c0324de7a7d963c4056",
+    "f9f1041ffdda299705900b8459d9bc0ec0b0c9bef4b08d8796796c2b15649a91"
+  ],
+  "mutations": [
+    {
+      "at": "0x448a4a0",
+      "change": "0x448a480: xor eax,20 -> 21: the leverage number at which `l` is left out",
+      "original": 20,
+      "outcome": "changed",
+      "replacement": 21
+    },
+    {
+      "at": "0x448a4bb",
+      "change": "0x448a480: cmp r15,20 -> 21: the table at which `M` is not counted",
+      "original": 20,
+      "outcome": "changed",
+      "replacement": 21
+    },
+    {
+      "at": "0x448a608",
+      "change": "0x448a480: cmp r15d,20 -> 21: the table at which `M` is left out",
+      "original": 20,
+      "outcome": "changed",
+      "replacement": 21
+    },
+    {
+      "at": "0x420669c",
+      "change": "0x42065d0: jne -> je: the test that leaves out the list `p`",
+      "original": 133,
+      "outcome": "changed",
+      "replacement": 132
+    },
+    {
+      "at": "0x42066e2",
+      "change": "0x42065d0: jne -> je: the test that tells a tree from a ring",
+      "original": 117,
+      "outcome": "stopped: unmodelled indirect call at 0x37c5dad",
+      "replacement": 116
+    },
+    {
+      "at": "0x42067b5",
+      "change": "0x42065d0: je -> jne: the test that leaves out the count `n`",
+      "original": 116,
+      "outcome": "changed",
+      "replacement": 117
+    },
+    {
+      "at": "0x41335ad",
+      "change": "0x4133590: jne -> je: the test of the walk's first word",
+      "original": 117,
+      "outcome": "changed",
+      "replacement": 116
+    },
+    {
+      "at": "0x42066d3",
+      "change": "0x42065d0: name byte `p` -> `q`",
+      "original": 112,
+      "outcome": "changed",
+      "replacement": 113
+    },
+    {
+      "at": "0x42067e9",
+      "change": "0x42065d0: name byte `n` -> `o`",
+      "original": 110,
+      "outcome": "changed",
+      "replacement": 111
+    },
+    {
+      "at": "0x448a575",
+      "change": "0x448a480: name byte `s` -> `t`",
+      "original": 115,
+      "outcome": "changed",
+      "replacement": 116
+    },
+    {
+      "at": "0x448a5dd",
+      "change": "0x448a480: name byte `l` -> `m`",
+      "original": 108,
+      "outcome": "changed",
+      "replacement": 109
+    },
+    {
+      "at": "0x448a63d",
+      "change": "0x448a480: name byte `M` -> `N`",
+      "original": 77,
+      "outcome": "changed",
+      "replacement": 78
+    },
+    {
+      "at": "0x448a6b3",
+      "change": "0x448a480: name byte `e` -> `f`",
+      "original": 101,
+      "outcome": "changed",
+      "replacement": 102
+    },
+    {
+      "at": "0x448a749",
+      "change": "0x448a480: name byte `f` -> `g`",
+      "original": 102,
+      "outcome": "changed",
+      "replacement": 103
+    },
+    {
+      "at": "0x4209d81",
+      "change": "0x4209d60: cmp dword [rsi],1 -> 2: the tag that selects `I`",
+      "original": 1,
+      "outcome": "changed",
+      "replacement": 2
+    },
+    {
+      "at": "0x4209dcb",
+      "change": "0x4209d60: name byte `I` -> `J`",
+      "original": 73,
+      "outcome": "changed",
+      "replacement": 74
+    },
+    {
+      "at": "0x4209ef3",
+      "change": "0x4209d60: name byte `C` -> `D`",
+      "original": 67,
+      "outcome": "changed",
+      "replacement": 68
+    },
+    {
+      "at": "0x4209e2a",
+      "change": "0x4209d60: name byte `l` -> `m`",
+      "original": 108,
+      "outcome": "changed",
+      "replacement": 109
+    },
+    {
+      "at": "0x4209e7d",
+      "change": "0x4209d60: name byte `u` -> `v`",
+      "original": 117,
+      "outcome": "changed",
+      "replacement": 118
+    }
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 648108,
+  "vectors": 216,
+  "vectors_sha256": "cdaa451be97e9db1339ee8fb617d9c44dd993f1605c2172b4458acd85a1edadb"
+}

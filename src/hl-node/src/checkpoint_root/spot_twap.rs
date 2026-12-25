@@ -1,6 +1,10 @@
 //! Slot 18. The outer vector and each of the two Address maps have
 //! independent children. All rows within one map share their destinations.
-use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
+use super::{
+    Stream, group,
+    signature_trackers::{Collection, Reader},
+    with_unit, word_leaf,
+};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -94,30 +98,30 @@ fn four(rows: &[&[u8]]) -> Option<ReductionNode> {
 fn map(
     reader: &mut Reader<'_>,
     field: &[u8],
-    stride: usize,
+    inner: Collection,
     values: fn(&[&[u8]]) -> Option<ReductionNode>,
 ) -> Option<ReductionNode> {
-    let owners = reader.records(field, 56)?;
+    let owners = Collection::SpotOwners.rows(reader, field)?;
     let count = owners.len();
     let mut outer = BTreeSet::new();
     let mut keys = Stream::new();
     let mut ids = Stream::new();
     let mut lengths = Stream::new();
     let mut rows = Vec::new();
-    for owner in owners {
-        if !outer.insert(&owner[..20]) {
+    for (owner, map) in owners {
+        if !outer.insert(owner) {
             return None;
         }
-        keys.append(&owner[..20]);
-        let entries = reader.records(&owner[24..], stride)?;
+        keys.append(owner);
+        let entries = inner.rows(reader, map)?;
         lengths.word(entries.len() as u64);
         let mut seen = BTreeSet::new();
-        for entry in entries {
-            if !seen.insert(&entry[..8]) {
+        for (id, value) in entries {
+            if !seen.insert(id) {
                 return None;
             }
-            ids.append(&entry[..8]);
-            rows.push(&entry[8..]);
+            ids.append(id);
+            rows.push(value);
         }
     }
     // Empty inner maps still visit their length, including an empty
@@ -137,8 +141,8 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
     let mut reader = Reader::new(inputs);
     let field = &image[0x3ce8..0x3d40];
     let queue = vector(&mut reader, &field[..24])?;
-    let first = map(&mut reader, &field[24..56], 112, seven)?;
-    let second = map(&mut reader, &field[56..], 96, four)?;
+    let first = map(&mut reader, &field[24..56], Collection::SpotFirst, seven)?;
+    let second = map(&mut reader, &field[56..], Collection::SpotSecond, four)?;
     Some(ReductionRow {
         index: 18,
         value: group([Some(queue), Some(first), Some(second)]),

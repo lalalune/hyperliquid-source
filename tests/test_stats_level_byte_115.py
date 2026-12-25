@@ -128,16 +128,16 @@ class TestStatistics(unittest.TestCase):
 
     def test_hist_end_to_end(self):
         s = m.build_statistics()
-        self.assertTrue(s.record_hist(2, 1.5))
-        self.assertEqual(s.hists[2], [1.5])
+        self.assertTrue(s.record_hist(2, 15))
+        self.assertEqual(s.hists[2], [15])
         s.set_stats_level(1)
-        self.assertFalse(s.record_hist(2, 1.5))
-        self.assertEqual(s.hists[2], [1.5])
+        self.assertFalse(s.record_hist(2, 15))
+        self.assertEqual(s.hists[2], [15])
         # The forwarder needs level > 2.
-        self.assertFalse(s.record_in_histogram(2, 2.5))
+        self.assertFalse(s.record_in_histogram(2, 25))
         s.set_stats_level(3)
-        self.assertTrue(s.record_in_histogram(2, 2.5))
-        self.assertEqual(s.hists[2], [1.5, 2.5])
+        self.assertTrue(s.record_in_histogram(2, 25))
+        self.assertEqual(s.hists[2], [15, 25])
 
     def test_delegate_forward(self):
         inner = m.build_statistics()
@@ -145,9 +145,9 @@ class TestStatistics(unittest.TestCase):
         self.assertTrue(outer.record_tick(5, 3))
         self.assertEqual(inner.ticks[5], 3)
         # The delegate forward for histograms is id-gated at 0x33.
-        self.assertTrue(outer.record_hist(0x33, 9.0))
-        self.assertEqual(inner.hists[0x33], [9.0])
-        self.assertTrue(outer.record_hist(0x34, 9.0))
+        self.assertTrue(outer.record_hist(0x33, 9))
+        self.assertEqual(inner.hists[0x33], [9])
+        self.assertTrue(outer.record_hist(0x34, 9))
         self.assertNotIn(0x34, inner.hists)
 
 
@@ -219,9 +219,9 @@ class TestTimedHelpers(unittest.TestCase):
         self.assertTrue(outer.record_tick(2**32 + 5, 3))
         self.assertEqual(outer.ticks, {5: 3})
         self.assertEqual(inner.ticks, {5: 3})
-        self.assertTrue(outer.record_hist(2**32 + 2, 1.5))
-        self.assertEqual(outer.hists, {2: [1.5]})
-        self.assertEqual(inner.hists, {2: [1.5]})
+        self.assertTrue(outer.record_hist(2**32 + 2, 15))
+        self.assertEqual(outer.hists, {2: [15]})
+        self.assertEqual(inner.hists, {2: [15]})
         s, clock = self._setup()
         mu = m.InstrumentedMutex(stats=s, clock=clock, code=2**32 + 52)
         self.assertEqual(mu.lock(wait_micros=10), ("timed", 10))
@@ -353,6 +353,19 @@ class TestCensusConstants(unittest.TestCase):
 
 
 class TestNativeWidthExactness(unittest.TestCase):
+
+    def test_record_hist_uses_exact_u64_register_value(self):
+        # 0x606ff06/0x606ff38 (0x606fef0) and 0x606ffe1/0x607002d (0x606ffd0)
+        # carry the histogram sample in %rdx -> %rsi (uint64_t), never %xmm0.
+        s = m.build_statistics()
+        high_u64 = (1 << 60) + 1
+        self.assertTrue(s.record_hist(2, high_u64))
+        self.assertEqual(s.hists[2], [high_u64])
+        self.assertTrue(s.record_hist(2, (1 << 64) + 7))
+        self.assertEqual(s.hists[2][-1], 7)
+        with self.assertRaises(ValueError):
+            s.record_hist(2, 1.5)
+
     def test_bool_float_spellings_refuse(self):
         s = m.build_statistics()
         for make in (lambda: m.level_name(True),
@@ -393,6 +406,43 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertFalse(m.timed_lock_allowed(False, True, "x", True))
         self.assertFalse(m.timed_lock_allowed(True, False, "x", True))
         self.assertTrue(m.timed_lock_allowed(True, True, 5, 52))
+
+
+    def test_get_stats_level_reads_low_byte(self):
+        s = m.build_statistics()
+        s.level = 0x100 | m.K_ALL
+        self.assertEqual(s.get_stats_level(), m.K_ALL)
+        s.level = -1
+        self.assertEqual(s.get_stats_level(), 0xFF)
+        s.level = True
+        with self.assertRaises(ValueError):
+            s.get_stats_level()
+
+
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x606fbf9 / 0x606ff5f / 0x6070054: delegate qword tested against 0.
+        for null_ptr in (0, 1 << 64):
+            s = m.build_statistics(delegate=null_ptr)
+            s.set_stats_level(m.K_ALL)
+            self.assertTrue(s.record_tick(1, 5))
+            self.assertEqual(s.ticks[1], 5)
+            self.assertTrue(s.record_hist(1, 42))
+            self.assertEqual(s.hists[1], [42])
+        # 0x606ca6d / 0x606ca76 (mutex) and 0x606ccdd / 0x606cce6 / 0x606cf4f / 0x606cf58 (condvar):
+        # zero 64-bit stats_ or clock_ pointers skip the timed path without reading stats.level.
+        s = m.build_statistics()
+        s.set_stats_level(m.K_ALL)
+        clk = m.FakeClock()
+        clk.now = 100
+        for null_ptr in (0, 1 << 64):
+            mu1 = m.InstrumentedMutex(stats=null_ptr, clock=clk, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(mu1.lock(25), ("plain", 0))
+            mu2 = m.InstrumentedMutex(stats=s, clock=null_ptr, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(mu2.lock(25), ("plain", 0))
+            cv1 = m.InstrumentedCondVar(stats=null_ptr, clock=clk, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(cv1.wait(25), ("plain", 0))
+            cv2 = m.InstrumentedCondVar(stats=s, clock=null_ptr, code=m.DB_MUTEX_WAIT_MICROS)
+            self.assertEqual(cv2.wait(25), ("plain", 0))
 
 
 if __name__ == "__main__":

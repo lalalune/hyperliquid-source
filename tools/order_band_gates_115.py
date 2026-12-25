@@ -85,6 +85,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -387,10 +389,10 @@ def decode(read, va):
             return finish({0x58: "addsd", 0x59: "mulsd", 0x5C: "subsd", 0x5D: "minsd", 0x5E: "divsd", 0x5F: "maxsd"}[two], ("x", reg), rm, 8)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, 8)
+            return finish("cvttsd2si", ("r", reg), rm, width)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, 8)
+            return finish("cvtsi2sd", ("x", reg), rm, width)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -430,7 +432,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -607,6 +609,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -621,6 +624,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -738,12 +742,24 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left, right = self.get(row.b, width), row.target & MASK[width]
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -754,7 +770,21 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif count <= bits:
+                    self.cf = bool(value >> (count - 1) & 1)
+                else:
+                    self.cf = op == "sar" and bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -770,7 +800,13 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "bsr":
@@ -778,6 +814,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             count = (row.target if op == "shld" else self.regs[RCX]) & 63
             high, low = self.get(row.a, 8), self.get(row.b, 8)
@@ -790,11 +832,19 @@ class Machine:
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -851,13 +901,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            if value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
-                self.put(row.a, 8, 1 << 63)
+            bound = float(1 << (8 * row.width - 1))
+            if value != value or not -bound <= value < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, 8, int(value))
+                self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
-            value = self.get(row.b, 8)
-            self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+            value = self.get(row.b, row.width)
+            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
@@ -1924,6 +1975,8 @@ class Recorder:
 
 
 def analyse(image, full=True, vectors=3000, grid_step=2):
+    if type(full) is not bool or type(vectors) is not int or vectors < 0 or type(grid_step) is not int or grid_step < 1 or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) is not list:
+        raise ValueError("analyse requires an exact image, bool full and non-negative int vectors/grid_step")
     harness = Harness(image)
     recorder = Recorder()
     harness.log = recorder
@@ -1964,7 +2017,47 @@ def analyse(image, full=True, vectors=3000, grid_step=2):
     return result
 
 
+def _exact_result(result):
+    row_keys = ("targets", "paths", "edges", "outcomes", "calls", "display", "panics", "wrong", "constants", "inputs")
+    if type(result) is not dict or any(key not in result for key in row_keys + ("runs", "totals", "counts", "edge_runs", "digest", "tags")):
+        raise ValueError("render requires an exact result dict")
+    def exact_cell(cell):
+        return type(cell) in (str, int, float, bool, type(None)) or (type(cell) in (list, tuple) and all(exact_cell(item) for item in cell))
+    def exact_rows(rows):
+        return type(rows) in (list, tuple) and all(type(row) in (list, tuple) and all(exact_cell(cell) for cell in row) for row in rows)
+    if any(not exact_rows(result[key]) for key in row_keys) or ("mutations" in result and not exact_rows(result["mutations"])):
+        raise ValueError("render requires exact result rows")
+    runs = result["runs"]
+    if type(runs) is not dict or any(key not in runs or not exact_rows(runs[key]) for key in ("chain", "grid", "edge")):
+        raise ValueError("render requires exact run rows")
+    if any(not isinstance(result[key], dict) or any(type(name) is not str or type(count) is not int or count < 0 for name, count in result[key].items()) for key in ("totals", "counts")):
+        raise ValueError("render requires exact totals/counts maps")
+    if type(result["edge_runs"]) is not int or result["edge_runs"] < 0 or type(result["digest"]) is not str or type(result["tags"]) is not dict or any(type(name) is not str or type(values) not in (list, tuple) or any(type(value) is not str for value in values) for name, values in result["tags"].items()):
+        raise ValueError("render requires exact edge_runs/digest/tags")
+    try:
+        result["digest"].encode("ascii")
+        def encode_cell(cell):
+            if type(cell) is str:
+                cell.encode("ascii")
+            elif type(cell) in (list, tuple):
+                for item in cell:
+                    encode_cell(item)
+        for key in row_keys + (("mutations",) if "mutations" in result else ()):
+            for row in result[key]:
+                for cell in row:
+                    encode_cell(cell)
+        for rows in runs.values():
+            for row in rows:
+                for cell in row:
+                    encode_cell(cell)
+        for name in list(result["totals"]) + list(result["counts"]) + list(result["tags"]):
+            name.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("render requires ASCII-encodable result text")
+
+
 def render(result):
+    _exact_result(result)
     files = {}
 
     def tsv(name, header, rows):
@@ -2012,6 +2105,14 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)

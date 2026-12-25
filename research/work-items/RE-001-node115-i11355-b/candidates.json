@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11355-b-withdraw-event-2bdd230",
+      "component": "assets",
+      "target": "node115",
+      "start": 45994544,
+      "end": 45994576,
+      "label": "Withdrawal event callback, tag 0x8000000000000013 and 32-byte payload",
+      "target_body_sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i11355-b/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869"
+      },
+      "source_kind": "Independent Rust event.rs withdrawal_event object symbol",
+      "boundary_basis": "Complete .text FDE, straight-line return and callback xref",
+      "evidence": "research/work-items/RE-001-node115-i11355-b/offline.log"
+    },
+    {
+      "id": "node115-i11355-b-withdraw-event-54a4470",
+      "component": "assets",
+      "target": "node115",
+      "start": 88753264,
+      "end": 88753296,
+      "label": "Withdrawal event callback, tag 0x8000000000000013 and 32-byte payload",
+      "target_body_sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869",
+      "source": {
+        "path": "research/work-items/RE-001-node115-i11355-b/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "5c353d9ad5b84909bae6ad6a3171f7916d1bee8904a0badef7f310432159c869"
+      },
+      "source_kind": "Independent Rust event.rs withdrawal_event object symbol",
+      "boundary_basis": "Complete .text FDE, straight-line return and callback xref",
+      "evidence": "research/work-items/RE-001-node115-i11355-b/offline.log"
+    }
+  ]
+}

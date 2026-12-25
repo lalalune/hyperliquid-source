@@ -1,0 +1,107 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 visitor replay OK
+node115-deps-wave-content-2024570 0x10d0188 u16 87178
+target_body_sha256 a030feaf8ebe72f8546c5c3bdae21a95b3a817e370a9a941d11fd23d6e34c4f5
+source_body_sha256 80717fb6b681db1cba30923def79837414eb54033900620a79cae322606ddf32
+raw 1614/1836; equal outside masks 1588/1588; mask offsets (4 bytes each) [180, 313, 354, 382, 410, 423, 445, 589, 629, 636, 647, 672, 702, 711, 727, 740, 776, 816, 836, 864, 942, 982, 1005, 1188, 1224, 1231, 1242, 1255, 1268, 1298, 1325, 1341, 1367, 1379, 1389, 1410, 1434, 1443, 1459, 1471, 1478, 1489, 1498, 1516, 1580, 1595, 1617, 1624, 1635, 1657, 1664, 1675, 1722, 1737, 1745, 1771, 1779, 1792, 1800, 1818, 1826, 1832]
+0x2024a50 4c89e7 mov rdi, r12
+0x2024a53 4889c6 mov rsi, rax
+0x2024a56 e855408600 call 0x2888ab0
+0x2024a5b eb0b jmp 0x2024a68
+0x2024a5d 4c89e7 mov rdi, r12
+0x2024a60 4889c6 mov rsi, rax
+0x2024a63 e8b83e8600 call 0x2888920
+0x2024a68 4989c7 mov r15, rax
+0x2024a6b eb2a jmp 0x2024a97
+0x2024a6d 4c89642460 mov qword ptr [rsp + 0x60], r12
+0x2024a72 4889442468 mov qword ptr [rsp + 0x68], rax
+0x2024a77 4889742470 mov qword ptr [rsp + 0x70], rsi
+0x2024a7c 488d7c2460 lea rdi, [rsp + 0x60]
+0x2024a81 e85a098200 call 0x28453e0
+0x2024a86 4989c7 mov r15, rax
+0x2024a89 eb16 jmp 0x2024aa1
+0x2024a8b 4d85e4 test r12, r12
+0x2024a8e 0f8548010000 jne 0x2024bdc
+0x2024a94 4531ff xor r15d, r15d
+0x2024a97 488d7c2438 lea rdi, [rsp + 0x38]
+0x2024a9c e80f441b00 call 0x21d8eb0
+0x2024aa1 4d85ff test r15, r15
+0x2024aa4 0f8588feffff jne 0x2024932
+0x2024aaa 488d05db5343fe lea rax, [rip - 0x1bcac25]
+0x2024ab1 4889442438 mov qword ptr [rsp + 0x38], rax
+0x2024ab6 48c744244004000000 mov qword ptr [rsp + 0x40], 4
+0x2024abf 4c89742408 mov qword ptr [rsp + 8], r14
+0x2024ac4 488d0585314800 lea rax, [rip + 0x483185]
+0x2024acb 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2024ad0 488d3d43ea40fe lea rdi, [rip - 0x1bf15bd]
+0x2024ad7 488d742408 lea rsi, [rsp + 8]
+0x2024adc e8cfd4e000 call 0x2e31fb0
+0x2024ae1 4989c7 mov r15, rax
+0x2024ae4 e949feffff jmp 0x2024932
+0x2024ae9 4889442458 mov qword ptr [rsp + 0x58], rax
+0x2024aee 4889c7 mov rdi, rax
+0x2024af1 e8ba3f8600 call 0x2888ab0
+0x2024af6 4989c7 mov r15, rax
+0x2024af9 4d85e4 test r12, r12
+0x2024afc 74a3 je 0x2024aa1
+0x2024afe 488b7c2458 mov rdi, qword ptr [rsp + 0x58]
+0x2024b03 4c89e6 mov rsi, r12
+0x2024b06 31d2 xor edx, edx
+0x2024b08 ff1592a94b04 call qword ptr [rip + 0x44ba992]
+0x2024b0e eb91 jmp 0x2024aa1
+0x459e8c b'time'
+0x43351a b'\x11duplicate field `\xc0\x01`\x00'
+redirect 0x2888aaf masked pass, FDE failure
+inverted result branch rejected
+node115-deps-wave-content-3a7d0d0 0x1233934 u16 87178
+target_body_sha256 5ec1da22be4a00c4ace34d761c9a9ddd66f505f62cf8e7abcd2e1ee40b6f8dae
+source_body_sha256 80717fb6b681db1cba30923def79837414eb54033900620a79cae322606ddf32
+raw 1614/1836; equal outside masks 1588/1588; mask offsets (4 bytes each) [180, 313, 354, 382, 410, 423, 445, 589, 629, 636, 647, 672, 702, 711, 727, 740, 776, 816, 836, 864, 942, 982, 1005, 1188, 1224, 1231, 1242, 1255, 1268, 1298, 1325, 1341, 1367, 1379, 1389, 1410, 1434, 1443, 1459, 1471, 1478, 1489, 1498, 1516, 1580, 1595, 1617, 1624, 1635, 1657, 1664, 1675, 1722, 1737, 1745, 1771, 1779, 1792, 1800, 1818, 1826, 1832]
+0x3a7d5b0 4c89e7 mov rdi, r12
+0x3a7d5b3 4889c6 mov rsi, rax
+0x3a7d5b6 e825ee9d00 call 0x445c3e0
+0x3a7d5bb eb0b jmp 0x3a7d5c8
+0x3a7d5bd 4c89e7 mov rdi, r12
+0x3a7d5c0 4889c6 mov rsi, rax
+0x3a7d5c3 e848ed9d00 call 0x445c310
+0x3a7d5c8 4989c7 mov r15, rax
+0x3a7d5cb eb2a jmp 0x3a7d5f7
+0x3a7d5cd 4c89642460 mov qword ptr [rsp + 0x60], r12
+0x3a7d5d2 4889442468 mov qword ptr [rsp + 0x68], rax
+0x3a7d5d7 4889742470 mov qword ptr [rsp + 0x70], rsi
+0x3a7d5dc 488d7c2460 lea rdi, [rsp + 0x60]
+0x3a7d5e1 e86ac39600 call 0x43e9950
+0x3a7d5e6 4989c7 mov r15, rax
+0x3a7d5e9 eb16 jmp 0x3a7d601
+0x3a7d5eb 4d85e4 test r12, r12
+0x3a7d5ee 0f8548010000 jne 0x3a7d73c
+0x3a7d5f4 4531ff xor r15d, r15d
+0x3a7d5f7 488d7c2438 lea rdi, [rsp + 0x38]
+0x3a7d5fc e82f500e00 call 0x3b62630
+0x3a7d601 4d85ff test r15, r15
+0x3a7d604 0f8588feffff jne 0x3a7d492
+0x3a7d60a 488d057bc89dfc lea rax, [rip - 0x3623785]
+0x3a7d611 4889442438 mov qword ptr [rsp + 0x38], rax
+0x3a7d616 48c744244004000000 mov qword ptr [rsp + 0x40], 4
+0x3a7d61f 4c89742408 mov qword ptr [rsp + 8], r14
+0x3a7d624 488d05c501c600 lea rax, [rip + 0xc601c5]
+0x3a7d62b 4889442410 mov qword ptr [rsp + 0x10], rax
+0x3a7d630 488d3de35e9bfc lea rdi, [rip - 0x364a11d]
+0x3a7d637 488d742408 lea rsi, [rsp + 8]
+0x3a7d63c e87f5cc700 call 0x46f32c0
+0x3a7d641 4989c7 mov r15, rax
+0x3a7d644 e949feffff jmp 0x3a7d492
+0x3a7d649 4889442458 mov qword ptr [rsp + 0x58], rax
+0x3a7d64e 4889c7 mov rdi, rax
+0x3a7d651 e88aed9d00 call 0x445c3e0
+0x3a7d656 4989c7 mov r15, rax
+0x3a7d659 4d85e4 test r12, r12
+0x3a7d65c 74a3 je 0x3a7d601
+0x3a7d65e 488b7c2458 mov rdi, qword ptr [rsp + 0x58]
+0x3a7d663 4c89e6 mov rsi, r12
+0x3a7d666 31d2 xor edx, edx
+0x3a7d668 ff15321ea602 call qword ptr [rip + 0x2a61e32]
+0x3a7d66e eb91 jmp 0x3a7d601
+0x459e8c b'time'
+0x43351a b'\x11duplicate field `\xc0\x01`\x00'
+redirect 0x445c3df masked pass, FDE failure
+inverted result branch rejected

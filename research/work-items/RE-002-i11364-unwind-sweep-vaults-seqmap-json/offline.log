@@ -1,0 +1,26 @@
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/verify.py --build   (cargo diagnostics on stderr not kept)
+BUILD: {"harness": {"seqmap": {"bound": 25367, "functions": 30437, "name": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/build.sh", "new_equal": 54090, "new_windows": 54126, "note": "", "seconds": 0}}, "totals": {"equal": {"fde_bytes": 312, "lsda_bytes": 319, "windows": 4}}}
+CHECK PASS: 4 rows recheck against #115: {"equal": {"fde_bytes": 312, "lsda_bytes": 319, "windows": 4}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/verify.py
+CHECK PASS: 4 rows recheck against #115: {"equal": {"fde_bytes": 312, "lsda_bytes": 319, "windows": 4}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/imports.py
+0x1811450 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/results.tsv
+0x18c1e80 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/results.tsv
+0x47e8c70 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/results.tsv
+0x4d62e90 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-seqmap-json/results.tsv

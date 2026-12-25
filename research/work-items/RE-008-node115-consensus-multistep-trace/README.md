@@ -1,4 +1,4 @@
-# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, commits, TC-justified blocks, transactions, transaction admission, timeouts, reordering, equivocation, eviction and restart on one persistent state
+# RE-008: #115 consensus multi-step traces: certificates, votes, block registration, commits, TC-justified blocks, transactions, transaction admission, more than 64 transactions, timeouts, reordering, equivocation, eviction and restart on one persistent state
 
 - Component ID: `consensus` (acceptance issue #3926), task RE-008.
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
@@ -6,7 +6,8 @@
 - Source commit: base `origin/main` `422622deac` (traces A..C); trace D (votes) on `16a103c42a`;
   trace E (block registration) on `9f99720ab7`; trace F (commits) on `5de5e7f0fb`; trace G
   (TC-justified blocks) on `24cd545fdc`; trace H (transactions) on `66a9542745`; trace I
-  (transaction admission) on `9b90ede7ff`; no reference source copied.
+  (transaction admission) on `9b90ede7ff`; trace J (more than 64 transactions) on `e99203bef2`; no
+  reference source copied.
 - Claim status: observations from interpreting the target bytes with stubbed callees;
   the restart reading (item 6) and the meaning of the seed tag are inferences, and what a
   real node restart loads besides the constructor state is unresolved. Trace H's field names
@@ -15,7 +16,7 @@
   action kind, weight) are inferences in the same way; the decoder's input format is not
   established (its result is a stub).
 - Scope: the multi-step trace item of #3926 for the QC, timeout and certified-hash path.
-  Nine traces (321 steps) run on one interpreter memory per trace, so each step starts
+  Ten traces (412 steps) run on one interpreter memory per trace, so each step starts
   from the state bytes the previous step left. Executed as target code: QC consumption
   `0x2e08750`, the certified-hash check `0x2e1fe30`, the ring search `0x24c5f50`, the FIFO
   upsert `0x2cacdb0` and the 24 map helpers of `RE-008-node115-certified-fifo-emulation`
@@ -57,7 +58,12 @@
   `0x2309b80`, the first map's insertion `0x2424d90`, `0x2425560` with VecDeque growth `0x24be210`,
   `0x57ff100`, `0x59632d0` (`ADD_TX_HELPERS`; the representation changes `0x234cae0`, `0x247d530`,
   `0x23b39d0`, `0x24fb270`, `0x24252e0` are listed and not reached), then the commit and vote it
-  runs on every exit. Trace E still sets
+  runs on every exit, and (trace J) the 37 functions listed as `J_HELPERS` in `verify.py` (all
+  reached): the ring-to-B-tree changes of the first map (`0x23b39d0`), the committed-hash set
+  (`0x23b6620`) and the (broadcaster, nonce) map (`0x23a99d0`) with their sorts and bulk builds,
+  the tree insertions (`0x26d7800`, `0x26d96c0`, `0x26dd170`) and the first map's tree removal
+  (`0x26e06a0` and below), the sort the pruning `0x22bc9a0` reaches once 65 hashes commit, and
+  `0x243cac0`, `0x234cae0`, `0x247d530`, `0x24fb270`, which were listed and not reached before. Trace E still sets
   the committed round `+0x380` by a harness step. Excluded: the second map's insertion (a `batch` or
   `txbatch` step writes it; trace I's first-map batches enter through `0x2e1a120`), the
   transaction decoder `0x36abb10` (stubbed), QC, TC, timeout and vote signature checks; the timeout quorum check `0x2e112f0` (a TC step
@@ -110,7 +116,7 @@ locally as in `RE-008-node115-advance-round-emulation`, and the 32-bit `cvtsi2sd
 `0x1567bcd` is executed locally as in the vote-time packet (`facts.tsv`, `local_decode`). Any
 state byte written outside the named fields (`FIELDS` in `verify.py`; the pending-ring header
 `+0x2c0..+0x2e0` only by a `block` step), a held lock, an unexpected panic/slow path/growth
-call, or an instruction outside the 134 listed FDEs stops the run; 120 of the 134 are reached.
+call, or an instruction outside the 171 listed FDEs stops the run; 162 of the 171 are reached.
 Registration may write only the pending-map header `+0x2c0..+0x2e0`; the commit may write the
 named fields, that header, the committed round `+0x380` and `+0xba8..+0xbc0` (last committed
 block time and last commit clock reading), and in traces H and I the two batch-map headers
@@ -271,7 +277,7 @@ the pending map (form, then label/round in key order) after every step of every 
     meets a block below the committed round (E29) drops its set without the Once. A walk that
     ends at the committed round (E28) is complete.
 
-`controls.tsv`: forty-eight single-instruction mutations of the target each change 1 to 251
+`controls.tsv`: fifty-four single-instruction mutations of the target each change 1 to 288
 trace rows: equal-round replacement, hash comparison sense, FIFO trim bound, ring-to-tree
 threshold, equal-round staleness, flag clear, local-timeout flag store, last-TC test, and for
 the vote the equal-clock pacing pass (K09), the last-voted bound (K10: double votes from
@@ -291,11 +297,16 @@ unknown-hash record test (K39), and for admission the first-map lookup result (K
 committed-hash test (K41), the nonce-map result (K42), the broadcaster check's result (K43), the
 commit call on the exit (K44), the 5,000,000-byte bound (K45), the weight sum replaced by the last
 action's weight (K46: I09 only), `0x2e210f0`'s empty-map test inverted (K47: 16 rows) and the call
-of `0x2e1f9b0` after the committed-hash loop removed (K48: H43 only).
-`facts.tsv`: FDE extent, size, distinct executed instructions and SHA-256 of the 117 functions
+of `0x2e1f9b0` after the committed-hash loop removed (K48: H43 only), and for trace J the vote's
+tree search result (K49: J83 halts), add_tx's inline committed-set tree search (K50: J78 onwards),
+the three ring-to-tree thresholds lowered from 63 to 62 (K51 first map: J66, J67, J77; K52
+committed set and K53 nonce map: J77) and the first map's tree-to-ring test removed (K54: J77
+halts).
+`facts.tsv`: FDE extent, size, distinct executed instructions and SHA-256 of the 171 functions
 allowed to run as target code (9 are not reached), the 42 `R_X86_64_RELATIVE` slots the stubs
-replace or the executed code reads plus the growth slot and the 8 transaction-path growth slots
-(`TX_SLOTS`, targets executed), and the local decodes.
+replace or the executed code reads plus the growth slot, the 8 transaction-path growth slots
+(`TX_SLOTS`), the 2 add_tx slots and the 5 trace J slots (`J_SLOTS`; targets executed), and the
+local decodes.
 
 Trace F (29 steps) runs `0x2e157c0(state)` as a step; the `al` column holds the exit of the
 vote it calls, and the outbound column names each committed block (`0=<label>`):
@@ -414,6 +425,44 @@ first-map row: arrival, nonce, broadcaster and weight):
     batches some pending block carries and drops its own collected set (H43: twice; I28: `w1`
     dropped, its harness Arc released). The trace H set drops the model left out before are these.
 
+Trace J (91 steps) admits 65 transactions `n1..n65` from one broadcaster (nonces 1..65), commits
+them in one block and then refuses and votes against the resulting large maps. A change between
+the ring and B-tree forms of one of the four transaction maps is recorded as an effect
+`form:<map>:tree<height>|ring<capacity>` (the model has no representation, so the Rust test
+drops these records with the frees):
+
+40. Ring to B-tree on the 65th insertion. `0x2e1a120` tests the first map's length before inserting
+    (`cmpq $0x3f, 0x298(%r15)`; `jbe` keeps the ring at `0x2e1b02e`): after 64 ring admissions
+    (J66, ring capacity 64) the 65th (J67) runs `0x23b39d0`, which collects, sorts and bulk-builds
+    a height-1 tree of 65 rows (`form:first:tree1`; three 7,680-byte frees, 64 x 0x78). The
+    upserts of the committed-hash set (`0x2dbcdb0`, test at `0x2dbceff`) and of the (broadcaster,
+    nonce) map (`0x2db54f0`, test at `0x2db5683`) do the same with the same bound: the commit of
+    the 65 hashes (J77) turns both into height-1 trees at their 65th insertion.
+41. B-tree node layouts (read from the dumps, checked by every view; the inline committed-set
+    search in `0x2e1a120` at `0x2e1a3a0..0x2e1a44e` reads the same offsets): first map, 11 32-byte
+    keys at `+0x0`, parent `+0x160`, 0x58-byte values from `+0x168`, length u16 `+0x532`, edges
+    `+0x538` (leaf 0x538 bytes, internal 0x598); committed-hash set, keys at `+0x0`, length
+    `+0x16a`, edges `+0x170`; (broadcaster, nonce) map, 32-byte keys (address, padding, nonce at
+    `+0x18`) at `+0x0`, 32-byte hashes from `+0x160`, length `+0x2ca`, edges `+0x2d0`. The header
+    keeps the ring's place: niche at `+0x00`, root `+0x08`, height `+0x10`, length `+0x18`.
+42. The tree form answers as the ring did: a duplicate of `n65` is found in the tree (J68,
+    error 35); the block carrying all 65 hashes is registered (J69) and voted (J70) with every
+    hash found in the tree; the commit (J77) reports gauges (2 blocks, 65 transactions, 6,500
+    size words) and one histogram `0x15` value per hash; afterwards a committed hash is refused
+    through the inline tree search (J78, error 36), a used (broadcaster, nonce) through the tree
+    (J79, error 39 carrying `n40`), and in the vote's second batch loop `0x243cac0` refuses `w1`
+    (nonce 30, J88, `drop_error:39`) while `n9`, re-added with a new nonce, is refused as committed
+    (J90).
+43. B-tree back to ring (hysteresis): the first map's removal `0x2dcc970` converts a tree whose
+    length falls below 32 back to a ring (`cmpq $0x20, %rax` at `0x2dccbfe` with the niche test at
+    `0x2dccbf7`): J77 inserts `m1` into the tree (66 rows) and its commit then removes the 65
+    committed rows, during which the map becomes a ring of capacity 31 (`form:first:ring31`); the
+    next admission (J80 `m3`) inserts into that ring. The committed-hash set and the
+    nonce map, bounded only by their 100,000-entry FIFOs, stay trees. The same 32-row demotion
+    test is read statically in another removal of this map type
+    (`RE-001-node115-event-removal-2dc9ca0`, length 31 demotes, 32 does not); trace J executes it
+    in `0x2dcc970` (K54).
+
 ## Implementation and comparison
 
 `src/node115-consensus/tests/multistep_trace.rs` replays all 321 steps through one
@@ -490,6 +539,11 @@ kinds above 91 panic rather than guess), the fast path (`broadcaster_fast_path`,
 two `0x2e210f0` passes (`tx_loop_second_map_dropped`, `second_map_dropped`) and removes uncarried
 second-map batches; the trace H filter that hid its set drops is removed.
 
+Trace J needed no model change: the model keeps every map as a `BTreeMap`/`BTreeSet`, and all 91
+steps match. The test now drops `form:` records with the frees, and a `txbatch` row resets the sent
+mark of its hash, because the harness builds a fresh backing Arc (strong count 1) even for a hash
+add_tx once sent (J85 re-adds `n9`).
+
 `RoundState::broadcast_local_timeout` was private; it is now public so that a caller can
 drive `0x2e154e0` itself, as `0x2e112f0` does. Its body is unchanged.
 
@@ -520,7 +574,7 @@ retention (I28) and no `0x2e1f9b0` pass (H43).
 
 ## Results and limitations
 
-- 321/321 steps agree with the model on every compared field; 48/48 target mutations and
+- 412/412 steps agree with the model on every compared field; 54/54 target mutations and
   50/50 model mutations are detected. No byte-window registration or progress gate change is
   requested; #3926's behavior gate text also asks for malformed certificates and
   authenticated signatures in multi-step traces, which these traces do not cover, and the
@@ -545,16 +599,15 @@ retention (I28) and no `0x2e1f9b0` pass (H43).
   (`0x59d6b80`, extra-QC round bounds) is not executed here.
 - Transaction stubs: in traces H the batches enter the maps by the harness; in trace I the first
   map is filled by `0x2e1a120` and the second map still by the harness (its own insertion,
-  `0x2db2090` from `0x2e1f9b0` among others, is not traced); the maps, the FIFOs and the nonce map
-  stay in their ring forms (at most 6 entries), so `0x243cac0` and the representation changes
-  are not reached; the decoder is a stub and only action kinds `0x86`, `0x88` and `0xdc` are
+  `0x2db2090` from `0x2e1f9b0` among others, is not traced); trace J reaches the tree forms of the
+  first map, the committed-hash set and the nonce map, but the second map stays a ring (at most 2
+  entries), the trees reach height 1 only, the two FIFO sets never shrink back to rings and the 100,000-entry FIFO eviction is not reached; the decoder is a stub and only action kinds `0x86`, `0x88` and `0xdc` are
   built; `TxTooLarge` (over 5,000,000 bytes) is static only, as the emulation heap is 4 MiB; the
   broadcaster check's second set is not reached; `0x2e1f9b0`'s collector `0x23669d0` returns no
   row; the
   expiry's carried set is exercised only by a block that stays pending (`x3`), so whether blocks
   pruned in the same commit count is not established.
-- Next question: a trace with more than 32 admitted transactions so the ring-to-tree change and
-  the tree search `0x243cac0` run; what `0x23669d0` selects (a first-map batch whose
+- Next question: what `0x23669d0` selects (a first-map batch whose
   (broadcaster, nonce) is committed, or whose broadcaster leaves `state+0x300`) and where
   `0x2db2090` puts it; the decoder `0x36abb10`; or a TC whose high QC is newer than the highest
   QC through `0x2e13ea0`.

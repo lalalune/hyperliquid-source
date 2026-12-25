@@ -1,0 +1,9 @@
+[package]
+name="point_probe"
+version="0.1.0"
+edition="2021"
+[dependencies]
+sec1={version="=0.7.3",features=["std"]}
+[profile.release]
+overflow-checks=true
+lto="thin"

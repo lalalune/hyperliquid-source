@@ -1,0 +1,141 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# refused inputs: address, label, context text
+0x05	base length over 64 bits	Modexp limit all input sizes.
+0x05	modulus length over 64 bits	Modexp limit all input sizes.
+0x05	all lengths over 64 bits	Modexp limit all input sizes.
+0x06	off the curve	failed to create affine g point for bn254 curve
+0x06	not a field element	field point not a member of bn254 curve
+0x06	y not a field element	field point not a member of bn254 curve
+0x07	off the curve	failed to create affine g point for bn254 curve
+0x07	not a field element	field point not a member of bn254 curve
+0x07	y not a field element	field point not a member of bn254 curve
+0x06	second point off the curve	failed to create affine g point for bn254 curve
+0x06	first off the curve, second no field element	failed to create affine g point for bn254 curve
+0x08	length	bn254 invalid pair length
+0x08	length	bn254 invalid pair length
+0x08	G1 off the curve	failed to create affine g point for bn254 curve
+0x08	G1 no field element	field point not a member of bn254 curve
+0x08	G2 no field element	field point not a member of bn254 curve
+0x08	G2 off the curve	failed to create affine g point for bn254 curve
+0x08	G1 off the curve, G2 no field element	failed to create affine g point for bn254 curve
+0x08	G2 outside the subgroup	failed to create affine g point for bn254 curve
+0x08	G2 outside the subgroup, G1 at infinity	failed to create affine g point for bn254 curve
+0x08	first pair off the curve, second no field element	failed to create affine g point for bn254 curve
+0x09	length	wrong input length for blake2
+0x09	length	wrong input length for blake2
+0x09	final flag	wrong final indicator flag for blake2
+0x0a	length	invalid blob input length
+0x0a	length	invalid blob input length
+0x0a	version byte	mismatched blob version
+0x0a	commitment without the compression bit	verifying blob kzg proof failed
+0x0a	proof without the compression bit	verifying blob kzg proof failed
+0x0a	z not below the order	verifying blob kzg proof failed
+0x0a	y not below the order	verifying blob kzg proof failed
+0x0a	bad commitment and z	verifying blob kzg proof failed
+0x0b	length	bls12-381 g1 add input length error
+0x0b	length	bls12-381 g1 add input length error
+0x0b	length	bls12-381 g1 add input length error
+0x0d	length	bls12-381 g2 add input length error
+0x0d	length	bls12-381 g2 add input length error
+0x0d	length	bls12-381 g2 add input length error
+0x10	length	bls12-381 map fp to g1 input length error
+0x10	length	bls12-381 map fp to g1 input length error
+0x10	length	bls12-381 map fp to g1 input length error
+0x11	length	bls12-381 map fp2 to g2 input length error
+0x11	length	bls12-381 map fp2 to g2 input length error
+0x11	length	bls12-381 map fp2 to g2 input length error
+0x0c	length	bls12-381 g1 msm input length error
+0x0c	length	bls12-381 g1 msm input length error
+0x0c	length	bls12-381 g1 msm input length error
+0x0e	length	bls12-381 g2 msm input length error
+0x0e	length	bls12-381 g2 msm input length error
+0x0e	length	bls12-381 g2 msm input length error
+0x0f	length	bls12-381 pairing input length error
+0x0f	length	bls12-381 pairing input length error
+0x0f	length	bls12-381 pairing input length error
+0x0b	padding	bls12-381 fp 64 top bytes of input are not zero
+0x0b	x not below p	non-canonical field element
+0x0b	first off the curve	bls12-381 g1 point not on curve
+0x0b	second off the curve	bls12-381 g1 point not on curve
+0x0b	first off the curve, padding of second	bls12-381 fp 64 top bytes of input are not zero
+0x0b	first off the curve, second no field element	bls12-381 g1 point not on curve
+0x0c	padding	bls12-381 fp 64 top bytes of input are not zero
+0x0c	y not below p	non-canonical field element
+0x0c	off the curve	bls12-381 g1 point not on curve
+0x0c	off the curve, scalar 0	bls12-381 g1 point not on curve
+0x0c	outside the subgroup	bls12-381 g1 point not in correct subgroup
+0x0c	outside the subgroup, scalar 0	bls12-381 g1 point not in correct subgroup
+0x0c	x and y not below p	non-canonical field element
+0x0c	first off the curve, padding of second	bls12-381 g1 point not on curve
+0x0d	padding	bls12-381 fp 64 top bytes of input are not zero
+0x0d	c1 of x not below p	non-canonical field element
+0x0d	first off the curve	bls12-381 g2 point not on curve
+0x0d	second off the curve	bls12-381 g2 point not on curve
+0x0d	first off the curve, padding of second	bls12-381 fp 64 top bytes of input are not zero
+0x0e	padding	bls12-381 fp 64 top bytes of input are not zero
+0x0e	c0 of y not below p	non-canonical field element
+0x0e	off the curve	bls12-381 g2 point not on curve
+0x0e	off the curve, scalar 0	bls12-381 g2 point not on curve
+0x0e	outside the subgroup	bls12-381 g2 point not in correct subgroup
+0x0e	first off the curve, padding of second	bls12-381 g2 point not on curve
+0x0f	padding of G1	bls12-381 fp 64 top bytes of input are not zero
+0x0f	padding of G2	bls12-381 fp 64 top bytes of input are not zero
+0x0f	G1 off the curve	bls12-381 g1 point not on curve
+0x0f	G2 off the curve	bls12-381 g2 point not on curve
+0x0f	G1 outside the subgroup	bls12-381 g1 point not in correct subgroup
+0x0f	G2 outside the subgroup	bls12-381 g2 point not in correct subgroup
+0x0f	both off the curve	bls12-381 g1 point not on curve
+0x0f	G1 off the curve, padding of G2	bls12-381 fp 64 top bytes of input are not zero
+0x0f	padding in the second pair	bls12-381 fp 64 top bytes of input are not zero
+0x0f	first pair off the curve, padding in the second	bls12-381 fp 64 top bytes of input are not zero
+0x0f	G1 at infinity, G2 off the curve	bls12-381 g2 point not on curve
+0x10	padding	bls12-381 fp 64 top bytes of input are not zero
+0x10	not below p	non-canonical field element
+0x11	padding of c0	bls12-381 fp 64 top bytes of input are not zero
+0x11	padding of c1	bls12-381 fp 64 top bytes of input are not zero
+0x11	c0 not below p	non-canonical field element
+0x11	c1 not below p	non-canonical field element
+0x11	c0 not below p, padding of c1	bls12-381 fp 64 top bytes of input are not zero
+96 inputs, 22 texts (vectors.tsv)
+# message by context text: reason words after the driver, code, message
+None: -32003 EVM error: PrecompileError data -
+Invalid token: -32003 EVM error: PrecompileErrorWithContext("Invalid token") data -
+Modexp limit all input sizes.: -32003 EVM error: PrecompileErrorWithContext("Modexp limit all input sizes.") data -
+bls12-381 fp 64 top bytes of input are not zero: -32003 EVM error: PrecompileErrorWithContext("bls12-381 fp 64 top bytes of input are not zero") data -
+bls12-381 g1 add input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g1 add input length error") data -
+bls12-381 g1 msm input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g1 msm input length error") data -
+bls12-381 g1 point not in correct subgroup: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g1 point not in correct subgroup") data -
+bls12-381 g1 point not on curve: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g1 point not on curve") data -
+bls12-381 g2 add input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g2 add input length error") data -
+bls12-381 g2 msm input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g2 msm input length error") data -
+bls12-381 g2 point not in correct subgroup: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g2 point not in correct subgroup") data -
+bls12-381 g2 point not on curve: -32003 EVM error: PrecompileErrorWithContext("bls12-381 g2 point not on curve") data -
+bls12-381 map fp to g1 input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 map fp to g1 input length error") data -
+bls12-381 map fp2 to g2 input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 map fp2 to g2 input length error") data -
+bls12-381 pairing input length error: -32003 EVM error: PrecompileErrorWithContext("bls12-381 pairing input length error") data -
+bn254 invalid pair length: -32003 EVM error: PrecompileErrorWithContext("bn254 invalid pair length") data -
+failed to create affine g point for bn254 curve: -32003 EVM error: PrecompileErrorWithContext("failed to create affine g point for bn254 curve") data -
+field point not a member of bn254 curve: -32003 EVM error: PrecompileErrorWithContext("field point not a member of bn254 curve") data -
+invalid blob input length: -32003 EVM error: PrecompileErrorWithContext("invalid blob input length") data -
+mismatched blob version: -32003 EVM error: PrecompileErrorWithContext("mismatched blob version") data -
+non-canonical field element: -32003 EVM error: PrecompileErrorWithContext("non-canonical field element") data -
+verifying blob kzg proof failed: -32003 EVM error: PrecompileErrorWithContext("verifying blob kzg proof failed") data -
+wrong final indicator flag for blake2: -32003 EVM error: PrecompileErrorWithContext("wrong final indicator flag for blake2") data -
+wrong input length for blake2: -32003 EVM error: PrecompileErrorWithContext("wrong input length for blake2") data -
+status 0x23 with a context text: reason 0x8000000000000000
+# routes that leave the context text alone
+0x06 called from a contract (depth 2): (49, None)
+0x06 out of gas: (35, None)
+0x06 with the scaled gas flag: (49, None)
+0x07 with the scaled gas flag: (49, None)
+0x08 with the scaled gas flag: (49, None)
+0x09 with the scaled gas flag: (49, None)
+0x05 with the scaled gas flag: (49, None)
+0x0a with the scaled gas flag: (49, None)
+0x0b with the scaled gas flag: (49, b'bls12-381 g1 add input length error')
+0x0801 with a token that does not exist: (49, None)
+0x0801 with a short input: (49, None)
+# controls
+control depth test 1 -> 2: rejected
+control length of the text of 0x06 0x2f -> 0x2e: rejected
+control driver status 0x31 -> 0x32: rejected

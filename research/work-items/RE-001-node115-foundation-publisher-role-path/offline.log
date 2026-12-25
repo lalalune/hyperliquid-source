@@ -1,0 +1,33 @@
+$ research/work-items/RE-001-node115-foundation-publisher-role-path/build.sh $TMPDIR/pp16 16
+$ research/work-items/RE-001-node115-foundation-publisher-role-path/build.sh $TMPDIR/pp1 1
+$ research/work-items/RE-001-node115-foundation-publisher-role-path/build.sh $TMPDIR/ppc 16 --features base/inline
+$ python3 research/work-items/RE-001-node115-foundation-publisher-role-path/replay.py $TMPDIR/pp16 $TMPDIR/pp1
+pp16 length 324 matches
+pp1 length 324 matches
+RE-001-node115-foundation-publisher-role-path a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+window 0x1549610 0x1549754 bytes 324 outside relocations 256 raw equal 257 relocation fields 17
+referenced functions 9 defined by the build 6 with the body of the compiled function 5
+  0x15ebba0 True <&str as Display>::fmt
+  0x1553730 False <NodeRole as Display>::fmt
+  0x15433a0 True <String as Display>::fmt
+  0x1689420 True <u64 as Display>::fmt
+  0x63f0a50 None _Unwind_Resume
+  0x6355830 None _rjem_malloc
+  0x635de30 None _rjem_sdallocx
+  0x141e3a0 True format_inner
+  0x141e264 True handle_error
+$ python3 research/work-items/RE-001-node115-foundation-publisher-role-path/replay.py --control $TMPDIR/ppc
+control ppc length 324 bytes differing outside relocations 8 first at 0x8
+$ python3 research/work-items/RE-001-node115-foundation-publisher-role-path/replay.py
+RE-001-node115-foundation-publisher-role-path a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+window 0x1549610 0x1549754 bytes 324 outside relocations 256 raw equal 257 relocation fields 17
+referenced functions 9 defined by the build 6 with the body of the compiled function 5
+  0x15ebba0 True <&str as Display>::fmt
+  0x1553730 False <NodeRole as Display>::fmt
+  0x15433a0 True <String as Display>::fmt
+  0x1689420 True <u64 as Display>::fmt
+  0x63f0a50 None _Unwind_Resume
+  0x6355830 None _rjem_malloc
+  0x635de30 None _rjem_sdallocx
+  0x141e3a0 True format_inner
+  0x141e264 True handle_error

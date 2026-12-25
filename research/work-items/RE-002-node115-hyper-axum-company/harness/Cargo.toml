@@ -1,0 +1,21 @@
+[package]
+name = "h3probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+axum = { version = "=0.6.20", features = ["http2"] }
+bytes = "=1.11.1"
+hyperc = { package = "hyper", path = "z_forks/hyper-fork", features = ["client", "server", "http1", "http2", "tcp", "runtime", "stream"] }
+hyper-tls = { path = "z_forks/hyper-tls-fork" }
+hyper = { version = "=0.14.29", features = ["server", "http1", "http2", "tcp", "runtime", "stream"] }
+h2 = "=0.3.26"
+tracing = { version = "=0.1.41", features = ["log"] }
+log = { version = "=0.4.35", features = ["max_level_off"] }
+tokio = { version = "=1.53.1", features = ["full"] }
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto = "thin"
+overflow-checks = true
+strip = "symbols"

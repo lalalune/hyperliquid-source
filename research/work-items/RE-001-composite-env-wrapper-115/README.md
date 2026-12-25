@@ -148,3 +148,18 @@ against the binary evidence in this packet.
   create-host registry is a separate work item.
 - The slot-12 first argument is the output string as observed in the
   binary; no C++ signature is asserted beyond that.
+
+## Correction: slot-5 null tests, dword counts, holder vtable
+
+- `wslot5-5fd7560.objdump.txt`: `5fd7594: cmpq $0x0,0x28(%rbx)` and
+  `5fd759b: cmpq $0x0,0x38(%rbx)` test the object pointers, so a shared_ptr
+  with a null object is filled. `5fd760c`/`5fd7658` skip count traffic when
+  the controls are identical; `5fd762c`/`5fd767c: call 5d350c0` release the
+  replaced control.
+- `install-5fceb20.objdump.txt` `5fceb72: addl $0x1,0x8(%rax)` and
+  `holder-init-5fe2860.objdump.txt` `5fe294c`..`5fe2955` operate on dword
+  counts.
+- `holder-init-5fe2860.objdump.txt`: `5fe2915` stores the CompositeEnv vtable
+  after the install helper, `5fe291c: test %rbx,%rbx` skips a null temp
+  control, and `5fe2983` stores the final vtable `0x64cea10`.
+- `tools/composite_env_wrapper_115.py` now follows these paths.

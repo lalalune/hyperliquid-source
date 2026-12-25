@@ -1,0 +1,52 @@
+{
+ "auto_readme": {
+  "title": "RE-010 #3929: functions of node #115 from the i3919-outcome-deployer-serialize harness at other codegen-unit counts",
+  "issues": "#3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "deployer_ser-u12": {
+   "manifest": "../RE-010-i3919-outcome-deployer-serialize/probe/Cargo.toml",
+   "package": "node115-outcome-deployer-serialize",
+   "target": "deployer_ser",
+   "cargo": [
+    "--bin",
+    "deployer_ser"
+   ],
+   "units": 12
+  }
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x275abc0",
+   "build": "deployer_ser-u12",
+   "symbol": "^_RINvXNvCs[0-9A-Za-z]+_12deployer_sers_1__NtB5_8DeployerNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<deployer_ser::Deployer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<al [probe names]",
+   "bindings": {
+    "^_RINvCs[0-9A-Za-z]+_12deployer_ser4emitQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB2_(\\.llvm\\.\\d+)?$": "0x226cf70",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x25e9f10",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x25e8bf0",
+    "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_boolCs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x226a340",
+    "^_RINvXs_Cs[0-9A-Za-z]+_12deployer_serINtB5_5L1MapyyENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB5_(\\.llvm\\.\\d+)?$": "0x2d56f40",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x3c0af60",
+   "build": "deployer_ser-u12",
+   "symbol": "^_RINvXNvCs[0-9A-Za-z]+_12deployer_sers_1__NtB5_8DeployerNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<deployer_ser::Deployer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<al [probe names]",
+   "bindings": {
+    "^_RINvCs[0-9A-Za-z]+_12deployer_ser4emitQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB2_(\\.llvm\\.\\d+)?$": "0x419a5c0",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x3d51450",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x41c6610",
+    "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_boolCs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x4199740",
+    "^_RINvXs_Cs[0-9A-Za-z]+_12deployer_serINtB5_5L1MapyyENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB5_(\\.llvm\\.\\d+)?$": "0x469dcf0",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_12deployer_ser(\\.llvm\\.\\d+)?$": "0x43bd910"
+   }
+  }
+ ]
+}

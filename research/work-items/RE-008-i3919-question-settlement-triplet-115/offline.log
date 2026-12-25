@@ -1,0 +1,42 @@
+binary sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ok
+fdes verified=28 (x86_115+readelf) copy_a=0x55d46f0..0x55d553a copy_b=0x55d5540..0x55d638a copy_c=0x2c5be90..0x2c5ccda (3658 B x3) ok
+triplet_diff insns=810 diff_insns=51 diff_bytes=(AB:102,AC:191,BC:191) pos_only=51/51 settle_call=+0xb07 callers=(0x55d3e67,0x55d1d07,0x2c5b7d7) ok
+anchors relative=9 locations=5 rodata_one=0x4592b0 rodata_tables=(0x92a433,0x60e819) strings=10 ok
+vectors verified=72 executed_fdes=16/16 cov_a=659/659 cov_b=659/659 cov_c=659/659 total_steps=42049 sha256=63584799f1faf4f4c8013058dd74db6b248da13e38077c5f07a23817d5d6062a ok
+poison_independence fills=(0xA5,0x00,0xCC) vectors=72/72 copies=(A,B,C) ok
+panic_and_unwind hashbrown_loc=0x647a850 triplet_bounds_loc=0x6493b30 (A+B+C) native_unwind_drops=(0x56285c0,0x5625490,0x2c8c8d0,0x2c893c0) freed=26 ok
+elf_mutant E01 va=0x55d4730 vector=V02 killed=semantic objdump=ok (Copy A len==1 question mismatch jne -> je)
+elf_mutant E02 va=0x55d48fc vector=V01 killed=semantic objdump=ok (Copy A missing-question VecDeque tag 0x193 -> 0x194)
+elf_mutant E03 va=0x55d57f5 vector=V29 killed=semantic objdump=ok (Copy B missing-question BTreeMap tag 0x193 -> 0x192)
+elf_mutant E04 va=0x2c5caad vector=V49 killed=semantic objdump=ok (Copy C missing-question subcode byte 0x08 -> 0x09)
+elf_mutant E05 va=0x55d4b95 vector=V22 killed=semantic objdump=ok (Copy A BTreeSet key hit je -> jne)
+elf_mutant E06 va=0x55d4be0 vector=V16 killed=semantic objdump=ok (Copy A fraction==1.0 NaN parity guard jp -> nop (accepts NaN as winner))
+elf_mutant E07 va=0x55d5a7e vector=V40 killed=semantic objdump=ok (Copy B fraction==0.0 NaN parity guard jp -> nopw (accepts NaN as loser))
+elf_mutant E08 va=0x2c5c386 vector=V70 killed=semantic objdump=ok (Copy C duplicate-winner check jne -> je)
+elf_mutant E09 va=0x55d4c28 vector=V23 killed=semantic objdump=ok (Copy A fraction==0.0 check jne -> je)
+elf_mutant E10 va=0x55d5e08 vector=V47 killed=semantic objdump=ok (Copy B VecDeque missing-winner check jne -> je)
+elf_mutant E11 va=0x55d50a6 vector=V23 killed=semantic objdump=ok (Copy A losers.len()+1 -> losers.len()+2)
+elf_mutant E12 va=0x2c5c853 vector=V71 killed=semantic objdump=ok (Copy C remaining-outcomes count equality jne -> je)
+elf_mutant E13 va=0x55d511c vector=V22 killed=semantic objdump=ok (Copy A winner settlement fraction 1.0 -> 2.0)
+elf_mutant E14 va=0x55d60af vector=V47 killed=semantic objdump=ok (Copy B settle_outcome Ok tag compare 0x1a2 -> 0x1a3)
+elf_mutant E15 va=0x2c5ca04 vector=V72 killed=semantic objdump=ok (Copy C settle_outcome error forward jne -> je)
+elf_mutant E16 va=0x55d5303 vector=V15 killed=semantic objdump=ok (Copy A text-error tag 0x191 -> 0x190)
+elf_mutant E17 va=0x55d6269 vector=V46 killed=semantic objdump=ok (Copy B success return tag 0x1a2 -> 0x1a3)
+elf_mutant E18 va=0x5b8249e vector=V23 killed=semantic objdump=ok (Collect_AB canonical loser fraction +0.0 -> 0x1 (5e-324))
+elf_mutant E19 va=0x2b7f41d vector=V71 killed=semantic objdump=ok (Chain::fold_C canonical loser fraction +0.0 -> 0x1 (5e-324))
+elf_mutants killed=19/19 fault_kills=0 objdump_verified=19/19 ok
+rust_baseline isolated_test=question_settlement_triplet_115 rc=0 ok
+rust_mutant R01 rc=101 killed ok (corrupt missing-question tag 0x193 -> 0x192)
+rust_mutant R02 rc=101 killed ok (corrupt missing-question subcode 0x08 -> 0x09)
+rust_mutant R03 rc=101 killed ok (invert remaining_outcomes containment check)
+rust_mutant R04 rc=101 killed ok (allow duplicate winners without DuplicateWinner error)
+rust_mutant R05 rc=101 killed ok (accept negative fractions as losers (<= 0.0 instead of == 0.0))
+rust_mutant R06 rc=101 killed ok (reject -0.0 loser fraction (require bit-zero instead of IEEE == 0.0))
+rust_mutant R07 rc=101 killed ok (return IncompleteOutcomes instead of MissingWinner)
+rust_mutant R08 rc=101 killed ok (omit +1 for winner in remaining_outcomes count check)
+rust_mutant R09 rc=101 killed ok (settle winner before losers instead of losers first)
+rust_mutant R10 rc=101 killed ok (pass 0.0 instead of 1.0 for winner settlement)
+rust_mutant R11 rc=101 killed ok (swallow settle_outcome failure instead of short-circuiting)
+rust_mutant R12 rc=101 killed ok (corrupt Copy C settle_outcome callee constant)
+rust_mutants killed=12/12 ok
+summary status=PASS vectors=72 cov_a=659/659 cov_b=659/659 cov_c=659/659 elf_mutants=19 fault_kills=0 objdump_verified=19/19 rust_mutants=12

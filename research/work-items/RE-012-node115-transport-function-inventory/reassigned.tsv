@@ -6,3 +6,9 @@ start_va	end_va	owner	evidence
 0x5a6a640	0x5a6bfaa	component:node-runtime	references "gossip_rpc_request", "send gossip rpc request" (node/src/gossip_rpc_client.rs); callers node-runtime 0x5a82670
 0x5a48720	0x5a48781	component:node-runtime	drop glue whose only caller is node-runtime 0x5a6a640; callees node-runtime 0x5a44990 and unowned 0x5a41000
 0x5a48950	0x5a48994	component:node-runtime	drop glue whose only caller is node-runtime 0x5a6a640; callees node-runtime 0x5a44990 and unowned 0x5a41000
+0x5649680	0x5649deb	component:abci	slow ABCI engine runner builder reached through slot 0x64ebc98 from 0x5a6bfb0; references "SlowAbciThreadPool::new" and "compute_write/spawn_slow_abci_driver_apply_block" (RE-008-slow-abci-engine-115); the net_utils/src/rw_lock.rs:110 Location is inlined
+0x4d54eb0	0x4d55038	component:abci	only direct caller is 0x5649680 (lead)
+0x56419c0	0x5641a56	component:abci	only direct caller is 0x5649680 (lead)
+0x3f95240	0x3f959f7	component:action-wire	GossipPriorityGasAuctionChange JSON decoder (derive string struct variant GossipPriorityGasAuctionChange::EnableAndRestart); sole callers 0x46b2f80 > 0x46ac5f0 are action-wire windows; the type is a VoteGlobalAction payload (RE-012-node115-transport-owner-corrections)
+0x26b0c40	0x26b0fcb	dependency:rust-core	drop_in_place of the enum decoded by net_utils limited_decode 0x27005e0 (its only caller, 3 sites): niche discriminant jump table at 0x26b0c85, Arc decrement, tail calls into core/alloc drops only (review_shape.py, review_refs.py); compiler drop glue, owner of the type not established
+0x477cb30	0x477d22c	dependency:rust-alloc	std collect/extend over a hashbrown iterator (pmovmskb group scan at 0x477cb7e, 48-byte buckets, RawVec reserve 0x4787e90), single caller writer delay table 0x476be20 (review_shape.py, review_refs.py); generic alloc code instantiated for the delay table

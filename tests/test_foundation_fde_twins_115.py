@@ -173,6 +173,12 @@ class FoundationFdeTwins(unittest.TestCase):
         self.assertEqual(total, self.doc['summary']['bytes'])
 
 
+# 0x2a02740 calls anyhow construct::<http::Error> 0x2a02530 (RE-002-i11389-p12-anyhow-http-error),
+# so it is the http::Error conversion, not the secp256k1 one its FDE twin canonical is.
+PROMOTED_OWNER = {'node115-fde-deptwin-2a02740': (
+    'research/work-items/RE-002-i11389-p12-anyhow-http-error/bodies.bin', 'foundation', 'vendored-crates')}
+
+
 class DependencyFdeTwins(FoundationFdeTwins):
     RECORDS, PREFIX = 'windows-dependency.json', 'node115-fde-deptwin-'
 
@@ -202,6 +208,12 @@ class DependencyFdeTwins(FoundationFdeTwins):
                     self.assertEqual(row['start'] + 18 + struct.unpack_from('<i', body, 14)[0], address)
                     self.assertEqual(self.rodata(address, 5), value)
                 seen.add(r['start'])
+            elif r['id'] in PROMOTED_OWNER:
+                # Compiled promotion that identified different code than the canonical (rule (h)).
+                self.assertIn('prior_candidate', w)
+                self.assertEqual(w['source']['path'], PROMOTED_OWNER[r['id']][0])
+                self.assertEqual((w['component'], w['dependency']), PROMOTED_OWNER[r['id']][1:])
+                continue
             else:
                 self.assertEqual(w['dependency'], c['dependency'])
             self.assertEqual(w['component'], c['component'])

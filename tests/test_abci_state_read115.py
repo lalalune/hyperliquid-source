@@ -31,8 +31,8 @@ class StateReadEvidence(unittest.TestCase):
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
         m.authenticate(cls.data)
-        cls.rows = m.sections(cls.data)
-        _, fdes = m.eh_frame_records(cls.data, cls.rows)
+        cls.rows = m.sections(bytes(cls.data))
+        _, fdes = m.eh_frame_records(bytes(cls.data), cls.rows)
         cls.fdes = {row['start']: row for row in fdes}
 
     def mutate_check(self, va, check, *, executable=False):
@@ -75,7 +75,7 @@ class StateReadEvidence(unittest.TestCase):
             m.read_va(bytes(32), [dict(sec, flags=2)], 0x1000, 1, True)
 
     def test_selected_fde_reconciliation(self):
-        rows, _ = m.selected_fdes(self.data, self.rows)
+        rows, _ = m.selected_fdes(bytes(self.data), self.rows)
         self.assertEqual(len(rows), 25)
         self.assertEqual(next(r for r in rows if r['role'] == 'json_outer_state')['length'], 2242)
         self.assertEqual(next(r for r in rows if r['role'] == 'binary_outer_state')['length'], 5239)
@@ -88,7 +88,7 @@ class StateReadEvidence(unittest.TestCase):
         self.data[off + 12] ^= 1
         try:
             with self.assertRaises(ValueError):
-                m.selected_fdes(self.data, self.rows)
+                m.selected_fdes(bytes(self.data), self.rows)
         finally:
             self.data[off + 12] = original
 
@@ -485,6 +485,54 @@ class ExactSectionConsumersTest(unittest.TestCase):
                              ([dict(record[0], start_va=' 0x200 ')], [('w', 0x200, 0x201, 1)])):
             with self.assertRaises(ValueError):
                 m.selected_unwind_witnesses(unwind, pins)
+
+
+class SectionFdeExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_section_and_fde_fields_refused(self):
+        class Resp(str):
+            pass
+
+        sec = dict(name='.text', type=1, flags=6, address=0x1000,
+                   offset=0, size=32)
+        self.assertIs(m.one_section([sec], '.text'), sec)
+        self.assertEqual(m.file_mapping(bytes(32), [sec], 0x1000, 1),
+                         (0, '.text'))
+        # An unrelated respelled extra key stays unread.
+        extra = dict(sec)
+        extra[Resp('bogus')] = 1
+        self.assertIs(m.one_section([extra], '.text'), extra)
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in sec.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.one_section([respelled], '.text')
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.file_mapping(bytes(32), [respelled], 0x1000, 1)
+        fde = dict(start=0x2000, end=0x2010, lsda=None)
+        self.assertEqual(m.lsda_table(b'\x00', [], fde), [])
+        # start/end stay unread on the lsda=None arm.
+        unread = {Resp('start'): 0x2000, Resp('end'): 0x2010, 'lsda': None}
+        self.assertEqual(m.lsda_table(b'\x00', [], unread), [])
+        with self.assertRaises(ValueError):
+            m.lsda_table(b'\x00', [],
+                         {Resp('lsda'): None, 'start': 0x2000, 'end': 0x2010})
+        for field in ('start', 'end'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in dict(fde, lsda=0x1000).items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.lsda_table(b'\x00', [sec], respelled)
+
+
+
+class AbciStateReadSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(m.json_bytes({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                m.json_bytes(bad)
 
 
 if __name__ == '__main__':

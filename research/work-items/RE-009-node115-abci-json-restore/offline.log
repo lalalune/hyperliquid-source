@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 --edition=2021 --crate-name=readprobe --crate-type=bin --emit=obj -O -Ccodegen-units=16 -Clto=thin -Csave-temps -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-threads=2
+0x1d74270 368 raw 333 outside 328 fields 10 placed 368 peers 66 hits 2 unwind ['personality']
+visitor CFI and 34 mapped LSDA sites PASS
+visitor 475 instructions 97 jumps 75 fields [('0x6bb', 2, 5)]
+existing 0x1d936c0 100 83 80
+existing 0x1daea40 62 46 46
+existing 0x1daeb80 242 222 222
+existing 0x1dbe700 303 291 291
+existing 0x1db9350 355 343 343
+existing 0x1d75560 1516 1461 1456
+existing 0x1d76fd0 775 742 739
+existing 0x1d77b70 179 159 159
+existing 0x1d77cf0 256 236 236
+map, sequence and trailing ASCII tests PASS opt 0
+map, sequence and trailing ASCII tests PASS opt 3
+larger size rejected 368 eda70501a258ba59722df9ca335baed9381552918bd45fcb46edd49aabeaa8e6
+328 byte mutations and 10 redirects rejected
+PASS two builds, controls, outer placement and visitor edges

@@ -1,0 +1,9 @@
+[package]
+name = "bc"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[dependencies]
+ty = { path = "../ty" }
+tokio = { version = "=1.53.1", default-features = false, features = ["sync", "parking_lot"] }

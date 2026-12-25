@@ -363,5 +363,131 @@ class ExactKeySetsTest(unittest.TestCase):
         self.assertEqual(out, {"freed_bytes": None, "tail": True})
 
 
+
+class StaticExactMapRefusalTest(unittest.TestCase):
+    def test_refusal_never_renders_refused_value(self):
+        # The exact-map refusal must not render the refused object/
+        # tracker (or its keys) with %r: a raising __repr__ would
+        # replace the ValueError and run repr side effects on refusal.
+        class Evil:
+            calls = 0
+
+            def __repr__(self):
+                type(self).calls += 1
+                raise RuntimeError("repr boom")
+
+        class EvilStr(str):
+            calls = 0
+
+            def __repr__(self):
+                type(self).calls += 1
+                raise RuntimeError("repr boom")
+
+        def refuses(fn):
+            Evil.calls = 0
+            EvilStr.calls = 0
+            with self.assertRaises(ValueError):
+                fn()
+            self.assertEqual(Evil.calls, 0)
+            self.assertEqual(EvilStr.calls, 0)
+
+        # Object arm: non-dict object, and non-plain-str key.
+        refuses(lambda: clear_container(Evil(), new_tracker()))
+        bad = obj(pairs=[(1, 10)])
+        bad[EvilStr("extra")] = 1
+        tracker = new_tracker()
+        refuses(lambda: clear_container(bad, tracker))
+        self.assertEqual(tracker["disposed"], [])
+
+        # Tracker arm: refused before disposal/mutation.
+        good = obj(pairs=[(1, 10)])
+        refuses(lambda: clear_container(good, Evil()))
+        self.assertTrue(good["flag"])
+        self.assertEqual(good["pairs"], [(1, 10)])
+
+        # Well-formed input is unchanged.
+        tracker = new_tracker()
+        out = clear_container(obj(pairs=[(1, 10)]), tracker)
+        self.assertEqual(tracker["disposed"], [(1, 10)])
+        self.assertEqual(out, {"freed_bytes": 64, "tail": True})
+
+
+class NativeReloadAndCallWidthTest(unittest.TestCase):
+    def _clear_with_callback(self, o, tracker, log, callback):
+        # Run callback as the native callee recorded in tracker[log].
+        def observe(frame, event, arg):
+            if event == "c_call" and \
+                    getattr(arg, "__self__", None) is tracker[log]:
+                callback(o)
+
+        previous_profile = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            return clear_container(o, tracker)
+        finally:
+            sys.setprofile(previous_profile)
+
+    def test_buffer_and_capacity_reloaded_after_callbacks(self):
+        # +0x28 is reloaded at 0x5d5058f (after the disposers) and
+        # 0x5d505e0 (after the head/chain calls); +0x38 is first
+        # loaded at 0x5d50490, just before the delete.
+        for log, head in (("disposed", None), ("disposed", "h"),
+                          ("head_calls", "h"), ("chain_calls", "h")):
+            for present, capacity, freed in ((True, 128, 128),
+                                             (False, 64, None)):
+                with self.subTest(log=log, head=head, present=present):
+                    tracker = new_tracker()
+                    o = obj(pairs=[(1, 10)], head=head,
+                            chain=[{"func": "c1", "args": (3, 4)}])
+                    out = self._clear_with_callback(
+                        o, tracker, log,
+                        lambda o: o.update(buffer_present=present,
+                                           capacity_bytes=capacity))
+                    self.assertEqual(tracker["disposed"], [(1, 10)])
+                    self.assertEqual(
+                        out, {"freed_bytes": freed, "tail": True})
+
+    def test_buffer_installed_by_callback_is_freed(self):
+        tracker = new_tracker()
+        o = obj(pairs=[], buffer=False, head="h")
+        out = self._clear_with_callback(
+            o, tracker, "head_calls",
+            lambda o: o.update(buffer_present=True, capacity_bytes=48))
+        self.assertEqual(out["freed_bytes"], 48)
+
+    def test_virtual_call_operands_are_qwords(self):
+        # 0x5d5059d/0x5d505a6/0x5d505aa and 0x5d505c0/0x5d505c4/
+        # 0x5d505c8 are all 64-bit loads.
+        wide = 1 << 64
+        tracker = new_tracker()
+        o = obj(pairs=[], head=wide + 7, head_args=(wide + 1, -1),
+                chain=[{"func": wide + 8, "args": (-2, wide)}])
+        clear_container(o, tracker)
+        self.assertEqual(tracker["head_calls"], [(7, 1, wide - 1)])
+        self.assertEqual(tracker["chain_calls"], [(8, wide - 2, 0)])
+
+    def test_non_qword_virtual_operands_refused_at_their_read(self):
+        for bad in (False, True, 0.0, 1.0):
+            with self.subTest(bad=bad):
+                for fields in ({"head": bad}, {"head_args": (bad, 2)},
+                               {"head_args": (1, bad)}):
+                    tracker = new_tracker()
+                    o = obj(pairs=[(1, 10)], head="h", head_args=(1, 2))
+                    o.update(fields)
+                    with self.assertRaises(ValueError):
+                        clear_container(o, tracker)
+                    self.assertEqual(tracker["disposed"], [(1, 10)])
+                    self.assertEqual(tracker["head_calls"], [])
+                for node in ({"func": bad, "args": (3, 4)},
+                             {"func": "c1", "args": (bad, 4)},
+                             {"func": "c1", "args": (3, bad)}):
+                    tracker = new_tracker()
+                    o = obj(pairs=[], head="h", chain=[node])
+                    with self.assertRaises(ValueError):
+                        clear_container(o, tracker)
+                    self.assertEqual(tracker["head_calls"], [("h", 0, 0)])
+                    self.assertEqual(tracker["chain_calls"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

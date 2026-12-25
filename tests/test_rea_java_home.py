@@ -58,6 +58,21 @@ class JavaHomeDiscoveryTests(unittest.TestCase):
             self.assertEqual(rea.find_java_home(self.home / 'bin/java'), self.home)
             self.assertEqual(rea.find_java_home(self.home / 'jre/bin/java'), self.home)
 
+    def test_windows_jdk_exe_launchers_resolve_home(self):
+        # A Windows JDK only ships bin/java.exe and bin/javac.exe, and
+        # which('java') returns the .exe spelling through PATHEXT.
+        windows_home = Path(self.temp.name).resolve() / 'jdk-windows'
+        (windows_home / 'bin').mkdir(parents=True)
+        (windows_home / 'bin/java.exe').touch()
+        (windows_home / 'bin/javac.exe').touch()
+        (windows_home / 'jre/bin').mkdir(parents=True)
+        (windows_home / 'jre/bin/java.exe').touch()
+        self.assertEqual(rea.find_java_home(windows_home / 'bin/java.exe'), windows_home)
+        self.assertEqual(rea.find_java_home(windows_home / 'jre/bin/java.exe'), windows_home)
+        # A JRE-only .exe install is still not a full JDK.
+        (windows_home / 'bin/javac.exe').unlink()
+        self.assertIsNone(rea.find_java_home(windows_home / 'bin/java.exe'))
+
     def test_system_stub_uses_macos_resolver(self):
         result = subprocess.CompletedProcess([], 0, str(self.home) + '\n', '')
         with patch.object(rea.sys, 'platform', 'darwin'), patch.object(rea.subprocess, 'run', return_value=result) as run:

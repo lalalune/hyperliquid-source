@@ -1,0 +1,130 @@
+{
+ "id": "node115-p14-info-views",
+ "shard": "research/byte-windows/fp-p14-info-views.json",
+ "builds": [
+  {
+   "name": "encoders",
+   "harness": "research/work-items/RE-002-node115-trading-state-encoders/harness",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "edit": [
+    [
+     "l/src/book.rs",
+     "#[serde(rename = \"u\")] pub user_to_data",
+     "pub user_to_data"
+    ],
+    [
+     "l/src/exch.rs",
+     "indexmap::map::serde_seq::serialize(&self.0, s)",
+     "s.collect_seq(&self.0)"
+    ],
+    [
+     "l/src/book.rs",
+     "    all::<BookOrders<SpotMarket>>();\n",
+     "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+     "#[serde(rename = \"y\")] pub yearly_rate_curve"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+     "#[serde(rename = \"v\")] pub ltv"
+    ],
+    [
+     "l/src/body.rs",
+     "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+     "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+     "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+    ],
+    [
+     "Cargo.toml",
+     "members = [\"l\", \"b\"]",
+     "members = [\"l\", \"b\", \"v\"]"
+    ],
+    [
+     "b/Cargo.toml",
+     "trading_state_encoders = { path = \"../l\" }\n",
+     "trading_state_encoders = { path = \"../l\" }\ntrading_state_views = { path = \"../v\" }\n"
+    ],
+    [
+     "b/src/main.rs",
+     "trading_state_encoders::run_all(); }",
+     "trading_state_encoders::run_all(); trading_state_views::run(); }"
+    ]
+   ],
+   "append": {
+    "v/Cargo.toml": "views.Cargo.toml",
+    "v/src/lib.rs": "views.rs"
+   }
+  }
+ ],
+ "control_edit": [
+  [
+   "l/src/book.rs",
+   "#[serde(rename = \"u\")] pub user_to_data",
+   "pub user_to_data"
+  ],
+  [
+   "l/src/exch.rs",
+   "indexmap::map::serde_seq::serialize(&self.0, s)",
+   "s.collect_seq(&self.0)"
+  ],
+  [
+   "l/src/book.rs",
+   "    all::<BookOrders<SpotMarket>>();\n",
+   "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+   "#[serde(rename = \"y\")] pub yearly_rate_curve"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+   "#[serde(rename = \"v\")] pub ltv"
+  ],
+  [
+   "l/src/body.rs",
+   "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+   "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+   "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+  ]
+ ],
+ "ownership": [
+  {
+   "symbol": ".",
+   "component": "info-api",
+   "dependency": "vendored-crates",
+   "label": "{name} (serde 1.0.229 / serde_json 1.0.154 generic over an info-api L1Map view; instance whose entry callee is {type}: OutcomeSubDeployerActionVariant = PerpDexDeployer.subDeployers, Hip3DeployActionVariant = PerpDexMeta subDeployers, TwapStateView = WebData2.twapStates)",
+   "source_kind": "published-crate generic instantiated over a packet model of the info-api views, compiled as a separate crate"
+  }
+ ],
+ "targets": [
+  "0x2ead7e0",
+  "0x2eafcb0",
+  "0x2eb29b0"
+ ],
+ "report": {
+  "collect_seq": "collect_seq"
+ },
+ "already_registered": [],
+ "expect_type": {
+  "0x2ead7e0": "OutcomeSubDeployerActionVariant",
+  "0x2eafcb0": "Hip3DeployActionVariant",
+  "0x2eb29b0": "TwapStateView"
+ }
+}

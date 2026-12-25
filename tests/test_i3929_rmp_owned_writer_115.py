@@ -27,7 +27,9 @@ class RmpOwnedWriter(unittest.TestCase):
         mine = [w for w in load_registry(ROOT)["windows"] if w["source"]["path"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertTrue(mine)
         for w in mine:
-            self.assertEqual((w["component"], w["dependency"]), ("foundation", "vendored-crates"))
+            # Windows that replaced an automatic copy entry keep that entry's component.
+            self.assertIn(w["component"], ("foundation", "risk", "dex-registry", "node-runtime"))
+            self.assertEqual(w["dependency"], "vendored-crates")
             self.assertEqual(w["end"], records[w["start"]]["end"])
 
 

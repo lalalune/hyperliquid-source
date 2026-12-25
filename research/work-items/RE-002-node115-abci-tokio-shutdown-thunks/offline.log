@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-002-node115-abci-tokio-shutdown-thunks/census.py --build
+source thunk _ZN5tokio7runtime4task3raw8shutdown17h16b3f6703ef31cc9E -> _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8shutdown17he5fbd6b907288631E offset 0
+0x15e5f30 -> 0x1488f70 node115-tokiocell-variant-1488f70 vtable 0x6402aa0 raw_equal_bytes 1 relocation_qualified True
+0x15e5f40 -> 0x1489190 node115-tokiocell-variant-1489190 vtable 0x6402960 raw_equal_bytes 1 relocation_qualified True
+0x15e5f50 -> 0x1489e20 node115-tokiocell-variant-1489e20 vtable 0x64022d0 raw_equal_bytes 1 relocation_qualified True
+0x15e5f60 -> 0x14898d0 node115-tokiocell-variant-14898d0 vtable 0x6402cd0 raw_equal_bytes 1 relocation_qualified True
+0x15e5f70 -> 0x14884f0 node115-tokiocell-variant-14884f0 vtable 0x6402910 raw_equal_bytes 1 relocation_qualified True
+0x15e5f90 -> 0x1488920 node115-tokiocell-variant-1488920 vtable 0x64024b0 raw_equal_bytes 1 relocation_qualified True
+0x15e5ff0 -> 0x14882d0 node115-tokiocell-variant-14882d0 vtable 0x6402640 raw_equal_bytes 1 relocation_qualified True
+0x15e6020 -> 0x14883e0 node115-tokiocell-variant-14883e0 vtable 0x6402780 raw_equal_bytes 1 relocation_qualified True
+0x15e6040 -> 0x1488e60 node115-tokiocell-variant-1488e60 vtable 0x6402be0 raw_equal_bytes 1 relocation_qualified True
+0x15e6080 -> 0x1489c10 node115-tokiocell-variant-1489c10 vtable 0x6402460 raw_equal_bytes 1 relocation_qualified True
+0x15e6090 -> 0x14880c0 node115-tokiocell-variant-14880c0 vtable 0x6402b90 raw_equal_bytes 1 relocation_qualified True
+0x15e60d0 -> 0x1488b40 node115-tokiocell-variant-1488b40 vtable 0x6402500 raw_equal_bytes 1 relocation_qualified True
+0x16bf660 -> 0x16b2a20 node115-tokiocell-variant-16b2a20 vtable 0x640aca0 raw_equal_bytes 1 relocation_qualified True
+0x16bf670 -> 0x16b3190 node115-tokiocell-variant-16b3190 vtable 0x640ac00 raw_equal_bytes 1 relocation_qualified True
+0x16bf6b0 -> 0x16b37d0 node115-tokiocell-variant-16b37d0 vtable 0x640aa20 raw_equal_bytes 1 relocation_qualified True
+0x16bf6f0 -> 0x16b35b0 node115-tokiocell-variant-16b35b0 vtable 0x640ac50 raw_equal_bytes 1 relocation_qualified True
+{"schema_version": 1, "target": "artifacts/node/115/hl-node", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)", "source_build": {"label": "hh", "harness": "research/work-items/RE-002-i3929-http-h2-hyper-tls-census/harness", "tokio_versions": ["1.53.1"]}, "window_prefix": "node115-abci-trt2-", "window_count": 16, "relocation_qualified_windows": 16, "total_bytes": 80, "raw_equal_bytes": 16, "stats": {"unregistered_5b_jmp": 217, "rejected_destination_not_harness_shutdown": 196, "rejected_destination_unregistered": 5, "accepted_shutdown": 16}}
+$ python3 research/work-items/RE-002-node115-abci-tokio-shutdown-thunks/census.py
+VERIFIED: 16 tokio raw::shutdown thunk windows, 80 B, 16 raw-equal B
+$ python3 register.py
+16 windows 80 bytes

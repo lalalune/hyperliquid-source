@@ -1,0 +1,14 @@
+[package]
+name = "kzg_scalar_bin"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "kzg_scalar_bin"
+path = "src/main.rs"
+
+[dependencies]
+revm-context-interface = "=19.0.3"
+tikv-jemallocator = "=0.6.0"
+revm-precompile = { version = "=36.0.3", default-features = false, features = ["std", "blst", "secp256k1", "portable"] }

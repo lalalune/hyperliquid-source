@@ -30,3 +30,24 @@ $ python3 tools/run_tests.py --only tests/test_fees_builder_vtables_115.py
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== 2026-12-19 rerun with explicit -C codegen-units=16 (fees-lead); without it 0x6452bc8 was callee-differs, see above ==
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/builders/build_compare.py
+{"tag": "fees-builder-vtables-split", "objects": 27, "paired_compiled_functions": 381, "node_functions": 2158, "node_functions_with_data": {"different": 529, "equal": 346, "callee": 61, "open": 6}, "bytes": {"callee .data.rel.ro": 2944, "equal .data": 2440, "equal .data.rel.ro": 5104, "equal .rodata": 16958, "open .rodata": 112}}
+{"tag": "fees-builder-vtables-single", "objects": 26, "paired_compiled_functions": 380, "node_functions": 2156, "node_functions_with_data": {"equal": 341, "callee": 65, "open": 6, "different": 528}, "bytes": {"callee .data.rel.ro": 3008, "equal .data": 2440, "equal .data.rel.ro": 5040, "equal .rodata": 16948, "open .rodata": 112}}
+0x64503a0 equal | single crate: callee
+0x64526c0 equal | single crate: equal
+0x6452ba8 equal | single crate: equal
+0x6452bc8 equal | single crate: equal
+0x2d48450 equal | single crate: callee
+0x2d48b00 equal | single crate: callee
+0x4301aa0 equal | single crate: not paired
+0x2e21fb0 equal | single crate: equal
+0x2c7c7e0 equal | single crate: equal
+0x22f4a30 equal | single crate: equal
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/builders/check.py
+decoded vtables: 4; equal with Addr in its own crate: 4 (0x64503a0 0x64526c0 0x6452ba8 0x6452bc8); one-crate control: 3; 0x22f4a30 <&Vec<SubBuilder> as Debug>::fmt equal
+OK
+$ python3 tools/run_tests.py --only tests/test_fees_builder_vtables_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

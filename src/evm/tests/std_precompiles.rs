@@ -272,21 +272,21 @@ fn modexp_0x05_multi_limb_vectors_and_spec_boundaries() {
     );
     // On Osaka, exp_len > 1024 fails with EIP-7823 limit (after < 500 OOG precheck).
     assert_eq!(run_modexp_osaka(&huge_exp, MODEXP_OSAKA_MIN_GAS - 1), PrecompileResult::OutOfGas);
-    assert_eq!(run_modexp_osaka(&huge_exp, MODEXP_OSAKA_MIN_GAS), PrecompileResult::Failed);
+    assert!(matches!(run_modexp_osaka(&huge_exp, MODEXP_OSAKA_MIN_GAS), PrecompileResult::Failed(Some(_))));
 
     // 6. Berlin base_len > u64::MAX or mod_len > u64::MAX -> Failed (0x5c09b5f).
     let mut huge_base = [0u8; 96];
     huge_base[0..32].copy_from_slice(&U256([0, 1, 0, 0]).to_be_bytes());
     assert_eq!(run_modexp_berlin(&huge_base, 199), PrecompileResult::OutOfGas);
-    assert_eq!(run_modexp_berlin(&huge_base, 200), PrecompileResult::Failed);
+    assert!(matches!(run_modexp_berlin(&huge_base, 200), PrecompileResult::Failed(Some(_))));
 
     // 7. EIP-7823 rejects 1025 on ANY of base_len, exp_len, mod_len on Osaka/Amsterdam.
     for field in 0..3 {
         let mut hdr = [0u8; 96];
         hdr[field * 32..(field + 1) * 32]
             .copy_from_slice(&U256::from_u64(MODEXP_OSAKA_MAX_LEN + 1).to_be_bytes());
-        assert_eq!(run_modexp(HyperEvmSpecId::Osaka, &hdr, 500), PrecompileResult::Failed);
-        assert_eq!(run_modexp(HyperEvmSpecId::Amsterdam, &hdr, 500), PrecompileResult::Failed);
+        assert!(matches!(run_modexp(HyperEvmSpecId::Osaka, &hdr, 500), PrecompileResult::Failed(Some(_))));
+        assert!(matches!(run_modexp(HyperEvmSpecId::Amsterdam, &hdr, 500), PrecompileResult::Failed(Some(_))));
     }
 }
 
@@ -352,12 +352,12 @@ fn blake2f_0x09_vectors_sigma_wraparound_and_precedence() {
     // 3. Precedence check via HyperEvmPrecompiles::run: len != 213 -> Failed; gas < rounds -> OOG before flag.
     let mut pre = HyperEvmPrecompiles { spec: HyperEvmSpecId::Cancun, read_provider: None };
     let addr = precompile_addr(0x09);
-    assert_eq!(pre.run(&addr, &[0u8; 212], 0), Ok(PrecompileResult::Failed));
+    assert!(matches!(pre.run(&addr, &[0u8; 212], 0), Ok(PrecompileResult::Failed(Some(_)))));
     let mut bad = vec![0u8; 213];
     bad[3] = 10;
     bad[212] = 0xff;
     assert_eq!(pre.run(&addr, &bad, 9), Ok(PrecompileResult::OutOfGas));
-    assert_eq!(pre.run(&addr, &bad, 10), Ok(PrecompileResult::Failed));
+    assert!(matches!(pre.run(&addr, &bad, 10), Ok(PrecompileResult::Failed(Some(_)))));
 }
 
 #[test]
@@ -387,10 +387,7 @@ fn scaled_precompile_dispatch_scales_0x05_and_0x09_by_10x_per_node115() {
         scaled_prague.run(&precompile_addr(0x05), &over_cap, 4999),
         Ok(PrecompileResult::OutOfGas)
     );
-    assert_eq!(
-        scaled_prague.run(&precompile_addr(0x05), &over_cap, 5000),
-        Ok(PrecompileResult::Failed)
-    );
+    assert!(matches!(scaled_prague.run(&precompile_addr(0x05), &over_cap, 5000), Ok(PrecompileResult::Failed(None))));
 
     // 0x09 BLAKE2F scaled: rounds=12 needs 120 gas (119 / 10 = 11 -> OOG; 120 / 10 = 12 -> 120).
     let mut b2_inp = vec![0u8; 213];
@@ -418,10 +415,7 @@ fn scaled_precompile_dispatch_scales_0x05_and_0x09_by_10x_per_node115() {
         scaled_prague.run(&precompile_addr(0x09), &b2_inp, 119),
         Ok(PrecompileResult::OutOfGas)
     );
-    assert_eq!(
-        scaled_prague.run(&precompile_addr(0x09), &b2_inp, 120),
-        Ok(PrecompileResult::Failed)
-    );
+    assert!(matches!(scaled_prague.run(&precompile_addr(0x09), &b2_inp, 120), Ok(PrecompileResult::Failed(None))));
 }
 
 #[test]
@@ -575,12 +569,14 @@ fn evm_bytecode_staticcall_executes_0x03_0x05_and_0x09_end_to_end() {
     st_fail.set_account(ALICE, EvmAccountRecord { nonce: 0, balance: 10u128.pow(20), code_hash: [0; 32] });
     let out_fail = run_single_tx(&mut st_fail, HyperEvmSpecId::Osaka, false, precompile_addr(0x09), vec![0u8; 10], 100_000)
         .expect("invalid blake2f input halts frame instead of aborting block");
-    assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
+    assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure(Some(evm::PrecompileError::Blake2WrongLength))));
 }
 
 #[test]
-fn unimplemented_precompiles_still_fail_honestly_with_fatal() {
-    let unimplemented: &[u8] = &[0x0a, 0x0f];
+fn all_18_standard_precompiles_are_implemented_and_never_return_fatal() {
+    let mut all_addrs: Vec<Address> = (0x01..=0x11u8).map(precompile_addr).collect();
+    all_addrs.push(evm::p256::P256VERIFY_ADDRESS);
+    assert_eq!(all_addrs.len(), 18);
 
     for scaled_active in [false, true] {
         let mut pre = HyperEvmPrecompiles {
@@ -589,13 +585,12 @@ fn unimplemented_precompiles_still_fail_honestly_with_fatal() {
         }
         .with_scaled(scaled_active);
 
-        for &last in unimplemented {
-            let addr = precompile_addr(last);
-            assert!(pre.is_precompile(&addr), "0x{last:02x} must remain registered");
-            assert_eq!(
-                pre.run(&addr, &[], 1_000_000),
-                Err(Fatal::UnimplementedPrecompile(addr)),
-                "0x{last:02x} (scaled={scaled_active}) must still return Fatal::UnimplementedPrecompile"
+        for addr in &all_addrs {
+            assert!(pre.is_precompile(addr), "{addr:02x?} must be registered on Osaka");
+            let res = pre.run(addr, &[], 3_000_000);
+            assert!(
+                !matches!(res, Err(Fatal::UnimplementedPrecompile(_))),
+                "{addr:02x?} (scaled={scaled_active}) must be implemented inline, got {res:?}"
             );
         }
     }

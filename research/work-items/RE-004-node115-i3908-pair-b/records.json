@@ -1,0 +1,265 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_sha256": "5a1abe1bfc4b517b1f491b71af97073bb8e1509cfb81d5f11034096c6a6330c2",
+  "caller_0x42018f5": "e8d6d4b6ff",
+  "personality_sha256": "fc2600274388c9ee5a7c1aec72fae9aebbb6dffb18ee91059e8b3679ec92d677",
+  "rela_dyn": [
+    [
+      "0x64df498",
+      8,
+      "0x141e264"
+    ],
+    [
+      "0x64df830",
+      8,
+      "0x1680c10"
+    ],
+    [
+      "0x64efa28",
+      8,
+      "0x5cad7b0"
+    ]
+  ],
+  "windows": [
+    {
+      "protected_call_destination_pad": [
+        [
+          "0x37bf7f9",
+          "0x64df830",
+          "0x37bf813"
+        ],
+        [
+          "0x37bf809",
+          "0x64df498",
+          "0x37bf811"
+        ]
+      ],
+      "id": "node115-assets-a-perp-amounts-37bf640",
+      "member": "assets_a_fold_bin.assets_a_fold_l1.assets_a_fold_l1.4f2b814d830af5be-cgu.1.rcgu.o.rcgu.o",
+      "object_sha256": "c95b5a41c0d0c428fb83d70ca63bf42db5a27ff860a7fceceab7d01af646c7d3",
+      "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h969d896124099c07E",
+      "source_sha256": "b095a79f4baf7c347414ce513c251cdd528f92e899d06699d9bdad6537b96be0",
+      "target_text_sha256": "4b0737c83b638067b9677c8f268a45050f5e431278165065e4d127d3c8797856",
+      "text_xrefs": {
+        "142": [
+          "_ZN16assets_a_fold_l14qtys16DECIMAL_DIVISORS17hb518a9e1c15303deE",
+          "0x7c8b68"
+        ],
+        "276": [
+          "_rjem_malloc",
+          "0x64df480"
+        ],
+        "305": [
+          "memcpy",
+          "0x64df508"
+        ],
+        "437": [
+          "anon.3e1a5507b5c39bdc0a88d7b2fc37c21f.1.llvm.9264760961331797084",
+          "0x64768a8"
+        ],
+        "443": [
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "0x64df830"
+        ],
+        "459": [
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "0x64df498"
+        ],
+        "487": [
+          "_Unwind_Resume",
+          "0x63f0a50"
+        ]
+      },
+      "raw_text_equal": 465,
+      "header_row": "000cc202704b6700",
+      "target": {
+        "fde": "0x12135b0",
+        "cie": "0x103d604",
+        "start": "0x37bf640",
+        "end": "0x37bf82b",
+        "lsda": "0x2caa0c"
+      },
+      "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "target_fde": "4c000000b05f1d0088c05a02eb010000044b740bff410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020399010e38410e30420e28420e20420e18420e10410e08410e70",
+      "target_lsda_aligned": "ffff011600b2030000b2030dd30300c1030ed10300cf031c00000000",
+      "object_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "object_fde": "500000002400000000000000eb0100000400000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020399010e38410e30420e28420e20420e18420e10410e08410e7000000000",
+      "object_lsda_aligned": "ffff011600b2030000b2030dd30300c1030ed10300cf031c00000000",
+      "object_eh_offsets": [
+        44,
+        76
+      ],
+      "object_pc32": [
+        [
+          63,
+          "DW.ref.rust_eh_personality",
+          0
+        ],
+        [
+          84,
+          "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h969d896124099c07E",
+          0
+        ],
+        [
+          93,
+          "GCC_except_table0",
+          0
+        ]
+      ],
+      "object_dw_ref": "R_X86_64_64 rust_eh_personality + 0",
+      "sites": [
+        [
+          0,
+          434,
+          0,
+          0
+        ],
+        [
+          434,
+          13,
+          467,
+          0
+        ],
+        [
+          449,
+          14,
+          465,
+          0
+        ],
+        [
+          463,
+          28,
+          0,
+          0
+        ]
+      ],
+      "lsda_bytes": 26,
+      "comparison": "padding",
+      "rejected_single_bit_changes": {
+        "lsda": 208,
+        "cfi": 504,
+        "range": 32,
+        "cie_initial_cfi": 40,
+        "alignment": 16,
+        "PC32_addend_63": 64,
+        "PC32_addend_84": 64,
+        "PC32_addend_93": 64
+      }
+    },
+    {
+      "protected_call_destination_pad": [
+        [
+          "0x3d6ee89",
+          "0x37bf640",
+          "0x3d6eebc"
+        ]
+      ],
+      "id": "node115-assets-a-perp-amounts-3d6edd0",
+      "member": "assets_a_fold_bin.assets_a_fold_l1.assets_a_fold_l1.4f2b814d830af5be-cgu.2.rcgu.o.rcgu.o",
+      "object_sha256": "4382e6ddf0d8f77ea4660e237239320f0f5cdb98e9c28a10a3307d9522004892",
+      "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc36622a3aa6fc72bE",
+      "source_sha256": "5e8c576567af077c6f5a2d4afb08dd6e3f6f1ffa30836e20f4e4b0a8f1283022",
+      "target_text_sha256": "73661eb88c1be160412c9b8d205be326cda0d249fb2e4dc36819a1d7b2f87ed4",
+      "text_xrefs": {
+        "89": [
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "0x64df498"
+        ],
+        "109": [
+          "_rjem_malloc",
+          "0x64df480"
+        ],
+        "186": [
+          "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h969d896124099c07E",
+          "0x37bf640"
+        ],
+        "232": [
+          "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "0x64df498"
+        ],
+        "245": [
+          "_ZN4core3ptr79drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$f64$RP$$GT$$GT$17h297787893daae60cE.llvm.5339290631033582906",
+          "0x3d963b0"
+        ],
+        "253": [
+          "_Unwind_Resume",
+          "0x63f0a50"
+        ]
+      },
+      "raw_text_equal": 234,
+      "header_row": "90031d0390176c00",
+      "target": {
+        "fde": "0x12601d0",
+        "cie": "0x103d604",
+        "start": "0x3d6edd0",
+        "end": "0x3d6eed1",
+        "lsda": "0x3070e0"
+      },
+      "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "target_fde": "3c000000d02b2200f8ebb0020101000004ff6e0aff420e10420e18420e20410e28440e6083058c048e038f0202cb0e28410e20420e18420e10420e08410e6000",
+      "target_lsda_aligned": "ffff011000ae010000ae0110ec0100be01430000",
+      "object_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "object_fde": "3c0000002400000000000000010100000400000000420e10420e18420e20410e28440e6083058c048e038f0202cb0e28410e20420e18420e10420e08410e6000",
+      "object_lsda_aligned": "ffff011000ae010000ae0110ec0100be01430000",
+      "object_eh_offsets": [
+        120,
+        152
+      ],
+      "object_pc32": [
+        [
+          139,
+          "DW.ref.rust_eh_personality",
+          0
+        ],
+        [
+          160,
+          "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc36622a3aa6fc72bE",
+          0
+        ],
+        [
+          169,
+          "GCC_except_table0",
+          0
+        ]
+      ],
+      "object_dw_ref": "R_X86_64_64 rust_eh_personality + 0",
+      "sites": [
+        [
+          0,
+          174,
+          0,
+          0
+        ],
+        [
+          174,
+          16,
+          236,
+          0
+        ],
+        [
+          190,
+          67,
+          0,
+          0
+        ]
+      ],
+      "lsda_bytes": 20,
+      "comparison": "equal",
+      "rejected_single_bit_changes": {
+        "lsda": 160,
+        "cfi": 344,
+        "range": 32,
+        "cie_initial_cfi": 40,
+        "PC32_addend_139": 64,
+        "PC32_addend_160": 64,
+        "PC32_addend_169": 64
+      }
+    }
+  ],
+  "summary": {
+    "windows": 2,
+    "fde_target_bytes": 144,
+    "equal_lsda_bytes": 46,
+    "rejected": 1760
+  }
+}

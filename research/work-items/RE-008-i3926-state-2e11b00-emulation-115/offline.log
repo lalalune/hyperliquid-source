@@ -1,0 +1,33 @@
+binary sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ok
+fdes verified=39 primary=0x2e11b00..0x2e13c3a (8506 B) readelf_wf=ok
+decode insns=1652 main_non_nop=1500 nops=36 unwind=116 unwind_start=0x2e13a53 ok
+anchors relative=20 locations=5 rodata=6 ok
+vectors verified=26 poison_checked=3x(0xA5,0x00,0xCC) reachable_covered=1427/1427 (100.0%, invariant_unreachable=73, nops=36, unwind=116) total_steps=46520 sha256=302cc4b99610618cc6e5a0dbc66ffdd7253c464a6f9950a7be9c6db0ce151d51 ok
+elf_mutant E01 va=0x2e1246f vector=v02_lag_boundary_30000_home_alert killed=semantic ok (raise disconnect threshold 30_000 -> 30_001)
+elf_mutant E02 va=0x2e12475 vector=v02_lag_boundary_30000_home_alert killed=semantic ok (tighten disconnect lag check >= -> >)
+elf_mutant E03 va=0x2e12dad vector=v01_healthy_baseline killed=semantic ok (shrink next_proposers window 20 -> 19)
+elf_mutant E04 va=0x2e1301c vector=v01_healthy_baseline killed=semantic ok (shift validator_set_round finality offset +2000 -> +2001)
+elf_mutant E05 va=0x2e13039 vector=v09_negative_horizon_exec_wins_err_20 killed=semantic ok (shift execution_round finality offset +200 -> +201)
+elf_mutant E06 va=0x2e13086 vector=v09_negative_horizon_exec_wins_err_20 killed=semantic ok (invert max to min in final_until selection)
+elf_mutant E07 va=0x2e130ad vector=v10_final_until_i64_max_clamp killed=semantic ok (invert i64::MAX clamp on final_until)
+elf_mutant E08 va=0x2e1368d vector=v01_healthy_baseline killed=semantic ok (corrupt metric id 0x16 -> 0x15)
+elf_mutant E09 va=0x2e1248a vector=v04_jailed_source_and_dest_filtered killed=semantic ok (invert jailed_validators present check)
+elf_mutant E10 va=0x2e12a76 vector=v02_lag_boundary_30000_home_alert killed=semantic ok (invert source == home_validator predicate)
+elf_mutant E11 va=0x2e11c06 vector=v01_healthy_baseline killed=semantic ok (invert validators Ok/Err branch to skip body on Ok)
+elf_mutant E12 va=0x2e13582 vector=v12_liner_rotate_hourly_flush_ok_and_once_init killed=semantic ok (invert DailyLiner extra_flush guard)
+elf_mutants killed=12/12 objdump_verified=12/12 fault_kills=0 ok
+rust_baseline isolated_test=state_2e11b00_emulation_115 rc=0 ok
+rust_mutant R01 rc=101 killed ok (raise DISCONNECTED_ROUND_GAP 30_000 -> 30_001)
+rust_mutant R02 rc=101 killed ok (tighten disconnect lag check >= -> >)
+rust_mutant R03 rc=101 killed ok (shrink NEXT_PROPOSERS_WINDOW 20 -> 19)
+rust_mutant R04 rc=101 killed ok (corrupt VALIDATOR_SET_FINAL_OFFSET 2_000 -> 2_001)
+rust_mutant R05 rc=101 killed ok (corrupt EXECUTION_FINAL_OFFSET 200 -> 201)
+rust_mutant R06 rc=101 killed ok (flip max to min in compute_final_until)
+rust_mutant R07 rc=101 killed ok (corrupt EXPENSIVE_STATUS_METRIC_ID 0x16 -> 0x15)
+rust_mutant R08 rc=101 killed ok (drop peer_last_rounds entry(source).or_default() mutation)
+rust_mutant R09 rc=101 killed ok (drop dest == home_validator half of home alert check)
+rust_mutant R10 rc=101 killed ok (weaken extra_flush && global_extra_flush to ||)
+rust_mutant R11 rc=101 killed ok (replace saturating_add with wrapping_add in next_proposers)
+rust_mutant R12 rc=101 killed ok (invert Chain::Local guard in check_non_local_chain)
+rust_mutants killed=12/12 ok
+summary status=PASS vectors=26 reachable_covered=1427/1427 elf_mutants=12 rust_mutants=12

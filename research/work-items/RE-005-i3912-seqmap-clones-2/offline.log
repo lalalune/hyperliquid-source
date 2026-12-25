@@ -1,0 +1,59 @@
+$ readlink /tmp/node115-re005-i3912-seqmap-clones-2
+<checkout>
+$ (cd /tmp/node115-re005-i3912-seqmap-clones-2/research/work-items/RE-005-i3912-seqmap-clones-2/harness && RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" CARGO_TARGET_DIR=<scratch> cargo +1.95.0 build --release --offline --locked --config profile.release.package.family_c.codegen-units=6 --config profile.release.package.family_d.codegen-units=7)
+   Compiling family_d v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones-2/harness/d)
+   Compiling family_b_bin v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones-2/harness/b)
+error: linking with `cc` failed: exit status: 1
+          collect2: error: ld returned 1 exit status
+(linker diagnostics omitted: 42 lines; the final link fails on the jemalloc symbols, the compared post-ThinLTO objects are written before it)
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+$ python3 research/work-items/RE-005-i3912-seqmap-clones-2/clones.py --write <scratch>/release/deps --build dcgu7 --reset
+2 windows 882 bytes 792 raw-equal 2 bodies {'dcgu7': {'registered': 22, 'operand': 0, 'not clone code': 689, 'stored by an earlier build': 0}}
+  foundation vendored-crates dcgu7 2 windows 882 bytes
+$ python3 research/work-items/RE-005-i3912-seqmap-clones-2/clones.py --verify --rebuild <scratch>/release/deps --build dcgu7
+rebuild dcgu7 reproduces 2 windows
+2 windows 882 bytes 792 raw-equal 2 bodies {'dcgu7': {'registered': 22, 'operand': 0, 'not clone code': 689, 'stored by an earlier build': 0}}
+  foundation vendored-crates dcgu7 2 windows 882 bytes
+$ (cd /tmp/node115-re005-i3912-seqmap-clones-2/research/work-items/RE-005-i3912-seqmap-clones-2/harness && RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" CARGO_TARGET_DIR=<scratch> cargo +1.95.0 build --release --offline --locked --config profile.release.package.family_c.codegen-units=6 --config profile.release.package.family_d.codegen-units=3)
+   Compiling family_d v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones-2/harness/d)
+   Compiling family_b_bin v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones-2/harness/b)
+error: linking with `cc` failed: exit status: 1
+          collect2: error: ld returned 1 exit status
+(linker diagnostics omitted: 42 lines; the final link fails on the jemalloc symbols, the compared post-ThinLTO objects are written before it)
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+$ python3 research/work-items/RE-005-i3912-seqmap-clones-2/clones.py --write <scratch>/release/deps --build dcgu3
+3 windows 1483 bytes 1351 raw-equal 3 bodies {'dcgu7': {'registered': 22, 'operand': 0, 'not clone code': 689, 'stored by an earlier build': 0}, 'dcgu3': {'registered': 8, 'operand': 0, 'not clone code': 667, 'stored by an earlier build': 0}}
+  foundation rust-alloc dcgu3 1 windows 601 bytes
+  foundation vendored-crates dcgu7 2 windows 882 bytes
+$ python3 research/work-items/RE-005-i3912-seqmap-clones-2/clones.py --verify --rebuild <scratch>/release/deps --build dcgu3
+rebuild dcgu3 reproduces 1 windows
+3 windows 1483 bytes 1351 raw-equal 3 bodies {'dcgu7': {'registered': 22, 'operand': 0, 'not clone code': 689, 'stored by an earlier build': 0}, 'dcgu3': {'registered': 8, 'operand': 0, 'not clone code': 667, 'stored by an earlier build': 0}}
+  foundation rust-alloc dcgu3 1 windows 601 bytes
+  foundation vendored-crates dcgu7 2 windows 882 bytes
+
+Sweep, same harness and path, family_c 6, family_d codegen-units N, output of clones.py --write <objdir> --build dcguN --reset (first line, then the windows it finds):
+== 7
+2 windows 882 bytes 792 raw-equal 2 bodies {'dcgu7': {'registered': 22, 'operand': 0, 'not clone code': 689, 'stored by an earlier build': 0}}
+0x4ed0440 441 <indexmap::map::IndexMap<alloc::string::String, serde_json::value::Value> as core::clone::Clone>::cl
+0x4ed25d0 441 <family_b::exch::SeqMap<family_b::Address, alloc::collections::vec_deque::VecDeque<u64>> as core::cl
+== 3
+1 windows 601 bytes 559 raw-equal 1 bodies {'dcgu3': {'registered': 8, 'operand': 0, 'not clone code': 667, 'stored by an earlier build': 0}}
+0x5b528b0 601 <[indexmap::Bucket<family_b::User, family_b::book::FeeUserState>] as alloc::slice::SpecCloneIntoVec<
+== 1
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu1': {'registered': 1, 'operand': 0, 'not clone code': 279, 'stored by an earlier build': 0}}
+== 2
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu2': {'registered': 1, 'operand': 0, 'not clone code': 649, 'stored by an earlier build': 0}}
+== 4
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu4': {'registered': 9, 'operand': 0, 'not clone code': 833, 'stored by an earlier build': 0}}
+== 6
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu6': {'registered': 11, 'operand': 0, 'not clone code': 681, 'stored by an earlier build': 0}}
+== 8
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu8': {'registered': 9, 'operand': 0, 'not clone code': 707, 'stored by an earlier build': 0}}
+== 9
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu9': {'registered': 11, 'operand': 0, 'not clone code': 767, 'stored by an earlier build': 0}}
+== 10
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu10': {'registered': 11, 'operand': 0, 'not clone code': 783, 'stored by an earlier build': 0}}
+== 12
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu12': {'registered': 11, 'operand': 0, 'not clone code': 786, 'stored by an earlier build': 0}}
+== 16
+0 windows 0 bytes 0 raw-equal 0 bodies {'dcgu16': {'registered': 11, 'operand': 0, 'not clone code': 786, 'stored by an earlier build': 0}}

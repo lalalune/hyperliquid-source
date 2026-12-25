@@ -1,0 +1,22 @@
+RE-011 #3918 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bash research/work-items/RE-011-node115-m-evm-a/replay.sh
+account 0x3c29062 e8f9091200 -> 0x3d49a60 0x3d4a1e5 1925 8d0f56026d9f62c5080b6945256650634ee56745ca79765e19827eb07844f9ce
+STT_FUNC extent-mismatch 1918 8d32019f64773242ed8dc323309295b859abb6fad2db134b0ec31c3529c85781 relocations 38
+decision 0x3d49fec 49 instructions bt@0x3d49ffb bt@0x3d4a019 destroy@0x3d4a034 add@0x3d4a06a write@0x3d4a091
+decision 0x4bb 48 instructions bt@0x4d8 bt@0x560 add@0x584 write@0x5ab destroy@0x636
+equal sink and ordered stores 1856 [(('destroy', 0), 128), (('write', 0), 928), (('write', 1), 464), (('write', 2), 336)]
+caught both mask flips and carry inversion in each image
+code 0x3c28d10 e8dbfd1100 -> 0x3d48af0 0x3d4926c 1916 b87fd6d71c5e1cb41f7e48a13f14348e5363fc35cb67d5e238fe2717e5cab47f
+STT_FUNC extent-mismatch 1883 f98dae3e2a62a677633a67959b59d5438db938eff17f1539d49daa78857253e6 relocations 38
+decision 0x3d49068 49 instructions bt@0x3d49077 bt@0x3d49095 destroy@0x3d490b0 add@0x3d490e6 write@0x3d4910d
+decision 0x49f 48 instructions bt@0x4bc bt@0x544 add@0x568 write@0x58f destroy@0x614
+equal sink and ordered stores 1856 [(('destroy', 0), 128), (('write', 0), 928), (('write', 1), 464), (('write', 2), 336)]
+caught both mask flips and carry inversion in each image
+slot 0x3c28a6b e800081200 -> 0x3d49270 0x3d49a55 2021 6c3aebb518b1065c43182057954a224b807c6e46fa1b7c1e997f068fd836b6dd
+STT_FUNC extent-mismatch 1948 3cdad93024f5518e8a4e698cbd2ca0fef6f99acabc95b467d556bade4a3d9000 relocations 38
+decision 0x3d4988b 48 instructions bt@0x3d49896 bt@0x3d498b8 destroy@0x3d498d3 add@0x3d4990f write@0x3d49937
+decision 0x54a 47 instructions bt@0x565 bt@0x5a7 add@0x5cb write@0x5f2 destroy@0x67d
+equal sink and ordered stores 1856 [(('destroy', 0), 128), (('write', 0), 928), (('write', 1), 464), (('write', 2), 336)]
+caught both mask flips and carry inversion in each image
+slot+192 -> 0x35bfa90 prior search reproduced 3091e859c4478fcf1c4a82ac823f537e4247eebda8e7fcc308bd84b2aed410f5 386/389 raw 385/385 excluding GOTPCREL [60,64)
+no new registered windows

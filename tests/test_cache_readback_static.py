@@ -205,5 +205,46 @@ class AuthenticatedCacheReadbackTest(unittest.TestCase):
             readback.authenticate(mutate(self.capture, 0x298A490, 0x54))
 
 
+class NativeWidthGuardTest(unittest.TestCase):
+    def test_memory_displacement_is_disp32(self):
+        for operand in ("QWORD PTR [rax+0x100000000]",
+                        "QWORD PTR [rax+0xffffffffffffffff]",
+                        "QWORD PTR [rax-0x80000001]",
+                        "QWORD PTR [rip+0x80000000]",
+                        "QWORD PTR [rip+0xffffffff7fffffff]",
+                        "QWORD PTR [rip+0x10000000000000000]"):
+            with self.assertRaises(ValueError, msg=operand):
+                readback.parse_memory(operand)
+        self.assertEqual(
+            readback.parse_memory("QWORD PTR [rip+0x7fffffff]")["disp"],
+            0x7FFFFFFF)
+        self.assertEqual(
+            readback.parse_memory("QWORD PTR [rax-0x80000000]")["disp"],
+            -0x80000000)
+        # objdump prints negative rip displacements as 64-bit hex.
+        for disp in (0xFFFFFFFFFF01B690, 0xFFFFFFFF80000000):
+            self.assertEqual(
+                readback.parse_memory("QWORD PTR [rip+%#x]" % disp)["disp"],
+                disp)
+        # Absolute [0x<va>] form keeps the full printed VA.
+        self.assertEqual(
+            readback.parse_memory("QWORD PTR [0x555555554000]")["disp"],
+            0x555555554000)
+
+    def test_word_widths_are_exact_ints(self):
+        class Name(str):
+            pass
+
+        for name, cap in (("C0", 8.0), ("C0", True), (Name("C0"), 8)):
+            with self.assertRaises(ValueError):
+                readback.word_value(name, cap)
+        with self.assertRaises(ValueError):
+            readback.mapped_bits(("C0", 0, 0, readback.FULL64), 1, 64.0)
+        self.assertEqual(readback.word_value("C0", 8), ("C0", 0, 0, 0xFF))
+        self.assertEqual(
+            readback.mapped_bits(("C0", 0, 0, readback.FULL64), 1, 64),
+            [0])
+
+
 if __name__ == "__main__":
     unittest.main()

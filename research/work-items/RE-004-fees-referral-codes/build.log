@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a
+0000000000000000 00000000000005a5 T <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<user::maps::Iter<alloc::string::String, user::User>>
+b
+0000000000000000 00000000000005a5 T <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<user::maps::Iter<alloc::string::String, user::User>>
+running 2 tests
+test tests::iterator_layout ... ok
+test tests::sequence_boundary_and_wrap ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+plain
+0000000000000000 00000000000005a5 T <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<user::maps::Iter<alloc::string::String, user::User>>

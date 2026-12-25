@@ -62,3 +62,16 @@ instructions target 88 compiled 88
  mov QWORD PTR [rsp+X],r14
 +mov QWORD PTR [rsp+X],r13
  lea rdi,[rsp+X]
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-wei-two-leg-settle/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-wei-two-leg-settle $T/x86_64-unknown-linux-gnu/release/deps
+0x2c619b0 371 node115-re004-wei-settle-assets-2c619b0 ok _ZN8hl_ws_l12wr3Eng6settle17h6257361bde647852E 8
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-wei-two-leg-settle/census.py --verify --rebuild
+   Compiling hl_ws_bin v0.0.0 (research/work-items/RE-004-node115-wei-two-leg-settle/harness/bin)
+    Finished `release` profile [optimized] target(s) in 3.76s
+Verified 2 complete first-party assets FDE(s) (742 B, raw_equal=693 B / 93.40%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-wei-two-leg-settle
+RE-004-node115-wei-two-leg-settle first-party locations 1 without harness code 0

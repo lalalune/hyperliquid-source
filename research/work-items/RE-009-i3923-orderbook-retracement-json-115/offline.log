@@ -1,0 +1,36 @@
+$ python3 -B research/work-items/RE-009-i3923-orderbook-retracement-json-115/verify.py --rebuild --self-test
+rebuild: 6 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2d37650
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2d37660
+control rejected: dropped relocation: bytes or extent differ at 0x2d37650
+control rejected: wrong constant: constant at 0x2d37773
+control rejected: wrong callee: destination at 0x2d37730
+control rejected: duplicate window: duplicate window
+orderbook: 3 windows, 2832 bytes, 2621 raw-equal, 0 differences outside relocation fields
+vendored-crates: 3 windows, 2736 bytes, 2538 raw-equal, 0 differences outside relocation fields
+calls: 75, of which 75 reach a callee this build also reproduces
+callees not reproduced here: 
+
+$ python3 -B research/work-items/RE-009-i3923-orderbook-retracement-json-115/variant.py
+variant: Freeze payloads (Decibps(u64), Px<M>(NonZeroU64))
+  Serialize for Retracement<M> {Pct, Px}, pretty JSON: 944 bytes, matches none
+  Serialize for Retracement<M> {Pct, Px}, pretty JSON: 944 bytes, matches none
+  serde_json serialize_newtype_variant, Retracement variant Pct: 912 bytes, matches none
+  serde_json serialize_newtype_variant, Retracement variant Pct: 912 bytes, matches none
+variant: Cell payloads (Decibps(Cell<u64>), Px<M>(Cell<u64>))
+  Serialize for Retracement<M> {Pct, Px}, pretty JSON: 944 bytes, matches 0x2d37650 0x38cb230 0x5a1ee60
+  Serialize for Retracement<M> {Pct, Px}, pretty JSON: 944 bytes, matches 0x2d37650 0x38cb230 0x5a1ee60
+  serde_json serialize_newtype_variant, Retracement variant Pct: 912 bytes, matches 0x2cefcf0 0x37be950 0x59dc980
+  serde_json serialize_newtype_variant, Retracement variant Pct: 912 bytes, matches none
+
+$ python3 -B research/work-items/RE-009-i3923-orderbook-retracement-json-115/callers.py
+0x2d37650 <- call 0x2d38154 in 0x2d38000 (777 B) <- call 0x23fbe83 in 0x23fbba0
+0x2d37650 <- call 0x2d38df4 in 0x2d38ca0 (777 B) <- call 0x23fb5a3 in 0x23fb2c0
+0x38cb230 <- call 0x38d0de1 in 0x38d0970 (2263 B) <- call 0x4628f7d in 0x4628bc0
+0x38cb230 <- call 0x38d16c1 in 0x38d1250 (2263 B) <- call 0x46197bd in 0x4619400
+0x5a1ee60 <- call 0x5a1f49f in 0x5a1f310 (852 B) <- call 0x5918933 in 0x5918650
+0x5a1ee60 <- call 0x5a1ff2f in 0x5a1fda0 (852 B) <- call 0x5918f33 in 0x5918c50
+0x2cefcf0 <- jmp 0x2d3774b in 0x2d37650 (944 B) <- call 0x2d38154 in 0x2d38000, call 0x2d38df4 in 0x2d38ca0
+0x37be950 <- jmp 0x38cb32b in 0x38cb230 (944 B) <- call 0x38d0de1 in 0x38d0970, call 0x38d16c1 in 0x38d1250
+0x59dc980 <- jmp 0x5a1ef5b in 0x5a1ee60 (944 B) <- call 0x5a1f49f in 0x5a1f310, call 0x5a1ff2f in 0x5a1fda0

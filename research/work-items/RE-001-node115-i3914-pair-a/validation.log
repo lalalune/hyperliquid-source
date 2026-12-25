@@ -1,0 +1,195 @@
+RE-001-node115-i3914-pair-a  Linux x86-64 node #115  l1-shared
+Base c46f43fc0e5afb0a7209083e0039c82aabd73194
+Working directory = repository root. Local checkout paths redacted.
+$ p=research/work-items/RE-001-node115-i3914-pair-a
+$ bash "$p/replay.sh"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a3ba8139eebaa5bec5ff2185d2688a8552e8014a397ef130af523be09b239909  /usr/lib/libjemalloc.so
+fd8eb585c38677c7ddfa23d7fb39920b29c539a0f3b48bb4791514967895d508  research/work-items/RE-005-node115-vault-address-derivation/corpus.tsv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Linux x86_64 3.14.10 capstone 5.0.7
+Build a
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling vault_pair_115 v0.1.0 (research/work-items/RE-001-node115-i3914-pair-a/probe)
+    Finished `release` profile [optimized] target(s) in 1m 18s
+Registry checked inline and 911 shards, no writer overlap
+Unique writer in .text, two caller xrefs, LSDA + alignment byte match, dynamic slots verified
+0x41d4c70 raw 535/574, outside relocations 534/534, placed 574/574
+0x38d2ef0 raw 510/517, outside relocations 509/509, placed 517/517
+Rejected {'writer': {'nonfield_flips': 534, 'masked_changes': 10, 'wrong_destinations': 10, 'dropped': 1, 'truncated': 1, 'wrong_addend': 1}, 'caller': {'nonfield_flips': 509, 'masked_changes': 2, 'wrong_destinations': 2, 'dropped': 1, 'truncated': 1, 'wrong_addend': 1}}
+Build b
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling find-msvc-tools v0.1.18 (src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling cc v1.14.0 (src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling vault_pair_115 v0.1.0 (research/work-items/RE-001-node115-i3914-pair-a/probe)
+    Finished `release` profile [optimized] target(s) in 1m 39s
+Registry checked inline and 911 shards, no writer overlap
+Unique writer in .text, two caller xrefs, LSDA + alignment byte match, dynamic slots verified
+0x41d4c70 raw 535/574, outside relocations 534/534, placed 574/574
+0x38d2ef0 raw 510/517, outside relocations 509/509, placed 517/517
+Rejected {'writer': {'nonfield_flips': 534, 'masked_changes': 10, 'wrong_destinations': 10, 'dropped': 1, 'truncated': 1, 'wrong_addend': 1}, 'caller': {'nonfield_flips': 509, 'masked_changes': 2, 'wrong_destinations': 2, 'dropped': 1, 'truncated': 1, 'wrong_addend': 1}}
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling vault_pair_115 v0.1.0 (research/work-items/RE-001-node115-i3914-pair-a/probe)
+    Finished `release` profile [optimized] target(s) in 11.52s
+     Running unittests src/main.rs (work/i3914-pair-a/replay-b/release/deps/vault_pair_115-48e6e75946e5f772)
+
+running 1 test
+126 byte comparisons, 9 SHA-256 comparisons, 135 compact and 15 fee controls
+test tests::vault_pair_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Exit 0
+$ python3 -B "$p/check.py"
+Registry checked inline and 911 shards, no writer overlap
+Unique writer in .text, two caller xrefs, LSDA + alignment byte match, dynamic slots verified
+0x41d4c70 raw 535/574, outside relocations 534/534, placed 574/574
+0x38d2ef0 raw 510/517, outside relocations 509/509, placed 517/517
+Rejected {'writer': {'nonfield_flips': 534, 'masked_changes': 10, 'wrong_destinations': 10, 'dropped': 1, 'truncated': 1, 'wrong_addend': 1}, 'caller': {'nonfield_flips': 509, 'masked_changes': 2, 'wrong_destinations': 2, 'dropped': 1, 'truncated': 1, 'wrong_addend': 1}}
+Exit 0
+$ rustfmt +1.95.0 --edition 2021 --check "$p/probe/src/main.rs"
+Exit 0
+$ bash -n "$p/replay.sh"
+Exit 0
+$ sha256sum work/i3914-pair-a/replay-{a,b}/release/deps/vault_pair_115-*.vault_pair_115.*-cgu.0.rcgu.o
+6b28daf04ec0dd998aa1bdfaca2888d213dc7e3e9c1c1f261e64ec0b086a66c6  work/i3914-pair-a/replay-a/release/deps/vault_pair_115-c8e823fc718407db.vault_pair_115.e80a66b86e2a50b5-cgu.0.rcgu.o
+6b28daf04ec0dd998aa1bdfaca2888d213dc7e3e9c1c1f261e64ec0b086a66c6  work/i3914-pair-a/replay-b/release/deps/vault_pair_115-c8e823fc718407db.vault_pair_115.e80a66b86e2a50b5-cgu.0.rcgu.o

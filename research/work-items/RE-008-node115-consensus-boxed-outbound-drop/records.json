@@ -1,0 +1,251 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vendor": "src/net-utils/vendor",
+ "manifest": "[workspace]\n[package]\nname = \"tk\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[dependencies]\ntokio = { version = \"=1.53.1\", features = [\"sync\", \"rt\", \"parking_lot\"] }\n[profile.release]\noverflow-checks = true\nlto = \"thin\"\n[patch.crates-io]\n",
+ "builds": {
+  "eight": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ccodegen-units=8",
+    "--crate-type=rlib",
+    "--crate-name=messages",
+    "messages.rs"
+   ],
+   [
+    "rustc",
+    "+1.95.0",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ldependency=DEPS",
+    "--extern=tokio=TOKIO",
+    "-Ccodegen-units=1",
+    "--crate-type=cdylib",
+    "--crate-name=channels",
+    "-Csave-temps",
+    "--extern=messages=libmessages.rlib",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "--out-dir=eight",
+    "channels.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "channels.rs": "b236eb32c8c0527fdf6bbd87ba89d8c6d8e3c81a8fddc7cf92050f9f9aa52f05",
+  "messages.rs": "57b69d52b5a9b965c427f262523bc689b8cbb4527d77c7a0874d957cf4b1b332"
+ },
+ "got": {
+  "0x64df4a0": "0x635de30",
+  "0x64e4cb8": "0x5a8e7c0"
+ },
+ "jump_tables": {
+  "0x2e00890": {
+   "table": "0x61603c",
+   "offsets": [
+    69,
+    133,
+    98,
+    307,
+    147,
+    218
+   ]
+  }
+ },
+ "call_paths": {
+  "0x2e00890": [
+   "0x2e098e0"
+  ]
+ },
+ "records": [
+  {
+   "start": 48236688,
+   "end": 48237049,
+   "role": "drop Box<Outbound>",
+   "symbol": "_ZN4core3ptr64drop_in_place$LT$alloc..boxed..Box$LT$messages..Outbound$GT$$GT$",
+   "source_body_sha256": "537da2bd4b39afa4545bda6284f34667519105f5de13f3c37f643aa1ada436b6",
+   "target_body_sha256": "bc9b40a66624fd7b119bb983d7b46299a88453ba651226cc2fd4eb22bbd07c70",
+   "prediction_sha256": "bc9b40a66624fd7b119bb983d7b46299a88453ba651226cc2fd4eb22bbd07c70",
+   "comparison": {
+    "bytes": 361,
+    "raw_equal_bytes": 318,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 317,
+    "equal_non_relocation_bytes": 317,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     56,
+     57,
+     58,
+     59,
+     89,
+     90,
+     91,
+     92,
+     115,
+     116,
+     117,
+     118,
+     124,
+     125,
+     126,
+     127,
+     138,
+     139,
+     140,
+     141,
+     223,
+     224,
+     225,
+     226,
+     250,
+     251,
+     252,
+     253,
+     295,
+     296,
+     297,
+     298,
+     328,
+     329,
+     330,
+     331,
+     349,
+     350,
+     351,
+     352,
+     357,
+     359,
+     360
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 56,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 89,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 115,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 124,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 138,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 223,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 250,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 295,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 349,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 357,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": ".rodata._ZN4core3ptr64drop_in_place$LT$alloc..boxed..Box$LT$messages..Outbound$GT$$GT$",
+     "destination": 6381628
+    },
+    {
+     "role": "Arc$LT$T$C$A$GT$9drop_slow",
+     "destination": 105794744
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "drop_in_place$LT$messages..Parent$GT$",
+     "destination": 48218768
+    },
+    {
+     "role": "drop_in_place$LT$messages..Tc$GT$",
+     "destination": 48205680
+    },
+    {
+     "role": "drop_in_place$LT$messages..Status$GT$",
+     "destination": 48220288
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "10dying_next",
+     "destination": 38046368
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "source_offset": 0,
+   "build": "eight"
+  }
+ ]
+}

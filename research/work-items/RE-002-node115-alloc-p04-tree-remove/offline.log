@@ -1,0 +1,55 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-tree-remove/rebuild.py --build DIR/probe
+{"functions": 4, "windows": 5, "bytes": 2591, "relocation_fields": 50, "pop_first": {"windows": 1, "bytes": 489}, "remove": {"windows": 4, "bytes": 2102}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-tree-remove/rebuild.py
+{"functions": 4, "windows": 5, "bytes": 2591, "relocation_fields": 50, "pop_first": {"windows": 1, "bytes": 489}, "remove": {"windows": 4, "bytes": 2102}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_tree_remove
+----------------------------------------------------------------------
+Ran 8 tests in 7.881s
+OK
+exit 0
+
+== codegen-unit sweep: length of BTreeMap::remove per row (node: c104 630 bytes at 0x51d5130 and 0x51d5d20; c168 444 bytes at 0x51d6870; u272 398 bytes at 0x51d58b0; w64 pop_first 489 bytes at 0x51d9e00)
+codegen-units 1 c104 BTreeMap::remove inlined
+codegen-units 1 c168 BTreeMap::remove inlined
+codegen-units 1 u272 BTreeMap::remove inlined
+codegen-units 1 w64 tree_pop_first (BTreeMap::pop_first inlined) 227
+codegen-units 2 c104 BTreeMap::remove 263
+codegen-units 2 c168 BTreeMap::remove 435
+codegen-units 2 u272 BTreeMap::remove 389
+codegen-units 2 w64 tree_pop_first (BTreeMap::pop_first inlined) 483
+codegen-units 3 c104 BTreeMap::remove 263
+codegen-units 3 c168 BTreeMap::remove 435
+codegen-units 3 u272 BTreeMap::remove 389
+codegen-units 3 w64 tree_pop_first (BTreeMap::pop_first inlined) 489
+codegen-units 4 c104 BTreeMap::remove 654
+codegen-units 4 c168 BTreeMap::remove 211
+codegen-units 4 u272 BTreeMap::remove 170
+codegen-units 4 w64 tree_pop_first (BTreeMap::pop_first inlined) 227
+codegen-units 5 c104 BTreeMap::remove 654
+codegen-units 5 c168 BTreeMap::remove 211
+codegen-units 5 u272 BTreeMap::remove 170
+codegen-units 5 w64 tree_pop_first (BTreeMap::pop_first inlined) 227
+codegen-units 6 c104 BTreeMap::remove 630
+codegen-units 6 c168 BTreeMap::remove 444
+codegen-units 6 u272 BTreeMap::remove 398
+codegen-units 6 w64 tree_pop_first (BTreeMap::pop_first inlined) 489
+codegen-units 7 c104 BTreeMap::remove 630
+codegen-units 7 c168 BTreeMap::remove 444
+codegen-units 7 u272 BTreeMap::remove 398
+codegen-units 7 w64 tree_pop_first (BTreeMap::pop_first inlined) 5
+codegen-units 8 c104 BTreeMap::remove 654
+codegen-units 8 c168 BTreeMap::remove 444
+codegen-units 8 u272 BTreeMap::remove 398
+codegen-units 8 w64 tree_pop_first (BTreeMap::pop_first inlined) 5
+codegen-units 16 c104 BTreeMap::remove 654
+codegen-units 16 c168 BTreeMap::remove 211
+codegen-units 16 u272 BTreeMap::remove 170
+codegen-units 16 w64 tree_pop_first (BTreeMap::pop_first inlined) 227

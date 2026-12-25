@@ -334,6 +334,61 @@ def main():
         check(False, "str subclass element key must raise")
     except ValueError:
         check(True, "str subclass element key raises")
+
+    # Respelled field keys refuse: a str-subclass key is not
+    # the documented obj/element field name.
+    class Resp(str):
+        pass
+    def respell(record, name):
+        record[Resp(name)] = record.pop(name)
+        return record
+    for name in ("count", "counted_base_present",
+                 "counted_elements", "range_begin_present",
+                 "range_elements"):
+        bad = respell(obj(), name)
+        try:
+            destroy_counted_and_range(bad)
+        except ValueError:
+            check(True, "respelled obj %s refused" % name)
+        else:
+            check(False, "respelled obj %s accepted" % name)
+    for name in ("trees", "strings"):
+        bad = obj(counted=[respell(element(), name)])
+        try:
+            destroy_counted_and_range(bad)
+        except ValueError:
+            check(True, "respelled element %s refused" % name)
+        else:
+            check(False, "respelled element %s accepted" % name)
+    # Deep child chain: _check_list/_destroy_list recursed one
+    # frame per child level, so a chain deeper than the
+    # recursion limit died with RecursionError instead of
+    # destroying deepest-first.
+    depth = 5000
+    root = None
+    for i in range(depth - 1, -1, -1):
+        root = Node("n%d" % i, child=root)
+    out = destroy_counted_and_range(
+        obj(counted=[element(trees={0x318: root, 0x2E8: None})]))
+    check(out == [("delete-node", "n%d" % i, 0x60)
+                  for i in range(depth - 1, -1, -1)],
+          "deep child chain destroys deepest first, every node")
+
+    # Zero 64-bit pointer qwords (0 and 1<<64) in tree heads/child/next are null per 0x5d5e916/0x5d5e969/0x5d5e97f.
+    for zero in (0, 1 << 64):
+        z_node = Node("z", child=zero, nxt=zero)
+        z_out = destroy_counted_and_range(
+            obj(counted=[element(trees={0x318: z_node, 0x2E8: zero})]))
+        check(z_out == [("delete-node", "z", 0x60)],
+              "zero tree head/child/next qwords treated as null")
+    for bad in (False, 1):
+        try:
+            destroy_counted_and_range(
+                obj(counted=[element(trees={0x318: bad, 0x2E8: None})]))
+            check(False, "non-zero/bool tree head refused")
+        except ValueError:
+            check(True, "non-zero/bool tree head refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

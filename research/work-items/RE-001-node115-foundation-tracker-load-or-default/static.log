@@ -28,4 +28,20 @@ ok   not-file default at rsp+0x30: n_gossip_peers None (+0), root_node_ips cap 0
 ok   the writer 0x50df110 gets the default at rsp+0x30; the report gets its fields at rsp+0x30 too (one shared slot)
 ok   the loader result has its own slot at rsp+0x88 (0x90 bytes, copied whole to the result on Ok)
 ok   the unwind path drops the default through 0x57e2bd0 at rsp+0x30
+ok   FDE 0x16e5710..0x16e5b93 (1155 B)
+ok   FDE 0x1740070..0x17403c9 (857 B)
+ok   FDE 0x16e5ba0..0x16e5e20 (640 B)
+ok   0x16e5710 has one direct caller, 0x175cf4b (in 0x175ceb0)
+ok   0x175cf31 stores create = 0 at spec+0x18 (spec at rsp+0x140 = rsi)
+ok   0x175cf39 passes Location 0x640f7d0 in rdx
+ok   Location 0x640f7d0 = evm_rpc/src/expensive_call_limiter.rs:46:98
+ok   0x16e5710 frame is sub rsp, 0x98; rdx (Location) kept in rbp
+ok   not-file default at rsp+0x20 in declaration order: 16, 0.15, 16, 5.0
+ok   0x4536e0 holds {5.0, 5.0}: get_logs_time_limit and the interval stored together at +0x30 on the error route
+ok   direct calls: writer 0x1740650, reader 0x1740070 and _Unwind_Resume only (the loader is inlined)
+ok   GOT calls: is_file 0x1500d20, modified_time 0x15027d0, report 0x150b310, unwrap_failed 0x1680c30, Once::call 0x5c87d50
+ok   report Location 0x640b478 = base/src/file_mod_time_tracker.rs:119:17 with template 0x43dc01
+ok   epoch stamp 0xf6401a on the two fallback routes
+ok   the reload 0x16e5ba0 calls the same reader 0x1740070 (at 0x16e5c67)
+ok   0x480dfc is "struct EvmRpcConfig"; 0x480e73 lists max_concurrent_expensive_calls, expensive_call_time_limit, max_concurrent_get_logs_calls, get_logs_time_limit, evm_rpc_config
 failures: 0

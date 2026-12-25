@@ -3,8 +3,9 @@ field from the registry accessor's output.
 
 A string value is a dict:
   {"data": bytes | None, "heap": bool, "capacity": int | None}
-where "data" is the string bytes (None means a null pointer, only
-valid for a heap value), "heap" selects the heap form (buffer owned
+where "data" is the string bytes (None, or an exact integer that is
+zero at qword width, means a null pointer, only valid for a heap
+value; results spell it None), "heap" selects the heap form (buffer owned
 elsewhere, capacity meaningful) versus the short form (buffer inline,
 at most 15 bytes), and "capacity" is the heap capacity (None for
 short form).
@@ -34,8 +35,18 @@ def _qword(name, value):
     # Exact int only: an int subclass can override __and__ to
     # invent the capacity the move/copy/free sizes are read at.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
+
+
+def _data(value):
+    # The data pointer is tested at full width (0x5d54d6f, test
+    # %rax,%rax): a zero qword, wide zero included, is null. Any
+    # other value is left for _check to accept or refuse.
+    data = value["data"]
+    if type(data) is int and data & MASK64 == 0:
+        return None
+    return data
 
 
 def _check(value, name):
@@ -52,17 +63,16 @@ def _check(value, name):
             type(key) is not str for key in value):
         raise ValueError(
             "%s must hold exactly data/heap/capacity" % name)
-    data, heap, capacity = value["data"], value["heap"], value["capacity"]
+    data, heap, capacity = _data(value), value["heap"], value["capacity"]
     # The documented shapes are exact: heap is a bool selecting the
     # form (a truthy string/1 would silently take the move path)
     # and data is bytes or None (a str/bytearray would be stored
     # as-is, and a bytearray would alias the produced temp on the
     # copy path instead of being copied).
     if type(heap) is not bool:
-        raise ValueError("%s: heap must be a bool: %r" % (name, heap))
+        raise ValueError("%s: heap must be a bool" % name)
     if data is not None and type(data) is not bytes:
-        raise ValueError("%s: data must be bytes or None: %r"
-                         % (name, data))
+        raise ValueError("%s: data must be bytes or None" % name)
     if heap:
         # Capacity is meaningful for every heap value, null data
         # included: reading it only when data is present let a
@@ -72,13 +82,21 @@ def _check(value, name):
         # a None capacity crashed with a raw AssertionError
         # instead of refusing like the other malformed spellings.
         capacity = _qword("capacity", capacity)
-        if data is not None:
-            assert len(data) <= capacity, \
-                f"{name}: size over capacity"
+        if data is not None and len(data) > capacity:
+            # Refuse like every other malformed spelling: a raw
+            # AssertionError also vanishes under python -O.
+            raise ValueError(f"{name}: size over capacity")
     else:
-        assert capacity is None, f"{name}: short value needs no capacity"
-        assert data is not None, f"{name}: short value needs a buffer"
-        assert len(data) <= MAX_SHORT, f"{name}: short value over 15 bytes"
+        # Same refusal as the exact-type guards above: these
+        # shape checks were raw asserts, so malformed short
+        # values crashed with AssertionError (and passed
+        # silently under python -O) instead of refusing.
+        if capacity is not None:
+            raise ValueError(f"{name}: short value needs no capacity")
+        if data is None:
+            raise ValueError(f"{name}: short value needs a buffer")
+        if len(data) > MAX_SHORT:
+            raise ValueError(f"{name}: short value over 15 bytes")
 
 
 def assign_produced(dest, produced):
@@ -88,11 +106,11 @@ def assign_produced(dest, produced):
     if produced["heap"]:
         # Move path (routine: destination short-form + heap produced,
         # or destination heap + heap produced).
-        if dest["heap"] and dest["data"] is not None:
+        if dest["heap"] and _data(dest) is not None:
             frees.append(("old",
                           (_qword("capacity", dest["capacity"]) + 1)
                           & MASK64))
-        new_dest = {"data": produced["data"], "heap": True,
+        new_dest = {"data": _data(produced), "heap": True,
                     "capacity": _qword("capacity",
                                        produced["capacity"])}
     else:
@@ -100,12 +118,13 @@ def assign_produced(dest, produced):
         # produced). The destination buffer must exist: a null-pointer
         # destination cannot receive a copy, matching the binary,
         # which stores through the destination pointer unconditionally.
-        assert dest["data"] is not None, "copy into null-pointer dest"
+        if _data(dest) is None:
+            raise ValueError("copy into null-pointer dest")
         capacity = dest["capacity"]
         if dest["heap"]:
             capacity = _qword("capacity", capacity)
-            assert capacity >= len(produced["data"]), \
-                "copy overflows heap destination"
+            if capacity < len(produced["data"]):
+                raise ValueError("copy overflows heap destination")
         new_dest = {"data": produced["data"], "heap": dest["heap"],
                     "capacity": capacity}
     return new_dest, frees

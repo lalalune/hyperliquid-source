@@ -66,11 +66,14 @@ vtable slots are all RELATIVE relocations; the full list is in
 
 ## Model and tests
 
-- `tools/owner_tail_phases_115.py` models the prologue helper, the
-  region init, the element array (with the LengthError overflow arm),
-  the tail init, the small-install gate and descriptor math, the
-  install loop with reference-count release paths, the once predicate
-  (all three arms) and its latch, and the caller argument bindings.
+- `tools/owner_tail_phases_115.py` models the prologue helper (including
+  `0x5f0728a` `cvttsd2si` indeterminate `0x8000000000000000` on NaN/Inf
+  before `shl $3,%esi`), the region init, the element array (with the
+  LengthError overflow arm), the tail init, the small-install gate and
+  descriptor math, the install loop with reference-count release paths,
+  the once predicate (all three arms, with 64-bit wrapping sums at
+  `0x5f07336`/`0x5f073e2`/`0x5f073ee`) and its latch, and the caller
+  argument bindings.
 - `tests/test_owner_tail_phases_115.py`: 513 checks, run with
   `python3 tests/test_owner_tail_phases_115.py` (no pytest on this VM).
 - `verify.py` in this packet re-runs the model tests, re-derives the

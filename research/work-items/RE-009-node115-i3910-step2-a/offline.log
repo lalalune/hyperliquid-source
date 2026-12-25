@@ -1,0 +1,66 @@
+python3 -B -u research/work-items/RE-009-node115-i3910-step2-a/replay.py --audit
+f3a22efe1cad1572e33636ffed702d9aac77f43c
+RE-009-node115-i3910-step2-a RE-009 #3910 original base 636f5ad4768ce4760ec783a4c3c56e9799c9eb8f
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Live registry, inline plus 1266 shards. Overlaps [['research/byte-windows/fp-storage.json', 'node115-storage-point-task-2b2be60', '0x2b2be60', '0x2b2c4f1']]
+Indexed FDEs with confirmed initial PC 135313
+Offline serial build 1 one CPU, opt 3, checked, ThinLTO, 16 CGUs, inline threshold 260
+Result STT_FUNC raw SHA-256 56227b6a4f22aca89d9ac6914bbde29a1c32a7aa1c187805523cbb04c0d09d22
+Caller sites [['0x2b2be60', '0x2b2c368', 'e863b5f6ff', 'call', '0x2a978d0'], ['0x2ab3c40', '0x2ab3cf2', 'e9d93bfeff', 'jmp', '0x2a978d0'], ['0x2b16f30', '0x2b16ff1', 'e8da08f8ff', 'call', '0x2a978d0']]
+Poll pads [['0x2b2c078', 'e8c3ceb6ff', '0x2b2c061', '0x2b2c07d', '0x2b2c37e', '0x5'], ['0x2b2c1a7', 'e8947af8ff', '0x2b2c1a0', '0x2b2c1ac', '0x2b2c348', '0x5'], ['0x2b2c1d9', 'ff1531439b03', '0x2b2c1cc', '0x2b2c1df', '0x2b2c311', '0x5'], ['0x2b2c368', 'e863b5f6ff', '0x2b2c360', '0x2b2c36d', '0x2b2c372', '0x1']]
+Raw 703 /792, outside RELA 696 /696, placed 792/792 52c0fd62ca1241f7fe44918e15cefc394566da7bf59065921ac1f4aae7454d02
+Relocation kinds [(4, 14), (9, 10)]
+Helper 0x2aa5160 446 bytes, fixed 394 matching FDEs 15
+Helper 0x2310540 239 bytes, fixed 215 matching FDEs 23
+Helper 0x2327e80 173 bytes, fixed 145 matching FDEs 1
+Helper 0x24812e0 430 bytes, fixed 382 matching FDEs 3
+Helper 0x24af750 388 bytes, fixed 348 matching FDEs 3
+Helper 0x2abb810 192 bytes, fixed 168 matching FDEs 19
+Helper 0x2ac26c0 94 bytes, fixed 78 matching FDEs 13
+Helper 0x2aaa230 297 bytes, fixed 265 matching FDEs 14
+lsda 0x256938 raw 92 placed 92
+fde 0x1170ffc raw 109 placed 120
+cie 0x103d604 raw 28 placed 32
+Rejected 696 fixed-byte flips and all 24 single omitted RELA fields
+Rejected 792 low-bit flips, 24 destination shifts, both shifts and cuts, alternative Receipt 0x29f11c0 and LSDA shift
+Running separate synthetic Rust ownership tests
+
+running 2 tests
+test cases::five_error_variants ... ok
+test cases::ring_and_tree_ownership ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Scratch bytes before cleanup 60789084
+Offline serial build 2 one CPU, opt 3, checked, ThinLTO, 16 CGUs, inline threshold 260
+Result STT_FUNC raw SHA-256 56227b6a4f22aca89d9ac6914bbde29a1c32a7aa1c187805523cbb04c0d09d22
+Caller sites [['0x2b2be60', '0x2b2c368', 'e863b5f6ff', 'call', '0x2a978d0'], ['0x2ab3c40', '0x2ab3cf2', 'e9d93bfeff', 'jmp', '0x2a978d0'], ['0x2b16f30', '0x2b16ff1', 'e8da08f8ff', 'call', '0x2a978d0']]
+Poll pads [['0x2b2c078', 'e8c3ceb6ff', '0x2b2c061', '0x2b2c07d', '0x2b2c37e', '0x5'], ['0x2b2c1a7', 'e8947af8ff', '0x2b2c1a0', '0x2b2c1ac', '0x2b2c348', '0x5'], ['0x2b2c1d9', 'ff1531439b03', '0x2b2c1cc', '0x2b2c1df', '0x2b2c311', '0x5'], ['0x2b2c368', 'e863b5f6ff', '0x2b2c360', '0x2b2c36d', '0x2b2c372', '0x1']]
+Raw 703 /792, outside RELA 696 /696, placed 792/792 52c0fd62ca1241f7fe44918e15cefc394566da7bf59065921ac1f4aae7454d02
+Relocation kinds [(4, 14), (9, 10)]
+Helper 0x2aa5160 446 bytes, fixed 394 matching FDEs 15
+Helper 0x2310540 239 bytes, fixed 215 matching FDEs 23
+Helper 0x2327e80 173 bytes, fixed 145 matching FDEs 1
+Helper 0x24812e0 430 bytes, fixed 382 matching FDEs 3
+Helper 0x24af750 388 bytes, fixed 348 matching FDEs 3
+Helper 0x2abb810 192 bytes, fixed 168 matching FDEs 19
+Helper 0x2ac26c0 94 bytes, fixed 78 matching FDEs 13
+Helper 0x2aaa230 297 bytes, fixed 265 matching FDEs 14
+lsda 0x256938 raw 92 placed 92
+fde 0x1170ffc raw 109 placed 120
+cie 0x103d604 raw 28 placed 32
+Rejected 696 fixed-byte flips and all 24 single omitted RELA fields
+Rejected 792 low-bit flips, 24 destination shifts, both shifts and cuts, alternative Receipt 0x29f11c0 and LSDA shift
+Scratch bytes before cleanup 53291296
+records.json 72b4b2170b3c7e6ac9772be7bbb9fa1c985ff0fc52e91b03527b0b6d387c8383
+placed.bin 52c0fd62ca1241f7fe44918e15cefc394566da7bf59065921ac1f4aae7454d02
+candidate.json df02e55e2df12bba1789bfe3ab060a8cc03ccf87be910126cfe4be98aa08b753
+PASS one rust-core candidate. Helpers and poll excluded.

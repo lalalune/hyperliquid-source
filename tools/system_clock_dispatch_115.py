@@ -23,6 +23,11 @@ below uses an exact-match "TimeEmulatedSystemClock" creator to exercise
 the dispatch; it is a fixture, not a pinned creator.
 """
 
+if __package__:
+    from .registry_create_115 import PatternEntry
+else:
+    from registry_create_115 import PatternEntry
+
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
 K_NOT_FOUND = 1
@@ -61,6 +66,14 @@ CTRL_TYPEINFO = (
 )
 CTRL_VTABLE_SLOTS = [0x5FCC690, 0x5FCC800, 0x5FCC750, 0x5FCC810, 0x5FCC770]
 CTRL_SIZE = 0x18
+
+
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5fd3eb3 / 0x5fd412a / 0x5fd417a / 0x5fd41cd / 0x5fd41ff test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def _exact(value, name, mask=(1 << 64) - 1):
@@ -177,11 +190,32 @@ class ControlBlock:
         self.use_count = 1
         self.weak_count = 1
         self.object = obj
+        self.disposed = False
+        self.destroyed = False
 
     def __repr__(self):
         return (f"ControlBlock(vtable={self.vtable:#x}, "
                 f"counts=({self.use_count},{self.weak_count}), "
                 f"object={self.object!r})")
+
+
+def _release_control(control):
+    """One _M_release step (0x5d350c0) on dword counts: (1, 1) zeroes
+    both counts, then disposes and destroys; otherwise the use count
+    drops, and its last owner disposes, then reloads and drops weak."""
+    use = _exact(control.use_count, "use count", 0xFFFFFFFF)
+    weak = _exact(control.weak_count, "weak count", 0xFFFFFFFF)
+    if (weak << 32) | use == COUNTS_QWORD:
+        control.use_count = control.weak_count = 0
+        control.disposed = control.destroyed = True
+        return
+    control.use_count = (use - 1) & 0xFFFFFFFF
+    if use == 1:
+        control.disposed = True
+        weak = _exact(control.weak_count, "weak count", 0xFFFFFFFF)
+        control.weak_count = (weak - 1) & 0xFFFFFFFF
+        if weak == 1:
+            control.destroyed = True
 
 
 class SharedSlot:
@@ -192,10 +226,11 @@ class SharedSlot:
         self.control = None
 
     def store(self, obj, control):
-        """Store a new pair, releasing the old control block first."""
-        if (obj is None) != (control is None):
+        """Store a new pair and return the old control block, which
+        the caller releases afterwards (0x5fd41c3 then 0x5fd41d2)."""
+        if _is_null_qword(obj) != _is_null_qword(control):
             raise ValueError("shared slot pair must be both set or empty")
-        if control is not None and not isinstance(control, ControlBlock):
+        if not _is_null_qword(control) and not isinstance(control, ControlBlock):
             raise ValueError("control must be a ControlBlock")
         old = self.control
         self.object = obj
@@ -210,42 +245,25 @@ class SharedSlot:
 
 
 def pattern_matches(pattern, elements, name):
-    """The FactoryEntry Matches rule (pinned by PR #3983).
+    """The FactoryEntry Matches rule: helper 0x61f8430 for one name.
 
-    The query must start with the pattern. With no elements the match is
-    exact. Otherwise each element matches in sequence at the current
-    position (an element may be absent, ending the match there); the tail
-    after the last matched element is decided by that element's mode:
-    mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
-    an all-digit non-empty tail.
+    With no elements the match is exact (0x61f8580). Otherwise a name
+    equal to the pattern matches (0x61f8550), and a longer one must start
+    with the pattern and hold every element in turn (0x61f84d6/0x61f84f6,
+    matcher 0x61f8280). The last element's mode decides the tail
+    (0x61f8598..0x61f8669): 0 any, 1 non-empty, 2 empty, 3 integer
+    (optional leading '-'), 4 decimal (optional leading '-').
     """
     pattern = _text(pattern, "pattern")
     name = _text(name, "name")
     elements = [(_text(elem, "pattern element"),
                  _exact(mode, "element mode", 0xFFFFFFFF))
                 for elem, mode in elements]
-    if not name.startswith(pattern):
-        return False
-    rest = name[len(pattern):]
-    if not elements:
-        return rest == ""
-    pos = 0
-    last_mode = None
-    for elem, mode in elements:
-        if rest[pos:].startswith(elem):
-            pos += len(elem)
-            last_mode = mode
-        else:
-            break
-    tail = rest[pos:]
-    if last_mode is None:
-        return tail == ""
-    if last_mode == 2:
-        return tail == ""
-    if last_mode == 3:
-        # ASCII digits only; str.isdigit also accepts unicode digits.
-        return tail != "" and tail.isascii() and tail.isdigit()
-    return False
+    return PatternEntry(
+        pattern,
+        sub_patterns=[(mode, text) for text, mode in elements],
+        flag=1,
+    ).matches(name)
 
 
 class FactoryEntry:
@@ -292,7 +310,7 @@ class ObjectRegistry:
     """
 
     def __init__(self, parent=None):
-        if parent is not None and not isinstance(parent, ObjectRegistry):
+        if not _is_null_qword(parent) and not isinstance(parent, ObjectRegistry):
             raise ValueError("parent must be an ObjectRegistry or None")
         self.libraries = []  # vector of ObjectLibrary, +0x00/+0x08
         self.parent = parent  # +0x60
@@ -339,7 +357,7 @@ def lookup(registry, name, type_name=TYPE_SYSTEM_CLOCK):
     type_name = _text(type_name, "type name")
     reg = registry
     seen = set()
-    while reg is not None:
+    while not _is_null_qword(reg):
         if not isinstance(reg, ObjectRegistry) or id(reg) in seen:
             raise ValueError("cyclic or malformed registry chain")
         seen.add(id(reg))
@@ -355,7 +373,12 @@ def lookup(registry, name, type_name=TYPE_SYSTEM_CLOCK):
                 if not isinstance(candidate, FactoryEntry):
                     raise ValueError("candidate must be a FactoryEntry")
                 if candidate.matches(name):
-                    return candidate.record.clone()
+                    record = candidate.record.clone()
+                    if (record.manager & MASK64) != 0:
+                        return record
+                    # 0x5fd3e80..0x5fd3e9a: a null manager ends this
+                    # library's scan; the walk takes the next library.
+                    break
         reg = reg.parent
     return None
 
@@ -392,25 +415,37 @@ def dispatch(registry, name, out_slot, invokers,
     raw_slot = [None]
     message_slot = [None]
     raw = creator(record, name, raw_slot, message_slot)
-    if raw is None:
+    # 0x5fd4153..0x5fd4168: manager op 3 destroys the cloned std::function
+    # record on both the raw == NULL error path (via 0x5fd43f0/0x5fd4424
+    # -> 0x5fd414b) and the non-null path.
+    record.destroy()
+    if _is_null_qword(raw):
+        # 0x5fd41fa..0x5fd4207: epilogue destroys any raw pointer left in
+        # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
+        if not _is_null_qword(raw_slot[0]):
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
         # 0x5fd4340: the factory's string arg decides the message. Empty
         # (0x88(%rsp) == 0) -> "Could not load SystemClock: <name>";
         # filled -> "<factory message>: <name>". Both are built into the
         # 0x30(%rsp) temp and move-assigned into *out by the shared tail.
-        if message_slot[0] is None:
+        if not message_slot[0]:
             message = status_message("Could not load " + type_name, name)
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    record.destroy()  # manager op 3 (no-op for these lambdas)
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name
                            + " from unguarded one ", name)),
                 out_slot)
     control = ControlBlock(raw_slot[0])
-    out_slot.store(raw_slot[0], control)
+    old = out_slot.store(raw_slot[0], control)
+    if not _is_null_qword(old):
+        _release_control(old)  # 0x5fd41d2
     return Status(K_OK), out_slot
 
 

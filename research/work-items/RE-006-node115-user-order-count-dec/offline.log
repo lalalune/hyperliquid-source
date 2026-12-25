@@ -1,0 +1,46 @@
+$ CARGO_HOME=<empty> build.sh $TMPDIR/a; build.sh $TMPDIR/b; EDITION=2024 build.sh $TMPDIR/c24; build.sh $TMPDIR/c3 3
+a: Finished `release` profile [optimized] target(s) in 2m 07s
+b: Finished `release` profile [optimized] target(s) in 2m 04s
+c24: Finished `release` profile [optimized] target(s) in 2m 07s
+c3: Finished `release` profile [optimized] target(s) in 2m 05s
+$ python3 compare.py --generate a/release/deps
+exit 0
+$ python3 compare.py --object b/release/deps (second, independent build)
+object Outer::note_a1: 586 B, equals rebuilt.bin and named relocations: True
+object Outer::note_b0: 583 B, equals rebuilt.bin and named relocations: True
+object Outer::note_a0: 583 B, equals rebuilt.bin and named relocations: True
+object Outer::note_b1: 586 B, equals rebuilt.bin and named relocations: True
+$ python3 compare.py --sizes c24/release/deps (control: edition 2024)
+control Outer::note_a1: target 586 B, rebuilt 586 B, unmasked bytes that differ: 12
+control Outer::note_b0: target 583 B, rebuilt 583 B, unmasked bytes that differ: 12
+control Outer::note_a0: target 583 B, rebuilt 583 B, unmasked bytes that differ: 12
+control Outer::note_b1: target 586 B, rebuilt 586 B, unmasked bytes that differ: 12
+$ python3 compare.py --sizes c3/release/deps (control: codegen-units 3)
+control Outer::note_a1: target 586 B, rebuilt 1021 B, unmasked bytes that differ: sizes differ
+control Outer::note_b0: target 583 B, rebuilt 1005 B, unmasked bytes that differ: sizes differ
+control Outer::note_a0: target 583 B, rebuilt 1005 B, unmasked bytes that differ: sizes differ
+control Outer::note_b1: target 586 B, rebuilt 1021 B, unmasked bytes that differ: sizes differ
+$ python3 compare.py --corrupt
+corruption control: 2114 single-bit flips refused
+$ python3 compare.py --verify
+Outer::note_a1 0x5913430..0x591367a: 586 B, raw equal 536, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x21b 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x222 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x234 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x23b 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+Outer::note_b0 0x5913680..0x59138c7: 583 B, raw equal 533, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x218 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x21f 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x231 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x238 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+Outer::note_a0 0x59138d0..0x5913b17: 583 B, raw equal 533, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x218 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x21f 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x231 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x238 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+Outer::note_b1 0x5913b20..0x5913d6a: 586 B, raw equal 536, masked 56, unmasked equal True, 0 unmasked bytes differ in +0x0..+0x0, relocations bound 10/14
+  UNBOUND +0x21b 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x222 10a0c22ec67f5bb52f3a3ac231606056.4.llvm.12200509666803218976 -> 0x649cbf0 unbound: no registered window expected for this symbol
+  UNBOUND +0x234 10a0c22ec67f5bb52f3a3ac231606056.3.llvm.12200509666803218976 -> 0x9171a2 unbound: no registered window expected for this symbol
+  UNBOUND +0x23b 10a0c22ec67f5bb52f3a3ac231606056.5.llvm.12200509666803218976 -> 0x649cc08 unbound: no registered window expected for this symbol
+comparison.json reproduces: True

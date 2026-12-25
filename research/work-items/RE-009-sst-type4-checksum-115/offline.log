@@ -1,0 +1,89 @@
+RE-009 and RE-002  Linux x86-64 #115  offline checks
+base 235301406f18926c24928a38a6b54c74c360257e
+python3 -B - < research/work-items/RE-009-sst-type4-checksum-115/compare.py
+checker 21b60267b2b3bcd67393a5c5072e4b85c3ba825428c5fd844ac77ff8c117e23d
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matched range 0x61537c0 0x6155d08
+matched range 0x616bca0 0x616bd51
+matched SST instruction windows 24
+matched 16 immediate qwords to first 128 bytes at 0x97ec80
+type=4 payload=26 stored=0xce87fc9b
+ValueError not modelled: length 26 > 16
+type=4 payload=281 stored=0x9195fde4
+ValueError not modelled: length 281 > 16
+candidate
+checker 1ff3a01a3c11fa9ebd4840336aad082e154d110e0655d4d2ac5ec039a487badc
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matched range 0x61537c0 0x6155d08
+matched range 0x616bca0 0x616bd51
+matched SST instruction windows 24
+matched 16 immediate qwords to first 128 bytes at 0x97ec80
+type=4 payload=26 stored=0xce87fc9b
+computed=0xce87fc9b
+type=4 payload=281 stored=0x9195fde4
+computed=0x9195fde4
+python3 -B -m unittest discover -s tests -p 'test_checksum115*.py' -v
+test_authentication_and_no_verify_on_bad_digest (test_checksum115.ChecksumTests.test_authentication_and_no_verify_on_bad_digest) ... ok
+test_callee_body_hashes (test_checksum115.ChecksumTests.test_callee_body_hashes) ... ok
+test_dispatch_check_values (test_checksum115.ChecksumTests.test_dispatch_check_values) ... ok
+test_extend_check_values (test_checksum115.ChecksumTests.test_extend_check_values) ... ok
+test_mask (test_checksum115.ChecksumTests.test_mask) ... ok
+test_mask_sub_site_in_text (test_checksum115.ChecksumTests.test_mask_sub_site_in_text) ... ok
+test_model_matches_reference_on_all_cases (test_checksum115.ChecksumTests.test_model_matches_reference_on_all_cases) ... ok
+test_regenerated_packet_matches_committed (test_checksum115.ChecksumTests.test_regenerated_packet_matches_committed) ... ok
+test_windows_reject_corruption (test_checksum115.ChecksumTests.test_windows_reject_corruption) ... ok
+test_xxh32_check_values (test_checksum115.ChecksumTests.test_xxh32_check_values) ... ok
+test_xxh3_check_values (test_checksum115.ChecksumTests.test_xxh3_check_values) ... ok
+test_xxh64_check_values (test_checksum115.ChecksumTests.test_xxh64_check_values) ... ok
+test_generate_cases_identity (test_checksum115_identity.CaseIdentityTests.test_generate_cases_identity) ... ok
+test_main_cases_validated_before_binary (test_checksum115_identity.CaseIdentityTests.test_main_cases_validated_before_binary) ... usage: python3 -m unittest [-h] [--out OUT] [--cases CASES] [--verify]
+                           [--check]
+python3 -m unittest: error: --check and --out are mutually exclusive
+ok
+test_run_cases_and_aggregate_identity (test_checksum115_identity.CaseIdentityTests.test_run_cases_and_aggregate_identity) ... ok
+test_check_values_and_bytearray_data (test_checksum115_identity.DispatchIdentityTests.test_check_values_and_bytearray_data) ... ok
+test_streaming_state_identity (test_checksum115_identity.DispatchIdentityTests.test_streaming_state_identity) ... ok
+test_table_must_be_canonical (test_checksum115_identity.DispatchIdentityTests.test_table_must_be_canonical) ... ok
+test_type_and_data_spellings_rejected (test_checksum115_identity.DispatchIdentityTests.test_type_and_data_spellings_rejected) ... ok
+test_word_and_seed_spellings_rejected (test_checksum115_identity.DispatchIdentityTests.test_word_and_seed_spellings_rejected) ... ok
+test_check_packet_never_writes (test_checksum115_identity.PacketIdentityTests.test_check_packet_never_writes) ... ok
+test_committed_packet_validates_strictly (test_checksum115_identity.PacketIdentityTests.test_committed_packet_validates_strictly) ... ok
+test_generate_rejects_before_writing (test_checksum115_identity.PacketIdentityTests.test_generate_rejects_before_writing) ... ok
+test_packet_tamper_controls (test_checksum115_identity.PacketIdentityTests.test_packet_tamper_controls) ... ok
+test_refusals_do_not_repr_unvalidated_values (test_checksum115_identity.RefusalReprTests.test_refusals_do_not_repr_unvalidated_values) ... ok
+test_authenticate_spellings (test_checksum115_identity.SectionIdentityTests.test_authenticate_spellings) ... ok
+test_fde_stream_identity (test_checksum115_identity.SectionIdentityTests.test_fde_stream_identity) ... ok
+test_file_offset_positive_and_ambiguous (test_checksum115_identity.SectionIdentityTests.test_file_offset_positive_and_ambiguous) ... ok
+test_file_offset_spellings_rejected (test_checksum115_identity.SectionIdentityTests.test_file_offset_spellings_rejected) ... ok
+test_truncated_image_rejected_not_hashed (test_checksum115_identity.SectionIdentityTests.test_truncated_image_rejected_not_hashed) ... ok
+test_independent_reference_detects_wrong_long_helper (test_checksum115_sst.StoredChecksumTests.test_independent_reference_detects_wrong_long_helper) ... ok
+test_rocksdb_trailers (test_checksum115_sst.StoredChecksumTests.test_rocksdb_trailers) ... ok
+test_type4_boundaries_against_libxxhash (test_checksum115_sst.StoredChecksumTests.test_type4_boundaries_against_libxxhash) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 66.188s
+
+OK
+python3 -B tools/checksum115.py --check
+packet matches regeneration; committed packet untouched
+cargo test --locked --offline --manifest-path src/node115-db/Cargo.toml --test sst_block_trailer
+warning: field `sse42` is never read
+  --> vendor/snap-1.1.1/src/crc32.rs:13:5
+   |
+12 | pub struct CheckSummer {
+   |            ----------- field in this struct
+13 |     sse42: bool,
+   |     ^^^^^
+   |
+   = note: `CheckSummer` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `snap` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.86s
+     Running tests/sst_block_trailer.rs (../cargo-target/debug/deps/sst_block_trailer-d521ac924a14591a)
+
+running 2 tests
+test rejects_unknown_footer_codes_and_out_of_file_handles ... ok
+test checks_data_blocks_written_by_all_five_reference_checksum_modes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -13,6 +13,9 @@ codegen units. The final crate uses LLVM inline threshold 275 with a no-op
 linker. With the default threshold the stats tuple occupied 579 bytes.
 Records strip legacy Rust symbol hashes.
 
+The shared harness pins rmp 0.8.15 since 006d790953, so this build does too. The
+bodies and records are byte-identical to those of the earlier rmp 0.8.14 build.
+
 The complete 291-byte FDE is called at 0x22230de, 0x2243e0b and 0x2243ea5.
 One path passes length two to the array writer and the other emits 0x92.
 Check all five destinations against the registry.

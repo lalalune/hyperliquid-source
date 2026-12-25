@@ -15,7 +15,9 @@ cargo +1.95.0 build --offline --locked -j4 --release --target x86_64-unknown-lin
 d="$out/target/x86_64-unknown-linux-gnu/release/deps"
 jem=("$d"/libtikv_jemallocator-*.rlib)
 test "${#jem[@]}" = 1
-flags=(--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4
+sysroot=$(rustc +1.95.0 --print sysroot)
+commit=$(rustc +1.95.0 -Vv | sed -n "s/^commit-hash: //p")
+flags=(--remap-path-prefix "$p/=" --remap-path-prefix "$sysroot/lib/rustlib/src/rust=/rustc/$commit" --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4
        -Ldependency="$d" --extern tikv_jemallocator="${jem[0]}")
 rustc +1.95.0 "${flags[@]}" --test "$p/probe.rs" -o "$out/tests"
 "$out/tests" --test-threads=1
@@ -25,6 +27,7 @@ for pass in a b changed; do
     if [[ $pass == changed ]]; then
         sed 's/user == \[238; 20\]/user == [237; 20]/' "$src" >"$out/probe.rs"
         src="$out/probe.rs"
+        cp -r "$p/l1" "$out/l1"
     fi
     rustc +1.95.0 "${flags[@]}" --crate-type cdylib -Clto=thin -Csave-temps -Cllvm-args=-threads=2 \
         --out-dir "$out/$pass" "$src"

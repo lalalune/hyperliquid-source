@@ -172,6 +172,87 @@ class RequireExactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va_and_size(self):
+        img = object.__new__(Image)
+        img.data = bytes(32)
+        img.sections = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000, 1), 0)
+        self.assertEqual(img.offset(0x100F, 1), 15)
+        for va, size in ((float(0x1000), 1), (True, 1), ("4096", 1),
+                         (0x1000, 1.0), (0x1000, True), (0x1000, "1")):
+            with self.assertRaises(ValueError):
+                img.offset(va, size)
+
+
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = Image.__new__(Image)
+        img.data = bytes(0x100)
+        img.sections = [{"name": ".text", "type": 1, "address": 0x1000,
+                         "offset": 0, "size": 0x100}]
+        img.cies, img.fdes = {}, []
+        return img
+    def _rela_image(self):
+        img = self._image()
+        img.data = struct.pack("<QQq", 0x2000, 8, 0x3000)
+        img.sections = [{"name": ".rela.dyn", "type": 4, "address": 0x4000,
+                         "offset": 0, "size": 24}]
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0x1000, 4), 0)
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._rela_image().relative_writers(0x2000),
+                         [(8, 0, 0x3000)])
+        for field, call in (("sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("sections", lambda i: i.read(0x1000, 4)),
+                            ("data", lambda i: i.relative_writers(0x2000)),
+                            ("sections", lambda i: i.relative_writers(0x2000))):
+            img = self._rela_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+class RequireSurrogate2145Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2145(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import node115_cli_option_registration as _mod2145
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2145.require(ok, '\ud800')
+        _mod2145.require(True, 'checked fact')
+
+class OffsetExactTests(unittest.TestCase):
+    def image(self, address=0x1000):
+        img = Image.__new__(Image)
+        img.sections = [{'type': 1, 'address': address, 'size': 0x100, 'offset': 0x200}]
+        img.data = b'\xaa' * 0x300
+        return img
+
+    def test_offset_exact_qword_va_and_size(self):
+        class Sub(int):
+            pass
+        img = self.image()
+        self.assertEqual(img.offset(0x1010, 4), 0x210)
+        self.assertEqual(img.read(0x1010, 2), b'\xaa\xaa')
+        # bool va aliases address 1 in a zero-based section.
+        self.assertEqual(self.image(address=0).offset(1, 1), 0x201)
+        bad = [(True, 1), (0x1000, True), (4096.0, 1), (0x1000, 1.0),
+               (Sub(0x1000), 1), (0x1000, Sub(1)), ('4096', 1),
+               (0x1000, None), (-1, 1), (1 << 64, 1), (0x1000, -1),
+               (0x1000, 1 << 64)]
+        for va, size in bad:
+            with self.subTest(va=va, size=size):
+                target = self.image(address=0) if va is True else img
+                with self.assertRaisesRegex(
+                        ValueError, 'unique file-backed VA|exact int va and size'):
+                    target.offset(va, size)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -291,6 +291,71 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(v.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(v.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
 
+
+
+class Surrogate0345Test(unittest.TestCase):
+    def test_refuses_malformed_input_0345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            v.signed('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            v.signed(True)
+        with self.assertRaisesRegex(ValueError, "exact int qword"):
+            v.signed(-1)
+        self.assertEqual(v.signed(1 << 63), -(1 << 63))
+        self.assertEqual(v.signed(5), 5)
+
+
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_signed('\ud800', 1, 'loc', [])
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_signed(v.INT_MAX, 1, '\ud800', [])
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_unsigned('\ud800', 1, 'loc', [])
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            v.sat_unsigned(v.U64, 1, '\ud800', [])
+        log = []
+        self.assertEqual(v.sat_signed(5, 3, 'loc', log), 8)
+        self.assertEqual(v.sat_signed(v.INT_MAX, 1, 'loc', log), v.INT_MAX)
+        self.assertEqual(v.sat_unsigned(5, 3, 'loc', log), 8)
+        self.assertEqual(v.sat_unsigned(v.U64, 1, 'loc', log), v.U64)
+
+
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient(2, '\ud800', 0, 0)
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient('\ud800', 10, 0, 0)
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient(99, 10, 0, 0)
+        with self.assertRaisesRegex(ValueError, "mode 2/3"):
+            v.stub_quotient(2, 10, 0, -1)
+        self.assertEqual(v.stub_quotient(2, 10, 0, 0), 3)
+        self.assertEqual(v.stub_quotient(3, 10, 0, 0), 4)
+        self.assertEqual(v.stub_quotient(2, 10, 5, 2), 11)
 if __name__ == "__main__":
     unittest.main()

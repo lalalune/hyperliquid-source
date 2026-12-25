@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-rela-dyn-jemalloc-12eec8",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "section": ".rela.dyn",
+      "address": 1240776,
+      "size": 23184,
+      "target_body_sha256": "ab9ec44089dc783172de4a24b5fd33cba07cbc251d791144da0318ca2b12d2fc",
+      "source_kind": "RELATIVE records forward-predicted from GCC 13.3 tikv-jemalloc-sys 0.6.1+5.3.0 source link (data anchors from code operands, zero .rela.dyn input)",
+      "label": "966 RELATIVE records of jemalloc .data.rel.ro, .data and .got slots",
+      "boundary_basis": "Consecutive complete Elf64_Rela records forward-predicted from jemalloc source link",
+      "evidence": "research/work-items/RE-002-i11363-rela-dyn-jemalloc/relocations.tsv",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-rela-dyn-jemalloc/rela.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 23184,
+        "body_sha256": "ab9ec44089dc783172de4a24b5fd33cba07cbc251d791144da0318ca2b12d2fc"
+      }
+    },
+    {
+      "id": "node115-rela-dyn-jemalloc-15f720",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "section": ".rela.dyn",
+      "address": 1439520,
+      "size": 96,
+      "target_body_sha256": "dbb7a7838029aa09aab1188ae20f4019d9359611c62a9d5399e70056a447a790",
+      "source_kind": "RELATIVE records forward-predicted from GCC 13.3 tikv-jemalloc-sys 0.6.1+5.3.0 source link (data anchors from code operands, zero .rela.dyn input)",
+      "label": "4 RELATIVE records of jemalloc .data.rel.ro, .data and .got slots",
+      "boundary_basis": "Consecutive complete Elf64_Rela records forward-predicted from jemalloc source link",
+      "evidence": "research/work-items/RE-002-i11363-rela-dyn-jemalloc/relocations.tsv",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-rela-dyn-jemalloc/rela.bin",
+        "encoding": "binary",
+        "offset": 23184,
+        "length": 96,
+        "body_sha256": "dbb7a7838029aa09aab1188ae20f4019d9359611c62a9d5399e70056a447a790"
+      }
+    },
+    {
+      "id": "node115-rela-dyn-jemalloc-163428",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "section": ".rela.dyn",
+      "address": 1455144,
+      "size": 1272,
+      "target_body_sha256": "d935431a18891ec9811f61ab7652429174117a098fffc74f520444cd789d73a7",
+      "source_kind": "RELATIVE records forward-predicted from GCC 13.3 tikv-jemalloc-sys 0.6.1+5.3.0 source link (data anchors from code operands, zero .rela.dyn input)",
+      "label": "53 RELATIVE records of jemalloc .data.rel.ro, .data and .got slots",
+      "boundary_basis": "Consecutive complete Elf64_Rela records forward-predicted from jemalloc source link",
+      "evidence": "research/work-items/RE-002-i11363-rela-dyn-jemalloc/relocations.tsv",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-002-i11363-rela-dyn-jemalloc/rela.bin",
+        "encoding": "binary",
+        "offset": 23280,
+        "length": 1272,
+        "body_sha256": "d935431a18891ec9811f61ab7652429174117a098fffc74f520444cd789d73a7"
+      }
+    }
+  ]
+}

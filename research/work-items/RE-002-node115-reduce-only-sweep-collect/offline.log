@@ -1,0 +1,27 @@
+$ bash research/work-items/RE-002-node115-reduce-only-sweep-collect/build.sh OUT
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[exit 0]
+$ python3 research/work-items/RE-002-node115-reduce-only-sweep-collect/census.py --write OUT/a OUT/b
+2 identical builds
+verified {"fdes": 2, "bytes": 1974, "raw_equal_bytes": 1875}
+[exit 0]
+$ python3 research/work-items/RE-002-node115-reduce-only-sweep-collect/census.py
+verified {"fdes": 2, "bytes": 1974, "raw_equal_bytes": 1875}
+[exit 0]
+$ python3 research/work-items/RE-002-node115-reduce-only-sweep-collect/census.py --reached
+0x5b7f350 [93602528, 93602528, 105772160, 105772184, 82788368, 105795200, 105795656, 82788368, 105795200, 105795656, 93731344, 105507096, 105772576, 105772192, '_Unwind_Resume']
+0x5b8a3a0 [93602528, 93602528, 105772160, 105772184, 82788368, 105795200, 105795656, 82788368, 105795200, 105795656, 93731344, 105507096, 105772576, 105772192, '_Unwind_Resume']
+[exit 0]
+$ bash research/work-items/RE-002-node115-reduce-only-sweep-collect/controls.sh OUT/controls
+base from_iter 00000000000003db call_mut 00000000000000e1
+cgu8 from_iter 000000000000026a call_mut 00000000000000ea
+cgu16 from_iter 000000000000027d call_mut 00000000000000e1
+deque from_iter 000000000000026a call_mut 00000000000000ea
+noreborrow from_iter 00000000000003fd call_mut 00000000000000e4
+[exit 0]

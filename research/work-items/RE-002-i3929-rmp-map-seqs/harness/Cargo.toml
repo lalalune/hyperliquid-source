@@ -1,0 +1,43 @@
+[package]
+name = "hx"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+members = ["base", "vals", "s32x22", "s22x2", "s37x0", "s29x17", "s28x19", "s38x15", "s33x17", "s38x11", "s31x19", "s32x19", "s34x20", "s33x5", "s37x8", "s30x4", "s34x21", "s31x9", "s37x10", "s48x6", "s44x23", "s47x7", "s46x6", "s68x23", "s75x10", "s112x11", "s67x16", "s54x7", "s75x16", "s191x22", "s198x22", "s187x1"]
+[dependencies]
+s32x22 = { path = "s32x22" }
+s22x2 = { path = "s22x2" }
+s37x0 = { path = "s37x0" }
+s29x17 = { path = "s29x17" }
+s28x19 = { path = "s28x19" }
+s38x15 = { path = "s38x15" }
+s33x17 = { path = "s33x17" }
+s38x11 = { path = "s38x11" }
+s31x19 = { path = "s31x19" }
+s32x19 = { path = "s32x19" }
+s34x20 = { path = "s34x20" }
+s33x5 = { path = "s33x5" }
+s37x8 = { path = "s37x8" }
+s30x4 = { path = "s30x4" }
+s34x21 = { path = "s34x21" }
+s31x9 = { path = "s31x9" }
+s37x10 = { path = "s37x10" }
+s48x6 = { path = "s48x6" }
+s44x23 = { path = "s44x23" }
+s47x7 = { path = "s47x7" }
+s46x6 = { path = "s46x6" }
+s68x23 = { path = "s68x23" }
+s75x10 = { path = "s75x10" }
+s112x11 = { path = "s112x11" }
+s67x16 = { path = "s67x16" }
+s54x7 = { path = "s54x7" }
+s75x16 = { path = "s75x16" }
+s191x22 = { path = "s191x22" }
+s198x22 = { path = "s198x22" }
+s187x1 = { path = "s187x1" }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

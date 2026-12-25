@@ -1,0 +1,32 @@
+$ python3 -B emulate.py
+39 cases and 7 anchors agree, 3916 target instructions
+control changes the outcome: the test of the decoded request inverted -> ('InvalidRequest', 'Invalid request', '1')
+control changes the outcome: the test of the JSON text inverted -> Halt
+control changes the outcome: the id of the second reader ignored -> Halt
+each anchor rejects a changed byte
+
+$ cargo +1.95.0 test ... src/evm-rpc: all test binaries ok, 0 failed
+$ cargo +1.95.0 test ... src/hl-node (17 test binaries)
+account_settings: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+e2e_node_runtime: test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_blocks_and_rpc: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_block_seal: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_call_and_estimate_gas: test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_restart: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_rpc_batch_duplicate_keys: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_rpc_earliest_tag: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_rpc_malformed_json: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_rpc_synchronized_ops_w2: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+evm_simulation_context: test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+hl_node: test result: ok. 311 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+http_load: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+offline_run: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+offline_server_and_state_api: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+ops_resilience: test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+s7_bridge_evm_rpc_integration: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+Source faults in request_admission.rs, each with its own target directory, --test request_admission_115:
+a request without an id runs: FAILED
+a request without jsonrpc runs: FAILED
+the reply drops the id: FAILED
+a batch of 21 runs: FAILED

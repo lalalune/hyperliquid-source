@@ -1,0 +1,430 @@
+{
+  "work_item": "RE-002-i3906-eip2930-pretty-json",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": "build.sh: cargo release, ThinLTO, codegen-units=3 for the probe crate, 2 for dependencies",
+  "records": [
+    {
+      "start": 36501248,
+      "end": 36501627,
+      "function": "alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 PrettyFormatter into Vec<u8> (0x22cf700)",
+      "symbol": "_ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize17hd29bb789346b20a1E",
+      "source_va": "0x1b5a0",
+      "source_offset": 0,
+      "source_body_sha256": "72316dc9dbeebae8ee3f7614e821c251e814d2cac2786c6cb3bf9f5d34e47b51",
+      "target_body_sha256": "4adf488a1b39acf5d6662049c8936842a1330dccff4b3496a3a2f6bf9c062e56",
+      "raw_equal_bytes": 332,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 327,
+      "relocations": [
+        {
+          "offset": 85,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.051a2adde7778d2a75f8b67b42dabfab.2.llvm.11232543198881557644",
+          "target": "0x5ea883",
+          "check": "data: text 'address', 7 bytes"
+        },
+        {
+          "offset": 100,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h6dbd105233b04a34E.llvm.7800343192422500554",
+          "target": "0x26077c0",
+          "check": "call to a complete #115 function, 520 bytes"
+        },
+        {
+          "offset": 169,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_primitives..bits..fixed..FixedBytes$LT$_$GT$$GT$9serialize17h64d45a37f24c1ae7E",
+          "target": "0x298b150",
+          "check": "call to a complete #115 function, 814 bytes"
+        },
+        {
+          "offset": 186,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.051a2adde7778d2a75f8b67b42dabfab.9.llvm.11232543198881557644",
+          "target": "0x5ea94d",
+          "check": "data: text 'storageKeys', 11 bytes"
+        },
+        {
+          "offset": 204,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h7d672822a1bbe86fE",
+          "target": "0x25bab60",
+          "check": "call to a complete #115 function, 958 bytes"
+        },
+        {
+          "offset": 242,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17he4bae0c05318ab83E.llvm.11232543198881557644",
+          "target": "0x232b070",
+          "check": "call to a complete #115 function, 311 bytes"
+        },
+        {
+          "offset": 286,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h1be54f9e1f15cbf4E.llvm.11232543198881557644",
+          "target": "0x231e050",
+          "check": "call to a complete #115 function, 142 bytes"
+        },
+        {
+          "offset": 305,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.92ccc6a50ab14e2ce6a4ca3c89a1a051.11.llvm.7800343192422500554",
+          "target": "0x5f2167",
+          "check": "data: text 'internal error: entered unreachable code', 40 bytes"
+        },
+        {
+          "offset": 312,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.92ccc6a50ab14e2ce6a4ca3c89a1a051.23.llvm.7800343192422500554",
+          "target": "0x6433bb0",
+          "check": "data: panic Location line 664 column 42 in both builds (file path not compared)"
+        },
+        {
+          "offset": 323,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "target": "0x1680e60",
+          "got": "0x64df730",
+          "check": "GOT to a complete #115 function, 18 bytes"
+        },
+        {
+          "offset": 350,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h1be54f9e1f15cbf4E.llvm.11232543198881557644",
+          "target": "0x231e050",
+          "check": "call to a complete #115 function, 142 bytes"
+        },
+        {
+          "offset": 369,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.051a2adde7778d2a75f8b67b42dabfab.46.llvm.11232543198881557644",
+          "target": "0x642dc18",
+          "check": "data: panic Location line 2022 column 9 in both builds (file path not compared)"
+        },
+        {
+          "offset": 375,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "target": "0x1681da0",
+          "got": "0x64df520",
+          "check": "GOT to a complete #115 function, 25 bytes"
+        }
+      ]
+    },
+    {
+      "start": 36501632,
+      "end": 36502094,
+      "function": "alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter (0x22cf880)",
+      "symbol": "_ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eip2930..AccessListItem$GT$9serialize17heed70f960f65fdedE",
+      "source_va": "0x1b720",
+      "source_offset": 379,
+      "source_body_sha256": "702873e9702d59b41c72c77e2cc5c7768bd042647d87e43f098cac1b7f74049e",
+      "target_body_sha256": "e62f49e1ae5e3274e13ed2869467a435dd247d7fcebe3a7ae2cd03e274416d8b",
+      "raw_equal_bytes": 418,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 414,
+      "relocations": [
+        {
+          "offset": 90,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.051a2adde7778d2a75f8b67b42dabfab.2.llvm.11232543198881557644",
+          "target": "0x5ea883",
+          "check": "data: text 'address', 7 bytes"
+        },
+        {
+          "offset": 103,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h87493e490328fbd8E",
+          "target": "0x25b65a0",
+          "check": "call to a complete #115 function, 177 bytes"
+        },
+        {
+          "offset": 129,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.051a2adde7778d2a75f8b67b42dabfab.9.llvm.11232543198881557644",
+          "target": "0x5ea94d",
+          "check": "data: text 'storageKeys', 11 bytes"
+        },
+        {
+          "offset": 145,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h8229af0f24795fbaE",
+          "target": "0x25ac080",
+          "check": "call to a complete #115 function, 177 bytes"
+        },
+        {
+          "offset": 193,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.bdd6344c1bab9bd2c5f56e5eed34d4eb.0.llvm.12937899993000728912",
+          "target": "0x6447ec",
+          "check": "data: text 'Memory capacity exceeded', 24 bytes"
+        },
+        {
+          "offset": 200,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RINvMs5_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB6_5Error3newReEBa_",
+          "target": "0x5c700a0",
+          "got": "0x64e0750",
+          "check": "GOT to a complete #115 function, 265 bytes"
+        },
+        {
+          "offset": 207,
+          "kind": 2,
+          "width": 4,
+          "addend": 10332,
+          "symbol": ".rodata",
+          "target": "0x5e93c4",
+          "check": "data: jump table of 4 entries, same function offsets [295, 224, 304, 336]"
+        },
+        {
+          "offset": 234,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hdd7fa0bc61e0f5f7E.llvm.11232543198881557644",
+          "target": "0x2308f50",
+          "check": "call to a complete #115 function, 209 bytes"
+        },
+        {
+          "offset": 376,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_json5error5Error2io17h796ac54f7bf92b43E",
+          "target": "0x5c54780",
+          "got": "0x64e13c8",
+          "check": "GOT to a complete #115 function, 120 bytes"
+        },
+        {
+          "offset": 384,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$3end17hd6e7c36397fb1df2E.llvm.11232543198881557644",
+          "target": "0x2331790",
+          "check": "call to a complete #115 function, 388 bytes"
+        },
+        {
+          "offset": 410,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_json5error5Error6syntax17h50f65b903f1cc006E",
+          "target": "0x5c54800",
+          "got": "0x64e0b08",
+          "check": "GOT to a complete #115 function, 121 bytes"
+        },
+        {
+          "offset": 449,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17ha39d12ccc3a33924E",
+          "target": "0x2f1e460",
+          "check": "call to a complete #115 function, 142 bytes"
+        }
+      ]
+    },
+    {
+      "start": 36315328,
+      "end": 36315920,
+      "function": "alloy-eips 2.1.1 Withdrawal::serialize, serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter (0x22a20c0)",
+      "symbol": "_ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize17h1e1685c82f72b872E",
+      "source_va": "0x1b350",
+      "source_offset": 841,
+      "source_body_sha256": "9c71dcfb5a6ff30f61d601af11658e77bdfb597da39e39b1996d2be670365f56",
+      "target_body_sha256": "0da3bcc7f75a42a11f6479f97b1dea617df00e5063afdc888b59d021837ce57d",
+      "raw_equal_bytes": 534,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 528,
+      "relocations": [
+        {
+          "offset": 92,
+          "kind": 2,
+          "width": 4,
+          "addend": 10396,
+          "symbol": ".rodata",
+          "target": "0x5ea870",
+          "check": "data: text 'index', 5 bytes"
+        },
+        {
+          "offset": 112,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h9abe824e43b5131aE",
+          "target": "0x25903d0",
+          "check": "call to a complete #115 function, 336 bytes"
+        },
+        {
+          "offset": 148,
+          "kind": 2,
+          "width": 4,
+          "addend": 10401,
+          "symbol": ".rodata",
+          "target": "0x5ea875",
+          "check": "data: text 'validatorIndex', 14 bytes"
+        },
+        {
+          "offset": 168,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17heff4df134c228f0cE",
+          "target": "0x25903d0",
+          "check": "call to a complete #115 function, 336 bytes"
+        },
+        {
+          "offset": 199,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.051a2adde7778d2a75f8b67b42dabfab.2.llvm.11232543198881557644",
+          "target": "0x5ea883",
+          "check": "data: text 'address', 7 bytes"
+        },
+        {
+          "offset": 214,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h87493e490328fbd8E",
+          "target": "0x25b65a0",
+          "check": "call to a complete #115 function, 177 bytes"
+        },
+        {
+          "offset": 250,
+          "kind": 2,
+          "width": 4,
+          "addend": 10422,
+          "symbol": ".rodata",
+          "target": "0x5ea88a",
+          "check": "data: text 'amount', 6 bytes"
+        },
+        {
+          "offset": 270,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h9c0f44ab61e9ef7cE",
+          "target": "0x25903d0",
+          "check": "call to a complete #115 function, 336 bytes"
+        },
+        {
+          "offset": 319,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "anon.bdd6344c1bab9bd2c5f56e5eed34d4eb.0.llvm.12937899993000728912",
+          "target": "0x6447ec",
+          "check": "data: text 'Memory capacity exceeded', 24 bytes"
+        },
+        {
+          "offset": 326,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_RINvMs5_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB6_5Error3newReEBa_",
+          "target": "0x5c700a0",
+          "got": "0x64e0750",
+          "check": "GOT to a complete #115 function, 265 bytes"
+        },
+        {
+          "offset": 333,
+          "kind": 2,
+          "width": 4,
+          "addend": 10316,
+          "symbol": ".rodata",
+          "target": "0x5e9308",
+          "check": "data: jump table of 4 entries, same function offsets [423, 352, 432, 464]"
+        },
+        {
+          "offset": 362,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hdd7fa0bc61e0f5f7E.llvm.11232543198881557644",
+          "target": "0x2308f50",
+          "check": "call to a complete #115 function, 209 bytes"
+        },
+        {
+          "offset": 504,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_json5error5Error2io17h796ac54f7bf92b43E",
+          "target": "0x5c54780",
+          "got": "0x64e13c8",
+          "check": "GOT to a complete #115 function, 120 bytes"
+        },
+        {
+          "offset": 528,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN10serde_json5error5Error6syntax17h50f65b903f1cc006E",
+          "target": "0x5c54800",
+          "got": "0x64e0b08",
+          "check": "GOT to a complete #115 function, 121 bytes"
+        },
+        {
+          "offset": 540,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$3end17hd6e7c36397fb1df2E.llvm.11232543198881557644",
+          "target": "0x2331790",
+          "check": "call to a complete #115 function, 388 bytes"
+        },
+        {
+          "offset": 579,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17ha39d12ccc3a33924E",
+          "target": "0x2f1e460",
+          "check": "call to a complete #115 function, 142 bytes"
+        }
+      ]
+    }
+  ]
+}

@@ -317,3 +317,16 @@ def test_subclass_key_field_alias_refused():
         events = []
         _assert_value_error(lambda n=node, e=events: run_teardown(n, e))
         assert events == [] and not node.disposed
+
+def test_zero_pointer_qwords_as_null():
+    for zero in (0, 1 << 64):
+        ev = []
+        run_teardown(zero, ev)
+        assert ev == []
+        ev = []
+        n = Node("Z", down=zero, next=zero, ref=zero)
+        run_teardown(n, ev)
+        assert ev == [("delete_node", "Z", 0x50)] and n.disposed
+    for bad in (False, 1):
+        _assert_value_error(lambda b=bad: run_teardown(b, []))
+        _assert_value_error(lambda b=bad: run_teardown(Node("B", ref=b), []))

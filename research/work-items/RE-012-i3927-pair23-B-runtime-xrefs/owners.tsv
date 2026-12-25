@@ -1,0 +1,62 @@
+va	evidence	location	bytes	mnemonic	operands
+0x2ae41e0	selector	0x2ae4586	488d83c0000000	lea	rax, [rbx + 0xc0]
+0x2ae41e0	selector	0x2ae458d	488b00	mov	rax, qword ptr [rax]
+0x2ae41e0	selector	0x2ae4590	4889c1	mov	rcx, rax
+0x2ae41e0	selector	0x2ae4593	4883e902	sub	rcx, 2
+0x2ae41e0	selector	0x2ae4597	ba0c000000	mov	edx, 0xc
+0x2ae41e0	selector	0x2ae459c	480f43d1	cmovae	rdx, rcx
+0x2ae41e0	selector	0x2ae45a0	4c8dbba8000000	lea	r15, [rbx + 0xa8]
+0x2ae41e0	selector	0x2ae45a7	488d0d6efbb1fd	lea	rcx, [rip - 0x24e0492]
+0x2ae41e0	selector	0x2ae45ae	48631491	movsxd	rdx, dword ptr [rcx + rdx*4]
+0x2ae41e0	selector	0x2ae45b2	4801ca	add	rdx, rcx
+0x2ae41e0	selector	0x2ae45b5	ffe2	jmp	rdx
+0x2ae41e0	command_index_0	0x60411c	9b044e02	rel32	0x2ae45b7
+0x2ae41e0	index_0_call	0x2ae4627	e8c4680000	call	0x2aeaef0
+0x2ae41e0	command_index_1	0x604120	05134e02	rel32	0x2ae5421
+0x2ae41e0	index_1_call	0x2ae548c	e85f5a0000	call	0x2aeaef0
+0x2ae41e0	command_index_2	0x604124	a00d4e02	rel32	0x2ae4ebc
+0x2ae41e0	index_2_call	0x2ae4f0b	e800957401	call	0x422e410
+0x2ae41e0	index_2_call	0x2ae4f3f	e8fc9d7401	call	0x422ed40
+0x2ae41e0	CLI_path	0x2ae42f5	ff15c530a003	call	qword ptr [rip + 0x3a030c5]
+0x2ae41e0	CLI_path	0x2ae437a	ff154830a003	call	qword ptr [rip + 0x3a03048]
+0x2ae41e0	l1/src/abci/state.rs:102:40	0x2ae4f04	488d15cd189903	lea	rdx, [rip + 0x39918cd]
+0x2ae41e0	l1/src/abci/state.rs:113:9	0x2ae4f2d	488d0d8c189903	lea	rcx, [rip + 0x399188c]
+0x2ae41e0	node/src/hl_node.rs:242:13	0x2ae5d4a	488d0def1f9603	lea	rcx, [rip + 0x3961fef]
+0x2ae41e0	node/src/hl_node.rs:205:88	0x2ae5f52	4c8d059f1d9603	lea	r8, [rip + 0x3961d9f]
+0x2ae41e0	node/src/hl_node.rs:206:71	0x2ae5f87	4c8d05821d9603	lea	r8, [rip + 0x3961d82]
+0x2ae41e0	node/src/hl_node.rs:282:107	0x2ae5fa6	488d3dab1d9603	lea	rdi, [rip + 0x3961dab]
+0x2ae41e0	node/src/hl_node.rs:286:55	0x2ae5fcd	4c8d059c1d9603	lea	r8, [rip + 0x3961d9c]
+0x2ae41e0	node/src/hl_node.rs:165:47	0x2ae5fec	488d3ddd1d9603	lea	rdi, [rip + 0x3961ddd]
+0x2ae41e0	node/src/hl_node.rs:165:47	0x2ae5ff9	488d3dd01d9603	lea	rdi, [rip + 0x3961dd0]
+0x2ae41e0	node/src/hl_node.rs:179:21	0x2ae62ea	488d15c71a9603	lea	rdx, [rip + 0x3961ac7]
+0x2ae41e0	node/src/hl_node.rs:289:25	0x2ae6327	4c8d0d5a1a9603	lea	r9, [rip + 0x3961a5a]
+0x2cde430	selector	0x2cde64b	498d85c0000000	lea	rax, [r13 + 0xc0]
+0x2cde430	selector	0x2cde652	488b00	mov	rax, qword ptr [rax]
+0x2cde430	selector	0x2cde655	4889c1	mov	rcx, rax
+0x2cde430	selector	0x2cde658	4883e902	sub	rcx, 2
+0x2cde430	selector	0x2cde65c	ba0c000000	mov	edx, 0xc
+0x2cde430	selector	0x2cde661	480f43d1	cmovae	rdx, rcx
+0x2cde430	selector	0x2cde665	4d8da5a8000000	lea	r12, [r13 + 0xa8]
+0x2cde430	selector	0x2cde66c	488d0d4dd992fd	lea	rcx, [rip - 0x26d26b3]
+0x2cde430	selector	0x2cde673	48631491	movsxd	rdx, dword ptr [rcx + rdx*4]
+0x2cde430	selector	0x2cde677	4801ca	add	rdx, rcx
+0x2cde430	selector	0x2cde67a	ffe2	jmp	rdx
+0x2cde430	command_index_0	0x60bfc0	bc266d02	rel32	0x2cde67c
+0x2cde430	index_0_call	0x2cde6f4	e8077efdff	call	0x2cb6500
+0x2cde430	command_index_1	0x60bfc4	59356d02	rel32	0x2cdf519
+0x2cde430	index_1_call	0x2cdf58b	e8706ffdff	call	0x2cb6500
+0x2cde430	command_index_2	0x60bfc8	f52f6d02	rel32	0x2cdefb5
+0x2cde430	index_2_call	0x2cdf007	e804f45401	call	0x422e410
+0x2cde430	index_2_call	0x2cdf03b	e800fd5401	call	0x422ed40
+0x2cde430	CLI_path	0x2cde533	e808d1e9ff	call	0x2b7b640
+0x2cde430	l1/src/abci/state.rs:102:40	0x2cdf000	488d15d1777903	lea	rdx, [rip + 0x37977d1]
+0x2cde430	l1/src/abci/state.rs:113:9	0x2cdf029	488d0d90777903	lea	rcx, [rip + 0x3797790]
+0x2cde430	node/src/hl_node.rs:242:13	0x2cdfe0f	488d0dcae27603	lea	rcx, [rip + 0x376e2ca]
+0x2cde430	node/src/hl_node.rs:205:88	0x2ce000e	4c8d0583e07603	lea	r8, [rip + 0x376e083]
+0x2cde430	node/src/hl_node.rs:206:71	0x2ce0043	4c8d0566e07603	lea	r8, [rip + 0x376e066]
+0x2cde430	node/src/hl_node.rs:282:107	0x2ce0062	488d3d8fe07603	lea	rdi, [rip + 0x376e08f]
+0x2cde430	node/src/hl_node.rs:286:55	0x2ce0089	4c8d0580e07603	lea	r8, [rip + 0x376e080]
+0x2cde430	node/src/hl_node.rs:165:47	0x2ce00a8	488d3dc1e07603	lea	rdi, [rip + 0x376e0c1]
+0x2cde430	node/src/hl_node.rs:165:47	0x2ce00b5	488d3db4e07603	lea	rdi, [rip + 0x376e0b4]
+0x2cde430	node/src/hl_node.rs:179:21	0x2ce0382	488d15cfdd7603	lea	rdx, [rip + 0x376ddcf]
+0x2cde430	node/src/hl_node.rs:289:25	0x2ce03bc	4c8d0d65dd7603	lea	r9, [rip + 0x376dd65]

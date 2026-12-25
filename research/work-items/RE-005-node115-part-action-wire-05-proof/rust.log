@@ -1,0 +1,54 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+src/node115-action-enum-variant-matchers
+
+running 4 tests
+test tests::exact_name_cases_match_the_committed_model ... ok
+test tests::numeric_bound_is_variant_count_and_preserves_wide_errors ... ok
+test tests::numeric_identifiers_agree_with_both_name_visitors ... ok
+test tests::pools_aliases_and_tagged_words_are_preserved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test non_utf8_and_cross_set_isolation ... ok
+test perp_alias_pair_and_strict_byte_boundaries ... ok
+test short114_exact_bijection_and_observed_alphabet_gaps ... ok
+test tag18_exact_mapping_and_case_sensitivity ... ok
+test visit_word_encodes_tag_in_high_byte_and_0x09_in_low_byte ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+src/node115-msgpack-number-identifier
+
+running 2 tests
+test tests::copy_variant_counts_are_the_observed_dispatch_bounds ... ok
+test tests::matches_all_frozen_dispatcher_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test exact_variant_bounds_across_all_five_copies_and_unsigned_widths ... ok
+test non_scalar_markers_pass_through_without_consuming_payload ... ok
+test short_payloads_report_exact_node115_eof_addresses_and_consumed_bytes ... ok
+test signed_integers_sign_extend_across_all_widths ... ok
+test unit_bool_and_float_bit_promotions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

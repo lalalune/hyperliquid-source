@@ -1,0 +1,37 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/record.py --out <scratch> --write
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58edb20 target 2033 frame 0x78 | built 2055 frame 0x78 b818c9765a0507349d06a043fb24b75d84ab4327ff19abb9e2e72dc9f5dd6b59 {"operands_exact": {"built_instructions": 466, "equal_instructions": 382, "target_instructions": 465}, "registers_masked": {"built_instructions": 466, "equal_instructions": 398, "target_instructions": 465}}
+0x58ee320 target 2033 frame 0x78 | built 2055 frame 0x78 b818c9765a0507349d06a043fb24b75d84ab4327ff19abb9e2e72dc9f5dd6b59 {"operands_exact": {"built_instructions": 466, "equal_instructions": 382, "target_instructions": 465}, "registers_masked": {"built_instructions": 466, "equal_instructions": 398, "target_instructions": 465}}
+0x58f87f0 target 1342 frame 0x78 | built 1329 frame 0x78 8ee72d76553b20609e28550e82b31800aa2d5047caedcd752c1a3337001be191 {"operands_exact": {"built_instructions": 315, "equal_instructions": 189, "target_instructions": 313}, "registers_masked": {"built_instructions": 315, "equal_instructions": 234, "target_instructions": 313}}
+0x58f8d30 target 1342 frame 0x78 | built 1329 frame 0x78 8ee72d76553b20609e28550e82b31800aa2d5047caedcd752c1a3337001be191 {"operands_exact": {"built_instructions": 315, "equal_instructions": 189, "target_instructions": 313}, "registers_masked": {"built_instructions": 315, "equal_instructions": 234, "target_instructions": 313}}
+bodies.bin db1c0a141363904e5407796d82ec89e85f2872a91b7433404e2dee9c97950bc0
+compiled.json 06a7b16a7c29b4da4d8d710ac35c0f92dd3dbb41d0cb3b7c47d28f1bc2c4888e
+$ python3 research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20/record.py --out <scratch2>
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58edb20 target 2033 frame 0x78 | built 2055 frame 0x78 b818c9765a0507349d06a043fb24b75d84ab4327ff19abb9e2e72dc9f5dd6b59 {"operands_exact": {"built_instructions": 466, "equal_instructions": 382, "target_instructions": 465}, "registers_masked": {"built_instructions": 466, "equal_instructions": 398, "target_instructions": 465}}
+0x58ee320 target 2033 frame 0x78 | built 2055 frame 0x78 b818c9765a0507349d06a043fb24b75d84ab4327ff19abb9e2e72dc9f5dd6b59 {"operands_exact": {"built_instructions": 466, "equal_instructions": 382, "target_instructions": 465}, "registers_masked": {"built_instructions": 466, "equal_instructions": 398, "target_instructions": 465}}
+0x58f87f0 target 1342 frame 0x78 | built 1329 frame 0x78 8ee72d76553b20609e28550e82b31800aa2d5047caedcd752c1a3337001be191 {"operands_exact": {"built_instructions": 315, "equal_instructions": 189, "target_instructions": 313}, "registers_masked": {"built_instructions": 315, "equal_instructions": 234, "target_instructions": 313}}
+0x58f8d30 target 1342 frame 0x78 | built 1329 frame 0x78 8ee72d76553b20609e28550e82b31800aa2d5047caedcd752c1a3337001be191 {"operands_exact": {"built_instructions": 315, "equal_instructions": 189, "target_instructions": 313}, "registers_masked": {"built_instructions": 315, "equal_instructions": 234, "target_instructions": 313}}
+bodies.bin db1c0a141363904e5407796d82ec89e85f2872a91b7433404e2dee9c97950bc0
+compiled.json 06a7b16a7c29b4da4d8d710ac35c0f92dd3dbb41d0cb3b7c47d28f1bc2c4888e
+$ (negative) same book.rs at other codegen-units, adopt 0x58edb20 / link 0x58f87f0: target bytes frame | built bytes frame, masked-equal / target instructions, operand-exact equal (scratch driver around the same census.build())
+u2 0x58edb20 2033 0x78 | 2050 0x78 350 / 465 310 0x58f87f0 1342 0x78 | 1360 0x78 221 / 313 180
+u3 0x58edb20 2033 0x78 | 2048 0x78 389 / 465 350 0x58f87f0 1342 0x78 | 1369 0x78 237 / 313 195
+u4 0x58edb20 2033 0x78 | 2049 0x78 379 / 465 314 0x58f87f0 1342 0x78 | 1338 0x78 225 / 313 176
+u5 0x58edb20 2033 0x78 | 2045 0x78 344 / 465 290 0x58f87f0 1342 0x78 | 1369 0x78 203 / 313 165
+
+$ python3 adopt.py --out <scratch>
+two builds in separate directories: identical bodies and relocations
+0x58edb20 target 2033 built 2033 relocations 16 unmasked differing bytes 10
+0x58ee320 target 2033 built 2033 relocations 16 unmasked differing bytes 10
+adopt.bin 978e29d0962cbd8419e53c161f63067005f722c074714832ada696ac4aa67ecd
+adopt.json 836dcc967e2c1961bd43eaf27528690b41de35d4cdb615992ac422aa6b712485
+$ python3 adopt.py --out <scratch> --controls
+control rlib opt-level 3 0x58edb20 built 2056 extent differs
+control rlib opt-level 3 0x58ee320 built 2056 extent differs
+control no upstream crate 0x58edb20 built 2032 extent differs
+control no upstream crate 0x58ee320 built 2032 extent differs
+$ python3 adopt.py --corrupt
+corruption control: 31504 single-bit flips outside relocation fields, all detected

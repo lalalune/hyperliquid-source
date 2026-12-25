@@ -1,0 +1,103 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -132,3 +132,21 @@
+         [&[0x82][..], &s(b"type"), &s(b"cancel"), &s(field), &[0x91, 0x82], &s(b"a"), &[3], &s(b"oid"), &[7]].concat()
+     }
+ }
++
++/// The node's serde_json code also drops an `io::Error` elsewhere; these two uses keep that drop out of line.
++pub trait DropsIoError {
++    fn one<T>(&mut self, p: *mut std::io::Error);
++    fn two<T>(&mut self, p: *mut [std::io::Error; 2]);
++}
++/// Implemented for a serde_json type so that rustc places the functions in the codegen unit of the serde_json code.
++type JsonReader = serde_json::Deserializer<serde_json::de::StrRead<'static>>;
++impl DropsIoError for JsonReader {
++    #[inline(never)]
++    fn one<T>(&mut self, p: *mut std::io::Error) { std::hint::black_box(std::mem::size_of::<T>()); unsafe { std::ptr::drop_in_place(p) } }
++    #[inline(never)]
++    fn two<T>(&mut self, p: *mut [std::io::Error; 2]) { std::hint::black_box(std::mem::size_of::<T>()); unsafe { std::ptr::drop_in_place(p) } }
++}
++#[inline(never)]
++pub fn io_error_users() {
++    std::hint::black_box([<JsonReader as DropsIoError>::one::<u8> as *const (), <JsonReader as DropsIoError>::two::<u8> as *const ()]);
++}
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -2,5 +2,6 @@
+ static ALLOC: jem_abi::Jemalloc = jem_abi::Jemalloc;
+ 
+ fn main() {
++    deps_content::io_error_users();
+     for a in std::env::args() { println!("{} {}", deps_content::pack(a.as_bytes()), deps_content::json(&a)); }
+ }
+--- a/src/payloads.rs
++++ b/src/payloads.rs
+@@ -89,7 +89,7 @@
+ #[derive(Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub struct ModifyAction {
+-    pub oid: OrderId,
++    pub oid: OidOrCloid,
+     pub order: Order,
+     #[serde(default)]
+     pub a: bool,
+@@ -154,12 +154,19 @@
+ #[derive(Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub struct SetGlobalAction {
+-    pub pxs: UnvalidatedCollection<Rows>,
++    pub pxs: UnvalidatedCollection<Vec<SetGlobalOracleKindMap>>,
++    #[serde(default)]
+     pub external_perp_pxs: UnvalidatedMap<String, String>,
++    #[serde(default)]
+     pub usdt_usdc_px: Option<DecimalString>,
++    #[serde(default)]
+     pub native_px: Option<DecimalString>,
+ }
+ 
++/// Prices of one asset.
++#[derive(Deserialize)]
++pub struct SetGlobalOracleKindMap(pub (Option<DecimalString>, Option<DecimalString>));
++
+ #[derive(Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub struct SetReferrerAction {
+@@ -657,3 +664,10 @@
+     #[serde(default)]
+     pub details: Option<TwapDetails>,
+ }
++
++#[derive(Deserialize)]
++#[serde(untagged)]
++pub enum OidOrCloid {
++    Oid(Oid),
++    Cloid(Cloid),
++}
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -244,16 +244,11 @@
+     pub cloid: Cloid,
+ }
+ 
+-#[derive(Deserialize)]
+-#[serde(untagged)]
+-pub enum OrderId {
+-    Oid(Oid),
+-    Cloid(Cloid),
+-}
++pub use crate::payloads::OidOrCloid;
+ 
+ #[derive(Deserialize)]
+ pub struct ModifyWire {
+-    pub oid: OrderId,
++    pub oid: OidOrCloid,
+     pub order: Order,
+ }
+ 
+@@ -475,3 +470,5 @@
+         } }
+         Ok(Self(g))
+     } }
++
++impl<K, V> Default for UnvalidatedMap<K, V> { fn default() -> Self { Self(UnvalidatedCollection(L1Map::default())) } }

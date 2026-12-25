@@ -55,9 +55,13 @@ bytes), different tables and different callees.
   100..202, `0x980fbc` for params 1000..1016) plus special arms.
   Every arm is decoded in `records.json`: the cParams block
   (+0x04..+0x1c, windowLog/chainLog/hashLog/searchLog/minMatch/
-  targetLength/strategy), the level at +0x2c (clamped to
-  (-131072, 22); 0 means the default level 3), the boolean arms
-  (200/201 store `(value != 0)`, 202 stores `(value == 0)`), the
+  targetLength/strategy — where 101..105, 107 as well as LDM params
+  161..164 and 1004 bypass `range_ok` on `value == 0` via
+  `test %r8d,%r8d; je` to reset to default), the level at +0x2c
+  (clamped to (-131072, 22); 0 means the default level 3), the
+  boolean arms (200/201 store and return `(value != 0)`, while 202
+  at `0x6211d49..0x6211d5a` stores `(value == 0)` via `sete` at
+  `+0x28` and returns `(value != 0)` via `setne`), the
   64-bit size arms (130, 1015), and the 1000..1016 block. Unlisted
   params return -40; a failed range check returns -42.
 - **Bounds** (`0x62117e0`) and **range check** (`0x62119e0`): the
@@ -135,3 +139,8 @@ See `records.json` `unknowns`: the +0xe18 setter flag; the
 freeCCtx analogue found; the five other create consumers and the
 refresh caller's caller are FDE-only; the 0x6051a20 helper contract;
 LSDA call-site tables.
+
+## Model update
+
+- `make_holder()` (`0x61c1c10`, `factory-61c1c10.objdump.txt`) in `tools/zstd_compress_cache_115.py` includes `"field_68": 0`, the upper qword zeroed by `0x61c1cad: movups %xmm0,0x60(%rbx)`.
+- `reset_cctx()` (`0x62188a0`, `reset-62188a0.objdump.txt`) reloads `ctx[0xE68]` at `0x62188c5` after freeing the `+0xe48` workspace rather than using a pre-free snapshot.

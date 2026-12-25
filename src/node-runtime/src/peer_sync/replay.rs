@@ -42,7 +42,8 @@ pub struct AppliedBlock<R> {
     pub height: u64,
     pub responses: R,
     pub timing: AbciTimingInput,
-    /// Returned byte at +0x20. A nonzero value selects the long wait.
+    /// Returned byte at +0x20: the block gave the scheduled freeze height
+    /// (`0x4fcb896`). The worker then waits for ever, and the process goes on.
     pub pause: bool,
 }
 

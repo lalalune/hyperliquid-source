@@ -43,13 +43,15 @@ binary here (same routines as open PR #3613).
   cache at +0x28 takes the same ctor-B path, a null cache triggers
   the lazy build.
 - **Lazy build**: a 0x80-byte list is built (vtable `0x64cc638+0x10`,
-  Cleanable at +0x8, the owner fields at +0x30/+0x48/+0x50/+0x5a/
-  +0x60/+0x78 — see `records.json`), a 0xe8-byte cache is built
+  Cleanable at +0x8, the owner fields at +0x30/+0x48/+0x50/+0x5a
+  (byte-masked `movzbl 0x31(%rbx)` XOR 1)/+0x60 (32→64 zero-extended
+  `mov 0x6c(%rbx),%eax`)/+0x78 — see `records.json`), a 0xe8-byte cache is built
   from it by `0x5f37410`, the cache is installed at slot-object
   +0x28 (tearing down any old cache — defensive here, see below),
   the temporary list is destroyed via its vtable slot 1, the ready
   flag is set to 1, the mutex is unlocked, and the iterator is built
-  via ctor B. The old-cache teardown runs the +0xc0 array fixup
+  via ctor B. The old-cache teardown tests `cmpb $0x0,0xb8(%r13)` at
+  `0x5f0ac2d` and runs the +0xc0 array fixup
   (memmove/memcpy + insertion-sort dedup, entry dtors, the +0x98
   cleanup chain, then caller-owned zeroing of +0x98/+0xb0 at
   `0x5f0af18`/`0x5f0af23`), frees the array, runs `DoCleanup(+0x98)`, walks
@@ -64,17 +66,25 @@ binary here (same routines as open PR #3613).
   qword duplicated at +0x28/+0x30 and (comparator, comparator+0x8)
   at +0x38/+0x40, +0x68 = list, +0x70 = seq, +0x78 = arg6, +0x80 =
   slice, the bounds pairs +0x88/+0x98 = list+0x8 and +0x90/+0xa0 =
-  list+0x18, +0xa8 = &this+0xb8; the shared_ptr at +0x58 is null.
+  list+0x20 (`movdqu 0x18(%r12),%xmm0` followed by
+  `movlpd 0x8(%r12),%xmm0` at `0x5f31444..0x5f31459`, preserving the
+  high qword at list+0x20), +0xa8 = &this+0xb8; `movups %xmm0,0x48(%rbx)`
+  and `movups %xmm0,0x58(%rbx)` (`0x5f3143c`/`0x5f31440`) zero +0x48/+0x50
+  and the 16-byte shared_ptr (+0x58/+0x60).
 - **Ctor B** (`0x5f315a0`, catalogue:
   `FragmentedRangeTombstoneIterator(shared_ptr<Cache>, comparator,
   seq, slice, arg6)`, 292/302): same vtable and comparator fields;
-  the 16-byte shared_ptr is copied to +0x58 and its control block
+  `movups %xmm0,0x48(%rbx)` (`0x5f315ff`) zeroes +0x48/+0x50 and the
+  16-byte shared_ptr is copied via `movups %xmm3,0x58(%rbx)` (`0x5f31608`)
+  to +0x58/+0x60 and its control block
   bumped (same global-flag rule); +0x68 = the shared_ptr object's
-  +0x28 (the cache); an empty slice is treated as null; the bounds
+  +0x28 (the cache); an empty slice (`cmpq $0x0,0x8(%rbp)` at `0x5f31675`)
+  is treated as null; the bounds
   pairs are +0x88/+0x98 = cache+0x8 and +0x90/+0xa0 = cache+0x20.
-  The two ctors read different bound offsets because the cache is a
-  different struct from the raw list; the iterator distinguishes
-  them by the null/non-null shared_ptr at +0x58.
+  Both ctors read the same +0x8/+0x20 bound pair from the
+  `FragmentedRangeTombstoneList` pointed to at +0x68; the iterator
+  distinguishes raw vs cached ownership by the null/non-null
+  shared_ptr at +0x58.
 - **Cache ctor** (`0x5f37410`, by shape): zero-inits the 0xe8 cache
   (+0x68/+0x70 = &cache+0x58, +0x80..0x90 a self-referential pair,
   Cleanable at +0x98, index vector triple +0xc0/+0xc8/+0xd0, count
@@ -102,10 +112,12 @@ binary here (same routines as open PR #3613).
   the null-head early return or the non-null walk.
 - **Release** (`0x5d350c0`, catalogue
   `_Sp_counted_base::_M_release`, 126/133): the +0x8 qword holds
-  (use, weak); 0x100000001 disposes at once (vtable slot 0x10,
-  then destroy via slot 0x18); otherwise the use count is
-  decremented (`lock xadd` iff the global byte is 0) and disposal
-  follows iff the old count was 1.
+  (use, weak); 0x100000001 zeroes the full +0x8 qword (both use and
+  weak via `movq $0x0,0x8(%rdi)` at `0x5d35117`) and disposes at once
+  (vtable slot 0x10, then destroy via slot 0x18); otherwise the 32-bit
+  use count is decremented (`lock xadd` iff the global byte is 0) and
+  when the old count was 1 disposal jumps to `0x5d35070` (dispose and
+  decrement the 32-bit weak count).
 - **List release** (`0x5f059b0`, by shape): recursively releases a
   tree of 0x28-byte nodes (+0x18 child first, then the node, then
   the +0x10 sibling).

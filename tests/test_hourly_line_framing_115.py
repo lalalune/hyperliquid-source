@@ -107,5 +107,85 @@ class ExactTypeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.bind(b'x', [respell(good[0], field)])
 
+
+    def test_lying_metaclass_fdes_refused(self):
+        # A list/tuple subclass whose metaclass lies in __eq__ passed
+        # the `type(fdes) in (list, tuple)` membership gate, then
+        # spelled FDE records through its own iteration that differ
+        # from the records it holds: extents() bound a lookup at 5 to
+        # a fabricated (0, 0x10) extent. Identity gates refuse both
+        # spellings in extents() and bind(); exact containers behave
+        # the same.
+        class LyingMeta(type):
+            def __eq__(cls, other):
+                return True
+
+            __hash__ = type.__hash__
+
+        class LyingList(list, metaclass=LyingMeta):
+            def __iter__(self):
+                return iter([{"start": 0, "end": 0x10}])
+
+        class LyingTuple(tuple, metaclass=LyingMeta):
+            def __iter__(self):
+                return iter([{"start": 0, "end": 0x10}])
+
+        held = {"start": 0x1000, "end": 0x2000}
+        for lying in (LyingList([held]), LyingTuple((held,))):
+            with self.assertRaises(ValueError):
+                mod.extents(lying)
+            with self.assertRaisesRegex(ValueError, "fdes is not"):
+                mod.bind(b"x", lying)
+        self.assertEqual(mod.extents([held])(0x1500), (0x1000, 0x2000))
+        self.assertEqual(mod.extents((held,))(0x1500), (0x1000, 0x2000))
+
+
+class HourlyLineFramingRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(mod.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            mod.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                mod.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            mod.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            mod.render({'a': loop})
+
+    def test_render_refuses_lone_surrogate_text(self):
+        # Lone-surrogate exact str (value, nested value, or key)
+        # rendered as an invalid \\udXXX JSON escape instead of
+        # being refused like other fabricated evidence.
+        self.assertEqual(mod.render({'a': 'h\u00e9llo'}),
+                         b'{\n  "a": "h\\u00e9llo"\n}\n')
+        for bad in ({'a': '\ud800'}, {'a': ['ok\udfff']},
+                    {'\ud800': 1}, {'a': {'b': '\udc00'}}):
+            with self.assertRaises(ValueError):
+                mod.render(bad)
+
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('re', lambda: mod.direct_call_sites(b'\xe8\x00\x00\x00\x00', 0x1000, 0x1005)), ('struct', lambda: mod.direct_call_sites(b'\xe8\x00\x00\x00\x00', 0x1000, 0x1005)), ('read_va', lambda: mod.fixed(b'\x90', 0x1000, '90')), ('json', lambda: mod.render({'a': 1}))]
+        for field, call in cases:
+            saved = getattr(mod, field)
+            delattr(mod, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(mod, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

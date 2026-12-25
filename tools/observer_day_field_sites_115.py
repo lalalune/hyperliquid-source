@@ -133,6 +133,8 @@ RIP_REFS = (
 def read_va(data, va, size):
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
+    if not 0 <= va < 2**64 or not 0 <= size < 2**64 or va + size > 2**64:
+        raise ValueError('read requires qword va/size within the address space')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -151,6 +153,8 @@ def text(data):
 def slot_calls(data, slot):
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
+    if not 0 <= slot < 2**64:
+        raise ValueError('slot-call census requires a qword slot address')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
@@ -159,12 +163,21 @@ def slot_calls(data, slot):
 def framer(fdes):
     if type(fdes) is not list:
         raise ValueError('framer requires an exact list of FDEs')
+    if type(fdes) is not list:
+        raise ValueError('framer requires an exact list of FDEs')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('framer requires exact dict FDE entries')
+    if any(not 0 <= f['start'] < f['end'] <= 2**64 for f in fdes):
+        raise ValueError('framer requires qword FDE extents with start < end')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
     def frame(va):
         if type(va) is not int:
             raise ValueError('frame lookup requires an exact int va')
+        if not 0 <= va < 2**64:
+            raise ValueError('frame lookup requires a qword va')
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
             raise ValueError(f'{va:#x} has no FDE')
@@ -175,6 +188,8 @@ def framer(fdes):
 def disp32_operands(data, disp):
     if type(data) is not bytes or type(disp) is not int:
         raise ValueError('disp32 census requires exact bytes data and int disp')
+    if not -2**31 <= disp < 2**31:
+        raise ValueError('disp32 census requires a signed dword displacement')
     """[reg+disp32] ModRM operands (mod=10) whose base is not rsp; returns ModRM addresses (as #5952)."""
     base, code = text(data)
     out = []
@@ -202,6 +217,8 @@ SHAPES = {
 
 
 def bind(data, fdes):
+    if type(data) is not bytes or type(fdes) is not list:
+        raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -251,7 +268,28 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()

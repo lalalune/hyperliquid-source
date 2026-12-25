@@ -1,0 +1,54 @@
+--- a/payloads.rs
++++ b/payloads.rs
+@@ -317,9 +317,12 @@
+     #[derive(Deserialize)]
+     #[serde(rename_all = "camelCase", deny_unknown_fields)]
+     pub struct SetGlobalAction {
+-        pub pxs: UnvalidatedCollection<Vec<SetGlobalOracleKindMap>>,
+-        pub external_perp_pxs: UnvalidatedCollection<L1Map<String, String>>,
++        pub pxs: crate::unvalidated::UnvalidatedVec<SetGlobalOracleKindMap>,
++        #[serde(default)]
++        pub external_perp_pxs: crate::unvalidated::UnvalidatedMap<String, String>,
++        #[serde(default)]
+         pub usdt_usdc_px: Option<DecimalString>,
++        #[serde(default)]
+         pub native_px: Option<DecimalString>,
+     }
+ }
+@@ -355,7 +358,7 @@
+     #[derive(Deserialize)]
+     #[serde(rename_all = "camelCase", deny_unknown_fields)]
+     pub struct SignValidatorSetUpdateAction {
+-        pub validator_set: BridgeValidatorSet,
++        pub validator_set: Unvalidated<BridgeValidatorSet>,
+         pub signature: Signature,
+     }
+ }
+@@ -540,7 +543,7 @@
+     #[derive(Deserialize)]
+     #[serde(rename_all = "camelCase", deny_unknown_fields)]
+     pub struct VoteEthFinalizedValidatorSetUpdateAction {
+-        pub validator_set: BridgeValidatorSet,
++        pub validator_set: Unvalidated<BridgeValidatorSet>,
+     }
+ }
+ 
+--- a/types.rs
++++ b/types.rs
+@@ -321,7 +321,7 @@
+ #[derive(Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ pub struct MultiSigPayload {
+-    pub multi_sig_user: Address,
++    pub multi_sig_user: crate::unvalidated::Unvalidated<Address>,
+     pub outer_signer: Address,
+     pub action: Box<crate::Action>,
+ }
+--- a/unvalidated.rs
++++ b/unvalidated.rs
+@@ -24,3 +24,5 @@
+ #[derive(Deserialize)]
+ #[serde(bound(deserialize = "T: serde::Deserialize<'de> + Ord"))]
+ pub struct UnvalidatedSet<T>(pub UnvalidatedCollection<BTreeSet<T>>);
++
++impl<K, V> Default for UnvalidatedMap<K, V> { fn default() -> Self { Self(UnvalidatedCollection(crate::types::L1Map::Ring(std::collections::VecDeque::new()))) } }

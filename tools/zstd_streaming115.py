@@ -206,6 +206,21 @@ def _to_int32(value):
 # Wrapper reconstruction.
 # ---------------------------------------------------------------------------
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A slot deleted after construction used to crash the read
+    # path with AttributeError -- in compress()/uncompress(),
+    # only after the stored input buffer had already been
+    # restocked -- instead of the ValueError every other
+    # malformed state gets. Preflight before any state moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("streaming state is missing field %r" % name)
+
+
 class StreamingCompress:
     """rocksdb::ZSTDStreamingCompress (0x70 bytes).
 
@@ -251,6 +266,7 @@ class StreamingCompress:
     def reset(self):
         """ZSTDStreamingCompress::Reset (0x61c1a20):
         ZSTD_CCtx_reset(cctx, session_only) + zero the input buffer."""
+        _require_fields(self, "_cctx")
         lib = _load_lib()
         lib.ZSTD_CCtx_reset(self._cctx, ZSTD_RESET_SESSION_ONLY)
         self._in_data = None
@@ -259,6 +275,7 @@ class StreamingCompress:
 
     def in_buffer(self):
         """Debug accessor for the stored input buffer: (has_src, size, pos)."""
+        _require_fields(self, "_in_data", "_in_size", "_in_pos")
         return (self._in_data is not None, self._in_size, self._in_pos)
 
     def compress(self, input_data, input_size, output):
@@ -268,6 +285,7 @@ class StreamingCompress:
         the binary uses max_output_len as the out-buffer size. Returns
         (ret, output_pos): ret is (int)remaining-to-flush, -1 on error,
         0 for empty input."""
+        _require_fields(self, *type(self).__slots__)
         output_pos = 0
         if input_size == 0:
             return 0, 0
@@ -288,7 +306,9 @@ class StreamingCompress:
         return _to_int32(remaining), produced
 
     def close(self):
+        _require_fields(self, "_closed")
         if not self._closed:
+            _require_fields(self, "_cctx")
             _load_lib().ZSTD_freeCCtx(self._cctx)
             self._closed = True
 
@@ -330,6 +350,7 @@ class StreamingUncompress:
     def reset(self):
         """ZSTDStreamingUncompress::Reset (0x61c1a50):
         ZSTD_DCtx_reset(dctx, session_only) + zero the input buffer."""
+        _require_fields(self, "_dctx")
         lib = _load_lib()
         lib.ZSTD_DCtx_reset(self._dctx, ZSTD_RESET_SESSION_ONLY)
         self._in_data = None
@@ -337,6 +358,7 @@ class StreamingUncompress:
         self._in_pos = 0
 
     def in_buffer(self):
+        _require_fields(self, "_in_data", "_in_size", "_in_pos")
         return (self._in_data is not None, self._in_size, self._in_pos)
 
     def uncompress(self, input_data, input_size, output):
@@ -346,6 +368,7 @@ class StreamingUncompress:
         (the documented continuation after a full output buffer).
         Returns (ret, output_pos): ret is (int)(in.size - in.pos),
         -1 on error, 0 for empty input."""
+        _require_fields(self, *type(self).__slots__)
         if input_size == 0:
             return 0, 0
         if input_data is not None:
@@ -369,7 +392,9 @@ class StreamingUncompress:
         return _to_int32(self._in_size - self._in_pos), produced
 
     def close(self):
+        _require_fields(self, "_closed")
         if not self._closed:
+            _require_fields(self, "_dctx")
             _load_lib().ZSTD_freeDCtx(self._dctx)
             self._closed = True
 

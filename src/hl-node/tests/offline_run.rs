@@ -120,8 +120,9 @@ fn killed_node_serves_the_same_checkpoint_after_restart() {
         let addr = node.address();
         let body = http_get(addr, "/health").unwrap().body;
         assert!(body.contains("\"height\":3") && body.contains(&root), "{body}");
-        let reply = http_post(addr, "/evm", r#"{"id":1,"method":"eth_blockNumber"}"#).unwrap();
-        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x3"}"#);
+        // The EVM has its own numbers and no block yet.
+        let reply = http_post(addr, "/evm", r#"{"jsonrpc":"2.0","id":1,"method":"eth_blockNumber"}"#).unwrap();
+        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x0"}"#);
 
         // Inspection reads the checkpoint of a running node.
         let seen = command(&dir.0, &["check-reachability", "data"]).output().unwrap();

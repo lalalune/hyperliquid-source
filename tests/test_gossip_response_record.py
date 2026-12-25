@@ -53,6 +53,23 @@ class IntSubclass(int):
     pass
 
 
+class LyingStr(str):
+    # Validates as 'jae' on the first equality, then compares
+    # unequal at the branch, flipping jae semantics to ja.
+    def __init__(self, value):
+        self.calls = 0
+
+    def __eq__(self, other):
+        self.calls += 1
+        return self.calls == 1
+
+    __hash__ = str.__hash__
+
+
+class StrSubclass(str):
+    pass
+
+
 def main():
     # Plain spellings keep working, incl. the wide varint forms.
     check(relation(SOURCE, 0, 0, 0, dict(PARAMS)) == 'ok:1:2:3:4:-|5|0',
@@ -96,6 +113,19 @@ def main():
     refused(lambda: relation(SOURCE, 1, 0, 100,
                              dict(PARAMS, flagLimitCondition='jb')),
             'unknown flag condition refused')
+    # Exact str only for the flag condition: at charged+4 == limit
+    # the 'jae' arm must return e2, so a lying subclass that
+    # validates as 'jae' but branches as 'ja' would return ok.
+    check(relation(SOURCE, 1, 0, 4, dict(PARAMS)) == 'e2|4|5',
+          'jae boundary e2')
+    refused(lambda: relation(SOURCE, 1, 0, 4,
+                             dict(PARAMS,
+                                  flagLimitCondition=LyingStr('ja'))),
+            'lying str subclass flag condition refused')
+    refused(lambda: relation(SOURCE, 1, 0, 100,
+                             dict(PARAMS,
+                                  flagLimitCondition=StrSubclass('jae'))),
+            'str subclass flag condition refused')
     refused(lambda: relation(SOURCE, 1, 0, 100,
                              {k: v for k, v in PARAMS.items()
                               if k != 'flagCharge'}),
@@ -106,6 +136,44 @@ def main():
     for bad in (True, 1.0, -1, U64 + 1, IntSubclass(1)):
         refused(lambda bad=bad: forms(bad), 'inexact forms value refused')
     print('%d checks pass' % CHECKS[0])
+
+
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_need():
+    # Extract need() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "gossip_response_record.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "need"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "gossip_response_record.py", "exec"), ns)
+    return ns
+
+
+class FrozenRecordTests(_ut.TestCase):
+    def test_replay_frozen_integer_modes(self):
+        from gossip_response_record import validate
+        binary = _Path(__file__).resolve().parents[1] / "artifacts/node/115/hl-node"
+        result = validate(binary)
+        self.assertEqual(result["cases"], 35692)
+        self.assertEqual(result["fixtureSHA256"],
+                         "c1c8ae2a3dfc16c6fe46af66e7531b68e6076456dfcc5a77c41717240bc9a291")
+
+
+class NeedExactTests(_ut.TestCase):
+    def test_need_exact(self):
+        ns = _load_need()
+        for args in [(1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["need"](*args)
+        ns["need"](True, "checked fact")
 
 
 if __name__ == '__main__':

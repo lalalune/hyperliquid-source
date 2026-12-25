@@ -90,5 +90,5 @@ static GLOBAL: Jemalloc = Jemalloc;
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    if a.len() > 1 { alt_state_decode::exercise_all(a[1].as_bytes()); alt_state_decode_b::exercise_all(a[1].as_bytes()); alt_state_decode_c::exercise_all(a[1].as_bytes()); }
+    if a.len() > 1 { alt_state_decode::exercise_all(a[1].as_bytes()); alt_state_decode_b::exercise_all(a[1].as_bytes()); alt_state_decode_c::exercise_all(a[1].as_bytes()); alt_state_decode_d::exercise_all(a[1].as_bytes()); }
 }

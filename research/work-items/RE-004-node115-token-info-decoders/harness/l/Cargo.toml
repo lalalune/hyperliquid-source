@@ -1,0 +1,22 @@
+[package]
+name = "family_b"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+state_margin = []
+json = []
+second = ["json"]
+rmp = []
+content = []
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+alt_u256 = { path = "../u" }
+indexmap = { version = "=2.7.1", features = ["serde"] }
+rustc-hash = "2.1"
+bytes = { version = "=1.11.1", default-features = false, features = ["serde"] }
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more", "equivalent", "raw-entry"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

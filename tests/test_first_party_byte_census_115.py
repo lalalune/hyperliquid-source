@@ -241,10 +241,67 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual(row['evidence'], f'research/work-items/{evidence}')
             record = json.loads((ROOT / row['evidence']).read_bytes())
             self.assertEqual(row['non_relocation_difference_offsets'], residual(record))
-        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
-                            if r is not greeting and r['start'] not in ip_failures
-                            and r['start'] not in near_misses and r['start'] not in risk_candidates
-                            and r['start'] not in later_partials))
+        # The action and pair-set packets retain equal-length negative
+        # comparisons. Check their full residuals independently of the risk
+        # candidates above. An unlisted failure still fails the census.
+        other_partials = {
+            # The three orderbook links share five fixed-byte differences.
+            **{a: ('assets', 1132, raw, 52, 5,
+                   'c79f61ba9052c32d5c2c22ba3fb6cc3bff73d7fff0e183574bcac83d2d24a6c1')
+               for a, raw in ((0x2c51ab0, 1080), (0x55c1110, 1082), (0x55c1580, 1082))},
+            **{a: ('exchange', 655, 605, 48, 11,
+                   '62241c2b5004f0f28f05bdd2aca2ea8208eabdb58bb99328233d8f20e7ab87db')
+               for a in (0x55a22c0, 0x55a2550)},
+            0x38cca40: ('dex-registry', 477, 408, 43, 29,
+                        '3019579e4d38d7847d84632cb5f7f93616895d0e7491f0d8dd36b755304db00f'),
+            # Four 775-byte sweep specializations have the same 51 residuals.
+            **{a: ('orderbook', 775, 676, 56, 51,
+                   '47a7f7864cbacf412f6ef14a3fcb02c145818514c82d30ab6a51512f8293866e')
+               for a in (0x58f9f90, 0x58fa2a0, 0x58fa5b0, 0x58fa8c0)},
+            0x5aed4a0: ('orderbook', 554, 546, 8, 2,
+                        '79e29ad18361a7ea51a94d57f7d7049b0733abbe8738337006570f9e5ba2c24d'),
+            0x4487fa0: ('risk', 525, 468, 52, 7,
+                        'bfb9fa8a4f1bade2811894bed2e29dde3a30bd7dd3b16446af879a75d95375e7'),
+            # The asset price lookup differs at the equivalent unsigned
+            # comparisons > 9999 and >= 10000 (offsets 103 and 107).
+            0x366c160: ('assets', 571, 508, 64, 2,
+                        '93e3254b7aa42d9dc1c6bd2b68e52fe402dc996abd38dcdf58c517d648ac34ee'),
+            # The foundation wait-spec probe has a different order for
+            # four stores. Keep all fourteen byte differences visible.
+            0x154a8a0: ('foundation', 343, 283, 48, 14,
+                        '94c03b7f99285c6363c987bc6beab81395205da5dfd12b5b3081048366bba7d2'),
+            0x46d4190: ('action-wire', 2667, 1534, 0, 1133,
+                        '1a99a7fdf50b278b67a8cbf4139a662d142c2ecf09044bc7f7a0df7a9158eb54'),
+            0x2bf2a60: ('dex-registry', 525, 434, 32, 59,
+                        'eb98ca0b70cba0b2d2c9a0e6ea459701bc8b2cc76d0d609b8ae45c1387d19a1d'),
+            0x54cf1b0: ('dex-registry', 525, 436, 32, 59,
+                        'eb98ca0b70cba0b2d2c9a0e6ea459701bc8b2cc76d0d609b8ae45c1387d19a1d'),
+            0x2c76380: ('action-dispatch', 860, 784, 40, 38,
+                        'd634189081e2eadbab522a16b09ae04214cac43c5e8780143a067ea72fbe3b2c'),
+        }
+        for address, (component, size, raw, fields, count, digest) in other_partials.items():
+            row, = [r for r in fp_rows if r['start'] == address]
+            self.assertEqual((row['component'], row['bytes']), (component, size))
+            if row['relocation_qualified']:
+                continue
+            residual = row['non_relocation_difference_offsets']
+            self.assertEqual((row['raw_equal_bytes'], row['relocation_bytes'], len(residual)),
+                             (raw, fields, count))
+            self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), digest)
+        # Every census, rebuilt and map-census window pinned above must stay relocation-qualified.
+        census_ev = 'research/work-items/RE-001-node115-first-party-byte-census/'
+        for r in fp_rows:
+            if r['id'] in rebuilt_ids or r['id'] in map_ids or r['evidence'].startswith(census_ev):
+                self.assertTrue(r['relocation_qualified'], r['id'])
+            elif not r['relocation_qualified']:
+                # Later packets may register documented same-extent partial comparisons;
+                # require honest residuals, complete extent and committed evidence.
+                self.assertFalse(r['raw_equal'], r['id'])
+                self.assertTrue(r['non_relocation_difference_offsets'], r['id'])
+                self.assertEqual(r['bytes'], r['end'] - r['start'], r['id'])
+                if 'length' in r['source']:
+                    self.assertEqual(r['source']['length'], r['bytes'], r['id'])
+                self.assertTrue((ROOT / r['evidence']).is_file(), r['id'])
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')

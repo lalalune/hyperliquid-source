@@ -12,3 +12,250 @@ PASS: owned=678 FDEs (511187 B, nonpanic=547), elsewhere=89 FDEs (124565 B), reg
 $ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --self-test
 PASS: owned=678 FDEs (511187 B, nonpanic=547), elsewhere=89 FDEs (124565 B), registered=582, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
 exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-19, after the orderbook owner move)
+PASS: owned=687 FDEs (519986 B, nonpanic=556), elsewhere=89 FDEs (124565 B), registered=592, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, old src_cited rule, not committed)
+PASS: owned=704 FDEs (541180 B, nonpanic=573), elsewhere=89 FDEs (124565 B), registered=594, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, src_cited needs a direct call from the info-api set)
+PASS: owned=687 FDEs (509531 B, nonpanic=556), elsewhere=89 FDEs (124565 B), registered=594, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, one foundation pass-through hop allowed)
+PASS: owned=696 FDEs (532995 B, nonpanic=565), elsewhere=89 FDEs (124565 B), registered=595, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, bracketed residuals need a direct call chain from the info-api set)
+PASS: owned=683 FDEs (512818 B, nonpanic=552), elsewhere=89 FDEs (124565 B), registered=594, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py <22 bracketed FDEs, the lock-scope wrappers they hang off, and those wrappers callers>
+0x297b8c0 - callers: [('0x2a44610', 'call', '-')] ptrs: []
+0x297bcb0 - callers: [('0x2a52620', 'call', '-')] ptrs: []
+0x29e8830 - callers: [('0x29eab90', 'call', 'evm-rpc'), ('0x2a2cb70', 'call', '-')] ptrs: []
+0x2a38440 - callers: [('0x2a24be0', 'call', 'evm-rpc')] ptrs: []
+0x2a389f0 - callers: [('0x29d3de0', 'call', 'foundation')] ptrs: []
+0x2a39b80 - callers: [('0x2a1f3b0', 'call', 'evm-rpc')] ptrs: []
+0x2a42560 - callers: [('0x29b8740', 'call', 'foundation'), ('0x29b8740', 'jmp', 'foundation')] ptrs: []
+0x2a436e0 - callers: [('0x29c0280', 'call', 'foundation')] ptrs: []
+0x2a44610 - callers: [('0x29c3bc0', 'call', 'foundation')] ptrs: []
+0x2a45950 - callers: [('0x29c61c0', 'call', 'foundation')] ptrs: []
+0x2a4dc20 - callers: [('0x29c1ee0', 'call', 'foundation')] ptrs: []
+0x2a4ea20 - callers: [('0x29d5120', 'call', 'foundation')] ptrs: []
+0x2a4fc50 - callers: [('0x29d80f0', 'call', 'foundation'), ('0x29d80f0', 'jmp', 'foundation')] ptrs: []
+0x2a50930 - callers: [('0x29c0bf0', 'call', 'foundation')] ptrs: []
+0x2a51460 - callers: [('0x29d0dd0', 'call', 'foundation')] ptrs: []
+0x2a51d10 - callers: [('0x29b4ca0', 'call', 'foundation')] ptrs: []
+0x2a54c40 - callers: [('0x29cae70', 'call', 'foundation'), ('0x29cae70', 'jmp', 'foundation')] ptrs: []
+0x2a55500 - callers: [('0x29c4580', 'call', 'foundation')] ptrs: []
+0x2a56b40 - callers: [('0x29da6e0', 'call', 'foundation')] ptrs: []
+0x2a59160 - callers: [('0x29b4360', 'call', 'foundation'), ('0x29b4360', 'jmp', 'foundation')] ptrs: []
+0x2a59e90 - callers: [('0x29d2af0', 'call', 'foundation'), ('0x29d2af0', 'jmp', 'foundation')] ptrs: []
+0x2a5ac50 - callers: [('0x29be600', 'call', 'foundation'), ('0x29be600', 'jmp', 'foundation')] ptrs: []
+0x29d3de0 foundation callers: [('0x29780e0', 'call', 'info-api')] ptrs: []
+0x29b8740 foundation callers: [('0x2969340', 'call', 'info-api')] ptrs: []
+0x29c0280 foundation callers: [('0x2969e50', 'call', 'info-api')] ptrs: []
+0x29c3bc0 foundation callers: [('0x29789a0', 'call', 'info-api')] ptrs: []
+0x29c61c0 foundation callers: [('0x2af0660', 'call', '-'), ('0x2cbbbe0', 'call', '-')] ptrs: []
+0x29c1ee0 foundation callers: [('0x2b215d0', 'call', '-')] ptrs: []
+0x29d5120 foundation callers: [('0x2979f50', 'call', 'info-api')] ptrs: []
+0x29d80f0 foundation callers: [('0x2af0660', 'call', '-'), ('0x2cbbbe0', 'call', '-')] ptrs: []
+0x29c0bf0 foundation callers: [('0x2979680', 'call', 'info-api')] ptrs: []
+0x29d0dd0 foundation callers: [('0x2ad7140', 'call', '-'), ('0x2cad9b0', 'call', '-')] ptrs: []
+0x29b4ca0 foundation callers: [('0x297a7d0', 'call', 'info-api')] ptrs: []
+0x29cae70 foundation callers: [('0x2af8be0', 'call', '-')] ptrs: []
+0x29c4580 foundation callers: [('0x2978580', 'call', 'info-api')] ptrs: []
+0x29da6e0 foundation callers: [('0x2979b40', 'call', 'info-api')] ptrs: []
+0x29b4360 foundation callers: [('0x2af8be0', 'call', '-')] ptrs: []
+0x29d2af0 foundation callers: [('0x29738e0', 'call', 'info-api')] ptrs: []
+0x29be600 foundation callers: [('0x2af7150', 'call', '-')] ptrs: []
+0x29bdc90 foundation callers: [('0x297a670', 'call', 'info-api')] ptrs: []
+0x29eab90 evm-rpc callers: [('0x2d06f90', 'call', '-')] ptrs: ['0x68fb0']
+0x2a2cb70 - callers: [] ptrs: ['0x68fc8']
+0x2a52620 - callers: [('0x29bdc90', 'call', 'foundation')] ptrs: []
+0x2af0660 - callers: [('0x2aeaef0', 'call', '-')] ptrs: []
+0x2cbbbe0 - callers: [('0x2cb6500', 'call', '-')] ptrs: []
+0x2b215d0 - callers: [] ptrs: ['0x6db70']
+0x2ad7140 - callers: [('0x2af45f0', 'call', '-')] ptrs: []
+0x2cad9b0 - callers: [('0x2cc1120', 'call', '-')] ptrs: []
+0x2af8be0 - callers: [('0x2b242d0', 'call', 'foundation'), ('0x2b2c500', 'call', 'foundation')] ptrs: []
+0x2af7150 - callers: [('0x2b1df60', 'call', '-')] ptrs: []
+exit=0
+
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E "^0x(2af0660|2cbbbe0|2b215d0|2ad7140|2cad9b0|2af8be0|2af7150)\b" | cut -f1,3,5-8
+0x2ad7140	23802	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2af0660	16257	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2af7150	1694	proved	component:consensus	own-location	node/src/consensus/execution_state.rs:128
+0x2af8be0	4137	proved	component:consensus	own-location	node/src/consensus/server.rs:530
+0x2b215d0	2614	proved	component:evm-rpc	own-location	evm_rpc/src/evm_rpc.rs:466
+0x2cad9b0	17487	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+0x2cbbbe0	16479	lead	component:node-runtime	inlined-location	most Locations; they can be inlined
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, reach rule follows FF 15 / FF 25 GOT calls with RELATIVE slots)
+PASS: owned=684 FDEs (514660 B, nonpanic=553), elsewhere=89 FDEs (124565 B), registered=594, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+
+$ python3 -c "struct.unpack_from(<QQq, hl-node, 0x14e3b0)"   (.rela.dyn entry: r_offset, r_info, r_addend)
+0x64e7f28 0x8 0x2f063f0
+$ objdump -d --start-address=0x514d4c4 --stop-address=0x514d4ca artifacts/node/115/hl-node | tail -1
+ 514d4c4:	ff 15 5e aa 39 01    	call   *0x139aa5e(%rip)        # 64e7f28 <__register_atfork@plt+0xf6398>
+$ objdump -d --start-address=0x2c80135 --stop-address=0x2c8013b artifacts/node/115/hl-node | tail -1
+ 2c80135:	ff 15 ed 7d 86 03    	call   *0x3867ded(%rip)        # 64e7f28 <__register_atfork@plt+0xf6398>
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py --rip 0x64e7f28   (rel32 fields whose end+disp is the slot; misses forms with a trailing immediate, which a call/jmp/mov load of a slot does not have)
+0x2c80137 e9ff15 fde 0x2c7fd80 -
+0x514d4c6 e1ff15 fde 0x514d080 info-api
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, OWNER_MOVED from RE-015-node115-info-api-core-owners applied)
+PASS: owned=681 FDEs (468703 B, nonpanic=552), elsewhere=89 FDEs (124565 B), registered=594, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected registered_after_snapshot=0
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2504af0
+0x2504af0 - callers: [('0x2aeaef0', 'call', '-'), ('0x2cb6500', 'call', '-')] ptrs: []
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, callee-only identity scope: unregistered FDEs called only from the owned set; total_function_windows_for_identity recorded)
+PASS: owned=694 FDEs (475947 B, nonpanic=565), elsewhere=86 FDEs (123522 B), registered=605, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=26 (20668 B) total_function_windows_for_identity=720 registered_after_snapshot=0
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py <the 26 info_api_callee_only rows>
+0x23180c0 - callers: [('0x2daff70', 'call', '-')] ptrs: []
+0x23477a0 - callers: [('0x2b7c4b0', 'call', 'info-api')] ptrs: []
+0x235ed60 - callers: [('0x2a3b6a0', 'call', '-')] ptrs: []
+0x2360db0 - callers: [('0x2666fe0', 'call', '-')] ptrs: []
+0x236be20 - callers: [('0x2a35de0', 'call', '-')] ptrs: []
+0x236e390 - callers: [('0x2b91db0', 'call', '-')] ptrs: []
+0x2371da0 - callers: [('0x2b91db0', 'call', '-')] ptrs: []
+0x237b7f0 - callers: [('0x2a36bc0', 'call', '-')] ptrs: []
+0x2380f50 - callers: [('0x2a391b0', 'call', '-')] ptrs: []
+0x23b5a10 - callers: [('0x2daff70', 'call', '-')] ptrs: []
+0x26994a0 - callers: [('0x2360db0', 'call', '-')] ptrs: []
+0x26eb830 - callers: [('0x273bf30', 'call', 'info-api')] ptrs: []
+0x26ebe80 - callers: [('0x273bf30', 'call', 'info-api')] ptrs: []
+0x26ec100 - callers: [('0x273bf30', 'call', 'info-api'), ('0x273f3b0', 'call', 'info-api')] ptrs: []
+0x29e5e80 - callers: [('0x2a51d10', 'call', '-')] ptrs: []
+0x29f09e0 - callers: [('0x2a389f0', 'call', '-')] ptrs: []
+0x2b7cdb0 - callers: [('0x2a55500', 'call', '-')] ptrs: []
+0x2b91db0 - callers: [('0x2a389f0', 'call', '-')] ptrs: []
+0x2c6fa00 - callers: [('0x22b6490', 'call', 'info-api'), ('0x22b7510', 'call', 'info-api')] ptrs: []
+0x2c6fdb0 - callers: [('0x22b6cd0', 'call', 'info-api'), ('0x22b7d50', 'call', 'info-api')] ptrs: []
+0x2c80a40 - callers: [('0x2371da0', 'call', '-')] ptrs: []
+0x2ddfa00 - callers: [('0x2e3ed10', 'call', 'info-api')] ptrs: []
+0x2e49700 - callers: [('0x2b92590', 'call', 'info-api')] ptrs: []
+0x2ed6590 - callers: [] ptrs: ['0x14af40']
+0x2eea240 - callers: [('0x2eed5f0', 'call', 'info-api')] ptrs: []
+0x420db30 - callers: [] ptrs: ['0x14b7c8']
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/tailcalls.py   (2026-12-22, decoded jmp targets; capstone 5.0.7)
+scope FDEs: 720 unregistered out-of-scope tail-call targets: 1
+0x25dd560 from 0x22b89c0
+exit=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-22, callee-only rule with one foundation pass-through hop; 0x2a38440 -> evm-rpc, 0x3dd4ec0 -> l1-shared)
+PASS: owned=704 FDEs (483706 B, nonpanic=575), elsewhere=86 FDEs (123522 B), registered=622, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) total_function_windows_for_identity=729 registered_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2a389f0 0x29d3de0 0x2313e10 0x22fd190 0x29ee570 0x29e5210 0x29f2690
+0x2a389f0 - callers: [('0x29d3de0', 'call', 'foundation')] ptrs: []
+0x29d3de0 foundation callers: [('0x29780e0', 'call', 'info-api')] ptrs: []
+0x2313e10 - callers: [('0x22fd190', 'call', 'foundation'), ('0x29e1e60', 'call', 'foundation'), ('0x29e6990', 'call', 'foundation'), ('0x29e9d10', 'call', 'foundation')] ptrs: []
+0x22fd190 foundation callers: [('0x2a48e80', 'call', '-')] ptrs: []
+0x29ee570 - callers: [('0x29e5210', 'call', 'foundation'), ('0x29f2690', 'call', 'foundation'), ('0x2a56420', 'call', '-')] ptrs: []
+0x29e5210 foundation callers: [('0x2a56420', 'call', '-')] ptrs: []
+0x29f2690 foundation callers: [('0x2a56420', 'call', '-')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/tailcalls.py   (2026-12-22, after the refresh)
+scope FDEs: 729 unregistered out-of-scope tail-call targets: 1
+0x25dd560 from 0x22b89c0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --self-test   (2026-12-23, moved rows reported, elsewhere count check)
+PASS: owned=704 FDEs (483706 B, nonpanic=575), elsewhere=86 FDEs (123522 B), registered=622, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) total_function_windows_for_identity=729 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/vtables.py   (2026-12-23; first 3 lines, the targets and the 3 vtables that hold them)
+vtables holding a scope FDE: 161 function slots: 280 by class: {'registered': 40, 'scope': 238, 'unregistered_out_of_scope': 2}
+unregistered out-of-scope slot targets: 2
+0x2cfe100 in vtables 0x6450450
+0x2e04bc0 in vtables 0x6452f58
+vtable 0x6450450 size 304 align 8 0x2dee600=scope 0x2cfe100=unregistered_out_of_scope
+vtable 0x6452f58 size 1760 align 8 0x2e04bc0=unregistered_out_of_scope 0x2e3ed10=scope
+vtable lines total: 161
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2cfe100 0x2e04bc0 0x2e4c860
+0x2cfe100 - callers: [] ptrs: ['0x75bf8']
+0x2e04bc0 - callers: [('0x2e4c860', 'call', '-')] ptrs: ['0x79708']
+0x2e4c860 - callers: [] ptrs: ['0x77560']
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23, VTABLE_SLOTS added)
+PASS: owned=704 FDEs (483706 B, nonpanic=575), elsewhere=86 FDEs (123522 B), registered=622, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=4 (2296 B) total_function_windows_for_identity=733 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/tailcalls.py   (2026-12-23)
+scope FDEs: 733 unregistered out-of-scope tail-call targets: 1
+0x25dd560 from 0x22b89c0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/vtables.py   (2026-12-23, after VTABLE_SLOTS; first 3 lines)
+vtables holding a scope FDE: 162 function slots: 284 by class: {'registered': 41, 'scope': 242, 'unregistered_out_of_scope': 1}
+unregistered out-of-scope slot targets: 1
+0x2e4c680 in vtables 0x64513f8
+vtable 0x64513f8 size 40 align 8 0x2df3380=registered:foundation 0x2e4c680=unregistered_out_of_scope 0x2e4c860=scope 0x2e33360=scope
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23, callee-only walk also starts from the vtable slots)
+PASS: owned=704 FDEs (483706 B, nonpanic=575), elsewhere=86 FDEs (123522 B), registered=622, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=4 (2296 B) total_function_windows_for_identity=733 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2dfcbc0; caller_walk.py --rip 0x6452f78   (2026-12-23, evm-rpc twin of the route service)
+0x2dfcbc0 evm-rpc callers: [('0x2e4c690', 'call', 'evm-rpc')] ptrs: ['0x79738']
+0x2e4c713 488d05 fde 0x2e4c690 evm-rpc
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at 979e2fa219, folds 5 vendored-crates-p14 windows)
+PASS: owned=706 FDEs (489252 B, nonpanic=577), elsewhere=86 FDEs (123522 B), registered=627, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=4 (2296 B) total_function_windows_for_identity=735 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ caller_walk.py 0x2eafcb0 0x2ebfaf0 0x2f16080 0x2f151b0 0x2eb4e10 0x2eb29b0 0x2ebe9d0 0x2f15e00   (owner walk of the 2 new owned FDEs)
+0x2eafcb0 info-api callers: [('0x2ebfaf0', 'call', 'foundation')] ptrs: []
+0x2ebfaf0 foundation callers: [('0x2f16080', 'jmp', 'foundation')] ptrs: []
+0x2f16080 foundation callers: [('0x2f151b0', 'call', 'dex-registry')] ptrs: []
+0x2f151b0 dex-registry callers: [('0x2eb4e10', 'call', 'info-api')] ptrs: []
+0x2eb4e10 info-api callers: [('0x2ef5530', 'call', 'info-api')] ptrs: []
+0x2eb29b0 info-api callers: [('0x2ebe9d0', 'call', 'info-api')] ptrs: []
+0x2ebe9d0 info-api callers: [('0x2f15e00', 'jmp', 'foundation')] ptrs: []
+0x2f15e00 foundation callers: [('0x2f13180', 'call', 'info-api')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at e66749bc19, after the 3 owner moves)
+PASS: owned=708 FDEs (489728 B, nonpanic=579), elsewhere=86 FDEs (123522 B), registered=631, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=25 (24376 B) vtable_slot=1 (738 B) total_function_windows_for_identity=734 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2f01e20 0x2f01c60 0x2a42560 0x29b8740 0x2a5ac50 0x29be600 0x4fc7980 0x4f1a940 0x4fc1160 0x4f2baf0   (2026-12-23 at e66749bc19, after the 3 owner moves)
+0x2f01e20 info-api callers: [('0x2ec5650', 'call', 'foundation')] ptrs: []
+0x2f01c60 info-api callers: [('0x2ebe140', 'jmp', 'foundation')] ptrs: []
+0x2a42560 info-api callers: [('0x29b8740', 'call', 'foundation'), ('0x29b8740', 'jmp', 'foundation')] ptrs: []
+0x29b8740 foundation callers: [('0x2969340', 'call', 'info-api')] ptrs: []
+0x2a5ac50 consensus callers: [('0x29be600', 'call', 'foundation'), ('0x29be600', 'jmp', 'foundation')] ptrs: []
+0x29be600 foundation callers: [('0x2af7150', 'call', '-')] ptrs: []
+0x4fc7980 consensus callers: [('0x4f1a940', 'call', 'foundation'), ('0x4f1a940', 'jmp', 'foundation')] ptrs: []
+0x4f1a940 foundation callers: [('0x4dfe6d0', 'call', '-')] ptrs: []
+0x4fc1160 node-runtime callers: [('0x4f2baf0', 'call', 'foundation'), ('0x4f2baf0', 'jmp', 'foundation')] ptrs: []
+0x4f2baf0 foundation callers: [('0x4ec71b0', 'call', '-')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at 364d01f246)
+PASS: owned=711 FDEs (490516 B, nonpanic=582), elsewhere=86 FDEs (123522 B), registered=636, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=24 (23822 B) vtable_slot=1 (738 B) total_function_windows_for_identity=736 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x2437740 0x2ebdee0 0x2f175e0 0x2eea240   (2026-12-23 at 364d01f246)
+0x2437740 info-api callers: [('0x23ce3e0', 'call', '-'), ('0x23d0600', 'call', '-'), ('0x23da5f0', 'call', '-'), ('0x23dafd0', 'call', '-'), ('0x23dc4e0', 'call', 'info-api'), ('0x23dcd80', 'call', 'info-api'), ('0x23e0ef0', 'call', '-'), ('0x23ebea0', 'call', '-')] ptrs: []
+0x2ebdee0 info-api callers: [('0x2f13e00', 'call', 'info-api')] ptrs: []
+0x2f175e0 info-api callers: [] ptrs: ['0x14b7e0']
+0x2eea240 info-api callers: [('0x2eed5f0', 'call', 'info-api')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-23 at f99127f233)
+PASS: owned=714 FDEs (488396 B, nonpanic=585), elsewhere=86 FDEs (123522 B), registered=648, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=21 (21237 B) vtable_slot=1 (738 B) total_function_windows_for_identity=736 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/caller_walk.py 0x29e9260 0x29e9a40 0x2a50930 0x29c0bf0 0x2a51d10 0x29b4ca0   (2026-12-23 at f99127f233)
+0x29e9260 info-api callers: [('0x2a36bc0', 'call', 'info-api')] ptrs: []
+0x29e9a40 info-api callers: [('0x2a59830', 'call', 'info-api')] ptrs: []
+0x2a50930 - callers: [('0x29c0bf0', 'call', 'foundation')] ptrs: []
+0x29c0bf0 foundation callers: [('0x2979680', 'call', 'info-api')] ptrs: []
+0x2a51d10 - callers: [('0x29b4ca0', 'call', 'foundation')] ptrs: []
+0x29b4ca0 foundation callers: [('0x297a7d0', 'call', 'info-api')] ptrs: []
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-24 at f0f08db722)
+PASS: owned=712 FDEs (484682 B, nonpanic=583), elsewhere=86 FDEs (123522 B), registered=664, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=15 (14255 B) vtable_slot=0 (0 B) total_function_windows_for_identity=727 registered_after_snapshot=0 moved_after_snapshot=0
+
+$ python3 -B research/work-items/RE-015-node115-info-api-mapped-inventory/verify.py --generate --self-test   (2026-12-24, at bab2f31f59)
+PASS: owned=726 FDEs (489281 B, nonpanic=597), elsewhere=86 FDEs (123522 B), registered=680, locs=43/43, variants=55/55, jts=5/5 controls=7/7 rejected callee_only=10 (12387 B) vtable_slot=0 (0 B) total_function_windows_for_identity=736 registered_after_snapshot=0 moved_after_snapshot=0
+exit=0

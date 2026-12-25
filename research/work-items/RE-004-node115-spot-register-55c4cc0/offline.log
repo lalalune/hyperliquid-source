@@ -1,0 +1,14 @@
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-node115-spot-register-55c4cc0/record.py --out $TMPDIR/rgout --write
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x55c4cc0 target 2148 frame 0x1d8 | built 2166 frame 0x218 raw 196 0c96c0a83f4f541363fb77f37c03e78f9872b639d0c84cc9d305d22fb67edb0f {"operands_exact": {"built_instructions": 403, "equal_instructions": 195, "target_instructions": 409}, "registers_and_stack_masked": {"built_instructions": 403, "equal_instructions": 302, "target_instructions": 409}, "registers_masked": {"built_instructions": 403, "equal_instructions": 233, "target_instructions": 409}}
+bodies.bin 0c96c0a83f4f541363fb77f37c03e78f9872b639d0c84cc9d305d22fb67edb0f
+compiled.json fb1e28adbd025468f7ed945dde0e483aeeb99806200b1b53e05d7c63c31161c9
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-node115-spot-register-55c4cc0/record.py --out $TMPDIR/rgout --variants
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+(negative) l1 codegen-units=1 | 55c4cc0 built 2166 frame 0x218 masked 233 stack-masked 302 / 409
+(negative) l1 codegen-units=4 | 55c4cc0 built 2166 frame 0x218 masked 233 stack-masked 302 / 409
+(negative) l1 codegen-units=16 | 55c4cc0 built 2166 frame 0x218 masked 233 stack-masked 302 / 409
+(negative) zero-let-binding | 55c4cc0 built 2225 frame 0x228 masked 234 stack-masked 303 / 409
+(negative) px-err-binding | 55c4cc0 built 2070 frame 0x208 masked 231 stack-masked 324 / 409
+(negative) px-ok-filter | 55c4cc0 built 1998 frame 0x1b8 masked 242 stack-masked 297 / 409
+(negative) nounwind-stand-ins | 55c4cc0 built 2166 frame 0x218 masked 233 stack-masked 302 / 409

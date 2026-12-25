@@ -1,0 +1,13 @@
+$ python3 research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/<sub>/verify.py --emit; cmp stdout <sub>/offline.log
+bounded-collect offline.log same
+boxed-unwind offline.log same
+optional-capacity offline.log same
+owned-storage offline.log same
+stride-scheduling offline.log same
+tagged-order offline.log same
+bounded-collect and boxed-unwind: no shard change; their verify.py edit was reverted
+$ git status --short research/byte-windows
+ M research/byte-windows/foundation-optional-capacity.json
+ M research/byte-windows/foundation-owned-storage.json
+ M research/byte-windows/foundation-stride-scheduling.json
+ M research/byte-windows/foundation-tagged-order.json

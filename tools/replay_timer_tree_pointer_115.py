@@ -47,6 +47,26 @@ ANCHORS = {
 }
 
 
+def _pinned(name, expected):
+    # SHA/FDE_SPECS are the pinned target identity and
+    # FDE windows: rebound, the report named another
+    # digest as node #115 or dropped windows silently;
+    # deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # ANCHORS values are verified against the
+    # binary, but dropping the table returned a
+    # report with no anchor evidence beside the
+    # pointer-identity claim it no longer backed.
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def _exact_data(data):
     # The evidence is the pinned binary image spelled as exact
     # bytes: a bytearray/memoryview/bytes subclass aliases the
@@ -84,6 +104,19 @@ def verify(data, authenticate=True):
     # authenticate=1/"yes" spelled the gate no caller documents.
     if type(authenticate) is not bool:
         raise ValueError('authenticate must be an exact bool')
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('FDE_SPECS', {
+        'tracker_drain': (0x5afa030, 0x5afa1ee),
+        'timer_map_apply': (0x4de0540, 0x4de0907),
+        'tree_callback': (0x51520f0, 0x51528fb),
+    })
+    _pinned_keys('ANCHORS', {
+                         0x5afa06a, 0x5afa07f, 0x5afa09d, 0x5afa0a0,
+                         0x4de055d, 0x4de055f, 0x4de0562, 0x4de056c,
+                         0x4de0570, 0x4de0578, 0x4de057b, 0x4de057f,
+                         0x4de0583, 0x4de058b, 0x4de0593, 0x4de0755,
+                         0x4de075a, 0x4de0783, 0x4de0786, 0x5152101,
+                         0x5152181, 0x5152186, 0x5152189, 0x515218d})
     digest = hashlib.sha256(data).hexdigest()
     if authenticate and digest != SHA:
         raise ValueError('node #115 target digest mismatch')
@@ -203,6 +236,11 @@ def main():
 
 def verify_windows(data):
     _exact_data(data)
+    _pinned('FDE_SPECS', {
+        'tracker_drain': (0x5afa030, 0x5afa1ee),
+        'timer_map_apply': (0x4de0540, 0x4de0907),
+        'tree_callback': (0x51520f0, 0x51528fb),
+    })
     secs = sections(data)
     result = {}
     for name, (start, end) in FDE_SPECS.items():

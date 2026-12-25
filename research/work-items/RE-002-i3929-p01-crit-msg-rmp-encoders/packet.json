@@ -1,0 +1,57 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i3929-p01cr-",
+ "owners": [
+  {
+   "first_crate": "base",
+   "crate": "base crit-msg Ignore/BugAlertAck (first-party, serde_derive 1.0.229 expansion)",
+   "license": "MIT",
+   "dependency": null,
+   "symbol": "Ignore|BugAlertAck|CritMsgIgnores|BugAlertAcks"
+  },
+  {
+   "first_crate": "serde_json",
+   "crate": "serde_json 1.0.152",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "rmp_serde",
+   "crate": "rmp-serde 1.3.0",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "serde_core",
+   "crate": "serde_core 1.0.229",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "rmp",
+   "crate": "rmp 0.8.14",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "chrono",
+   "crate": "chrono 0.4.38",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x1508e00": "Ignore { until: NaiveDateTime, required_matches: Vec<String> } Serialize into &mut rmp_serde::Serializer<&mut FallibleWriter> with the named (struct-map) runtime config (rmp_serde::to_vec_named, reached through serialize_newtype_struct 0x1599dc0 / 0x159a170 from the tracker file writers 0x1504c10 / 0x1504330)",
+  "0x1509490": "BugAlertAck { code_location: String, last_seen_before: NaiveDateTime } Serialize into &mut rmp_serde::Serializer<&mut FallibleWriter> with the named (struct-map) runtime config (rmp_serde::to_vec_named, reached through serialize_newtype_struct 0x1599dc0 / 0x159a170 from the tracker file writers 0x1504c10 / 0x1504330)"
+ },
+ "only": [
+  "0x1508e00",
+  "0x1509490"
+ ]
+}

@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+import canonical_lea_sites_115 as _lea
 from canonical_lea_sites_115 import (
     CANONICAL, EMULATED_SLOT24, EMULATED_SLOTS, EMULATED_VTABLE,
     ENTRY_VTABLES, SITE_DEPTHS, WRAPPER_SLOTS, WRAPPER_VTABLE,
@@ -274,6 +275,41 @@ def main():
           resolver_fast_path({"cb8": 5}), True)
     check("resolver fast path sentinel",
           resolver_fast_path({"cb8": 0xFFFFFFFFFFFFFFFF}), False)
+
+    # --- tampered pinned constants refused (2115) ---
+    # SCALE=1 scaled the +0x40 add to 0; SITE_DEPTHS B=(0, 1)
+    # terminal-called the head without comparing 9 levels;
+    # WRAPPER_VTABLE=0 installed a null vptr.
+    _saved = (_lea.SCALE, _lea.SITE_DEPTHS, _lea.WRAPPER_VTABLE)
+    _chain = {0: {"slot24": stub_slot24(7), "next": None,
+                  "flag48": True, "v30": 0, "v40": 0}}
+    try:
+        for _field, _bad, _call in (
+                ("SCALE", 1, lambda: scaled_add(1 << 40)),
+                ("SITE_DEPTHS", {"A": (11, 12), "B": (0, 1),
+                                 "C": (11, 12), "D": (11, 12)},
+                 lambda: walk_dispatch(_chain, 0, "B")),
+                ("WRAPPER_VTABLE", 0,
+                 lambda: install_wrapper_vtable({}))):
+            setattr(_lea, _field, _bad)
+            try:
+                _call()
+            except ValueError as _exc:
+                check("tampered %s refused 2115" % _field,
+                      "not the pinned value" in str(_exc), True)
+            else:
+                check("tampered %s refused 2115" % _field,
+                      "accepted", "ValueError")
+            finally:
+                setattr(_lea, _field,
+                        _saved[("SCALE", "SITE_DEPTHS",
+                                "WRAPPER_VTABLE").index(_field)])
+    finally:
+        _lea.SCALE, _lea.SITE_DEPTHS, _lea.WRAPPER_VTABLE = _saved
+    check("scaled_add intact nonzero 2115",
+          scaled_add(1 << 40) != 0, True)
+    check("install_wrapper_vtable intact 2115",
+          install_wrapper_vtable({})["vptr"], WRAPPER_VTABLE)
 
     print("%d checks, 0 failed" % len(CHECKS))
 

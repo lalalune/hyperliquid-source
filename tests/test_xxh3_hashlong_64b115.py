@@ -132,6 +132,44 @@ class HashLong64bTests(unittest.TestCase):
                          (m._u64(m.KSECRET, 8) - 7).to_bytes(8, "little"))
 
 
+    def test_exact_seed_and_data_spellings(self):
+        # The seed is the rdx qword and data the rdi/len buffer:
+        # bool/subclass/float seeds and subclass/str/list data
+        # spellings must refuse, not alias a native seed/buffer
+        # (True hashed as seed 1; an __and__-999 subclass as 999).
+        data = bytes(241)
+
+        class And999SubInt(int):
+            def __and__(self, other):
+                return 999
+
+        class SubBytes(bytes):
+            pass
+
+        for bad_seed in (True, False, 1.0, "1", And999SubInt(1)):
+            with self.assertRaises(ValueError):
+                m.hashlong_64b_with_seed(data, bad_seed)
+            with self.assertRaises(ValueError):
+                m.ref_hashlong_64b_with_seed(data, bad_seed)
+            with self.assertRaises(ValueError):
+                m._init_custom_secret(bad_seed)
+        for bad_data in (SubBytes(data), "a" * 241, [0] * 241,
+                         memoryview(bytearray(242)).cast("H")):
+            with self.assertRaises(ValueError):
+                m.hashlong_64b_default(bad_data)
+            with self.assertRaises(ValueError):
+                m.ref_hashlong_64b_default(bad_data)
+        # Exact spellings still hash identically, incl. wide seeds
+        # wrapping at qword width and bytearray/memoryview data.
+        self.assertEqual(m.hashlong_64b_with_seed(data, (1 << 64) + 1),
+                         m.hashlong_64b_with_seed(data, 1))
+        self.assertEqual(m.hashlong_64b_default(bytearray(data)),
+                         m.hashlong_64b_default(data))
+        self.assertEqual(
+            m.hashlong_64b_default(memoryview(bytearray(data))),
+            m.hashlong_64b_default(data))
+
+
 class BinaryGroundingTests(unittest.TestCase):
     def test_body_hash_and_secret(self):
         blob = m._read_binary()

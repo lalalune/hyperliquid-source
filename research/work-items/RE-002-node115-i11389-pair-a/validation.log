@@ -1,0 +1,39 @@
+RE-002-node115-i11389-pair-a
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+Python 3.14.10
+capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+  Optimized build.
+$ bash research/work-items/RE-002-node115-i11389-pair-a/build.sh
+   Compiling h2_probe v0.1.0 (research/work-items/RE-002-node115-i11389-pair-a)
+    Finished `release` profile [optimized] target(s) in 1m 30s
+99e716dde3936608b43ac5f7984d3170a25d9cc43db80679cbca50c637d2e950  work/i11389-pair-a/target/release/deps/h2_probe-f0dc07111fc0d1e5.h2_probe.78c9fe8610da6ce-cgu.07.rcgu.thin-lto-after-import.bc
+498a12c38092072435088b89f9d6b224613563d993966d35ac55b66c21db27a1  work/i11389-pair-a/f0.o
+5554d78853b67c1e4f64ed72b5fa44d31d37920117c5a6323a3336aff7bf2fe3  work/i11389-pair-a/f100.o
+d4e4356c2a7da0d553518353381df9a8f0f75495844aeeb9135d8afd79daf040  work/i11389-pair-a/f60.o
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+$ python3 -B research/work-items/RE-002-node115-i11389-pair-a/verify.py --objects --registry
+Overlapping registry IDs {'0x2a64be0': 'node115-hhinst-2a64be0', '0x2aab980': 'node115-hyper-client-objects-2aab980', '0x2aadfc0': 'node115-i3929-hse-2aadfc0'}
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'length': 489, 'raw_equal': 405, 'fixed_equal': 393, 'relocations': 24, 'unmatched_fixed': 0, 'qualified_windows': 1}
+PASS unwind, xrefs, both h2 State edges, 11 prior differences, 456-byte control
+PASS 429 and 438 byte plain vs peer controls, nine +32 byte changes in each
+PASS fixed mutation, shifted start, omitted RELA, truncation, changed State edge
+$ python3 -B research/work-items/RE-002-node115-i11389-pair-a/verify.py
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'length': 489, 'raw_equal': 405, 'fixed_equal': 393, 'relocations': 24, 'unmatched_fixed': 0, 'qualified_windows': 1}
+PASS unwind, xrefs, both h2 State edges, 11 prior differences, 456-byte control
+PASS 429 and 438 byte plain vs peer controls, nine +32 byte changes in each
+PASS fixed mutation, shifted start, omitted RELA, truncation, changed State edge

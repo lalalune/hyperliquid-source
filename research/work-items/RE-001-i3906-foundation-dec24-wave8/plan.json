@@ -1,0 +1,80 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w8-",
+ "data": {
+  "_ZN4base5stamp4LAST": "0x64efcf0"
+ },
+ "cases": [
+  {
+   "name": "ignore",
+   "symbol": "base..crit_msg..Ignore.*9serialize17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "MessagePack encoder, Ignore record into a sequence of unknown length (serde_derive expansion)",
+   "starts": [
+    "0x1508f20"
+   ]
+  },
+  {
+   "name": "ack",
+   "symbol": "base..crit_msg..BugAlertAck.*9serialize17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "MessagePack encoder, BugAlertAck record into a sequence of unknown length (serde_derive expansion)",
+   "starts": [
+    "0x15095d0"
+   ]
+  },
+  {
+   "name": "strings",
+   "symbol": "rmp_serde..encode..Serializer.*11collect_seq17",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 collect_seq over Vec<String>",
+   "starts": [
+    "0x1599750"
+   ]
+  },
+  {
+   "name": "struct",
+   "symbol": "rmp_serde..encode..Serializer.*16serialize_struct17",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 serialize_struct",
+   "starts": [
+    "0x1599a70"
+   ]
+  },
+  {
+   "name": "ignores",
+   "symbol": "rmp_serde..encode..Serializer.*24serialize_newtype_struct17",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 serialize_newtype_struct for CritMsgIgnores",
+   "starts": [
+    "0x1599dc0"
+   ]
+  },
+  {
+   "name": "acks",
+   "symbol": "rmp_serde..encode..Serializer.*24serialize_newtype_struct17",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 serialize_newtype_struct for BugAlertAcks",
+   "starts": [
+    "0x159a170"
+   ]
+  },
+  {
+   "name": "stamp",
+   "symbol": "5stamp4next17",
+   "component": "foundation",
+   "dependency": null,
+   "label": "next unique millisecond timestamp, following the clock when over five minutes behind",
+   "starts": [
+    "0x15064f0"
+   ]
+  }
+ ]
+}

@@ -73,7 +73,14 @@ SHARD_ALLOC_LIMIT = 0x9EE009EE009E
 OPTIONS_RECORD_OPAQUE = 0x6506200
 
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
@@ -99,24 +106,31 @@ def _text(value, name):
 
 
 def shard_bits_for(hardware_concurrency):
-    """Shard-bit count chosen by 0x60716d0.
+    """Shard-bit count chosen by 0x60716d0 (0x60716fc..0x6071713).
 
-    hardware_concurrency <= 8 -> 3 bits (8 shards, the 0x607187c
-    default). Above 8, the smallest bit count >= 4 with
-    2**bits >= hardware_concurrency. A count above the
-    0x9ee009ee009e sanity bound throws bad_array_new_length.
+    hardware_concurrency() returns an unsigned 32-bit dword in %eax, which
+    0x60716fc..0x6071713 compares as a signed int32:
+    - int32(%eax) <= 8 (including 0x80000000..0xffffffff) takes
+      jle 0x607187c -> 3 bits (8 shards).
+    - 9..0x40000000 -> smallest bits in 4..30 with (1 << bits) >= int32.
+    - 0x40000001..0x7fffffff -> 32-bit shl/jl loop never terminates
+      (1 << 31 is negative in signed int32 and %cl wraps mod 32);
+      raises ValueError.
     """
-    # hardware_concurrency is an exact unsigned count.
-    if type(hardware_concurrency) is not int \
-            or hardware_concurrency < 0:
+    if type(hardware_concurrency) is not int or hardware_concurrency < 0:
         raise ValueError("hardware concurrency must be an exact count")
-    if hardware_concurrency <= 8:
+    hw32 = hardware_concurrency & 0xFFFFFFFF
+    signed = hw32 - (1 << 32) if hw32 >= 0x80000000 else hw32
+    if signed <= 8:
         return 3
+    if signed > 0x40000000:
+        raise ValueError(
+            "hardware concurrency %#x does not terminate in 0x6071708..0x6071713"
+            % hw32
+        )
     bits = 4
-    while (1 << bits) < hardware_concurrency:
+    while (1 << bits) < signed:
         bits += 1
-    if (1 << bits) > SHARD_ALLOC_LIMIT:
-        raise OverflowError("bad_array_new_length: shard count %d" % (1 << bits))
     return bits
 
 
@@ -171,7 +185,14 @@ class StatisticsImpl:
         self.destroyed = True
         self.shards = []
         self.mutex_locked = False
+        # 0x6070f3a..0x6070f7a: counted release of the +0x30 control.
+        shared = self.shared_slot
         self.shared_slot = None
+        if isinstance(shared, CountedPtr):
+            shared.release()
+        # 0x6070f87..0x6070fe3: every 0x30-byte record's string is freed,
+        # then the +0x8 vector storage itself.
+        self.options_records = []
 
 
 class CountedPtr:
@@ -183,7 +204,9 @@ class CountedPtr:
     """
 
     def __init__(self, obj, vptr):
-        if obj is not None and type(obj) is not StatisticsImpl:
+        if _is_null_qword(obj):
+            obj = None
+        elif type(obj) is not StatisticsImpl:
             raise ValueError("managed object must be an exact StatisticsImpl")
         self.vptr = _exact(vptr, "vtable")
         self.obj = obj
@@ -193,7 +216,13 @@ class CountedPtr:
         self.destroyed = False
 
     def release(self):
-        """0x5d35070: drop one use; at zero, dispose then destroy."""
+        """The counted release inlined at 0x6070f43..0x6070f7a.
+
+        (1, 1) zeroes both counts, then disposes and destroys.
+        Otherwise the use count drops; its last owner runs 0x5d35070:
+        dispose, reload and drop the weak count, and destroy the
+        control block only when that was the last weak reference.
+        """
         # Counts are signed dwords, validated before decrement;
         # releasing at zero refuses instead of going negative.
         use = _exact(_slot(self, "use_count"), "use count", 0xFFFFFFFF)
@@ -206,10 +235,19 @@ class CountedPtr:
             raise ValueError("release of a zero use count")
         if weak <= 0:
             raise ValueError("release with a non-positive weak count")
-        self.use_count = use - 1
-        if self.use_count == 0:
+        if use == 1 and weak == 1:
+            self.use_count = 0
+            self.weak_count = 0
             self.dispose()
             self.destroy()
+            return
+        self.use_count = use - 1
+        if use == 1:
+            self.dispose()
+            weak = _exact(_slot(self, "weak_count"), "weak count", 0xFFFFFFFF)
+            self.weak_count = (weak - 1) & 0xFFFFFFFF
+            if weak == 1:
+                self.destroy()
 
     def dispose(self):
         """_M_dispose: delete the managed object (0x6070ea0)."""
@@ -217,7 +255,9 @@ class CountedPtr:
         disposed = _slot(self, "disposed")
         if type(disposed) is not bool:
             raise ValueError("disposed flag must be an exact bool")
-        if obj is not None and type(obj) is not StatisticsImpl:
+        if _is_null_qword(obj):
+            obj = None
+        elif type(obj) is not StatisticsImpl:
             raise ValueError("managed object must be an exact StatisticsImpl")
         if obj is not None and not disposed:
             self.disposed = True
@@ -232,67 +272,68 @@ class CountedPtr:
 def submatch(mode, pattern, query, pos):
     """Sub-pattern matcher 0x61f8280.
 
-    Consumes one token from ``query`` starting at ``pos`` and
-    returns the position after it, or -1 on failure. ``pattern``
-    is the 0x28-byte record's string field; ``mode`` is its +0x20
-    field: 2 = literal substring, 3 = integer, 4 = float, any
-    other value = find the pattern text first.
+    ``mode`` is the mode handed in by the helper loop (the
+    previous record's +0x20 field, initially 2); ``pattern`` is
+    the current 0x28-byte record's string field. Returns the
+    position after the consumed text, or -1 on failure.
+
+    Mode 2 matches the record text literally at ``pos``. Every
+    other mode finds the record text at or after ``pos + 1``
+    (the token before it is at least one character) and
+    validates the token ``query[pos:found]``: mode 3 requires
+    an integer (optional '-' then digits), mode 4 a float
+    (optional '-', digits with at most one '.'), any other
+    mode accepts the token unchecked. The return value is the
+    position just after the record text.
+
+    Positions and lengths are byte counts: the sizes compared at
+    0x61f828b..0x61f8294 are std::string sizes, so the text is
+    measured in UTF-8 bytes.
     """
     mode = _exact(mode, "sub-pattern mode", 0xFFFFFFFF)
-    pattern = _text(pattern, "pattern")
-    query = _text(query, "query")
+    pattern = _text(pattern, "pattern").encode("utf-8")
+    query = _text(query, "query").encode("utf-8")
     if type(pos) is not int or pos < 0:
         raise ValueError("pos must be an exact count")
-    if pos > len(query):
+    if pos + len(pattern) > len(query):
         return -1
     if mode == 2:
-        # Literal: the query text at pos must start with pattern,
-        # and the whole remaining query must be consumed exactly.
+        # Literal: the query text at pos must start with pattern
+        # (0x61f83b8); no end-of-query requirement here.
         if query[pos:pos + len(pattern)] != pattern:
             return -1
-        end = pos + len(pattern)
-        if end != len(query):
+        return pos + len(pattern)
+    # Find the record text at or after pos + 1 (0x61f8380); an
+    # empty record text "finds" at pos + 1 (0x61f82af).
+    if pattern:
+        found = query.find(pattern, pos + 1)
+        if found == -1:
             return -1
-        return end
-    if mode == 3:
-        # Integer: optional '-' then at least one digit.
+    else:
+        found = pos + 1
+    if mode == 3 or mode == 4:
+        # Validate the token before the record text
+        # (0x61f8330 integer / 0x61f82d9 float): optional '-'
+        # then at least one digit, every character consumed.
         i = pos
-        if i < len(query) and query[i] == "-":
+        if i < len(query) and query[i] == 0x2D:
             i += 1
-        start = i
-        while i < len(query) and query[i].isascii() \
-                and query[i].isdigit():
-            i += 1
-        if i == start:
+        if i >= found or found > len(query):
             return -1
-        return i
-    if mode == 4:
-        # Float: optional '-' then digits with at most one '.',
-        # at least one digit overall.
-        i = pos
-        if i < len(query) and query[i] == "-":
-            i += 1
         digits = 0
         seen_dot = False
-        while i < len(query):
+        while i < found:
             ch = query[i]
-            if ch.isascii() and ch.isdigit():
+            if 0x30 <= ch <= 0x39:
                 digits += 1
-                i += 1
-            elif ch == "." and not seen_dot:
+            elif mode == 4 and ch == 0x2E and not seen_dot:
                 seen_dot = True
-                i += 1
             else:
-                break
+                return -1
+            i += 1
         if digits == 0:
             return -1
-        return i
-    # Other modes: find the pattern text at or after pos, then
-    # fall through to the digit scan of mode 3/4.
-    found = query.find(pattern, pos)
-    if found == -1:
-        return -1
-    return submatch(3, pattern, query, found + len(pattern))
+    return found + len(pattern)
 
 
 class PatternEntry:
@@ -309,7 +350,8 @@ class PatternEntry:
                  sub_patterns=()):
         self.vptr = PATTERN_ENTRY_VPTR
         self.name = _text(name, "pattern name")
-        self.name_length = len(self.name)
+        # std::string size: UTF-8 bytes, not code points.
+        self.name_length = len(self.name.encode("utf-8"))
         # +0x48 is one byte (cmpb $0 at 0x61f8550): read the flag
         # at byte width so wide spellings wrap (0x100 reads as 0).
         self.flag = _exact(flag, "exact-match flag", 0xFF)
@@ -330,10 +372,14 @@ class PatternEntry:
             for mode, text in sub_patterns]
 
     def _helper(self, pattern, prefix_len, query):
-        pattern = _text(pattern, "pattern")
+        """Helper 0x61f8430 for one (pattern, prefix_len) pair.
+
+        prefix_len is compared with the query's std::string size
+        (0x61f868b, 0x61f845c, 0x61f8580), so both are byte counts."""
+        query_text = _text(query, "query")
+        pattern = _text(pattern, "pattern").encode("utf-8")
         prefix_len = _exact(prefix_len, "prefix length")
-        query = _text(query, "query")
-        """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
+        query = query_text.encode("utf-8")
         sub_patterns = _slot(self, "sub_patterns")
         if type(sub_patterns) is not list:
             raise ValueError("sub-patterns must be the exact vector")
@@ -347,7 +393,9 @@ class PatternEntry:
             # (0x61f8550); the sub-patterns are not consulted.
             return _exact(_slot(self, "flag"), "exact-match flag", 0xFF) != 0 \
                 and pattern == query
-        if _exact(_slot(self, "offset"), "prefix offset") + prefix_len > len(query):
+        # 0x61f8469 add %rdx,%rax: the sum wraps at qword width.
+        offset = _exact(_slot(self, "offset"), "prefix offset")
+        if (offset + prefix_len) & ((1 << 64) - 1) > len(query):
             return False
         # Native 0x61f84b4: min(input.size, pattern_len) - pattern.size
         # must be 0, so pattern_len must equal the pattern length
@@ -355,14 +403,48 @@ class PatternEntry:
         if len(pattern) != prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
+        # The loop (0x61f84d3) hands each record the previous
+        # record's mode, starting from mode 2; the record's own
+        # mode is loaded only after its submatch call
+        # (0x61f84f6) and validates the final token in the
+        # tail (0x61f8598).
+        mode = 2
         for entry in sub_patterns:
             if type(entry) not in (list, tuple) or len(entry) != 2:
                 raise ValueError("sub-pattern entries must be exact pairs")
-            mode, text = entry
-            pos = submatch(mode, text, query, pos)
+            record_mode, text = entry
+            pos = submatch(mode, text, query_text, pos)
             if pos == -1:
                 return False
-        return pos == len(query)
+            mode = _exact(record_mode, "sub-pattern mode", 0xFFFFFFFF)
+        if mode == 2:
+            return pos == len(query)
+        if pos > len(query):
+            return False
+        if mode != 0 and pos == len(query):
+            return False
+        if mode == 3 or mode == 4:
+            # Tail token (0x61f85c8 integer / 0x61f8623 float):
+            # optional '-' then at least one digit, consuming
+            # the rest of the query.
+            i = pos
+            if i < len(query) and query[i] == 0x2D:
+                i += 1
+            if i >= len(query):
+                return False
+            digits = 0
+            seen_dot = False
+            while i < len(query):
+                ch = query[i]
+                if 0x30 <= ch <= 0x39:
+                    digits += 1
+                elif mode == 4 and ch == 0x2E and not seen_dot:
+                    seen_dot = True
+                else:
+                    return False
+                i += 1
+            return digits > 0
+        return True
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""
@@ -401,18 +483,22 @@ class FactoryEntry:
         self.creator = CREATOR
         self.functor_slots_zero = True
 
-    def create(self, slot):
+    def create(self, slot, hardware_concurrency=8):
         """Creator 0x6071ba0: build a fresh StatisticsImpl, install
         it into the caller's Statistics* slot, deleting any old
         occupant through 0x6070ea0. The name/unique_ptr arguments
-        are ignored."""
+        are ignored. The ctor call at 0x6071bda reaches the shard
+        store (0x6071a85), which reads the machine's concurrency
+        itself (0x60716ed), exactly as on the host's direct path."""
         # Slot and old occupant validate before building/installing.
         if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
-        if old is not None and type(old) is not StatisticsImpl:
+        if _is_null_qword(old):
+            old = None
+        elif type(old) is not StatisticsImpl:
             raise ValueError("old occupant must be an exact StatisticsImpl")
-        obj = StatisticsImpl()
+        obj = StatisticsImpl(hardware_concurrency=hardware_concurrency)
         slot.set(obj)
         if old is not None:
             old.destroy()
@@ -537,7 +623,7 @@ def create_by_name(name, hardware_concurrency=8):
             raise ValueError("registry entry must hold an exact PatternEntry")
         if entry.pattern.matches(name):
             slot = _Slot()
-            entry.create(slot)
+            entry.create(slot, hardware_concurrency)
             return "ok", CountedPtr(slot.get(), COUNTED_IMPL_VPTR)
     return "not_found", None
 

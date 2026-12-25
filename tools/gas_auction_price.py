@@ -91,6 +91,18 @@ class Halt(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
@@ -110,12 +122,16 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _require_fields(self, "mapped")
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _require_fields(self, "starts", "fde_ends")
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
@@ -128,23 +144,27 @@ class Image:
         return start, end
 
     def text_bytes(self):
+        _require_fields(self, "blob", "named")
         text = self.named[".text"]
         return text["address"], bytes(self.blob[text["offset"]:text["offset"] + text["size"]])
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
+        _require_fields(self, "blob", "named")
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
+        _require_fields(self, "relative_map")
         if self.relative_map is None:
             self.relative_map = {slot: addend for slot, kind, addend, _ in self.relocations() if kind == 8}
         return self.relative_map
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
+        _require_fields(self, "blob", "mapped")
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
@@ -330,7 +350,7 @@ def decode(read, va):
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
     if byte == 0x69:
         reg, rm = modrm()
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("imul3", ("r", reg), rm, width, target=value)
     if byte == 0x6B:
         reg, rm = modrm()
@@ -375,7 +395,7 @@ def decode(read, va):
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
         if kind == 0:
-            value = immediate(1 if w == 1 else 4)
+            value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 6: "div"}[kind], rm, w=w)
@@ -491,7 +511,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -767,12 +787,23 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left = self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            product = left * row.target
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -784,6 +815,27 @@ class Machine:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
                 self.set_logic(result, width)
+                # Shifts are not logic ops: CF is the last bit shifted
+                # out (set_logic cleared it), and OF is defined for a
+                # count of one. A following adc/sbb/jb/setb/cmovb reads
+                # that CF, so clearing it flips the modelled branch.
+                bits = 8 * width
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) \
+                        if count <= bits else False
+                elif op == "shr":
+                    self.cf = bool(value >> (count - 1) & 1) \
+                        if count <= bits else False
+                else:
+                    self.cf = bool(value >> (count - 1) & 1) \
+                        if count < bits else bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -799,7 +851,13 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "bswap":
@@ -809,6 +867,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             count = (row.target if op == "shld" else self.regs[RCX]) & 63
             high, low = self.get(row.a, 8), self.get(row.b, 8)
@@ -821,11 +885,19 @@ class Machine:
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)

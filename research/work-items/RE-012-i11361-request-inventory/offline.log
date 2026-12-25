@@ -1,0 +1,13 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-request-inventory/verify.py | diff -u research/work-items/RE-012-i11361-request-inventory/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- inventory
+test http_server::inventory_tests::every_request_type_and_method_answers_as_the_inventory_says ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.20s
+
+$ bash research/work-items/RE-012-i11361-request-inventory/controls.sh
+control missing state reported as a refusal of #115: rejected
+control null from eth_syncing: rejected

@@ -1,0 +1,153 @@
+RE-010 #17906   Node #115 reply dispatcher, live files and historical census
+Linux x86-64 hl-node SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Host Darwin arm64, Python 3.12.14, Git 2.55.0, GNU Binutils 2.47.20260726.
+Static offline reads only. No target execution. No acceptance gates changed.
+Source revision 71b33259b99042be8cf37b15a3cab7c5a37f7799
+Census revision 52be661f01429ed9abcec858b6b9b93e38f666ac
+Test path tests/test_re010_reply_dispatcher_boundary_115.py
+Baseline SHA-256 389e8c8634f7d30cfdce2da65850d8b1c6a51164137721196e227416a9d83e6f
+Candidate SHA-256 49e2b81a7bdf4dce8187bf485de04d14b9292a2aecfaa1fed774a1e3da02601f
+
+The old test extracted the entire live evidence list at the census revision.
+The historical action-error README predates the corrected dispatcher table
+boundary. The live README digest in the census is correct. The historical
+registry has 362 shards and the live registry here has 1,048. The test had
+also skipped live checks when history was shallow.
+
+The candidate calls the existing verifier on the live root. The verifier
+loads the three snapshots and 362 historical registry shards through Git.
+The test requires three verified snapshots when the commit exists and
+zero when shallow history omits the commit. Both modes check 11 live
+files, the current registry and the authenticated ELF. All existing
+packet data, pins, controls and the verifier are unchanged.
+
+Inputs were materialized in a private fixture from the indicated Git tree.
+The baseline ran the failing method against its original code, census,
+manifest and verifier. Its temporary tree came from the historical commit.
+The candidate used the complete scoped input set below and a read-only
+reference to the hydrated ELF. Git metadata came from the full mirror or
+an isolated shallow metadata fixture containing only the same head commit.
+The full and shallow test runs below were local. These are scoped results.
+The twelve execution fixtures remain not_run.
+
+Source commit 71b33259b99042be8cf37b15a3cab7c5a37f7799
+Verified test input blobs 1072 bytes 220106684
+Live shards 1048
+Hydrated read-only #115 ELF SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Baseline, exit 1
+$ python3 -B -m unittest discover -s tests -p test_re010_reply_dispatcher_boundary_115.py -k test_packet_verifies_at_its_census_commit -v
+test_packet_verifies_at_its_census_commit (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_packet_verifies_at_its_census_commit) ... ERROR
+
+======================================================================
+ERROR: test_packet_verifies_at_its_census_commit (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_packet_verifies_at_its_census_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_re010_reply_dispatcher_boundary_115.py", line 59, in test_packet_verifies_at_its_census_commit
+    result = verify.verify_packet(PACKET, Path(tmp))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-010-node115-reply-dispatcher-boundary/verify_packet.py", line 576, in verify_packet
+    result.update(verify_repo_evidence(repo_root, census))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-010-node115-reply-dispatcher-boundary/verify_packet.py", line 405, in verify_repo_evidence
+    require(actual == item["sha256"],
+  File "research/work-items/RE-010-node115-reply-dispatcher-boundary/verify_packet.py", line 120, in require
+    raise VerificationError(message)
+re010_reply_dispatcher_verify_packet.VerificationError: repo evidence hash mismatch for research/work-items/RE-010-node115-action-error-replies/README.md: expected cda28c0f2029e6a7d232c27cb2e860b9bb2fdc0e2ddc7e9578690c59b19dfbb8, got 936b1ee21151842206addc916869dde885b1ca47347a1189b1f3e5559c4f2563
+
+----------------------------------------------------------------------
+Ran 1 test in 29.202s
+
+FAILED (errors=1)
+
+Candidate with full history, exit 0
+$ python3 -B -m unittest discover -s tests -p test_re010_reply_dispatcher_boundary_115.py -v
+test_arm_table_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_arm_table_mutation_rejected) ... ok
+test_artifact_elf_and_pointer_rejections (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_artifact_elf_and_pointer_rejections) ... ok
+test_authorization_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_authorization_mutation_rejected) ... ok
+test_case_claim_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_case_claim_mutation_rejected) ... ok
+test_census_overlap_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_census_overlap_mutation_rejected) ... ok
+test_census_progress_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_census_progress_mutation_rejected) ... ok
+test_census_registered_window_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_census_registered_window_mutation_rejected) ... ok
+test_current_artifact_is_the_pinned_target (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_current_artifact_is_the_pinned_target) ... ok
+test_current_tree_evidence_rows_reconcile (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_current_tree_evidence_rows_reconcile) ... ok
+test_current_tree_has_no_dispatcher_window_or_progress_row (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_current_tree_has_no_dispatcher_window_or_progress_row) ... ok
+test_function_boundary_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_function_boundary_mutation_rejected) ... ok
+test_live_window_must_keep_the_recorded_extent (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_live_window_must_keep_the_recorded_extent) ... ok
+test_manifest_byte_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_manifest_byte_mutation_rejected) ... ok
+test_manifest_missing_entry_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_manifest_missing_entry_rejected) ... ok
+test_packet_verifies_live_evidence_and_census_snapshots (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_packet_verifies_live_evidence_and_census_snapshots) ... ok
+test_record_output_injection_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_record_output_injection_rejected) ... ok
+test_registry_overlap_control (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_registry_overlap_control) ... ok
+test_snapshots_are_pinned_to_the_census_commit (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_snapshots_are_pinned_to_the_census_commit) ... ok
+test_standalone_copy_verifies (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_standalone_copy_verifies) ... ok
+test_target_byte_corruptions_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_target_byte_corruptions_rejected) ... ok
+test_target_digest_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_target_digest_mutation_rejected) ... ok
+test_window_snapshot_counts_are_recomputed (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_window_snapshot_counts_are_recomputed) ... ok
+test_work_item_census_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_work_item_census_mutation_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 81.006s
+
+OK
+
+Full history, exit 0
+$ python3 -B research/work-items/RE-010-node115-reply-dispatcher-boundary/verify_packet.py --repo-root . --json
+{"artifact_available": true, "artifact_kind": "elf", "byte_window_files_checked": 1049, "evidence_files_checked": 11, "execution_authorized": false, "fixtures": 12, "manifest_entries": 7, "not_run": 12, "ok": true, "packet": "research/work-items/RE-010-node115-reply-dispatcher-boundary", "registered_windows_on_fde": 0, "snapshot_evidence_files": 3, "snapshot_evidence_verified": 3, "target_bytes": {"arms": 15, "call_sites": {"40914046": 40913056, "40916579": 40915584, "46600501": 46600160, "46602978": 46600784, "90184389": 90184048, "90185013": 90184672, "90199234": 90185296, "90215410": 90201824, "92683918": 92682928, "92692752": 92691840, "92696829": 92695728, "92698640": 92697728}, "fde_extent": [57338880, 57339745]}, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_state": "not_run"}
+
+Candidate with shallow metadata, exit 0
+$ python3 -B -m unittest discover -s tests -p test_re010_reply_dispatcher_boundary_115.py -v
+test_arm_table_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_arm_table_mutation_rejected) ... ok
+test_artifact_elf_and_pointer_rejections (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_artifact_elf_and_pointer_rejections) ... ok
+test_authorization_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_authorization_mutation_rejected) ... ok
+test_case_claim_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_case_claim_mutation_rejected) ... ok
+test_census_overlap_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_census_overlap_mutation_rejected) ... ok
+test_census_progress_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_census_progress_mutation_rejected) ... ok
+test_census_registered_window_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_census_registered_window_mutation_rejected) ... ok
+test_current_artifact_is_the_pinned_target (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_current_artifact_is_the_pinned_target) ... ok
+test_current_tree_evidence_rows_reconcile (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_current_tree_evidence_rows_reconcile) ... ok
+test_current_tree_has_no_dispatcher_window_or_progress_row (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_current_tree_has_no_dispatcher_window_or_progress_row) ... ok
+test_function_boundary_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_function_boundary_mutation_rejected) ... ok
+test_live_window_must_keep_the_recorded_extent (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_live_window_must_keep_the_recorded_extent) ... ok
+test_manifest_byte_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_manifest_byte_mutation_rejected) ... ok
+test_manifest_missing_entry_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_manifest_missing_entry_rejected) ... ok
+test_packet_verifies_live_evidence_and_census_snapshots (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_packet_verifies_live_evidence_and_census_snapshots) ... ok
+test_record_output_injection_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_record_output_injection_rejected) ... ok
+test_registry_overlap_control (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_registry_overlap_control) ... ok
+test_snapshots_are_pinned_to_the_census_commit (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_snapshots_are_pinned_to_the_census_commit) ... ok
+test_standalone_copy_verifies (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_standalone_copy_verifies) ... ok
+test_target_byte_corruptions_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_target_byte_corruptions_rejected) ... ok
+test_target_digest_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_target_digest_mutation_rejected) ... ok
+test_window_snapshot_counts_are_recomputed (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_window_snapshot_counts_are_recomputed) ... ok
+test_work_item_census_mutation_rejected (test_re010_reply_dispatcher_boundary_115.Re010ReplyDispatcherPacketTest.test_work_item_census_mutation_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 25.630s
+
+OK
+
+Shallow metadata, exit 0
+$ python3 -B research/work-items/RE-010-node115-reply-dispatcher-boundary/verify_packet.py --repo-root . --json
+{"artifact_available": true, "artifact_kind": "elf", "byte_window_files_checked": 1049, "evidence_files_checked": 11, "execution_authorized": false, "fixtures": 12, "manifest_entries": 7, "not_run": 12, "ok": true, "packet": "research/work-items/RE-010-node115-reply-dispatcher-boundary", "registered_windows_on_fde": 0, "snapshot_evidence_files": 3, "snapshot_evidence_verified": 0, "target_bytes": {"arms": 15, "call_sites": {"40914046": 40913056, "40916579": 40915584, "46600501": 46600160, "46602978": 46600784, "90184389": 90184048, "90185013": 90184672, "90199234": 90185296, "90215410": 90201824, "92683918": 92682928, "92692752": 92691840, "92696829": 92695728, "92698640": 92697728}, "fde_extent": [57338880, 57339745]}, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_state": "not_run"}
+
+Manifest, exit 0
+$ (cd research/work-items/RE-010-node115-reply-dispatcher-boundary && shasum -a 256 -c MANIFEST.sha256)
+README.md: OK
+cases.json: OK
+census.json: OK
+checks.txt: OK
+plan.json: OK
+records.json: OK
+verify_packet.py: OK
+
+Independent ELF unwind bounds
+$ readelf --debug-dump=frames artifacts/node/115/hl-node | rg -i "pc=0*36aec00|pc=0*36aef70"
+0015aa70 0000000000000294 0015aa74 FDE cie=00000000 pc=00000000036aef70..00000000036b1562
+00548ec8 0000000000000038 001b27a0 FDE cie=0039672c pc=00000000036aec00..00000000036aef61
+
+Additional local controls on the revised test
+Test control: substitute historical README for the live pin (isolated scratch only).
+REJECTED repo evidence hash mismatch for research/work-items/RE-010-node115-action-error-replies/README.md: expected cda28c0f2029e6a7d232c27cb2e860b9bb2fdc0e2ddc7e9578690c59b19dfbb8, got 936b1ee21151842206addc916869dde885b1ca47347a1189b1f3e5559c4f2563
+Live digest restored and verified.
+Test control: suppress all three snapshot reads with census commit available.
+REJECTED 0 != 3

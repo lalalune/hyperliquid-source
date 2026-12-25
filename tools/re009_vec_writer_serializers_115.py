@@ -636,6 +636,12 @@ RETS = {"itoa_a": "pair", "itoa_b": "pair", "entry": "rax", "field": "rax", "str
 
 
 def panic_norm(kind, rdi, rsi, rdx):
+    if type(kind) is not str:
+        raise ValueError('panic_norm requires exact str kind')
+    try:
+        kind.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('panic_norm kind must be UTF-8 text') from None
     if kind == "alloc_handler":
         return (kind, rdi, rsi if rdi else None, None)
     if kind == "overflow_a":

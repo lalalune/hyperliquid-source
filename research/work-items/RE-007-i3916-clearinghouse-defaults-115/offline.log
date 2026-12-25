@@ -1,0 +1,92 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x1beb080..0x1bf03eb, writer 0x4481380, 268 more functions entered (212534 bytes)
+model: 63 fields, 43 needed, 19 filled in, 1 variant name
+252 inputs, each as the model says
+ask: 0 read, 38 refused
+whole: 6 read, 0 refused
+short: 1 read, 3 refused
+without: 19 read, 43 refused
+twice: 0 read, 62 refused
+nil: 4 read, 58 refused
+other: 18 read, 0 refused
+asked for, in this order:
+  meta
+  meta/universe
+  meta/pdi
+  meta/marginTableIdToMarginTable
+  meta/collateralToken
+  meta/collateralTokenName
+  user_states
+  user_states/user_to_state
+  user_states/users_with_positions
+  user_states/check_all_users_for_liquidatables
+  oracle
+  oracle/pxs2
+  oracle/ror
+  oracle/ror/ktm
+  oracle/ror/utl
+  oracle/ror/roc
+  oracle/ror/roc/d
+  oracle/ror/roc/d/m
+  oracle/ror/roc/d/n
+  total_net_deposit
+  total_non_bridge_deposit
+  perform_auto_deleveraging
+  adl_shortfall_remaining
+  bridge2_withdraw_fee
+  halted_assets
+  override_max_signed_distances_from_oracle
+  max_withdraw_leverage
+  last_set_global_time
+  usdc_ntl_scale
+  isolated_external
+  isolated_oracle
+  moh
+  moh/Main/asset_to_recent_oi
+  moh/Main/override_max_oi_per_second
+  moh/Main/reset_recent_oi_bucket_guard
+  moh/Main/reset_recent_oi_bucket_guard/last_bucket
+  moh/Main/reset_recent_oi_bucket_guard/bucket_millis
+  moh/Main/assets_at_open_interest_cap
+needed fields only: 670 bytes in, 973 bytes out with names
+filled in: user_states/asset_to_oi_szi=[], user_states/open_order_tracker="(struct)", user_states/ar=[], oracle/err_dur_guard="(struct)", oracle/err_dur_guard/first_err_time=null, oracle/err_dur_guard/last_err_time=null, oracle/ror/roc/d/r=0.05, oracle/ror/roc/kto=[], oracle/msoe="(struct)", oracle/msoe/g/first_err_time=null, oracle/msoe/g/last_err_time=null, oracle/lmpe=[], oracle/psro=[], oracle/pmpo=[], oracle/pmep=[], oracle/mpcg=[], daily_exchange_scaled_and_raw_vlms=[], lnsgt="1970-01-01T00:00:00", znfn=0
+m as the number 1: read, written as another form
+m as zz: refused: unknown variant `zz`, expected one of `e`, `a`, `d`
+without names, 17 elements: refused: invalid length 17, expected struct Clearinghouse with 19 elements
+without names, no elements: refused: invalid length 0, expected struct Clearinghouse with 19 elements
+a nil is refused with:
+  a boolean: user_states/check_all_users_for_liquidatables, perform_auto_deleveraging
+  a formatted date and time string: last_set_global_time, lnsgt
+  a map or a sequence of tuples: meta/marginTableIdToMarginTable, user_states/asset_to_oi_szi, oracle/ror/ktm, oracle/ror/utl, oracle/ror/roc/kto, oracle/msoe/e, oracle/lmpe, oracle/psro, oracle/pmpo, oracle/pmep, oracle/mpcg, daily_exchange_scaled_and_raw_vlms, override_max_signed_distances_from_oracle, isolated_external, isolated_oracle, moh/Main/asset_to_recent_oi, moh/Main/override_max_oi_per_second
+  a nonzero u64: moh/Main/reset_recent_oi_bucket_guard/bucket_millis
+  a nonzero u8: max_withdraw_leverage
+  a sequence: meta/universe, user_states/users_with_positions, user_states/ar, oracle/pxs2, halted_assets, moh/Main/assets_at_open_interest_cap
+  a sequenced map: user_states/user_to_state, user_states/open_order_tracker/user_to_data
+  a string: meta/collateralTokenName
+  f64: oracle/err_dur_guard/err_duration, oracle/ror/roc/d/r, oracle/msoe/g/err_duration
+  i64 for NtliPriv: total_net_deposit
+  struct BucketGuard: moh/Main/reset_recent_oi_bucket_guard
+  struct ErrDurGuard: oracle/err_dur_guard, oracle/msoe/g
+  struct MidToSpotOracleEmaTracker: oracle/msoe
+  struct OpenOrderTracker: user_states/open_order_tracker
+  struct Oracle: oracle
+  struct PerpMeta: meta
+  struct ReferenceOracle: oracle/ror
+  struct ReferenceOracleConfig: oracle/ror/roc/d
+  struct ReferenceOracleConfigs: oracle/ror/roc
+  struct UserStates: user_states
+  tuple struct UsdcNtlScaleSerde: usdc_ntl_scale
+  u64: moh/Main/reset_recent_oi_bucket_guard/last_bucket
+  u64 for NtlPriv: total_non_bridge_deposit, adl_shortfall_remaining, bridge2_withdraw_fee, znfn
+  usize: meta/pdi, meta/collateralToken, oracle/ror/roc/d/n
+  variant identifier: oracle/ror/roc/d/m, moh
+a nil is read: oracle/err_dur_guard/first_err_time, oracle/err_dur_guard/last_err_time, oracle/msoe/g/first_err_time, oracle/msoe/g/last_err_time
+control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes
+mutation 0x1beca57 in 0x1beb080, found with `without meta`: that input then gives: error kind 165; changed: whole needed fields only; whole every field; without meta; without moh; without usdc_ntl_scale
+mutation 0x1bee271 in 0x1beb080, found with `without moh`: that input then gives: stopped: call of a function outside the listed ones; changed: whole needed fields only; whole every field; without moh
+mutation 0x1bedd0a in 0x1beb080, found with `without usdc_ntl_scale`: that input then gives: read; changed: whole needed fields only; whole every field; without moh; without usdc_ntl_scale
+mutation 0x1c3bbb7 in 0x1c3a7f0, found with `without meta/pdi`: that input then gives: read; changed: whole needed fields only; whole every field; without moh; without usdc_ntl_scale; without meta/pdi; without oracle/ror/roc/d/n; without moh/Main/reset_recent_oi_bucket_guard/bucket_millis; twice znfn
+mutation 0x1a89529 in 0x1a88450, found with `without oracle/ror/roc/d/n`: that input then gives: read; changed: whole needed fields only; whole every field; without meta; without moh; without usdc_ntl_scale; without oracle/ror/roc/d/n; without moh/Main/reset_recent_oi_bucket_guard/bucket_millis; twice znfn
+mutation 0x17edfec in 0x17ecec0, found with `without moh/Main/reset_recent_oi_bucket_guard/bucket_millis`: that input then gives: missing field `reset_recent_oi_bucket_guard`; changed: whole needed fields only; whole every field; without meta; without usdc_ntl_scale; without moh/Main/reset_recent_oi_bucket_guard/bucket_millis; twice znfn
+mutation 0x1bec31a in 0x1beb080, found with `twice znfn`: that input then gives: read; changed: twice znfn
+ok

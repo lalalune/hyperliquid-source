@@ -97,7 +97,7 @@ class RustVendorWave8Census115Tests(unittest.TestCase):
         owner = dict(id=self.mod.WINDOW_PREFIX + 'rust-alloc-1cc54f0', target='node115',
                      start=start, end=end, target_body_sha256='b' * 64)
         row = dict(start=hex(start), end=hex(end), size=end - start, sha256='b' * 64)
-        listed = dict(start=hex(start), end=hex(end), registered_exact=[owner['id']])
+        listed = dict(start=hex(start), end=hex(end), size=end - start, registered_exact=[owner['id']])
         helper = 'RE-006-node115-btree-helper-byte-matches'
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -108,7 +108,8 @@ class RustVendorWave8Census115Tests(unittest.TestCase):
                 (root / 'research/work-items' / helper / 'records.json').write_text(
                     json.dumps({'windows': [peer_row]}))
                 (root / peer_comparisons.OVERLAP).write_text(json.dumps(
-                    {'packets': [{'work_item': item, 'rows': [listing]}]}))
+                    {'registry': 'research/byte-windows.json', 'registry_node115_windows': 1,
+                     'packets': [{'work_item': item, 'rows': [listing]}]}))
                 with patch.object(self.mod, 'ROOT', root), \
                         patch.object(self.mod, 'owned_bodies', lambda *_: held):
                     return self.mod.collect_peer_intervals()

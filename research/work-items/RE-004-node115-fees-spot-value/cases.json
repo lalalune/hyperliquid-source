@@ -1,0 +1,36 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-004 #3913 #3916: Total value of a user's spot balances (0x3bf4cb0)",
+  "issues": "#3913, #3916",
+  "notes": "`0x3bf4cb0` (751 bytes) adds up the value of all spot balances of one user. The fees inventory lists it, and its only first-party Location outside the quantity\ncrate is `l1/src/spot_meta.rs`; it is a method of the spot clearinghouse, so it is filed under risk. An earlier packet (RE-007-node115-risk-spot-value-fold)\ndescribed the same behavior and had a partial rebuild of 764 bytes; this one is equal.\n\nObserved in the node code\n\n- Arguments: RDI = spot clearinghouse, RSI = address, RDX = price context, passed on unread. The result is the sum in RAX.\n- User lookup: IndexMap::get (0x4716cc0) on the map at +0x370. A missing user reads the lazily built default state 0x64fd958 (0x50 bytes, Once at +0x50).\n- The balances are the ring-or-tree map at the start of the state: rows of 32 bytes, key at +0, first value word = total. The tree iterator's `next` is the function\n  0x37c4880, the ring is walked inline.\n- Token 0 counts amount / 100. For another token the price comes from 0x3bf61d0(clearinghouse, token, context); no price counts 0. The value is\n  0x434f790(amount, token, price, false, clearinghouse+0x10), an optional number, none counts 0.\n- Values above 10^16 are cut to 10^16, except for token 1 and for a token whose name is \"HYPE\". The token row is read with a bounds check\n  (rows of 0x158 bytes at +0x30, name at +0x38, panic Location spot_meta.rs:119:33).\n- The sum is checked; a carry is reported through 0x4524e40 with kind 0 and Location l1/src/qtys/mod.rs:833:1, then the sum saturates.\n- The per-token part is the body of 0x3bfa270, which RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches matched as a function of its own.\n\nWhat the source had to say for equal bytes\n\n- Lookup, iteration, mapping and sum are one expression (`.iter().map(..).sum()`). As a `for` loop over a named state, the storage of the iterator starts after\n  the lazy initialization, and the compiler lets it share a stack slot with the arguments of that call; the node keeps them apart.\n- The map iterator is a plain enum of the two row iterators inside one wrapper, and its `next` splits the ring row with `rows.next().map(|(key, value)| (key, value))`.\n  With an iterator adapter for the split, one `lea` of the value address is missing on the path of an exhausted ring.\n\nInferred: all names, and that the third argument is a price context. The user state and the clearinghouse are layouts with filler fields.\n\nBuild devices, found by a random search over optional parts and unit counts; they say nothing about the node's own calls: 4 codegen units, two filler functions\n(module `filler`), four extra users of the balance map and the user map (module `other`), `#[inline(never)]` on the function, and a second crate for the callees that the\nnode reaches through its global offset table."
+ },
+ "bindings": {
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtNtCs[0-9A-Za-z]+_15fees_spot_value5state8SpotUserE3getBO_EBY_(\\.llvm\\.\\d+)?$": "0x4716cc0",
+  "^_ZN7outside11token_price17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3bf61d0",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterjNtNtCs[0-9A-Za-z]+_15fees_spot_value5state7BalanceENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB18_(\\.llvm\\.\\d+)?$": "0x37c4880",
+  "^_ZN7outside11token_value17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x434f790",
+  "^_ZN7outside8overflow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50"
+ },
+ "cases": [
+  {
+   "address": "0x3bf4cb0",
+   "build": "main",
+   "symbol": "^_RNvMs0_NtCs[0-9A-Za-z]+_15fees_spot_value4spotNtB5_4Spot11total_value(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "Total value of a user's spot balances with the per-token cap",
+   "bindings": {
+    "^\\.data\\._RNvNtCsa5bUYZoJ1Tv_15fees_spot_value5state5EMPTY(\\.llvm\\.\\d+)?$": [
+     "0x64fd958",
+     "0x64fd9a8"
+    ]
+   }
+  }
+ ]
+}

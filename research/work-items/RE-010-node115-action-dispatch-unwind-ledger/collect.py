@@ -1,7 +1,10 @@
 """RE-010 #3924: compile the open action-dispatch packets with their own verifiers and compare unwind records.
 
-For each line of packets.txt (packet, optional flag), this runs that packet's verify.py with the flag (never --write)
-in a child process whose tempfile.TemporaryDirectory keeps its directory, copies every ELF relocatable object the
+For each line of packets.txt (packet, optional script name, optional flags), this runs that packet's script (verify.py
+unless the line names another, such as census.py, or a shell script such as rebuild.sh or build.sh, run with bash, which gets a build directory inside the kept
+directory and builds with -Csave-temps) with the flags (never --write)
+in a child process whose tempfile.TemporaryDirectory keeps its directory (created where the script asks, listed in
+keep/dirs.txt), copies every ELF relocatable object the
 verifier compiled into work/action-dispatch-unwind/objs/<packet>, deletes the build directory, and hands the objects
 to RE-002-node115-unwind-comparison/compare.py (Ledger.add_objects, ledger work/action-dispatch-unwind/ledger.pickle).
 That code binds a compiled function only when its body equals a registered window outside relocation fields and then
@@ -12,9 +15,9 @@ Needs rustc/cargo 1.95.0 and each packet's offline dependencies; prints one line
 import argparse
 import csv
 import importlib.util
-import itertools
 import os
 import runpy
+import shlex
 import shutil
 import subprocess
 import sys
@@ -28,14 +31,40 @@ WORK = ROOT / 'work' / 'action-dispatch-unwind'
 RANK = {'equal': 0, 'padding': 1}
 
 
-def run_one(packet, keep, flags):
+def split_line(line):
+    packet, *rest = line.split()
+    script = rest.pop(0) if rest and rest[0].endswith(('.py', '.sh')) else 'verify.py'
+    return packet, script, rest
+
+
+SHIM = 'case " $* " in *" --crate-name ___ "*|*" -vV "*|*" --version "*|*" --print"*) X= ;; *) X=-Csave-temps ;; esac'
+
+
+def save_temps(keep):
+    """+save-temps: verifiers that link an executable leave no relocatable object. This adds -Csave-temps (which
+    keeps every codegen object, after thin LTO too, and does not change code generation) to each rustc call: through
+    RUSTC_WRAPPER for cargo and through a rustc shim first on PATH for direct calls."""
+    shim = keep / 'shim'
+    shim.mkdir(parents=True, exist_ok=True)
+    path = os.environ.get('PATH', '')
+    (shim / 'rustc').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'PATH=' + shlex.quote(path) +
+                                ' exec rustc "$@" $X' + chr(10))
+    (shim / 'wrap').write_text(chr(35) + '!/bin/sh' + chr(10) + SHIM + chr(10) + 'exec "$@" $X' + chr(10))
+    for name in ('rustc', 'wrap'):
+        (shim / name).chmod(0o755)
+    os.environ['PATH'] = str(shim) + os.pathsep + path
+    os.environ['RUSTC_WRAPPER'] = str(shim / 'wrap')
+
+
+def run_one(packet, script, keep, flags):
     keep.mkdir(parents=True, exist_ok=True)
-    counter = itertools.count()
 
     class Keep:
-        def __init__(self, *a, **k):
-            self.name = str(keep / ('t%d' % next(counter)))
-            os.makedirs(self.name, exist_ok=True)
+        def __init__(self, suffix=None, prefix=None, dir=None, **k):
+            base = Path(dir) if dir is not None else keep
+            self.name = tempfile.mkdtemp(suffix=suffix, prefix=prefix or 'unwind-keep-', dir=base)
+            with open(keep / 'dirs.txt', 'a') as out:
+                out.write(self.name + chr(10))
 
         def __enter__(self):
             return self.name
@@ -46,7 +75,14 @@ def run_one(packet, keep, flags):
         def cleanup(self):
             pass
     tempfile.TemporaryDirectory = Keep
-    verify = ITEMS / packet / 'verify.py'
+    if '+save-temps' in flags:
+        flags = [f for f in flags if f != '+save-temps']
+        save_temps(keep)
+    verify = ITEMS / packet / script
+    if script.endswith('.sh'):
+        os.chdir(ROOT)
+        subprocess.run(['bash', str(verify), str(keep / 'build'), *flags], check=True)
+        return
     sys.argv = [str(verify)] + flags
     sys.path.insert(0, str(verify.parent))
     os.chdir(ROOT)
@@ -62,33 +98,44 @@ def compare_module():
 
 def collect(packets):
     for line in packets:
-        packet, *flags = line.split()
+        packet, script, flags = split_line(line)
         if '--write' in flags:
             raise SystemExit('refusing --write')
         objs, keep = WORK / 'objs' / packet, WORK / 'keep'
-        if objs.exists():
+        if objs.exists() and any(objs.iterdir()):
             continue
+        shutil.rmtree(objs, ignore_errors=True)
         shutil.rmtree(keep, ignore_errors=True)
         log = WORK / 'logs' / (packet + '.log')
         log.parent.mkdir(parents=True, exist_ok=True)
         with open(log, 'w') as out:
-            rc = subprocess.run([sys.executable, __file__, '--run-one', packet, str(keep), *flags], stdout=out,
+            rc = subprocess.run([sys.executable, __file__, '--run-one', packet, script, str(keep), *flags], stdout=out,
                                 stderr=subprocess.STDOUT, timeout=1800).returncode
         objs.mkdir(parents=True)
         n = 0
-        for path in sorted(keep.rglob('*.o')) if keep.exists() else []:
+        listed = (keep / 'dirs.txt').read_text().split() if (keep / 'dirs.txt').exists() else []
+        dirs = [keep] + [Path(x) for x in listed]
+        found = sorted({p for d in dirs if d.exists() for p in d.rglob('*.o')})
+        for path in found:
             blob = path.read_bytes()
             if blob[:4] == bytes.fromhex('7f454c46') and blob[16] == 1:
                 n += 1
                 (objs / ('%d-%s' % (n, path.name))).write_bytes(blob)
-        shutil.rmtree(keep, ignore_errors=True)
+        for d in dirs:
+            shutil.rmtree(d, ignore_errors=True)
         print(packet, 'verify exit', rc, 'objects', n, flush=True)
 
 
 def compare(packets):
     mod = compare_module()
-    ledger = mod.Ledger(mod.unwind.load_target(), path=WORK / 'ledger.pickle')
-    done = {h['name'] for h in ledger.harnesses}
+    pickle = WORK / 'ledger.pickle'
+    saved = pickle.stat().st_mtime if pickle.exists() else 0
+    ledger = mod.Ledger(mod.unwind.load_target(), path=pickle)
+    # Objects collected after the last ledger save are compared again (adding a record twice keeps one row), and a
+    # packet whose earlier run gave no object added nothing, so it is compared again too.
+    fresh = {line.split()[0] for line in packets if (WORK / 'objs' / line.split()[0]).exists()
+             and (WORK / 'objs' / line.split()[0]).stat().st_mtime > saved}
+    done = {h['name'] for h in ledger.harnesses if h.get('functions')} - {'research/work-items/' + p for p in fresh}
     for line in packets:
         packet = line.split()[0]
         name = 'research/work-items/' + packet
@@ -101,30 +148,47 @@ def compare(packets):
     return ledger
 
 
-def export(ledger):
-    starts = [int(r['start'], 16) for r in csv.DictReader(open(PACKET / 'ledger.tsv'), delimiter='\t')]
+def export(ledger, merge=False, starts=None):
+    """merge (with --packets): keep each committed objects.tsv row unless the fresh ledger has a better one; starts
+    (ledger.py windows()) adds windows registered after the last ledger.tsv refresh."""
+    kept = {}
+    if merge:
+        for r in csv.DictReader(open(PACKET / 'objects.tsv'), delimiter='\t'):
+            kept[int(r['start'], 16)] = [r['start'], r['result'], r['record'], r['symbol'], r['packet']]
+    if starts is None:
+        starts = [int(r['start'], 16) for r in csv.DictReader(open(PACKET / 'ledger.tsv'), delimiter='\t')]
     out = ['start\tresult\trecord\tsymbol\tpacket']
-    for s in starts:
+    for s in sorted(set(starts) | set(kept)):
         cands = ledger.rows.get(s)
-        if not cands:
-            continue
-        rec, (result, h, symbol, _) = min(cands.items(), key=lambda kv: (RANK.get(kv[1][0], 9), kv[1][0], kv[0]))
-        out.append('\t'.join([hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/')[-1]]))
+        row = kept.get(s)
+        if cands:
+            rec, (result, h, symbol, _) = min(cands.items(), key=lambda kv: (RANK.get(kv[1][0], 9), kv[1][0], kv[0]))
+            if row is None or RANK.get(result, 9) < RANK.get(row[1], 9):
+                row = [hex(s), result, rec, symbol, ledger.harnesses[h]['name'].split('/', 2)[-1]]
+        if row is not None:
+            out.append('\t'.join(row))
     (PACKET / 'objects.tsv').write_text('\n'.join(out) + '\n')
     print('exported', len(out) - 1, 'action-dispatch windows')
 
 
 def main():
     if sys.argv[1:2] == ['--run-one']:
-        packet, keep, *flags = sys.argv[2:]
-        return run_one(packet, Path(keep), flags)
+        packet, script, keep, *flags = sys.argv[2:]
+        return run_one(packet, script, Path(keep), flags)
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--export-only', action='store_true')
+    ap.add_argument('--packets', nargs='+', help='only these packets.txt lines (by packet name); merge into objects.tsv')
     args = ap.parse_args()
     packets = [x for x in (PACKET / 'packets.txt').read_text().splitlines() if x.strip()]
+    starts = None
+    if args.packets:
+        packets = [x for x in packets if x.split()[0] in args.packets]
+        sys.path.insert(0, str(PACKET))
+        import ledger as ledger_mod
+        starts = sorted(ledger_mod.windows())
     if not args.export_only:
         collect(packets)
-    export(compare(packets))
+    export(compare(packets), merge=bool(args.packets), starts=starts)
 
 
 if __name__ == '__main__':

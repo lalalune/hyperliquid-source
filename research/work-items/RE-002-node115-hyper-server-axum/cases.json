@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "u2": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]",
+    "--config",
+    "profile.release.package.srv.codegen-units=2"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002: hyper 0.14.29 server under axum 0.6.20",
+  "issues": "#11389, #3929",
+  "notes": "The harness is a small axum 0.6.20 application served by hyper 0.14.29 (h2 0.3.26, tokio 1.53.1, tracing 0.1.41 with `log`, all from crates.io) with `into_make_service_with_connect_info::<SocketAddr>()`, after the harness `axum` of RE-002-node115-hyper-h2-instances.\n\n`0x2b09f70` (2,211 bytes) is `hyper::proto::h2::server::Server::new` for the address stream, the axum service and its body: it sets the h2 builder values (the panic texts are the range checks of `DEFAULT_MAX_FRAME_SIZE` and `MAX_WINDOW_SIZE` in `h2/src/server.rs`), runs the inlined `h2::server::Connection::handshake2` with its two trace events, and stores the handshake state, the ping configuration, the executor and the service.\n\nObserved: bytes, fields, strings, panic locations and call targets. All 19 referenced symbols lead to addresses that the registry already names as the same functions. Inferred: the generic arguments; the application in the harness is not the node's.\n\nBuild devices: the server lives in the library crate `srv`, linked by a small driver. `Server::new` is equal at two codegen units of `srv`; one unit gives 3,707 bytes, and at 3, 4, 6, 8, 12 and 16 units its parts stay in separate functions. All crates are compiled with v0 symbol names, so that the two `__CALLSITE` statics of `handshake2` have different symbols."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_12tracing_core8metadata9MAX_LEVEL(\\.llvm\\.\\d+)?$": "0x64fee60",
+  "^_RNvNvMs_NtCs[0-9A-Za-z]+_2h26serverINtB6_10ConnectionppE10handshake210___CALLSITE(\\.llvm\\.\\d+)?$": "0x64f11f8",
+  "^_RNvMNtCs[0-9A-Za-z]+_2h25codecINtB2_5CodecINtNtNtNtCs[0-9A-Za-z]+_5hyper6common2io6rewind6RewindNtNtNtNtBM_6server3tcp11addr_stream10AddrStreamEINtNtNtNtB4_5proto7streams10prioritize11PrioritizedINtNtNtBM_5proto2h27SendBufNtNtCs[0-9A-Za-z]+_5bytes5bytes5BytesEEE24with_max_recv_frame_sizeCs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2bacc20",
+  "^_RNvMs_NtNtCs[0-9A-Za-z]+_2h25codec12framed_writeINtB4_7EncoderINtNtNtNtB8_5proto7streams10prioritize11PrioritizedINtNtNtCs[0-9A-Za-z]+_5hyper5proto2h27SendBufNtNtCs[0-9A-Za-z]+_5bytes5bytes5BytesEEE6bufferCs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2a6e0e0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNvMs_NtCs[0-9A-Za-z]+_2h26serverINtB6_10ConnectionppE10handshake2s_10___CALLSITE(\\.llvm\\.\\d+)?$": "0x64f1210",
+  "^_RNvNtCs[0-9A-Za-z]+_7tracing15___macro_support12___is_enabled(\\.llvm\\.\\d+)?$": "0x5cffdc0",
+  "^_RINvNtCs[0-9A-Za-z]+_12tracing_core10dispatcher11get_defaultNtNtCs[0-9A-Za-z]+_7tracing4span4SpanNCNvMBX_BV_3new0EBZ_(\\.llvm\\.\\d+)?$": "0x5cffa10",
+  "^_RNvMNtCs[0-9A-Za-z]+_12tracing_core8callsiteNtB2_15DefaultCallsite8register(\\.llvm\\.\\d+)?$": "0x5d000d0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_2h25codec5CodecINtNtNtNtCs[0-9A-Za-z]+_5hyper6common2io6rewind6RewindNtNtNtNtB1n_6server3tcp11addr_stream10AddrStreamEINtNtNtNtBL_5proto7streams10prioritize11PrioritizedINtNtNtB1n_5proto2h27SendBufNtNtCs[0-9A-Za-z]+_5bytes5bytes5BytesEEEECs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2aaadc0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_2h26server11HandshakingINtNtNtNtCs[0-9A-Za-z]+_5hyper6common2io6rewind6RewindNtNtNtNtB1v_6server3tcp11addr_stream10AddrStreamEINtNtNtB1v_5proto2h27SendBufNtNtCs[0-9A-Za-z]+_5bytes5bytes5BytesEEECs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2aa7290",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7tracing4span4SpanECs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2aafb00",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5hyper6common2io6rewind6RewindNtNtNtNtBP_6server3tcp11addr_stream10AddrStreamEECs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2a94c70",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvMsn_NtCs[0-9A-Za-z]+_5alloc4syncINtB5_3ArcDINtNtCs[0-9A-Za-z]+_5hyper2rt8ExecutorINtNtCs[0-9A-Za-z]+_4core3pin3PinINtNtB7_5boxed3BoxDNtNtNtB1n_6future6future6Futurep6OutputuNtNtB1n_6marker4SendEL_EEENtB2N_4SyncB2L_EL_E9drop_slowBM_(\\.llvm\\.\\d+)?$": "0x2e6f030",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_4axum7routing6RouterECs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$": "0x2ab04c0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2b09f70",
+   "build": "u2",
+   "symbol": "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_5hyper5proto2h26serverINtB4_6ServerINtNtNtNtBa_6common2io6rewind6RewindNtNtNtNtBa_6server3tcp11addr_stream10AddrStreamEINtNtCs[0-9A-Za-z]+_4axum9extension12AddExtensionNtNtB2o_7routing6RouterINtNtNtB2o_7extract12connect_info11ConnectInfoNtNtNtCs[0-9A-Za-z]+_4core3net11socket_addr10SocketAddrEEINtNtNtCs[0-9A-Za-z]+_9http_body11combinators8box_body13UnsyncBoxBodyNtNtCs[0-9A-Za-z]+_5bytes5bytes5BytesNtNtCs[0-9A-Za-z]+_9axum_core5error5ErrorENtNtB14_4exec4ExecE3newCs[0-9A-Za-z]+_3srv(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<hyper::proto::h2::server::Server<hyper::common::io::rewind::Rewind<hyper::server::tcp::addr_stream::AddrStream>, axum::extension::AddExtension<axum::routing::Router, axu",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

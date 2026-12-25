@@ -1,0 +1,74 @@
+RE-008-i3911-consensus-error-display offline log. Commands run from the repository root on 2026-12-23. No captured binary was executed.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-008-i3911-consensus-error-display/decode.py   (target only: arm tag, arm address, [(field offset, formatter)], template or literal)
+0 0x5aa86b7 [('+0x8', '0x4d9be30'), ('+0x18', '0x4d9be30')] Hardfork mismatch hardfork={} expected={}
+1 0x5aa8b9e [] write_str 'Failed to verify signature'
+2 0x5aa8af5 [] write_str 'Failed to verify qc signature'
+3 0x5aa8b2f [('+0x8', '0x53d57b0'), ('+0x10', '0x53d57b0')] Bad block round {} < {}
+4 0x5aa89d5 [('+0x1', '0x59408a0')] Block already registered {}
+5 0x5aa8c4c [] write_str 'Qc round is before hardfork round'
+6 0x5aa8cd8 [] write_str 'Invalid genesis qc'
+7 0x5aa8b81 [] write_str 'Qc does not have quorum'
+8 0x5aa8d2f [] write_str 'Tc does not have quorum'
+9 0x5aa8a82 [] write_str 'Failed to verify tc signature'
+10 0x5aa8d12 [] write_str 'Timeout has bad qc'
+11 0x5aa89b8 [] write_str 'Tc has bad qc'
+12 0x5aa8a48 [('+0x8', '0x53d57b0')] Bad tc block qc round {}
+13 0x5aa8c86 [('+0x1', '0x57d1850'), ('+0x15', '0x57d1850')] Bad block proposer proposer={} expected={}
+14 0x5aa892d [('+0x1', '0x57d1850'), ('+0x15', '0x57d1850')] Bad heartbeat ack destination heartbeat_validator={} expected={}
+15 0x5aa8b12 [] write_str 'Empty validators'
+16 0x5aa88a2 [('+0x8', '0x4f0df50'), ('+0x20', '0x4f0df50')] Proposer equivocation
+known_block={}
+new_block={}
+17 0x5aa8bd8 [] write_str 'Rpc data not found'
+18 0x5aa8cf5 [] write_str 'Rpc request failed for every peer asked'
+19 0x5aa8eb1 [('+0x8', '0x4f0df50')] RPC ask_peer error: {}
+20 0x5aa8c2f [] write_str 'Rpc response does not answer the request'
+21 0x5aa8c69 [] write_str 'No client blocks to verify'
+22 0x5aa8e0d [('+0x8', '0x53d57b0'), ('+0x10', '0x53d57b0')] Client block invalid qc round round={} expected={}
+23 0x5aa8f24 [('+0x1', '0x59408a0'), ('+0x21', '0x59408a0')] Client block invalid qc hash hash={} expected={}
+24 0x5aa8abc [('+0x1', '0x4d99280')] Client block invalid tx {}
+25 0x5aa8a9f [] write_str 'Client block tx hashes do not match block'
+26 0x5aa9024 [] write_str 'Client block unexpected commit proof'
+27 0x5aa880d [] write_str 'Client block missing commit proof'
+28 0x5aa8f76 [('+0x1', '0x4d99280')] Client block missing tx {}
+29 0x5aa8faf [] write_str 'Commit proof block invalid child qc'
+30 0x5aa8d4c [] write_str 'Commit proof block invalid grandchild qc'
+31 0x5aa8bbb [] write_str 'Commit proof blocks are not from consecutive rounds'
+32 0x5aa8d69 [('+0x8', '0x4f0df50')] RPC request error: {}
+33 0x5aa897f [('+0x1', '0x50d8c80')] Could not deserialize message from node: {}
+34 0x5aa882a [('+0x1', '0x57d1850'), ('+0x15', '0x5a2ee00'), ('+0x19', '0x4d9b540')] Validator and IP mismatch: {} {} != {}
+35 0x5aa879b [('+0x1', '0x4d99280')] New tx is duplicate: {}
+36 0x5aa87d4 [('+0x1', '0x4d99280')] New tx already committed: {}
+37 0x5aa8762 [('+0x1', '0x4d99280')] New tx not signed action: {}
+38 0x5aa8fcc [('+0x1', '0x57d1540'), ('+0x15', '0x4d99280')] Tx unexpected broadcaster: {} {}
+39 0x5aa8e5f [('+0x1', '0x4d99280'), ('+0x21', '0x4d99280')] Tx duplicate broadcaster nonce: {} != {}
+40 0x5aa8a0e [('+0x8', '0x53d57b0')] Validator set missing at round {}
+41 0x5aa8bf5 [('+0x8', '0x5616370')] Block has too many txs {}
+42 0x5aa8eeb [('+0x1', '0x4d99280')] Block has duplicate tx {}
+43 0x5aa8709 [('+0x10', '0x4d99280'), ('+0x8', '0x5616370')] Tx too large: {} n_bytes={}
+44 0x5aa88f4 [('+0x1', '0x57d1850')] Signer is not a validator: {}
+45 0x5aa8da3 [('+0x8', '0x53d57b0'), ('+0x10', '0x53d57b0'), ('+0x18', '0x53d57b0')] Certified rounds out of order: {}, {}, {}
+
+$ rm -rf work/ced-a work/ced-b; bash research/work-items/RE-008-i3911-consensus-error-display/build.sh
+    Finished `release` profile [optimized] target(s) in 8.10s
+    Finished `release` profile [optimized] target(s) in 7.56s
+
+$ python3 research/work-items/RE-008-i3911-consensus-error-display/check.py
+RE-008 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/ced-a size 2465 fields 103 field bytes 412 raw equal 2102 equal outside fields 2053 rejected flips 2053
+work/ced-b size 2465 fields 103 field bytes 412 raw equal 2102 equal outside fields 2053 rejected flips 2053
+OK
+exit 0
+
+$ bash research/work-items/RE-008-i3911-consensus-error-display/control.sh   (negative control: variant 38 fields declared in display order)
+112-    #[error("Tx unexpected broadcaster: {0:?} {1:?}")]
+113:    V38(Broadcaster, TxHash),
+    Finished `release` profile [optimized] target(s) in 7.44s
+control: rejected as expected: FAIL: size 2466
+
+$ overlaps.py
+164198 windows 0 overlaps

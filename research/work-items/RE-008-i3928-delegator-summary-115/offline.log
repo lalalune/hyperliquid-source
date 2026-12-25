@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-i3928-delegator-summary-115/verify.py
+delegator_summary: 0x3c3ae00..0x3c3b2ae 1198 bytes, 1173 raw equal, 1170/1170 outside 7 relocations
+controls rejected: 1170 byte changes, 7 destinations, 4 source edits
+$ python3 research/work-items/RE-008-i3928-delegator-summary-115/verify.py --static
+delegator_summary: 0x3c3ae00..0x3c3b2ae 1198 bytes, 1173 raw equal, 1170/1170 outside 7 relocations
+controls rejected: 1170 byte changes, 7 destinations
+$ python3 research/work-items/RE-008-i3928-delegator-summary-115/callers.py
+slot 0x64e7098 -> 0x3c3ae00 (R_X86_64_RELATIVE)
+indirect calls through the slot ['0x2a5a5f4', '0x2a5a7b0', '0x38e7e4a', '0x3c482d4']
+direct calls []

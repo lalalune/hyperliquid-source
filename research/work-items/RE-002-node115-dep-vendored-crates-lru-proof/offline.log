@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+0x446eb5 z_vendor/lru/src/lib.rs version absent
+FDE 0xd14cac 0x24a61a0 302 98af52e32251c79333f33da96bd03e62f61b73c64b71347ee57f3055bed5b94a
+FDE 0x116d098 0x2a436e0 1670 9c04335f66fcd476f44694faab555b1e8bdd27495ce3428eff8e4d4fe0415f7d
+peek object c67b7c772c97e6fb0e1aa7079fc4a70d85e500414fd86d0497ed230ceb0a353b archive 302/302 ELF raw 270/302 [(32, 9, -4), (55, 9, -4), (254, 2, -4), (260, 9, -4), (279, 2, -4), (285, 9, -4), (292, 2, -4), (298, 9, -4)]
+8original shared peek PLT32 +11 534889fb4889f74889d6e8000000004885c0741b0f10000f1048100f1050200f1153200f114b100f11034889d85bc3c6432c054889d85bc3
+9candidate shared peek PLT32 +11 534889fb4889f74889d6e8000000004885c0741b0f10000f1048100f1050200f1153200f114b100f11034889d85bc3c64314054889d85bc3
+0x2a437fb call 0x24a61a0
+0x2a4390c call 0x24a61a0
+0x2a43a32 mov bpl, 5
+0x2a43a51 mov byte ptr [rsp + 8], 5
+0x2a43a6a movzx ebp, byte ptr [rsp + 8]
+0x2a43c46 mov byte ptr [rbx + 0x14], bpl
+rejected mutated instruction 0x2a437fb
+rejected mutated instruction 0x2a4390c
+rejected mutated instruction 0x2a43a32
+rejected mutated instruction 0x2a43a51
+rejected mutated instruction 0x2a43c46

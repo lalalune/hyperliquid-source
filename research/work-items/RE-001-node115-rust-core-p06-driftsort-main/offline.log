@@ -1,0 +1,26 @@
+$ python3 research/work-items/RE-001-node115-rust-core-p06-driftsort-main/verify.py --build
+s16: two builds equal, 268 B, _ZN4core5slice4sort6stable14driftsort_main17hd8d7084c99a814d2E.llvm.6878515135614136391
+s56: two builds equal, 239 B, _ZN4core5slice4sort6stable14driftsort_main17h0a04c02159deaa85E.llvm.3138029808354206761
+s88: two builds equal, 284 B, _ZN4core5slice4sort6stable14driftsort_main17h2aedeca604f5eabcE
+0x36ea6f0 239 B s56 cgu8 raw equal 213 references ['0x1464d0']
+0x36f55a0 284 B s88 cgu4 raw equal 242 references ['0x145ab0']
+0x36fa480 268 B s16 cgu8 raw equal 241 references ['0x152098']
+0x3701050 239 B s56 cgu8 raw equal 212 references ['0x14f4b8']
+0x4f406a0 284 B s88 cgu4 raw equal 242 references ['0x14f698']
+0x4f407c0 284 B s88 cgu4 raw equal 242 references ['0x145f90']
+windows 6 bytes 1598 raw equal 1392
+$ python3 research/work-items/RE-001-node115-rust-core-p06-driftsort-main/verify.py
+0x36ea6f0 239 B s56 cgu8 raw equal 213 references ['0x1464d0']
+0x36f55a0 284 B s88 cgu4 raw equal 242 references ['0x145ab0']
+0x36fa480 268 B s16 cgu8 raw equal 241 references ['0x152098']
+0x3701050 239 B s56 cgu8 raw equal 212 references ['0x14f4b8']
+0x4f406a0 284 B s88 cgu4 raw equal 242 references ['0x14f698']
+0x4f407c0 284 B s88 cgu4 raw equal 242 references ['0x145f90']
+windows 6 bytes 1598 raw equal 1392
+$ overlaps.py
+147919 windows 0 overlaps
+Scratch probes that did not reproduce (masked differing bytes against the named target; same probe text with other rows or units):
+  56-byte rows ([u8;20],[u32;9]) or (u32,[u32;13]): cgu1 266 B/190, cgu2 286 B/215, cgu3 239 B/39, cgu4 239 B/39, cgu6 270 B/212, cgu16 247 B/54 (0x36ea6f0)
+  16-byte rows (u32,[u32;3]) or ([u8;12],u32): cgu3 and cgu4 268 B/53 (0x36fa480); 16 and 56 in one probe at cgu8: neither equal
+  88-byte rows without UnsafeCell ([u64;10], (String,[u64;7]), (BTreeMap,[u64;7]), (Vec<String>,[u64;7])) and with Cell<u64>: 214-252 B, none equal (0x36f55a0)
+  88-byte rows (u64,(OnceLock<String>,[u64;6])): cgu8 and cgu16 268 B/197; cgu4 equal (committed)

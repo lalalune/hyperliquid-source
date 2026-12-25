@@ -1,0 +1,224 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "26bf8c62b027567db11b32689582e554616dac46c96b50675c4689782b04098f"
+ },
+ "got": {
+  "0x64e4cb8": "0x5a8e7c0",
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab"
+ },
+ "direct_callers": [
+  "0x2e1112d"
+ ],
+ "control": {
+  "edit": [
+   "main.rs",
+   "pub struct Tail([u64; 7]);",
+   "pub struct Tail([u64; 8]);"
+  ],
+  "mutated_size": 334,
+  "target_size": 334
+ },
+ "records": [
+  {
+   "start": 48206304,
+   "end": 48206638,
+   "role": "drop_in_place of a niche enum {Boxed(Box<0x190-byte message>), Shared(Arc), Rows(Vec<0x1b0-byte row: 0x178-byte head + 0x38-byte tail>), no-drop variants}; tags 0x8000000000000000+n in the capacity word",
+   "symbol": "_ZN4core3ptr30drop_in_place$LT$main..Msg$GT$",
+   "source_body_sha256": "7c55b9d1ae21e49523549e9276649392ddee3e1f7f154441499d6df25a05900a",
+   "target_body_sha256": "f13faef00f690e62d7deadbf899efec4263450d8a09e253c6d613ba01a3c5d09",
+   "prediction_sha256": "f13faef00f690e62d7deadbf899efec4263450d8a09e253c6d613ba01a3c5d09",
+   "comparison": {
+    "bytes": 334,
+    "raw_equal_bytes": 292,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 290,
+    "equal_non_relocation_bytes": 290,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     96,
+     97,
+     98,
+     99,
+     115,
+     116,
+     117,
+     118,
+     151,
+     152,
+     153,
+     154,
+     174,
+     175,
+     211,
+     212,
+     213,
+     214,
+     241,
+     242,
+     243,
+     244,
+     249,
+     250,
+     251,
+     252,
+     288,
+     289,
+     290,
+     291,
+     316,
+     317,
+     318,
+     319,
+     324,
+     325,
+     326,
+     327,
+     330,
+     331,
+     332,
+     333
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 96,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 115,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 151,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 174,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 211,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 241,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 249,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 316,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 330,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "drop_2313280",
+     "destination": 36778624
+    },
+    {
+     "role": "drop_22fdb10",
+     "destination": 36690704
+    },
+    {
+     "role": "arc_drop_slow",
+     "destination": 105794744
+    },
+    {
+     "role": "drop_2e00890",
+     "destination": 48236688
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "drop_22fdb10",
+     "destination": 36690704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "main..Row$GT$",
+     "destination": 36749392
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

@@ -279,11 +279,48 @@ def test_dispose_destroys_map_and_entries():
     assert (keys, total) == (0, 0)
 
 
+def test_map_destroy_keeps_bucket_array():
+    # 0x5ff78d0..0x5ff78e1 memset(buckets, 0, bucket_count * 8), then
+    # only element_count and before_begin are zeroed: bucket_count and
+    # next_resize survive.
+    m = UnorderedMap()
+    for key in ("a", "b", "c", "d"):
+        m.find_or_insert(key)
+    count, resize = m.bucket_count, m.next_resize
+    assert count > 1
+    m.destroy()
+    assert m.element_count == 0
+    assert m.bucket_count == count
+    assert m.buckets == [None] * count
+    assert m.next_resize == resize
+    # The cleared map is still usable.
+    m.find_or_insert("a").append(None)
+    assert m.find("a") == [None] and m.bucket_count == count
+
+
+def test_destroy_skips_null_pointers():
+    # 0x5ff785b test %rdi,%rdi / je 0x5ff78c0: a null vector slot
+    # (vector-insert zeroes its source slot) is skipped.
+    reg = _fresh_registry()
+    node = reg.insert("X", "Env", "f")
+    reg.map.find(ENVIRONMENT_KEY).insert(0, None)
+    # 0x5fcc731 test %rdi,%rdi / je: a node without a PatternEntry
+    # is destroyed without the tail call.
+    bare = reg.insert("Y", "Env", "f")
+    bare.entry = None
+    reg.dispose()
+    assert node.destroyed and bare.destroyed
+
+
 def test_get_deleter_tag_only():
     reg = _fresh_registry()
     assert reg.get_deleter("St19_Sp_make_shared_tag") is reg
     assert reg.get_deleter("St23_Sp_counted_ptr_inplaceIN7rocksdb13ObjectLibraryESaIvELN9__gnu_cxx12_Lock_policyE2EE") is None
     assert reg.get_deleter("*St19_Sp_make_shared_tag") is None
+    # 0x5feff97 compares via strcmp@plt, stopping at the first NUL byte.
+    assert reg.get_deleter("St19_Sp_make_shared_tag\x00extra") is reg
+    assert reg.get_deleter("St19_Sp_make_shared_ta\x00g") is None
+    assert reg.get_deleter("\x00St19_Sp_make_shared_tag") is None
 
 
 def test_pinned_constants():
@@ -368,3 +405,61 @@ def test_respelled_registry_fields_refused():
             "respelled registry %s accepted" % name)
     # name is never read by count.
     assert respell(_fresh_registry(), "name").count() == (0, 0)
+
+
+def test_pattern_match_utf8_byte_lengths():
+    # 0x61f8430 / 0x61f8280 operate on std::string UTF-8 byte lengths/offsets.
+    entry = PatternEntry("café")
+    assert entry.pattern_len == 5  # b"caf\xc3\xa9"
+    # Empty element in mode 0 advances pos by 1 byte (0x61f82af lea 0x1(%rsi));
+    # on 3-byte UTF-8 "aé" (b"a\xc3\xa9"), pos=1 -> 2 != qlen(3), so mode-2 tail fails.
+    e2 = PatternEntry("a")
+    e2.elements = [SubPattern("", 0), SubPattern("", 2)]
+    assert e2.matches("ab") is True
+    assert e2.matches("aé") is False
+    # Byte offset gate (0x61f8465..0x61f846f): offset + plen <= qlen in UTF-8 bytes.
+    e3 = PatternEntry("é")
+    e3.offset = 2
+    e3.elements = [SubPattern("!", 2)]
+    assert e3.matches("é!") is False  # qlen=3 < 2+2=4
+    e3.offset = 1
+    assert e3.matches("é!") is True   # qlen=3 >= 1+2=3
+
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x5fd1cbe / 0x5fd1dfb / 0x5ff785b / 0x5fcc731 / 0x61f8726:
+    # 64-bit zero pointer qwords (0 and 1<<64) terminate bucket walks and skip entry destroy.
+    for null_ptr in (0, 1 << 64):
+        m = UnorderedMap()
+        m.buckets = [null_ptr] * m.bucket_count
+        assert m.find("missing") is None
+        vals = m.find_or_insert("Environment")
+        assert len(vals) == 0
+        # Zero-qword node tail and zero-qword value entry are skipped by rehash, count, and destroy.
+        n = m.buckets[0]
+        for head in m.buckets:
+            if head is not None and head != null_ptr:
+                n = head
+                break
+        n.next = null_ptr
+        n.values.append(null_ptr)
+        lib = ObjectLibrary()
+        lib.map = m
+        assert lib.count() == (1, 1)
+        m._rehash(7)
+        assert m.find("Environment") is vals
+        m.destroy()
+        assert m.destroyed is True
+
+        from objectlibrary_registry_115 import FactoryEntry
+        fe = FactoryEntry("Env", null_ptr, None)
+        fe.destroy()
+        assert fe.destroyed is True
+
+
+if __name__ == "__main__":
+    _tests = [f for n, f in sorted(globals().items())
+              if n.startswith("test_") and callable(f)]
+    for _test in _tests:
+        _test()
+    print("%d tests passed" % len(_tests))

@@ -40,7 +40,7 @@ H=src/info-api/src/handler.rs
 fault $H 'PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)' 'PerpClearinghouseSummary::empty(1)'
 check $H absent-user-fixed-time
 # spotClearinghouseState answers the stored state only for portfolio-margin users.
-fault $H '.map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);' '.filter(|s| s.portfolio_margin_enabled).map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);'
+fault $H 'Some(state) => state.to_json(),' 'Some(state) => state.portfolio_margin_enabled.then(|| state.to_json()).unwrap_or_else(|| SpotStateReply::default().to_json()),'
 check $H spot-state-dropped
 git diff --stat -- $X $S $H
 echo controls done

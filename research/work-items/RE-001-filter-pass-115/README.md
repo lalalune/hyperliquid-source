@@ -95,3 +95,8 @@ here (both pre-existing); the packet binds to the materialized
 work/hl-node-115.bin instead. pytest is not installed, so the
 pytest-style test file runs under plain python3 via its `__main__`
 runner.
+
+## Model update
+
+- `_append_scan()` in `tools/filter_pass_115.py` matches `0x5f6d820..0x5f6d82b` (`excerpts/pass.txt`): the inline-vs-heap branch checks `len(obj.scan_inline) <= 7` (`obj+0xd30`) rather than total `scan_count <= 7`.
+- `filter_pass()` matches `0x5f6d780..0x5f6d795` (heap groups `i > 7`) and `0x5f6d7f8..0x5f6d809` (inline groups `i <= 7`): the group slot's `(limit, base)` is reloaded from `obj+0xb8` / `obj+0xc0` on every inner-loop iteration after each predicate call.

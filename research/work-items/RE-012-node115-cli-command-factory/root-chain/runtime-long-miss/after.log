@@ -1,0 +1,91 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  src/node-runtime/Cargo.lock
+0728d6d4cf7e7aa81c857a32d01b41e47f575dd66189f04bce862ca95e507ea9  src/node-runtime/src/cli.rs
+f38fc800581f7603a973226b74f852cb56db29fbffc9914c327aa9eb80ba5797  src/node-runtime/tests/root_long_miss.rs
+     Running tests/child_scope.rs (work/runtime/debug/deps/child_scope-bab91ae6fa38eced)
+
+running 2 tests
+test action_dispatch_receives_only_the_action_record ... ok
+test snapshot_switches_are_local_and_counted_by_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/missing_root_chain.rs (work/runtime/debug/deps/missing_root_chain-7d07f0ea2a03ddbd)
+
+running 2 tests
+test child_failures_escape_before_the_required_root_check ... ["run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["--chain=bad", "run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["--chain=Local", "run-validator", "--unknown"] expected=Found argument actual=failed to parse hl-node args: Found argument '--unknown' which wasn't expected, or isn't valid in this context
+["run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["--chain=bad", "run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["--chain=Local", "run-non-validator", "--write-trades", "--write-trades"] expected=more than once actual=failed to parse hl-node args: The argument '--write-trades' was provided more than once, but cannot be used multiple times
+["run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["--chain=bad", "run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["--chain=Local", "run-validator", "--replica-cmds-style=BAD"] expected=Matching variant actual=failed to parse hl-node args: Matching variant not found for --replica-cmds-style: "BAD"
+["run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=bad", "run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["--chain=Local", "run-non-validator", "--replica-cmds-style"] expected=missing value actual=failed to parse hl-node args: missing value for --replica-cmds-style
+["translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["--chain=bad", "translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["--chain=Local", "translate-abci-state", "input"] expected=missing required argument actual=failed to parse hl-node args: missing required argument <out-fln>
+["staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["--chain=bad", "staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["--chain=Local", "staking-deposit", "18446744073709551616"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --wei: 18446744073709551616
+["change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["--chain=bad", "change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["--chain=Local", "change-validator-profile", "state", "--node-ip=bad"] expected=NodeIpParseError actual=failed to parse hl-node args: NodeIpParseError
+["change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=bad", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+["--chain=Local", "change-validator-profile", "state", "--commission-bps=x", "--commission-bps=2"] expected=invalid u64 actual=failed to parse hl-node args: invalid u64 for --commission-bps: x
+ok
+test successful_children_still_require_the_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/profile_occurrences.rs (work/runtime/debug/deps/profile_occurrences-f091cce3c660ffe1)
+
+running 2 tests
+test callbacks_visit_all_values_before_the_duplicate_check ... commission-bps invalid=0 expected=invalid u64 got=failed to parse hl-node args: invalid u64 for --commission-bps: 18446744073709551616
+commission-bps invalid=1 expected=invalid u64 got=failed to parse hl-node args: invalid u64 for --commission-bps: 18446744073709551616
+commission-bps invalid=2 expected=invalid u64 got=failed to parse hl-node args: invalid u64 for --commission-bps: 18446744073709551616
+commission-bps invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+disable-delegations invalid=0 expected=invalid bool got=failed to parse hl-node args: invalid bool for --disable-delegations: False
+disable-delegations invalid=1 expected=invalid bool got=failed to parse hl-node args: invalid bool for --disable-delegations: False
+disable-delegations invalid=2 expected=invalid bool got=failed to parse hl-node args: invalid bool for --disable-delegations: False
+disable-delegations invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+node-ip invalid=0 expected=NodeIpParseError got=failed to parse hl-node args: NodeIpParseError
+node-ip invalid=1 expected=NodeIpParseError got=failed to parse hl-node args: NodeIpParseError
+node-ip invalid=2 expected=NodeIpParseError got=failed to parse hl-node args: NodeIpParseError
+node-ip invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+signer invalid=0 expected=invalid address got=failed to parse hl-node args: invalid address for --signer
+signer invalid=1 expected=invalid address got=failed to parse hl-node args: invalid address for --signer
+signer invalid=2 expected=invalid address got=failed to parse hl-node args: invalid address for --signer
+signer invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+ok
+test scan_errors_precede_callbacks_and_first_bad_value_wins ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_long_miss.rs (work/runtime/debug/deps/root_long_miss-03a68e24d063d5d5)
+
+running 1 test
+test interrupted_chain_returns_to_the_root_option_table ... ["--chain", "--serve-info", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain=bad", "--chain", "--serve-info", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain", "--serve-info", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain=bad", "--chain", "--serve-info", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --serve-info
+["--chain", "--write-trades", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain=bad", "--chain", "--write-trades", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain", "--write-trades", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain=bad", "--chain", "--write-trades", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --write-trades
+["--chain", "--unknown", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain=bad", "--chain", "--unknown", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain", "--unknown", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain=bad", "--chain", "--unknown", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown
+["--chain", "--unknown=Local", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+["--chain=bad", "--chain", "--unknown=Local", "run-validator"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+["--chain", "--unknown=Local", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+["--chain=bad", "--chain", "--unknown=Local", "run-non-validator", "--bad-child"] => failed to parse hl-node args: unexpected top-level flag: --unknown=Local
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

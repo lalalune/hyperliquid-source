@@ -5,13 +5,14 @@
 //! and its writer (`0x4203000`) are in `update`. An open position has checks of
 //! its own in `check_open`.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use action_wire::Address;
 use clearinghouse::leverage_aggregate;
 use clearinghouse::margin_user_state::{
-    MarginRequirement, MarginTable, MarginTableStore, PositionMarginInput, PositionMarginSummary,
-    position_margin_summary,
+    BUILTIN_MARGIN_TABLE_ID_LIMIT, MarginRequirement, MarginTable, MarginTableStore, MarginTier,
+    PositionMarginInput, PositionMarginSummary, position_margin_summary,
 };
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
@@ -20,6 +21,7 @@ use exchange::funding_settlement::FundingAccount;
 use exchange::funding_settlement_user::Position;
 use exchange::margin_acceptance::PositionTerms;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
+use exchange::perp_trade_limits::TradeTier;
 use info_api::position::RowInput;
 use node115_assets::PerpAsset;
 
@@ -35,7 +37,7 @@ const TAG_CROSS_MARGIN: u16 = 0x49;
 const TAG_ISOLATED_MARGIN: u16 = 0x4a;
 const TAG_TABLE_MARGIN: u16 = 0x52;
 const TAG_POSITION_TOO_LARGE: u16 = 0x53;
-/// The largest leverage of a margin table without tiers.
+/// The largest leverage to choose with a margin table without tiers.
 pub(crate) const MAX_WITHOUT_TIERS: u8 = 3;
 
 /// The fields of an `updateLeverage`.
@@ -69,6 +71,37 @@ impl Choice {
     }
 }
 
+/// The tiers of a margin table (`0x3c43150`): IDs below 50 are built in
+/// (ID 0 empty, otherwise one tier at bound 0 with `max_leverage = id`),
+/// and larger IDs must be stored. The stored map alone has no built-ins,
+/// as `perp_trade_limits` and `activeAssetData` already account for.
+pub(crate) fn tiers<'a>(
+    house: &'a PerpDexClearinghouse,
+    id: u32,
+) -> Result<Cow<'a, [TradeTier]>, String> {
+    if id < BUILTIN_MARGIN_TABLE_ID_LIMIT {
+        let tiers = if id == 0 {
+            Vec::new()
+        } else {
+            vec![TradeTier {
+                margin: MarginTier {
+                    lower_bound: 0,
+                    max_leverage: id as u8,
+                    maintenance_deduction: 0,
+                },
+                cap: None,
+            }]
+        };
+        return Ok(Cow::Owned(tiers));
+    }
+    house
+        .margin
+        .trade_tiers
+        .get(&id)
+        .map(|tiers| Cow::Borrowed(tiers.as_slice()))
+        .ok_or_else(|| "a margin table is not stored".to_owned())
+}
+
 /// The outer error refuses the block, and the inner one is a #115 tag.
 pub(crate) fn update(ex: &mut Exchange, user: Address, request: Request) -> Result<Result<(), u16>, String> {
     let house = &mut ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
@@ -96,7 +129,7 @@ pub(crate) fn update(ex: &mut Exchange, user: Address, request: Request) -> Resu
 
     // Markets here have no mark for isolated margin only, which is `0x47`.
     let margin_table = *house.margin.table_ids.get(market).ok_or("a market without a margin table")?;
-    let tiers = house.margin.trade_tiers.get(&margin_table).ok_or("a margin table is not stored")?;
+    let tiers = tiers(house, margin_table)?;
     let largest = tiers.first().map_or(MAX_WITHOUT_TIERS, |tier| tier.margin.max_leverage);
     if request.leverage > largest.into() {
         return Ok(Err(TAG_INVALID_LEVERAGE));
@@ -140,7 +173,7 @@ fn check_open(
         return Ok(Err(TAG_OTHER_MODE));
     }
     let old = *house.margin.terms.get(&(user, asset)).ok_or("a position without a leverage")?;
-    let tiers = house.margin.trade_tiers.get(&choice.margin_table).ok_or("a margin table is not stored")?;
+    let tiers = tiers(house, choice.margin_table)?;
     let leverages = tiers.iter().map(|tier| (tier.margin.lower_bound, tier.margin.max_leverage)).collect();
     let mark = *house.oracle_prices.get(asset.0 as usize).ok_or("a market without a price")?;
     let input = RowInput {
@@ -187,8 +220,14 @@ pub(crate) fn available(
         let terms = house.margin.terms.get(&(user, PerpAsset(key)));
         let terms = if key == asset.0 { new } else { *terms.ok_or("a position without a leverage")? };
         let mut tables = MarginTableStore::new();
-        if let Some(tiers) = house.margin.trade_tiers.get(&terms.table_id).filter(|tiers| !tiers.is_empty()) {
-            let table = MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin));
+        if let Some(tiers) = house.margin.trade_tiers.get(&terms.table_id) {
+            // #115 stops where it needs the maintenance margin of a table
+            // without tiers (`0x38b55e4`), so that refuses the block.
+            let table = if tiers.is_empty() {
+                Ok(MarginTable::default())
+            } else {
+                MarginTable::from_tiers(tiers.iter().map(|tier| tier.margin))
+            };
             tables.insert_custom(terms.table_id, table.map_err(|e| format!("{e:?}"))?);
         }
         let input = PositionMarginInput {
@@ -367,6 +406,22 @@ mod tests {
         assert_eq!(s.set(1, true, 25), Ok(()));
         s.perps.margin_tables.insert(50, vec![]);
         assert_eq!((s.set(1, true, 4), s.set(1, true, 3)), (Err(0x46), Ok(())));
+    }
+
+    #[test]
+    fn a_builtin_margin_table_needs_no_stored_tiers() {
+        let mut s = State::new();
+        // Only the custom table 50 is stored. Market 0 names built-in 25
+        // (one tier, max leverage 25) and market 1 the empty built-in 0.
+        s.perps.markets[0].margin_table = 25;
+        s.perps.markets[1].margin_table = 0;
+        assert_eq!(s.set(0, true, 26), Err(0x46));
+        assert_eq!(s.set(0, true, 25), Ok(()));
+        assert_eq!(s.set(1, true, 4), Err(0x46));
+        assert_eq!(s.set(1, true, 3), Ok(()));
+        let choice = |leverage, margin_table| Some(Choice { is_cross: true, leverage, margin_table });
+        assert_eq!(s.perps.leverage(&USER, 0), choice(25, 25));
+        assert_eq!(s.perps.leverage(&USER, 1), choice(3, 0));
     }
 
     #[test]

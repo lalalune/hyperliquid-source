@@ -222,7 +222,7 @@ def build_artifacts() -> tuple[bytes, dict]:
         records.append({
             "id": "node115-fp-i3908-assets-rmp-w4-%x" % va,
             "label": t["label"],
-            "component": "assets",
+            "component": t.get("component", "assets"),
             "target": "node115",
             "start": va,
             "end": end,
@@ -281,7 +281,7 @@ def build_artifacts() -> tuple[bytes, dict]:
 
 def check_manifest() -> None:
     lines = [ln.strip() for ln in MANIFEST_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
-    require(len(lines) == 6, "Expected 6 entries in MANIFEST.sha256, got %d" % len(lines))
+    require(len(lines) == 8, "Expected 8 entries in MANIFEST.sha256, got %d" % len(lines))
     for ln in lines:
         digest, fname = ln.split(None, 1)
         fname = fname.strip()
@@ -400,6 +400,8 @@ def write_manifest() -> None:
         "README.md",
         "assets_rmp_serializers_wave4.rs",
         "bodies.bin",
+        "owner.log",
+        "owner_check.py",
         "records.json",
         "targets.json",
         "verify.py",

@@ -23,7 +23,7 @@ const ORACLE: &str =
 
 type Address = [u8; 20];
 
-fn address(byte: u64) -> Address {
+pub fn address(byte: u64) -> Address {
     [byte as u8; 20]
 }
 
@@ -36,7 +36,7 @@ fn position(key: &ValidatorKey) -> String {
     (key[0] - 0x80).to_string()
 }
 
-fn time(text: &str) -> BridgeTime {
+pub fn time(text: &str) -> BridgeTime {
     let parts: Vec<i64> = text.split('/').map(|part| part.parse().unwrap()).collect();
     BridgeTime::new(parts[0] as i32, parts[1] as u32, parts[2] as u32)
 }
@@ -53,7 +53,7 @@ fn parse_members(text: &str) -> Vec<(u64, Address, Address)> {
     text.split(',').map(member).collect()
 }
 
-fn parse_history(text: &str) -> BTreeMap<u64, ValidatorSetSnapshot> {
+pub fn parse_history(text: &str) -> BTreeMap<u64, ValidatorSetSnapshot> {
     let snapshot = |entry: &str| {
         let (epoch, members) = entry.split_once('=').unwrap();
         let epoch: u64 = epoch.parse().unwrap();
@@ -150,7 +150,7 @@ fn refused(error: BridgeMachineError) -> String {
     }
 }
 
-fn step(
+pub fn step(
     state: &mut Bridge2State,
     history: &BTreeMap<u64, ValidatorSetSnapshot>,
     selected: &mut u64,

@@ -1,0 +1,58 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x12a6420 50000000208e2600086c2003a4090000 0x44ad030 0x44ad9d4
+xref 0x2bef6cd ff15c5828f03 0x64e7998 RELATIVE 0x44ad030
+0x44ad198 e8439a2600 0x4716be0
+0x44ad1e4 ff15369b0302 0x3beb980
+0x44ad217 e8348d48ff 0x3935f50
+0x44ad2c4 ff15d6210302 0x635de30
+0x44ad316 ff1584210302 0x635de30
+0x44ad336 ff1564210302 0x635de30
+0x44ad354 ff1546210302 0x635de30
+0x44ad3b0 ff15ea200302 0x635de30
+0x44ad41c ff157e200302 0x635de30
+0x44ad457 ff1543200302 0x635de30
+0x44ad49b ff15ff1f0302 0x635de30
+0x44ad598 ff155aa20302 0x3bf4c30
+0x44ad5a9 e802fc7bff 0x3c6d1b0
+0x44ad6b8 e8c37131ff 0x37c4880
+0x44ad748 ff154a8d0302 0x369a210
+0x44ad759 e8e2f87bff 0x3c6d040
+0x44ad876 e8b5b731ff 0x37c9030
+0x44ad946 ff15a4200302 0x5c87d50
+0x44ad9a6 ff15f41a0302 0x635de30
+0x44ad9c6 ff15d41a0302 0x635de30
+0x44ad9cf e87c30f401 0x63f0a50
+target 2468 1226c311b26a350d773497a74148fc00dc961f226b39c106617b30477fe86cb3 insns 540 calls 21 same offset bytes 2468 exact instruction LCS 540
+baseline 2903 8b300e65e1927c41896ae04284b5c0c0e7abdeb15043af932c8223f86f6a876f insns 667 calls 21 same offset bytes 152 exact instruction LCS 43
+candidate 2445 1769bde1bebb2742c1e310dec5923490a4098c63bcbc089c07a3ac346c061c89 insns 541 calls 20 same offset bytes 137 exact instruction LCS 106
+rel 0xa4 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0xc7 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x199 9 -4 lookup
+rel 0x1a3 9 -4 DEFAULT
+rel 0x1de 9 -4 margin
+rel 0x20a 9 -4 release
+rel 0x2ef 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x345 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x399 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x40a 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x476 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x528 2 -4 .LCPI5_0
+rel 0x5a4 9 -4 positions
+rel 0x5b5 9 -4 perp_rows
+rel 0x6ae 9 -4 _ZN6modify7advance17h61dedbe44ae9c655E
+rel 0x74d 9 -4 balances
+rel 0x75e 9 -4 spot_rows
+rel 0x823 9 -4 _ZN6modify7advance17h2eb144191a9a3aa0E
+rel 0x8d1 2 -4 .data.rel.ro..Lanon.b365c03beaec93d05113f2aabc12b62a.2
+rel 0x8d8 2 -4 .data.rel.ro..Lanon.b365c03beaec93d05113f2aabc12b62a.4
+rel 0x8f5 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+rel 0x904 9 -4 DEFAULT
+rel 0x960 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x981 9 -4 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+rel 0x989 4 -4 _Unwind_Resume
+target offset:raw
+27a:4983fd65 3d4:4881fbfb000000 25d:4981fc00093d00 4e0:4981fae8030000 518:44888db5000000 525:448885b6000000 8b1:889db7000000 5ee:488d5120 63e:488d5120 6c2:488d4820 79e:488d5128 7ed:488d5128 880:488d4828 7b4:480b7110 7fa:480b7110 896:480b4208
+candidate offset:raw
+2d2:4883f965 3ea:4981fefb000000 353:483d00093d00 505:4981fbe8030000 54a:448895b5000000 557:44888db6000000 8a0:8885b7000000 620:488d5120 66c:488d5120 6f5:488d4820 7e4:488d5128 815:488d5128 86a:488d4828 7c9:480b7110 880:480b4208
+7/7 object operand bit flips rejected
+test cases::differential ... 148 target rows x deque/tree = 296 layout OK
+commission >=1000 mutant rejected rand_048

@@ -136,6 +136,8 @@ def _keccak_f(a):
 
 def keccak256(data):
     """Original Keccak-256 (0x01 padding), the hash the EIP-712 type hash uses."""
+    if type(data) is not bytes:
+        raise ValueError('keccak256 requires exact bytes data')
     rate = 136
     msg = bytearray(data)
     msg.append(0x01)
@@ -612,14 +614,14 @@ def solidity_type(tag, payload):
     # read only on the uintN/bytesN arms, so it stays unchecked
     # on the arms that never consult it.
     if type(tag) is not int:
-        raise Reject('type word is not an exact integer: %r' % (tag,))
+        raise Reject('type word is not an exact integer')
     if tag == TAG_BASE + 0:
         return 'address'
     if tag == TAG_BASE + 1:
         return 'bytes'
     if tag == TAG_BASE + 3:
         if type(payload) is not int:
-            raise Reject('type payload is not an exact integer: %r' % (payload,))
+            raise Reject('type payload is not an exact integer')
         return 'uint%d' % payload
     if tag == TAG_BASE + 4:
         return 'bool'
@@ -627,7 +629,7 @@ def solidity_type(tag, payload):
         return 'string'
     if tag == TAG_BASE + 7:
         if type(payload) is not int:
-            raise Reject('type payload is not an exact integer: %r' % (payload,))
+            raise Reject('type payload is not an exact integer')
         return 'bytes%d' % payload
     raise Reject('unmapped type word %#x' % tag)
 
@@ -639,17 +641,16 @@ def encode_type(tname, fields):
     # the encoding (and returned a bytearray), and a dict
     # `fields` was walked by its keys.
     if type(tname) is not bytes:
-        raise Reject('type name is not exact bytes: %r' % (tname,))
+        raise Reject('type name is not exact bytes')
     if type(fields) not in (list, tuple):
-        raise Reject('fields is not an exact list/tuple: %r' % (fields,))
+        raise Reject('fields is not an exact list/tuple')
     parts = []
     for field in fields:
         if type(field) is not tuple or len(field) != 3:
-            raise Reject('field is not an exact (name, tag, payload) '
-                         'record: %r' % (field,))
+            raise Reject('field is not an exact (name, tag, payload) record')
         n, tag, payload = field
         if type(n) is not bytes:
-            raise Reject('field name is not exact bytes: %r' % (n,))
+            raise Reject('field name is not exact bytes')
         parts.append(solidity_type(tag, payload).encode() + b' ' + n)
     return tname + b'(' + b','.join(parts) + b')'
 
@@ -871,6 +872,8 @@ def run_negatives(image, specs):
 # ----------------------------------------------------------------------------- build
 
 def build(data):
+    if type(data) is not bytes:
+        raise Reject('build requires exact bytes data')
     if hashlib.sha256(data).hexdigest() != EXPECTED_SHA256:
         raise Reject('input is not the node #115 capture')
     image = Image(data)
@@ -923,10 +926,21 @@ def build(data):
 # ----------------------------------------------------------------------------- output
 
 def ascii_name(b):
-    return b.decode('ascii')
+    if type(b) is not bytes:
+        raise Reject('ascii_name requires exact ascii bytes')
+    try:
+        return b.decode('ascii')
+    except UnicodeDecodeError:
+        raise Reject('ascii_name requires exact ascii bytes')
 
 
 def render(result, work_name):
+    if type(work_name) is not str:
+        raise Reject('render requires an exact str work_name')
+    try:
+        work_name.encode('ascii')
+    except UnicodeEncodeError:
+        raise Reject('render requires an exact str work_name')
     specs = result['specs']
     out = dict()
     rows = ['start\tend\tbytes\tpieces_slot\ttype_name\ttype_record_flag\tfields\tsteps\tdistinct_insns\tinsns_all_runs\tliteral_order_ok']
@@ -981,6 +995,14 @@ def render(result, work_name):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise Reject("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise Reject("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(TARGET))

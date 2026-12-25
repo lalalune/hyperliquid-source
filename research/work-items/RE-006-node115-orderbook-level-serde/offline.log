@@ -1,0 +1,35 @@
+$ python3 -B research/work-items/RE-006-node115-orderbook-level-serde/verify.py --rebuild --self-test
+rebuild: 3 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x4495c70
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x4495c80
+control rejected: dropped relocation: bytes or extent differ at 0x4495c70
+control rejected: wrong constant: constant at 0x4495d0d
+control rejected: wrong callee: destination at 0x4495cab
+control rejected: duplicate window: duplicate window
+orderbook: 2 windows, 2004 bytes, 1732 raw-equal, 0 differences outside relocation fields
+vendored-crates: 1 windows, 929 bytes, 850 raw-equal, 0 differences outside relocation fields
+calls: 45, of which 31 reach a callee this build also reproduces
+callees not reproduced here: 0x3d22ce0/407 0x452cd80/43 0x4651980/221
+
+$ python3 -B research/work-items/RE-006-node115-orderbook-level-serde/variants.py
+recorded source                               closest Level writer: 1002 B (target 1002 B), differing bytes: 0
+Cell field replaced by () (Level is Freeze)   closest Level writer: 1018 B (target 1002 B), differing bytes: None
+Option fields skipped with Option::is_none    closest Level writer:  972 B (target 1002 B), differing bytes: None
+q skipped with VecDeque::is_empty             closest Level writer:  986 B (target 1002 B), differing bytes: None
+deque test inlinable                          closest Level writer:  986 B (target 1002 B), differing bytes: None
+
+$ rmp level writers: FDE extent and calls to 0x452a880 / 0x3d22ce0 (objdump)
+0x4495000..0x449577f  1919 B  calls 0x452a880: 2  calls 0x3d22ce0: 2
+0x4495780..0x4495c6f  1263 B  calls 0x452a880: 2  calls 0x3d22ce0: 2
+0x4134730..0x4134d65  1589 B  calls 0x452a880: 1  calls 0x3d22ce0: 1
+0x418b5c0..0x418bbf5  1589 B  calls 0x452a880: 1  calls 0x3d22ce0: 1
+0x41bc230..0x41bc4c4   660 B  calls 0x452a880: 1  calls 0x3d22ce0: 1
+0x41c09a0..0x41c0c34   660 B  calls 0x452a880: 1  calls 0x3d22ce0: 1
+0x4495c70..0x449605a  1002 B  calls 0x452a880: 2  calls 0x3d22ce0: 2
+0x4496060..0x449644a  1002 B  calls 0x452a880: 2  calls 0x3d22ce0: 2
+
+$ python3 -B research/work-items/RE-006-node115-orderbook-level-serde/register.py   (rerun; idempotent)
+register: 3 windows / 2933 B under node115-re006-lvlserde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py   (prints nothing when no node115 windows overlap)
+[exit 0]

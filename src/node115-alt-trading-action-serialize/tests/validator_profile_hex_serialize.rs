@@ -26,3 +26,21 @@ fn validator_profile_serializes_addresses_as_prefixed_lowercase_hex() {
     assert_eq!(set_json["profiles"][0], expected);
     assert_eq!(set_json["epoch"], 7);
 }
+
+#[test]
+fn validator_profile_keeps_leading_zero_digits_of_each_address() {
+    // #115 writes each address at full width (alternate lower hex, two digits per byte).
+    let mut low = [0u8; 20];
+    low[19] = 0x01;
+    let profile = ValidatorProfile {
+        power: 0,
+        validator: Address(H160(low)),
+        signer: Address(H160([0x0f; 20])),
+    };
+    assert_eq!(
+        serde_json::to_value(&profile).unwrap(),
+        serde_json::Value::String(
+            "0-0x0000000000000000000000000000000000000001-0x0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f".to_owned()
+        )
+    );
+}

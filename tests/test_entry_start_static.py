@@ -59,12 +59,14 @@ class EntryStartTests(unittest.TestCase):
         self.assertEqual(subject.rip_target(self.data, 0x1419318, 3), 0x2cef8f0)
         self.assertEqual(subject.rip_target(self.data, 0x141931f, 2), 0x64df458)
         self.assertEqual(subject.rip_target(self.data, 0x2cef90f, 2), 0x64e6c30)
+        # A relocation row names the disp32 field itself, not the opcode.
+        self.assertEqual(subject.rip_target(self.data, 0x1419318 + 3, 0), 0x2cef8f0)
 
     def test_real_opcode_and_rip_displacement_counterfactuals(self):
         # One flipped opcode byte in either function is rejected.
         for site, _ in subject.START_ANCHORS + subject.MAIN_ANCHORS:
             with self.assertRaisesRegex(ValueError, 'opcode changed'):
-                subject.analyze(self.mutate(site))
+                subject.analyze(bytes(self.mutate(site)))
         # A flipped displacement byte retargets the resolved call/lea and is rejected.
         for site, opcode_len, pattern in [(0x1419318, 3, '_start RIP target'),
                                           (0x141931f, 2, '_start RIP target'),
@@ -72,18 +74,18 @@ class EntryStartTests(unittest.TestCase):
                                           (0x2cef902, 3, 'main RIP target'),
                                           (0x2cef90f, 2, 'main RIP target')]:
             with self.assertRaisesRegex(ValueError, pattern):
-                subject.analyze(self.mutate(site + opcode_len))
+                subject.analyze(bytes(self.mutate(site + opcode_len)))
     def test_body_digest_pins_bytes_outside_opcode_anchors(self):
         # The recorded per-function sha256 covers bytes the opcode/RIP checks skip
         # (e.g. unanalyzed operand bytes). Patch START_RIP so the RIP gate passes
         # and the body-digest gate is the one that rejects the altered disp byte.
         changed = self.mutate(0x141931b)  # first displacement byte of lea rdi
-        retargeted = subject.rip_target(changed, 0x1419318, 3)
+        retargeted = subject.rip_target(bytes(changed), 0x1419318, 3)
         saved = subject.START_RIP[0x1419318]
         subject.START_RIP[0x1419318] = ('main', retargeted)
         try:
             with self.assertRaisesRegex(ValueError, 'instruction bytes changed'):
-                subject.analyze(changed)
+                subject.analyze(bytes(changed))
         finally:
             subject.START_RIP[0x1419318] = saved
 
@@ -100,11 +102,11 @@ class EntryStartTests(unittest.TestCase):
         changed = bytearray(self.data)
         changed[offsets[subject.LIBC_SLOT] + 8] ^= 1  # perturb r_info (type/symbol)
         with self.assertRaisesRegex(ValueError, 'libc_start_main'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
         changed = bytearray(self.data)
         changed[offsets[subject.LANG_SLOT] + 16] ^= 1  # perturb RELATIVE addend
         with self.assertRaisesRegex(ValueError, 'lang_start_internal relocation changed'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_public_identity_gate_precedes_outputs(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -161,6 +163,8 @@ class ExactNativeTypeTests(unittest.TestCase):
             lambda: subject.rip_target(self.data, 0x1000, True),
             lambda: subject.rip_target(self.data, 0x1000, 3.0),
             lambda: subject.rip_target(self.data, 0x1000, 16),
+            lambda: subject.rip_target(self.data, 0x1000, -1),
+            lambda: subject.rip_target(self.data, 0x1000, False),
             lambda: subject.dynsym_name(self.data, True),
             lambda: subject.dynsym_name(self.data, -1),
             lambda: subject.dynsym_name(self.data, 99),
@@ -172,6 +176,39 @@ class ExactNativeTypeTests(unittest.TestCase):
         for call in bad_calls:
             with self.assertRaises(ValueError):
                 call()
+
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('entry_start_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
 
 
 if __name__ == '__main__':

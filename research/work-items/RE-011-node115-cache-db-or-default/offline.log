@@ -1,0 +1,32 @@
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-011-i3922-cache-db-commit-basic/Cargo.toml
+$ (cd $TMPDIR && bash $OLDPWD/research/work-items/RE-011-node115-cache-db-or-default/build.sh rm_b1 && bash $OLDPWD/research/work-items/RE-011-node115-cache-db-or-default/build.sh rm_b2)
+    Finished `release` profile [optimized] target(s) in 54.50s
+    Finished `release` profile [optimized] target(s) in 53.94s
+$ nm -S --demangle rm_b1/target/release/evm_rpc_api | grep -E "or_default|0000000000000217 t .*call_once_force.*Bytecode"
+0000000000039980 0000000000000217 t <std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<revm_bytecode::bytecode::Bytecode>>::initialize<<
+0000000000030a00 0000000000000217 t <std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<revm_bytecode::bytecode::Bytecode>>::initialize<<
+0000000000030eb0 00000000000002fe t <std::collections::hash::map::Entry<alloy_primitives::bits::address::Address, revm_database::in_memory_db::DbAccount>>::or_d
+$ python3 -B research/work-items/RE-011-node115-cache-db-or-default/check.py $TMPDIR/rm_b1 $TMPDIR/rm_b2
+objects 120 nodes 644 code 230 bytes 77099
+objects 120 nodes 644 code 230 bytes 77099
+RE-011 #11390 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x22f3160 0x22f3377 535 raw equal 474 outside fields 471 fields 16 {'equal': 14, 'open': 2} LSDA rows 6 data objects 6 thread-local [] extra CFA nops 0
+  <std::sync::once::Once>::call_once_force::<<std::sync::once_lock::OnceLock<revm_bytecode::bytecode::Bytecode>>::initialize<<std::sync::once_lock::OnceLock<revm_bytecode::bytecode::Bytecode>>::get_or_init<<revm_bytecode::bytecode::Bytecode>::default_ref::{closure#0}>::{closure#0}, !>::{closure#0}>::{closure#0}
+0x29aef60 0x29af25e 766 raw equal 706 outside fields 706 fields 15 {'equal': 11, 'open': 4} LSDA rows 4 data objects 4 thread-local [-1400] extra CFA nops 0
+  <std::collections::hash::map::Entry<alloy_primitives::bits::address::Address, revm_database::in_memory_db::DbAccount>>::or_default
+two builds equal; code, data, frame and omitted-field controls rejected
+exit 0
+
+Negative result: without the std source remap (RE-011-i3922-cache-db-commit-basic/build.sh b unchanged, builds cdb_b and cdb_b2)
+0x29aef60 still matched (706/706, 9 equal, 4 open, 2 differs) but 0x22f3160 failed the graph step: its two std panic Locations
+name /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sync/once.rs (110 B) and
+.../std/src/sys/sync/once/futex.rs (120 B), while #115 has 76 and 86 B, the /rustc/<commit>/library/... form.
+
+$ (parent checker, WANT 0x22f3160, builds cdb_b cdb_b2: last lines)
+    raise ValueError(msg)
+ValueError: 0x22f3160 graph identity
+$ (probe Location objects referenced at offsets 375 and 485 of the 0x22f3160 instance in cdb_b: offset, size, bytes 8..24, (len, line, col), file string)
+375 24 6e00000000000000db00000031000000 (110, 219, 49)
+   -> b'/usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sync/once.rs\x00'
+485 24 78000000000000005b00000012000000 (120, 91, 18)
+   -> b'/usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/sync/once/futex.rs'

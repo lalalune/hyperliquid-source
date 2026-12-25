@@ -1,0 +1,97 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+003ceff4 000000000000003c 000388cc FDE cie=0039672c pc=00000000016ef310..00000000016ef446 c42e1b350b081464ffee1737b237cdcfacfb7abe47e02577733f68a0775aa352 last-bit mutation rejected
+0001b8e4 0000000000000018 0001b8e8 FDE cie=00000000 pc=000000000167a940..000000000167a9b2 bf235893f6725242886c3ba44a1c903480f203225b2becb98f730b884a344d9d last-bit mutation rejected
+003c2728 0000000000000050 0002c000 FDE cie=0039672c pc=000000000167afd0..000000000167b261 4f6edb464567bf90e3ba5e2f9ac743c416b7aa1828938a5036f4e61ce2543f1d last-bit mutation rejected
+ 167a950:	44 0f b6 04 0e       	movzx  r8d,BYTE PTR [rsi+rcx*1]
+ 167a955:	48 ff c1             	inc    rcx
+ 167a958:	41 80 3c 00 ff       	cmp    BYTE PTR [r8+rax*1],0xff
+ 167a95d:	75 f1                	jne    167a950 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cdae0>
+ 167a95f:	49 89 d0             	mov    r8,rdx
+ 167a962:	49 29 c8             	sub    r8,rcx
+ 167a965:	4c 39 c2             	cmp    rdx,r8
+ 167a968:	72 25                	jb     167a98f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cdaa1>
+ 167a96a:	48 89 c8             	mov    rax,rcx
+ 167a96d:	48 83 e8 01          	sub    rax,0x1
+ 167a971:	72 1c                	jb     167a98f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cdaa1>
+ 167a973:	49 ff c0             	inc    r8
+ 167a976:	49 39 d0             	cmp    r8,rdx
+ 167a979:	77 21                	ja     167a99c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cda94>
+ 167a97b:	0f b6 4c 0e ff       	movzx  ecx,BYTE PTR [rsi+rcx*1-0x1]
+ 167a980:	89 4f 04             	mov    DWORD PTR [rdi+0x4],ecx
+ 167a983:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 167a987:	c7 07 00 00 00 00    	mov    DWORD PTR [rdi],0x0
+ 167a98d:	58                   	pop    rax
+ 167a98e:	c3                   	ret
+ 167afe4:	41 f6 c5 01          	test   r13b,0x1
+ 167afe8:	75 3e                	jne    167b028 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd408>
+ 167afea:	49 89 f7             	mov    r15,rsi
+ 167afed:	49 83 fd 01          	cmp    r13,0x1
+ 167aff1:	76 15                	jbe    167b008 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd428>
+ 167aff3:	41 80 3f 30          	cmp    BYTE PTR [r15],0x30
+ 167aff7:	75 0f                	jne    167b008 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd428>
+ 167aff9:	41 80 7f 01 78       	cmp    BYTE PTR [r15+0x1],0x78
+ 167affe:	75 08                	jne    167b008 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd428>
+ 167b000:	49 83 c7 02          	add    r15,0x2
+ 167b004:	49 83 c5 fe          	add    r13,0xfffffffffffffffe
+ 167b008:	4c 89 ef             	mov    rdi,r13
+ 167b00b:	48 d1 ef             	shr    rdi,1
+ 167b00e:	48 89 3c 24          	mov    QWORD PTR [rsp],rdi
+ 167b012:	74 2d                	je     167b041 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd3ef>
+ 167b014:	ff 15 66 44 e6 04    	call   QWORD PTR [rip+0x4e64466]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 167b01a:	48 85 c0             	test   rax,rax
+ 167b01d:	0f 84 0e 02 00 00    	je     167b231 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd1ff>
+ 167b023:	49 89 c4             	mov    r12,rax
+ 167b026:	eb 1f                	jmp    167b047 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd3e9>
+ 167b028:	c7 43 08 01 00 00 00 	mov    DWORD PTR [rbx+0x8],0x1
+ 167b02f:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 167b039:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 167b03c:	e9 d3 01 00 00       	jmp    167b214 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd21c>
+ 167b041:	41 bc 01 00 00 00    	mov    r12d,0x1
+ 167b0f3:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 167b0f8:	4c 89 fe             	mov    rsi,r15
+ 167b0fb:	4c 89 ea             	mov    rdx,r13
+ 167b0fe:	e8 3d f8 ff ff       	call   167a940 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cdaf0>
+ 167b103:	83 7c 24 08 03       	cmp    DWORD PTR [rsp+0x8],0x3
+ 167b108:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 167b10c:	0f 84 f7 00 00 00    	je     167b209 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46cd227>
+ 167b112:	f3 0f 6f 44 24 08    	movdqu xmm0,XMMWORD PTR [rsp+0x8]
+ 167b118:	f3 0f 7f 43 08       	movdqu XMMWORD PTR [rbx+0x8],xmm0
+ 167b11d:	48 89 2b             	mov    QWORD PTR [rbx],rbp
+ 167b209:	48 89 33             	mov    QWORD PTR [rbx],rsi
+ 167b20c:	4c 89 63 08          	mov    QWORD PTR [rbx+0x8],r12
+ 167b210:	48 89 73 10          	mov    QWORD PTR [rbx+0x10],rsi
+ 167b214:	48 89 d8             	mov    rax,rbx
+ 16ef324:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 16ef329:	ff 15 21 2b df 04    	call   QWORD PTR [rip+0x4df2b21]        # 64e1e50 <__register_atfork@plt+0xf02c0>
+ 16ef32f:	4c 8b 74 24 08       	mov    r14,QWORD PTR [rsp+0x8]
+ 16ef334:	4c 89 f0             	mov    rax,r14
+ 16ef337:	48 f7 d8             	neg    rax
+ 16ef33a:	0f 80 a8 00 00 00    	jo     16ef3e8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x4659048>
+ 16ef340:	4c 8b 7c 24 10       	mov    r15,QWORD PTR [rsp+0x10]
+ 16ef345:	4c 8b 64 24 18       	mov    r12,QWORD PTR [rsp+0x18]
+ 16ef34a:	4d 39 f4             	cmp    r12,r14
+ 16ef34d:	75 24                	jne    16ef373 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x46590bd>
+ 000000000000000001000000000000000000000000000000
+3078 000000000000000001000000000000000000000000000000
+30 000000000000008001000000a5a5a5a5a5a5a5a5a5a5a5a5
+7a 000000000000008001000000a5a5a5a5a5a5a5a5a5a5a5a5
+307830 000000000000008001000000a5a5a5a5a5a5a5a5a5a5a5a5
+3030 010000000000000000000000000000000100000000000000
+61426344 020000000000000000000000000000000200000000000000
+307841306246 020000000000000000000000000000000200000000000000
+3058 000000000000008000000000580000000100000000000000
+30787a7a 0000000000000080000000007a0000000000000000000000
+3067 000000000000008000000000670000000100000000000000
+6730 000000000000008000000000670000000000000000000000
+2020 000000000000008000000000200000000000000000000000
+ff30 000000000000008000000000ff0000000000000000000000
+303030303030303030303030303030303067 000000000000008000000000670000001100000000000000
+30313233343536373839616263646566303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566 200000000000000000000000000000002000000000000000
+303030303030303030303030303030306730 000000000000008000000000670000001000000000000000
+opt 0 slots matched 2321 of 2321
+rejected zeroed odd tail and prefix-inclusive invalid index
+opt 3 slots matched 2321 of 2321
+rejected zeroed odd tail and prefix-inclusive invalid index

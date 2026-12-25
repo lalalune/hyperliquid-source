@@ -98,7 +98,7 @@ class TestGiveback(unittest.TestCase):
     def test_manifest_entries(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as fh:
             lines = [ln.strip() for ln in fh if ln.strip()]
-        self.assertEqual(len(lines), 17)
+        self.assertEqual(len(lines), 18)
         self.assertFalse(any("MANIFEST.sha256" in ln for ln in lines))
 
     def test_hex_parse(self):
@@ -121,6 +121,24 @@ class TestGiveback(unittest.TestCase):
         for (s1, e1), (s2, e2) in zip(spans, spans[1:]):
             self.assertGreaterEqual(s2, e1)
 
+
+
+import unittest as _ut
+import importlib.util as _ilu
+from pathlib import Path as _Path
+_spec = _ilu.spec_from_file_location("node115_lu_giveback", _Path(__file__).resolve().parents[1] / "tools" / "node115_lu_giveback.py")
+TOOL_MOD = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(TOOL_MOD)
+
+
+class CheckSurrogate1945Test(_ut.TestCase):
+    def test_check_refuses_surrogate_text_1945(self):
+        # Exact str name/detail passed the type gate, so a lone
+        # surrogate reached the check print as text that cannot
+        # be written as UTF-8 instead of refusing.
+        for name, detail in (('\ud800', ''), ('checked', '\udfff')):
+            with self.assertRaises(TypeError):
+                TOOL_MOD.check(name, True, detail)
 
 if __name__ == "__main__":
     unittest.main()

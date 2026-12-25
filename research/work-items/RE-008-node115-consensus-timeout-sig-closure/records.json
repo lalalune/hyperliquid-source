@@ -1,0 +1,153 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "83447bd70f9a338efd7f279eb61a516306557d4c23123362d1a01f611b324fdb",
+  "cargo_toml_sha256": "3ce9a1af17ab4a0355ed6607daa8b87f694ad958383dada113aeb92ace5c1b40",
+  "fde_sha256": {
+    "0x5942cc0": "0864921d8fbd237f12df1d21a77c64d8cb347dcf8305a23873ba2e775a07b605"
+  },
+  "object_relocations": [
+    [
+      61,
+      9,
+      -4,
+      "_rjem_malloc"
+    ],
+    [
+      146,
+      9,
+      -4,
+      "verify_consensus_sig"
+    ],
+    [
+      184,
+      9,
+      -4,
+      "_rjem_sdallocx"
+    ],
+    [
+      218,
+      9,
+      -4,
+      "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    ],
+    [
+      237,
+      9,
+      -4,
+      "_rjem_sdallocx"
+    ],
+    [
+      245,
+      4,
+      -4,
+      "_Unwind_Resume"
+    ]
+  ],
+  "record": {
+    "name": "consensus timeout signature closure",
+    "start": 93596864,
+    "end": 93597113,
+    "source_body_sha256": "591bb16102418f4f8703f31e57d9199bf4eb1fe2bc65fc79577e4ec46dce252f",
+    "target_body_sha256": "0864921d8fbd237f12df1d21a77c64d8cb347dcf8305a23873ba2e775a07b605",
+    "bindings": [
+      {
+        "offset": 61,
+        "symbol": "_rjem_malloc",
+        "destination": "0x6355830"
+      },
+      {
+        "offset": 146,
+        "symbol": "verify_consensus_sig",
+        "destination": "0x57e8bd0"
+      },
+      {
+        "offset": 184,
+        "symbol": "_rjem_sdallocx",
+        "destination": "0x635de30"
+      },
+      {
+        "offset": 218,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+        "destination": "0x141e251"
+      },
+      {
+        "offset": 237,
+        "symbol": "_rjem_sdallocx",
+        "destination": "0x635de30"
+      },
+      {
+        "offset": 245,
+        "symbol": "_Unwind_Resume",
+        "destination": "0x63f0a50"
+      }
+    ],
+    "relocations": [
+      {
+        "offset": 61,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 146,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 184,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 218,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 237,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 245,
+        "kind": 4,
+        "width": 4,
+        "addend": -4
+      }
+    ],
+    "comparison": {
+      "bytes": 249,
+      "raw_equal_bytes": 231,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 225,
+      "equal_non_relocation_bytes": 225,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        61,
+        62,
+        63,
+        146,
+        147,
+        148,
+        184,
+        185,
+        186,
+        218,
+        219,
+        220,
+        237,
+        238,
+        239,
+        245,
+        246,
+        247
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  }
+}

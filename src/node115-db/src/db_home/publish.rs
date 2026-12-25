@@ -29,7 +29,7 @@ pub fn ensure_dirs(path: &Path) -> io::Result<()> {
         .parent()
         .filter(|parent| parent.to_str().is_some())
         .unwrap_or(path);
-    if dir.is_dir() {
+    if super::metadata_probe::is_dir(dir, crate::owned_db_home::OwnedDbDir::initialize_build_mode) {
         return Ok(());
     }
     DirBuilder::new()
@@ -134,6 +134,86 @@ pub fn execute(mut command: Command) -> io::Result<()> {
     }
 }
 
+/// The text the move 0x1502da0 hands to the runner. The renderer 0x15b0450
+/// drops words that are empty or Unicode whitespace only (0x150caf0) and
+/// passes the rest to `shlex::bytes::Quoter::join` with NUL disallowed. The
+/// quoter 0x5c67050 is the shlex 1.3.0 `quote` (byte window
+/// node115-vendored-crates-storage-restore-copy-5c67050), and the join
+/// 0x150d100 uses one space (0x468cca). `None` when a word is not UTF-8 or
+/// contains a NUL. #115 then fails with the quote error (0x14cca10), which
+/// this crate does not reproduce.
+pub fn rendered_text(command: &Command) -> Option<String> {
+    let mut words = vec![command.get_program().to_str()?];
+    for arg in command.get_args() {
+        words.push(arg.to_str()?);
+    }
+    let words = words.into_iter().filter(|w| !w.trim().is_empty()).map(str::as_bytes);
+    let joined = shlex::bytes::Quoter::new().join(words).ok()?;
+    // Quoting only adds ASCII around ASCII, so UTF-8 words stay UTF-8.
+    String::from_utf8(joined).ok()
+}
+
+/// The words of `text` when it is exactly what [`rendered_text`] produces
+/// for them, so that callers can recognise a rendered command line.
+pub fn rendered_words(text: &str) -> Option<Vec<String>> {
+    let words = shlex::split(text)?;
+    if words.iter().any(|w| w.trim().is_empty()) {
+        return None;
+    }
+    (shlex::try_join(words.iter().map(String::as_str)).ok()? == text).then_some(words)
+}
+
+/// The shell text 0x1535fd0 builds for output tag 0 (the move's tag byte
+/// at `rsp+0xf8`). Text containing `2>&1` (0x45a0f0, test 0x1531e30) is
+/// used unchanged. Otherwise text that starts with `(` or ends with `)`
+/// is refused with `invalid cmd: {}` (0x43cad9), and the rest is wrapped by
+/// template 0x44e478. Rendered text starts with the program word and every
+/// `)` sits inside a quoted chunk, so it never takes the `invalid cmd`
+/// branch. It keeps `2>&1` only when a word contains it.
+pub fn discard_wrapped(text: &str) -> Result<String, String> {
+    if text.contains("2>&1") {
+        return Ok(text.to_owned());
+    }
+    if text.starts_with('(') || text.ends_with(')') {
+        return Err(format!("invalid cmd: {text}"));
+    }
+    Ok(format!("({text}) > /dev/null 2>&1"))
+}
+
+/// 0x1535fd0 for output tag 0, after `shell_rs_out` is prepared. #115
+/// spawns `/bin/sh` (0x466adc) with `-c` (0x466ada) and the wrapped text,
+/// using inherited stdio (`spawn_inner` 0x5c84a40 with default 0 and
+/// needs-stdin 1). It waits (0x5c94a80) and treats any nonzero raw status
+/// as failure (0x1536403). The errors are anyhow messages without a
+/// source:
+///
+/// - `spawn error {}: {}` (0x43367f, built by 0x1536620);
+/// - `wait error {}: {}` (0x438878, built by 0x15366a0);
+/// - `Shell::wait_inner failed, cmd: {}` (0x4345c9, at 0x1536511).
+///
+/// Each names the wrapped text. When [`rendered_text`] returns `None`, this
+/// falls back to [`execute`], which has the same effect for a successful
+/// move but an unmapped error text.
+pub fn run_discarding(command: Command) -> io::Result<()> {
+    let Some(text) = rendered_text(&command) else {
+        return execute(command);
+    };
+    let wrapped = discard_wrapped(&text).map_err(io::Error::other)?;
+    let mut child = Command::new("/bin/sh")
+        .arg("-c")
+        .arg(&wrapped)
+        .spawn()
+        .map_err(|error| io::Error::new(error.kind(), format!("spawn error {wrapped}: {error}")))?;
+    let status = child
+        .wait()
+        .map_err(|error| io::Error::new(error.kind(), format!("wait error {wrapped}: {error}")))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!("Shell::wait_inner failed, cmd: {wrapped}")))
+    }
+}
+
 /// The configured base (global 0x64f06c0 + 0x18) and the name source.
 /// 0x16929b0 renders the slow EVM hub from the same base field as
 /// `{base}/hyperliquid_data/evm_db_hub_slow`.
@@ -206,7 +286,10 @@ impl<N: FnMut() -> String> Staging<N> {
         path: &Path,
         run: &mut impl FnMut(Command) -> io::Result<()>,
     ) -> Option<io::Result<()>> {
-        if path.is_file() {
+        if super::metadata_probe::is_file(
+            path,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        ) {
             return None;
         }
         Some(ensure_dirs(path).and_then(|()| self.write_bytes_to_file(&[], path, run)))

@@ -1,0 +1,208 @@
+diff --git a/Cargo.lock b/Cargo.lock
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -72,6 +72,14 @@ dependencies = [
+ name = "hashbrown"
+ version = "0.15.2"
+ 
++[[package]]
++name = "hx"
++version = "0.0.0"
++dependencies = [
++ "const-hex",
++ "serde",
++]
++
+ [[package]]
+ name = "indexmap"
+ version = "2.7.1"
+@@ -212,6 +220,7 @@ dependencies = [
+  "chrono",
+  "const-hex",
+  "fu",
++ "hx",
+  "indexmap",
+  "rmp-serde",
+  "rustc-hash",
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,5 +1,5 @@
+ [workspace]
+-members = ["l", "fu"]
++members = ["l", "fu", "hx"]
+ resolver = "2"
+ 
+ [profile.release]
+diff --git a/hx/Cargo.toml b/hx/Cargo.toml
+new file mode 100644
+--- /dev/null
++++ b/hx/Cargo.toml
+@@ -0,0 +1,7 @@
++[package]
++name = "hx"
++version = "0.0.0"
++edition = "2021"
++[dependencies]
++serde = "=1.0.229"
++const-hex = { path = "../../../../../src/node115-db/vendor/const-hex-1.20.0" }
+diff --git a/l/src/hex.rs b/hx/src/lib.rs
+similarity index 100%
+rename from l/src/hex.rs
+rename to hx/src/lib.rs
+diff --git a/l/Cargo.toml b/l/Cargo.toml
+--- a/l/Cargo.toml
++++ b/l/Cargo.toml
+@@ -9,7 +9,7 @@ path = "src/one.rs"
+ 
+ # the state types a build saves
+ [features]
+-default = ["r-staking", "r-sigs", "r-small", "r-bridge", "r-agents", "r-votes", "r-records", "r-exch", "r-book", "r-trackers", "r-oracle_hip3"]
++default = ["r-spot", "r-staking", "r-sigs", "r-small", "r-bridge", "r-agents", "r-votes", "r-records", "r-exch", "r-book", "r-trackers", "r-oracle_hip3"]
+ r-spot = []
+ r-staking = []
+ r-sigs = []
+@@ -34,3 +34,4 @@ const-hex = { path = "../../../../../src/node115-db/vendor/const-hex-1.20.0" }
+ tikv-jemallocator = "=0.6.0"
+ anyhow = "=1.0.86"
+ fu = { path = "../fu" }
++hx = { path = "../hx" }
+diff --git a/l/src/body.rs b/l/src/body.rs
+--- a/l/src/body.rs
++++ b/l/src/body.rs
+@@ -38,7 +38,7 @@ pub struct Hash32(pub [u8; 32]);
+ pub use l1_map::L1Map;
+ mod l1_map;
+ pub mod defaults;
+-pub mod hex;
++use hx as hex;
+ pub mod time;
+ use defaults::is_default;
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+@@ -96,6 +96,7 @@ pub struct CValidator(pub Address);
+ pub struct CSigner(pub Address);
+ #[derive(Ser, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Round(pub u64);
+ #[derive(Ser, Clone, Copy, PartialEq)] pub struct VoteWeight(pub u64);
++#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct ProposalId(pub u64);
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct BridgeEpoch(pub u64);
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Unvalidated<T>(pub T);
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub enum NodeIp { Ip(std::net::Ipv4Addr) }
+@@ -159,7 +160,7 @@ impl<P, K: Ord, V: Ord, A: Ord, B: Ord, S> VoteTracker<P, K, V, A, B, S> {
+ #[derive(Ser, PartialEq)] pub struct HardQuorum { pub q: f64, pub i: f64 }
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Nonce(pub u64);
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UserNonce { pub u: H160, pub n: Nonce }
+-#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UserUsd { pub user: H160, pub usd: u64 }
++#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UserUsd { pub user: User, pub usd: u64 }
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct L1Hash(pub Hash32);
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct Validator(pub Hash32);
+ 
+@@ -200,7 +201,7 @@ pub mod missing {
+ #[derive(Ser, PartialEq)] pub struct CStaking {
+     pub stakes: EpochTracker<CValidatorStakes>, pub allowed_validators: std::collections::BTreeSet<CValidator>, pub allow_all_validators: bool,
+     pub broadcasters: std::collections::BTreeSet<User>, pub validator_to_profile: L1Map<CValidator, CValidatorProfile>, pub delegations: Delegations,
+-    pub proposals: L1Map<User, Proposal>, pub stakes_decay_bucket_guard: BucketGuard, pub jailed_signers: EpochTracker<std::collections::BTreeSet<CSigner>>,
++    pub proposals: L1Map<ProposalId, Proposal>, pub stakes_decay_bucket_guard: BucketGuard, pub jailed_signers: EpochTracker<std::collections::BTreeSet<CSigner>>,
+      pub jvt: AddressVotes, pub jail_until: L1Map<CSigner, Time>, pub signer_to_last_manual_unjail_time: L1Map<CSigner, Time>,
+     #[serde(skip_serializing_if = "is_default")] pub retired_signers: L1Map<CSigner, RetiredSigner>, #[serde(skip_serializing_if = "is_default")] pub native_token_reserve: Option<Wei>,
+     pub stage_reward_bucket_guard: BucketGuard, pub validator_to_staged_rewards: L1Map<CValidator, Wei>, pub distribute_reward_bucket_guard: BucketGuard,
+@@ -262,6 +263,8 @@ pub fn run_all() {
+     #[cfg(feature = "r-oracle_hip3")] oracle_hip3::run();
+ }
+ 
++/// A second place where a value of type `T` is stored as a map value.
++pub type Again<T> = L1Map<small::DelayedActionId, T>;
+ /// The one route by which the node saves a state value.
+ pub fn all<T: Serialize>() { #[inline(never)] fn save<T: Serialize>(x: &T, p: &str) -> anyhow::Result<()> { fu::write_value(x, p) } std::hint::black_box(save::<T> as fn(&T, &str) -> _); }
+ /// Vector growth for elements of another size, as any crate of this kind has.
+diff --git a/l/src/book.rs b/l/src/book.rs
+--- a/l/src/book.rs
++++ b/l/src/book.rs
+@@ -26,7 +26,7 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px
+ /// Parent, child and sibling orders of a grouped order.
+ #[derive(Ser, Default, PartialEq, Clone)] pub struct Relationships { #[serde(rename = "c", skip_serializing_if = "is_default")] pub children: Vec<Oid>, #[serde(rename = "p", skip_serializing_if = "is_default")] pub parent: Option<Oid>, #[serde(rename = "s", skip_serializing_if = "is_default")] pub sibling: Option<Oid> }
+ #[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub struct OrderCore<M: Market> {
+-    #[serde(rename = "t", skip_serializing_if = "is_default")] pub timestamp: u64, #[serde(rename = "S", skip_serializing_if = "is_default")] pub sz: M::Sz, #[serde(rename = "r", skip_serializing_if = "is_default")] pub reduce_only: bool,
++    #[serde(rename = "t", skip_serializing_if = "is_default")] pub timestamp: u64, #[serde(rename = "S", skip_serializing_if = "is_default")] pub sz: Option<M::Sz>, #[serde(rename = "r", skip_serializing_if = "is_default")] pub reduce_only: bool,
+     #[serde(rename = "R", skip_serializing_if = "is_default")] pub relationships: Relationships, #[serde(rename = "d", skip_serializing_if = "is_default")] pub description: OrderDescription,
+     #[serde(rename = "c", skip_serializing_if = "is_default")] pub cloid: Option<exch::Cloid>, #[serde(rename = "b", skip_serializing_if = "is_default")] pub builder: Option<records::OrderBuilderInfo>,
+     #[serde(rename = "s")] pub side: Side, #[serde(rename = "l")] pub limit_px: M::Px,
+@@ -38,7 +38,7 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px
+     #[serde(rename = "u")] pub user: User, #[serde(rename = "t", skip_serializing_if = "is_default")] pub tif: Option<Tif>,
+     #[serde(rename = "c")] pub core: OrderCore<M>, #[serde(rename = "o")] pub oid: Oid,
+ }
+-#[derive(Ser, PartialEq)] pub enum Entry<T> { Vacant(usize), Occupied(T) }
++#[derive(Ser, PartialEq)] pub enum Entry<T> { #[serde(rename = "v")] Vacant(usize), #[serde(rename = "o")] Occupied(T) }
+ /// Slot storage with a free list.
+ #[derive(Ser, PartialEq)] pub struct Slab<T> { pub e: Vec<Entry<T>>, pub l: usize, pub n: usize }
+ #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct BookOrders<M: Market>(pub Slab<BookOrder<M>>);
+@@ -46,9 +46,10 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct PriorityRate(pub u32);
+ #[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct PriorityKey { pub r: PriorityRate, pub o: Oid }
+ #[derive(Ser, PartialEq)] pub struct PriorityDequeEntry { pub t: Time, pub k: PriorityKey }
++#[inline(never)] fn queue_is_empty(queue: &std::collections::VecDeque<PriorityDequeEntry>) -> bool { queue.is_empty() }
+ #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct Level<M: Market> {
+     #[serde(skip_serializing_if = "is_default")] pub f: Option<BookOrderKey>, #[serde(skip_serializing_if = "is_default")] pub l: Option<BookOrderKey>, #[serde(skip_serializing_if = "is_default")] pub p: L1Map<PriorityKey, BookOrderKey>,
+-    #[serde(skip_serializing_if = "is_default")] pub q: std::collections::VecDeque<PriorityDequeEntry>, #[serde(skip_serializing_if = "is_default")] pub z: Option<BookOrderKey>, pub s: LevelSummary<M>,
++    #[serde(skip_serializing_if = "queue_is_empty")] pub q: std::collections::VecDeque<PriorityDequeEntry>, #[serde(skip_serializing_if = "is_default")] pub z: Option<BookOrderKey>, pub s: LevelSummary<M>,
+ }
+ #[derive(Ser, PartialEq)] #[serde(bound = "")] pub struct Half<M: Market> { pub levels: L1Map<M::Px, Level<M>> }
+ #[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] pub struct Trigger<M: Market> { #[serde(rename = "m", skip_serializing_if = "is_default")] pub is_market: bool, #[serde(rename = "p")] pub trigger_px: M::Px, #[serde(rename = "t")] pub tpsl: TpSl }
+@@ -101,5 +102,8 @@ impl<M: Market> From<BookUserState<M>> for UserStateSerde<M> {
+ 
+ pub fn run() {
+     all::<SpotUserState>();
++    all::<OrderCore<PerpMarket>>();
++    all::<UserData>();
++    all::<L1Map<TwapId, TwapState<PerpMarket>>>(); all::<Again<L1Map<TwapId, TwapState<PerpMarket>>>>(); all::<Again<L1Map<TwapId, WaitingTwap<PerpMarket>>>>(); all::<Again<UserData>>();
+     all::<BoleUserState>();
+ }
+diff --git a/l/src/spot.rs b/l/src/spot.rs
+--- a/l/src/spot.rs
++++ b/l/src/spot.rs
+@@ -22,7 +22,7 @@ impl<const N: usize> Serialize for FixedBytes<N> {
+ #[derive(Ser, Default, PartialEq)] pub struct EvmEscrowCounter { #[serde(skip_serializing_if = "is_default")] pub n: u64, #[serde(skip_serializing_if = "is_default")] pub t: Time }
+ #[derive(Ser)] pub struct SpotMeta {
+     pub spot_infos: Vec<trackers::SpotInfo>, pub token_infos: TokenInfos, pub token_id_to_token: L1Map<TokenId, Token>, pub canonical_tokens2: Vec<Token>, pub allow_duplicate_token_names: bool,
+-    pub token_to_approx_usdc_pxs: L1Map<Token, UsdcPx>, pub liquid_base_tokens: BTreeSet<Token>, pub token_name_to_canonical_deployer: L1Map<String, User>,
++    pub token_to_approx_usdc_pxs: L1Map<Token, UsdcPx>, pub liquid_base_tokens: BTreeSet<Token>, pub token_name_to_canonical_deployer: L1Map<trackers::TokenName, User>,
+     pub token_to_first_time_enabled_as_quote: L1Map<Token, Time>, pub liquid_quote_tokens: BTreeSet<Token>, pub quote_token_to_status: L1Map<Token, QuoteTokenStatus>, pub outr: oracle_hip3::OutcomeTracker,
+     #[serde(skip_serializing_if = "is_default")] pub ta2: L1Map<Token, Aqav2TokenInfo>, #[serde(skip_serializing_if = "is_default")] pub dtl: SeqMap<User, String>,
+ }
+@@ -63,7 +63,7 @@ impl Serialize for Action { #[inline(never)] fn serialize<S: Serializer>(&self,
+ #[derive(Ser)] pub struct ActionTracker { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: Standing }
+ #[derive(Ser)] pub struct HardPolicy { pub q: f64, pub i: f64 }
+ #[derive(Ser)] pub struct ValidatorL1VoteTracker { pub prune_bucket_guard: BucketGuard, pub at2: L1Map<votes::ValidatorL1VoteAction, ActionTracker>, pub active: bool, pub hc: HardPolicy }
+-#[derive(Ser)] pub struct IpOverrides { pub enabled: bool, pub ip_to_override_index: L1Map<std::net::Ipv4Addr, usize> }
++#[derive(Ser)] pub struct IpOverrides { pub enabled: bool, pub ip_to_override_index: L1Map<NodeIp, usize> }
+ 
+ /// The exchange record: every part is one field of it.
+ #[derive(Ser)] pub struct Locus {
+@@ -71,4 +71,15 @@ impl Serialize for Action { #[inline(never)] fn serialize<S: Serializer>(&self,
+     pub spot_books: Vec<book::Books<book::SpotMarket>>, pub spot_twap: book::TwapTracker<book::SpotMarket>,
+ }
+ #[derive(Ser)] pub struct Exchange { pub locus: Locus, pub hyperliquidity: Hyperliquidity, pub action_delayer: ActionDelayer, pub votes: ValidatorL1VoteTracker }
+-pub fn run() { all::<Exchange>(); all::<IpOverrides>(); all::<Option<FeeRateMap>>(); }
++/// Only the shape of the comparison matters for a map key; nothing here compares two actions.
++impl Eq for votes::VoteGlobalAction {}
++impl PartialOrd for votes::VoteGlobalAction { fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(o)) } }
++impl Ord for votes::VoteGlobalAction { fn cmp(&self, _: &Self) -> std::cmp::Ordering { std::cmp::Ordering::Equal } }
++#[derive(Ser)] pub struct GlobalVotes { pub a: VoteTracker<NoopHardQuorumPolicy, (), votes::VoteGlobalAction, Validator, CValidator, ()> }
++/// An order that cancels everything of its owner at a time, with the count of uses.
++#[derive(Ser, PartialEq)] pub struct ScheduledCancel { #[serde(skip_serializing_if = "is_default")] pub t: Option<Time>, #[serde(skip_serializing_if = "is_default")] pub n: u64 }
++#[derive(Ser)] pub struct UserCount { pub u: User, pub n: u64 }
++#[derive(Ser)] pub struct Schedules { pub user_to_scheduled_cancel: L1Map<User, ScheduledCancel>, pub a: L1Map<exch::Perp, Time>, pub b: BTreeSet<String>, pub c: Option<BTreeSet<String>>, pub d: Vec<String>, pub e: Option<Vec<String>>, pub f: Option<Vec<User>>, pub g: L1Map<CValidator, ()>, pub n: L1Map<Token, UserCount>, pub m: L1Map<User, UserCount> }
++#[derive(Ser)] pub struct UnvalidatedCollection<T>(pub T);
++#[derive(Ser)] pub enum UserAssets { Set(L1Map<CValidator, small::LatestValue<UnvalidatedCollection<BTreeSet<u32>>>>), Other(UnvalidatedCollection<BTreeSet<u32>>), Users(UnvalidatedCollection<Vec<H160>>) }
++pub fn run() { all::<Schedules>(); all::<GlobalVotes>(); all::<Range>(); all::<UnvalidatedCollection<BTreeSet<u32>>>(); all::<L1Map<ProposalId, Proposal>>(); all::<Again<Proposal>>(); all::<Again<Range>>(); all::<Again<UnvalidatedCollection<BTreeSet<u32>>>>(); all::<Again<L1Map<User, f64>>>(); all::<UserAssets>(); all::<exch::Hip3BackstopLiquidatorState>(); all::<Exchange>(); all::<IpOverrides>(); all::<Option<FeeRateMap>>(); }
+diff --git a/l/src/trackers.rs b/l/src/trackers.rs
+--- a/l/src/trackers.rs
++++ b/l/src/trackers.rs
+@@ -140,7 +140,7 @@ pub struct Pdi(pub usize);
+ #[derive(Ser, PartialEq)]
+ pub struct PerpCoin(pub String);
+ 
+-#[derive(Ser, PartialEq)]
++#[derive(Ser, PartialEq, Eq, PartialOrd, Ord)]
+ pub struct TokenName(pub String);
+ 
+ #[derive(Ser, PartialEq)]

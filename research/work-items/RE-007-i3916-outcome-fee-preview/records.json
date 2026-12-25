@@ -1,0 +1,229 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_fee_preview",
+      "component": "risk",
+      "start": 62916864,
+      "end": 62917582,
+      "symbol": "<outcome_fee::State>::outcome_fee_preview",
+      "source_sha256": "c51e1477822f5b81979dbea5ec0b331da8a889f9d40b65038ac91bca76d9f4d4",
+      "target_body_sha256": "66e7612795a7d0e386f7e404efdc544d276d7fcd551bc4057bb7df619554b16c",
+      "raw_equal": 672,
+      "non_relocation_equal": 666,
+      "differing_offsets": [
+        163,
+        164,
+        165,
+        183,
+        184,
+        185,
+        333,
+        334,
+        335,
+        412,
+        413,
+        414,
+        430,
+        431,
+        432,
+        517,
+        518,
+        519,
+        624,
+        625,
+        626,
+        627,
+        631,
+        632,
+        633,
+        634,
+        646,
+        647,
+        648,
+        649,
+        653,
+        654,
+        655,
+        656,
+        668,
+        669,
+        670,
+        671,
+        706,
+        707,
+        708,
+        709,
+        714,
+        715,
+        716,
+        717
+      ],
+      "callers": [
+        62923466,
+        62925422
+      ],
+      "caller_fdes": [
+        [
+          62923152,
+          62924249
+        ],
+        [
+          62924768,
+          62926129
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 624,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 631,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 653,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 706,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 163,
+          "source": "<indexmap::map::IndexMap<u64, outcome_fee::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 183,
+          "source": "<indexmap::map::core::IndexMapCore<u64, outcome_fee::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 333,
+          "source": "<outcome_fee::SpotFeeTracker>::spot_fee_breakdown",
+          "target": "direct call to FDE 3c16680..3c17390"
+        },
+        {
+          "offset": 412,
+          "source": "<indexmap::map::IndexMap<u64, outcome_fee::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 430,
+          "source": "<indexmap::map::core::IndexMapCore<u64, outcome_fee::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 516,
+          "source": "memcpy",
+          "target": "GOT 64df508 -> GLOB_DAT memcpy"
+        },
+        {
+          "offset": 624,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 631,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 646,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 653,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 668,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 706,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 714,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "631": "3900000000000000fa0200001a000000",
+        "653": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+$ bash research/work-items/RE-001-node115-rust-core-p06-rayon-standins/build.sh $OUT/r1 ; bash research/work-items/RE-001-node115-rust-core-p06-rayon-standins/build.sh $OUT/r2   (tails of the two logs)
+$OUT/r1.log:    Finished `release` profile [optimized] target(s) in 2m 08s
+$OUT/r2.log:    Finished `release` profile [optimized] target(s) in 1m 53s
+objects digest r1: fa999d39ed85adf09debbb25b2c532ea85cc4f0959aa5acc9dabbacfa0b02f4e  -
+objects digest r2: fa999d39ed85adf09debbb25b2c532ea85cc4f0959aa5acc9dabbacfa0b02f4e  -
+(census rerun after 0x36cdc50 0x36d3150 0x3cedba0 0x3cf39d0 were registered on main by RE-001-i3929-nested-box-selector and RE-001-i3929-offset-sixteen-loop)
+$ python3 research/work-items/RE-001-node115-rust-core-p06-rayon-standins/census.py --write $OUT/r1/release/deps
+('foundation', 'rust-core') 1 167
+windows 1 bytes 167 {'already registered': 769}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-rayon-standins/census.py --register
+registered research/byte-windows/rust-core-p06-rayon-standins.json 1 windows
+$ python3 research/work-items/RE-001-node115-rust-core-p06-rayon-standins/census.py --verify --rebuild $OUT/r2/release/deps
+verified 1 windows 167 bytes 151 raw-equal
+$ overlaps.py
+149359 windows 0 overlaps
+The build also reproduces the four functions registered meanwhile by the other packets (scan of $OUT/r1 before that registration):
+  0x36cdc50 0x36d3150 0x3cedba0 193 B: drop_in_place::<StackJob<SpinLatch, join_context::call_b<Option<I2>, _>, Option<I2>>>
+  0x3cf39d0 206 B: drop_in_place::<Option<Vec<E>>>, 0x160-byte rows
+Scratch probes that did not reproduce (16 codegen units unless noted; masked differing bytes):
+  enum { X, Y(enum { A(String), B(String), C(u64) }), Z(Box<dyn Any + Send>) } stand-in, no rayon: 162 B / 18 (0x36cdc50), also at 1-32 units
+  rayon join with result enum { A(String), B(String), C(u64) }: 193 B / 2 (cmp eax,1; ja instead of cmp eax,2; je)
+  Option<Vec<E>> probe at 1 codegen unit: 114 B / 94 (0x3cf39d0); 4, 8, 16 units equal

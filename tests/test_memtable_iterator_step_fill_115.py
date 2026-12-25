@@ -183,6 +183,73 @@ def test_non_default_provider_returns_its_pair():
     assert ok and out == ("ptr", 42, 0x100)
 
 
+def test_default_buffer_recorded_at_entry_only_for_inline_parse():
+    for buf, offset, length in ((b"\x05hello", 1, 5), (b"\x80\x01" + bytes(128), 2, 128)):
+        seen = []
+
+        def buffer():
+            seen.append(m.events.copy())
+            return buf
+
+        m = base(default_buffer=buffer)
+        assert m.run() == (True, (offset, length, 0x100))
+        assert seen == [["inner_advance", "inner_valid", "default_buffer"]]
+        assert m.events == seen[0]
+    m = base(width=8, reader=lambda: (0, 0, None), provider_default=False,
+             provider=lambda: (17, 3))
+    assert m.run() == (True, (17, 3, 0x100))
+    assert m.events == ["inner_advance", "inner_valid", "reader", "provider"]
+
+
+def test_default_buffer_refusal_before_and_after_callback():
+    for callback in (None, 7, lambda: b""):
+        m = base(default_buffer=callback)
+        if callback is None:
+            del m.cfg["default_buffer"]
+        try:
+            m.run()
+        except ValueError as exc:
+            called = callable(callback)
+            assert str(exc) == ("empty buffer" if called else "default_buffer callee is required")
+            assert m.events == ["inner_advance", "inner_valid"] + (["default_buffer"] if called else [])
+        else:
+            raise AssertionError("bad default buffer accepted")
+
+
+def test_step_override_rejoins_after_width_check():
+    m = base(known_step=False, dispatch_slot=lambda: None,
+             initial_valid=True, width=8)
+    assert m.run() == (True, (1, 5, 0x100))
+    assert m.events == ["dispatch_slot", "default_buffer"]
+
+
+def test_reader_status_byte_and_existing_error_gate():
+    m = base(width=8, initial_status=(1, 0, "old"))
+    assert m.run() == (False, None)
+    assert m.events == ["inner_advance", "inner_valid"]
+    assert m.status == (1, 0, "old")
+    for old in (None, "old"):
+        m = base(width=8, initial_status=(0x100, 0, old),
+                 reader=lambda: (0x100, 0x10002, "new"))
+        assert m.run() == (True, (1, 5, 0x100))
+        assert m.status == (0x100, 2, "new")
+        assert m.reported == []
+        free = ["free_old_detail"] if old is not None else []
+        assert m.events == ["inner_advance", "inner_valid", "reader"] + free + ["default_buffer"]
+
+
+def test_virtual_predicate_selects_provider_after_report():
+    for permit in (False, True):
+        decisions = iter((True, permit))
+        m = base(width=8, predicate_known=False, predicate=lambda: next(decisions),
+                 inner_valid=lambda: False, reader=lambda: (2, 0, "bad"),
+                 report=lambda: None)
+        assert m.run() == ((True, (1, 5, 0x100)) if permit else (False, None))
+        assert m.reported == ["bad"]
+        assert m.events == ["inner_advance", "inner_valid", "predicate", "reader",
+                            "report", "predicate"] + (["default_buffer"] if permit else [])
+
+
 def test_packet_records_window():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["window"]["address_range"] == "0x5f08790..0x5f08a2b"
@@ -311,10 +378,6 @@ def main():
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 def test_exact_callee_config_and_varint_bound():
     # The decoder bound is five bytes: a wider limit decoded a
     # six-byte spelling; unknown config keys were silently kept.
@@ -367,4 +430,15 @@ def test_exact_callee_config_and_varint_bound():
     else:
         raise AssertionError("list reader result accepted")
     assert m.status == (0, 0, None) and m.reported == []
+    # Zero 64-bit old_detail pointer qword (0 or 1<<64) skips delete[] per 0x5f089ab.
+    for zero in (0, 1 << 64):
+        mz = base(width=8, initial_status=(0, 0, zero), reader=lambda: (0, 0, None))
+        mz.run()
+        assert "free_old_detail" not in mz.events
+    mnz = base(width=8, initial_status=(0, 0, 1), reader=lambda: (0, 0, None))
+    mnz.run()
+    assert "free_old_detail" in mnz.events
 
+
+if __name__ == "__main__":
+    sys.exit(main())

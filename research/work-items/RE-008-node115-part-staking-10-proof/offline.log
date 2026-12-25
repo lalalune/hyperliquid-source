@@ -1,0 +1,111 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x2632a30 0x2632a8b 27 c606b32b99c1b2d3ec87d30d38c3f2f3ed878ff7cdf96c726cba1c510accaab3
+FDE 0x2bd6140 0x2bd8476 1821 7521599a1e349afd82dee465ad14b50b4474774dd8ea4958b05ed023c8004e72
+FDE 0x58c07d0 0x58c08b8 56 564f93d52fc4ea48466f44ad38a39b02e8a2f24ad69fbf5bf8b1e888e6cbe280
+FDE 0x2046db0 0x2048552 1143 2e7e64d81ffc4cf5ed7f2625284f5f72b650cb3cf14acf869b038cdaceb921d2
+FDE 0x55f99b0 0x55faa79 1013 bd6aabef676273f6fd227a1bc1f0dcd8954be9b0014d5df123ed4eeaa89e4a66
+2046dc1 4989fc mov r12, rdi
+2046dc7 83f814 cmp eax, 0x14
+2046dd3 0f849f000000 je 0x2046e78
+2046ebb 4d89e5 mov r13, r12
+204708e 410fb64640 movzx eax, byte ptr [r14 + 0x40]
+20470d0 e83b800d00 call 0x211f110
+20470da 3c09 cmp al, 9
+20470dc 0f85b10f0000 jne 0x2048093
+20470e2 488d442431 lea rax, [rsp + 0x31]
+20470e7 8b4810 mov ecx, dword ptr [rax + 0x10]
+20470ea 898c2440010000 mov dword ptr [rsp + 0x140], ecx
+20470f1 0f1000 movups xmm0, xmmword ptr [rax]
+20470f4 0f29842430010000 movaps xmmword ptr [rsp + 0x130], xmm0
+2047101 4883fb03 cmp rbx, 3
+2047105 0f84cefdffff je 0x2046ed9
+204711a 410fb64660 movzx eax, byte ptr [r14 + 0x60]
+2047127 410f104661 movups xmm0, xmmword ptr [r14 + 0x61]
+2047136 0f11442411 movups xmmword ptr [rsp + 0x11], xmm0
+2047147 88442410 mov byte ptr [rsp + 0x10], al
+204714b 488d7c2430 lea rdi, [rsp + 0x30]
+2047150 488d742410 lea rsi, [rsp + 0x10]
+2047155 e8d6b85e00 call 0x2632a30
+2632a38 803e00 cmp byte ptr [rsi], 0
+2632a3b 751b jne 0x2632a58
+2632a3d 0fb64601 movzx eax, byte ptr [rsi + 1]
+2632a41 884301 mov byte ptr [rbx + 1], al
+2632a44 c60309 mov byte ptr [rbx], 9
+204715a 0fb6442430 movzx eax, byte ptr [rsp + 0x30]
+204715f 0fb64c2431 movzx ecx, byte ptr [rsp + 0x31]
+2047164 3c09 cmp al, 9
+2047166 0f85d80e0000 jne 0x2048044
+2048060 e98aeeffff jmp 0x2046eef
+2047171 4883fb04 cmp rbx, 4
+2047175 0f845efdffff je 0x2046ed9
+2046eea e8514c7bff call 0x17fbb40
+2046eef 41c6453d02 mov byte ptr [r13 + 0x3d], 2
+204717b 884c240f mov byte ptr [rsp + 0xf], cl
+20471d2 e8b9cd0d00 call 0x2123f90
+20471de 0f8546110000 jne 0x204832a
+2047218 0f28842430010000 movaps xmm0, xmmword ptr [rsp + 0x130]
+2047220 410f114528 movups xmmword ptr [r13 + 0x28], xmm0
+2047225 8b8c2440010000 mov ecx, dword ptr [rsp + 0x140]
+204722c 41894d38 mov dword ptr [r13 + 0x38], ecx
+204723c 4188453c mov byte ptr [r13 + 0x3c], al
+2047240 0fb644240f movzx eax, byte ptr [rsp + 0xf]
+2047245 4188453d mov byte ptr [r13 + 0x3d], al
+204725e 4883fb05 cmp rbx, 5
+2047262 0f854e110000 jne 0x20483b6
+20483e2 e859377bff call 0x17fbb40
+20483e7 807c241009 cmp byte ptr [rsp + 0x10], 9
+20483fc 410f114d10 movups xmmword ptr [r13 + 0x10], xmm1
+2048401 410f114500 movups xmmword ptr [r13], xmm0
+204840b e958eeffff jmp 0x2047268
+20483ec 0f8476eeffff je 0x2047268
+2048406 41c6453d02 mov byte ptr [r13 + 0x3d], 2
+2bd6d64 488d7c2420 lea rdi, [rsp + 0x20]
+2bd6d77 e8340047ff call 0x2046db0
+2bd6d7c 488d4308 lea rax, [rbx + 8]
+2bd6d80 807c245d02 cmp byte ptr [rsp + 0x5d], 2
+2bd6d85 0f849c130000 je 0x2bd8127
+2bd8131 e931020000 jmp 0x2bd8367
+2bd836e b8e2000000 mov eax, 0xe2
+2bd6dae b891000000 mov eax, 0x91
+2bd6db3 e9bb150000 jmp 0x2bd8373
+2bd8373 488903 mov qword ptr [rbx], rax
+55f9a08 498b0424 mov rax, qword ptr [r12]
+55f9a0c 482d86000000 sub rax, 0x86
+55f9a22 48630c88 movsxd rcx, dword ptr [rax + rcx*4]
+55f9a26 4801c1 add rcx, rax
+55f9a29 ffe1 jmp rcx
+55f9efe 4983c408 add r12, 8
+55f9f07 4c89e6 mov rsi, r12
+55f9f10 e8bb682c00 call 0x58c07d0
+58c07db 807e3d00 cmp byte ptr [rsi + 0x3d], 0
+58c07df 0f848c000000 je 0x58c0871
+58c0815 ff156572c200 call qword ptr [rip + 0xc27265]
+58c089a e83113d5ff call 0x5611bd0
+lane 0 0f10442420 0f1100
+lane 1 0f104c2430 0f114810
+lane 2 0f10542440 0f115020
+lane 3 0f105c2450 0f115830
+58c07ec 8b4638 mov eax, dword ptr [rsi + 0x38]
+58c07f3 0f104628 movups xmm0, xmmword ptr [rsi + 0x28]
+58c0871 8b4638 mov eax, dword ptr [rsi + 0x38]
+58c0878 0f104628 movups xmm0, xmmword ptr [rsi + 0x28]
+router 0x927b08 11 f623cd04 0x55f9efe
+corrupt signed table entry rejected f723cd04 0x55f9eff
+R_X86_64_RELATIVE 0x64e7a80 0x469fe90
+rustc 1.95.0 (59807616e 2026-04-14)
+.text._ZN7decoded13apply_decoded17h5c7d1d539c8f13d2E 534883ec204d89c14989c84889fb0fb64e3d85c9741db00183f902751848b800000000000000804889034889d84883c4205bc331c08b4e38894c24100f1046280f2904240fb6f04889e14889dfff15000000004889d84883c4205bc3
+0x4f R_X86_64_GOTPCREL _ZN34node115_link_staking_logical_state5apply17hf1285207858a4029E -4
+adapter RSI reads [(40, 16), (56, 4), (61, 1)]
+cargo +1.95.0 test --offline --locked -j2 --target-dir work/staking10 --manifest-path src/node115-link-staking-logical-state/Cargo.toml
+test all_twenty_user_bytes_affect_membership ... ok
+test decoder_error_cannot_consume_pending_even_with_matching_residual_key ... ok
+test frozen_whole_state_transitions ... ok
+test request_error_precedence_and_codes_and_tags ... ok
+test request_then_finalize_role_swap_ignores_stake_keys_on_finalize_and_overwrites_pending ... ok
+cargo +1.95.0 test --offline --locked -j2 --target-dir work/staking10 --manifest-path src/node115-link-staking-logical-state/Cargo.toml --release
+test all_twenty_user_bytes_affect_membership ... ok
+test decoder_error_cannot_consume_pending_even_with_matching_residual_key ... ok
+test frozen_whole_state_transitions ... ok
+test request_error_precedence_and_codes_and_tags ... ok
+test request_then_finalize_role_swap_ignores_stake_keys_on_finalize_and_overwrites_pending ... ok
+removed decoder guard: exit 101, 1 passed, 1 failed, observed Some(Ok) instead of None

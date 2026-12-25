@@ -429,6 +429,8 @@ def register() -> tuple[int, int]:
         sk = base_sk + (" (reused for an additional target copy of the same compiled body)" if st in reused else "")
         basis_txt = "its string literals and jump tables agree" if r["basis"] == "literals" else "verified code and compiled PLT32 callee FDE sizes agree"
         lbl = f"Direct Action payload decoder ({short_sym(r['symbol'])[-58:]})" if mine else f"Direct decoder generic ({dep}, {short_sym(r['symbol'])[-55:]})"
+        if not mine and "drop_in_place" in r["symbol"]:
+            lbl = f"Drop glue core::ptr::drop_in_place ({dep}, {short_sym(r['symbol'])[-55:]})"
         windows.append({
             "id": f"node115-i3912-direct-de-w2-{st:x}",
             "label": lbl,

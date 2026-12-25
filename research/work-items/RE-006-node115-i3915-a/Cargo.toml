@@ -1,0 +1,15 @@
+[package]
+name = "book-audit-115"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[[bin]]
+name = "audit"
+path = "audit.rs"
+
+[dependencies]
+node115-assets = { path = "../../../src/node115-assets" }
+node115-orderbook = { path = "../../../src/node115-orderbook" }
+
+[workspace]

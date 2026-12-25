@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-address-amount-tokens",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+    "_rjem_malloc#1": "0x64df480"
+  },
+  "callee_facts": {
+    "_rjem_malloc": "0x6355830",
+    "raw_vec12handle_error": "0x141e264"
+  },
+  "caller": {
+    "function": "0x38e81a0",
+    "call_site": "0x38e8638"
+  },
+  "records": [
+    {
+      "id": "node115-evm-address-amount-tokens-3d72360",
+      "label": "Alloy token list of an (address,uint64)[] precompile reply (0x3d72360)",
+      "component": "evm",
+      "start": 64430944,
+      "end": 64431316,
+      "source_offset": 0,
+      "target_body_sha256": "89dad91837d4b9808bf903f0ecd5d63352bcd04cfd449a48e2620de632972438",
+      "source_body_sha256": "313e75b79eedda6d5a4caadbe36cf3216940e6a6f4aa8e51db8cb09c1ae3f305",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 372,
+        "raw_equal_bytes": 360,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 360,
+        "equal_non_relocation_bytes": 360,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          57,
+          58,
+          59,
+          60,
+          88,
+          89,
+          90,
+          91,
+          368,
+          369,
+          370,
+          371
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -73,7 +73,8 @@ class CollectTests(unittest.TestCase):
         expect |= {f"{n}.hex" for n in RECORDS["exhibits"]}
         expect |= {f"{n}.objdump.txt" for n in RECORDS["exhibits"]}
         expect |= {"../../../tools/node115_lu_collect.py",
-                   "../../../tests/test_node115_lu_collect.py"}
+                   "../../../tests/test_node115_lu_collect.py",
+                   "../../../tests/test_node115_lu_collect_identity.py"}
         self.assertEqual(names, expect)
 
     def test_strict_counts(self):

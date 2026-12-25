@@ -1,0 +1,31 @@
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/verify.py --build   (cargo diagnostics on stderr not kept)
+BUILD: {"harness": {"agents": {"bound": 680, "functions": 918, "name": "research/work-items/RE-002-node115-state-sequence-writers/build.sh agents 12", "new_equal": 3168, "new_windows": 3230, "note": "", "seconds": 0}, "records": {"bound": 8771, "functions": 35975, "name": "research/work-items/RE-002-node115-state-sequence-writers/build.sh records 10", "new_equal": 8638, "new_windows": 8652, "note": "", "seconds": 0}, "state": {"bound": 2415, "functions": 4416, "name": "research/work-items/RE-002-node115-state-sequence-writers/build.sh state 16", "new_equal": 7709, "new_windows": 7727, "note": "", "seconds": 0}}, "totals": {"equal": {"fde_bytes": 652, "lsda_bytes": 330, "windows": 9}}}
+CHECK PASS: 9 rows recheck against #115: {"equal": {"fde_bytes": 652, "lsda_bytes": 330, "windows": 9}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/verify.py
+CHECK PASS: 9 rows recheck against #115: {"equal": {"fde_bytes": 652, "lsda_bytes": 330, "windows": 9}}
+CONTROL row digest altered: rejected
+CONTROL compiled CFA program byte flipped: rejected
+CONTROL compiled range off by one: rejected
+CONTROL row moved to a neighbouring start: rejected
+CONTROL one row dropped: rejected
+CONTROL duplicate row: rejected
+CONTROLS PASS
+
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/imports.py
+0x2248b10 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x293f740 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x366b850 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x366b9f0 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x413fd30 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x44f8060 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x4d6df50 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x4d6e440 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv
+0x4e0cbf0 equal research/work-items/RE-002-i11364-unwind-sweep-vaults-state-writers/results.tsv

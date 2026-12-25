@@ -17,6 +17,25 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+def _pinned(name, expected):
+    # TARGET_SHA256/TARGET_SIZE/FUNCTIONS, the outer-helper
+    # and constructor slot/target pairs and the tag-4/
+    # tag-5 span tables are the pinned bridge binding:
+    # rebound, the digest gate spelled another binary or
+    # another relocation pair was reported as the outer
+    # helper; dropped spans returned no source-span
+    # evidence beside the caller claims.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
 FUNCTIONS = (0x44D69F0, 0x44D7210)
@@ -63,6 +82,7 @@ def section_by_name(rows: list[dict], name: str) -> dict:
     # subclass row, or a str-subclass name/value spells the section
     # through __iter__/__getitem__/__eq__ instead of holding it, and
     # a row without a name crashed with KeyError.
+    _require_fields('require')
     require(type(rows) is list and type(name) is str,
             "section rows/name must be exact list/str")
     # Validate every row before selecting: filtering malformed rows
@@ -81,6 +101,7 @@ def section_by_name(rows: list[dict], name: str) -> dict:
 def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, int, int]]:
     # data is the exact authenticated bytes collect() read: a
     # bytearray/memoryview spelling is mutable or view-compacted.
+    _require_fields('require', 'section_by_name', 'struct')
     require(type(data) is bytes, "relocation data must be exact bytes")
     rela = section_by_name(rows, ".rela.dyn")
     # offset/size are ELF qword fields: exact non-negative ints
@@ -103,6 +124,16 @@ def relative_relocations(data: bytes, rows: list[dict]) -> dict[int, tuple[int, 
 
 
 def collect(binary: Path) -> dict:
+    _require_fields('CAPSTONE_VERSION', 'CONSTRUCTOR', 'CONSTRUCTOR_SLOT', 'CS_ARCH_X86', 'CS_MODE_64', 'CS_OP_MEM', 'Cs', 'FUNCTIONS', 'OUTER_HELPER', 'OUTER_SLOT', 'ROOT', 'TAG4_SPANS', 'TAG5_SPANS', 'TARGET_SHA256', 'TARGET_SIZE', 'X86_REG_RSP', 'eh_frame_records', 'hashlib', 'relative_relocations', 'require', 'section_by_name', 'sections')
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('TARGET_SIZE', 105_896_032)
+    _pinned('FUNCTIONS', (0x44D69F0, 0x44D7210))
+    _pinned('OUTER_HELPER', 0x4526E40)
+    _pinned('OUTER_SLOT', 0x64EAAE8)
+    _pinned('CONSTRUCTOR', 0x4526230)
+    _pinned('CONSTRUCTOR_SLOT', 0x64EAB68)
+    _pinned('TAG5_SPANS', ((0x58, 0x1, 0x10, 0x44d72b5, 0x44d72ba), (0x68, 0x11, 0x4, 0x44d72ad, 0x44d72b1), (0x6c, 0x15, 0x10, 0x44d72bf, 0x44d72c4), (0x7c, 0x25, 0x4, 0x44d72ca, 0x44d72cd), (0x0, 0x30, 0x8, 0x44d7227, 0x44d72d1), (0x8, 0x38, 0x8, 0x44d722a, 0x44d72d6)))
+    _pinned('TAG4_SPANS', ((0x0, 0x1d0, 0x10, 0x44d6a71, 0x44d6a7b), (0x10, 0x1e0, 0x10, 0x44d6a76, 0x44d6a83), (0x20, 0x230, 0x10, 0x44d6a8b, 0x44d6ab4), (0x30, 0x240, 0x10, 0x44d6a91, 0x44d6abd), (0x40, 0x210, 0x10, 0x44d6a97, 0x44d6aa2), (0x50, 0x220, 0x10, 0x44d6a9d, 0x44d6aab), (0x60, 0x250, 0x8, 0x44d6ac5, 0x44d6ac9)))
     data = binary.read_bytes()
     require(len(data) == TARGET_SIZE, "unexpected target size")
     digest = hashlib.sha256(data).hexdigest()
@@ -191,6 +222,7 @@ def collect(binary: Path) -> dict:
 
 
 def write_packet(result: dict, out: Path) -> None:
+    _require_fields('hashlib', 'json')
     out.mkdir(parents=True, exist_ok=True)
     (out / "tag5-spans.tsv").unlink(missing_ok=True)
     evidence = {key: value for key, value in result.items() if key != "instructions"}

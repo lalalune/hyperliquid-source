@@ -9,17 +9,17 @@
   "component_gates": {
     "components_count": 23,
     "total_gates": 92,
-    "passed_gates": 70,
+    "passed_gates": 71,
     "by_gate": {
       "mapped": 23,
       "built": 23,
       "behavior": 23,
-      "identity": 1
+      "identity": 2
     },
     "missing_in_progress": [],
     "extra_in_progress": [],
     "missing_evidence_files": [],
-    "null_total_function_windows_count": 21,
+    "null_total_function_windows_count": 5,
     "invalid_identity_gates_without_denominator": [],
     "per_component": {
       "foundation": {
@@ -38,11 +38,11 @@
           "mapped": true,
           "built": true,
           "behavior": true,
-          "identity": false
+          "identity": true
         },
-        "passed_gates": 3,
-        "evidence_count": 121,
-        "total_function_windows": 193
+        "passed_gates": 4,
+        "evidence_count": 149,
+        "total_function_windows": 192
       },
       "storage": {
         "gates": {
@@ -52,8 +52,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 25,
-        "total_function_windows": null
+        "evidence_count": 28,
+        "total_function_windows": 135
       },
       "transport": {
         "gates": {
@@ -63,8 +63,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 25,
-        "total_function_windows": null
+        "evidence_count": 26,
+        "total_function_windows": 241
       },
       "consensus": {
         "gates": {
@@ -74,8 +74,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 20,
-        "total_function_windows": null
+        "evidence_count": 23,
+        "total_function_windows": 795
       },
       "node-runtime": {
         "gates": {
@@ -85,8 +85,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 24,
-        "total_function_windows": null
+        "evidence_count": 26,
+        "total_function_windows": 891
       },
       "abci": {
         "gates": {
@@ -96,8 +96,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 23,
-        "total_function_windows": null
+        "evidence_count": 25,
+        "total_function_windows": 2387
       },
       "action-wire": {
         "gates": {
@@ -107,8 +107,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 33,
-        "total_function_windows": null
+        "evidence_count": 35,
+        "total_function_windows": 4610
       },
       "action-dispatch": {
         "gates": {
@@ -118,8 +118,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 15,
-        "total_function_windows": null
+        "evidence_count": 20,
+        "total_function_windows": 778
       },
       "exchange": {
         "gates": {
@@ -129,8 +129,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 20,
-        "total_function_windows": null
+        "evidence_count": 21,
+        "total_function_windows": 1337
       },
       "orderbook": {
         "gates": {
@@ -173,8 +173,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 31,
-        "total_function_windows": null
+        "evidence_count": 35,
+        "total_function_windows": 421
       },
       "vaults": {
         "gates": {
@@ -184,8 +184,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 27,
-        "total_function_windows": null
+        "evidence_count": 29,
+        "total_function_windows": 224
       },
       "bridge": {
         "gates": {
@@ -195,8 +195,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 29,
-        "total_function_windows": null
+        "evidence_count": 42,
+        "total_function_windows": 340
       },
       "evm": {
         "gates": {
@@ -206,8 +206,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 19,
-        "total_function_windows": null
+        "evidence_count": 21,
+        "total_function_windows": 646
       },
       "staking": {
         "gates": {
@@ -217,8 +217,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 20,
-        "total_function_windows": null
+        "evidence_count": 24,
+        "total_function_windows": 700
       },
       "dex-registry": {
         "gates": {
@@ -228,8 +228,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 23,
-        "total_function_windows": null
+        "evidence_count": 31,
+        "total_function_windows": 588
       },
       "l1-shared": {
         "gates": {
@@ -251,7 +251,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 18,
-        "total_function_windows": null
+        "total_function_windows": 727
       },
       "evm-rpc": {
         "gates": {
@@ -261,8 +261,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 22,
-        "total_function_windows": null
+        "evidence_count": 25,
+        "total_function_windows": 200
       },
       "constants": {
         "gates": {
@@ -286,7 +286,7 @@
       {
         "crate": "src/hl-node",
         "has_lock": true,
-        "packages": 386,
+        "packages": 442,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -321,7 +321,7 @@
       {
         "crate": "src/net-utils",
         "has_lock": true,
-        "packages": 121,
+        "packages": 123,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -335,7 +335,7 @@
       {
         "crate": "src/node115-consensus",
         "has_lock": true,
-        "packages": 18,
+        "packages": 19,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -384,14 +384,14 @@
       {
         "crate": "src/action-wire",
         "has_lock": true,
-        "packages": 17,
+        "packages": 18,
         "external_sources": 0,
         "external_package_names": []
       },
       {
         "crate": "src/action-dispatch",
         "has_lock": true,
-        "packages": 117,
+        "packages": 119,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -405,7 +405,7 @@
       {
         "crate": "src/exchange",
         "has_lock": true,
-        "packages": 204,
+        "packages": 206,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -426,7 +426,7 @@
       {
         "crate": "src/l1-shared",
         "has_lock": true,
-        "packages": 3,
+        "packages": 12,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -454,7 +454,7 @@
       {
         "crate": "src/info-api",
         "has_lock": true,
-        "packages": 8,
+        "packages": 11,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -475,19 +475,13 @@
     ]
   },
   "all_top_level_src_locks": {
-    "top_level_cargo_crates": 370,
-    "with_lockfile": 370,
-    "zero_external_sources": 369,
+    "top_level_cargo_crates": 400,
+    "with_lockfile": 400,
+    "zero_external_sources": 400,
     "without_lockfile_count": 0,
     "without_lockfile": [],
-    "with_external_sources_count": 1,
-    "with_external_sources": [
-      [
-        "node115-risk-outcome-rmp",
-        7,
-        27
-      ]
-    ]
+    "with_external_sources_count": 0,
+    "with_external_sources": []
   },
   "cargo_crates": [
     "action-dispatch",
@@ -509,6 +503,8 @@
     "global-constants/identity/chain_debug/app",
     "global-constants/identity/chain_debug/gc",
     "hl-node",
+    "hyper-fork",
+    "hyper-tls-fork",
     "info-api",
     "info-api/identity",
     "info-api/identity/handlers",
@@ -542,9 +538,15 @@
     "node115-asset-metadata-encoder",
     "node115-assets",
     "node115-assets/spot-info",
+    "node115-assets-l1map-key-chain",
+    "node115-assets-l1map-key-chain/b",
+    "node115-assets-l1map-key-chain/l",
     "node115-assets-token-genesis-ser",
     "node115-assets-token-genesis-ser/b",
     "node115-assets-token-genesis-ser/l",
+    "node115-assets-token-genesis-ser-mod",
+    "node115-assets-token-genesis-ser-mod/b",
+    "node115-assets-token-genesis-ser-mod/l",
     "node115-attachment-reader",
     "node115-base",
     "node115-billion-remainder",
@@ -599,6 +601,11 @@
     "node115-db-hub-byte-key",
     "node115-decimal96-conversion",
     "node115-decimal96-normalize",
+    "node115-dex-registry-book-refresh",
+    "node115-dex-registry-book-refresh/b",
+    "node115-dex-registry-l1map-keys",
+    "node115-dex-registry-l1map-keys/b",
+    "node115-dex-registry-l1map-keys/l",
     "node115-digest-reference-handoff",
     "node115-digest-reference-handoff/quorum-line",
     "node115-digest-support-gate",
@@ -619,6 +626,7 @@
     "node115-evm-tx-type-names",
     "node115-exchange-freeze-prelude",
     "node115-exchange-outcome-deploy-limit",
+    "node115-exchange-perp-dex-rmp",
     "node115-execution-history-selection",
     "node115-execution-order",
     "node115-execution-projection",
@@ -675,7 +683,13 @@
     "node115-http-header-writer/block",
     "node115-indexed-artifact-variant",
     "node115-indirect-triplet-insert",
+    "node115-info-margin-table-view",
+    "node115-info-margin-table-view/b",
+    "node115-info-margin-table-view/l",
     "node115-info-request-value",
+    "node115-info-vault-summaries-select",
+    "node115-info-vault-summaries-select/b",
+    "node115-info-vault-summaries-select/l",
     "node115-ipv6-groups",
     "node115-iso-week-date",
     "node115-json-error-position",
@@ -691,6 +705,7 @@
     "node115-link-staking-state",
     "node115-liquidity-bucket",
     "node115-listener-prefix",
+    "node115-locus-scalar-root",
     "node115-lz4-decode",
     "node115-lz4-dictionary-kernel",
     "node115-lz4-literal-encoder",
@@ -793,6 +808,7 @@
     "node115-reverse-path-components",
     "node115-reverse-word256",
     "node115-ring-span",
+    "node115-risk-adl-slice-drop",
     "node115-risk-asset-ntl-fold",
     "node115-risk-asset-ntl-fold/bin",
     "node115-risk-asset-ntl-fold/fold",
@@ -808,6 +824,11 @@
     "node115-risk-candidate-scan",
     "node115-risk-deficit-collect",
     "node115-risk-deficit-consume",
+    "node115-risk-deficit-rows",
+    "node115-risk-deficit-rows/rows",
+    "node115-risk-deficit-scan",
+    "node115-risk-deficit-scan/state",
+    "node115-risk-funding-tracker-new",
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
     "node115-risk-initial-shortfall",
@@ -822,8 +843,11 @@
     "node115-risk-margin-reader",
     "node115-risk-margin-table",
     "node115-risk-margin-table-serde",
+    "node115-risk-mark-clear",
     "node115-risk-mark-collect",
     "node115-risk-mark-collect/px",
+    "node115-risk-median",
+    "node115-risk-median/median",
     "node115-risk-newtype-de",
     "node115-risk-ntl-share",
     "node115-risk-ntl-share/bin",
@@ -833,6 +857,8 @@
     "node115-risk-ntl-value-readers/opaque",
     "node115-risk-oracle-scaled-value",
     "node115-risk-oracle-scaled-value/opaque",
+    "node115-risk-oracle-writer-inline",
+    "node115-risk-outcome-pairs",
     "node115-risk-outcome-rmp",
     "node115-risk-position-readers",
     "node115-risk-position-readers/opaque",
@@ -846,13 +872,22 @@
     "node115-risk-question-template",
     "node115-risk-rank-collect",
     "node115-risk-rank-collect/rows",
+    "node115-risk-rank-scan",
+    "node115-risk-rank-scan/rows",
     "node115-risk-serde-visitors",
+    "node115-risk-set-rmp",
+    "node115-risk-settled-rmp",
+    "node115-risk-side-margin-swap",
+    "node115-risk-side-margin-swap/bin",
+    "node115-risk-side-margin-swap/l1",
+    "node115-risk-side-margin-swap/sink",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
     "node115-risk-spot-hold-release/ext",
     "node115-risk-spot-hold-reserve",
     "node115-risk-spot-keyed-refresh",
+    "node115-risk-spot-price-route",
     "node115-risk-spot-try-hold",
     "node115-risk-spot-try-hold/ext",
     "node115-risk-spot-user-snapshot",
@@ -864,6 +899,13 @@
     "node115-risk-user-pos-apply",
     "node115-risk-user-state-ntl",
     "node115-risk-user-state-ntl/opaque",
+    "node115-risk-user-states-pretty",
+    "node115-risk-user-states-pretty/app",
+    "node115-risk-user-states-pretty/book",
+    "node115-risk-user-states-pretty/seqmap",
+    "node115-risk-user-time-touch",
+    "node115-risk-user-time-touch/bin",
+    "node115-risk-user-time-touch/l1",
     "node115-rlp-flag-pair",
     "node115-rmp-ring-slices",
     "node115-rng-buffer-selection",
@@ -957,6 +999,12 @@
     "node115-wide-byte-select",
     "node115-wrapped-u64-search",
     "node115-write-progress",
+    "node115-write-progress/exit",
+    "reth-chainspec",
+    "reth-ethereum-forks",
+    "reth-rpc-eth-types",
+    "reth-rpc-server-types",
+    "revm-precompile",
     "vaults"
   ],
   "offline_locked_crates": [
@@ -974,6 +1022,8 @@
     "global-constants",
     "global-constants/identity/chain_debug",
     "hl-node",
+    "hyper-fork",
+    "hyper-tls-fork",
     "info-api",
     "info-api/identity",
     "l1-shared",
@@ -1000,7 +1050,9 @@
     "node115-alt-trading-first-party",
     "node115-asset-metadata-encoder",
     "node115-assets",
+    "node115-assets-l1map-key-chain",
     "node115-assets-token-genesis-ser",
+    "node115-assets-token-genesis-ser-mod",
     "node115-assets/spot-info",
     "node115-attachment-reader",
     "node115-base",
@@ -1056,6 +1108,8 @@
     "node115-db/rocksdb-checkpoint",
     "node115-decimal96-conversion",
     "node115-decimal96-normalize",
+    "node115-dex-registry-book-refresh",
+    "node115-dex-registry-l1map-keys",
     "node115-digest-reference-handoff",
     "node115-digest-reference-handoff/quorum-line",
     "node115-digest-support-gate",
@@ -1074,6 +1128,7 @@
     "node115-evm-tx-type-names",
     "node115-exchange-freeze-prelude",
     "node115-exchange-outcome-deploy-limit",
+    "node115-exchange-perp-dex-rmp",
     "node115-execution-history-selection",
     "node115-execution-order",
     "node115-execution-projection",
@@ -1130,7 +1185,9 @@
     "node115-http-header-writer/block",
     "node115-indexed-artifact-variant",
     "node115-indirect-triplet-insert",
+    "node115-info-margin-table-view",
     "node115-info-request-value",
+    "node115-info-vault-summaries-select",
     "node115-ipv6-groups",
     "node115-iso-week-date",
     "node115-json-error-position",
@@ -1145,6 +1202,7 @@
     "node115-link-staking-state",
     "node115-liquidity-bucket",
     "node115-listener-prefix",
+    "node115-locus-scalar-root",
     "node115-lz4-decode",
     "node115-lz4-dictionary-kernel",
     "node115-lz4-literal-encoder",
@@ -1247,6 +1305,7 @@
     "node115-reverse-path-components",
     "node115-reverse-word256",
     "node115-ring-span",
+    "node115-risk-adl-slice-drop",
     "node115-risk-asset-ntl-fold",
     "node115-risk-available-margin",
     "node115-risk-average-samples",
@@ -1257,6 +1316,9 @@
     "node115-risk-candidate-scan",
     "node115-risk-deficit-collect",
     "node115-risk-deficit-consume",
+    "node115-risk-deficit-rows",
+    "node115-risk-deficit-scan",
+    "node115-risk-funding-tracker-new",
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
     "node115-risk-initial-shortfall",
@@ -1265,11 +1327,16 @@
     "node115-risk-margin-reader",
     "node115-risk-margin-table",
     "node115-risk-margin-table-serde",
+    "node115-risk-mark-clear",
     "node115-risk-mark-collect",
+    "node115-risk-median",
     "node115-risk-newtype-de",
     "node115-risk-ntl-share",
     "node115-risk-ntl-value-readers",
     "node115-risk-oracle-scaled-value",
+    "node115-risk-oracle-writer-inline",
+    "node115-risk-outcome-pairs",
+    "node115-risk-outcome-rmp",
     "node115-risk-position-readers",
     "node115-risk-question-add",
     "node115-risk-question-entry",
@@ -1280,18 +1347,25 @@
     "node115-risk-question-settle",
     "node115-risk-question-template",
     "node115-risk-rank-collect",
+    "node115-risk-rank-scan",
     "node115-risk-serde-visitors",
+    "node115-risk-set-rmp",
+    "node115-risk-settled-rmp",
+    "node115-risk-side-margin-swap",
     "node115-risk-spot-balance-guards",
     "node115-risk-spot-balance-guards/opaque",
     "node115-risk-spot-hold-release",
     "node115-risk-spot-hold-reserve",
     "node115-risk-spot-keyed-refresh",
+    "node115-risk-spot-price-route",
     "node115-risk-spot-try-hold",
     "node115-risk-spot-user-snapshot",
     "node115-risk-spot-value",
     "node115-risk-state-codecs",
     "node115-risk-user-pos-apply",
     "node115-risk-user-state-ntl",
+    "node115-risk-user-states-pretty",
+    "node115-risk-user-time-touch",
     "node115-rlp-flag-pair",
     "node115-rmp-ring-slices",
     "node115-rng-buffer-selection",
@@ -1384,10 +1458,16 @@
     "node115-wide-byte-select",
     "node115-wrapped-u64-search",
     "node115-write-progress",
+    "node115-write-progress/exit",
+    "reth-chainspec",
+    "reth-ethereum-forks",
+    "reth-rpc-eth-types",
+    "reth-rpc-server-types",
+    "revm-precompile",
     "vaults"
   ],
   "nested_src_locks": {
-    "lockfiles": 56,
+    "lockfiles": 57,
     "with_external_sources": []
   },
   "release_requirements_count": 11,
@@ -1396,19 +1476,19 @@
       "id": "RR-01",
       "name": "First-party implementation",
       "status": "open",
-      "summary": "70/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 1/23 identity); 372/372 src/ dirs owned in research/components.json."
+      "summary": "71/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 2/23 identity); 401/401 src/ dirs owned in research/components.json."
     },
     {
       "id": "RR-02",
       "name": "Private forks and unassigned code",
       "status": "open",
-      "summary": "All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit, RE-002-i3929-zforks-behavior-emulation): 8/8 permissive upstream licenses, 184/382 Location-FDEs matched (incl. RE-002-i3929-zforks-byte-matches-wave5: reth-rpc-server-types 1/1 100%, revm-precompile 21/23, reth-rpc-eth-types 1/3), 1/8 reconstructed (bincode-fork), 3 reth-* forks live-emulated (58 vectors + 25/25 hardforks + 8/8 mutations), 7/8 bounded open (hyper-fork, hyper-tls-fork, revm-precompile, reth-*)."
+      "summary": "8/8 private z_forks reconstructed in src/, 368/382 Location-FDEs matched (RE-002-i3929-zforks-closure-and-license-audit); unmatched: 13 in hyper-fork, 1 in reth-rpc-eth-types."
     },
     {
       "id": "RR-03",
       "name": "Public dependencies and system libraries",
       "status": "open",
-      "summary": "src/hl-node/Cargo.lock has 0 external sources (224 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: none; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
+      "summary": "src/hl-node/Cargo.lock has 0 external sources (243 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: none; hl-node needs the same 7/7 shared libraries as #115 (RE-012-i3929-hl-node-integrated-executable)."
     },
     {
       "id": "RR-04",
@@ -1420,19 +1500,19 @@
       "id": "RR-05",
       "name": "Source and license closure",
       "status": "approved",
-      "summary": "Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, 458/468 first-party MIT manifests, 224/224 permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), 37/37 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs."
+      "summary": "Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, 503/522 first-party MIT manifests, 243/243 permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), 63/63 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs."
     },
     {
       "id": "RR-06",
       "name": "Integrated executable",
       "status": "approved",
-      "summary": "Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable): offline Rust 1.95.0 + LLD 22.1.2 build, 6/6 loader policies, 54 release test binaries (301 passed), 14/14 subcommands, live startup/restart/POST /shutdown (0), corrupt lt_hashes.json fail-closed (4)."
+      "summary": "Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable); repeated with native RocksDB and OpenSSL: offline Rust 1.95.0 + LLD 22.1.2 build of 442 packages, 121 release test binaries (881 passed), 7/7 DT_NEEDED, 14/14 subcommands, restart, SIGKILL recovery and clean shutdown (0), corrupt lt_hashes.json refused (4)."
     },
     {
       "id": "RR-07",
       "name": "Docker delivery",
       "status": "approved",
-      "summary": "Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery): two independent --no-cache --network=none linux/amd64 builds produce byte-identical hl-node, UID 10000, /usr/share/doc/hl-node notices (37/37 + MIT + 6 stdlib), live /health+/info+/evm, clean & SIGKILL restart."
+      "summary": "Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery); repeated with native RocksDB and OpenSSL: two --no-cache --network=none linux/amd64 builds give the same hl-node and notices (63 packages + MIT + 7 Rust files), UID 10000, live /health+/info+/evm, SIGKILL recovery, and block sync between two containers."
     },
     {
       "id": "RR-08",

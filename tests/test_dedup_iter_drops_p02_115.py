@@ -24,7 +24,7 @@ class DedupIterDrops(unittest.TestCase):
     def test_registered(self):
         for i, r in enumerate(self.doc["records"]):
             w = self.t.win[r["start"]]
-            self.assertEqual((w["end"], w["target_body_sha256"], w["dependency"]), (r["end"], r["target_body_sha256"], "rust-alloc"))
+            self.assertEqual((w["end"], w["target_body_sha256"], w["dependency"]), (r["end"], r["target_body_sha256"], "rust-core"))
             self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
 
     def test_corrupted_code_byte_is_rejected(self):

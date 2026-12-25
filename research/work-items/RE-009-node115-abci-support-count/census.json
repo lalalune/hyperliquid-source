@@ -1,0 +1,150 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "same_size": 56,
+  "hits": [
+    41126528,
+    41127040,
+    93063840
+  ],
+  "records": [
+    {
+      "source_offset": 0,
+      "start": 41127040,
+      "end": 41127551,
+      "caller": 42638768,
+      "caller_sha256": "1c41ca4a77e7f4ad8a002e1e5e3cd50dd858b42d981b2e194d7904c4b5c34a49",
+      "call": 42639257,
+      "target_body_sha256": "b41582f6ed70a1111d227526352477ed166eae8f52dd61b557edf99149966a54",
+      "source_symbol": "_ZN8boundary4gate17had0a60bfad8e3cb0E",
+      "source_body_sha256": "db13d2cea19b330a2c48ef421a51298085dd24a6a18cf60c3c31e4f638c19041",
+      "comparison": {
+        "bytes": 511,
+        "raw_equal_bytes": 487,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 487,
+        "equal_non_relocation_bytes": 487,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          135,
+          136,
+          137,
+          138,
+          177,
+          178,
+          179,
+          180,
+          406,
+          407,
+          408,
+          409,
+          418,
+          419,
+          420,
+          421,
+          501,
+          502,
+          503,
+          504,
+          507,
+          508,
+          509,
+          510
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "symbols": [
+        "memcmp",
+        "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h37bab29fe151997dE",
+        ".LCPI0_0",
+        ".LCPI0_1",
+        ".data.rel.ro..Lanon.034efc04645bd7d5d6e7f5ff6c4c8651.1",
+        "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+      ],
+      "destinations": {
+        "135": 105773904,
+        "177": 37255968,
+        "406": 4526608,
+        "418": 4522352,
+        "501": 105100424,
+        "507": 105772320
+      },
+      "constants": {
+        "low": "0000304300003045",
+        "high": "00000000000030430000000000003045",
+        "descriptor": "00000000000000005500000000000000cc00000001000000",
+        "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs"
+      },
+      "object_frame": {
+        "start": null,
+        "range": 511,
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203d6010e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null,
+        "sites": null,
+        "filters": null
+      },
+      "target_frame": {
+        "start": 41127040,
+        "range": 511,
+        "cfa": "00410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203d6010e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "personality": null,
+        "lsda": null,
+        "types": null,
+        "sites": null,
+        "filters": null,
+        "fde": 13963908,
+        "lsda_va": null,
+        "cie_va": 13266648
+      },
+      "iterator": {
+        "start": 37255968,
+        "source_length": 502,
+        "target_length": 534,
+        "source_sha256": "5a69923c73320a90c243b096ea43ae46dc24ad997c2c1e6abee8563858b97a73",
+        "target_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac"
+      }
+    }
+  ]
+}

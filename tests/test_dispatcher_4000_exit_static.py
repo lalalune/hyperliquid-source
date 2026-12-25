@@ -254,5 +254,81 @@ class SectionsHxExactTests(_ut.TestCase):
         self.assertTrue(ns["hx"](5).endswith("5"))
 
 
+class _D(dict):
+    pass
+
+
+def _load_va_to_offset():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "dispatcher_4000_exit_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "va_to_offset"]
+    assert len(nodes) == 1
+    ns = {}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "dispatcher_4000_exit_static.py", "exec"), ns)
+    return ns["va_to_offset"]
+
+
+class VaToOffsetExactTests(_ut.TestCase):
+    def test_va_to_offset_exact(self):
+        va_to_offset = _load_va_to_offset()
+        sec = {"name": ".text", "type": 1, "flags": 0,
+               "address": 0x1000, "offset": 0x200, "size": 0x100}
+        low = {**sec, "address": 1}
+        bad = [
+            ([low], True, 1), ([sec], _I(0x1000), 1),
+            ([sec], float(0x1000), 1), ([sec], 0x1000, True),
+            ([sec], 0x1000, _I(16)), ([sec], 0x1100, -16),
+            ([sec], 0x1100, 0), ((sec,), 0x1000, 1),
+            ([_D(sec)], 0x1000, 1),
+            ([{**sec, "address": float(0x1000)}], 0x1000, 1),
+            ([{**sec, "size": True}], 0x1000, 1),
+            ([{**sec, "type": _I(1)}], 0x1000, 1),
+            ([{**sec, "address": 2 ** 64 - 16, "size": 32}],
+             2 ** 64 - 16, 32),
+            ([sec], 2 ** 64 - 8, 16), ([sec], -1, 1),
+        ]
+        for args in bad:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                va_to_offset(*args)
+        self.assertEqual(va_to_offset([sec], 0x1000, 16), 0x200)
+        self.assertEqual(va_to_offset([sec], 0x10FF, 1), 0x2FF)
+        with self.assertRaisesRegex(ValueError, "no file-backed"):
+            va_to_offset([sec], 0x1100, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('dispatcher_4000_exit_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+

@@ -250,6 +250,40 @@ def test_throw_code_is_exact_signed_dword():
     assert SystemErrorThrow(-(1 << 31) - 1).code == (1 << 31) - 1
 
 
+def test_refusals_do_not_repr_rejected_inputs():
+    # The refusal messages interpolated the repr of the rejected
+    # slot/mem/code, so a subclass with a raising __repr__
+    # escaped as RuntimeError instead of the ValueError every
+    # other malformed input gets (and a large genuine mem was
+    # dumped whole into the device-offset message).
+    class BoomBytes(bytearray):
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    class BoomInt(int):
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    slot = _slot(device=0x40, owns=1)
+    for call in (
+            lambda: guard_release(BoomBytes(16), _mem()),
+            lambda: guard_release(slot, BoomBytes(_mem())),
+            lambda: SystemErrorThrow(BoomInt(1))):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr input not refused")
+    assert slot[OWNS_OFFSET] == 1
+    # Controls: the genuine paths are unchanged.
+    mem = _mem(fill=0x77)
+    mem[0x40] = 1
+    assert guard_release(slot, mem) is None
+    assert mem[0x40] == 0 and slot[OWNS_OFFSET] == 0
+    assert SystemErrorThrow(1).code == 1
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

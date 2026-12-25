@@ -1,0 +1,89 @@
+$ bash research/work-items/RE-002-node115-deps-wave-install/build.sh $TMPDIR/ia; bash research/work-items/RE-002-node115-deps-wave-install/build.sh $TMPDIR/ib
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 3.38s
+    Finished `release` profile [optimized] target(s) in 4.23s
+    Finished `release` profile [optimized] target(s) in 3.95s
+    Finished `release` profile [optimized] target(s) in 3.57s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 3.54s
+    Finished `release` profile [optimized] target(s) in 4.18s
+    Finished `release` profile [optimized] target(s) in 4.42s
+    Finished `release` profile [optimized] target(s) in 4.29s
+$ python3 research/work-items/RE-002-node115-deps-wave-install/census.py --write $TMPDIR/ia $TMPDIR/ib
+2 identical builds; excluded {}
+verified {"fdes": 3, "bytes": 1265, "raw_equal_bytes": 1106, "shapes": 3}
+by crate {'rayon_core': (2, 722), 'std': (1, 543)}
+$ python3 research/work-items/RE-002-node115-deps-wave-install/census.py
+verified {"fdes": 3, "bytes": 1265, "raw_equal_bytes": 1106, "shapes": 3}
+by crate {'rayon_core': (2, 722), 'std': (1, 543)}
+$ python3 -m unittest tests/test_deps_wave_install_115.py -v
+test_changed_body_mask_extent_symbol_or_destination (tests.test_deps_wave_install_115.JoinInstallTests.test_changed_body_mask_extent_symbol_or_destination) ... ok
+test_probe_code_earns_nothing (tests.test_deps_wave_install_115.JoinInstallTests.test_probe_code_earns_nothing) ... ok
+test_records (tests.test_deps_wave_install_115.JoinInstallTests.test_records) ... ok
+test_registry_rows (tests.test_deps_wave_install_115.JoinInstallTests.test_registry_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 9.773s
+
+OK
+$ for n in 16 1 2 3; do nm -S $TMPDIR/ia/cgu$n/release/cold_install | grep -E "in_worker_cold17|LocalKey"; done   (size in bytes, symbol)
+cgu16
+  497 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h110ccef2fd968781E
+  465 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h51020d7e6b5212a9E
+  543 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h67151d80ab3f3357E
+  481 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h6744379021c0d870E
+  481 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h8d32d3be0d249a03E
+  442 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17hbc4db29ed6763f72E
+cgu1
+  589 _ZN10rayon_core8registry8Registry14in_worker_cold17h0aae1b086747aed7E
+  605 _ZN10rayon_core8registry8Registry14in_worker_cold17h70edc8a6ed1ee7d4E
+  892 _ZN10rayon_core8registry8Registry14in_worker_cold17h7525d703a3bcafd4E
+  621 _ZN10rayon_core8registry8Registry14in_worker_cold17h8bd87c350d065a97E
+  621 _ZN10rayon_core8registry8Registry14in_worker_cold17he0b4ab85d6a2f440E
+  637 _ZN10rayon_core8registry8Registry14in_worker_cold17hfed39d477198dbc4E
+cgu2
+  997 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h755bad3ababc6479E
+  1051 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h8e13d5f99c9b49abE
+  1058 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17h9630f2d33d8dbb7aE
+  1042 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17hb50cbadbb74dffc9E
+  1042 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17hb657ca81a8eda2cbE
+  1058 _ZN3std6thread5local17LocalKey$LT$T$GT$4with17hf5a9727f1e030bc4E
+cgu3
+  441 _ZN10rayon_core8registry8Registry14in_worker_cold17h30675633091e4cd9E.llvm.17449321564134187870
+  457 _ZN10rayon_core8registry8Registry14in_worker_cold17h476122f2b422dc29E.llvm.17449321564134187870
+  472 _ZN10rayon_core8registry8Registry14in_worker_cold17hb41eb37a13b911bbE.llvm.17449321564134187870
+  457 _ZN10rayon_core8registry8Registry14in_worker_cold17hc3983c9baee33035E.llvm.17449321564134187870
+  441 _ZN10rayon_core8registry8Registry14in_worker_cold17hd85524e8534e7c86E.llvm.17449321564134187870
+  414 _ZN10rayon_core8registry8Registry14in_worker_cold17hdc6b6522b50cdbbcE.llvm.17449321564134187870
+
+Control: the same probe with Big::Data(String, [u64; 10]) (no boxed callback), codegen units 16, compared by bd.py below.
+$ python3 bd.py $TMPDIR/var/t/release/cold_install 4with17h7437a387de1dee7aE 0x4f0d6b0
+size 543 raw equal 458
+ 1fc mov rdi, rbx                             |  1fc jmp 0x211
+ 1ff call 0x4e240                             |  1fe call qword ptr [rip + 0x15d1c0c]
+--- bd.py (prints size, raw-equal bytes and instructions that differ in mnemonic or operands other than branch/call/lea targets)
+import sys, subprocess, capstone
+B, sym, tgt = sys.argv[1], sys.argv[2], int(sys.argv[3], 16)
+out = subprocess.run(['nm', '-S', B], capture_output=True, text=True).stdout
+row = [l.split() for l in out.splitlines() if l.endswith(sym) or sym in l][0]
+va, size = int(row[0], 16), int(row[1], 16)
+def readva(path, va, n):
+    from elftools.elf.elffile import ELFFile
+    f = ELFFile(open(path, 'rb'))
+    for s in f.iter_segments():
+        if s['p_type'] == 'PT_LOAD' and s['p_vaddr'] <= va < s['p_vaddr'] + s['p_filesz']:
+            f.stream.seek(s['p_offset'] + va - s['p_vaddr']); return f.stream.read(n)
+a = readva(B, va, size)
+b = readva('artifacts/node/115/hl-node', tgt, size)
+cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+ia = list(cs.disasm(a, 0)); ib = list(cs.disasm(b, 0))
+print('size', size, 'raw equal', sum(x == y for x, y in zip(a, b)))
+n = 0
+for x, y in zip(ia, ib):
+    if x.bytes != y.bytes and (x.mnemonic, x.size) != (y.mnemonic, y.size) or x.op_str.split('[')[0] != y.op_str.split('[')[0] and x.mnemonic not in ('call', 'jmp', 'lea') and not x.mnemonic.startswith('j'):
+        print('%4x %-40s | %4x %s' % (x.address, x.mnemonic + ' ' + x.op_str, y.address, y.mnemonic + ' ' + y.op_str)); n += 1
+        if n > 30: break

@@ -127,3 +127,7 @@ Decompose the single caller `0x5e62c50..0x5e65462` around
 the call site (what its `rbx` denotes, what follows the
 call), and decompose the setup callees `0x60a1500` and
 `0x603d410` that fill the temp the virtual call receives.
+
+## Model update
+
+- `dispose_temp()` in `tools/chain_walk_51ea0_115.py` matches `0x5d51f74..0x5d51f7d` (`main.txt`: `mov 0x10(%rsp),%rax; lea 0x1(%rax),%rsi; call _ZdlPvm@plt`): heap-temp disposal wraps `capacity + 1` to 64 bits (`((capacity & MASK64) + 1) & MASK64`), passing `0` when `capacity == 0xffffffffffffffff`.

@@ -38,7 +38,32 @@ COMMON_COPY = {
 }
 
 
+def _pinned(name, expected):
+    # TARGET_SHA256/HELPER/FDE are the pinned digest,
+    # byte-prefix helper entry and caller FDE: rebound,
+    # the digest gate spelled another binary as the
+    # target; deleted, the census crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # COMMON_COPY values are verified against the
+    # binary, but dropping the table reported an
+    # empty instruction list beside the 32-byte
+    # copy effect it no longer evidenced.
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def extract(data):
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('HELPER', 0x5434bb0)
+    _pinned('FDE', (0x534f7a0, 0x5350b9a))
+    _pinned_keys('COMMON_COPY', {0x535048c, 0x5350490,
+                                 0x5350495, 0x5350499})
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()
@@ -79,6 +104,16 @@ def extract(data):
         store_site = site + (15 if len(bytes.fromhex(item['mismatch'])) == 6 else 11)
         jump_site = store_site + 7
         expected[store_site] = item['constant_store']
+        # The reported u64 value must be the imm32 the
+        # verified store instruction actually writes;
+        # a rebound CALLS constant was reported unchecked
+        # beside store bytes encoding a different value.
+        if item['constant'] != int.from_bytes(
+                bytes.fromhex(item['constant_store'])[3:],
+                'little'):
+            raise ValueError(
+                f"{site:#x}: reported constant does not match "
+                'the verified store instruction')
         expected[jump_site] = item['success_jump']
         for va, encoded in expected.items():
             if read_text(va, len(bytes.fromhex(encoded))).hex() != encoded:

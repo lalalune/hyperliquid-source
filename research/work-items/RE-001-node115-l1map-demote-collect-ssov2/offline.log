@@ -1,0 +1,23 @@
+cd TMP; rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -C opt-level=3 -C overflow-checks=yes --crate-type=cdylib -C lto=thin -C codegen-units=4 -C save-temps --crate-name=down -C link-arg=-Wl,--unresolved-symbols=ignore-all PACKET/probe.rs -o TMP/down.so
+other from_iter instance: 641 B ...17h71e35831a22db355E
+other from_iter instance: 705 B ...17hbd956f1635276149E
+other from_iter instance: 1302 B ...17hf91582c47845b0a5E
+other from_iter instance: 52 B ...17h271481234e424cc1E
+other from_iter instance: 52 B ...17h771bf89f250dde0fE
+other from_iter instance: 52 B ...17hc2d5bbf628d7d1feE
+0x23722e0 875 B  _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h432422e1054d188cE  non-relocation diffs 0  raw-equal 790/875  relocation fields 24
+  0x22f9da0 FDE 0x22f9da0-0x22f9dff      _ZN4core3ptr69drop_in_place$LT$alloc..vec..Vec$LT$$LP$u64$C$down..SSOV2$RP$$GT$$GT$17h7fb9fcf4bb5b08
+  0x231e050 FDE 0x231e050-0x231e0de      _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd581bdec4ffbb3e3E.llvm.1925
+  0x2432780 FDE 0x2432780-0x24327da      _ZN4core3ptr184drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as
+  0x2437680 FDE 0x2437680-0x243773d      _ZN4core3ptr32drop_in_place$LT$down..SSOV2$GT$17h50c7a30e65cab43fE.llvm.18264430112921985175
+  0x2450800 FDE 0x2450800-0x2450baa      _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hd0ce7df67427a1d7E.llvm.182
+  0x2483170 FDE 0x2483170-0x24831ca      _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop
+  0x63f0a50 PLT _Unwind_Resume           _Unwind_Resume
+  0x64df480 GOT RELATIVE 0x6355830       _rjem_malloc
+  0x64df498 GOT RELATIVE 0x141e264       _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  0x64df4c0 GOT RELATIVE 0x1680cab       _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x23722e0 called from 0x2db8650 at 0x2db86f3
+control codegen-units=16: 800 B
+control codegen-units=1: instance not emitted (inlined)
+control codegen-units=4 without co_c/co_d: 875 B, non-relocation diffs 121
+functions 1, bytes 875, raw-equal 790, non-relocation diffs 0

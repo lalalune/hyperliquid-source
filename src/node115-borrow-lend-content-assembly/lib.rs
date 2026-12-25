@@ -18,19 +18,59 @@ pub enum Value {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Stop {
     UnknownField,
+    InvalidFieldIndex(u64),
+    InvalidFieldType,
     Duplicate(BorrowLendField),
     Missing(BorrowLendField),
     BeforeValueDecoder(BorrowLendField),
     InvalidSequenceLength(usize),
 }
 
-/// Map field keys are supplied as decoded valid UTF-8. Other Content key forms,
-/// individual value decoding and error-object construction remain boundaries.
-/// Unknown and duplicate keys are decided before their value is inspected.
+/// Selected decoded Content keys. Preserve integer width until dispatch:
+/// tags 2 and 3 go to the type-error arm even for small indices.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MapKey<'a> {
+    Name(&'a str),
+    U8(u8),
+    U16(u16),
+    U32(u32),
+    U64(u64),
+}
+
+impl MapKey<'_> {
+    pub fn field(self) -> Result<BorrowLendField, Stop> {
+        let index = match self {
+            Self::Name(name) => return BorrowLendField::from_name(name).ok_or(Stop::UnknownField),
+            Self::U8(n) => u64::from(n),
+            Self::U64(n) => n,
+            Self::U16(_) | Self::U32(_) => return Err(Stop::InvalidFieldType),
+        };
+        match index {
+            0 => Ok(BorrowLendField::Operation),
+            1 => Ok(BorrowLendField::Token),
+            2 => Ok(BorrowLendField::Amount),
+            _ => Err(Stop::InvalidFieldIndex(index)),
+        }
+    }
+}
+
+/// Map with decoded UTF-8 names only.
 pub fn assemble_map(entries: Vec<(&str, Value)>) -> Result<Action, Stop> {
+    assemble_content_map(
+        entries
+            .into_iter()
+            .map(|(name, value)| (MapKey::Name(name), value)),
+    )
+}
+
+/// Names and indices share duplicate guards before value decoding.
+/// Native error objects and byte-string keys are outside this projection.
+pub fn assemble_content_map<'a>(
+    entries: impl IntoIterator<Item = (MapKey<'a>, Value)>,
+) -> Result<Action, Stop> {
     let (mut operation, mut token, mut amount) = (None, None, None);
     for (key, value) in entries {
-        let field = BorrowLendField::from_name(key).ok_or(Stop::UnknownField)?;
+        let field = key.field()?;
         match field {
             BorrowLendField::Operation => {
                 if operation.is_some() {

@@ -192,6 +192,22 @@ def analyze() -> dict:
     return rec
 
 
+def as_recorded(rec: dict, saved: dict) -> dict:
+    """rec, without the names of referents that had no registered window when saved was written.
+
+    Labels come from the live registry, and a later packet may register a referent. A recorded name must stay.
+    """
+    rec = json.loads(json.dumps(rec))
+    for key in ('function', 'sibling'):
+        if saved[key].get('registered') is False and rec[key].get('registered') is True:
+            rec[key]['registered'] = False
+    for now, then in ((rec, saved), (rec['sibling'], saved['sibling'])):
+        for r, s in zip(now['refs'], then['refs']):
+            if s.get('label') == '' and 'label' in r:
+                r['label'] = ''
+    return rec
+
+
 def build() -> None:
     harness = HERE / 'harness'
     tdir = Path(os.environ.get('RE015_NCW_TARGET_DIR', Path(tempfile.gettempdir()) / 're015-ncw-target'))
@@ -214,7 +230,9 @@ def main() -> None:
     rec = analyze()
     text = json.dumps(rec, indent=1, sort_keys=True) + chr(10)
     if '--check' in sys.argv:
-        require((HERE / 'records.json').read_text() == text, 'records.json drift')
+        saved = (HERE / 'records.json').read_text()
+        kept = json.dumps(as_recorded(rec, json.loads(saved)), indent=1, sort_keys=True) + chr(10)
+        require(saved == kept, 'records.json drift')
         print('check: records.json reproduces')
     else:
         (HERE / 'records.json').write_text(text)

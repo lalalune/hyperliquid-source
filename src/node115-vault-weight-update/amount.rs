@@ -402,7 +402,7 @@ fn address_row_offsets_and_shortcuts() {
 
 /// SipHash-1-3 of exactly the twenty address bytes, without a length
 /// prefix (0x4717440). The two seeds belong to the individual index.
-fn address_hash([k0, k1]: [u64; 2], key: &[u8; 20]) -> u64 {
+pub(crate) fn address_hash([k0, k1]: [u64; 2], key: &[u8; 20]) -> u64 {
     fn round([a, b, c, d]: &mut [u64; 4]) {
         *a = a.wrapping_add(*b);
         *c = c.wrapping_add(*d);

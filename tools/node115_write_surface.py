@@ -223,9 +223,13 @@ def main():
                 ex = excluded or k in ("census", "cited_only_not_claimed")
                 if k in ("range", "fde") and not ex and isinstance(v, (list, tuple)) and len(v) == 2:
                     try:
-                        ranges.add((int(str(v[0]), 16), int(str(v[1]), 16)))
+                        lo, hi = int(str(v[0]), 16), int(str(v[1]), 16)
                     except ValueError:
                         pass
+                    else:
+                        # Some records pair an FDE address with its raw bytes, which is no range.
+                        if hi < 1 << 64:
+                            ranges.add((lo, hi))
                 scan(v, ex)
         elif isinstance(o, list):
             for v in o:

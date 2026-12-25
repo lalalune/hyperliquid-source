@@ -1,0 +1,56 @@
+[package]
+name = "hl_i3919_rpc_error_code"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = "=1.0.229"
+serde_json = "=1.0.152"
+itoa = "=1.0.11"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = false
+panic = "unwind"
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+byteorder = { path = "../../../../src/node-runtime/vendor/byteorder-1.5.0" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+paste = { path = "../../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+rmp = { path = "../../../../src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rustc-hash = { path = "../../../../src/node115-base/vendor/rustc-hash-2.1.1" }
+serde = { path = "../../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+syn = { path = "../../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+allocator-api2 = { path = "../../../../research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/harness/allocator-api2" }
+itoa = { path = "../../../../src/node115-risk-question-entry/vendor/itoa-1.0.11" }
+memchr = { path = "../../../../src/node-runtime/vendor/memchr-2.8.3" }
+serde_json = { path = "../../../../src/global-constants/vendor/serde_json-1.0.152" }
+zmij = { path = "../../../../src/node-runtime/vendor/zmij-1.0.23" }
+foldhash = { path = "../../../../src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+cc = { path = "../../../../src/node115-consensus/vendor/cc-1.12.0" }
+find-msvc-tools = { path = "../../../../src/node115-consensus/vendor/find-msvc-tools-0.1.16" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }

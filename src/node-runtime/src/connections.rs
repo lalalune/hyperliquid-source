@@ -2,6 +2,7 @@
 //! node #115 `node/src/connections.rs` (`0x2accee0..0x2ad0db0`, `0x2ad0db0..0x2ad4db7`).
 
 mod checkpoint;
+mod cold_quorum;
 mod evm_kvs;
 mod quorum;
 mod replay;
@@ -9,6 +10,7 @@ mod snapshot;
 mod startup;
 
 pub use checkpoint::{EvmCheckpointHome, EvmCheckpointStore};
+pub use cold_quorum::{ColdQuorum, ColdSnapshot};
 pub use evm_kvs::recv_evm_kvs_pages;
 pub use quorum::{
     COLD_QUORUM_DIR, ColdQuorumArcPayload, INITIAL_NV_STREAM_GREETING_SRC, LoadedColdQuorum,
@@ -18,13 +20,15 @@ pub use quorum::{
 pub use replay::{ReplayConnections, ReplayEncodeError, ReplaySchedule};
 pub use snapshot::{CachedGossipState, EvmKvsSource, GossipNext, GossipSession, GossipSnapshot};
 pub use startup::{
-    AdmittedState, GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum, StateVote,
+    AdmittedState, GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum,
+    StateVote,
 };
 
 use core::fmt;
 use std::collections::{BTreeMap, BTreeSet};
 
 use std::net::{IpAddr, Ipv4Addr};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use crate::{
@@ -146,14 +150,43 @@ pub enum GossipListener<'a> {
         connections: &'a mut ConnectionRegistry,
         policy: GossipPeerPolicy<'a>,
     },
+    /// The registered listener with a thread per connection. The registry is
+    /// locked for each decision and never while a peer is awaited.
+    WithSharedRegistry {
+        connections: &'a Mutex<ConnectionRegistry>,
+        policy: GossipPeerPolicy<'a>,
+    },
 }
 
 impl GossipListener<'_> {
+    /// Run one decision on the registry, if this listener has one.
+    fn registry<T>(
+        &mut self,
+        decide: impl FnOnce(&mut ConnectionRegistry, GossipPeerPolicy<'_>) -> T,
+    ) -> Option<T> {
+        match self {
+            Self::WithoutRegistry => None,
+            Self::WithRegistry {
+                connections,
+                policy,
+            } => Some(decide(connections, *policy)),
+            Self::WithSharedRegistry {
+                connections,
+                policy,
+            } => Some(decide(
+                &mut connections.lock().unwrap_or_else(|e| e.into_inner()),
+                *policy,
+            )),
+        }
+    }
+
     /// Native outer timer for this listener, starting after admission.
     pub fn handle_timeout(&self) -> Duration {
         match self {
             Self::WithoutRegistry => Duration::from_secs_f64(HANDLE_NODE_CONNECTION_TIMEOUT_SECS),
-            Self::WithRegistry { .. } => REGISTERED_CONNECTION_AGE,
+            Self::WithRegistry { .. } | Self::WithSharedRegistry { .. } => {
+                REGISTERED_CONNECTION_AGE
+            }
         }
     }
 
@@ -181,6 +214,21 @@ impl GossipListener<'_> {
         replica_live: impl FnOnce() -> [u64; 3],
         now: Instant,
     ) -> Result<Result<GossipSession, ConnectionRejectReason>, TcpError> {
+        self.serve_gossip_greeting_with(stream, verify_peer, state, replica_live, |_| {}, now)
+    }
+
+    /// As above, with the point where #115 adds the stream to its relay table
+    /// (0x2ad2308): after admission and before the reply at 0x2ad2cb4. The
+    /// caller takes the row out again if this does not return a live session.
+    pub fn serve_gossip_greeting_with(
+        &mut self,
+        stream: &mut FramedTcpStream,
+        verify_peer: impl FnOnce(Ipv4Addr) -> bool,
+        state: impl FnOnce() -> GossipSnapshot,
+        replica_live: impl FnOnce() -> [u64; 3],
+        admitted: impl FnOnce(&TcpGreeting),
+        now: Instant,
+    ) -> Result<Result<GossipSession, ConnectionRejectReason>, TcpError> {
         use ConnectionRejectReason::{NoQuorumYet, PeerLimit};
         use PeerRejectReason::{AbciStateRateLimited, MaxPeersReached, NotValidatorOrSentry};
 
@@ -202,7 +250,8 @@ impl GossipListener<'_> {
             }
         };
 
-        let registered = matches!(self, Self::WithRegistry { .. });
+        admitted(&request);
+        let registered = !matches!(self, Self::WithoutRegistry);
         let reply = if request.send_abci {
             state()
         } else if registered {
@@ -226,10 +275,9 @@ impl GossipListener<'_> {
             GossipNext::Close
         };
         if (sent.is_err() || next == GossipNext::Close)
-            && let Self::WithRegistry { connections, .. } = self
             && let IpAddr::V4(ip) = stream.peer_addr().ip()
         {
-            connections.disconnect(ip);
+            self.registry(|connections, _| connections.disconnect_stream(ip, now));
         }
         sent?;
         Ok(Ok(GossipSession { request, next }))
@@ -247,21 +295,18 @@ impl GossipListener<'_> {
         let greeting: TcpGreeting = stream
             .recv_limited_bincode(1_000)
             .map_err(|_| ConnectionRejectReason::CouldNotReadGreeting)?;
-        let Self::WithRegistry {
-            connections,
-            policy,
-        } = self
-        else {
+        let Some(has_quorum) = self.registry(|connections, _| connections.has_quorum) else {
             return Ok(greeting);
         };
-        if greeting.send_abci && !connections.has_quorum {
+        if greeting.send_abci && !has_quorum {
             return Err(ConnectionRejectReason::NoQuorumYet);
         }
         if !verify_peer(peer) {
             return Err(ConnectionRejectReason::FailedToVerifyPeer);
         }
         let request_ms = greeting.send_abci.then(|| unix_millis(&utc_now()));
-        connections.acquire(peer, *policy, request_ms, now)?;
+        self.registry(|connections, policy| connections.acquire(peer, policy, request_ms, now))
+            .expect("registered listener")?;
         Ok(greeting)
     }
 }

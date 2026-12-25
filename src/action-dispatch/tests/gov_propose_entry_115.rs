@@ -109,6 +109,23 @@ fn propose(
     gate.handle(action, USER, context, unexpected, |_| ())
 }
 
+fn proposer(native: bool) -> action_dispatch::accounts::AccountState {
+    let mut accounts = action_dispatch::accounts::AccountState::default();
+    accounts.staking.native_token_exists = native;
+    let early = JailingTime::new(719_163, 0, 0);
+    accounts.staking.user_delegations.insert(
+        USER,
+        BTreeMap::from([(
+            OTHER,
+            UserDelegation {
+                amount: 1_000_000_000,
+                locked_until: early,
+            },
+        )]),
+    );
+    accounts
+}
+
 #[test]
 fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
     let mut lines = CASES.lines();
@@ -117,19 +134,7 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
     let mut rows = 0;
     for line in lines {
         let row = parse(line);
-        let mut accounts = action_dispatch::accounts::AccountState::default();
-        accounts.staking.native_token_exists = row.native;
-        let early = JailingTime::new(719_163, 0, 0);
-        accounts.staking.user_delegations.insert(
-            USER,
-            BTreeMap::from([(
-                OTHER,
-                UserDelegation {
-                    amount: 1_000_000_000,
-                    locked_until: early,
-                },
-            )]),
-        );
+        let mut accounts = proposer(row.native);
         let supply = ProposalSupply {
             token: if row.supply_ok { 0 } else { 1 },
             issued: if row.supply_ok { 10_000 } else { u64::MAX },
@@ -146,10 +151,11 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
         if !row.create_ok {
             // The node row's creator stub returned 0x112; reproduce it with an existing identifier.
             assert!(matches!(
-                propose(&mut accounts, &context, &title, &desc),
+                propose(&mut accounts, &context, "existing", "unchanged"),
                 Ok(HandlerResult::ProposalCreated(_))
             ));
         }
+        let before = accounts.proposals.clone();
         let got = propose(&mut accounts, &context, &title, &desc);
         // The identifier words reach 0x421dc00 as (mode, +0x28, +8, 0) only when the state word is 1.
         assert_eq!(
@@ -185,8 +191,10 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
                     Ok(HandlerResult::ProposalCreated(id))
                 };
                 assert_eq!(got, expected, "{}", row.name);
-                if let Ok(_) = got {
+                if got.is_ok() {
+                    assert_eq!(accounts.proposals.len(), before.len() + 1, "{}", row.name);
                     let p = &accounts.proposals[&id];
+                    assert!(p.votes.is_empty(), "{}", row.name);
                     assert_eq!(
                         (p.title.as_str(), p.description.as_str(), p.proposer),
                         (&*title, &*desc, USER)
@@ -195,7 +203,58 @@ fn gov_propose_arm_agrees_with_interpreted_entry_handler() {
             }
             other => panic!("{}: unexpected node reply {other:?}", row.name),
         }
+        // 0x3c348b0 returns before the insert on every rejection, including
+        // a duplicate ID. Check the original record as well as the map size.
+        if got.is_err() {
+            assert_eq!(accounts.proposals, before, "{}", row.name);
+        }
         rows += 1;
     }
     assert_eq!(rows, 20);
+}
+
+// This second table follows the handler's indirect call through 0x3c47b60.
+// Only the last of the three floors reports a borrow, even on a later title error.
+#[test]
+fn gov_propose_reports_only_a_borrow_on_the_final_deduction() {
+    use std::cell::Cell;
+    thread_local! { static REPORTS: Cell<u64> = const { Cell::new(0) }; }
+    let cases = include_str!(
+        "../../../research/work-items/RE-010-node115-proposal-supply-deduction/cases.tsv"
+    );
+    let mut rows = 0;
+    for line in cases.lines().skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 11);
+        let n = |i: usize| fields[i].parse::<u64>().unwrap();
+        let mut state = proposer(true);
+        let mut second = [0; 20];
+        second[18..].copy_from_slice(&[0xde, 0xad]);
+        let context = HandlerContext {
+            now: Moment::new(719_163, 86_399, 123),
+            mode_b9a: 2,
+            proposal_supply: Some(ProposalSupply {
+                token: n(0) as usize,
+                issued: n(1),
+                removed: n(2),
+                excluded: vec![([0; 20], n(3)), (second, n(4))],
+                staking_deduction: if n(5) == 1 { n(6) } else { 0 },
+            }),
+            report_proposal_supply_underflow: Some(|| REPORTS.set(REPORTS.get() + 1)),
+            ..Default::default()
+        };
+        REPORTS.set(0);
+        let reply = propose(&mut state, &context, &"t".repeat(n(7) as usize), "t");
+        assert_eq!(REPORTS.get(), n(10), "{line}");
+        if n(8) == 0 {
+            assert_eq!(reply, Ok(HandlerResult::ProposalCreated([0; 32])), "{line}");
+            let threshold = node115_staking::ProposalKind::Kind1.quorum(n(9));
+            assert_eq!(state.proposals[&[0; 32]].threshold, threshold, "{line}");
+        } else {
+            assert_eq!(reply, Err(Rejected(n(8) as u16)), "{line}");
+            assert!(state.proposals.is_empty());
+        }
+        rows += 1;
+    }
+    assert_eq!(rows, 219);
 }

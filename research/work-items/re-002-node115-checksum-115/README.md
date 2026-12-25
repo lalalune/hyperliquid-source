@@ -15,12 +15,12 @@ dispatches the same four hashes without an appended byte.
   the extend call, the Mask sub-immediate and the callee bodies are
   observations. The C++ symbol attribution comes from the vendor census.
   The prose names for the dispatch arms are inferences from the
-  disassembly. All four hash arms are modelled (the type-4 arm only for
-  `n <= 17`, per the XXH3 short range).
+  disassembly. All four checksum arms are modelled. The historical packet
+  samples type 4 only through `n == 17`.
 - Scope included: the dispatch table, all four arms, the Mask constant's
   expression as `sub $0x5d7d1528`, the three callee bodies, and the
-  2400-case model cross-check. Excluded: the semantics of the type-4 arm
-  for `n > 17`, the RocksDB `ChecksumType` enum name for type 4, and any
+  2,400-case model cross-check and the longer type-4 blocks below.
+  The enum name for type 4 remains open, as does any
   claim about which callers use this function or which files the node
   checksums with it.
 
@@ -85,9 +85,35 @@ with seed 0; the caller keeps the low 32 bits.
 If `n == 0` return 0; else call `ROCKSDB_XXH3_64bits` at `0x61db650`
 (FDE `0x61db650..0x61db93a`) on `(data, n-1)`, then
 `(u32) helper ^ (data[n-1] * 0x6b9083d9)`. The last input byte plays the
-role the appended byte plays in the WithLastByte arm. The helper is
-modelled only for inputs of length 0..16 (the short branches
-reconstructed in PR #5409), so this arm is modelled only for `n <= 17`.
+role the appended byte plays in the WithLastByte arm. See the [#115 caller and helper trace](type4-block-length-i18051/README.md).
+The embedded packet keeps its original four files and type-4 sample
+through 17 bytes. The public dispatcher also accepts longer blocks.
+
+### Type-4 blocks above 17 bytes (#18051)
+
+At `0x616bcf0`, the helper receives one byte less than the dispatcher.
+At `0x61db6e0` it mixes the first and last 16-byte windows, including
+overlap. The comparisons at `0x61db73e`, `0x61db796` and `0x61db7ee`
+select extra pairs above 32, 64 and 96 payload bytes. Longer payloads use
+the existing #115 models for [129–240 bytes](../re-002-node115-xxh3-len-129to240-64b-115/)
+and [above 240 bytes](../re-002-node115-xxh3-hashlong-64b-115/).
+The independent path uses `xxh3_streaming115.ref_oneshot` above 16 bytes.
+
+The external cross-check used Python's xxhash binding to libxxhash 0.8.4.
+For each block length in 0–379, 504–518, 1016–1033, 2040–2053, 4096,
+4097, 65535, 65536, 65537 and 131071, test a draw from one
+`random.Random(115)` instance with `randbytes(n)` and a zero block.
+Apply the last-byte equation above to the external digest of the prefix.
+The checked-in cutover tests use fixed external values and require no
+additional Python package. These comparisons do not run the captured node.
+
+```text
+192 default bytes at 0x97ec80 agree
+libxxhash 0.8.4
+PASS 866 blocks on each of two independent paths
+python3 -B tools/checksum115.py --check
+packet matches regeneration; committed packet untouched
+```
 
 ## Check values
 

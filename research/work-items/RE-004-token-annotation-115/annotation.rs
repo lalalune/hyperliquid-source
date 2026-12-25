@@ -33,7 +33,7 @@ pub enum Error {
 
 #[unsafe(no_mangle)]
 pub fn update(meta: &mut Meta, index: usize, incoming: Annotation) -> Result<(), Error> {
-    let token = meta.tokens.get_mut(index).unwrap();
+    let token = spot_meta::token_mut(&mut meta.tokens, index);
     if let Some(old) = &token.annotation {
         let now = incoming.time;
         if now < old.time + 86_400.0 {
@@ -49,6 +49,9 @@ pub fn update(meta: &mut Meta, index: usize, incoming: Annotation) -> Result<(),
 fn main() {
     std::hint::black_box(update as fn(&mut Meta, usize, Annotation) -> Result<(), Error>);
 }
+
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 #[cfg(test)]
 mod tests {

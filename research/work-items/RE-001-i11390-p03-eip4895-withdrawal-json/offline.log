@@ -1,0 +1,44 @@
+$ bash rebuild.sh $TMPDIR/w32   (run from the repository root)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 38.73s
+verified 1 windows 303 bytes 261 raw-equal; 259 one-bit changes rejected
+rebuild gives the same 1 bodies
+3 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+303 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+423 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+438 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+492 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+625 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+743 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+829 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+958 _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$alloy_eips..eip4895..Withdrawal$GT$9serialize
+
+$ packet.py --write on the sweep build (encode,wrapped, 32 units): reference verdicts
+0x5abb420 303 raw 261 split 1 {'data equal': 4, 'function differs': 3, 'function equal': 3, 'got function equal': 1}
+    0x4d _ZN10serde_core3ser12SerializeMap15serialize_entry 0x506b3e0 function differs (395 bytes here, 384 in target)
+    0x7e _ZN10serde_core3ser12SerializeMap15serialize_entry 0x506b3e0 function differs (395 bytes here, 384 in target)
+    0xce _ZN10serde_core3ser12SerializeMap15serialize_entry 0x506b3e0 function differs (395 bytes here, 384 in target)
+windows 1 bytes 303 raw-equal 261
+
+$ sweep of the in-repo harness (rebuild.sh flags, sizes of Withdrawal serialize symbols in bytes; only encode,wrapped at 32 units gives 303)
+encode 2 : 3 612 640 679 680 685 898 1081 1556 
+encode 4 : 3 306 406 492 560 625 689 829 958 
+encode 16 : 3 326 346 433 492 502 560 625 746 
+encode 32 : 3 326 346 438 492 625 746 829 958 
+pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped 2 : 3 323 492 646 657 715 718 782 808 
+pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped 4 : 3 635 637 666 713 740 829 958 1713 
+pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped 16 : 3 326 665 713 728 788 814 1143 1365 
+pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped 32 : 3 326 346 492 560 625 746 829 958 
+wrapped 2 :  
+wrapped 4 :  
+wrapped 16 :  
+wrapped 32 :  
+json-value 2 :  
+json-value 4 :  
+json-value 16 :  
+json-value 32 :  
+encode,wrapped 2 : 3 476 602 672 737 746 829 888 1433 
+encode,wrapped 4 : 3 418 438 492 560 625 668 729 
+encode,wrapped 16 : 3 326 346 492 560 625 746 829 958 
+encode,wrapped 32 : 3 303 423 438 492 625 743 829 958 
+ALLDONE

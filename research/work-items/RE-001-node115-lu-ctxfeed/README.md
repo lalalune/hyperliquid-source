@@ -3,7 +3,7 @@
 ## Question
 
 Packet #220's next question, extended to this FDE's own callers: what does
-the FDE `0x63e9cd0..0x63ead50` do end to end — what ctx object it passes to
+the FDE `0x63e9cd0..0x63ead4c` do end to end — what ctx object it passes to
 the double slot-insert caller `0x6363660`, what drives its three call sites
 (`0x63ea135`, `0x63ea495`, `0x63eaad3`), and how its nodes reach the
 head/slot/anchor state machine?

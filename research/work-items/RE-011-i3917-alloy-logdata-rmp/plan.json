@@ -1,0 +1,76 @@
+{
+ "crate": "evm_ser",
+ "prefix": "node115-i3917-logdata-",
+ "codegen_units": [
+  10
+ ],
+ "stand_ins": "(Peer\\b|Peers\\b|::fill\\d|::m_rows::|evm_ser_wire::|S\\d_\\d+|::All\\b)",
+ "records": [
+  {
+   "type": "ReadPrecompileInput",
+   "component": "evm",
+   "names": [
+    "input",
+    "gas_limit"
+   ]
+  },
+  {
+   "type": "ReadPrecompileResult",
+   "component": "evm",
+   "names": [
+    "gas_used",
+    "bytes",
+    "OutOfGas",
+    "Ok"
+   ]
+  },
+  {
+   "type": "SystemTx",
+   "component": "evm",
+   "names": [
+    "receipt",
+    "from"
+   ]
+  },
+  {
+   "type": "BlockAndReceipts",
+   "component": "evm",
+   "names": [
+    "receipts",
+    "system_txs",
+    "read_precompile_calls"
+   ]
+  },
+  {
+   "type": "SendToEvmData",
+   "component": "evm",
+   "names": [
+    "destination_recipient",
+    "destination_chain_id"
+   ]
+  },
+  {
+   "type": "Receipt",
+   "component": "evm",
+   "names": [
+    "cumulative_gas_used",
+    "success"
+   ]
+  },
+  {
+   "type": "TxType",
+   "component": "evm",
+   "names": [
+    "Legacy",
+    "Eip2930"
+   ]
+  },
+  {
+   "type": "Log",
+   "component": "evm",
+   "names": [
+    "topics"
+   ]
+  }
+ ]
+}

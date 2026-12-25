@@ -25,7 +25,9 @@ _VERSION_PATTERNS = {
     'gpg': r'gpg \(GnuPG[^)]*\) \d+\.\d+',
     'rg': r'ripgrep \d+\.\d+\.\d+\b',
     'java': r'(?:openjdk|java) version "\d',
-    'llvm-objdump': r'(?:Apple |Homebrew )?LLVM version \d+',
+    # Debian/Ubuntu builds brand the banner the same way Apple/Homebrew do:
+    # `Ubuntu LLVM version 18.1.3`, `Debian LLVM version 17.0.6`.
+    'llvm-objdump': r'(?:Apple |Homebrew |Ubuntu |Debian )?LLVM version \d+',
 }
 _GNU_VERSION = r'\ufffd*\s*GNU {name}(?: \(GNU Binutils[^)]*\))? \d+\.\d+'
 
@@ -39,10 +41,30 @@ def _version_pattern(name):
     return _VERSION_PATTERNS.get(name)
 
 
+# A JVM launched with JAVA_TOOL_OPTIONS, _JAVA_OPTIONS or
+# JDK_JAVA_OPTIONS set announces it on stderr ("Picked up
+# JAVA_TOOL_OPTIONS: ...", or "NOTE: Picked up JDK_JAVA_OPTIONS:
+# ..." from the launcher) before the version line, so a working
+# java in such an environment (common in CI) read as unavailable
+# and the announcement was reported as its version. Only those
+# exact launcher lines are skipped, and only for java: the version
+# must still be the first line that remains.
+_JAVA_PICKED_UP = re.compile(
+    r'(?:NOTE: )?Picked up (?:JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS):')
+
+
+def _identity_lines(name, text):
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if name == 'java':
+        while lines and _JAVA_PICKED_UP.match(lines[0]):
+            lines.pop(0)
+    return lines
+
+
 def _identified(name, text):
     """True when `text` carries `name`'s canonical version identity."""
     pattern = _version_pattern(name)
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = _identity_lines(name, text)
     if not lines:
         return False
     if pattern is None:
@@ -50,6 +72,28 @@ def _identified(name, text):
     if name == 'llvm-objdump':
         return any(re.match(pattern, line) for line in lines[:4])
     return re.match(pattern, lines[0]) is not None
+
+
+def _version_line(name, text):
+    """The line carrying `name`'s version, for the report's version field.
+
+    llvm-objdump's banner ("LLVM (http://llvm.org/):") precedes its
+    version line, so reporting the first line attested to the banner,
+    not the version -- the same offset _identified already allows for.
+    Other tools spell their version on the first line; when no line
+    matches the identity pattern, that first line is still reported so
+    a rejected tool shows what it actually answered.
+    """
+    pattern = _version_pattern(name)
+    lines = _identity_lines(name, text)
+    if not lines:
+        return ''
+    if pattern is not None:
+        window = lines[:4] if name == 'llvm-objdump' else lines[:1]
+        for line in window:
+            if re.match(pattern, line):
+                return line
+    return lines[0]
 
 
 def _native_launcher(directory):
@@ -126,18 +170,18 @@ def locate_llvm():
         (str(p) for p in fallback_paths if _executable_file(p)), None)
 
 
-def probe(name, command):
+def probe(name, command, env=None):
     if (not isinstance(command, (list, tuple)) or not command
             or not all(isinstance(part, str) for part in command)
             or not command[0]):
         return {'name': name, 'available': False}
     try:
-        p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace')
+        p = subprocess.run(command, text=True, capture_output=True, timeout=10, encoding='utf-8', errors='replace',
+                           env={**os.environ, **env} if env else None)
         text = p.stdout + p.stderr
-        lines = [line for line in text.splitlines() if line.strip()]
         return {'name': name,
                 'available': p.returncode == 0 and _identified(name, text),
-                'version': lines[0] if lines else '', 'executable': command[0]}
+                'version': _version_line(name, text), 'executable': command[0]}
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {'name': name, 'available': False, 'error': str(exc)}
 
@@ -202,7 +246,16 @@ def report():
     optional = [probe('llvm-objdump', [locate_llvm(), '--version']), probe('java', [shutil.which('java'), '-version'])]
     rustup = shutil.which('rustup')
     for version in ['1.94.1', '1.95.0']:
-        optional.append(probe('rust-' + version, [rustup, 'run', version, 'rustc', '--version']))
+        # This preflight is read-only, but `rustup run <version> ...`
+        # auto-installs a missing toolchain by default
+        # (RUSTUP_AUTO_INSTALL defaults to 1): `make doctor` on a host
+        # without the pinned toolchain would download and write it into
+        # ~/.rustup -- and the 10s probe timeout would kill that install
+        # partway. Report a missing toolchain as unavailable instead;
+        # installing it stays setup.sh's explicit job.
+        optional.append(probe('rust-' + version,
+                              [rustup, 'run', version, 'rustc', '--version'],
+                              env={'RUSTUP_AUTO_INSTALL': '0'}))
     ghidra = locate_ghidra()
     return {'analysis_ready': all(t['available'] for t in required) and sys.version_info >= (3, 10),
             'exact_rebuild_ready': False,

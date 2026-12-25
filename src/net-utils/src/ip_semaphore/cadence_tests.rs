@@ -47,17 +47,18 @@ fn nanosecond_rounding_preserves_the_strict_boundary_across_midnight() {
 }
 
 #[test]
-fn a_clock_step_backwards_is_due_and_reanchors() {
+fn a_clock_step_backwards_is_not_due_and_keeps_the_baseline() {
+    // 0x154ce40 compares only `previous + interval` against the current
+    // sample (0x154cf74, 0x154cfa7, 0x154cfb2); it never compares the
+    // current sample with the previous one. An earlier sample is not due
+    // and the store at 0x154cfbe is skipped, so the baseline stays.
     let mut cadence = Cadence::new(5.);
     let first = NaiveDateTime::default() + TimeDelta::seconds(3_600);
     assert!(cadence.tick(Sample(first)));
-    // Wall time steps back an hour: without re-anchoring, no tick is due
-    // until it passes `first + 5s` again.
     let stepped_back = NaiveDateTime::default();
-    assert!(cadence.tick(Sample(stepped_back)));
-    assert_eq!(cadence.last, Some(Sample(stepped_back)));
-    assert!(!cadence.tick(Sample(stepped_back + TimeDelta::seconds(5))));
-    assert!(cadence.tick(
-        Sample(stepped_back + TimeDelta::seconds(5) + TimeDelta::nanoseconds(1))
-    ));
+    assert!(!cadence.tick(Sample(stepped_back)));
+    assert!(!cadence.tick(Sample(stepped_back + TimeDelta::seconds(5) + TimeDelta::nanoseconds(1))));
+    assert!(!cadence.tick(Sample(first + TimeDelta::seconds(5))));
+    assert_eq!(cadence.last, Some(Sample(first)));
+    assert!(cadence.tick(Sample(first + TimeDelta::seconds(5) + TimeDelta::nanoseconds(1))));
 }

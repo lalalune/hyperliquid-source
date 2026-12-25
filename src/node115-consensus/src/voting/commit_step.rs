@@ -13,8 +13,9 @@
 //! 5. `0x2e15d98`: P is hashed (`0x57e8d40`, tag 0); `0x2e15e38..0x2e15e53`: P's round must be
 //!    above the committed round (`state+0x380`). When it equals it, the commit only prunes;
 //!    when it is below, nothing happens (static `jne 0x2e19046` at `0x2e16cb8`; not traced).
-//! 6. The walk from P through parents collects every block above the committed round; a zero
-//!    parent hash ends it. A parent missing from the pending map aborts the commit: the lazy
+//! 6. The walk from P through parents collects every block above the committed round. It must end
+//!    at exactly that round (`0x2e1903d`; a zero parent hash counts as the round at
+//!    `state+0x388`), else nothing is committed. A parent missing from the pending map aborts the commit: the lazy
 //!    static `0x1560a40` is read, `0x2e20050` runs with reason 2 for the missing hash and the
 //!    collected committed-block Arcs (`0x4faffd0`) are dropped, newest first.
 //! 7. On success the committed round becomes P's round (`0x2e16cdd`), three gauges are set under
@@ -29,11 +30,12 @@
 //!    `0x2e13ea0` (`0x2e16ba9`).
 //!
 //! Transactions (trace H): each collected block's hashes are looked up with `0x2e1f740`
-//! (`0x2e15fc4`); a miss aborts the commit and `0x2e20050` runs with reason 1 for P's digest
-//! (`0x2e16fbf..0x2e16feb`). The gauges are (blocks, transactions, sum of the batches' size words
+//! (`0x2e15fc4`); a miss aborts the commit and `0x2e20050` runs with reason 1 for the digest of
+//! the block that lacks it (`0x2e16fbf..0x2e16feb`; P or an ancestor of P, as
+//! RE-008-node115-consensus-sync-event-trace shows). The gauges are (blocks, transactions, sum of the batches' size words
 //! `[[batch+0x38]+0x20]`). After the records, every committed hash, newest block first, is removed
-//! from the first map (`0x2dcc970`; histogram `0x15` observes the clock minus its arrival time) or
-//! else the second, and appended to the committed-hash FIFO (`0x2cad330`) and the
+//! from the first map (`0x2dcc970`; histogram `0x15` observes the clock minus its arrival time) and
+//! from the second, and appended to the committed-hash FIFO (`0x2cad330`) and the
 //! (broadcaster, nonce) map (`0x2cad030`). `0x24c3050` then drops each first-map batch that arrived
 //! more than 20 s before the clock and that no pending block carries ("dropping txs", gauge 3 = the
 //! count).
@@ -45,19 +47,25 @@
 //! batches among them (`0x24c1880`, dropping each other batch's value with `0x24b45f0`) and drops
 //! the collected set (trace I of the packet, step I28; before, trace H saw only its set drops).
 //!
-//! Not modeled: the validator-set change handling (the traces' jailed and stake sets are equal and
-//! empty), the event-log records, the rest of `0x2e1f9b0` (its rdi is `state+0xb8`: the collector
-//! `0x23669d0` walks the first map with the nonce FIFO `state+0x108` and the broadcaster set
-//! `state+0x300`; each row it returns is removed from the first map by `0x2dcc970`, as the
-//! commit's batch removal, and passed with the second map to `0x2db2090`; the traces' collector
-//! returns none), the second map's representation change
+//! Before the first retention pass, `0x2e1f9b0` collects invalid first-map entries,
+//! removes them and offers their batch values to the fallback map. See
+//! RE-008-i3926-pair23-A-mempool for the collector and both admission sets.
+//!
+//! The jailed and stake sets of step 7 give the validators who join (`0x2e16677..0x2e17ee8`):
+//! released from jail, or staked at the new committed round only. Their heartbeat rows start again
+//! (`0x5a71aa0`, not modeled) and their entries at `state+0x988` become the current round
+//! (`0x2e17fc2..0x2e181a6`; RE-008-node115-consensus-validator-history-trace).
+//!
+//! Not modeled: the event-log records, the second map's representation change
 //! in `0x2e210f0` (tree form below 32 entries), FIFO eviction at the 100,000 limits, and the body of
 //! the proposal attempt `0x2e13ea0`.
 
 use super::{HotStuffVoteState, TryVoteOutcome, VoteMembership};
+use std::collections::BTreeSet;
+
 use crate::block_rules::BlockProposerProvider;
 use crate::round_progression::{
-    OutboundMessageKind, PackedDateTime, RoundState, packed_duration_since,
+    Address, OutboundMessageKind, PackedDateTime, RoundState, packed_duration_since,
 };
 
 /// Why the commit committed nothing, or what it committed.
@@ -83,12 +91,15 @@ pub enum CommitOutcome {
         collected: Vec<[u8; 32]>,
     },
     /// A collected block's transaction is in neither batch map; `0x2e20050` runs with reason 1
-    /// for P's digest. `collected` holds the blocks gathered before `block`, newest first.
+    /// for `block`. `collected` holds the blocks gathered before `block`, newest first.
     MissingCommittedBatch {
         tx_hash: [u8; 32],
         block: [u8; 32],
         collected: Vec<[u8; 32]>,
     },
+    /// The walk ended below the committed round without meeting it: the chain forks off before
+    /// the last committed block (`0x2e1903d`). Nothing is committed, pruned or requested.
+    SkipsCommittedRound,
     /// Committed blocks, oldest first.
     Committed(Vec<[u8; 32]>),
 }
@@ -116,6 +127,8 @@ pub struct CommitReport<PE> {
     /// `0x2e210f0` after the pruning: `None` when it returned at once (empty second map),
     /// otherwise the second-map batches no pending block carries, dropped in key order.
     pub second_map_dropped: Option<Vec<[u8; 32]>>,
+    /// Validators who joined between the two committed rounds.
+    pub joined: BTreeSet<Address>,
 }
 
 /// Seconds of a signed nanosecond duration as `0x2e169f2..0x2e16a3b` converts it: whole seconds
@@ -127,19 +140,46 @@ fn interval_seconds(nanos: i128) -> f64 {
     if value > 0.0 { value } else { 0.0 }
 }
 
+/// The block an aborted commit asks for and the reason code.
+fn commit_request(outcome: &CommitOutcome) -> Option<([u8; 32], u8)> {
+    match outcome {
+        CommitOutcome::MissingCertifiedBlock(hash) | CommitOutcome::MissingParent(hash) => {
+            Some((*hash, 0))
+        }
+        CommitOutcome::MissingAncestor { missing, .. } => Some((*missing, 2)),
+        CommitOutcome::MissingCommittedBatch { block, .. } => Some((*block, 1)),
+        _ => None,
+    }
+}
+
 impl HotStuffVoteState {
     /// Reconstructs `0x2e157c0`, then runs the vote as the target does. `now` is the `Utc::now`
     /// reading of the interval histograms.
     ///
     /// # Panics
     ///
-    /// If a committed block carries transaction hashes: that path is not reconstructed.
-    pub fn commit_and_vote<P: BlockProposerProvider>(
+    /// First-map entries processed during a commit must include their arrival time.
+    pub fn commit_and_vote<Q, P: BlockProposerProvider>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         now: PackedDateTime,
+    ) -> CommitReport<P::Error> {
+        self.commit_and_vote_with(round_state, active_validators, proposers, now, |_, _| BTreeSet::new(), |_, _, _, _| {})
+    }
+
+    /// The same with the validators who joined between two committed rounds as `joined(old, new)`
+    /// and the request helper `0x2e20050` as `request(rounds, committed round, hash, reason)`: the
+    /// commit's request precedes the vote.
+    pub(super) fn commit_and_vote_with<Q, P: BlockProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        now: PackedDateTime,
+        joined: impl FnOnce(u64, u64) -> BTreeSet<Address>,
+        mut request: impl FnMut(&mut RoundState<Q>, u64, [u8; 32], u8),
     ) -> CommitReport<P::Error> {
         let previous_committed_round = self.committed_round;
         let mut report = CommitReport {
@@ -154,19 +194,55 @@ impl HotStuffVoteState {
             expired: Vec::new(),
             tx_loop_second_map_dropped: None,
             second_map_dropped: None,
+            joined: BTreeSet::new(),
         };
         report.outcome = self.commit_step(round_state, now, &mut report);
-        report.vote = self.try_vote(round_state, active_validators, proposers);
+        if self.committed_round > previous_committed_round {
+            report.joined = joined(previous_committed_round, self.committed_round);
+            let seen = report.joined.iter().map(|address| (*address, round_state.round));
+            self.signer_rounds.extend(seen);
+        }
+        if let Some((hash, reason)) = commit_request(&report.outcome) {
+            request(round_state, self.committed_round, hash, reason);
+        }
+        report.vote = self.try_vote_with(round_state, active_validators, proposers, request);
         report
     }
 
-    fn commit_step<PE>(
+    /// The end of a commit, also run when the two-chain names the committed block again
+    /// (RE-008-node115-consensus-four-node-run, `split`): first-map batches that are too old and in
+    /// no pending block (`0x24c3050`), blocks below the committed round, the second map.
+    fn clean_up<PE>(&mut self, clock: PackedDateTime, report: &mut CommitReport<PE>) {
+        let carried: std::collections::BTreeSet<[u8; 32]> = self
+            .pending_blocks
+            .values()
+            .flat_map(|block| block.tx_hashes.iter().copied())
+            .collect();
+        let expired: Vec<[u8; 32]> = self
+            .local_tx_sizes
+            .keys()
+            .filter(|tx| {
+                let arrival = self.batch_meta[*tx].arrival.expect("first-map batch arrival");
+                packed_duration_since(clock, arrival) > super::BATCH_EXPIRY_NANOS
+                    && !carried.contains(*tx)
+            })
+            .copied()
+            .collect();
+        for tx in &expired {
+            self.local_tx_sizes.remove(tx);
+            self.batch_meta.remove(tx);
+        }
+        report.expired = expired;
+        Self::prune(&mut self.pending_blocks, self.committed_round, &mut report.pruned);
+        report.second_map_dropped = self.retain_carried_second_map();
+    }
+
+    fn commit_step<Q, PE>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         now: PackedDateTime,
         report: &mut CommitReport<PE>,
     ) -> CommitOutcome {
-        let pruned = &mut report.pruned;
         let certified = match &self.highest_qc {
             Some(qc) => qc.summary().block_hash,
             None => return CommitOutcome::ZeroHighestQc,
@@ -190,8 +266,7 @@ impl HotStuffVoteState {
         if parent_round <= self.committed_round {
             let equal = parent_round == self.committed_round;
             if equal {
-                Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
-                report.second_map_dropped = self.retain_carried_second_map();
+                self.clean_up(round_state.clock, report);
             }
             return CommitOutcome::NotAboveCommitted { pruned: equal };
         }
@@ -215,7 +290,10 @@ impl HotStuffVoteState {
         let mut cursor = parent;
         loop {
             if cursor.parent_hash == [0; 32] {
-                break;
+                if self.zero_hash_round == self.committed_round {
+                    break;
+                }
+                return CommitOutcome::SkipsCommittedRound;
             }
             match self.pending_blocks.get(&cursor.parent_hash) {
                 None => {
@@ -224,7 +302,10 @@ impl HotStuffVoteState {
                         collected: chain.iter().map(|link| link.0).collect(),
                     };
                 }
-                Some(next) if next.block_round <= self.committed_round => break,
+                Some(next) if next.block_round == self.committed_round => break,
+                Some(next) if next.block_round < self.committed_round => {
+                    return CommitOutcome::SkipsCommittedRound;
+                }
                 Some(next) => {
                     match lookup(self, next, &chain) {
                         Ok(link) => chain.push(link),
@@ -246,9 +327,10 @@ impl HotStuffVoteState {
             if self.local_tx_sizes.remove(tx).is_some() {
                 let arrival = meta.and_then(|m| m.arrival).expect("first-map batch arrival");
                 report.tx_ages.push(interval_seconds(packed_duration_since(round_state.clock, arrival)));
-            } else {
-                self.fallback_tx_sizes.remove(tx);
             }
+            // 0x2e174bc..0x2e178e7: also after a first-map hit. A block reply can store a batch in
+            // the second map before the same transaction arrives by itself.
+            self.fallback_tx_sizes.remove(tx);
             if self.excluded_batches.insert(*tx) {
                 self.committed_order.push(*tx);
             }
@@ -258,32 +340,10 @@ impl HotStuffVoteState {
             }
         }
         if !committed_txs.is_empty() {
+            self.reclassify_batches();
             report.tx_loop_second_map_dropped = Some(self.retain_carried_second_map());
         }
-        // 0x24c3050: expired first-map batches that no pending block carries.
-        let carried: std::collections::BTreeSet<[u8; 32]> = self
-            .pending_blocks
-            .values()
-            .flat_map(|block| block.tx_hashes.iter().copied())
-            .collect();
-        let expired: Vec<[u8; 32]> = self
-            .local_tx_sizes
-            .keys()
-            .filter(|tx| {
-                let arrival = self.batch_meta[*tx].arrival.expect("first-map batch arrival");
-                packed_duration_since(round_state.clock, arrival) > super::BATCH_EXPIRY_NANOS
-                    && !carried.contains(*tx)
-            })
-            .copied()
-            .collect();
-        for tx in &expired {
-            self.local_tx_sizes.remove(tx);
-            self.batch_meta.remove(tx);
-        }
-        report.expired = expired;
-        let pruned = &mut report.pruned;
-        Self::prune(&mut self.pending_blocks, self.committed_round, pruned);
-        report.second_map_dropped = self.retain_carried_second_map();
+        self.clean_up(round_state.clock, report);
         let intervals = &mut report.intervals;
         chain.reverse();
         for &(_, time, _) in &chain {
@@ -303,6 +363,29 @@ impl HotStuffVoteState {
                 .map(|hash| OutboundMessageKind::CommittedBlock(*hash)),
         );
         CommitOutcome::Committed(committed)
+    }
+
+    /// 0x23669d0 collects first-map errors in key order after all nonce updates.
+    /// 0x2dd4310 tests the nonce before the broadcaster, skipping successes (0x2e).
+    /// 0x2e1fbe9 removes each invalid entry and 0x2e1fcae calls Entry::or_insert.
+    pub(super) fn reclassify_batches(&mut self) {
+        let invalid: Vec<_> = self
+            .local_tx_sizes
+            .keys()
+            .filter(|hash| {
+                let meta = &self.batch_meta[*hash];
+                self.committed_nonces.contains_key(&(meta.broadcaster, meta.nonce))
+                    || !self.broadcaster_admitted(meta)
+            })
+            .copied()
+            .collect();
+        for hash in invalid {
+            let size = self.local_tx_sizes.remove(&hash).unwrap();
+            self.fallback_tx_sizes.entry(hash).or_insert(size);
+            // The arrival prefix belongs only to the first map. Both maps
+            // share one projection of the decoded batch for a given hash.
+            self.batch_meta.get_mut(&hash).unwrap().arrival = None;
+        }
     }
 
     /// `0x2e210f0`: keep the second-map batches a pending block carries.

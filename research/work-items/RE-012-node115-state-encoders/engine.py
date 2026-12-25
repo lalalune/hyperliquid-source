@@ -255,14 +255,15 @@ def edit_registry(text, digests, shard):
 
 def register(directory, image, records, packet):
     rel = directory.relative_to(ROOT).as_posix()
-    path, registry = ROOT / SHARD, ROOT / 'research/byte-windows.json'
+    shard_path = packet.get('shard', SHARD)  # a packet may name its own shard
+    path, registry = ROOT / shard_path, ROOT / 'research/byte-windows.json'
     shard = json.loads(path.read_text()) if path.exists() else dict(schema_version=1, windows=[])
     rows = windows(image, records, packet, rel)
     kept = [w for w in shard['windows'] if not w['source']['path'].startswith(rel + '/')]
     shard['windows'] = sorted(kept + rows, key=lambda w: w['start'])
     path.write_text(json.dumps(shard, indent=1) + NEWLINE)
     digests = {f'{rel}/{name}': digest((directory / name).read_bytes()) for name in ('bodies.bin', 'records.json')}
-    registry.write_text(edit_registry(registry.read_text(), digests, SHARD))
+    registry.write_text(edit_registry(registry.read_text(), digests, shard_path))
     return rows
 
 

@@ -221,7 +221,7 @@ class ConfigCleanup115Tests(unittest.TestCase):
         self.assertEqual(scan.root_case(3, 0xa000, True), 'lstat_error')
         self.assertEqual(scan.root_case(3, 0xa000, False), 'unlink')
         self.assertEqual(scan.root_case(1, 0x4000), 'tree')
-        for child in (0, 1):
+        for child in (False, True):
             self.assertEqual(scan.open_failure_case(child, 4), 'retry_open')
             for error in (20, 40):
                 self.assertEqual(scan.open_failure_case(child, error),
@@ -302,7 +302,7 @@ class ExactTypeControls(unittest.TestCase):
                          (lambda: scan.root_case(3, 0, 1), ()),
                          (scan.directory_case, (True, 0, 0x4000)),
                          (scan.directory_case, (0, 0, Va(0x4000))),
-                         (scan.open_failure_case, (1, 20)),
+                         (scan.open_failure_case, (2, 20)),
                          (scan.open_failure_case, (True, Va(20))),
                          (scan.entry_case, (Blob(b'.'), 4)),
                          (scan.entry_case, (b'x', True)),
@@ -314,6 +314,20 @@ class ExactTypeControls(unittest.TestCase):
                          (scan.hx, (Va(5),))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import re015_config_cleanup_115 as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
 
 if __name__ == '__main__':
     unittest.main()
@@ -329,3 +343,29 @@ class ExactOffsetTest(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 scan.file_offset([sec], va, size, True)
         self.assertEqual(scan.file_offset([sec], 0x1000, 1, True), (0, '.text'))
+
+
+class Surrogate0215Test(unittest.TestCase):
+    def test_refuses_malformed_input_0215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw /
+        # recursed) instead of refusing the input itself.
+        from tools import re015_config_cleanup_115 as _mod0215
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0215.template(b'\xc0\x01a\x00', '\ud800')
+        self.assertEqual(_mod0215.template(b'\xc0\x01a\x00', b'a'), 'a')
+
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        from tools import re015_config_cleanup_115 as _mod0245
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            _mod0245.hour_case(7199, '\ud800', 0x91a2b3c5, 43, 90000)
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            _mod0245.hour_case(True, 921600, 0x91a2b3c5, 43, 90000)
+        self.assertEqual(
+            _mod0245.hour_case(7199, 921600, 0x91a2b3c5, 43, 90000),
+            ('normal', 1, 'skip'))

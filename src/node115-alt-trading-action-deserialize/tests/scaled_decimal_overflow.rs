@@ -1,21 +1,13 @@
-use node115_alt_trading_action_deserialize::Action;
+//! decode::scaled keeps the #115 reader. The overflow and sign checks of 9f2f97903f were reverted on
+//! 2026-12-22: with them (and the other three decoder edits of 2026-12-19) the RE-010-alt-action-deserializers
+//! rebuild lost 8 registered #115 windows; with all four reverted it reproduces the stored bodies again.
 use node115_alt_trading_action_deserialize::decode::scaled;
 
 #[test]
-fn scaled_rejects_overflow_and_signed_fraction_without_panicking() {
-    // Exact u64::MAX boundary still succeeds.
+fn scaled_reads_like_115() {
     assert_eq!(scaled("184467440737.09551615"), Ok(u64::MAX));
-
-    // Multiplication overflow (whole * 100_000_000 > u64::MAX) must return Err, not panic.
-    assert!(scaled("184467440738").is_err());
-
-    // Addition overflow (whole * 100_000_000 + part == u64::MAX + 1) must return Err, not panic.
-    assert!(scaled("184467440737.09551616").is_err());
-
-    // Signed fractional part must not be padded and accepted as 1.05.
-    assert!(scaled("1.+5").is_err());
-
-    // End-to-end untrusted wire Action JSON must return a serde_json Error, not panic.
-    let overflowing_order = r#"{"type":"order","orders":[{"a":0,"b":true,"p":"184467440738","s":"1","r":false,"t":{"limit":{"tif":"Gtc"}}}],"grouping":"na"}"#;
-    assert!(serde_json::from_str::<Action>(overflowing_order).is_err());
+    assert_eq!(scaled("1.05"), Ok(105_000_000));
+    // u64::from_str takes a leading plus, so the fraction +5 pads to 5000000.
+    assert_eq!(scaled("1.+5"), Ok(105_000_000));
+    assert!(scaled("1.123456789").is_err());
 }

@@ -1,0 +1,10 @@
+python3 -B research/work-items/RE-002-i11363-pair23-A-layout/replay.py
+RE-002-i11363-pair23-A-layout node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two writers agree, raw-equal 5726 bytes in 17 ranges, no masks
+PLT/RELA/GOT.PLT triples 278, controls 6
+candidate only: 4 objects, 3268 bytes
+python3 -B research/work-items/RE-002-i11363-pair23-A-layout/ledger.py
+issue bytes 10389532 ranges 143229 file bytes 105896032
+bytes {"TLS-separate": 2848, "compiler-stamps": 209, "excluded": 95506500, "layout-model": 5726, "link-digest": 20, "loader-slot": 62024, "pending": 800, "prior-CRT": 4504, "prior-normalized": 334907, "prior-w46": 960, "published": 7249779, "restored": 9072, "unlinked-relative": 1424616, "unpaired-object": 1294067}
+python3 -B research/work-items/RE-002-node115-data-objects/verify.py --quick
+33002 compiled objects equal the node; every pointer in them is accounted for

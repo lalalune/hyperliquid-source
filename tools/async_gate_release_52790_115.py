@@ -11,6 +11,12 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-async-gate-release-52790-115'
 TARGET = ROOT / 'artifacts/node/115/hl-node'
@@ -44,6 +50,7 @@ CALLERS = [
 
 
 def check_body(body):
+    _require_fields('CS_ARCH_X86', 'CS_MODE_64', 'Cs', 'END', 'START')
     if type(body) is not bytes:
         raise ValueError('check_body requires exact bytes body')
     """Check every instruction of the 126-byte gate FDE against the claim."""
@@ -100,6 +107,7 @@ def check_body(body):
 
 
 def check_window(body, start, site, register):
+    _require_fields('CS_ARCH_X86', 'CS_MODE_64', 'Cs')
     if type(body) is not bytes or type(start) is not int or type(site) is not int or type(register) is not str:
         raise ValueError('check_window requires exact bytes body, int start/site and str register')
     """Check one caller excerpt window: it must end in mov rdi, <reg>; call gate."""
@@ -122,6 +130,7 @@ def check_window(body, start, site, register):
 
 
 def produce(data=None):
+    _require_fields('CALLERS', 'CLEANUP_SHIM', 'CLEANUP_SHIM_SLOT', 'CS_ARCH_X86', 'CS_MODE_64', 'Cs', 'DTOR_SLOTS', 'END', 'PANIC_STRING', 'PANIC_STRING_VA', 'RESUME_PLT', 'RESUME_SLOT', 'SHA', 'SIBLING', 'START', 'TAIL_RELEASE', 'TARGET', 'check_body', 'check_window', 'eh_frame_records', 'hashlib', 'sections', 'struct')
     if data is not None and type(data) is not bytes:
         raise ValueError('produce requires exact bytes data')
     data = TARGET.read_bytes() if data is None else data

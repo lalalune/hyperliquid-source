@@ -29,6 +29,15 @@ inverted string range, or a revisited node, so tests stay finite.
 
 SSO_LIMIT = 15
 NODE_SIZE = 0x60
+MASK64 = (1 << 64) - 1
+
+
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d4cfd0 and 0x5d4d050 test node/child/next pointers with 64-bit test."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
 
 
 def _exact_dword(value, name):
@@ -139,23 +148,32 @@ def teardown(head):
     """
     freed = []
     seen = set()
-
-    def walk(node):
+    # Explicit stack, not recursion on child/next: a child or
+    # sibling chain a few hundred deep used to raise
+    # RecursionError before the walk finished. Frames are
+    # ("walk", node) to enter a node and ("emit", node) for its
+    # string/node events after its child subtree; the next
+    # sibling is entered only after the emit frame.
+    stack = [("walk", head)]
+    while stack:
+        kind, node = stack.pop()
+        if kind == "emit":
+            for which, data in (("B", node.s40), ("A", node.s20)):
+                _buffer, _size, inline, capacity = construct_string(data)
+                if not inline:
+                    freed.append(("string", node.name, which, capacity + 1))
+            freed.append(("node", node.name, NODE_SIZE))
+            continue
+        node = _null_to_none(node)
         if node is None:
-            return
+            continue
         _exact_node(node)
         if id(node) in seen:
             raise ValueError("cycle in tree: %r revisited" % node.name)
         seen.add(id(node))
-        walk(node.child)
-        for which, data in (("B", node.s40), ("A", node.s20)):
-            _buffer, _size, inline, capacity = construct_string(data)
-            if not inline:
-                freed.append(("string", node.name, which, capacity + 1))
-        freed.append(("node", node.name, NODE_SIZE))
-        walk(node.next)
-
-    walk(head)
+        stack.append(("walk", node.next))
+        stack.append(("emit", node))
+        stack.append(("walk", node.child))
     return freed
 
 
@@ -172,42 +190,40 @@ def copy_tree(head, link):
     +0x10/+0x18 zeroed until the loop links them, matching the
     binary's explicit zero stores.
     """
+    head = _null_to_none(head)
     if head is None:
         raise ValueError("null copy source")
     order = []
     seen = set()
-
-    def build(source, link_value):
-        if source is None:
-            return None
+    # Explicit stack, not recursion on the child link: copying a
+    # child chain a few hundred deep used to raise RecursionError
+    # partway, after allocating the copies above it. Each task is
+    # (source, link, parent_copy, previous_copy): a child head
+    # links from its parent copy, a sibling from the previous
+    # copy. Pushing the sibling task before the child task keeps
+    # the allocation order head, child subtree, then siblings.
+    head_copy = None
+    stack = [(head, link, None, None)]
+    while stack:
+        source, link_value, parent, previous = stack.pop()
         _exact_node(source, ("name", "tag", "child", "next", "s20", "s40"))
         if id(source) in seen:
             raise ValueError("cycle in tree: %r revisited" % source.name)
         seen.add(id(source))
-        result = Node(source.name + "'", tag=source.tag, link=link_value)
-        order.append(result.name)
-        result.s20 = construct_string(source.s20)[0]
-        result.s40 = construct_string(source.s40)[0]
-        if source.child is not None:
-            result.child = build(source.child, result)
-        previous = result
-        sibling = source.next
-        while sibling is not None:
-            _exact_node(sibling, ("name", "tag", "child", "next", "s20", "s40"))
-            if id(sibling) in seen:
-                raise ValueError(
-                    "cycle in tree: %r revisited" % sibling.name)
-            seen.add(id(sibling))
-            made = Node(sibling.name + "'", tag=sibling.tag,
-                        link=previous)
-            order.append(made.name)
-            made.s20 = construct_string(sibling.s20)[0]
-            made.s40 = construct_string(sibling.s40)[0]
+        made = Node(source.name + "'", tag=source.tag, link=link_value)
+        order.append(made.name)
+        made.s20 = construct_string(source.s20)[0]
+        made.s40 = construct_string(source.s40)[0]
+        if parent is not None:
+            parent.child = made
+        if previous is not None:
             previous.next = made
-            if sibling.child is not None:
-                made.child = build(sibling.child, made)
-            previous = made
-            sibling = sibling.next
-        return result
-
-    return build(head, link), order
+        if head_copy is None:
+            head_copy = made
+        nxt = _null_to_none(source.next)
+        if nxt is not None:
+            stack.append((nxt, made, None, made))
+        child = _null_to_none(source.child)
+        if child is not None:
+            stack.append((child, made, made, None))
+    return head_copy, order

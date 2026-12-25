@@ -112,6 +112,22 @@ def _require(mapping, field):
     raise ValueError("missing field %r" % field)
 
 
+def _null_or(value):
+    # Chain heads, successors and bucket slots are tested as whole
+    # qwords (test %rbx,%rbx at 0x5d8cf93/0x5d8cfb3, test %r15,%r15
+    # at 0x5d8d031, test %rsi,%rsi at 0x5d8d043, test %rcx,%rcx at
+    # 0x5d8ce9f/0x5d8cede, test %r8,%r8 at 0x5d8cef0), so an exact
+    # int wrapping to zero is the same null pointer as None.
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
+
+
+def _pointer(mapping, field):
+    """Read a pointer field; a zero qword is null, like None."""
+    return _null_or(_require(mapping, field))
+
+
 def _exact_dict(value, name):
     # Maps, nodes, headers and value nodes are plain dicts: a dict
     # subclass can spell fields through its own __getitem__, and a
@@ -195,7 +211,7 @@ def _advance_hash_node(node, bucket_index, bucket_count):
     when the successor's stored hash % bucket_count differs from
     the bucket index.
     """
-    nxt = _require(node, "next")
+    nxt = _pointer(node, "next")
     if nxt is None:
         return None
     _exact_dict(nxt, "key node")
@@ -228,11 +244,11 @@ def lookup_id(map_obj, key, hash_value):
         bucket_index = _bucket_index(hash_value, bucket_count)
         if bucket_index >= len(buckets):
             raise ValueError("bucket index out of range")
-        header = buckets[bucket_index]
+        header = _null_or(buckets[bucket_index])
         if header is None:
             return None
         _exact_dict(header, "bucket header")
-        node = _require(header, "next")
+        node = _pointer(header, "next")
         if node is None:
             raise ValueError("bucket header with a null first node")
         seen = set()
@@ -256,7 +272,7 @@ def lookup_id(map_obj, key, hash_value):
             node = _advance_hash_node(node, bucket_index, bucket_count)
             if node is None:
                 return None
-    head = _require(map_obj, "small_head")
+    head = _pointer(map_obj, "small_head")
     node = head
     seen = set()
     while node is not None:
@@ -270,7 +286,7 @@ def lookup_id(map_obj, key, hash_value):
         if len(node_key) == len(key_bytes):
             if len(key_bytes) == 0 or node_key == key_bytes:
                 return _exact(_require(node, "id"), "id") & MASK32
-        node = _require(node, "next")
+        node = _pointer(node, "next")
     return None
 
 
@@ -282,7 +298,7 @@ def value_lookup(map_obj, wanted_id):
     # at 0x5d8ce94), so 2**64 reads back as zero.
     flag = _exact(_require(map_obj, "value_flag"), "value_flag") & MASK64
     if flag == 0:
-        node = _require(map_obj, "value_head")
+        node = _pointer(map_obj, "value_head")
         seen = set()
         while node is not None:
             _exact_dict(node, "value node")
@@ -293,7 +309,7 @@ def value_lookup(map_obj, wanted_id):
                 # The value is the qword at node+0x10
                 # (mov 0x10(%rcx),%rcx at 0x5d8cebd).
                 return _exact(_require(node, "value"), "value") & MASK64
-            node = _require(node, "next")
+            node = _pointer(node, "next")
         return 0
     bucket_count = _require(map_obj, "value_bucket_count")
     buckets = _exact_buckets(_require(map_obj, "value_buckets"),
@@ -301,12 +317,12 @@ def value_lookup(map_obj, wanted_id):
     bucket_index = _bucket_index(wanted_id, bucket_count)
     if bucket_index >= len(buckets):
         raise ValueError("bucket index out of range")
-    header = buckets[bucket_index]
+    header = _null_or(buckets[bucket_index])
     if header is None:
         return 0
     _exact_dict(header, "bucket header")
     prev = header
-    node = _require(header, "next")
+    node = _pointer(header, "next")
     if node is None:
         raise ValueError("bucket header with a null first node")
     seen = set()
@@ -319,10 +335,10 @@ def value_lookup(map_obj, wanted_id):
             # The binary reaches the value through the
             # predecessor's +0x00 field; that field is this
             # node by construction, so its +0x10 is the value.
-            if _require(prev, "next") is None:
+            if _pointer(prev, "next") is None:
                 return 0
             return _exact(_require(node, "value"), "value") & MASK64
-        nxt = _require(node, "next")
+        nxt = _pointer(node, "next")
         if nxt is None:
             return 0
         _exact_dict(nxt, "value node")

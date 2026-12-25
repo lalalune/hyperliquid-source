@@ -1,0 +1,86 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3920-reserve-gate-45294a0",
+   "label": "HIP-3 reserve deployment gate: refuses Main (niche at row +0x378) with \"reserve deployments not available for main dex\", accepts while used (+0x448) < 7 + records(+0x10).saturating_sub(used).saturating_sub(3)/5, else \"no reserve deployments remaining\"; Ok tag 0x1a2, refusals tag 0xf0 + String (0x45294a0)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 72520864,
+   "end": 72521124,
+   "target_body_sha256": "8a911129ebc827c5acfad23b7fc5269ffcb64eb0e2d75e70c66012eff208842b",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-reserve-gate/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 260,
+    "body_sha256": "ddb5e85f00e144cb9c4cad5e8a22a5dd410bbea9bee17196d5823bf29729b906"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-007-i3920-reserve-gate/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-reserve-gate/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3920-deploy-check-3c48b40",
+   "label": "Spot-token deployment/registration checks reached from the three DEX request forwarders via RELATIVE slot 0x64e7d08: optional full name 1..50 UTF-8 bytes, fee ceiling 100,000, existing perpetual name refused (0x3c48b40)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 63212352,
+   "end": 63214098,
+   "target_body_sha256": "84d1f30971a26651e016176591a20c9d4964b05280d28204ad04f738e74163b8",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-deploy-check/body.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1746,
+    "body_sha256": "2d52ce6830ee5e01757335357499930f76fe088a9ea0bc68a38b71836b14db26"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE, rustc 1.95.0 ThinLTO STT_FUNC, CFI, LSDA, three caller sites and all 32 bindings",
+   "evidence": "research/work-items/RE-007-i3920-deploy-check/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-deploy-check/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3920-main-hip3-single-1e14ba0",
+   "label": "MainOrHip3 JSON reader: serde_json StrRead VariantAccess::struct_variant for the Hip3 struct variant (0x1e14ba0)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 31542176,
+   "end": 31550457,
+   "target_body_sha256": "14e3c28f407ec35ed12e8a2a5c435a60a0a1086c1d5be287363609d1e6a5b317",
+   "source": {
+    "path": "research/work-items/RE-007-i3920-main-hip3-single/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 8281,
+    "body_sha256": "e9744312261a3b30cbabda641f6b66ac1900768e47069c601dba813c928549fc"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-007-i3920-main-hip3-single/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-i3920-main-hip3-single/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

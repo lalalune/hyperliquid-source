@@ -1,0 +1,72 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+Two independent four-unit builds using the block-roots packet procedure
+d0199190840c0380b6153b3cd62e595dd49de8c928a5cf9648d1e062789a8cf8  Cargo.lock
+9f52ec4aa9fd3ee4b759a878a62784c844c76dcf2ff577e3bbac07b40372c5d5  Cargo.toml
+2985a4df33c71422995007f6e74bdf6dbfb086704ec681118de18e05b885a227  src/main.rs
+ed5e17d64d2080a8a094c1cd8237499b81d02d75ad3113e62dd42fab4b3a2cfa  trie_dep/Cargo.toml
+5d35a472a3d7d34aa5d4293b5f52ba12c277b5c1a69f969ea0a6c69ecd147b46  trie_dep/src/lib.rs
+   Compiling alloy-rlp v0.3.16
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-eip7702 v0.6.4
+   Compiling alloy-eip2930 v0.2.4
+   Compiling alloy-consensus v2.1.1
+    Finished `release` profile [optimized] target(s) in 2m 25s
+   Compiling alloy-rlp v0.3.16
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-eip7702 v0.6.4
+   Compiling alloy-eip2930 v0.2.4
+   Compiling alloy-consensus v2.1.1
+    Finished `release` profile [optimized] target(s) in 2m 47s
+Without access list substitution, static descriptor scan for alloy-eip2930 0.2.4 fails at TxEip7702
+The primary and moved probes are compared via local.json in check.py
+trie_log_141fb40 554 -> 609 / 609 fields 14 remaining []
+trie_encode7702_1428460 2189 -> 2212 / 2212 fields 6 remaining []
+trie_length7702_1428d10 896 -> 931 / 931 fields 9 remaining []
+trie_encode4844_142aee0 2318 -> 2334 / 2334 fields 4 remaining []
+trie_length4844_142b800 957 -> 989 / 989 fields 8 remaining []
+trie_encode1559_142d420 2020 -> 2036 / 2036 fields 4 remaining []
+trie_length1559_142dc20 752 -> 784 / 784 fields 8 remaining []
+trie_encode2930_142faa0 1844 -> 1860 / 1860 fields 4 remaining []
+trie_length2930_14301f0 672 -> 704 / 704 fields 8 remaining []
+trie_legacy_14323d0 698 -> 720 / 720 fields 6 remaining []
+trie_length_14328c0 345 -> 353 / 353 fields 2 remaining []
+trie_fields_143b2e0 433 -> 441 / 441 fields 2 remaining []
+trie_auth_143cf80 375 -> 391 / 391 fields 4 remaining []
+trie_log_14417f0 555 -> 609 / 609 fields 14 remaining []
+trie_keccak_144fe30 310 -> 338 / 338 fields 7 remaining []
+trie_event_14505e0 648 -> 656 / 656 fields 2 remaining []
+trie_mask_1454020 41 -> 51 / 51 fields 3 remaining []
+trie_index_5baacc0 63 -> 76 / 76 fields 4 remaining []
+trie_slice_5baad10 56 -> 86 / 86 fields 9 remaining []
+trie_log_5bc6930 567 -> 609 / 609 fields 14 remaining []
+Original 16293 linked 16789 / 16789 no exclusions
+RELA types [(2, 59), (4, 11), (9, 62)] same candidates under 00 and ff
+Rejected 16789 byte flips, 40 shifted starts, 132 displaced fields, 48 alternative destinations
+ef457ebeca0d2067df6f27d1f06fbe2205a93ba093b0213737c5273857a6dc4d input.bin
+3c58bcbb3138527d15ffe2ea64388ca9a8be67501cc00c612923583ca070e9b9 linked.bin
+a6ea8430fe4cb0f1aa5f02217e6f8c696f881bb20fb235205ce9b80441257be2 links.json
+2ebc725d69256e5402ab7a499751350bbf38af990120cb3adecf45a6585114e8  ec3/placed/normal
+2eccb2b1312d68ecd507576b20ac24f012f5ab2b292d397e415b17885296f3b6  ec3/pool/normal
+a8d159393736b7f96c263e9c3f897fae56ae452f5d61ab08881efa32a0d1f209  ec3/placed/shift
+643cd5af836d711097447d575d9a3c283e2d19f1e28d58ca19989737b81b6446  ec3/raw-symbols.json
+2ebc725d69256e5402ab7a499751350bbf38af990120cb3adecf45a6585114e8  ec4/placed/normal
+2eccb2b1312d68ecd507576b20ac24f012f5ab2b292d397e415b17885296f3b6  ec4/pool/normal
+a8d159393736b7f96c263e9c3f897fae56ae452f5d61ab08881efa32a0d1f209  ec4/placed/shift
+04c2b41958abe58feed0b85c4089c04ef186eb48dccb4ebcb2dfe185ffb69643  ec4/raw-symbols.json
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for this proposal and all seven link packets
+encoders {'bytes': 16789, 'raw_equal_bytes': 16789, 'relocation_bytes': 0, 'non_relocation_bytes': 16789, 'equal_non_relocation_bytes': 16789, 'windows': 20, 'raw_equal_windows': 20, 'relocation_qualified_windows': 20}
+Archive chains [2, 2, 3, 2, 3, 2, 3, 2, 3, 4, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2]
+seven {'bytes': 158636, 'raw_equal_bytes': 158636, 'relocation_bytes': 0, 'non_relocation_bytes': 158636, 'equal_non_relocation_bytes': 158636, 'windows': 110, 'raw_equal_windows': 110, 'relocation_qualified_windows': 110}
+Archive chains [2, 2, 3, 2, 3, 2, 3, 2, 3, 4, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]

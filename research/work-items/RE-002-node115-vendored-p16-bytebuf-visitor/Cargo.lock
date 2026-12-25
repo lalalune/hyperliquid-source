@@ -27,21 +27,28 @@ name = "libc"
 version = "0.2.191"
 
 [[package]]
-name = "node115-p16-bytebuf-visitor"
+name = "num-traits"
+version = "0.2.19"
+dependencies = [
+ "autocfg",
+]
+
+[[package]]
+name = "p16b"
+version = "0.1.0"
+dependencies = [
+ "p16l",
+ "tikv-jemallocator",
+]
+
+[[package]]
+name = "p16l"
 version = "0.1.0"
 dependencies = [
  "rmp",
  "rmp-serde",
  "serde",
  "serde_bytes",
- "tikv-jemallocator",
-]
-
-[[package]]
-name = "num-traits"
-version = "0.2.19"
-dependencies = [
- "autocfg",
 ]
 
 [[package]]

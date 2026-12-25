@@ -1,0 +1,56 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-alloy-trie-retainer-43155c0",
+   "label": "alloy-trie 0.9.5 ProofRetainer::maybe_track_nontarget (0x43155c0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:alloy-trie",
+   "target": "node115",
+   "start": 70342080,
+   "end": 70342321,
+   "target_body_sha256": "cd6410c140204cb113fb1268f59ce54b4c6284987bf277a4cf6dc008c7c54618",
+   "source": {
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/linked.bin",
+    "offset": 34161,
+    "length": 241,
+    "encoding": "binary",
+    "body_sha256": "cd6410c140204cb113fb1268f59ce54b4c6284987bf277a4cf6dc008c7c54618"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and ordered anonymous data sections, tracing metadata and existing helper anchors. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-alloy-trie-retainer-43155c0",
+    "label": "alloy-trie (0.9.5) _ZN10alloy_trie5proof8retainer22ProofRetainer$LT$K$GT$21maybe_track_nontarget",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "dependency_identity": "vendored-crates:alloy-trie",
+    "target": "node115",
+    "start": 70342080,
+    "end": 70342321,
+    "target_body_sha256": "cd6410c140204cb113fb1268f59ce54b4c6284987bf277a4cf6dc008c7c54618",
+    "source": {
+     "path": "research/work-items/RE-002-i11389-alloy-trie-retainer/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 241,
+     "body_sha256": "cf21fe673aaf0eaef6849cbf6397955db7514acd6d10dfbb4bf2003591201581"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO build (codegen-units = 2) of unmodified alloy-trie 0.9.5 with ruint 1.20.0, the only cached release that fits all 32 z_vendor/ruint panic locations of node 115",
+    "evidence": "research/work-items/RE-002-i11389-alloy-trie-retainer/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-i11389-alloy-trie-retainer/records.json",
+     "pointer": [
+      "models",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

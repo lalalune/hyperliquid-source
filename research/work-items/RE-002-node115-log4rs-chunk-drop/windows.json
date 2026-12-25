@@ -1,0 +1,101 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002-node115-log4rs-chunk-drop",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "30ba81cc647e45d9a45c561aead7e7cd320176fdc92161bef404b5ce5b134b3c",
+ "windows": [
+  {
+   "id": "node115-log4rs-chunk-drop-47383a0",
+   "label": "core (rustc 1.95.0) drop_in_place for log4rs 1.3.0 encode::pattern::FormattedChunk (0x47383a0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 74679200,
+   "end": 74679477,
+   "target_body_sha256": "4b4e22f5339b30d6f846673625515aa7202590a15e2e96157f6192afdf296b87",
+   "source": {
+    "path": "research/work-items/RE-002-node115-log4rs-chunk-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "30ba81cc647e45d9a45c561aead7e7cd320176fdc92161bef404b5ce5b134b3c"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-log4rs-chunk-drop/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-log4rs-chunk-drop/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 46,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata._ZN4core3ptr60drop_in_place$LT$log4rs..encode..pattern..FormattedChunk$GT$17h9244e13ed4660465E"
+   },
+   {
+    "offset": 80,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e0a6cE.llvm.10292389704681108274"
+   },
+   {
+    "offset": 116,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e0a6cE.llvm.10292389704681108274"
+   },
+   {
+    "offset": 137,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e0a6cE.llvm.10292389704681108274"
+   },
+   {
+    "offset": 158,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr61drop_in_place$LT$$u5b$log4rs..encode..pattern..Chunk$u5d$$GT$17hf5e47b72ec4e0a6cE.llvm.10292389704681108274"
+   },
+   {
+    "offset": 199,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 232,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 265,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 273,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ]
+}

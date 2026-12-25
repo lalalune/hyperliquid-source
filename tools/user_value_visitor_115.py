@@ -145,6 +145,12 @@ RELAY = [(0x1a2289d, 0x1a22939), (0x1a2294f, 0x1a2299f), (0x1a2281f, 0x1a2282e)]
 
 
 def read_va(data, va, size):
+    # A negative size passed the range test from outside the section and
+    # returned no bytes; a bool va or size was read as 0 or 1.
+    if type(va) is not int or type(size) is not int:
+        raise TypeError('read_va requires exact int va and size')
+    if size <= 0:
+        raise ValueError('read_va requires positive size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:

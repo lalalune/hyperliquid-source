@@ -2,6 +2,33 @@
 "note": "registry windows with component constants, pinned at --write time; component_snapshot holds only the extents the audit consulted",
 "windows": [
 {
+"id": "node115-dcopy-14bcbe0",
+"start": 21744608,
+"end": 21745318,
+"dependency": null,
+"target_body_sha256": "5d74d1fcdb705220437da0d81cee908d03033e7719bd99cc13d6ccdf52085900",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-constants-awsname-deserialize-14bceb0",
+"start": 21745328,
+"end": 21748770,
+"dependency": null,
+"target_body_sha256": "194cd146376a240d6f8574fe51add4db7b6c07d5f27426f520bb2c2b0c426993",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-decode2-14bdc30",
+"start": 21748784,
+"end": 21749349,
+"dependency": null,
+"target_body_sha256": "7ae7dc845dadb00ae21210db8df20ce1acbfd9b170a11fb8ff887ac2225f069f",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
 "id": "node115-fp-serde2-constants-14bde70",
 "start": 21749360,
 "end": 21749765,
@@ -470,6 +497,42 @@
 "relocation_qualified": true
 },
 {
+"id": "node115-alt-action-deserialize-2674e40",
+"start": 40324672,
+"end": 40325356,
+"dependency": null,
+"target_body_sha256": "ef4129aafbf559e1afc2d4016dd1d4d707ba3fed6d333987fd210b94096274a6",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-i3929-hse2-268fcc0",
+"start": 40434880,
+"end": 40435286,
+"dependency": null,
+"target_body_sha256": "ab1058258bb5f9e3524793f371913c747268969f9c8b5d3297a3fb67dbe7195d",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-action-deserialize-268fe60",
+"start": 40435296,
+"end": 40435939,
+"dependency": null,
+"target_body_sha256": "0782d91cf6be9eacd16eb5a2afb8c0e44c7806069db5f1c5022a8662793335b9",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-decode2-26900f0",
+"start": 40435952,
+"end": 40436517,
+"dependency": null,
+"target_body_sha256": "ee923ba8aa3ed366c5bf4d8401ce45e3ae3261ec2eafc86736c86740bf1c1ae1",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
 "id": "node115-fp-serde2-constants-26909a0",
 "start": 40438176,
 "end": 40438581,
@@ -512,6 +575,42 @@
 "dependency": null,
 "target_body_sha256": "e83c46f6935e2ffc209afe9dde997ec4f7fabd5faf6743f7f455d928b5457ce1",
 "raw_equal": true,
+"relocation_qualified": true
+},
+{
+"id": "node115-dcopy-467f590",
+"start": 73921936,
+"end": 73922620,
+"dependency": null,
+"target_body_sha256": "494952966716d5ca9533f63d22c50963bdfa3a757568a9ac83422af6b6da35ec",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-action-deserialize-467fc30",
+"start": 73923632,
+"end": 73924275,
+"dependency": null,
+"target_body_sha256": "10049d92da94dfbfda94b0279ae61a9f97c92cd0c6dcfdee06ce62a7aced60be",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-action-deserialize-467fec0",
+"start": 73924288,
+"end": 73924694,
+"dependency": null,
+"target_body_sha256": "2de24b70c9e4656e4e5a41a515e150beb6b440a78c79a0a90b9c6e811c3aa273",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-decode2-4680060",
+"start": 73924704,
+"end": 73925269,
+"dependency": null,
+"target_body_sha256": "d693a3c904b02e4e005cc11a6cb29fa4d05c6cfc152af970593c560e777843c2",
+"raw_equal": false,
 "relocation_qualified": true
 },
 {
@@ -593,6 +692,33 @@
 "dependency": null,
 "target_body_sha256": "6aa26c7e9e60950f1ea2448cfdd2f621ba59fcf431910a94899e50a28bbf130b",
 "raw_equal": true,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-action-deserialize-57c23c0",
+"start": 92021696,
+"end": 92022380,
+"dependency": null,
+"target_body_sha256": "f05a79f667308f8d3771e537a70a5c41634cc387ce92ba363426b362f405aadc",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-decode2-57c26f0",
+"start": 92022512,
+"end": 92023077,
+"dependency": null,
+"target_body_sha256": "015ab10f0a039fd6db50b495da19f9853333ada3130c8e14e7b3cf44c8f519bc",
+"raw_equal": false,
+"relocation_qualified": true
+},
+{
+"id": "node115-alt-action-deserialize-57c2930",
+"start": 92023088,
+"end": 92023731,
+"dependency": null,
+"target_body_sha256": "6bd17d0bf0c0de386b082514c505e1b41dbe8c834d789940c7b6aec7dac5f915",
+"raw_equal": false,
 "relocation_qualified": true
 },
 {
@@ -751,10 +877,10 @@
 "foundation"
 ],
 "0x15a0230": [
-"serialization"
+"foundation"
 ],
 "0x15a0290": [
-"storage"
+"node-runtime"
 ],
 "0x15ab660": [
 "foundation"
@@ -772,7 +898,7 @@
 "foundation"
 ],
 "0x15ea2a0": [
-"serialization"
+"foundation"
 ],
 "0x1609930": [
 "serialization"
@@ -808,10 +934,10 @@
 "foundation"
 ],
 "0x16c67c0": [
-"serialization"
+"foundation"
 ],
 "0x16c6e70": [
-"serialization"
+"foundation"
 ],
 "0x16ca740": [
 "foundation"
@@ -823,7 +949,7 @@
 "foundation"
 ],
 "0x16f0f60": [
-"serialization"
+"foundation"
 ],
 "0x16f33c0": [
 "foundation"
@@ -883,7 +1009,7 @@
 "foundation"
 ],
 "0x177dc70": [
-"serialization"
+"foundation"
 ],
 "0x1789830": [
 "foundation"
@@ -892,7 +1018,7 @@
 "foundation"
 ],
 "0x17aab70": [
-"serialization"
+"foundation"
 ],
 "0x189e140": [
 "foundation"
@@ -966,6 +1092,18 @@
 "0x2308f50": [
 "foundation"
 ],
+"0x23c1930": [
+"action-wire"
+],
+"0x23c1bc0": [
+"foundation"
+],
+"0x23c1d60": [
+"foundation"
+],
+"0x241c5b0": [
+"action-wire"
+],
 "0x24200a0": [
 "foundation"
 ],
@@ -1015,10 +1153,10 @@
 "foundation"
 ],
 "0x24a63b0": [
-"serialization"
+"foundation"
 ],
 "0x24a7840": [
-"serialization"
+"foundation"
 ],
 "0x24a7d70": [
 "consensus"
@@ -1027,7 +1165,7 @@
 "foundation"
 ],
 "0x25eacf0": [
-"serialization"
+"action-wire"
 ],
 "0x25eb550": [
 "action-wire"
@@ -1042,7 +1180,7 @@
 "assets"
 ],
 "0x25eb7c0": [
-"storage"
+"evm"
 ],
 "0x25eb900": [
 "foundation"
@@ -1064,6 +1202,18 @@
 ],
 "0x25f9bf0": [
 "foundation"
+],
+"0x2690330": [
+"foundation"
+],
+"0x26904d0": [
+"foundation"
+],
+"0x2690710": [
+"exchange"
+],
+"0x269baf0": [
+"action-wire"
 ],
 "0x26a13f0": [
 "foundation"
@@ -1167,6 +1317,18 @@
 "0x277e780": [
 "foundation"
 ],
+"0x2878430": [
+"foundation"
+],
+"0x28785d0": [
+"action-wire"
+],
+"0x2878860": [
+"foundation"
+],
+"0x28dca60": [
+"action-wire"
+],
 "0x292c6f0": [
 "foundation"
 ],
@@ -1216,7 +1378,7 @@
 "l1-shared"
 ],
 "0x292d8b0": [
-"evm"
+"assets"
 ],
 "0x292dbb0": [
 "foundation"
@@ -1275,6 +1437,12 @@
 "0x2b406d0": [
 "foundation"
 ],
+"0x2b94dd0": [
+"foundation"
+],
+"0x2bc44a0": [
+"dex-registry"
+],
 "0x2c7bbe0": [
 "foundation"
 ],
@@ -1329,8 +1497,12 @@
 "0x2c7d5b0": [
 "staking"
 ],
-"0x2c7ee90": [],
-"0x2c7f100": [],
+"0x2c7ee90": [
+"node-runtime"
+],
+"0x2c7f100": [
+"foundation"
+],
 "0x2c81010": [
 "foundation"
 ],
@@ -1368,7 +1540,7 @@
 "orderbook"
 ],
 "0x2d4a140": [
-"risk"
+"orderbook"
 ],
 "0x2d4a160": [
 "node-runtime"
@@ -1401,7 +1573,7 @@
 "action-wire"
 ],
 "0x2d4a650": [
-"risk"
+"orderbook"
 ],
 "0x2d4a6f0": [
 "evm"
@@ -1525,7 +1697,7 @@
 "foundation"
 ],
 "0x38db780": [
-"storage"
+"evm"
 ],
 "0x38db7e0": [
 "foundation"
@@ -1575,6 +1747,18 @@
 "0x3bd13c0": [
 "action-wire"
 ],
+"0x3bd70a0": [
+"action-wire"
+],
+"0x3bd7330": [
+"foundation"
+],
+"0x3bd74d0": [
+"foundation"
+],
+"0x3c31740": [
+"action-wire"
+],
 "0x3c4c590": [
 "foundation"
 ],
@@ -1600,7 +1784,7 @@
 "l1-shared"
 ],
 "0x3c4d290": [
-"evm"
+"assets"
 ],
 "0x3c4d2b0": [
 "fees"
@@ -1649,6 +1833,18 @@
 ],
 "0x3d09c10": [
 "foundation"
+],
+"0x3d43700": [
+"action-wire"
+],
+"0x3d438a0": [
+"foundation"
+],
+"0x3d43ae0": [
+"action-wire"
+],
+"0x3d4f010": [
+"dex-registry"
 ],
 "0x3d52790": [
 "foundation"
@@ -1875,6 +2071,12 @@
 "0x4440200": [
 "foundation"
 ],
+"0x4440630": [
+"foundation"
+],
+"0x44a0eb0": [
+"dex-registry"
+],
 "0x44db560": [
 "consensus"
 ],
@@ -1882,7 +2084,7 @@
 "foundation"
 ],
 "0x44dc030": [
-"risk"
+"orderbook"
 ],
 "0x44dc1b0": [
 "foundation"
@@ -1891,7 +2093,7 @@
 "evm"
 ],
 "0x44dc490": [
-"risk"
+"orderbook"
 ],
 "0x44dc530": [
 "orderbook"
@@ -1958,6 +2160,18 @@
 ],
 "0x4682a90": [
 "foundation"
+],
+"0x468d150": [
+"foundation"
+],
+"0x468d390": [
+"action-wire"
+],
+"0x468d530": [
+"action-wire"
+],
+"0x46aefe0": [
+"dex-registry"
 ],
 "0x46dd930": [
 "foundation"
@@ -2039,6 +2253,12 @@
 ],
 "0x48722a0": [
 "foundation"
+],
+"0x4d69c50": [
+"foundation"
+],
+"0x4d69e90": [
+"action-wire"
 ],
 "0x4d9bfc0": [
 "exchange"
@@ -2137,13 +2357,13 @@
 "foundation"
 ],
 "0x50d93e0": [
-"storage"
+"evm"
 ],
 "0x50f0580": [
 "foundation"
 ],
 "0x51ad190": [
-"serialization"
+"action-wire"
 ],
 "0x51ad310": [
 "orderbook"
@@ -2164,7 +2384,7 @@
 "risk"
 ],
 "0x51ad7e0": [
-"risk"
+"orderbook"
 ],
 "0x51ad840": [
 "foundation"
@@ -2182,7 +2402,7 @@
 "foundation"
 ],
 "0x51adb50": [
-"risk"
+"orderbook"
 ],
 "0x51adc10": [
 "risk"
@@ -2206,6 +2426,12 @@
 "foundation"
 ],
 "0x525fae0": [
+"foundation"
+],
+"0x5355940": [
+"action-wire"
+],
+"0x5355bd0": [
 "foundation"
 ],
 "0x53d5830": [
@@ -2239,6 +2465,9 @@
 "foundation"
 ],
 "0x53db600": [
+"foundation"
+],
+"0x5469f60": [
 "foundation"
 ],
 "0x5613a00": [
@@ -2281,7 +2510,7 @@
 "fees"
 ],
 "0x5616b50": [
-"storage"
+"node-runtime"
 ],
 "0x5616b70": [
 "foundation"
@@ -2309,6 +2538,12 @@
 ],
 "0x57a7080": [
 "foundation"
+],
+"0x57c2bc0": [
+"foundation"
+],
+"0x57c2e00": [
+"action-wire"
 ],
 "0x57d1010": [
 "transport"
@@ -2404,7 +2639,7 @@
 "assets"
 ],
 "0x5a2ef30": [
-"evm"
+"assets"
 ],
 "0x5a2f070": [
 "orderbook"
@@ -2472,7 +2707,9 @@
 "0x5a4bf10": [
 "foundation"
 ],
-"0x5a6dd30": [],
+"0x5a6dd30": [
+"node-runtime"
+],
 "0x5b08f10": [
 "evm"
 ],

@@ -11,6 +11,13 @@ description = "Unified node #115 Cargo workspace and independently authored hl-n
 action-dispatch = { path = "../action-dispatch" }
 action-wire = { path = "../action-wire" }
 bincode-fork = { path = "../bincode-fork" }
+reth-chainspec = { path = "../reth-chainspec" }
+reth-ethereum-forks = { path = "../reth-ethereum-forks" }
+reth-rpc-server-types = { path = "../reth-rpc-server-types" }
+hyper-fork = { path = "../hyper-fork" }
+hyper-tls-fork = { path = "../hyper-tls-fork" }
+reth-rpc-eth-types = { path = "../reth-rpc-eth-types" }
+revm-precompile = { path = "../revm-precompile" }
 node115-risk-available-margin = { package = "probe", path = "../node115-risk-available-margin" }
 bridge = { path = "../bridge" }
 chrono = { path = "../node115-base/vendor/chrono-0.4.38", default-features = false }
@@ -24,13 +31,17 @@ info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
 node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
 node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
-net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream"] }
+net-utils = { path = "../net-utils", features = ["async-tcp", "channels", "peer-stream", "tcp-client", "tcp-reports", "profiled-lock"] }
 node-runtime = { path = "../node-runtime" }
 node115-abci = { path = "../node115-abci" }
 node115-abci-checkpoint-replay-fixture = { path = "../node115-abci-checkpoint-replay-fixture" }
 node115-locus-scalar-root = { path = "../node115-locus-scalar-root" }
 node115-assets = { path = "../node115-assets" }
-node115-base = { path = "../node115-base" }
+node115-token-id = { path = "../node115-token-id" }
+node115-token-name-gate = { path = "../node115-token-id/name-gate" }
+# Long-lived tasks end through the #115 supervision path (RE-012-worker-completion-115).
+node115-base = { path = "../node115-base", features = ["tokio-supervision"] }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "rt-multi-thread", "sync", "time"] }
 node115-certificate-caller = { path = "../node115-certificate-caller" }
 node115-cli-validators = { path = "../node115-cli-validators" }
 node115-client-block-success = { path = "../node115-client-block-success" }
@@ -48,6 +59,8 @@ node115-startup-output = { path = "../node115-startup-output" }
 secp256k1 = { path = "../node115-consensus/vendor/secp256k1-0.29.0", features = ["recovery"] }
 serde = { path = "../node-runtime/vendor/serde-1.0.229", features = ["derive"] }
 serde_json = { path = "../global-constants/vendor/serde_json-1.0.152" }
+# `.rmp` order snapshots (RE-012-i11361-l4-snapshot-replies).
+rmp-serde = { path = "../node-runtime/vendor/rmp-serde-1.3.0" }
 # ValidatorConfig.key uses the fixed-hash decoder of #115 0x4ef71b0 (RE-012-i3927-validator-config-policy).
 impl-serde = { path = "../node115-risk-outcome-rmp/vendor/impl-serde-0.4.0" }
 vaults = { path = "../vaults" }
@@ -135,18 +148,36 @@ node115-entropy-provider = { path = "../node115-entropy-provider" }
 node115-overflow-event = { path = "../node115-overflow-event" }
 node115-read-admission = { path = "../node115-l1-block-number-precompile/admission" }
 node115-vaults-field-visitors = { path = "../node115-vaults-field-visitors" }
+# Dial peers from the address that this node listens on.
+socket2 = "=0.6.5"
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# Outgoing HTTPS/TLS client via OpenSSL (RE-002 #11387: adds libssl.so.3 and libcrypto.so.3).
+native-tls = "=0.2.12"
+tokio = { version = "=1.53.1", default-features = false, features = ["net", "io-util", "rt"] }
+tokio-native-tls = "=0.3.1"
+
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-# Bind separate IPv4 source addresses to exercise per-address admission.
-socket2 = "=0.6.5"
+# Certificates of the loopback server in tests/http_client.rs.
+openssl = "=0.10.73"
+
+[features]
+# Off in normal builds and releases. Wraps the live EVM store in a test double
+# whose next reset fails, for tests/supervised_follower_fault.rs only.
+fault-injection = []
+
+[[test]]
+name = "supervised_follower_fault"
+required-features = ["fault-injection"]
 
 [profile.release]
 opt-level = 3
 overflow-checks = true
 codegen-units = 16
-lto = false
+lto = "thin"
 panic = "unwind"
+strip = "symbols"
 
 # Keep the locked gossip config codecs buildable with an empty Cargo registry.
 [patch.crates-io]
@@ -183,12 +214,12 @@ lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
 parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
 parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
 scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
-smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }
+smallvec = { path = "vendor/smallvec-1.13.2" }
 
 # Offline resolution for net-utils async transport features (async-tcp, channels, peer-stream).
 anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
-bytes = { path = "../net-utils/vendor/bytes-1.12.2" }
-futures-core = { path = "../net-utils/vendor/futures-core-0.3.34" }
+bytes = { path = "../node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+futures-core = { path = "vendor/futures-core-0.3.31" }
 futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
 futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
 mio = { path = "../net-utils/vendor/mio-1.2.5" }
@@ -196,13 +227,18 @@ pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
 pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
 socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
 tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
+getrandom = { path = "../net-utils/vendor/getrandom-0.2.17" }
+ppv-lite86 = { path = "../net-utils/vendor/ppv-lite86-0.2.21" }
+rand = { path = "../net-utils/vendor/rand-0.8.5" }
+rand_chacha = { path = "../net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "../net-utils/vendor/rand_core-0.6.4" }
 tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
 zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
 
 # Native RocksDB recovery (RE-009), vendored for empty-registry offline builds.
 bindgen = { path = "../node115-db/vendor/bindgen-0.65.1" }
 bitflags = { path = "../node115-db/vendor/bitflags-1.3.2" }
-bzip2-sys = { path = "../node115-db/vendor/bzip2-sys-0.1.13+1.0.8" }
+bzip2-sys = { path = "vendor/bzip2-sys-0.1.12+1.0.8" }
 cexpr = { path = "../node115-db/vendor/cexpr-0.6.0" }
 clang-sys = { path = "../node115-db/vendor/clang-sys-1.9.1" }
 glob = { path = "../node115-db/vendor/glob-0.3.4" }
@@ -223,7 +259,24 @@ regex-automata = { path = "../node115-db/vendor/regex-automata-0.4.19" }
 regex-syntax = { path = "../node115-db/vendor/regex-syntax-0.8.12" }
 rocksdb = { path = "../node115-db/vendor/rocksdb-0.21.0" }
 rustc-hash = { path = "../node115-db/vendor/rustc-hash-1.1.0" }
+# node115-base tokio-supervision (rustc-hash 2.1.1 beside bindgen's 1.1.0).
+rustc-hash-2-1-1 = { package = "rustc-hash", path = "../node115-base/vendor/rustc-hash-2.1.1" }
+tracing = { path = "../node115-base/vendor/tracing-0.1.41" }
+tracing-core = { path = "vendor/tracing-core-0.1.34" }
 shlex-1-3-0 = { package = "shlex", path = "../node115-db/vendor/shlex-1.3.0" }
 syn-2-0-119 = { package = "syn", path = "../node115-l1-block-number-precompile/vendor/syn-2.0.119" }
 vcpkg = { path = "../node115-db/vendor/vcpkg-0.2.15" }
 zstd-sys = { path = "../node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0" }
+
+# Outgoing HTTPS/TLS client via OpenSSL (RE-002 #11387), vendored for empty-registry offline builds.
+bitflags-2-13-2 = { package = "bitflags", path = "../node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+foreign-types = { path = "vendor/foreign-types-0.3.2" }
+foreign-types-shared = { path = "vendor/foreign-types-shared-0.1.1" }
+log = { path = "vendor/log-0.4.35" }
+native-tls = { path = "vendor/native-tls-0.2.12" }
+once_cell = { path = "../node115-db/vendor/once_cell-1.21.4" }
+openssl = { path = "vendor/openssl-0.10.73" }
+openssl-macros = { path = "vendor/openssl-macros-0.1.1" }
+openssl-probe = { path = "vendor/openssl-probe-0.1.5" }
+openssl-sys = { path = "vendor/openssl-sys-0.9.109" }
+tokio-native-tls = { path = "vendor/tokio-native-tls-0.3.1" }

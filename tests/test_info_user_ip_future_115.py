@@ -157,6 +157,20 @@ class InfoUserIpFutureTests(unittest.TestCase):
         # first entry of the 0x616454 table retargeted into the ebp span (0x2e3f810)
         self._rejects(self._patch(0x616454, struct.pack('<i', 0x2e3f810 - 0x616454)))
 
+    def test_jump_table_non_qword_target_rejected(self):
+        # Entries are signed disp32 offsets from the table base: an
+        # entry of -2**31 lands below zero, which is not an address
+        # the native jump can take. It used to flow into the
+        # evidence as a negative hex target instead of refusing,
+        # unlike rip_target's qword-target check.
+        broken = self._patch(0x616454, struct.pack('<i', -(1 << 31)))
+        with self.assertRaisesRegex(ValueError, 'qword addresses'):
+            packet.jump_table(broken, 0x616454, 4)
+        self._rejects(broken)
+        # The genuine table still decodes to in-range targets.
+        self.assertTrue(all(0 <= t < 1 << 64 for t in
+                            packet.jump_table(self.data, 0x616454, 4)))
+
 
 
     def test_respelled_fde_fields_refuse(self):
@@ -182,6 +196,32 @@ class InfoUserIpFutureTests(unittest.TestCase):
             self.assertEqual(
                 packet.extent([good[0], respell(good[1], field)], 0x1008),
                 (0x1000, 0x1010))
+
+
+class InfoUserIpFutureSurrogateRender1815Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1815(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1},
+                    {'a': ['\udfff']}, {'a': ('\ud800',)}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('sections', lambda: packet.read_va(b'\x90', 0x1000, 1)), ('read_va', lambda: packet.fixed(b'\x90', 0x1000, '90')), ('json', lambda: packet.render({'a': 1})), ('struct', lambda: packet.relative_relocations(b''))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

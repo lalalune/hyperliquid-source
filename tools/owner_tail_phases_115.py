@@ -46,7 +46,8 @@ product windows, this packet pins everything after 0x5f105a0):
     +0xc88 = 1, +0xc90 = +0xc98 = 0, +0xca0 = 0x3f800000 (1.0f),
     +0xca8 = +0xcb0 = 0, +0xcb8 = ffffffffffffffff00000000
     0000000000, +0xcc8 = ffffffffffffff000000000000000000,
-    +0xcd8 = +0xce8 = +0xcf8 = 0, +0xd08 = 0; then it calls the
+    +0xcd8 = +0xce8 = +0xcf8 = 0 (16 bytes each), +0xd08 = 0;
+    then it calls the
     +0xd10 table init 0x5f0b420 (merged ground, shared-table-
     resize) and the once-flag helper 0x5f07490.
   * The +0xd10 table (built by 0x5f0b420, merged ground) holds
@@ -125,6 +126,7 @@ class LengthError(Exception):
 
 # --- Constants pinned from the binary -------------------------------------
 
+import math
 import struct
 
 NODE115_DIGEST = (
@@ -403,8 +405,11 @@ class Control:
     def release(self):
         """The shared release: counts exactly {1,1} take the
         inline dispose+destroy path; otherwise the use count is
-        decremented and a drop to 0 use calls the destroy
-        dispatch. Returns "disposed", "dispatch" or "kept"."""
+        decremented and a drop from 1 to 0 calls 0x5d35070
+        (_M_release_last_use_cold): invoke dispose (+0x10),
+        re-read and decrement the 32-bit weak count at +0x0c,
+        and invoke destroy (+0x18) when old_weak == 1.
+        Returns "disposed", "dispatch" or "kept"."""
         counts = self.mem.read_qword(self.addr + 0x08)
         if counts == CONTROL_COUNTS:
             self.mem.write_qword(self.addr + 0x08, 0)
@@ -414,6 +419,11 @@ class Control:
         old_use = self.use
         self.mem.write_u32(self.addr + 0x08, (old_use - 1) & 0xFFFFFFFF)
         if old_use == 1:
+            self.dispose()
+            old_weak = self.weak
+            self.mem.write_u32(self.addr + 0x0C, (old_weak - 1) & 0xFFFFFFFF)
+            if old_weak == 1:
+                self.destroy()
             return "dispatch"
         return "kept"
 
@@ -422,6 +432,10 @@ class Control:
 
     def destroy(self):
         self.destroyed = True
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
 
 def _double_from_u64(value):
@@ -456,7 +470,11 @@ def prologue_helper(mem, dest, options, arg4):
     writes.append((0x00, arg4[0x10]))
     factor = struct.unpack("<d", struct.pack("<Q", arg4[0x18]))[0]
     product = _double_from_i64(arg4[0x00]) * factor
-    scaled = int(product)  # cvttsd2si truncates toward zero
+    # 0x5f0728a: cvttsd2si %xmm0,%rsi yields 0x8000000000000000 on NaN/Inf/out-of-range.
+    if not math.isfinite(product) or product < -(1 << 63) or product >= (1 << 63):
+        scaled = 1 << 63
+    else:
+        scaled = int(product)  # cvttsd2si truncates toward zero
     value20 = (scaled << 3) & 0xFFFFFFFF
     mem.write_u32(dest + 0x08, value20)
     writes.append((0x08, value20))
@@ -486,25 +504,31 @@ def prologue_helper(mem, dest, options, arg4):
 
 
 def region_init(mem, owner, arg4_first, arg9):
-    """Phase A (0x5f105a0..0x5f10766): zero owner+0xa60..0xc38
-    with the self-pointer fields, +0xa60 = 1, +0xa80 =
-    *(arg4), +0xc20 = +0xc28 = arg9."""
+    """Phase A (0x5f105a0..0x5f10766): zero the owner+0xa60..0xc38
+    fields with the self-pointer fields, +0xa60 = 1, +0xa80 =
+    *(arg4), +0xc20 = +0xc28 = arg9. Only the stored widths are
+    written: the gaps between fields keep the bytes _Znwm
+    returned."""
     mem.write_byte(owner + 0xA60, 1)
     for off in range(0xA68, 0xA80):
         mem.write_byte(owner + off, 0)
     mem.write_qword(owner + 0xA80, arg4_first)
-    for off in range(0xA88, 0xAA0):
-        mem.write_byte(owner + off, 0)
+    mem.write_u16(owner + 0xA88, 0)     # 0x5f10603: mov %cx
+    mem.write_qword(owner + 0xA90, 0)
+    mem.write_u32(owner + 0xA98, 0)     # 0x5f10615: movl
     mem.write_qword(owner + 0xAA0, owner + 0xAB0)
     mem.write_qword(owner + 0xAA8, 0)
-    mem.write_byte(owner + 0xAB0, 0)
-    for off in range(0xAB1, 0xAC0):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xAB0, 0)    # 0x5f1062a: movb
     mem.write_qword(owner + 0xAC0, owner + 0xAD0)
     mem.write_qword(owner + 0xAC8, 0)
-    mem.write_byte(owner + 0xAD0, 0)
-    for off in range(0xAD1, 0xB38):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xAD0, 0)    # 0x5f1063c: movb
+    mem.write_bytes(owner + 0xAE0, bytes(16))
+    mem.write_qword(owner + 0xAF0, 0)
+    mem.write_u32(owner + 0xAF8, 0)     # 0x5f1064e: movl
+    mem.write_bytes(owner + 0xB00, bytes(16))
+    mem.write_qword(owner + 0xB10, 0)
+    mem.write_bytes(owner + 0xB18, bytes(16))
+    mem.write_qword(owner + 0xB28, 0)
     mem.write_u32(owner + 0xB38, 0)
     mem.write_qword(owner + 0xB40, 0)
     mem.write_qword(owner + 0xB48, owner + 0xB38)
@@ -516,16 +540,12 @@ def region_init(mem, owner, arg4_first, arg9):
     mem.write_u16(owner + 0xBCC, 0)
     mem.write_qword(owner + 0xBD0, owner + 0xBE0)
     mem.write_qword(owner + 0xBD8, 0)
-    mem.write_byte(owner + 0xBE0, 0)
-    for off in range(0xBE1, 0xBF0):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xBE0, 0)    # 0x5f10706: movb
     mem.write_byte(owner + 0xBF0, 0)
     mem.write_u32(owner + 0xBF4, 0)
     mem.write_qword(owner + 0xBF8, owner + 0xC08)
     mem.write_qword(owner + 0xC00, 0)
-    mem.write_byte(owner + 0xC08, 0)
-    for off in range(0xC09, 0xC18):
-        mem.write_byte(owner + off, 0)
+    mem.write_byte(owner + 0xC08, 0)    # 0x5f10730: movb
     mem.write_qword(owner + 0xC18, 0)
     mem.write_qword(owner + 0xC20, arg9)
     mem.write_qword(owner + 0xC28, arg9)
@@ -538,8 +558,9 @@ def elem_ctor_ok(rc):
     if type(rc) is not int:
         raise ValueError('elem_ctor_ok requires exact int rc')
     """0x60d5880: pthread_rwlock_init return codes 0, 0x10 and
-    0x6e are accepted; anything else prints and aborts."""
-    return rc in ELEM_RWLOCK_OK
+    0x6e are accepted (0x60d58a1 test $0xffffffef,%eax / 0x60d58a8
+    cmp $0x6e,%eax); anything else prints and aborts."""
+    return (rc & 0xFFFFFFFF) in ELEM_RWLOCK_OK
 
 
 def element_array(mem, owner, count, gate_byte, elem_ctor):
@@ -550,6 +571,9 @@ def element_array(mem, owner, count, gate_byte, elem_ctor):
     address. Returns (begin, end, cap); raises LengthError
     when count exceeds the guard. A zero gate byte or a zero
     count leaves the triple null."""
+    # 0x5f106d8 cmpb $0x0,0x31(%rbx); 0x5f10776 mov 0x38(%rbx),%rax; cmp/jb (u64).
+    gate_byte &= 0xFF
+    count &= 0xFFFFFFFFFFFFFFFF
     if gate_byte == 0 or count == 0:
         mem.write_qword(owner + ARRAY_BEGIN_OFF, 0)
         mem.write_qword(owner + ARRAY_END_OFF, 0)
@@ -588,8 +612,10 @@ def tail_init(mem, owner, options, arg4):
     mem.write_qword(owner + 0xCB0, 0)
     mem.write_bytes(owner + 0xCB8, TAIL_CONST_CB8)
     mem.write_bytes(owner + 0xCC8, TAIL_CONST_CC8)
+    # 0x5f108fa, 0x5f10905, 0x5f1090c: movups %xmm0 stores 16 bytes
+    # at each offset, so +0xcd8..+0xd08 is zeroed without gaps.
     for off in (0xCD8, 0xCE8, 0xCF8):
-        mem.write_qword(owner + off, 0)
+        mem.write_bytes(owner + off, bytes(16))
     mem.write_qword(owner + 0xD08, 0)
     return owner
 
@@ -597,21 +623,23 @@ def tail_init(mem, owner, options, arg4):
 def small_install_gate(field20, field30, fieldc58):
     if type(field20) is not int or type(field30) is not int or type(fieldc58) is not int:
         raise ValueError('small_install_gate requires exact int fields')
-    """The +0xc60 rebuild gate: small iff (+0x20 != 0) and
-    (+0xc58 != 0 or +0x30 != 0)."""
-    return field20 != 0 and (fieldc58 != 0 or field30 != 0)
+    """The +0xc60 rebuild gate: small iff (+0x20 u32 != 0) and
+    (+0xc58 u64 != 0 or +0x30 u8 != 0) (owner.txt 0x5f10925,
+    0x5f10933, 0x5f10bd0)."""
+    return ((field20 & 0xFFFFFFFF) != 0
+            and ((fieldc58 & 0xFFFFFFFFFFFFFFFF) != 0 or (field30 & 0xFF) != 0))
 
 
 def descriptor_size(value20):
     if type(value20) is not int:
         raise ValueError('descriptor_size requires exact int value20')
-    """0x61c26f0: the arena allocation size and the stored
-    count for a given owner+0x20 input. Returns (n, size)
-    with n = 4*ceil(value20/256) and size = 32*ceil(value20/
-    256) + 31."""
-    ceil = -(-value20 // 256) if value20 > 0 else 0
-    n = 4 * ceil
-    size = 32 * ceil + 31
+    """0x61c26f0 (with ecx=6 -> r10d=256, rbp=32, r11d=31): 32-bit
+    unsigned arithmetic (0x61c26fe mov %edx,%esi; 0x61c273b..0x61c275a)."""
+    u32 = value20 & 0xFFFFFFFF
+    ceil = ((u32 + 255) & 0xFFFFFFFF) // 256
+    alloc_base = (ceil * 32) & 0xFFFFFFFF
+    n = alloc_base >> 3
+    size = (alloc_base + 31) & 0xFFFFFFFF
     return n, size
 
 
@@ -642,7 +670,7 @@ def once_predicate(mem, owner, slot15_returns=(0, 0)):
     two slot-15 call results (both 0 in the binary: slot 15 is
     `endbr64; xor %eax,%eax; ret`). Stores +0xcd0 and returns
     the boolean."""
-    total = slot15_returns[0] + slot15_returns[1] + mem.read_qword(owner + 0xA00)
+    total = (slot15_returns[0] + slot15_returns[1] + mem.read_qword(owner + 0xA00)) & 0xFFFFFFFFFFFFFFFF
     mem.write_qword(owner + 0xCD0, total)
     h = mem.read_qword(owner + OWNER_ALIGNED_OFF)
     a = mem.read_qword(owner + 0xA80)
@@ -655,9 +683,10 @@ def once_predicate(mem, owner, slot15_returns=(0, 0)):
     base = mem.read_qword(owner + 0xE8)
     shift = mem.read_u32(owner + 0xF0) & 63  # shl uses cl & 63
     count = 1 << shift
-    total_sum = mem.read_qword(owner + 0x9F8)
+    # 0x5f073e2 (add %rdx,%rdi) and 0x5f073ee (add %rdi,%r9) wrap modulo 2**64.
+    total_sum = mem.read_qword(owner + 0x9F8) & 0xFFFFFFFFFFFFFFFF
     for i in range(count):
-        total_sum += mem.read_qword(base + i * 64 + 0x38)
+        total_sum = (total_sum + mem.read_qword(base + i * 64 + 0x38)) & 0xFFFFFFFFFFFFFFFF
     return total_sum < (h >> 2)
 
 
@@ -691,7 +720,7 @@ def install_table(mem, owner, table, log_k, entries):
                   BIG_CONTROL_SIZE, CACHE_OBJECT_SIZE)
     smalls = []
     releases = []
-    n = 1 << log_k
+    n = 1 << (log_k & 63)  # 0x5f1099b: shl %cl,%rax uses cl & 63
     for i in range(n):
         entry_addr = table + i * TABLE_ENTRY_SIZE
         small_addr = mem.alloc(SMALL_CONTROL_SIZE)
@@ -704,7 +733,7 @@ def install_table(mem, owner, table, log_k, entries):
         old = entries.get(i)
         mem.write_qword(entry_addr, big_addr + 0x10)
         mem.write_qword(entry_addr + 0x08, small_addr)
-        if old is not None:
+        if not _is_null_qword(old):
             releases.append(old.release())
         else:
             releases.append(None)
@@ -728,4 +757,7 @@ def caller_args(base, arg2, arg3):
     *(base)). `base` is a dict of the caller's object fields;
     rdi is the fresh 0xd20-byte owner and is the return value,
     not an argument here."""
-    return (base[0x40], base[0x368], arg2, base[0x8E0], arg3, base[0x00])
+    # 0x5d8ca33 / 0x5ed08a8: mov (%reg),%eax loads 32 bits and
+    # zero-extends before the push.
+    return (base[0x40], base[0x368], arg2, base[0x8E0], arg3,
+            base[0x00] & 0xFFFFFFFF)

@@ -18,12 +18,21 @@ def digest(data):
 
 def fixture():
     source = TEST.read_bytes()
-    trace = TRACE.read_bytes()
-    if digest(source) != "773fc57ecd7421d61b5e2af875929d63de27f1daaf7ce326322d710442a0d732":
+    # These reports were captured on traces A..I, the header and first 321 steps
+    # of the file. Trace J (91 later steps) is outside this packet's observations.
+    trace = b"".join(TRACE.read_bytes().splitlines(keepends=True)[:322])
+    if digest(source) != "9e7612a8536c93d521a79af44dca1a56b2eb1313dfa829f756d62c102a9231f0":
         raise ValueError("integration test drift")
     if digest(trace) != "b6e290278c6f049e2b47ceba4d8f6977168055c9572d78510cdee146fdf3bb8c":
         raise ValueError("trace drift")
     text = source.decode()
+    # The second test replays RE-008-i3926-pair23-A-mempool. Drop it here.
+    first, last = "#[test]\nfn restricted_admission_and_commit_reclassification()", "fn check_trace("
+    full = "check_trace(TRACE, 412);"
+    if [text.count(s) for s in (first, last, full)] != [1, 1, 1]:
+        raise ValueError("step count")
+    text = text[:text.index(first)] + text[text.index(last):]
+    text = text.replace(full, "check_trace(TRACE, 321);")
     site = "checked += 1;"
     if text.count(site) != 1:
         raise ValueError("checkpoint")

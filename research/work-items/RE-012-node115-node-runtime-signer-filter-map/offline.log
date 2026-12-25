@@ -1,0 +1,16 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-012-node115-node-runtime-signer-filter-map/verify.py --rebuild
+RE-012-node115-node-runtime-signer-filter-map Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2024 --crate-type=staticlib -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj signers.rs
+{"bindings": [{"destination": "0x64e4f48", "offset": 46, "symbol": "signer_of"}, {"destination": "0x5a4a6f0", "offset": 139, "symbol": "_ZN4core3ptr35drop_in_place$LT$signers..Error$GT$17h1d278f246efe3b41E.llvm.14612106880349373761"}], "comparison": {"bytes": 161, "equal_non_relocation_bytes": 153, "non_relocation_bytes": 153, "non_relocation_difference_offsets": [], "raw_difference_offsets": [46, 47, 48, 139, 140, 141], "raw_equal": false, "raw_equal_bytes": 155, "relocation_bytes": 8, "relocation_qualified": true}, "end": 94577249, "name": "validator signer filter_map closure", "relocations": [{"addend": -4, "kind": 9, "offset": 46, "width": 4}, {"addend": -4, "kind": 4, "offset": 139, "width": 4}], "source_body_sha256": "06c3e1a1682f655b5c8033bb7872a31f74dd37a7391d70b7d9af5a9b908a339d", "start": 94577088, "target_body_sha256": "79833d74eb19133bd986d9066d1556ae61aa546a46b60257aded51aa0571c521"}
+Rejected all 161 single-byte target mutations, including both destinations
+Rejected 'key: Address' -> 'key: &Address' 144 f23d2664fc5ba367fddcc54e1c33ef66912450e1eac4d7668e0026892f9b98db
+Rejected '    B(Box<Error>),\n    T(String, String, Vec<String>),\n    O(Option<Box<[u8]>>, String),\n    M(BTreeMap<u64, String>),\n' -> '' 216 721fea0a611caf0eab0e383eefb562c712f1a825b4801a743f64fc11c118e137
+Rejected 'Last = 0x1a1' -> 'Last = 0x1a0' 161 3052d7f15ecddfdfabed3fe0c5ad9140086fb46d4ecfaa9db5c0da2fba0081b9
+OK
+$ grep -h 06c3e1a168 parts lists (shape census, all workers)
+0x5a321c0	0x5a32261	161	nearest first-party	06c3e1a168
+$ caller strings: bytes at 0x4415f1 referenced by lea at 0x5a70adb in the grand-caller 0x5a70660 (calls collect 0x5ba2240, which calls the closure at 0x5ba2289 and 0x5ba255c)
+b')unexpected validator and signer changes: '

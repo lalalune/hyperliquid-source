@@ -1,0 +1,10 @@
+$ python3 -B research/work-items/RE-010-i3924-validator-stream-inner/verify.py
+two offline rebuilds identical: sha256 9ede5a4a11674ddc42b97bcc0fd8000ebf8bd9ce1e86e3ce1167f0db046772f7
+0x2befe20 node 712 B, rebuilt 714 B (0371642a664fa3d9), node-only [], rebuilt-only ['jmp L']
+0x54ccc20 node 712 B, rebuilt 714 B (414ec7cb63948423), node-only [], rebuilt-only ['jmp L']
+0x54cc950 node 712 B, rebuilt 714 B (5450f3539efca7d7), node-only [], rebuilt-only ['jmp L']
+OK: 3 FDEs at the documented 714/712 B residual; 447 single-bit corruptions rejected
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ grep -c registry+ research/work-items/RE-010-i3924-validator-stream-inner/crate/Cargo.lock
+0

@@ -20,7 +20,7 @@ Observations ([offline.log](offline.log))
 | --- | ---: | ---: |
 | `.rodata` | 113 (58 start with printable text, 55 do not) | 113 |
 | `.data.rel.ro` | 27 (13 vtable-shaped, 13 with a `.rodata` pointer in slot 0, 1 other) | 27 |
-| `.got` | 44 (42 used by `call`, 2 only by `mov`) | 0 |
+| `.got` | 44 (42 used by `call`, 2 only by `mov`) | 0 (code pointers and imports, see below) |
 | `.text` | 21 (function addresses taken with `lea`) | code windows, not data |
 
 The original [offline log](offline.log) predates the data registrations.
@@ -31,7 +31,14 @@ added 24 tables and 26 other read-only objects. The
 [diagnostic comparison](../RE-005-i3907-serialization-diagnostic-objects/)
 covers the remaining 33 read-only destinations, 12 panic Locations
 and the 48-byte PadAdapter vtable. All three updates used
-`refs.py --write` to refresh only the `covered_by` column.
+`refs.py --write` to refresh only the `covered_by` column. The check compares every column except
+`covered_by`, so a later data window elsewhere no longer fails it; the last
+block of the offline log is the check on 2026-12-22 (113 of 113 .rodata and
+27 of 27 .data.rel.ro destinations covered).
+
+The 44 `.got` slots are not data objects: the
+[call-target closure](../RE-005-node115-serialization-call-target-closure/README.md) resolves 42 through
+`R_X86_64_RELATIVE` to function starts that all have windows, and 2 are the glibc imports `memcpy` and `memcmp`.
 
 Inferences at the initial inventory
 ------------------------------------------

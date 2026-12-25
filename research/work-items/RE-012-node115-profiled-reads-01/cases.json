@@ -1,0 +1,31 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50"
+ },
+ "cases": [
+  {"address": "0x2a42560", "symbol": "r_2a42560$", "component": "info-api", "label": "word +0x10 of a three-word state"},
+  {"address": "0x2a49610", "symbol": "^_RNC.*r_2a49610", "component": "info-api", "label": "two-table reply for one flag", "bindings": {"5model6tables$": "0x2667140", "drop_in_place.*6Tables": "0x29ef790"}},
+  {"address": "0x4fbd410", "symbol": "r_4fbd410$", "component": "foundation", "label": "counter at +0x28 of the chain"},
+  {"address": "0x4fbde20", "symbol": "r_4fbde20$", "component": "foundation", "label": "leading word and f64 of a 0x40-byte state"},
+  {"address": "0x4fc1160", "symbol": "r_4fc1160$", "component": "node-runtime", "label": "word +0x38 of a 0x40-byte state"},
+  {"address": "0x4fc5d70", "symbol": "^_RNC.*r_4fc5d70", "component": "node-runtime", "label": "state check through 0x4dfe6d0", "bindings": {"5model5check$": "0x4dfe6d0"}},
+  {"address": "0x4fc7980", "symbol": "^_RNC.*r_4fc7980", "component": "consensus", "label": "whole-state inequality", "bindings": {"5model.*4Four.*PartialEq2eq$": "0x4e06630", "5model.*5Three.*PartialEq2eq$": "0x52409f0"}},
+  {"address": "0x4fc7f80", "symbol": "r_4fc7f80$", "component": "node-runtime", "label": "cached 40-byte snapshot", "bindings": {"5model6cached$": "0x4fbac40", "drop_in_place.*8Snapshot": "0x4f30670"}},
+  {"address": "0x4fc8640", "symbol": "^_RNC.*r_4fc8640", "component": "node-runtime", "label": "home node gate", "bindings": {"5model9home_gate$": "0x4faca70"}},
+  {"address": "0x4fc8bd0", "symbol": "r_4fc8bd0$", "component": "node-runtime", "label": "ordered map clone", "bindings": {"5clone13clone_subtree": "0x521b4d0", "BTreeMapmAyj2_E.*4Drop4drop": "0x5242510", "^anon\\.[0-9a-f]+\\.7\\.llvm": "0x64a3eb8", "option13unwrap_failed$": "0x1680c10"}}
+ ]
+}

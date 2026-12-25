@@ -40,6 +40,10 @@ pub unsafe fn check(r: &Input, pair: usize, state: &SpotClearinghouse) -> (u64, 
     (n, tail)
 }
 
+#[rustfmt::skip]
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
+
 #[cfg(test)]
 fn lots(wei: u64, token: usize, _: &SpotMeta) -> u64 {
     assert_eq!(token, 7);

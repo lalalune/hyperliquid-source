@@ -1,0 +1,163 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 57438480,
+   "end": 57439440,
+   "target_body_sha256": "312b08137c57d45c07492b940c5d75115f984dfcc8a2264bde691a0311e65e13",
+   "source_length": 960,
+   "source_body_sha256": "5c090d9ef42c0397fbba8e25c6636c60e615eda88fbdfe14429d8ba3c455d8d0",
+   "symbol": "_ZN22trading_state_encoders7staking1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..staking..ValidatorState$GT$9serialize17haa4196f7c13441abE",
+   "relocations": [
+    {
+     "offset": 341,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 484,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 618,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 629,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 712,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 745,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 785,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 825,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 867,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 907,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 943,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 341,
+     "kind": 4,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hfacc62ee5df6fa89E",
+     "node": "0x41982e0"
+    },
+    {
+     "offset": 473,
+     "kind": 9,
+     "symbol": "_ZN22trading_state_encoders3hex10to_hex_raw17h2cf9ac87dd51dea1E",
+     "slot": "0x64e4d08",
+     "node": "0x2eabb50"
+    },
+    {
+     "offset": 484,
+     "kind": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17hb067f462d3f97aadE",
+     "node": "0x41c6610"
+    },
+    {
+     "offset": 618,
+     "kind": 9,
+     "symbol": "_ZN22trading_state_encoders3hex10to_hex_raw17h2cf9ac87dd51dea1E",
+     "slot": "0x64e4d08",
+     "node": "0x2eabb50"
+    },
+    {
+     "offset": 629,
+     "kind": 4,
+     "symbol": "_ZN3rmp6encode3str9write_str17hb067f462d3f97aadE",
+     "node": "0x41c6610"
+    },
+    {
+     "offset": 712,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": 745,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": 785,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": 825,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": 867,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": 907,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    },
+    {
+     "offset": 943,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h581e8ea5a829f14fE",
+     "node": "0x43bd910"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 960,
+    "raw_equal_bytes": 922,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 912,
+    "equal_non_relocation_bytes": 912,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "staking ValidatorState::serialize for a rmp_serde Serializer (derived Serialize; calls rmp write_str 0x41c6610; fields delegations: L1Map<User, Wei>, hot_user, cold_user in the harness model), only caller 0x41c36f8"
+  }
+ ]
+}

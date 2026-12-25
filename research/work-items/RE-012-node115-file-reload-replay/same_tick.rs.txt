@@ -1,0 +1,8 @@
+#[test]
+fn same_tick_paths() {
+    let first = Fixture::new();
+    first.stamp(UNIX_EPOCH);
+    let second = Fixture::new();
+    assert_ne!(first.0, second.0, "clock collision");
+    assert!(TrackedFile::<u64>::load_config(second.0.clone(), |_| panic!("unexpected decode")).is_err());
+}

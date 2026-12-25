@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 
 RESULTS = []
 
@@ -169,6 +170,14 @@ _spec.loader.exec_module(TOOL_MOD)
 
 
 class CheckExactTests(unittest.TestCase):
+    def test_packet_checks(self):
+        # The TestCase routes this file to unittest, which never runs main().
+        try:
+            status = main()
+        except SystemExit as stop:
+            status = stop.code
+        self.assertFalse(status, "packet checks failed")
+
     def test_check_exact_bool_and_str(self):
         for condition in (1, 0, "false", "", None, [1]):
             with self.assertRaisesRegex(TypeError, "exact bool condition and str message"):

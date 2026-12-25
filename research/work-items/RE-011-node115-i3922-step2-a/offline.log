@@ -1,0 +1,51 @@
+RE-011-node115-i3922-step2-a #3922 Linux x86-64 #115
+python3 -B research/work-items/RE-011-node115-i3922-step2-a/replay.py
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64 Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+clean serial build 1
+
+running 4 tests
+test tests::frame_sizes_and_absent_without_runtime ... ok
+test tests::queued_resume_and_cancellation ... ok
+test tests::selectors_preserve_both_rows_and_missing_height ... ok
+test tests::worker_error_crosses_both_layers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x2a0bf50 / 894 B: object 821, prior 821, placed 894, fields 19
+0x2a191e0 / 967 B: object 857, prior 909, placed 967, fields 28
+0x29e6c90 / 235 B: object 207, prior 227, placed 235, fields 7
+0x29ec2f0 / 95 B: object 87, prior 91, placed 95, fields 2
+0x29f5570 / 50 B: object 42, prior 46, placed 50, fields 2
+same two GOT destinations at 0x3d545e0, redirecting the reader call fails
+PASS 2241 raw flips, 58 omissions, 58 redirects by +1, 10 length changes
+PASS 14 alternate bindings, 172 LSDA bytes, 4 cleanup paths
+integrated selector 915 vs 894, direct reader and two drop references confirmed
+local Arc control 233 vs 235, two PLT32 fields, rejected
+clean serial build 2
+
+running 4 tests
+test tests::frame_sizes_and_absent_without_runtime ... ok
+test tests::queued_resume_and_cancellation ... ok
+test tests::selectors_preserve_both_rows_and_missing_height ... ok
+test tests::worker_error_crosses_both_layers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+0x2a0bf50 / 894 B: object 821, prior 821, placed 894, fields 19
+0x2a191e0 / 967 B: object 857, prior 909, placed 967, fields 28
+0x29e6c90 / 235 B: object 207, prior 227, placed 235, fields 7
+0x29ec2f0 / 95 B: object 87, prior 91, placed 95, fields 2
+0x29f5570 / 50 B: object 42, prior 46, placed 50, fields 2
+same two GOT destinations at 0x3d545e0, redirecting the reader call fails
+PASS 2241 raw flips, 58 omissions, 58 redirects by +1, 10 length changes
+PASS 14 alternate bindings, 172 LSDA bytes, 4 cleanup paths
+integrated selector 915 vs 894, direct reader and two drop references confirmed
+PASS 17/17 identical consumer CGU objects, both comparisons match records.json

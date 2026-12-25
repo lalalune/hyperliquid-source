@@ -1,0 +1,41 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3  trial155/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 pyelftools 0.33
+llc
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+opt
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+First replay
+    Finished `release` profile [optimized] target(s) in 8.16s
+16 codegen units, 763/872 direct, 761/761 literals, 10 worker references qualify
+scheduler 0x1601430 299 vs 665
+scheduler 0x15e6140 279 vs 279
+12 codegen units, 763/872 direct, 761/761 literals, 10 worker references qualify
+scheduler 0x1601430 665 vs 665
+scheduler 0x15e6140 269 vs 279
+Rejected 761 literal flips, 27 omissions, 3 TLS instruction flips
+Reproduced both sampler sections, traced monitor and crash watcher with early-cse and gvn
+92dd9b68d0729388edc960b59896ff2744635441d850d23ae19f331080ee8bff bodies.bin
+06190852526bc9a261eeeaa00e327cc4d21349796c9940170ea01d595e62cbdf records.json
+Separate directory replay
+    Finished `release` profile [optimized] target(s) in 5.65s
+16 codegen units, 763/872 direct, 761/761 literals, 10 worker references qualify
+scheduler 0x1601430 299 vs 665
+scheduler 0x15e6140 279 vs 279
+12 codegen units, 763/872 direct, 761/761 literals, 10 worker references qualify
+scheduler 0x1601430 665 vs 665
+scheduler 0x15e6140 269 vs 279
+Rejected 761 literal flips, 27 omissions, 3 TLS instruction flips
+Reproduced both sampler sections, traced monitor and crash watcher with early-cse and gvn
+92dd9b68d0729388edc960b59896ff2744635441d850d23ae19f331080ee8bff bodies.bin
+06190852526bc9a261eeeaa00e327cc4d21349796c9940170ea01d595e62cbdf records.json

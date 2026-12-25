@@ -1,0 +1,272 @@
+{
+  "allocator_calls": {
+    "alloc": 104,
+    "free": 18,
+    "realloc": 59
+  },
+  "arms_not_entered": [
+    "0x3ec6117",
+    "0x3ec933a"
+  ],
+  "asset_order": [
+    15,
+    18,
+    17,
+    35,
+    21,
+    13,
+    14,
+    0,
+    26,
+    5,
+    16,
+    30,
+    24,
+    10,
+    2,
+    6,
+    20,
+    36,
+    38,
+    37,
+    33,
+    8,
+    9,
+    28,
+    7,
+    12,
+    19,
+    34,
+    4,
+    27,
+    31,
+    1,
+    22,
+    11,
+    3,
+    23,
+    32,
+    29,
+    25,
+    39
+  ],
+  "functions": {
+    "0x3ddd030": {
+      "end": "0x3ddd0d2",
+      "sha256": "56d8e7710c71217c4824450af0bebc813aadddae1a080902ad6e7ec9247f1795"
+    },
+    "0x3ec5ea0": {
+      "end": "0x3ec626b",
+      "sha256": "300ce239354253a9d979bcb4d1ca2dd0d938061cd8a85afc907939f1955ec2ec"
+    },
+    "0x3ec8f90": {
+      "end": "0x3ec9405",
+      "sha256": "1a552ba5733f196801fa3a97ca605094e7c58f447129a8bf2d86bb9cfe2f1279"
+    },
+    "0x3edd8e0": {
+      "end": "0x3ede081",
+      "sha256": "ef3212d21d612f11ce22f213af00c6de0b72039cab887e01b4c54c602fc2f3e8"
+    },
+    "0x3ee4340": {
+      "end": "0x3ee4ae1",
+      "sha256": "11ad212739b8060e8888738516e0d02c3bf4f37966780dfa0b77b61793561e44"
+    },
+    "0x43bd550": {
+      "end": "0x43bd639",
+      "sha256": "0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd"
+    },
+    "0x4483bb0": {
+      "end": "0x448446f",
+      "sha256": "5693bd16b549026d484bd5cec399db79dde75fde56ccb1a5f076bd16f9195d7e"
+    },
+    "0x44875a0": {
+      "end": "0x4487901",
+      "sha256": "cdddde3878c0d1ed742001c84cc8540250017865ec5d76cee7da93677302dfb2"
+    }
+  },
+  "mutations": [
+    {
+      "at": "0x3ec6099",
+      "change": "lea rax,[rbx+rbx] -> [rbx+rax]: twice the row count",
+      "original": 27,
+      "outcome": "stopped: vector-full: ['realloc:144>7056'] 98 3 16 11 3",
+      "replacement": 3,
+      "vector": "vector-full"
+    },
+    {
+      "at": "0x3ec60c8",
+      "change": "row size 72 -> 64 in the grow call",
+      "original": 72,
+      "outcome": "stopped: vector-full: ['realloc:144>256'] 4 3 16 11 3",
+      "replacement": 64,
+      "vector": "vector-full"
+    },
+    {
+      "at": "0x3ec60b4",
+      "change": "cmp rax,1 -> cmp rax,2 at the exact-fit test",
+      "original": 1,
+      "outcome": "stopped: vector-full: ['realloc:144>216'] 3 3 16 11 3",
+      "replacement": 2,
+      "vector": "vector-full"
+    },
+    {
+      "at": "0x3ec60b6",
+      "change": "jbe -> ja at the exact-fit test",
+      "original": 134,
+      "outcome": "stopped: vector-full: ['realloc:144>216'] 3 3 16 11 3",
+      "replacement": 135,
+      "vector": "vector-full"
+    },
+    {
+      "at": "0x3edd92f",
+      "change": "shr rcx,1 -> shl rcx,1: half the capacity",
+      "original": 233,
+      "outcome": "stopped: undecodable opcode 0xf at 0x3edda69",
+      "replacement": 225,
+      "vector": "table-full-8"
+    },
+    {
+      "at": "0x3edd9e7",
+      "change": "lea rsi,[r13*8+15] -> [r13*4+15]: bytes of row numbers",
+      "original": 237,
+      "outcome": "stopped: table-full-8: ['alloc:96', 'free:88'] 8 8 16 6 8",
+      "replacement": 173,
+      "vector": "table-full-8"
+    },
+    {
+      "at": "0x3edde79",
+      "change": "shr r10,57 -> shr r10,56: the slot tag",
+      "original": 57,
+      "outcome": "stopped: table-full-8 lookup 100",
+      "replacement": 56,
+      "vector": "table-full-8"
+    },
+    {
+      "at": "0x3edde16",
+      "change": "mov r10,[r15+rax*8+0x38] -> +0x30: the stored hash",
+      "original": 56,
+      "outcome": "stopped: table-full-8 lookup 100",
+      "replacement": 48,
+      "vector": "table-full-8"
+    },
+    {
+      "at": "0x3ddd074",
+      "change": "add rsi,17 -> add rsi,16: freed size",
+      "original": 17,
+      "outcome": "stopped: free of a tracked block 0x600040240 87",
+      "replacement": 16,
+      "vector": "table-full-8"
+    },
+    {
+      "at": "0x3edd94c",
+      "change": "add r13,4 -> add r13,8: smallest tables",
+      "original": 4,
+      "outcome": "stopped: table-full-4: ['alloc:124', 'free:52'] 4 4 12 3 4",
+      "replacement": 8,
+      "vector": "table-full-4"
+    },
+    {
+      "at": "0x3ec916f",
+      "change": "imul rax,rbp,0x70 -> 0x68: user row size on append",
+      "original": 112,
+      "outcome": "stopped: read outside every mapping: 0x0",
+      "replacement": 104,
+      "vector": "users"
+    },
+    {
+      "at": "0x3ee438f",
+      "change": "shr rcx,1 -> shl rcx,1: half the capacity",
+      "original": 233,
+      "outcome": "stopped: undecodable opcode 0xf at 0x3ee44c9",
+      "replacement": 225,
+      "vector": "users"
+    },
+    {
+      "at": "0x3ee48d9",
+      "change": "shr r10,57 -> shr r10,56: the slot tag",
+      "original": 57,
+      "outcome": "stopped: user lookup 0",
+      "replacement": 56,
+      "vector": "users"
+    },
+    {
+      "at": "0x3ee4871",
+      "change": "imul rax,rax,0x70 -> 0x68: user row size on rehash",
+      "original": 112,
+      "outcome": "stopped: user lookup 1",
+      "replacement": 104,
+      "vector": "users"
+    }
+  ],
+  "reached": [
+    "0x3ddd030",
+    "0x3ec5ea0",
+    "0x3ec8f90",
+    "0x3edd8e0",
+    "0x3ee4340",
+    "0x43bd550",
+    "0x4483bb0",
+    "0x44875a0"
+  ],
+  "same_size_rehash_stops": [
+    "0x3edda69"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sites": {
+    "0x3ddd096": {
+      "bytes": "ff2504247002",
+      "meaning": "jmp [0x64df4a0]"
+    },
+    "0x3ec6096": {
+      "bytes": "488d041b",
+      "meaning": "lea rax,[rbx+rbx]: twice the row count"
+    },
+    "0x3ec609a": {
+      "bytes": "49bfc7711cc7711cc701",
+      "meaning": "movabs r15,0x1c71c71c71c71c7: most 72-byte rows"
+    },
+    "0x3ec60b1": {
+      "bytes": "4883f801",
+      "meaning": "cmp rax,1: one row or none takes the exact-fit arm"
+    },
+    "0x3ec60b5": {
+      "bytes": "0f8617010000",
+      "meaning": "jbe 0x3ec61d2"
+    },
+    "0x3ec60c0": {
+      "bytes": "41b808000000",
+      "meaning": "mov r8d,8: row alignment"
+    },
+    "0x3ec60c6": {
+      "bytes": "41b948000000",
+      "meaning": "mov r9d,0x48: row size"
+    },
+    "0x3ec60d5": {
+      "bytes": "e876744f00",
+      "meaning": "call 0x43bd550"
+    },
+    "0x3ec6117": {
+      "bytes": "ff152b026202",
+      "meaning": "call [0x64e6348]"
+    },
+    "0x3ec9064": {
+      "bytes": "ff15e6d16102",
+      "meaning": "call [0x64e6250]"
+    },
+    "0x43bd5cb": {
+      "bytes": "ff15b71f1202",
+      "meaning": "call [0x64df588]"
+    }
+  },
+  "slots": {
+    "0x64df480": "0x6355830",
+    "0x64df4a0": "0x635de30",
+    "0x64df588": "0x635a7a0",
+    "0x64e6248": "0x43bc360",
+    "0x64e6250": "0x3ee4340",
+    "0x64e6348": "0x43bc2f0"
+  },
+  "steps": 246497,
+  "vectors": 183,
+  "vectors_sha256": "dd39520bf582e2058c7ef1fc6f5f18fbbc668c99831104f3d9e5883f44bcbe9d"
+}

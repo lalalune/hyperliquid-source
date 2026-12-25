@@ -162,6 +162,10 @@ def _xxh3_avalanche(h):
 
 
 def _mix16b(data, data_off, secret, sec_off, seed):
+    # The seed is a native qword: a bool spelling aliases seed 1
+    # and an int subclass can substitute its own reflected
+    # add/sub results for the secret-word arithmetic below.
+    seed = _exact(seed, "seed")
     lo = _u64(data, data_off) ^ ((_u64(secret, sec_off) + seed) & M64)
     hi = _u64(data, data_off + 8) ^ ((_u64(secret, sec_off + 8) - seed) & M64)
     return _mul128_fold64(lo, hi)
@@ -202,6 +206,7 @@ def xxh3_len_129to240(data, seed=0):
 # --- Independent reference: same model, loop form. ---
 
 def _ref_mix16b(data, off, secret, sec_off, seed):
+    seed = _exact(seed, "seed")
     lo = _u64(data, off) ^ ((_u64(secret, sec_off) + seed) & M64)
     hi = _u64(data, off + 8) ^ ((_u64(secret, sec_off + 8) - seed) & M64)
     return _mul128_fold64(lo, hi)
@@ -238,6 +243,10 @@ def _read_binary():
 
 def verify_binary(blob):
     """Hash the body and byte-compare the default secret table."""
+    # Snapshot an exact buffer first: a bytes subclass could
+    # spell the hashed slices through __getitem__ while holding
+    # different bytes, and non-buffer spellings crashed raw.
+    blob = _bytes(blob, "binary")
     for name, start, end, target in FUNCTIONS:
         body = blob[start - 0x1000:end - 0x1000]
         got = hashlib.sha256(body).hexdigest()

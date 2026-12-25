@@ -1,0 +1,29 @@
+writer 1 CGUs 1266 bytes, match False
+writer 16 CGUs 1137 bytes, match True
+c1 length 139 matches 1 windows
+c16 length 139 matches 1 windows
+RE-001-node115-foundation-paramtype-display a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+window 0x16a1660 0x16a16eb bytes 139 outside relocations 111 raw equal 111 relocation fields 7
+  referenced functions 5 defined by the build 3 with the body of the compiled function 2
+    0x169cb40 True <String as Display>::fmt
+    0x169d050 False <Writer>::write_for_abi
+    0x63f0a50 None _Unwind_Resume
+    0x635de30 None _rjem_sdallocx
+    0x1680500 True write
+control c16 length 139 bytes differing outside relocations 2 first at 0xb
+
+[1/1] test_foundation_paramtype_display_115.py
+test_callees (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_callees) ... ok
+test_record (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_record) ... ok
+test_record_owner (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_record_owner) ... ok
+test_registry (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_registry) ... ok
+test_reject_changed_bytes (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_reject_changed_bytes) ... ok
+test_writer_corruption (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_writer_corruption) ... ok
+test_writer_partitions (test_foundation_paramtype_display_115.ParamTypeDisplayTests.test_writer_partitions) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.638s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

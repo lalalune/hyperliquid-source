@@ -37,7 +37,7 @@ pub struct St {
 #[inline(never)]
 pub fn amounts(meta: &Meta, st: &St, n: u64) -> Vec<u64> {
     (0..n)
-        .map(|i| meta.dex * 10000 + i)
+        .map(|i| crate::asset::pdi::encode(meta.dex, i))
         .map(|a| st.book.get(&a).copied().unwrap_or(0))
         .collect()
 }

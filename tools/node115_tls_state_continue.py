@@ -44,6 +44,10 @@ def fail(msg):
 
 
 def ok(msg):
+    # A non-str message (123, None) was recorded as a passed
+    # check unchecked, so the pass record itself was malformed.
+    if type(msg) is not str:
+        raise ValueError('ok requires exact str message')
     print("PASS:", msg)
 
 
@@ -123,7 +127,7 @@ def raw_call_scan(data, lo, hi, target):
     base_off = va_to_off(lo)
     buf = data[base_off:va_to_off(hi)]
     e8 = e9 = 0
-    for i in range(len(buf) - 5):
+    for i in range(len(buf) - 4):
         op = buf[i]
         if op not in (0xE8, 0xE9):
             continue

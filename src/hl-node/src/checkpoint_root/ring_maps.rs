@@ -1,5 +1,5 @@
 //! Ordered Address maps, using native ring spans or separate tree columns.
-mod trees;
+pub(super) mod trees;
 use node115_abci::abci_hash::{Blake3Hasher, ReductionNode, ReductionRow, blake3_hash};
 use node115_rmp_ring_slices::ring_slices;
 use std::{

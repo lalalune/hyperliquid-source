@@ -114,3 +114,5 @@ these separately. Native linkage, further callees, complete data,
 vtable ownership and the storage denominator remain open. No gate
 change. Next test whether moving summary allocation into the record
 crate also recovers the bridge and row consumer in one compilation.
+
+Lock pin updated 2026-12-23: `build.sh` now pins `src/node115-db/checkpoint-hash/Cargo.lock` at SHA-256 `266993296cf556d10ac6f4516786e25c915538c3d0eab2bc2d6395c0d706cd28`. The old pin (`444bb4a9...`) failed after `68ab6f85a1` moved `cpufeatures` from 0.3.1 to 0.3.2 and added `libc`. With the new lock the rebuild still binds every window of this packet by code equality outside relocation fields (see the `--build-sh` rows in [unwind-sweep-storage offline.log](../RE-002-i11364-unwind-sweep-storage/offline.log)).

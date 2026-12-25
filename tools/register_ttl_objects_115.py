@@ -139,6 +139,7 @@ ONCE_CONTROL = 0x65093A8
 REGISTER_FN = 0x62069F0
 REGISTER_MANAGER = 0x6201000
 REGISTER_INVOKER = 0x6200A30
+REGISTER_TYPEINFO = 0x64D9380
 CREATOR = 0x6208290
 CREATOR_COLD = 0x62080A4
 REGISTER_HELPER = 0x5FF8260  # pinned by PR #4028
@@ -238,11 +239,13 @@ class GrowableVector:
 class StdFunction:
     """A libstdc++ std::function over a stateless lambda: 16 bytes
     of functor storage (all zeros here), a manager at +0x10 and
-    an invoker at +0x18.  Manager ops (pinned by PR #4028):
-    0 stores the typeinfo address at *to; 1 stores from at *to
-    (functor clone); 2 and 3 return False with no memory effect
-    (the effective clone is the bitwise pair copy; destroy is a
-    no-op for stateless lambdas)."""
+    an invoker at +0x18.  Manager ops (0x6201000, 0x62009a0,
+    0x62009d0, 0x6200a00): 0 stores the typeinfo address at *to;
+    1 stores the source address itself at *to
+    (``mov %rsi,(%rdi)``); 2 copies the functor qword *from to
+    *to in the register manager 0x6201000 only (0x620101d) and is
+    a no-op in the three creator managers; 3 and every other op
+    are no-ops.  All of them return with eax zeroed."""
 
     def __init__(self, functor, manager, invoker, typeinfo,
                  target=None):
@@ -261,19 +264,20 @@ class StdFunction:
         return self.target(*args)
 
     def manager_call(self, to, from_, op):
+        # edx: `test %edx,%edx` / `cmp $0x1,%edx` / `cmp $0x2,%edx`.
+        op &= 0xFFFFFFFF
         if op == 0:
             to[0] = self.typeinfo
-            return True
-        if op == 1:
+        elif op == 1:
+            to[0] = from_
+        elif op == 2 and self.manager == REGISTER_MANAGER:
             to[0] = from_[0]
-            return True
-        if op in (2, 3):
-            return False
-        raise ValueError("unknown manager op %d" % op)
+        # Every path leaves through `xor %eax,%eax; ret`.
+        return False
 
     def clone(self):
-        """Bitwise copy of the (manager, invoker) pair; the
-        manager op 2 call the compiler emits is a no-op."""
+        """Bitwise copy of the (manager, invoker) pair; manager
+        op 2 copies the functor (a no-op for the creators)."""
         # The clone is the same std::function value, so it keeps
         # the bound target invoke() dispatches to; dropping it
         # made every clone raise "no target bound" instead.
@@ -301,10 +305,35 @@ class OutSlot:
     def install(self, new):
         old = self.ptr
         self.ptr = new
-        if old is not None:
+        if not _is_null_ptr(old):
             old.destroy_via_d1()
             self.disposed.append(old)
         return new
+
+
+MASK64 = (1 << 64) - 1
+
+
+def _i32(value, name="ttl"):
+    # Signed 32-bit int parameter (ctor-cff 0x62057be mov %esi,0x20(%rdi);
+    # ctor-cf 0x6202a43 mov %esi,0x30(%rdi)).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _u32_mode(mode):
+    # PatternEntry element mode is uint32_t at +0x20 (elem-match 0x61f8280 /
+    # str-match 0x61f8430 compare 32-bit %eax/%ecx).
+    if type(mode) is not int:
+        raise ValueError("mode must be an exact integer")
+    return mode & 0xFFFFFFFF
+
+
+def _is_null_ptr(ptr):
+    # 64-bit pointer test (ctor-cf 0x6202a36 test %rcx,%rcx; cmove %rax,%rcx).
+    return ptr is None or (type(ptr) is int and (ptr & MASK64) == 0)
 
 
 # --- records ----------------------------------------------------------
@@ -329,50 +358,126 @@ class PatternEntry:
         self.pointer = 0
         self.elements = []
 
-    def matches(self, name):
-        """Matcher per PR #3983 (str-match 0x61f8430 +
-        elem-match 0x61f8280): an empty +0x58 vector means
-        exact match only (flag not checked); otherwise the
-        query must start with the pattern, every element must
-        match in sequence, and the tail is decided by the last
-        element's mode (2: reach the end; 3/4: remainder after
-        an optional '-' is digits / dotted digits with at least
-        one digit; other modes accept)."""
+    def _elem_match(self, pos, query, mode, element):
+        """Per-element matcher 0x61f8280. Returns the new position,
+        or -1 on failure. Mode 2: the element must occur AT pos.
+        Modes 0/1: string::find from pos+1 (or pos+1 directly when
+        element is empty, 0x61f82b6). Mode 3: like 0/1 but the gap
+        (after an optional '-') must be all ASCII digits. Mode 4:
+        like 3 but the gap may contain at most one '.' and must
+        hold at least one ASCII digit."""
+        mode = _u32_mode(mode)
+        qlen = len(query)
+        elen = len(element)
+        # 0x61f8290..0x61f8297: lea (%rsi,%rbp,1),%rbx; cmp %rbx,%r8; jb -1
+        if ((pos & MASK64) + elen) & MASK64 > qlen:
+            return -1
+        if mode == 2:
+            # 0x61f83c2..0x61f83c5: cmp %r12,%r13; jb __throw_out_of_range_fmt
+            if pos > qlen:
+                raise ValueError("pos out of range")
+            if query[pos:pos + elen] == element:
+                return pos + elen
+            return -1
+        # 0x61f82af..0x61f82b9: empty element skips string::find -> pos + 1
+        start = pos + 1
+        if elen == 0:
+            found = start
+        else:
+            found = query.find(element, start)
+        if found < 0:
+            return -1
+        if mode in (3, 4):
+            gap = query[pos:found]
+            body = gap[1:] if gap.startswith("-") else gap
+            if mode == 3:
+                if not body or not body.isascii() or not body.isdigit():
+                    return -1
+            else:  # mode 4
+                if not body or body.count(".") > 1:
+                    return -1
+                digits = body.replace(".", "", 1)
+                if not digits or not digits.isascii() or not digits.isdigit():
+                    return -1
+        return found + elen
+
+    def _match_candidate(self, candidate, name, plen=None):
+        """Per-candidate matcher 0x61f8430 + elem-match 0x61f8280:
+        - Empty +0x58 vector (0x61f8580): plen == len(name) and
+          candidate == name, without checking flag.
+        - Non-empty +0x58 vector with plen == len(name) (0x61f845c
+          -> 0x61f8550): requires (flag & 0xFF) != 0 and
+          candidate == name, skipping element matching.
+        - Otherwise (0x61f8465..0x61f84d1): requires
+          len(name) >= ((pointer & MASK64) + plen) & MASK64, prefix
+          comparison over r12 = min(len(name), plen) with r12 ==
+          len(candidate), then every element in sequence from
+          pos = plen, and the tail decided by the last element's
+          mode (2: pos == len(name); else pos <= len(name), mode != 0
+          requires pos < len(name), modes 3/4 check optional '-' +
+          ASCII digits / at most one '.' and at least one digit)."""
+        qlen = len(name)
+        clen = len(candidate)
+        plen = clen if plen is None else (plen & MASK64)
         if not self.elements:
-            return name == self.pattern
-        if not name.startswith(self.pattern):
+            return plen == qlen and clen == qlen and name == candidate
+        if plen == qlen:
+            # 0x61f845c..0x61f845f -> 0x61f8550..0x61f8579: cmpb $0, 0x48(%rdi)
+            if (int(self.flag) & 0xFF) == 0:
+                return False
+            return clen == qlen and name == candidate
+        # 0x61f8465..0x61f846f: qlen >= (pointer + plen) mod 2^64
+        if qlen < (((self.pointer & MASK64) + plen) & MASK64):
             return False
-        pos = len(self.pattern)
-        for i, (text, mode) in enumerate(self.elements):
-            if i == 0:
-                prev_mode = 2
-            else:
-                prev_mode = self.elements[i - 1][1]
-            if prev_mode == 2:
-                if not name.startswith(text, pos):
-                    return False
-                pos += len(text)
-            elif prev_mode == 3:
-                if not name.startswith(text, pos):
-                    return False
-                pos += len(text)
-            else:
-                if not name.startswith(text, pos):
-                    return False
-                pos += len(text)
-        tail = name[pos:]
-        last_mode = self.elements[-1][1]
+        # 0x61f8475..0x61f84d1: prefix memcmp over min(min(qlen, plen), clen)
+        r12 = qlen if qlen < plen else plen
+        cmp_len = r12 if r12 < clen else clen
+        if cmp_len and name[:cmp_len] != candidate[:cmp_len]:
+            return False
+        if r12 != clen:
+            return False
+        # 0x61f8444: pos starts at plen; element 0 uses initial mode 2.
+        pos = plen
+        mode = 2
+        for text, elem_mode in self.elements:
+            pos = self._elem_match(pos, name, mode, text)
+            if pos < 0:
+                return False
+            mode = elem_mode
+        last_mode = _u32_mode(self.elements[-1][1])
         if last_mode == 2:
-            return tail == ""
+            return pos == qlen
+        # 0x61f85a3..0x61f85b2: pos > qlen always fails; pos == qlen
+        # fails for every mode other than 0.
+        if qlen < pos:
+            return False
+        if last_mode != 0 and pos == qlen:
+            return False
+        tail = name[pos:]
         if last_mode in (3, 4):
             if tail.startswith("-"):
                 tail = tail[1:]
             if last_mode == 3:
                 return tail.isascii() and tail.isdigit() and len(tail) > 0
-            parts = tail.split(".")
-            return (len(parts) > 0
-                    and all(p.isascii() and p.isdigit() and p for p in parts))
+            # 0x61f8640..0x61f866e: a second '.' fails, any other
+            # byte must be a digit, and at least one digit is
+            # needed; the '.' may lead or trail.
+            digits = tail.replace(".", "", 1)
+            return digits.isascii() and digits.isdigit() and tail.count(".") <= 1
         return True
+
+    def matches(self, name):
+        """PatternEntry::Matches 0x61f8670: first checks the
+        primary pattern at +0x08 with stored +0x28 pattern_length
+        (0x61f868f..0x61f869a); on a miss, walks the +0x30
+        sub_patterns vector (0x61f86a3..0x61f86da) calling
+        0x61f8430 on each alternate prefix with its own length."""
+        if self._match_candidate(self.pattern, name, self.pattern_length):
+            return True
+        for sub in self.sub_patterns:
+            if self._match_candidate(sub, name, len(sub)):
+                return True
+        return False
 
 
 class FactoryEntry:
@@ -397,7 +502,7 @@ class FactoryEntry:
         """D2: install the base vtable, call manager(op 3) when
         non-null (a no-op here), delete the PatternEntry via
         its D0 (vtable slot 1)."""
-        if self.manager is not None:
+        if not _is_null_ptr(self.manager):
             StdFunction(self.functor, self.manager, self.invoker,
                         self.creator["typeinfo"]).destroy()
         self.pattern_entry = None
@@ -540,7 +645,7 @@ class TtlCompactionFilterFactory(TtlObject):
                  wrapped_cb=None):
         super().__init__(FILTER_FACTORY_VTABLE,
                          FILTER_FACTORY_TYPEINFO, FILTER_FACTORY_SIZE)
-        self.ttl = ttl
+        self.ttl = _i32(ttl, "ttl")
         self.clock = clock
         self.wrapped = wrapped
         self.wrapped_cb = wrapped_cb
@@ -565,9 +670,9 @@ class TtlCompactionFilter(TtlObject):
                  owned=None):
         super().__init__(FILTER_VTABLE, FILTER_TYPEINFO,
                          FILTER_SIZE)
-        self.filter = filter_ if filter_ is not None else owned
+        self.filter = owned if _is_null_ptr(filter_) else filter_
         self.owned = owned
-        self.ttl = ttl
+        self.ttl = _i32(ttl, "ttl")
         self.clock = clock
         for name, option_global in FILTER_OPTIONS:
             field = "ttl" if name == "TTL" else "filter"
@@ -693,10 +798,7 @@ def register_ttl_objects(registry=None):
     library = ObjectLibrary(LIBRARY_NAME)
     registry.append_library(library)
     fn = StdFunction(CREATOR, REGISTER_MANAGER, REGISTER_INVOKER,
-                     "*Z18RegisterTtlObjectsEUlRKNSt7__cxx1112basic_"
-                     "stringIcSt11char_traitsIcESaIcEEEPSt10unique_"
-                     "ptrIN7rocksdb13MergeOperatorESt14default_"
-                     "deleteIS9_EEPS4_E_", target=_creator)
+                     REGISTER_TYPEINFO, target=_creator)
     fn.invoke(library, "")
     fn.destroy()
     return registry

@@ -34,10 +34,19 @@ or dereference on such inputs instead.
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d55110 tests +0x2c0 (0x5d5512e), +0x10 next (0x5d55181), and passes
+    +0x2f0/+0x18 to 0x5d4cfd0 (test %rdi,%rdi; je)."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -55,7 +64,7 @@ def _field(obj, name, what):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("%s is missing field %r" % (what, name))
+    raise ValueError("%s is missing field %s" % (what, name))
 
 
 STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
@@ -68,14 +77,14 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         kind = _field(self, "kind", "string field")
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         if kind != "heap":
             return None
         capacity = _field(self, "capacity", "string field")
@@ -93,13 +102,26 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
-def _check_string(field):
+def _check_string(field, heap_ids=None):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
-    field.delete_size()
+        raise ValueError("bad string field")
+    size = field.delete_size()
+    # One heap StringField spelled in two slots (two of the
+    # fifteen fields, or a node's str_a/str_b, or a node field
+    # and a top-level field) emitted its sized delete twice:
+    # the modelled fields are distinct std::string objects, so
+    # an aliased heap field is a double delete no destructor
+    # run produces. Inline fields emit no delete and stay
+    # shareable. Checked in the validation pass, before any
+    # delete is emitted.
+    if size is not None and heap_ids is not None:
+        if id(field) in heap_ids:
+            raise ValueError("aliased heap string field")
+        heap_ids.add(id(field))
+    return size
 
 
-def _check_list(head, seen):
+def _check_list(head, seen, heap_ids=None):
     # Explicit stack, not recursion on the child link: a child
     # chain deeper than Python's recursion limit used to raise
     # RecursionError during validation, so a well-formed deep
@@ -111,17 +133,18 @@ def _check_list(head, seen):
     while stack:
         kind, node = stack.pop()
         if kind == "after":
-            _check_string(_field(node, "str_b", "node"))
-            _check_string(_field(node, "str_a", "node"))
+            _check_string(_field(node, "str_b", "node"), heap_ids)
+            _check_string(_field(node, "str_a", "node"), heap_ids)
             stack.append(("list", _field(node, "next", "node")))
             continue
+        node = _null_to_none(node)
         if node is None:
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         label = _field(node, "label", "node")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (label,))
+            raise ValueError("cyclic tree at node")
         if type(label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
@@ -147,13 +170,13 @@ def _destroy_list(head, deletes, seen):
             deletes.append(("delete-node", label, NODE_SIZE))
             stack.append(("list", _field(node, "next", "node")))
             continue
+        node = _null_to_none(node)
         if node is None:
             continue
         if not isinstance(node, Node):
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r"
-                             % (_field(node, "label", "node"),))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
         stack.append(("after", node))
         stack.append(("list", _field(node, "child", "node")))
@@ -177,11 +200,12 @@ def destroy_object(obj):
             any(type(offset) is not int for offset in obj["strings"]):
         raise ValueError("strings must carry exactly the fifteen "
                          "string fields")
+    heap_ids = set()
     for offset in STRING_OFFSETS:
-        _check_string(obj["strings"][offset])
+        _check_string(obj["strings"][offset], heap_ids)
     seen = set()
-    _check_list(obj["teardown_list"], seen)
-    _check_list(obj["inline_list"], seen)
+    _check_list(obj["teardown_list"], seen, heap_ids)
+    _check_list(obj["inline_list"], seen, heap_ids)
     deletes = []
     seen = set()
     _destroy_list(obj["teardown_list"], deletes, seen)

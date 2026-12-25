@@ -1,0 +1,16 @@
+
+thread 'main' (79939) panicked at research/work-items/RE-001-i3925-vaults-membership/leaf-write/probe.rs:36:14:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Traceback (most recent call last):
+  File "research/work-items/RE-001-i3925-vaults-membership/leaf-split/replay.py", line 31, in <module>
+    check(cases, [(0x35064ec, 4, 5), (0x3506bdf, 0xe4, 0xe2)])
+  File "research/work-items/RE-001-i3925-vaults-membership/leaf-write/replay.py", line 97, in check
+    actual = subprocess.check_output(['work/vleaf/probe'], input=b''.join(inputs))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['work/vleaf/probe']' returned non-zero exit status 101.

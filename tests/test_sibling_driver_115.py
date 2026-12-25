@@ -6,6 +6,8 @@ prints ALL TESTS PASSED when every check passes.
 """
 
 import json
+from decimal import Decimal
+from fractions import Fraction
 import sys
 from pathlib import Path
 
@@ -224,6 +226,31 @@ def test_flag_native_byte_width():
         raise AssertionError("bool flag not rejected")
 
 
+def test_flag_refusal_is_static_for_exploding_repr():
+    class Exploding:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    # Lazy flag arm.
+    arg = {"inner": {"first": 1, "field20": 0}, "cb_arg": 0,
+           "flag": Exploding()}
+    try:
+        lazy_init(arg, lambda i, a: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr lazy flag not refused")
+    # Outer flag arm (read after refresh in drive()).
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(flag=Exploding())
+    try:
+        drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("exploding-repr outer flag not refused")
+
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -437,6 +464,52 @@ def test_respelled_field_keys_refuse():
         expect_refused(lambda: drive(outer, coll, 0, prepare, wrap,
                                      dispatch, refresh, cb),
                        "respelled driver field accepted")
+
+def test_lazy_first_refuses_inexact_numeric_spellings():
+    # [inner] is a qword pointer or an opaque token: a bool,
+    # int-subclass, float, complex, Decimal or Fraction spelling
+    # is neither. False/0.0/Decimal(0) compare as the null qword
+    # yet read as live, so the callback ran on a null slot even
+    # with field20 zero; refuse them like the sibling models.
+    class Zero(int):
+        pass
+
+    for bad in (False, True, Zero(0), Zero(7), 0.0, 1.5, 0j,
+                Decimal(0), Decimal(1), Fraction(0, 1),
+                Fraction(1, 1)):
+        seen = []
+        arg = {"inner": {"first": bad, "field20": 0},
+               "cb_arg": "x", "flag": 0}
+        try:
+            lazy_init(arg, lambda i, a: seen.append((i, a)))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact numeric first accepted: %r"
+                                 % (bad,))
+        assert seen == [] and arg["flag"] == 0
+        # The same spelling as the inner pointer itself refuses
+        # before the flag byte is read.
+        arg = {"inner": bad, "cb_arg": "x", "flag": 0}
+        try:
+            lazy_init(arg, lambda i, a: seen.append((i, a)))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact numeric inner accepted: %r"
+                                 % (bad,))
+        assert seen == [] and arg["flag"] == 0
+    # Exact-int wide-zero and opaque tokens keep their arms.
+    seen = []
+    arg = {"inner": {"first": 1 << 64, "field20": 0},
+           "cb_arg": "x", "flag": 0}
+    lazy_init(arg, lambda i, a: seen.append((i, a)))
+    assert seen == [] and arg["flag"] == 1
+    inner = {"first": "f", "field20": 0}
+    arg = {"inner": inner, "cb_arg": "x", "flag": 0}
+    lazy_init(arg, lambda i, a: seen.append((i, a)))
+    assert seen == [(inner, "x")] and arg["flag"] == 1
+
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]

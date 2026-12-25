@@ -73,7 +73,7 @@ class Xcr0LeafTests(unittest.TestCase):
         for va in [0x5cae3e0,0x5cae3e4,0x5cae3e8,0x5cae3ec]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'xcr0'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_consumer_pin_counterfactuals(self):
         # Mutations inside the consumer body are stopped by its pinned body
@@ -82,12 +82,12 @@ class Xcr0LeafTests(unittest.TestCase):
         for va in [0x5cae04c,0x5cae060,0x5cae065,0x5cae06d,0x5cae0c8]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_fde_record_control(self):
         fde=int(self.report['owners'][0]['frames']['fde']['va'],16)
         with self.assertRaisesRegex(ValueError,'FDE'):
-            subject.analyze(self.mutate(fde+8))
+            subject.analyze(bytes(self.mutate(fde+8)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -119,6 +119,21 @@ class ExactShapeTests(unittest.TestCase):
             subject._pin(b'xx\x31\xc9',10,8,'31c9','index clear')
         with self.assertRaises(ValueError):
             subject._pin(b'\x31\xc9',0,True,'31c9','index clear')
+        # base/va are native qword addresses: negative or >64-bit pairs
+        # have offset 0 and must not alias a pin at a real address, and
+        # an empty hexbytes/label pin must not pass vacuously.
+        for base,va,hexbytes,what in ((-2,-2,'31c9','index clear'),
+                                      (1<<64,1<<64,'31c9','index clear'),
+                                      ((1<<64)+0x5cae04c,(1<<64)+0x5cae04c,
+                                       '31c9','index clear'),
+                                      (0,0,'','index clear'),
+                                      (0,0,'31c9',''),
+                                      (0,0,'  ','index clear'),
+                                      (0,0,'31c9',' ')):
+            with self.assertRaises(ValueError):
+                subject._pin(b'\x31\xc9',base,va,hexbytes,what)
+        subject._pin(b'\x31\xc9',0,0,'31c9','index clear')
+        subject._pin(b'\xc3',(1<<64)-1,(1<<64)-1,'c3','ret')
         with self.assertRaises(ValueError):
             subject.analyze('image')
         with self.assertRaises(ValueError):

@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = ["sort_float88", "sort_ccc", "bin"]
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(companion, values(\"none\", \"few\", \"many\"))"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

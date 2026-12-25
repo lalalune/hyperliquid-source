@@ -1,0 +1,21 @@
+[workspace]
+
+[package]
+name = "p05_l1map616_collect"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+node115-base = { path = "../../../../src/node115-base" }
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 3

@@ -51,8 +51,40 @@ def F_and_callers():
     return F, collections.defaultdict(set, {va: F.callers[va] | data_callers[va] for va in set(F.callers) | set(data_callers)})
 
 
+def closures():
+    rows = (PACKET / 'closure-bodies.tsv').read_text().splitlines()[1:]
+    return [tuple(int(x, 16) for x in r.split('\t')[:4]) for r in rows]
+
+
+def typed_callees():
+    rows = (PACKET / 'typed-callees.tsv').read_text().splitlines()[1:]
+    return dict((int(r.split('\t')[0], 16), tuple(int(x, 16) for x in r.split('\t')[1:3])) for r in rows)
+
+
+def got_addends():
+    """R_X86_64_RELATIVE addend of every .got slot."""
+    from elftools.elf.elffile import ELFFile
+    with (ROOT / 'artifacts/node/115/hl-node').open('rb') as fh:
+        elf = ELFFile(fh)
+        got = elf.get_section_by_name('.got')
+        lo, hi = got['sh_addr'], got['sh_addr'] + got['sh_size']
+        return dict((r['r_offset'], r['r_addend']) for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
+                    if lo <= r['r_offset'] < hi and r['r_info_type'] == 8)
+
+
+def reaches(f, callee, got):
+    """f calls callee directly or through a .got slot that holds it."""
+    return (any(t == callee for _, _, t in f[4])
+            or any(k == 'branch' and got.get(t) == callee for _, k, t in f[5]))
+
+
+def chain_ok(callers, body, shim, helper, origin):
+    """The body has one caller (the shim), the shim one (the helper), the helper one (the origin)."""
+    return callers[body] == {shim} and callers[shim] == {helper} and callers[helper] == {origin}
+
+
 def build():
-    F, _ = F_and_callers()
+    F, all_callers = F_and_callers()
     data_callers = F.data_callers
     reg, own = registry(), owners()
     comp = lambda va, travel=True: collections.Counter(
@@ -81,7 +113,13 @@ def build():
             rows[va] = ['B', 'own-location-upward', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
         else:
             rows[va] = ['open', 'location-minority', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
+    for body, shim, helper, origin in closures():
+        if (body not in reg and body not in rows and rows.get(origin, [''])[0] in ('A', 'B')
+                and chain_ok(all_callers, body, shim, helper, origin)):
+            rows[body] = ['B', 'closure-body', 'origin %x via helper %x and shim %x' % (origin, helper, shim)]
     spread = {va for va, r in rows.items() if r[0] in ('A', 'B') and not elsewhere(va)}
+    typed, got = typed_callees(), got_addends()
+    first_party = lambda va: va in reg and reg[va]['component'] not in ('', None) and not reg[va].get('dependency')
     changed = True
     while changed:
         changed = False
@@ -94,6 +132,12 @@ def build():
             how = 'vtable' if data_callers[va] - F.callers[va] else 'call'
             if crate(va):
                 rows[va] = ['library', 'only-' + ME + '-callers;' + how, ','.join(crate(va))]
+            elif (F.locations[va] and va in typed and callers == {typed[va][0]}
+                  and first_party(typed[va][1]) and reaches(F.by[va], typed[va][1], got)):
+                rows[va] = ['C', 'typed-callee;' + how, 'only caller %x; calls first-party %x (%s); sysroot Locations only' % (
+                    typed[va][0], typed[va][1], reg[typed[va][1]]['component'])]
+                spread.add(va)
+                changed = True
             elif F.locations[va]:
                 rows[va] = ['open', 'only-' + ME + '-callers;' + how, 'sysroot Locations only: generic library code or inlined; ' + own.get(va, {}).get('owner', '')]
             elif elsewhere(va):

@@ -51,7 +51,21 @@ def fail(message):
     # unchecked, so the record itself was malformed.
     if type(message) is not str:
         raise ValueError('fail requires exact str message')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('fail message must be UTF-8 text') from None
     raise ToolError(message)
+
+
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
 
 
 # ---------------------------------------------------------------- ELF image
@@ -76,6 +90,7 @@ class Image:
         self.text = next(s for s in self.secs if s["name"] == ".text")
 
     def import_name(self, slot):
+        _require_fields(self, 'secs', 'data', 'imports')
         dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
         dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
         name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
@@ -83,12 +98,14 @@ class Image:
         return self.data[dynstr["offset"] + name_off:end].decode("ascii")
 
     def section_of(self, va):
+        _require_fields(self, 'mapped')
         for addr, off, size, name in self.mapped:
             if addr <= va < addr + size:
                 return name, va - addr + off
         return None, None
 
     def read(self, va, size):
+        _require_fields(self, 'mapped', 'data')
         name, off = self.section_of(va)
         if name is None:
             fail(f"read outside file-backed sections at {va:#x}")
@@ -96,11 +113,13 @@ class Image:
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
+        _require_fields(self, 'relative', 'mapped', 'data')
         if va in self.relative:
             return self.relative[va]
         return struct.unpack("<Q", self.read(va, 8))[0]
 
     def code(self, va, size):
+        _require_fields(self, 'text', 'data')
         t = self.text
         if not (t["address"] <= va and va + size <= t["address"] + t["size"]):
             fail(f"code outside .text at {va:#x}")
@@ -194,15 +213,23 @@ def decode(code, va):
         p += 1
     elif op == 0x69:
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0x6b:
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
     elif op in (0x3d, 0x05):
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x34):
         form["imm"] = code[p]
         p += 1
@@ -235,14 +262,18 @@ def decode(code, va):
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
-            p += 4
+            if opsize == 16:
+                form["imm"] = struct.unpack_from("<h", code, p)[0]
+                p += 2
+            else:
+                form["imm"] = struct.unpack_from("<i", code, p)[0]
+                p += 4
     elif op == 0xa8:
         form["imm"] = code[p]
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -1044,15 +1075,15 @@ def facts(image, ext):
 
 # ---------------------------------------------------------------- the reconstruction
 def max8(x):
-    if type(x) is not int:
-        raise ValueError('max8 requires exact int x')
+    if type(x) is not int or not 0 <= x <= M64:
+        raise ValueError('max8 requires exact int x in u64 range')
     """RawVec minimum non-zero capacity for one-byte elements: cmp $9 / cmovae into a register preset to 8."""
     return x if x >= 9 else 8
 
 
 def tzcnt(x):
-    if type(x) is not int:
-        raise ValueError('tzcnt requires exact int x')
+    if type(x) is not int or not 0 <= x <= M64:
+        raise ValueError('tzcnt requires exact int x in u64 range')
     if x == 0:
         return 64
     return (x & -x).bit_length() - 1

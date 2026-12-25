@@ -1,0 +1,23 @@
+$ research/work-items/RE-001-node115-foundation-bufwriter-mutex-drop/build.sh BUILD/m1a 1
+$ research/work-items/RE-001-node115-foundation-bufwriter-mutex-drop/build.sh BUILD/m1b 1
+$ research/work-items/RE-001-node115-foundation-bufwriter-mutex-drop/build.sh BUILD/m16 16
+$ python3 research/work-items/RE-001-node115-foundation-bufwriter-mutex-drop/replay.py --write BUILD/m1a BUILD/m1b
+m1a length 150 matches 1 windows
+m1b length 150 matches 1 windows
+RE-001-node115-foundation-bufwriter-mutex-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+window 0x1569a60 0x1569af6 bytes 150 outside relocations 122 raw equal 122 relocation fields 7
+  referenced functions 4 defined by the build 2 with the body of the compiled function 1
+    0x1533e80 False <BufWriter<File>>::flush_buf
+    0x63f0a50 None _Unwind_Resume
+    0x635de30 None _rjem_sdallocx
+    0x1538380 True drop_in_place::<Error>
+$ python3 research/work-items/RE-001-node115-foundation-bufwriter-mutex-drop/replay.py --control BUILD/m16
+control m16 length 127 bytes differing outside relocations 92 first at 0x5
+$ python3 research/work-items/RE-001-node115-foundation-bufwriter-mutex-drop/replay.py
+RE-001-node115-foundation-bufwriter-mutex-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+window 0x1569a60 0x1569af6 bytes 150 outside relocations 122 raw equal 122 relocation fields 7
+  referenced functions 4 defined by the build 2 with the body of the compiled function 1
+    0x1533e80 False <BufWriter<File>>::flush_buf
+    0x63f0a50 None _Unwind_Resume
+    0x635de30 None _rjem_sdallocx
+    0x1538380 True drop_in_place::<Error>

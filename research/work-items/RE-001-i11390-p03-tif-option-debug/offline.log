@@ -1,0 +1,29 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-tif-option-debug/packet.py --packet research/work-items/RE-001-i11390-p03-tif-option-debug --write FIRST_BUILD/release/deps
+0x25fe820 326 raw 278 split 0 {'data equal': 6, 'plt': 4, 'got function equal': 2}
+0x51f7420 326 raw 278 split 0 {'data equal': 6, 'plt': 4, 'got function equal': 2}
+windows 2 bytes 652 raw-equal 556
+$ sh research/work-items/RE-001-i11390-p03-tif-option-debug/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 51.82s
+verified 2 windows 652 bytes 556 raw-equal; 556 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-tif-option-debug/packet.py --packet research/work-items/RE-001-i11390-p03-tif-option-debug --verify
+verified 2 windows 652 bytes 556 raw-equal; 556 one-bit changes rejected
+$ Debug vtable slots in #115 .rela.dyn (R_X86_64_RELATIVE addend = window start)
+0x25fe820 slot 0x64336e0
+0x51f7420 slot 0x64a39f0
+$ rel32 call/jmp sites
+25fe820 [] 0
+51f7420 [] 0
+$ variant name and length tables read from #115 (names table, lengths table)
+0 0x5f145e 3 b'Alo'
+1 0x5f1461 3 b'Ioc'
+2 0x5f1464 3 b'Gtc'
+3 0x5f1467 14 b'FrontendMarket'
+4 0x5f1475 17 b'LiquidationMarket'
+0 0x91e4f1 3 b'Alo'
+1 0x91e4f4 3 b'Ioc'
+2 0x91e4f7 3 b'Gtc'
+3 0x91e4fa 14 b'FrontendMarket'
+4 0x91e508 17 b'LiquidationMarket'

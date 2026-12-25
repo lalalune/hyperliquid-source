@@ -1,0 +1,22 @@
+{
+ "windows": [
+  {
+   "id": "node115-orderbook-hip3-order-check-5aed4a0",
+   "start": "0x5aed4a0",
+   "end": "0x5aed6ca",
+   "probe": "probe",
+   "symbol": "Clearinghouse8validate",
+   "differing": [473, 477]
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg and_guard"
+  ],
+  [
+   "probe",
+   "--cfg plain_wire"
+  ]
+ ]
+}

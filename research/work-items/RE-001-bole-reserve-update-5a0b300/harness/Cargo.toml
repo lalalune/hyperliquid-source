@@ -1,0 +1,11 @@
+[workspace]
+members = ["l1", "l1/src/qtys", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_rv_l1]
+codegen-units = 256

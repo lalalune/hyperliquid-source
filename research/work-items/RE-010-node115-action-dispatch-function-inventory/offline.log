@@ -1,0 +1,193 @@
+$ git rev-parse --short HEAD
+485be98fc5
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 711,
+   "bytes": 705873,
+   "compared": 710,
+   "raw_equal": 37,
+   "compared_bytes": 704544
+  },
+  "C private-callee": {
+   "functions": 22,
+   "bytes": 26774,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M owner-inventory": {
+   "functions": 34,
+   "bytes": 94043,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-action-dispatch-callers": {
+   "functions": 1,
+   "bytes": 1168,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-action-dispatch-callers": {
+   "functions": 15,
+   "bytes": 36143,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open router-caller-elsewhere": {
+   "functions": 2,
+   "bytes": 32654,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 767,
+  "bytes": 826690,
+  "compared": 710,
+  "raw_equal": 37,
+  "normalized_only": 673,
+  "differs_outside_relocations": 0,
+  "compared_bytes": 704544
+ }
+}
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
+{
+ "rows": 785,
+ "counted": {
+  "functions": 767,
+  "bytes": 826690
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/checks.py
+issue 3924 items
+  0x2484830 M owner-inventory | unregistered
+  0x59daa80 M owner-inventory | unregistered
+  0x59daf10 M owner-inventory | unregistered
+  0x2cf0c40 A registered | registered action-dispatch
+  0x532f3a0 A registered | registered action-dispatch
+  0x532ef40 A registered | registered action-dispatch
+  0x2c33240 A registered | registered action-dispatch
+  0x5576c90 A registered | registered action-dispatch
+  0x5576840 A registered | registered action-dispatch
+  0x285c300 A registered | registered action-dispatch
+  0x50a4f80 A registered | registered action-dispatch
+  0x50a53b0 A registered | registered action-dispatch
+  0x283cc50 A registered | registered action-dispatch
+  0x5869820 A registered | registered action-dispatch
+  0x5869b50 A registered | registered action-dispatch
+  0x2a1dd50 M owner-inventory | unregistered
+  0x4fb8990 M owner-inventory | unregistered
+  0x4fb7b60 M owner-inventory | unregistered
+  0x2830710 M owner-inventory | unregistered
+  0x5434da0 M owner-inventory | unregistered
+  0x54358a0 M owner-inventory | unregistered
+  0x2ceb570 A registered | registered action-dispatch
+  0x59da050 A registered | registered action-dispatch
+  0x59d9db0 A registered | registered action-dispatch
+  0x283c2d0 A registered | registered action-dispatch
+  0x4fe9d90 A registered | registered action-dispatch
+  0x4fea170 A registered | registered action-dispatch
+  0x2c697a0 A registered | registered action-dispatch
+  0x55f52d0 A registered | registered action-dispatch
+  0x55f56a0 A registered | registered action-dispatch
+  0x2bfb830 M owner-inventory | unregistered
+  0x54e2920 not in inventory | registered assets
+  0x54e3030 not in inventory | registered assets
+  0x273f660 M owner-inventory | unregistered
+  0x534a630 M owner-inventory | unregistered
+  0x5349ff0 M owner-inventory | unregistered
+  0x262aa00 M owner-inventory | unregistered
+  0x523e710 M owner-inventory | unregistered
+  0x523d6b0 M owner-inventory | unregistered
+  0x285d440 M owner-inventory | unregistered
+  0x514a080 M owner-inventory | unregistered
+  0x514ac50 M owner-inventory | unregistered
+  0x2bed270 M owner-inventory | unregistered
+  0x54c7b10 M owner-inventory | unregistered
+  0x54c6f10 M owner-inventory | unregistered
+  0x2948700 M owner-inventory | unregistered
+  0x5439d70 M owner-inventory | unregistered
+  0x5439240 M owner-inventory | unregistered
+  0x2c33880 M owner-inventory | unregistered
+  0x5577ed0 M owner-inventory | unregistered
+  0x55774c0 M owner-inventory | unregistered
+  0x285c7e0 M owner-inventory | unregistered
+  0x5342e30 M owner-inventory | unregistered
+  0x5343700 M owner-inventory | unregistered
+  0x29467e0 M owner-inventory | unregistered
+  0x23992e0 A registered | registered action-dispatch
+  0x58c1900 A registered | registered action-dispatch
+  0x58c1ac0 A registered | registered action-dispatch
+  0x2bdb920 A registered | registered action-dispatch
+  0x4d90ba0 A registered | registered action-dispatch
+  0x4d90d40 A registered | registered action-dispatch
+  0x55b2720 not in inventory | unregistered
+  0x5605ee0 open router-caller-elsewhere | unregistered
+  0x2c71eb0 not in inventory | unregistered
+  0x2962aa0 not in inventory | unregistered
+  0x296e2b0 not in inventory | unregistered
+  0x2a2ffe0 not in inventory | unregistered
+A windows whose owners.tsv owner is not action-dispatch 56 34105
+  14 5292 ('lead', 'component:abci')
+  13 7871 ('unknown', '')
+  10 6321 ('lead', 'component:exchange')
+  5 3628 ('lead', 'component:assets')
+  3 1303 ('lead', 'component:action-wire')
+  3 1848 ('lead', 'crate:indexmap')
+  2 3072 ('lead', 'crate:serde_core')
+  2 686 ('lead', 'component:orderbook')
+  1 249 ('lead', 'component:node-runtime')
+  1 823 ('lead', 'component:foundation')
+  1 1557 ('lead', 'component:dex-registry')
+  1 1455 ('proved', 'sysroot:alloc')
+router-entry functions registered under another owner 26 26360
+  9 8727 action-wire
+  5 8069 exchange
+  4 2154 foundation:rust-alloc
+  2 3596 assets
+  1 1616 bridge
+  1 377 staking
+  1 363 action-dispatch:rust-std
+  1 290 foundation:vendored-crates
+  1 691 dex-registry
+  1 477 action-wire:rust-alloc
+$ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/leads.py
+target 0x4d8e0a0
+  jmp 0x50869ea ('0x5086930', 'foundation', 'vendored-crates', 'serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry')
+  lea 0x45a144 b'typeMain is Uid:' 15 sites, first 0x4d8e0ea
+  lea 0x45a158 b'datacboeBin8Ext8' 14 sites, first 0x4d8e11f
+  lea 0x914de4 b'\xdb\x92G\x049\x97G\x04\xc1\x95G\x04>\x96G\x04' 1 sites, first 0x4d8e0af
+  lea 0x915f99 b'}FAssetPositiono' 1 sites, first 0x4d8e81b
+target 0x59227c0
+  jmp 0x507ad0a ('0x507ac50', 'foundation', 'vendored-crates', 'serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry')
+  lea 0x459540 b'responseRawValue' 2 sites, first 0x5922835
+  lea 0x93807d b'statusokerrExpir' 2 sites, first 0x5922800
+target 0x5086930
+  call 0x59228c1 ('0x59227c0', 'action-dispatch', None, 'Per-action success or error response, compact JSON (0x59227c0)')
+  lea 0x91c251 b'internal error: ' 1 sites, first 0x50869ef
+target 0x507ac50
+  call 0x5483541 ('0x54834d0', 'action-dispatch', None, 'action-dispatch struct serialize ActionDispatchResult (0x54834d0)')
+  lea 0x91c251 b'internal error: ' 1 sites, first 0x507ad0f
+target 0x2d55bf0
+  call 0x2bed5bb unregistered
+target 0x44b6f90
+  call 0x44b74bf unregistered
+target 0x4dbfd70
+  call 0x54c727c unregistered
+  call 0x54c7e7c unregistered
+target 0x556f2c0
+  call 0x51331da ('0x5133120', 'action-dispatch', None, 'Action dispatch cancel_by_cloid request wrapper (recording copy) at 0x')
+target 0x556f420
+  call 0x513303a ('0x5132f80', 'action-dispatch', None, 'Action dispatch cancel_by_cloid request wrapper (timed copy) at 0x5132')

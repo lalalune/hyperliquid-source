@@ -1,0 +1,10 @@
+[workspace]
+members = ["base", "vaults"]
+resolver = "2"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+[profile.release.package.vaults]
+codegen-units = 7

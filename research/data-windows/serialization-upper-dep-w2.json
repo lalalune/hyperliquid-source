@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-serialization-upper-dep-w2-928918",
+      "target": "node115",
+      "component": "serialization",
+      "dependency": "vendored-crates",
+      "label": "0x5659e00 varint_decode_i64 dispatch table, 4 cases (markers 251..=254)",
+      "section": ".rodata",
+      "address": 9603352,
+      "size": 16,
+      "target_body_sha256": "08643af0a7b0538b0b677ad7f81404fe51f787e153e4b163a4292ed5c2606bae",
+      "source": {
+        "path": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/placed_data.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 16,
+        "body_sha256": "08643af0a7b0538b0b677ad7f81404fe51f787e153e4b163a4292ed5c2606bae"
+      },
+      "source_kind": "rustc 1.95.0 PC32 cells placed at observed node 115 owner and table VAs",
+      "boundary_basis": "Entire compiler input section of consecutive four-byte label references to 0x5659e00",
+      "evidence": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/records.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-serialization-upper-dep-w2-64a1e28",
+      "target": "node115",
+      "component": "serialization",
+      "dependency": "vendored-crates",
+      "label": "Codec panic Location, enc/write.rs 78:9 (0x52014f0 copy)",
+      "section": ".data.rel.ro",
+      "address": 105520680,
+      "size": 24,
+      "target_body_sha256": "ae1e0bd01bf2b12925057bcc7f867e2f686497473225653a20329a58ac4b7baa",
+      "source": {
+        "path": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/placed_data.bin",
+        "encoding": "binary",
+        "offset": 16,
+        "length": 24,
+        "body_sha256": "ae1e0bd01bf2b12925057bcc7f867e2f686497473225653a20329a58ac4b7baa"
+      },
+      "source_kind": "rustc 1.95.0 compiled data, pointer slots bound separately at observed #115 VAs",
+      "boundary_basis": "Complete 24-byte rustc Location with a RELATIVE path pointer",
+      "evidence": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/records.json",
+        "pointer": [
+          "data",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

@@ -58,7 +58,7 @@ def compare(out, discover):
     paired = set()
     for k in BUILDS:
         files = sorted((out / k / "x86_64-unknown-linux-gnu/release/deps").glob("*.rcgu.o.rcgu.o"))
-        require(files, "missing objects for " + k)
+        require(bool(files), "missing objects for " + k)
         for obj in objects.load(files):
             for _, (name, _, _, sec, value, length) in obj.funcs:
                 if value or length != obj.secs[sec][4]:

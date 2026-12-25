@@ -1,0 +1,25 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3. Static analysis; the node was read as data and never run.
+
+Registration:
+$ (registry) remove the two superseded partial rows node115-i3929-hse2-2ac30e0 and node115-i3929-hse2-2ca6960 from research/byte-windows.json
+$ python3 tools/register_census_delta.py research/work-items/RE-001-i11389-foundation-shell-wait-inner-drop
+registered 2 windows from research/work-items/RE-001-i11389-foundation-shell-wait-inner-drop
+
+Re-run on the registered tree:
+$ python3 research/work-items/RE-001-i11389-foundation-shell-wait-inner-drop/match.py
+probe foundation_spawn_wrapper.3e3bca4deba9e76b-cgu.01.rcgu.o _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNvCs5lgBfSiB2Vr_24foundation_spawn_wrapper10wait_inne 69 B sha256 bb23224352f22718b0eed6d5e196b76c5ba9733b0f13099a3d033a3f2d571166 relocations [(36, 9, '_rjem_sdallocx', -4)]
+function 0x2ac30e0 69 B fde_end 0x2ac3125 raw_equal False differing bytes outside relocations 0
+  +36 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  called from 0x2a91585 in node115-xcopy-2a91280: exact copy of node115-foundation-shell-wait-2c7fa40 (0x2c7fa40); every callee and data ref
+  qualifies True; existing window: none (this packet supersedes node115-i3929-hse2-2ac30e0)
+function 0x2ca6960 69 B fde_end 0x2ca69a5 raw_equal False differing bytes outside relocations 0
+  +36 GOT 0x64df4a0 -> 0x635de30 node115-native-w3-tls-0320 fits
+  called from 0x2c7fd45 in node115-foundation-shell-wait-2c7fa40: Shell wait (model) foundation_spawn_wrapper::poll::<foundation_spawn_wrapper::wait::{closu
+  qualifies True; existing window: none (this packet supersedes node115-i3929-hse2-2ca6960)
+2 window(s), 138 bytes, 0 raw-equal bytes, 138 relocation-qualified bytes
+$ sha256sum research/work-items/RE-001-i11389-foundation-shell-wait-inner-drop/census.json
+0757d41741056df56a83546178c1fede10d46ec3ae81f68358bade7e5f11b043  research/work-items/RE-001-i11389-foundation-shell-wait-inner-drop/census.json
+
+$ overlaps.py
+149366 windows 0 overlaps

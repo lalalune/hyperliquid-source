@@ -41,12 +41,13 @@ check("normalizer 0x1010 -> 0x1010", normalize_block_size(0x1010) == 0x1010)
 check("normalizer 0x2000 -> 0x2000", normalize_block_size(0x2000) == 0x2000)
 check("normalizer 0x7fffffff -> 0x80000000",
       normalize_block_size(0x7FFFFFFF) == 0x80000000)
-check("normalizer 0x80000000 -> 0x1000",
-      normalize_block_size(0x80000000) == 0x1000)
-check("normalizer 0x80000001 -> 0x1000",
-      normalize_block_size(0x80000001) == 0x1000)
-check("normalizer 0xffffffffffffffff -> 0x1000",
-      normalize_block_size(0xFFFFFFFFFFFFFFFF) == 0x1000)
+# 0x605cfb8 adds 0x7ffff000 to %rax (0x1000 -> 0x80000000) before cmp/jae ret.
+check("normalizer 0x80000000 -> 0x80000000",
+      normalize_block_size(0x80000000) == 0x80000000)
+check("normalizer 0x80000001 -> 0x80000000",
+      normalize_block_size(0x80000001) == 0x80000000)
+check("normalizer 0xffffffffffffffff -> 0x80000000",
+      normalize_block_size(0xFFFFFFFFFFFFFFFF) == 0x80000000)
 
 # --- mersenne step (0x605f340 hash) ----------------------------------------
 random.seed(20261106)
@@ -66,9 +67,24 @@ check("advance count<=1 skips loop",
 check("advance count 0 skips loop",
       advance_seed(12345, 0x20000000, 0) == (12345, 1))
 s2, n2 = advance_seed(1, 0x20000000, 12)
-check("advance size in range", 2 <= n2 <= 13)
+check("advance size in range", 1 <= n2 <= 12)
 check("advance seed reaches step or cap",
-      s2 >= 0x20000000 or n2 == 13)
+      s2 >= 0x20000000 or n2 == 12)
+# 0x605f4c1..0x605f641: early exit returns height r12d (1..count-1),
+# cap exit (ecx == count) sets r12d = count at 0x605f5ca (never count+1).
+check("advance early exit height=1",
+      advance_seed(0x10D63AF1, 0x20000000, 12)[1] == 1)
+check("advance three-step height=3", n2 == 3)
+check("advance cap exit height==count",
+      advance_seed(1, 0x7FFFFFFF, 3)[1] == 3)
+# 0x605f4d5: mov (%rax),%edx zero-extends the 32-bit seed;
+# 0x605f518: cmp %esi,%edx; jb compares unsigned 32-bit.
+check("mersenne_step u32 mask -1",
+      mersenne_step(-1) == mersenne_step(0xFFFFFFFF))
+check("mersenne_step u32 mask high bits",
+      mersenne_step((1 << 32) + 1) == 0x41A7)
+check("advance unsigned u32 step",
+      advance_seed(1, -1, 3)[1] == 3)
 # Determinism: same inputs, same outputs.
 check("advance deterministic",
       advance_seed(1, 0x20000000, 12) == (s2, n2))
@@ -153,6 +169,14 @@ for v in [0] * 10 + [2] * 5 + [3] * 177:
 check("15 of 192 cumulative rounds up",
       "  2.604%   7.813% " in h192.render().splitlines()[-2])
 
+# 0x606b130 wraps buckets[idx] and count at u64 (add $0x1).
+h_wrap = Histogram()
+h_wrap.buckets[0] = (1 << 64) - 1
+h_wrap.count = (1 << 64) - 1
+h_wrap.record(0)
+check("hist bucket u64 wrap", h_wrap.buckets[0] == 0)
+check("hist count u64 wrap", h_wrap.count == 0)
+
 # --- log gate (0x5fcef60) ---------------------------------------------------
 def make_gate(level):
     seen = []
@@ -167,6 +191,15 @@ g, seen = make_gate(2)
 check("gate level 2 drops", g.log("x") is False and seen == [])
 g, seen = make_gate(255)
 check("gate level 255 drops", g.log("x") is False and seen == [])
+# 0x5fcf006: cmp $0x1,%al; jbe 0x5fcf028 compares the unsigned low byte %al.
+g, seen = make_gate(-1)
+check("gate level -1 (al=0xff) drops", g.log("x") is False and seen == [])
+g, seen = make_gate(0x100)
+check("gate level 0x100 (al=0) logs", g.log("x") is True and seen == [(1, "x")])
+g, seen = make_gate(0x101)
+check("gate level 0x101 (al=1) logs", g.log("x") is True and seen == [(1, "x")])
+g, seen = make_gate(0x102)
+check("gate level 0x102 (al=2) drops", g.log("x") is False and seen == [])
 
 # --- arena (0x605dd90) ------------------------------------------------------
 a = Arena(0x1000, 0, 0)
@@ -278,6 +311,53 @@ for _raw in (b"12345678",):
     check("contiguous tid view seeds identically",
           ThreadSeed(memoryview(_raw)).pointer()
           == ThreadSeed(_raw).pointer())
+
+# --- TDD checks for 0x606b020/0x606b130 min init, 0x606b977 cum wrap,
+# --- 0x605dd90 u64 arg3/arg4, and 0x605ffa7/0x606005b byte-width report_flag ---
+h_hi = Histogram()
+check("empty histogram min initialized to ceiling (0x606b020)",
+      h_hi.min == BOUNDARIES[-1] and h_hi.max == 0)
+h_hi.record((1 << 64) - 1)
+check("record above ceiling keeps min at ceiling (0x606b15b..0x606b162)",
+      h_hi.min == BOUNDARIES[-1] and h_hi.max == (1 << 64) - 1)
+
+h_wrap = Histogram()
+h_wrap.count = (1 << 64) - 1
+h_wrap.min = 1
+h_wrap.max = 2
+h_wrap.buckets[0] = (1 << 64) - 1
+h_wrap.buckets[1] = 2
+rendered_wrap = h_wrap.render()
+# 0x606b977: add %rax, %r15 wraps cumulative sum mod 2**64 -> (2**64 - 1 + 2) & MASK64 == 1 (0.000%).
+check("render wraps cumulative bucket sum mod 2**64 (0x606b977)",
+      rendered_wrap.splitlines()[-1].split()[-1] == "0.000%")
+
+a_wrap = Arena(0x1000, 1 << 64, 1 << 64)
+# 0x605df56 (test %r12,%r12) and 0x605df80 (test %r13,%r13) test 64-bit registers.
+check("arena masks arg3/arg4 to 64-bit u64 (0x605df56/0x605df80)",
+      a_wrap.tail["arg3"] == 0 and a_wrap.tail["rounded_arg4"] == 0
+      and a_wrap.counter_add_calls == [])
+
+logger_flag = FakeLogger(1)
+rep_flag = HashLinkListRep(
+    buckets=[chain(1, 2)], key_obj=object(), logger=logger_flag,
+    report_flag=0x100, size_source=lambda: 0x1000)
+_, hist_flag, text_flag = rebuild_and_report(
+    rep_flag, object(), ThreadSeed(b"\x00" * 8), comp)
+# 0x605ffa7 / 0x606005b: cmpb $0x0, 0x44(%rbp) tests only the low byte.
+check("host report_flag=0x100 has low byte 0 (0x605ffa7/0x606005b)",
+      hist_flag.count == 0 and text_flag == "" and logger_flag.emitted == [])
+
+# 0x605ff9b (head), 0x60600e1/0x606011e (next), 0x6060065 (logger): zero qwords are null
+from chain_histogram_snapshot_115 import _is_null_qword as _is_nq
+for _z in (0, 1 << 64):
+    _n = ChainNode(7, nxt=_z)
+    _rep = HashLinkListRep([_z, _n], object(), _z, 1, lambda: 4096)
+    _it, _h, _txt = rebuild_and_report(
+        _rep, lambda n: n, ThreadSeed(b"\x01" * 8), lambda a, b: (a > b) - (a < b))
+    check("zero head/next/logger qword %r treated as null" % (_z,),
+          _it["index"].chains[0] == [7] and _h.count == 2 and _txt == "")
+check("bool False is not a null pointer qword", not _is_nq(False))
 
 print("PASSED %d, FAILED %d" % (PASSED, FAILED))
 sys.exit(1 if FAILED else 0)

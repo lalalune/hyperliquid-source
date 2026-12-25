@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 verify.py --rebuild --self-test --forms
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2479560
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2479570
+control rejected: dropped relocation: bytes or extent differ at 0x2479560
+control rejected: wrong GOT slot: destination at 0x24795e3
+control rejected: wrong callee: destination at 0x24795c9
+control rejected: duplicate window: duplicate window
+form second IntoIter consumer (total): BTreeMap::drop bodies [21, 29, 69, 96, 175] bytes; 0 equal
+1 windows, 287 bytes, 275 raw-equal, 0 differences outside relocation fields
+calls: 2, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x2443df0/938
+exit=0

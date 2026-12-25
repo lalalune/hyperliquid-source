@@ -1,0 +1,80 @@
+{
+ "builds": {
+  "collect": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8,
+   "flags": [
+    "--cfg=f0",
+    "--cfg=f2",
+    "--cfg=wv"
+   ]
+  },
+  "step": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": [
+    "--cfg=f1",
+    "--cfg=f2",
+    "--cfg=f3"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Mempool step that sorts out transactions a proposer may no longer include (0x2e1f9b0 with collect, filter and check)",
+  "issues": "#3926",
+  "notes": "**What the functions do.** After a commit has consumed broadcaster nonces, the mempool sorts out the transactions that a proposer may no longer\ninclude. This packet has the whole step in four functions.\n\n- 0x2e1f9b0 `fn(&mut mempool)`, called with state+0xb8 from 0x2e098e0 and 0x2e157c0 (the commit). It walks the first map (+0x1c8, 120-byte rows:\n  hash, 16 bytes with the arrival time, 72-byte batch), collects `(hash, reason)` for every rejected row, removes each of them from the first map\n  (0x2dcc970) and puts its batch into the second map (+0x1e8) if the hash is not there yet (0x2db2090, 0x2424a20). Then it calls 0x2e210f0, which\n  keeps only the batches of the second map that a pending block carries.\n- 0x23669d0 is the `Vec` collect of those pairs, 104 bytes each. The iterator is the ring or the tree of the map (tag 2 or 0/1), the filter is called.\n- 0x2dd4310 is the filter with the check inlined: if the committed-nonce map (+0x70: key user and nonce, value hash) has the batch's user and\n  nonce, the reason is 0x27 with both hashes, else 0x57bbfd0 decides with the policy at +0x248.\n- 0x57bbfd0 `fn(&policy, &hash, &signed) -> Result<(), Reason>` accepts a batch if the fast path is enabled (byte +0x38 is 0), it is not empty and\n  every action (0x168 bytes) has kind 0xdc with the policy's word (+0x30) at +0x38; or if the user is in the first set; or if the user is in the\n  second set, the batch is not empty and every action has kind 0xdc, 0xdd or 0xc2 with byte 2. Otherwise the reason is 0x26 with user and hash.\n  46 (0x2e) is the tag of success. RE-008-i3926-pair23-A-mempool compared this body before and has emulated vectors for it; its layout witness is\n  the base of `admission::Policy::check`, and it had no window.\n\n**Observed**: offsets, sizes, constants, order, call targets. **Inferred**: all names. `proposable_txs` and `unproposable_txs` are the node's own names\nfor the sizes of the two maps (RE-008-i3926-mempool-size-record); `reclassify` is ours. Payloads that the code does not read are padding.\n\n**What the source shape shows.**\n- The map's own `Iter::next` has no `#[inline]` attribute. The collect sits in another codegen unit, so ThinLTO has to import `Iter::next` first; the tree\n  iterator that it calls (0x238f540, about 75 IR instructions) is then at the second import level, where the limit is 70 and not 100, and stays a\n  call. With `#[inline]` the body is 1,648 bytes in every partition, because the tree iterator is imported and inlined into the loop.\n- The hash type is `Clone` but not `Copy`: 0x2e1f9b0 passes the same stack slot to `remove(&hash)` and to `entry(hash)`.\n- The loop is `for (hash, _) in rejected` with `Some(Timed { batch, .. })`. The length of the vector is read once before the loop although nothing\n  visible uses it; a removed debug check stands for that use here.\n\n**Build devices**: `#[inline(never)]` on the step and on stand-ins for its callers and readers; crate `admission` for the types that the node reaches\nthrough the GOT; `L1Map` in the module of the mempool, because the node has both in one unit; `Owned::drop`, a stand-in for the drop glue of an action;\nfiller functions and a weight for the unit of `alloc::vec`, which move the partition (found by `hlm search`, they say nothing about the node)."
+ },
+ "bindings": {
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_9admission4HashNtNtCs[0-9A-Za-z]+_26node115_mempool_reclassify4pool5TimedENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB1C_(\\.llvm\\.\\d+)?$": "0x238f540",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCNvMs2_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify4poolNtBW_7Mempool10reclassify0INtB7_5FnMutTTRNtCs[0-9A-Za-z]+_9admission4HashRNtBW_5TimedEEE8call_mutBY_(\\.llvm\\.\\d+)?$": "0x2dd4310",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26node115_mempool_reclassify(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtCs[0-9A-Za-z]+_9admission4HashNtBJ_6ReasonEECs[0-9A-Za-z]+_26node115_mempool_reclassify(\\.llvm\\.\\d+)?$": "0x22fa420",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtCs[0-9A-Za-z]+_9admission4HashNtB1g_6ReasonEEECs[0-9A-Za-z]+_26node115_mempool_reclassify(\\.llvm\\.\\d+)?$": "0x22fe9a0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTNtNtCs[0-9A-Za-z]+_26node115_mempool_reclassify4pool9UserNonceNtCs[0-9A-Za-z]+_9admission4HashEE16binary_search_byNCNvMs0_B19_INtB19_5L1MapB17_B26_E3get0EB1b_(\\.llvm\\.\\d+)?$": "0x24c9aa0",
+  "^_ZN9admission6Policy5check17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57bbfd0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCs[0-9A-Za-z]+_9admission4HashNtB14_6ReasonEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_26node115_mempool_reclassify4pool4IterB12_NtB3l_5TimedENCNvMs2_B3l_NtB3l_7Mempool10reclassify0EE9from_iterB3n_(\\.llvm\\.\\d+)?$": "0x23669d0",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify4poolINtB5_5L1MapNtCs[0-9A-Za-z]+_9admission4HashNtB5_5TimedE6removeB7_(\\.llvm\\.\\d+)?$": "0x2dcc970",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify4poolINtB5_5L1MapNtCs[0-9A-Za-z]+_9admission4HashNtB16_5BatchE5entryB7_(\\.llvm\\.\\d+)?$": "0x2db2090",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify5entryINtB5_5EntryNtCs[0-9A-Za-z]+_9admission4HashNtB17_5BatchE9or_insertB7_(\\.llvm\\.\\d+)?$": "0x2424a20",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify4poolNtB5_7Mempool14retain_carried(\\.llvm\\.\\d+)?$": "0x2e210f0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_9admission5BatchECs[0-9A-Za-z]+_26node115_mempool_reclassify(\\.llvm\\.\\d+)?$": "0x2dfd4b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_9admission6ReasonECs[0-9A-Za-z]+_26node115_mempool_reclassify(\\.llvm\\.\\d+)?$": "0x2dfa490",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterTNtCs[0-9A-Za-z]+_9admission4HashNtBZ_6ReasonEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_26node115_mempool_reclassify(\\.llvm\\.\\d+)?$": "0x282b710",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x23669d0",
+   "build": "collect",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtCs[0-9A-Za-z]+_9admission4HashNtB14_6ReasonEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtCs[0-9A-Za-z]+_26node115_mempool_reclassify4pool4IterB12_NtB3l_5TimedENCNvMs2_B3l_NtB3l_7Mempool10reclassify0EE9from_iterB3n_(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "<Vec<(Hash, Reason)> as SpecFromIterNested<_, FilterMap<L1Map iter, F>>>::from_iter, 104-byte rows [stand-in type arguments]"
+  },
+  {
+   "address": "0x2dd4310",
+   "build": "collect",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCNvMs2_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify4poolNtBW_7Mempool10reclassify0INtB7_5FnMutTTRNtCs[0-9A-Za-z]+_9admission4HashRNtBW_5TimedEEE8call_mutBY_(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "mempool: filter closure, used committed nonce or broadcaster policy gives the rejection reason [probe names]"
+  },
+  {
+   "address": "0x2e1f9b0",
+   "build": "step",
+   "symbol": "^_RNvMs2_NtCs[0-9A-Za-z]+_26node115_mempool_reclassify4poolNtB5_7Mempool10reclassify(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "mempool: move rejected batches from the proposable to the unproposable map [probe names]"
+  },
+  {
+   "address": "0x57bbfd0",
+   "build": "collect",
+   "symbol": "^_ZN9admission6Policy5check17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "mempool: broadcaster policy check of one signed batch [probe names]"
+  }
+ ]
+}

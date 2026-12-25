@@ -1,0 +1,55 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+27df49771eece7a4a68c58a576eb855c592cd42d5e590943bbc2b623005e57f5  research/work-items/RE-012-info-error-cleanup-115/Cargo.toml
+d9bba5c32e071766b75119413b23854bf89cbec29ec026b34ef019006e13c67d  research/work-items/RE-012-info-error-cleanup-115/Cargo.lock
+13b74813bb0a5c0550fec21b7bce728147f072248f3429d2c3ee1d5f398d318b  research/work-items/RE-012-info-error-cleanup-115/census.py
+97e4821be08c996bf76c690578f963ff135028328dfbd366c0a61c8ed6c9766d  research/work-items/RE-004-node115-spot-removal-signal/assemble.py
+49469da143765a1a040949f49be5b43b3fe0b33f90b9a3cfa59524bec61e7555  research/work-items/RE-004-node115-spot-removal-signal/cases.rs
+2d3ca3fc322834864dfd44908df0e51b3dbf4d5a09a140f1649fd740d6f2d054  research/work-items/RE-004-node115-spot-signal/compare.py
+c542175626307220df5170ff813c7579cade412c3b3b8251f8e86a11fd47d270  research/work-items/RE-004-node115-spot-trigger-removal/census.py
+75457b1a88f9ab20e74e4d18778be24efd1b0e9a5cda0cae02554926420770ff  research/work-items/RE-005-node115-error-drop-glue/candidate/src/tags.rs
+c697f9a3d9d9bbb855f3e9b00f52c4890c2aeefad2a9dbf53212fc78a61d2e3d  research/work-items/RE-010-i3919-exchange-flush-records/probe/exch/src/lib.rs
+75e45dc6f64f10f825794473c9ecb299bccc23dc91359bcdad866456c6b637c1  src/lib.rs
+f88b4ceb127d737d4af7f1b67085acaf6165d9efb57244ba0418c0b14383a69e  src/l1_map.rs
+160d2c9ddbe9d110425246a09578fd75a4592c2bfa6f6cf00cfd58a599b78435  probe/main.rs
+Two identical twap_views object sets
+
+running 9 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::alternative_cleanup_layouts ... ok
+test tests::layout ... ok
+test tests::missing_with_owned_reason ... ok
+test tests::owned_row_boundaries ... ok
+test tests::priority_and_cleanup ... ok
+test tests::recursive_storage ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+0x2d32af0 748 112 raw positions, unqualified
+Direct helpers outside relocation fields {'0x2db1cb0': False, '0x243fdb0': True, '0x24c6240': True, '0x24dfef0': True, '0x2346150': True, '0x2442070': False, '0x2424e80': True}
+0x2d2f510 1387 1326 raw equal, 16 fields, ['0x2d2efa0', '0x2d2f510']
+CFI and LSDA agree. {'rejected_byte_flips': 1387, 'rejected_binding_changes': 16, 'rejected_short': True}
+Direct helpers outside relocation fields {'0x2d2f510': True, '0x24c55a0': True, '0x243f3e0': True, '0x24cd630': True, '0x24da590': True, '0x237a500': True, '0x244ea80': False, '0x243f9d0': True, '0x24cddc0': True, '0x236de50': True, '0x2470130': False, '0x2471630': True, '0x2dee0a0': True}
+0x2d2d020 2361 2292 raw equal, 18 fields, ['0x2d2c6e0', '0x2d2d020']
+CFI and LSDA agree. {'rejected_byte_flips': 2361, 'rejected_binding_changes': 18, 'rejected_short': True}
+0x2df6730 488 448 raw, 12 fields, placed
+0x2ddd6e0 1226 1150 raw, 20 fields, placed
+0x2dfd080 388 360 raw, 8 fields, placed
+0x2df7230 209 189 raw, 5 fields, placed
+0x2dffc10 226 210 raw, 4 fields, placed
+0x2df90b0 297 253 raw, 11 fields, placed
+0x230af10 297 261 raw, 9 fields, placed
+0x23023a0 [175, 175] residual 0
+0x2dfdc40 [238, 238] residual 0
+0x24432e0 [938, 938] residual 770
+0x2e022c0 [30, 30] residual 0
+comparison.json cb06d44f9a29cd9c4761e2def6357f7e53cba8333901163706b1a9a122351d48

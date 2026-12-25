@@ -1,0 +1,25 @@
+RE-002-node115-vendored-p05-book-users offline log (2026-12-23, rustc 1.95.0; cargo warnings filtered; build directories shown as work/)
+$ bash research/work-items/RE-002-node115-vendored-p05-book-users/build.sh work/p05-bu-a
+$ bash research/work-items/RE-002-node115-vendored-p05-book-users/build.sh work/p05-bu-b
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-book-users/replay.py work/p05-bu-a work/p05-bu-b
+RE-002-node115-vendored-p05-book-users a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+0x1dc08c0 1285 outside relocations 1169 raw equal 1173 differing outside relocations [('0x423', '0x48', '0x30')] called functions 18 <SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(User, BookUserState<PerpMarket>)>>
+0x1dd3330 1285 outside relocations 1169 raw equal 1173 differing outside relocations [('0x423', '0x48', '0x30')] called functions 18 <SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(User, BookUserState<SpotMarket>)>>
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-book-users/register.py
+shard ok
+negative control 1: no BookUserState drivers in run()
+$ bash research/work-items/RE-002-node115-vendored-p05-book-users/build.sh work/p05-bu-none none
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-book-users/replay.py --size work/p05-bu-none
+0x1dc08c0 built size 1226 #115 size 1285 mismatch outside fields 809
+0x1dd3330 built size 1226 #115 size 1285 mismatch outside fields 809
+negative control 2: only the Option<BookUserState> drivers
+$ bash research/work-items/RE-002-node115-vendored-p05-book-users/build.sh work/p05-bu-opt use_it::<Option<BookUserState<PerpMarket>>>(b); use_it::<Option<BookUserState<SpotMarket>>>(b);
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-book-users/replay.py --size work/p05-bu-opt
+0x1dc08c0 built size 1226 #115 size 1285 mismatch outside fields 809
+0x1dd3330 built size 1226 #115 size 1285 mismatch outside fields 809
+control 3: only the plain BookUserState drivers
+$ bash research/work-items/RE-002-node115-vendored-p05-book-users/build.sh work/p05-bu-plain use_it::<BookUserState<PerpMarket>>(b); use_it::<BookUserState<SpotMarket>>(b);
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-book-users/replay.py --size work/p05-bu-plain
+0x1dc08c0 built size 1285 #115 size 1285 mismatch outside fields 1
+0x1dd3330 built size 1285 #115 size 1285 mismatch outside fields 1
+EXIT 0

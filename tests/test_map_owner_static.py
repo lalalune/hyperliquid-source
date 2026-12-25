@@ -155,18 +155,18 @@ class MapOwnerTests(unittest.TestCase):
     def test_slot_binding_counterfactual(self):
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.ALLOC_SLOT,16)]^=1
         with self.assertRaisesRegex(ValueError,'slot binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_memmove_binding_counterfactual(self):
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.MEMMOVE_SLOT,8)+7]^=1
         with self.assertRaisesRegex(ValueError,'memmove binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_owner_body_counterfactuals(self):
         for va in (0x15a3b90,0x156d840,0x1495230,0x153ba90):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_pin_counterfactuals(self):
         # Each traced site is pinned, not just hash-covered:
@@ -177,19 +177,19 @@ class MapOwnerTests(unittest.TestCase):
         for va in (0x15a3d24,0x156d8cb,0x1495cf3,0x15a45e0,0x15a55b2,0x153bb67):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_delegate_dealloc_census_counterfactual(self):
         # Bending one landing pad's slot displacement removes
         # it from the dealloc census.
         with self.assertRaisesRegex(ValueError,'delegate dealloc site census changed'):
-            subject.analyze(self.mutate(0x1495fee+2))
+            subject.analyze(bytes(self.mutate(0x1495fee+2)))
 
     def test_handle_census_counterfactual(self):
         # One byte inside a height load's displacement moves
         # the access out of the census pattern set.
         with self.assertRaisesRegex(ValueError,'changed'):
-            subject.analyze(self.mutate(0x15a4066+4))
+            subject.analyze(bytes(self.mutate(0x15a4066+4)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:

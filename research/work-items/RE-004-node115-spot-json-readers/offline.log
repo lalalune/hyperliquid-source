@@ -1,0 +1,9 @@
+$ sha256sum artifacts/node/115/hl-node; rustc +1.95.0 -V; uname -sm
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Linux x86_64
+$ bash build.sh OBJ; cat builds.txt
+first json,walked 16
+second json,second 16
+$ python3 census.py --verify OBJ/first/...,OBJ/second/...
+verified 2 windows 19479 bytes 18307 raw-equal against fresh objects

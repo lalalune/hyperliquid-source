@@ -1,0 +1,14 @@
+[package]
+name = "revm-precompile"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+description = "Independently authored Rust reconstruction of Hyperliquid node #115 z_forks/revm-precompile"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

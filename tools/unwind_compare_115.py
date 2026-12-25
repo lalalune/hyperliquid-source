@@ -143,6 +143,18 @@ def blank_personality(blob, augmentation):
     return blob[:at] + bytes(4) + blob[at + 4:], at
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Linked ELF: the node, or a probe linked with symbols."""
 
@@ -189,6 +201,7 @@ class Image:
         self._frames = {}
 
     def _symtab(self, table, strings):
+        _require_fields(self, "data", "secs")
         # Names live in the linked string table and nowhere else:
         # elf_index.sections bounds section names the same way, so a
         # name offset past the table (or unterminated inside it) must
@@ -209,21 +222,26 @@ class Image:
             yield text, info & 15, value
 
     def _offset(self, name, va):
+        _require_fields(self, "secs")
         s = self.secs[name]
         require(s['address'] <= va < s['address'] + s['size'], f'{va:#x} outside {name}')
         return s['offset'] + va - s['address']
 
     def body(self, start, size):
+        _require_fields(self, "data", "secs")
         at = self._offset('.text', start)
         return self.data[at:at + size]
 
     def _record_bytes(self, va):
+        _require_fields(self, "data", "secs")
         at = self._offset('.eh_frame', va)
         return self.data[at:at + 4 + struct.unpack_from('<I', self.data, at)[0]]
 
     def frame(self, start):
+        _require_fields(self, "_frames")
         if start in self._frames:
             return self._frames[start]
+        _require_fields(self, "data", "secs", "cies", "fdes", "slots")
         fde, lsda = self.fdes[start], None
         cie = self.cies[fde['cie']]
         blob, _ = blank_personality(self._record_bytes(fde['cie']), cie['augmentation'])

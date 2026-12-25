@@ -1,0 +1,438 @@
+$ python3 coverage.py dex-registry   (main ff11645bf7, before this packet's shard)
+eh_frame data windows 26378
+{'fp open': 242, 'dep open': 77, 'dep covered': 66, 'fp covered': 334}
+[(('fp', 'dex-registry', None), 334), (('dep', 'dex-registry', 'vendored-crates'), 65), (('dep', 'dex-registry', 'rust-alloc'), 1)]
+$ python3 -B extract.py --build-root $TMPDIR/unw   (cargo output filtered to the script's own lines)
+wanted dex-registry windows without an .eh_frame data window 319
+RE-007-node115-dex-registry-identity-batch-9 objects 121 records kept 17
+RE-007-node115-dex-registry-identity-batch-10 objects 168 records kept 25
+RE-007-node115-dex-registry-identity-batch-12 objects 168 records kept 8
+$ python3 -B register.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 1
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 25,
+   "windows": 24,
+   "windows_if_registered": 24,
+   "bytes": 1612,
+   "filled_link_field_bytes": 272,
+   "compiled_bytes": 1340,
+   "owners": {
+    "dex-registry/-": 25
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 18,
+   "windows": 0,
+   "windows_if_registered": 18,
+   "bytes": 2902,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 2902,
+   "owners": {
+    "dex-registry/-": 18
+   },
+   "tables_found_once_in_the_section": 7
+  }
+ }
+}
+
+$ python3 -B register.py --check
+43 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 1
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 25,
+   "windows": 24,
+   "windows_if_registered": 24,
+   "bytes": 1612,
+   "filled_link_field_bytes": 272,
+   "compiled_bytes": 1340,
+   "owners": {
+    "dex-registry/-": 25
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 18,
+   "windows": 0,
+   "windows_if_registered": 18,
+   "bytes": 2902,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 2902,
+   "owners": {
+    "dex-registry/-": 18
+   },
+   "tables_found_once_in_the_section": 7
+  }
+ }
+}
+
+rc=0
+$ python3 coverage.py dex-registry   (after)
+eh_frame data windows 26402
+{'fp open': 217, 'dep open': 77, 'dep covered': 66, 'fp covered': 359}
+[(('fp', 'dex-registry', None), 359), (('dep', 'dex-registry', 'vendored-crates'), 65), (('dep', 'dex-registry', 'rust-alloc'), 1)]
+$ overlaps.py
+261511 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_dex_registry_unwind_data_windows_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ python3 coverage.py dex-registry   (main ad09483ebf, second batch: before)
+eh_frame data windows 26618
+{'fp open': 218, 'dep open': 80, 'dep covered': 66, 'fp covered': 359}
+[(('fp', 'dex-registry', None), 359), (('dep', 'dex-registry', 'vendored-crates'), 65), (('dep', 'dex-registry', 'rust-alloc'), 1)]
+$ python3 -u -B extract.py --build-root $TMPDIR/unw --only RE-002-node115-serde-family-b@rmp+content RE-002-node115-serde-family-b@json+content RE-002-node115-serde-family-b@second+content RE-007-node115-dex-registry-identity-batch-4 RE-007-node115-dex-registry-identity-batch-7 RE-007-node115-dex-registry-identity-batch-8   (cargo output filtered to the script lines)
+wanted dex-registry windows without an .eh_frame data window 319
+RE-002-node115-serde-family-b@rmp+content objects 134 records kept 16
+RE-002-node115-serde-family-b@json+content objects 134 records kept 8
+RE-002-node115-serde-family-b@second+content objects 134 records kept 8
+RE-007-node115-dex-registry-identity-batch-4 objects 50 records kept 19
+RE-007-node115-dex-registry-identity-batch-7 objects 39 records kept 5
+RE-007-node115-dex-registry-identity-batch-8 objects 45 records kept 14
+$ python3 -B register.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 1
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 69,
+   "windows": 64,
+   "windows_if_registered": 64,
+   "bytes": 4808,
+   "filled_link_field_bytes": 688,
+   "compiled_bytes": 4120,
+   "owners": {
+    "dex-registry/-": 55,
+    "dex-registry/vendored-crates": 14
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 34,
+   "windows": 0,
+   "windows_if_registered": 34,
+   "bytes": 3879,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 3879,
+   "owners": {
+    "dex-registry/-": 23,
+    "dex-registry/vendored-crates": 11
+   },
+   "tables_found_once_in_the_section": 10
+  }
+ }
+}
+
+$ python3 -B register.py --check
+103 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 1
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 69,
+   "windows": 64,
+   "windows_if_registered": 64,
+   "bytes": 4808,
+   "filled_link_field_bytes": 688,
+   "compiled_bytes": 4120,
+   "owners": {
+    "dex-registry/-": 55,
+    "dex-registry/vendored-crates": 14
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 34,
+   "windows": 0,
+   "windows_if_registered": 34,
+   "bytes": 3879,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 3879,
+   "owners": {
+    "dex-registry/-": 23,
+    "dex-registry/vendored-crates": 11
+   },
+   "tables_found_once_in_the_section": 10
+  }
+ }
+}
+
+rc=0
+$ python3 coverage.py dex-registry   (after)
+eh_frame data windows 26658
+{'fp open': 188, 'dep open': 66, 'dep covered': 80, 'fp covered': 389}
+[(('fp', 'dex-registry', None), 389), (('dep', 'dex-registry', 'vendored-crates'), 79), (('dep', 'dex-registry', 'rust-alloc'), 1)]
+$ overlaps.py
+261899 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_dex_registry_unwind_data_windows_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 coverage.py dex-registry   (main 25d77be264, third batch: before)
+eh_frame data windows 26658
+{'fp open': 192, 'dep open': 66, 'dep covered': 80, 'fp covered': 389}
+[(('fp', 'dex-registry', None), 389), (('dep', 'dex-registry', 'vendored-crates'), 79), (('dep', 'dex-registry', 'rust-alloc'), 1)]
+$ python3 -u -B extract.py --build-root $TMPDIR/unw --only RE-007-node115-container-drops RE-004-i3908-p02g-order-core-pretty RE-012-node115-state-encoders   (cargo output filtered to the script lines)
+wanted dex-registry windows without an .eh_frame data window 327
+RE-004-i3908-p02g-order-core-pretty objects 153 records kept 20
+RE-007-node115-container-drops objects 32 records kept 9
+RE-012-node115-state-encoders objects 178 records kept 6
+$ python3 -B register.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 1
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 99,
+   "windows": 87,
+   "windows_if_registered": 87,
+   "bytes": 7388,
+   "filled_link_field_bytes": 964,
+   "compiled_bytes": 6424,
+   "owners": {
+    "dex-registry/-": 76,
+    "dex-registry/vendored-crates": 14,
+    "dex-registry/rust-core": 7,
+    "dex-registry/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 43,
+   "windows": 0,
+   "windows_if_registered": 43,
+   "bytes": 4148,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 4148,
+   "owners": {
+    "dex-registry/-": 23,
+    "dex-registry/vendored-crates": 11,
+    "dex-registry/rust-core": 7,
+    "dex-registry/rust-alloc": 2
+   },
+   "tables_found_once_in_the_section": 13
+  }
+ }
+}
+
+rc=0
+$ python3 -B register.py --check
+142 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 1
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 99,
+   "windows": 87,
+   "windows_if_registered": 87,
+   "bytes": 7388,
+   "filled_link_field_bytes": 964,
+   "compiled_bytes": 6424,
+   "owners": {
+    "dex-registry/-": 76,
+    "dex-registry/vendored-crates": 14,
+    "dex-registry/rust-core": 7,
+    "dex-registry/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 43,
+   "windows": 0,
+   "windows_if_registered": 43,
+   "bytes": 4148,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 4148,
+   "owners": {
+    "dex-registry/-": 23,
+    "dex-registry/vendored-crates": 11,
+    "dex-registry/rust-core": 7,
+    "dex-registry/rust-alloc": 2
+   },
+   "tables_found_once_in_the_section": 13
+  }
+ }
+}
+
+rc=0
+$ python3 coverage.py dex-registry   (after)
+eh_frame data windows 26681
+{'fp open': 171, 'dep open': 57, 'fp covered': 410, 'dep covered': 89}
+[(('fp', 'dex-registry', None), 410), (('dep', 'dex-registry', 'vendored-crates'), 79), (('dep', 'dex-registry', 'rust-core'), 7), (('dep', 'dex-registry', 'rust-alloc'), 3)]
+$ overlaps.py
+262051 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_dex_registry_unwind_data_windows_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 coverage.py dex-registry   (main e7fa47f7ab after RE-002-i11364-elf-layout-data-w3-unwind-rebuilds, before the third batch)
+eh_frame data windows 31593
+{'fp open': 185, 'dep open': 52, 'dep covered': 95, 'fp covered': 401}
+[(('fp', 'dex-registry', None), 401), (('dep', 'dex-registry', 'vendored-crates'), 86), (('dep', 'dex-registry', 'rust-core'), 7), (('dep', 'dex-registry', 'rust-alloc'), 2)]
+$ python3 -B register.py   (same extract/ records, rebased onto e7fa47f7ab)
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 16
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 84,
+   "windows": 75,
+   "windows_if_registered": 75,
+   "bytes": 6088,
+   "filled_link_field_bytes": 804,
+   "compiled_bytes": 5284,
+   "owners": {
+    "dex-registry/-": 67,
+    "dex-registry/vendored-crates": 12,
+    "dex-registry/rust-core": 4,
+    "dex-registry/rust-alloc": 1
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 33,
+   "windows": 0,
+   "windows_if_registered": 33,
+   "bytes": 3670,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 3670,
+   "owners": {
+    "dex-registry/-": 19,
+    "dex-registry/vendored-crates": 9,
+    "dex-registry/rust-core": 4,
+    "dex-registry/rust-alloc": 1
+   },
+   "tables_found_once_in_the_section": 11
+  }
+ }
+}
+
+rc=0
+$ python3 -B register.py --check
+ }
+}
+
+rc=0
+$ python3 coverage.py dex-registry   (after)
+eh_frame data windows 31604
+{'fp open': 173, 'dep open': 49, 'fp covered': 413, 'dep covered': 98}
+[(('fp', 'dex-registry', None), 413), (('dep', 'dex-registry', 'vendored-crates'), 84), (('dep', 'dex-registry', 'rust-core'), 11), (('dep', 'dex-registry', 'rust-alloc'), 3)]
+$ overlaps.py
+274187 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_dex_registry_unwind_data_windows_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 coverage.py dex-registry   (main 1eb8059362, fourth batch: before)
+eh_frame data windows 31605
+{'fp open': 173, 'dep open': 49, 'fp covered': 414, 'dep covered': 98}
+[(('fp', 'dex-registry', None), 413), (('dep', 'dex-registry', 'vendored-crates'), 84), (('dep', 'dex-registry', 'rust-core'), 11), (('dep', 'dex-registry', 'rust-alloc'), 3), (('fp', 'node-runtime', None), 1)]
+$ python3 -u -B extract.py --build-root $TMPDIR/unw --only RE-007-node115-dex-registry-st1-cancel-twins   (cargo output filtered to the script lines)
+wanted dex-registry windows without an .eh_frame data window 306
+RE-007-node115-dex-registry-st1-cancel-twins objects 64 records kept 0
+$ python3 -u -B extract.py --build-root $TMPDIR/unw --only RE-010-node115-clearinghouse-row-collect
+wanted dex-registry windows without an .eh_frame data window 306
+RE-010-node115-clearinghouse-row-collect objects 22 records kept 6
+$ python3 -B sites.py $TMPDIR/unw
+0x55ac2e0 _ZN9dexreg_cu6cancel13cancel_assets size 913 nops node/compiled 0 0 program equal without nops True
+   call sites (node, compiled) that differ: [((528, 66, 866, 0), (528, 11, 866, 0)), ((594, 191, 0, 0), (539, 246, 0, 0))] rows 10 10
+0x2c472c0 _ZN9dexreg_cu6cancel13cancel_assets size 913 nops node/compiled 0 0 program equal without nops True
+   call sites (node, compiled) that differ: [((528, 66, 866, 0), (528, 11, 866, 0)), ((594, 191, 0, 0), (539, 246, 0, 0))] rows 10 10
+0x54dcfe0 _ZN9dexreg_cu7ucancel18cancel_user_orders size 1290 nops node/compiled 2 6 program equal without nops True
+   call sites (node, compiled) that differ: none rows 17 17
+0x2bf9910 _ZN9dexreg_cu7ucancel18cancel_user_orders size 1290 nops node/compiled 2 6 program equal without nops True
+   call sites (node, compiled) that differ: none rows 17 17
+$ python3 -B register.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 16
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 90,
+   "windows": 81,
+   "windows_if_registered": 81,
+   "bytes": 6592,
+   "filled_link_field_bytes": 876,
+   "compiled_bytes": 5716,
+   "owners": {
+    "dex-registry/-": 67,
+    "dex-registry/vendored-crates": 12,
+    "dex-registry/rust-core": 7,
+    "dex-registry/rust-alloc": 4
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 39,
+   "windows": 0,
+   "windows_if_registered": 39,
+   "bytes": 3796,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 3796,
+   "owners": {
+    "dex-registry/-": 19,
+    "dex-registry/vendored-crates": 9,
+    "dex-registry/rust-core": 7,
+    "dex-registry/rust-alloc": 4
+   },
+   "tables_found_once_in_the_section": 11
+  }
+ }
+}
+
+rc=0
+$ python3 -B register.py --check
+ }
+}
+
+rc=0
+$ python3 coverage.py dex-registry   (after)
+eh_frame data windows 31611
+{'fp open': 173, 'dep open': 43, 'fp covered': 414, 'dep covered': 104}
+[(('fp', 'dex-registry', None), 413), (('dep', 'dex-registry', 'vendored-crates'), 84), (('dep', 'dex-registry', 'rust-core'), 14), (('dep', 'dex-registry', 'rust-alloc'), 6), (('fp', 'node-runtime', None), 1)]
+$ overlaps.py
+275680 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_dex_registry_unwind_data_windows_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

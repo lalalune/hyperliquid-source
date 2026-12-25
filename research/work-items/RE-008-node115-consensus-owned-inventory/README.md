@@ -3,37 +3,49 @@
 - **Component:** consensus (issue #3926). **Target:** node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data.
 - **Claim status:** extents, source paths and references are observations. Ownership is an inference, stated per
-  class. No gate changes. `total_function_windows` stays null, because 234 rows have no decided owner.
+  class. No gate changes. `total_function_windows` is 803 under the counting rule of [total.py](total.py) (section
+  "Total"); 92 listed rows (216,186 B) are not counted.
 
 ## Result
 
-The set has 1,118 functions (snapshot of the live registry, 2026-12-18). [inventory.tsv](inventory.tsv) holds the 727 in
-the first three classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
-other 391. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
+The set has 895 functions (snapshot of the live registry at origin/main ff11645bf7, 2026-12-24 ~23:00 UTC). [inventory.tsv](inventory.tsv) holds the 767 in
+the first five classes and `std-inlined`, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
+other 128. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
 location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every function whose callers are all in the set,
 until nothing changes. Last, it checks every function in the image against the variant and field names of the consensus
 types in [types.tsv](types.tsv), and every undecided row against the generic helpers in [generics.tsv](generics.tsv) and against the proved owners of the
-RE-001 owner table.
+RE-001 owner table and against the symbols that compiled consensus callers link ([linked.tsv](linked.tsv)).
 
 | Class | Functions | Bytes | What the evidence shows |
 | --- | ---: | ---: | --- |
-| `registered` | 693 | 280,201 | compared window credited to consensus when the snapshot was written |
-| `source-path` | 30 | 163,868 | names a consensus source file and no file of another l1, node or API module |
-| `type-strings` | 4 | 31,334 | its `.rodata` operands start with at least 90% of the variant names, or of the field names, of a consensus type in [types.tsv](types.tsv) |
+| `registered` | 742 | 357,953 | compared window credited to consensus when the snapshot was written |
+| `source-path` | 19 | 145,502 | names a consensus source file and no file of another l1, node or API module |
+| `type-strings` | 1 | 10,812 | its `.rodata` operands start with at least 90% of the variant names, or of the field names, of a consensus type in [types.tsv](types.tsv) |
+| `emulated-entry` | 1 | 3,397 | entry point that a committed consensus emulation packet executes over #115 bytes, listed in [emulated.tsv](emulated.tsv) and checked against that packet's `verify.py` constants and the FDE |
+| `pool-literal` | 2 | 5,726 | a `caller-only` or `lead` row with a `.rodata` literal that no other function takes, whose nearest literals on both sides are taken only by rows of the first four classes |
 | `inlined-into-other` | 2 | 32,736 | names consensus files and others, has more distinct panic Locations in the other first-party files, and no caller in the set |
-| `caller-only` | 129 | 91,189 | every caller is in the set; no source path |
-| `generic-instance` | 12 | 23,232 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
-| `library-instance` | 50 | 72,153 | as above, but names a library or vendored source file |
-| `base-instance` | 10 | 9,072 | as above, but names a `base/src` file |
-| `lead` | 105 | 60,918 | listed by address only; other callers or none |
-| `callers-elsewhere` | 37 | 21,414 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
-| `lead-library` | 25 | 33,921 | same, names a library source file |
-| `other-source` | 15 | 93,327 | names a source file of another component |
-| `owner-table` | 6 | 4,355 | as `caller-only` or `lead`, but the [RE-001 owner table](../RE-001-node115-function-owners/README.md) marks it proved for another owner |
+| `caller-only` | 40 | 38,069 | every caller is in the set; no source path |
+| `generic-instance` | 0 | 0 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
+| `std-inlined` | 2 | 8,811 | a `library-instance` row whose only non-first-party panic Locations are Rust sysroot paths (`/rustc/<commit>/library/`) and that calls at least 3 distinct registered first-party consensus windows |
+| `library-instance` | 13 | 21,971 | as above, but names a library or vendored source file |
+| `base-instance` | 5 | 5,499 | as above, but names a `base/src` file |
+| `lead` | 8 | 7,756 | listed by address only; other callers or none |
+| `ancestors-elsewhere` | 18 | 13,863 | a `lead` whose callers, walked up to 5 levels through unregistered functions without panic paths, all end at windows registered to other components or at functions naming only non-consensus first-party files (for example `node/src/gossip_rpc.rs`, `evm_rpc/src/method_router.rs`, `l1/src/spot_meta.rs`); no branch reaches a consensus row or a `node/src/consensus/` path, and no branch is cut by the depth limit |
+| `callers-elsewhere` | 14 | 10,677 | a `lead` with at least one caller, no caller in the set, and every caller a window registered to another component or a dependency |
+| `lead-library` | 13 | 26,650 | same, names a library source file |
+| `other-source` | 12 | 88,768 | names a source file of another component |
+| `owner-table` | 2 | 1,546 | as `caller-only` or `lead`, but the [RE-001 owner table](../RE-001-node115-function-owners/README.md) marks it proved for another owner |
+| `linked-elsewhere` | 1 | 2,298 | as `caller-only` or `lead`, called from a registered consensus window whose packet links a symbol of another crate at that call site ([linked.tsv](linked.tsv)) |
 
-- **Likely consensus:** `source-path`, 30 functions. An inlined helper also leaves its path in the caller, so one
+- **Consensus by behaviour:** `emulated-entry`, 1 function. `0x2e07a00` (3,397 B, FDE end `0x2e08745`) is the vote
+  path that [vote-time emulation](../RE-008-node115-vote-time-emulation/README.md) interprets from the #115 bytes
+  (`VOTE, VOTE_END` in its `verify.py`): it reads the consensus state's earliest vote time and last-voted round and
+  queues the signed vote, and both callers (`0x2e098e0`, `0x2e157c0`) are `source-path` rows naming
+  `node/src/consensus/mempool.rs` ([offline.log](offline.log), report section). Inference: the row was
+  `caller-only`; the emulation adds behaviour evidence that it is the consensus vote, not a generic helper.
+- **Likely consensus:** `source-path`, 28 functions. An inlined helper also leaves its path in the caller, so one
   path is strong but not complete proof.
-- **Consensus by type:** `type-strings`, 4 functions (5 matched the type; `0x2e30d40` has since been registered to consensus). [types.tsv](types.tsv) has one type so far, the consensus error
+- **Consensus by type:** `type-strings`, 1 function (5 matched the type; all but `0x5a72eb0` have since been registered to consensus). [types.tsv](types.tsv) has one type so far, the consensus error
   enum with 46 variants and 19 field names (`QcNoQuorum`, `TcNoQuorum`, `VerifyTcSignature`, `Equivocation`, `BadHeartbeatAckDestination`,
   ...), as recovered by [RE-012 gossip error ownership](../RE-012-node115-gossip-error-ownership/README.md), which found it
   nested as the `Consensus` arm of the gossip error. Observation ([offline.log](offline.log)): `0x25fbb90`, `0x2e30d40`,
@@ -44,16 +56,32 @@ RE-001 owner table.
   enum, and the enum is defined in the consensus module because its variants are consensus checks. This is not
   proof of the defining file. `0x5a2c270` is called only from node-runtime windows (the gossip error Debug), but
   its body is the consensus enum Debug, so it is counted as consensus code.
-- **Not consensus, by generic helper:** `generic-instance`, 12 functions. Each calls `0x14c37f0`, the JSON line
-  append with a timed flush, which is registered to foundation. [generic_owners.py](generic_owners.py) counts its
-  96 callers in the registry: 43 foundation ("JSON line writer, one per record type"), 4 transport, 3 storage, 46 unregistered
-  ([offline.log](offline.log), live registry on 2026-12-18). Inference: these 12 are the same writer compiled for a
-  consensus record type, so they follow the 43 foundation siblings, as for `library-instance`.
+- **Not consensus, by generic helper:** `generic-instance`, 0 functions in this snapshot (12 in the 2026-12-19 one). Each of
+  the 12 called `0x14c37f0`, the JSON line append with a timed flush, which is registered to foundation. All 12 are now
+  registered windows of foundation (`node115-re008-*-report-*` and `node115-re012-paired-report-50e3dc0`), which agrees
+  with the inference made for them. [generic_owners.py](generic_owners.py) now counts the helper's 96 callers as 89 foundation,
+  4 transport and 3 storage ([offline.log](offline.log), live registry on 2026-12-23). With no row left in the
+  class, the `generic helper withheld` control gives one `caller-only` row a call to the helper and checks that the
+  rule moves that row and that withholding the helper list moves it back.
+- **Consensus by inlined std code:** `std-inlined`, 2 functions, 8,811 bytes. `library-instance` fires on any non-first-party panic
+  Location, and first-party bodies also carry them when they inline std code (`BTreeMap` index, `Once`). Observation
+  ([offline.log](offline.log), std-inlined section): `0x2e13ea0` (FDE end `0x2e153c9`) names only `/rustc/<commit>/library/alloc/src/collections/btree/map.rs`
+  and `library/std/src/sync/once.rs`, its 4 callers `0x2af77f0`, `0x2e098e0`, `0x2e112f0`, `0x2e157c0` are all in the set, and it calls 9 registered
+  consensus windows, among them sign a block (`0x27863b0`), take a quorum certificate (`0x2e08750`), clone a quorum certificate
+  (`0x2e153d0`, `0x2e30040`), clone a timeout certificate (`0x2e30150`) and the stakes history (`0x595e5c0`). Inference: it is
+  consensus state code (the issue lists it as QC handling in `state.rs`), not a std generic instantiated for a consensus type; a
+  std generic would call at most the closures it is given. No other `library-instance` row calls 3 or more such windows and has only
+  sysroot Locations (next best: `0x5862980`, 3 callees, but a `futures-util` Location). Since the 2026-12-24 ~23:00 UTC snapshot
+  the second row is `0x2e08b90` (3,394 B, FDE end `0x2e098d2`): its only caller is `0x2e098e0` (names `node/src/consensus/state.rs`),
+  its non-sysroot Location is the first-party `base/src/l1_map/entry.rs` (an inlined L1Map entry), and it calls 3 registered consensus
+  windows, `0x2786a20`, `0x2e08750` (take a quorum certificate) and `0x2e112f0` (timeout quorum handler, registered on main since the
+  previous snapshot). Before that registration it had 2 such callees and stayed `library-instance`. The issue lists it with the state.rs
+  bodies. Inference as for `0x2e13ea0`; the rule, not a body comparison, places it.
 - **Not consensus:** `other-source` belongs to the named file. `library-instance` and `base-instance` are generic
   code compiled for a consensus type; they belong to the defining crate.
   `lead-library` is probably library code too, with weaker evidence.
-- **Not consensus, by owner table:** `owner-table`, 6 functions, 4,355 bytes. RE-001 marks all six proved
-  `sysroot:core` (five by rule `drop-slot`, the first slot of a vtable, one by `copy` of such a slot; [offline.log](offline.log)).
+- **Not consensus, by owner table:** `owner-table`, 3 functions, 1,690 bytes. RE-001 marks all of them proved
+  `sysroot:core` by rule `drop-slot`, the first slot of a vtable ([offline.log](offline.log)).
   This follows RE-001's convention that drop glue belongs to `core::ptr::drop_in_place`; it is a convention, not proof that
   the dropped type is not a consensus type.
 - **Not consensus, by inlining direction:** `inlined-into-other`, `0x2af0660` and `0x2cbbbe0` (32,736 bytes). They name 10 and 11
@@ -61,12 +89,41 @@ RE-001 owner table.
   is outside the set; `0x2cb6500` names `node/src/hl_node.rs`. Inference: they are startup async bodies with the consensus
   server constructor inlined, so they belong to the startup file's owner. Functions reached only through them are no
   longer in the set.
-- **Not consensus, by callers:** `callers-elsewhere`, 37 functions, 21,414 bytes. These came in only as address leads (nearest
+- **Consensus by string pool:** `pool-literal`, 2 functions, 5,726 bytes. Observation: `0x2e20050` (2,734 B, callers
+  `0x2e07a00`, `0x2e13ea0`, `0x2e157c0`) alone takes the literal `Making request` at `0x6172d5`, between `Pruned rpc request
+  throttle` (`0x2e098e0`, source-path) and `add_tx` (`0x2e1a120`, source-path), inside the mempool and state log strings.
+  `0x5a7c7d0` (2,992 B, callers the two `inlined-into-other` rows) alone takes `external_tx_forwarder` at `0x93b71a`,
+  between `send_to_destination` (`0x5a7c4d0`, registered) and `tx_hash_to_seq_num insert` (`0x5a7d380`, source-path)
+  ([offline.log](offline.log), report section). Inference: rustc emits a crate's literals per codegen unit and the
+  linker keeps that order, so a literal inside a run of consensus-only literals was written in consensus code. The rule
+  runs last, after the generic, library, base and owner-table exclusions, so a generic helper instance does not reach it.
+  Unknown: a generic instance of another crate codegen'd in a consensus unit would also place its literals there; neither
+  row names a library or base file, and neither calls a helper in [generics.tsv](generics.tsv).
+- **Not consensus, by callers:** `callers-elsewhere`, 19 functions, 12,580 bytes. These came in only as address leads (nearest
   compared neighbour), name no consensus file, and every caller is registered outside consensus. The registered owners of the
   callers are listed in [offline.log](offline.log). Inference: code called only from other components belongs to them or to the
   dependency; this does not say which.
-- **Undecided:** `caller-only` and `lead`, 234 functions, 152,107 bytes. [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
-  found one calling component right in only 168 of 1,677 cases, so `caller-only` is a work list, not a count.
+- **Not consensus, by linked symbol:** `linked-elsewhere`, 4 functions, 3,171 bytes. Each row of [linked.tsv](linked.tsv) is a
+  call site inside a registered consensus window. The window's packet built that caller from source, and its committed
+  `offline.log` has a linked-call line naming the callee symbol at that site: three `drop_in_place` bodies of
+  `net_utils::tcp` futures and clients (`0x5954270`, `0x5b26c40`, `0x5b270c0`; callers 0x5958ef0 and 0x5b279e0, the RPC request future drops) and
+  `<Vec<T> as SpecFromIter>::from_iter` (`0x5b9fda0`, 2,298 B, caller 0x4d54540, consensus row ordering).
+  `inventory.linked()` checks each row against the image: the rel32 at the site lands on the row's start, the site lies
+  inside the FDE of a `registered` row, the log line is present verbatim, and `<crate>/src/` occurs in node 115
+  (`net_utils/src/` from panic paths; `alloc/src/` from the std paths). Observation, [offline.log](offline.log) report section:
+  call bytes and symbols per row. Negative case: `0x57e22a0`, which the forward-push probe links as
+  `drop_in_place<messages::Message>`, is rejected because `messages` is a probe crate name with no `messages/src/` path in node 115.
+  Inference: the body is code of the named crate, compiled for a consensus caller; `owner` in linked.tsv names the
+  crate's registry owner (`net_utils` windows are registered to transport; std generics carry the `rust-alloc`
+  dependency tag). Five other rows of linked.tsv (all `net_utils` drops) were registered by other workers after the scan: one to transport,
+  two as `rust-alloc` and two as `rust-core` drop glue; either way not consensus. The probes' callee bodies are the same size but not byte-equal
+  (RE-008-i3926-rpc-request-5958ef0 README), so the symbol is the probe's name for the body, not a matched identity.
+- **ancestors-elsewhere** (inference): the caller graph above these rows reaches only other components' code, so they are
+  not counted for consensus. It is not a proved owner either; each row keeps its own address in leads.tsv and is not registered.
+- **Undecided:** `caller-only` and `lead`, 63 functions, 55,175 bytes (46 of the `caller-only` rows are counted, section "Total"). [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
+  found one calling component right in only 168 of 1,677 cases. A `caller-only` row is therefore an inference, not a
+  proved owner: total.py counts only those whose callers are all counted rows, and that part of the total (46 rows, 39,738 B)
+  stays provisional until each body is compared or given its dependency tag.
 - `registered` is credit, not proof of owner. [Owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)
   moved 177 such windows out on the same day. Between the first snapshot (1,481 functions) and this one, the registry moved windows in and out of
   consensus and registered many set members elsewhere, which removes them from the set.
@@ -83,16 +140,47 @@ RE-001 owner table.
 
 ```sh
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --std-rows   # std-inlined evidence
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   # new snapshot
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py   # live registry owners
+python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/report.py   # per-row evidence of five classes
+python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py   # total_function_windows (--write: summary.json)
 python3 -B tools/run_tests.py --only test_consensus_owned_inventory_115.py
 ```
 
-Needs numpy. Five altered inputs change the result: a dropped window, a window registered elsewhere, an
-added outside caller, a withheld generic helper and a withheld variant-name list. Output: [offline.log](offline.log).
+Needs numpy. Every altered input in `controls()` changes the result: a dropped window, a window registered elsewhere, an
+added outside caller, a withheld generic helper, a withheld variant-name list, a consensus caller of an inlined row, an
+unregistered lead caller, a consensus caller added to an `ancestors-elsewhere` row, a withheld owner table, a withheld emulation list, a withheld linked-symbol table, withheld pool literals, and a `std-inlined` row cut to 2 consensus callees (it must leave the class). Output: [offline.log](offline.log).
+
+## Total
+
+[total.py](total.py) turns the snapshot into the count that `research/progress.json` records as
+`total_function_windows` (same rule as the node-runtime inventory's private callees). Counted: the six backed classes of
+inventory.tsv, plus every `caller-only` row whose callers are all counted, repeated until nothing is added. A
+`caller-only` row stays out when one caller is a `library-instance` or `base-instance` row (4 rows, 4,422 B).
+Compared means a relocation-qualified window of the same extent in `research/catalogue/byte-coverage.json`.
+
+| Part | Functions | Bytes | Compared | Raw-equal |
+| --- | ---: | ---: | ---: | ---: |
+| `registered` | 742 | 357,953 | 740 | 180 |
+| `source-path` | 19 | 145,502 | 0 | 0 |
+| `type-strings`, `emulated-entry`, `pool-literal` | 4 | 19,935 | 0 | 0 |
+| `std-inlined` | 2 | 8,811 | 0 | 0 |
+| `private-callee` (caller-only, all callers counted) | 36 | 33,647 | 0 | 0 |
+| **Counted** | **803** | **565,848** | **740** | **180** |
+| not counted: `lead`, `lead-library`, `ancestors-elsewhere`, `callers-elsewhere`, `other-source`, `inlined-into-other`, library/base instances, `owner-table`, `linked-elsewhere`, 4 `caller-only` | 92 | 216,186 | | |
+
+Previous snapshots: 2026-12-24 ~12:20 UTC 804 counted (563,175 B), 725 compared (180 raw-equal); 2026-12-23 ~16:40 UTC 795 counted (553,309 B), 715 compared (180 raw-equal); ~13:50 UTC 795 counted (548,375 B), 715 compared, before `std-inlined` (0x2e13ea0 then sat in `library-instance`); ~11:00 UTC 803 counted, 716 compared; ~12:10 UTC 801 counted, 719 compared (180 raw-equal). Since
+then 6 windows left consensus by owner corrections (RetiredSigner x3 and EpochValues x2 to staking, UserUsd to l1-shared,
+[owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)), and other lanes registered or moved rows of the
+set. The 740 compared windows: 180 raw-equal, 560 equal outside relocation fields. Two registered windows have no
+comparison of the same extent. [summary.json](summary.json) holds the per-class figures. The count is a floor for
+consensus. Each `lead` (8 rows, 7,756 B) and `lead-library` row (13, 26,650 B) that turns out to be consensus code
+raises it, and `total.py --write` then records the new count. `total.py` exits non-zero when the function or byte counts differ from
+summary.json. Its control adds a caller from outside the set to one private callee, and the rule must then drop that row.
 
 ## Next
 
-Decide the 234 undecided rows from type evidence (field names, layouts, matched bodies). Add each recovered
-consensus type to [types.tsv](types.tsv) with its definition file. When none is left, the
-decided rows give `total_function_windows`.
+Decide the 30 `lead` and `lead-library` rows and the 11 uncounted `caller-only` rows from type evidence (field names, layouts, matched bodies). Add each recovered
+consensus type to [types.tsv](types.tsv) with its definition file. Rerun `inventory.py --write` and then
+`total.py --write` after each decision, and copy the totals into `research/progress.json`.

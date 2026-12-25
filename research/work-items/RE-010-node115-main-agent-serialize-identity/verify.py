@@ -16,6 +16,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE.with_name("RE-010-node115-agent-serialize-borrowed-identity")))
 from byte_progress import compare, digest, require
+require = (lambda ok, message, _r=require: _r(bool(ok), message))  # noqa: E731; byte_progress.require takes an exact bool since bad2042874
 from agent_serialize_links import named_call, replay
 from borrowed_object import check_object, save_objects
 from elf_index import sections

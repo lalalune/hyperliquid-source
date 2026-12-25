@@ -1,0 +1,109 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+=== candidate rayon/
+
+== 0x3657f90..0x3658178 CollectReducer
+CollectReducer instances [488]
+text bytes 433/488 raw-equal; outside 15 relocation fields 428/428 equal
+  0x0ca R_X86_64_PLT32    -> 0x3d8d370  node115_collector_rayon::drop_e::ha0631beb95a434ce   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x0e5 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x134 R_X86_64_PC32     -> 0x6467e00  anon.8241b3d8838350cfc00379336246a134.5.llvm.12346096449566693263  Location src/iter/collect/consumer.rs:180:17 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/collect/consumer.rs; path pointer and length masked)
+  0x13a R_X86_64_GOTPCREL -> 0x64df520  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_add_overflow  GOT slot -> 0x1681da0 target FDE 25 bytes, candidate symbol 25 bytes
+  0x143 R_X86_64_PC32     -> 0x6467e18  anon.8241b3d8838350cfc00379336246a134.6.llvm.12346096449566693263  Location src/iter/collect/consumer.rs:181:17 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/collect/consumer.rs; path pointer and length masked)
+  0x149 R_X86_64_GOTPCREL -> 0x64df520  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_add_overflow  GOT slot -> 0x1681da0 target FDE 25 bytes, candidate symbol 25 bytes
+  0x160 R_X86_64_PLT32    -> 0x36d3e10  core::ptr::drop_in_place<rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<cor   target FDE 320 bytes, candidate symbol 320 bytes
+  0x16b R_X86_64_PLT32    -> 0x36d3e10  core::ptr::drop_in_place<rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<cor   target FDE 320 bytes, candidate symbol 320 bytes
+  0x173 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x179 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x19a R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x1ad R_X86_64_PLT32    -> 0x36cf2f0  core::ptr::drop_in_place<alloc::vec::Vec<core::option::Option<node115_collector_rayon::E>>   target FDE 226 bytes, candidate symbol 226 bytes
+  0x1d6 R_X86_64_PLT32    -> 0x3d8d370  node115_collector_rayon::drop_e::ha0631beb95a434ce   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x1de R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x1e4 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 16 candidate 16; equal after rebasing pc: True
+LSDA at 0x2b992c: 7 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 52 bytes raw-equal: True (ff9b2d0129c60108fd0200b1020dd40200c0020dcf0200db0214f70201ef02360000a5030ce20301d20308dc03017f0000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   e rsp+80 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   126 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   127 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   129 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   12b rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   12d rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   12f rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   130 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   131 rsp+80 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+
+== 0x36d3e10..0x36d3f50 drop_in_place$LT$rayon..iter..collect..consumer..CollectResult$LT$alloc..vec..Vec
+drop_in_place$LT$rayon..iter..collect..consumer..CollectResult$LT$alloc..vec..Vec instances [320]
+text bytes 290/320 raw-equal; outside 8 relocation fields 288/288 equal
+  0x08a R_X86_64_PLT32    -> 0x3d8d370  node115_collector_rayon::drop_e::ha0631beb95a434ce   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x0a9 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x0df R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x0fd R_X86_64_PLT32    -> 0x36cf2f0  core::ptr::drop_in_place<alloc::vec::Vec<core::option::Option<node115_collector_rayon::E>>   target FDE 226 bytes, candidate symbol 226 bytes
+  0x126 R_X86_64_PLT32    -> 0x3d8d370  node115_collector_rayon::drop_e::ha0631beb95a434ce   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x130 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x136 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x13c R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 16 candidate 16; equal after rebasing pc: True
+LSDA at 0x2bb9c8: 4 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 36 bytes raw-equal: True (ff9b1d0117860108be0100f5010cba0201a20208b40201aa021600007f00000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   e rsp+80 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   b3 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   b4 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   b6 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   b8 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   ba rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   bc rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   bd rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   be rsp+80 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+
+== 0x36cf2f0..0x36cf3d2 drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option
+drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option instances [226, 226]
+text bytes 205/226 raw-equal; outside 6 relocation fields 202/202 equal
+  0x04f R_X86_64_PLT32    -> 0x3d8d370  node115_collector_rayon::drop_e::ha0631beb95a434ce   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x076 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x0a4 R_X86_64_GOTPCREL -> 0x64df4a0  _rjem_sdallocx  GOT slot -> 0x635de30 target FDE 165 bytes, candidate symbol 152 bytes (size differs; callee not claimed)
+  0x0ac R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x0d6 R_X86_64_PLT32    -> 0x3d8d370  node115_collector_rayon::drop_e::ha0631beb95a434ce   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x0de R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 24 candidate 24; equal after rebasing pc: True
+LSDA at 0x2bb440: 3 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 28 bytes raw-equal: True (ff9b15010f4a09890100537f0000d20108dc01017f00000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   b rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   6a rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   6b rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   6d rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   6f rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   71 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   73 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   74 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   7a rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   7e rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   7f rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   81 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   83 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   85 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   87 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   88 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   89 rsp+64 c-56 c-16 c-48 c-40 c-32 c-24 c-8

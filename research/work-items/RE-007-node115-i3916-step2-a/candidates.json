@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete node #115 FDE and compiler STT_FUNC with matching FDE range and CFI",
+      "component": "orderbook",
+      "dependency": "vendored-crates",
+      "end": 43343730,
+      "evidence": "research/work-items/RE-007-node115-i3916-step2-a/records.json",
+      "id": "node115-i3916-step2-a-join-2955920",
+      "label": "Rayon join_context, 20-byte user-state key collection, two distinct unwind pads missing, unmatched same-extent candidate (0x2955920)",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3916-step2-a/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f",
+        "encoding": "binary",
+        "length": 1618,
+        "offset": 0,
+        "path": "research/work-items/RE-007-node115-i3916-step2-a/bodies.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO object, owned Vec filter_map, unplaced",
+      "start": 43342112,
+      "target": "node115",
+      "target_body_sha256": "f19317fb8245652c66cb9de548e967484bd68f9c96246ac7d65d795cbcfdf6ec"
+    },
+    {
+      "boundary_basis": "Complete node #115 FDE and compiler STT_FUNC with matching FDE range and CFI",
+      "component": "orderbook",
+      "dependency": "vendored-crates",
+      "end": 43326434,
+      "evidence": "research/work-items/RE-007-node115-i3916-step2-a/records.json",
+      "id": "node115-i3916-step2-a-join-2951590",
+      "label": "Rayon join_context, 20-byte user-state key collection, two distinct unwind pads missing, unmatched same-extent candidate (0x2951590)",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3916-step2-a/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f",
+        "encoding": "binary",
+        "length": 1618,
+        "offset": 0,
+        "path": "research/work-items/RE-007-node115-i3916-step2-a/bodies.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO object, owned Vec filter_map, unplaced",
+      "start": 43324816,
+      "target": "node115",
+      "target_body_sha256": "16f9160d5c3e6e54ef20dff296c9f447eb03288274da2a4c97b7827cf916852a"
+    },
+    {
+      "boundary_basis": "Complete node #115 FDE and compiler STT_FUNC with matching FDE range and CFI",
+      "component": "risk",
+      "dependency": "vendored-crates",
+      "end": 43328066,
+      "evidence": "research/work-items/RE-007-node115-i3916-step2-a/records.json",
+      "id": "node115-i3916-step2-a-join-2951bf0",
+      "label": "Rayon join_context, 24-byte mark collection, two distinct unwind pads missing, unmatched same-extent candidate (0x2951bf0)",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3916-step2-a/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "08d6528ba1cfe52439c8a4cf7a55edd5ef118d4767656638aaab0c23c555cdee",
+        "encoding": "binary",
+        "length": 1618,
+        "offset": 1618,
+        "path": "research/work-items/RE-007-node115-i3916-step2-a/bodies.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO object, owned Vec filter_map, unplaced",
+      "start": 43326448,
+      "target": "node115",
+      "target_body_sha256": "e4fcd33e3a7ca15a0f44c344d9ed2d089c607771165d5e297a4dcbd270a09135"
+    }
+  ]
+}

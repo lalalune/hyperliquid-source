@@ -1,0 +1,16 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling snap v1.1.1 (<repo>/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-db v0.1.0 (<repo>/src/node115-db)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.17s
+prune 1: probes=1 visits=[8, 7, 6]
+prune 2: probes=1 visits=[8, 7, 6]
+prune 3: probes=1 visits=[8, 6]
+prune 4: probes=1 visits=[8, 6]
+touch 5: probes=1 moves=0
+touch 6: probes=1 moves=0
+touch 7: probes=1 moves=0
+
+thread 'main' panicked at research/work-items/RE-009-i3910-checkpoint-prune/metadata-rechecks/probe.rs:109:5:
+assertion failed: ok
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit=101

@@ -29,6 +29,10 @@ DEFAULT_BLOCK_SIZE = 32
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _qword(value):
     if type(value) is not int:
         raise ValueError("block_size must be an integer")
@@ -76,7 +80,10 @@ def parse_block_size(spec: str) -> int:
     # the colon (defaulting N to 32) or spell a different suffix
     # through slicing than the spec it holds.
     if type(spec) is not str:
-        raise SpecError("spec must be an exact string: %r" % (spec,))
+        # Static refusal: %r on the rejected spec invoked its
+        # __repr__, so a raising repr replaced this SpecError
+        # with its own exception on the refusal path itself.
+        raise SpecError("spec must be an exact string")
     idx = spec.find(":")
     if idx < 0:
         return DEFAULT_BLOCK_SIZE
@@ -176,6 +183,16 @@ def create_cipher(spec: str, out_slot):
     # while the caller is told the new one replaced it.
     if type(out_slot) is not list or not out_slot:
         raise ValueError("out_slot must be a non-empty exact list")
+    # fn-5ff7120.objdump.txt 0x5ff7296..0x5ff72c5:
+    # load old (*out_slot), store new cipher into *out_slot, invoke old's
+    # vtable slot-1 destructor (*0x8(%rax)) when non-null, then reload
+    # *out_slot (0x5ff72a9: mov 0x0(%rbp),%rbx) as the return value.
     old = out_slot[0]
     out_slot[0] = cipher
+    if _is_null_qword(old):
+        return cipher, None
+    destroy = getattr(old, "destroy", None)
+    if callable(destroy):
+        destroy()
+        return out_slot[0], old
     return cipher, old

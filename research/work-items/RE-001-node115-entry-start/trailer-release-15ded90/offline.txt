@@ -1,0 +1,214 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 stage replay 72f37b4c38a64816649bb969adad50a697dcfb70a4c14902b0846c1364f1d679
+['rustc', '--edition=2021', '--crate-type=cdylib', '-O', '--emit=obj', 'trailer.rs'] two builds 55cd72fdea092002c1a1365ebf4ca010c3919727640338d057de6291d3a1da9e
+synthetic strong/weak counts, panic, sentinel and four layouts passed
+00000000064dfdc0  0000000000000008 R_X86_64_RELATIVE                         5ce8580
+00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab
+00000000064dfdb8  0000000000000008 R_X86_64_RELATIVE                         5ce86d0
+edge 0x146fabb 0x1471d30 e870220000
+edge 0x146fa57 0x64dfdc0 ff1563030705
+edge 0x146faa6 0x64dfdc0 ff1514030705
+edge 0x146fa25 0x64dfdb8 ff158d030705
+0039b3f8 0000000000000038 00004cd0 FDE cie=0039672c pc=0000000001471d30..0000000001471d9f
+node115-w20-unattributed-a-1471d30 1287eabea5ea7e865b2a91086bd7a9e8e7749c6bf9920a1bbca649eb26b83f1d core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE
+1471d30 4156 push r14
+1471d32 53 push rbx
+1471d33 50 push rax
+1471d34 4889fb mov rbx, rdi
+1471d37 488b4710 mov rax, qword ptr [rdi + 0x10]
+1471d3b 4885c0 test rax, rax
+1471d3e 7407 je 0x1471d47
+1471d40 488b7b18 mov rdi, qword ptr [rbx + 0x18]
+1471d44 ff5018 call qword ptr [rax + 0x18]
+1471d47 488b4320 mov rax, qword ptr [rbx + 0x20]
+1471d4b 4885c0 test rax, rax
+1471d4e 741a je 0x1471d6a
+1471d50 f048ff08 lock dec qword ptr [rax]
+1471d54 7514 jne 0x1471d6a
+1471d56 4883c320 add rbx, 0x20
+1471d5a 4889df mov rdi, rbx
+1471d5d 4883c408 add rsp, 8
+1471d61 5b pop rbx
+1471d62 415e pop r14
+1471d64 ff2556e00605 jmp qword ptr [rip + 0x506e056]
+1471d6a 4883c408 add rsp, 8
+1471d6e 5b pop rbx
+1471d6f 415e pop r14
+1471d71 c3 ret
+1471d72 4989c6 mov r14, rax
+1471d75 488b4320 mov rax, qword ptr [rbx + 0x20]
+1471d79 4885c0 test rax, rax
+1471d7c 7413 je 0x1471d91
+1471d7e f048ff08 lock dec qword ptr [rax]
+1471d82 750d jne 0x1471d91
+1471d84 4883c320 add rbx, 0x20
+1471d88 4889df mov rdi, rbx
+1471d8b ff152fe00605 call qword ptr [rip + 0x506e02f]
+1471d91 4c89f7 mov rdi, r14
+1471d94 e8b7ecf704 call 0x63f0a50
+1471d99 ff1521d70605 call qword ptr [rip + 0x506d721]
+.text.destroy 0x1471d30 raw 415653504889fb488b47104885c07407488b7b18ff5018488b43204885c0741af048ff0875144883c3204889df4883c4085b415eff25000000004883c4085b415ec34989c6488b43204885c07413f048ff08750d4883c3204889dfff15000000004c89f7e800000000ff1500000000 target 415653504889fb488b47104885c07407488b7b18ff5018488b43204885c0741af048ff0875144883c3204889df4883c4085b415eff2556e006054883c4085b415ec34989c6488b43204885c07413f048ff08750d4883c3204889dfff152fe006054c89f7e8b7ecf704ff1521d70605
+54 9 last -4 0x64dfdc0
+93 9 last -4 0x64dfdc0
+101 4 _Unwind_Resume -4 0x63f0a50
+107 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -4 0x64df4c0
+raw matches 95 placed 111 masks 0, single-bit controls 111
+LSDA 0x16f214 rows 4
+ff9b150110140342001741000058096901610e00007f000000000000
+0x1471d44 0x1471d47 0x1471d72 0x0
+0x1471d47 0x1471d88 0x0 0x0
+0x1471d88 0x1471d91 0x1471d99 0x1
+0x1471d91 0x1471d9f 0x0 0x0
+LSDA 0x16f214 rows 4
+edge 0x1471d64 0x64dfdc0 ff2556e00605
+edge 0x1471d8b 0x64dfdc0 ff152fe00605
+edge 0x1471d94 0x63f0a50 e8b7ecf704
+edge 0x1471d99 0x64df4c0 ff1521d70605
+edge 0x15e4f4b 0x15ded90 e8409effff
+edge 0x15e4ee7 0x64dfdc0 ff15d3aeef04
+edge 0x15e4f36 0x64dfdc0 ff1584aeef04
+edge 0x15e4eb5 0x64dfdb8 ff15fdaeef04
+003b631c 0000000000000038 0001fbf4 FDE cie=0039672c pc=00000000015ded90..00000000015dedff
+node115-w20-unattributed-a-15ded90 bdcc477ddf30f1fcd34cd82dfff6d35622138282f8639f9ef47e50a31f7ff2f5 core (rustc-1.95.0-sysroot) _ZN4core3ptr56drop_in_place$LT$tokio..runtime..task..core..Trailer$GT$17h7b0e33b92131020eE
+15ded90 4156 push r14
+15ded92 53 push rbx
+15ded93 50 push rax
+15ded94 4889fb mov rbx, rdi
+15ded97 488b4710 mov rax, qword ptr [rdi + 0x10]
+15ded9b 4885c0 test rax, rax
+15ded9e 7407 je 0x15deda7
+15deda0 488b7b18 mov rdi, qword ptr [rbx + 0x18]
+15deda4 ff5018 call qword ptr [rax + 0x18]
+15deda7 488b4320 mov rax, qword ptr [rbx + 0x20]
+15dedab 4885c0 test rax, rax
+15dedae 741a je 0x15dedca
+15dedb0 f048ff08 lock dec qword ptr [rax]
+15dedb4 7514 jne 0x15dedca
+15dedb6 4883c320 add rbx, 0x20
+15dedba 4889df mov rdi, rbx
+15dedbd 4883c408 add rsp, 8
+15dedc1 5b pop rbx
+15dedc2 415e pop r14
+15dedc4 ff25f60ff004 jmp qword ptr [rip + 0x4f00ff6]
+15dedca 4883c408 add rsp, 8
+15dedce 5b pop rbx
+15dedcf 415e pop r14
+15dedd1 c3 ret
+15dedd2 4989c6 mov r14, rax
+15dedd5 488b4320 mov rax, qword ptr [rbx + 0x20]
+15dedd9 4885c0 test rax, rax
+15deddc 7413 je 0x15dedf1
+15dedde f048ff08 lock dec qword ptr [rax]
+15dede2 750d jne 0x15dedf1
+15dede4 4883c320 add rbx, 0x20
+15dede8 4889df mov rdi, rbx
+15dedeb ff15cf0ff004 call qword ptr [rip + 0x4f00fcf]
+15dedf1 4c89f7 mov rdi, r14
+15dedf4 e8571ce104 call 0x63f0a50
+15dedf9 ff15c106f004 call qword ptr [rip + 0x4f006c1]
+.text.destroy 0x15ded90 raw 415653504889fb488b47104885c07407488b7b18ff5018488b43204885c0741af048ff0875144883c3204889df4883c4085b415eff25000000004883c4085b415ec34989c6488b43204885c07413f048ff08750d4883c3204889dfff15000000004c89f7e800000000ff1500000000 target 415653504889fb488b47104885c07407488b7b18ff5018488b43204885c0741af048ff0875144883c3204889df4883c4085b415eff25f60ff0044883c4085b415ec34989c6488b43204885c07413f048ff08750d4883c3204889dfff15cf0ff0044c89f7e8571ce104ff15c106f004
+54 9 last -4 0x64dfdc0
+93 9 last -4 0x64dfdc0
+101 4 _Unwind_Resume -4 0x63f0a50
+107 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -4 0x64df4c0
+raw matches 95 placed 111 masks 0, single-bit controls 111
+LSDA 0x183914 rows 4
+ff9b150110140342001741000058096901610e00007f000000000000
+0x15deda4 0x15deda7 0x15dedd2 0x0
+0x15deda7 0x15dede8 0x0 0x0
+0x15dede8 0x15dedf1 0x15dedf9 0x1
+0x15dedf1 0x15dedff 0x0 0x0
+LSDA 0x183914 rows 4
+edge 0x15dedc4 0x64dfdc0 ff25f60ff004
+edge 0x15dedeb 0x64dfdc0 ff15cf0ff004
+edge 0x15dedf4 0x63f0a50 e8571ce104
+edge 0x15dedf9 0x64df4c0 ff15c106f004
+0072c1c8 000000000000003c 00395aa0 FDE cie=0039672c pc=0000000005ce8580..0000000005ce8618
+node115-revm-w18-5ce8580 7454014de3b21a7b9295d16e4c59c7c2d8843956a1409908c35d6a14229dca5b alloc () _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8a87e17a6ffd91f6E
+5ce8580 4157 push r15
+5ce8582 4156 push r14
+5ce8584 53 push rbx
+5ce8585 488b1f mov rbx, qword ptr [rdi]
+5ce8588 4c8b7708 mov r14, qword ptr [rdi + 8]
+5ce858c 498b06 mov rax, qword ptr [r14]
+5ce858f 4d8b7e10 mov r15, qword ptr [r14 + 0x10]
+5ce8593 4885c0 test rax, rax
+5ce8596 7412 je 0x5ce85aa
+5ce8598 498d4fff lea rcx, [r15 - 1]
+5ce859c 4883e1f0 and rcx, 0xfffffffffffffff0
+5ce85a0 488d3c0b lea rdi, [rbx + rcx]
+5ce85a4 4883c710 add rdi, 0x10
+5ce85a8 ffd0 call rax
+5ce85aa 4883fbff cmp rbx, -1
+5ce85ae 744c je 0x5ce85fc
+5ce85b0 f048ff4b08 lock dec qword ptr [rbx + 8]
+5ce85b5 7545 jne 0x5ce85fc
+5ce85b7 498b4e08 mov rcx, qword ptr [r14 + 8]
+5ce85bb 4983ff09 cmp r15, 9
+5ce85bf b808000000 mov eax, 8
+5ce85c4 490f43c7 cmovae rax, r15
+5ce85c8 4801c1 add rcx, rax
+5ce85cb 4883c10f add rcx, 0xf
+5ce85cf 4889c6 mov rsi, rax
+5ce85d2 48f7de neg rsi
+5ce85d5 4821ce and rsi, rcx
+5ce85d8 7422 je 0x5ce85fc
+5ce85da f3480fbcc8 tzcnt rcx, rax
+5ce85df 31d2 xor edx, edx
+5ce85e1 4839f0 cmp rax, rsi
+5ce85e4 0f47d1 cmova edx, ecx
+5ce85e7 4183ff11 cmp r15d, 0x11
+5ce85eb 0f43d1 cmovae edx, ecx
+5ce85ee 4889df mov rdi, rbx
+5ce85f1 5b pop rbx
+5ce85f2 415e pop r14
+5ce85f4 415f pop r15
+5ce85f6 ff25a46e7f00 jmp qword ptr [rip + 0x7f6ea4]
+5ce85fc 5b pop rbx
+5ce85fd 415e pop r14
+5ce85ff 415f pop r15
+5ce8601 c3 ret
+5ce8602 4989c7 mov r15, rax
+5ce8605 4889df mov rdi, rbx
+5ce8608 4c89f6 mov rsi, r14
+5ce860b e8f0f7ffff call 0x5ce7e00
+5ce8610 4c89ff mov rdi, r15
+5ce8613 e838847000 call 0x63f0a50
+0033f590 0000000000000010 0033f594 FDE cie=00000000 pc=0000000005ce7e00..0000000005ce7e50
+node115-tokio-driver-5ce7e00 3dc06d49ecc8a4cee858cbc25027f26fe7ef7961fe1b24c115895294a792edac rustc 1.95.0 _ZN4core3ptr200drop_in_place$LT$alloc..sync..Weak$LT$dyn$u20$core..ops..function..Fn$LT$$LP$$RP$$GT$$u2b$Output$u20$$u3d$$u20$$LP$$RP$$u2b$core..marker..Sync$u2b$core..marker..Send$C$$RF$alloc..alloc..Global$GT$$GT$
+5ce7e00 4883ffff cmp rdi, -1
+5ce7e04 7449 je 0x5ce7e4f
+5ce7e06 f048ff4f08 lock dec qword ptr [rdi + 8]
+5ce7e0b 7542 jne 0x5ce7e4f
+5ce7e0d 488b5608 mov rdx, qword ptr [rsi + 8]
+5ce7e11 488b4610 mov rax, qword ptr [rsi + 0x10]
+5ce7e15 4883f809 cmp rax, 9
+5ce7e19 b908000000 mov ecx, 8
+5ce7e1e 480f43c8 cmovae rcx, rax
+5ce7e22 4801ca add rdx, rcx
+5ce7e25 4883c20f add rdx, 0xf
+5ce7e29 4889ce mov rsi, rcx
+5ce7e2c 48f7de neg rsi
+5ce7e2f 4821d6 and rsi, rdx
+5ce7e32 741b je 0x5ce7e4f
+5ce7e34 f34c0fbcc1 tzcnt r8, rcx
+5ce7e39 31d2 xor edx, edx
+5ce7e3b 4839f1 cmp rcx, rsi
+5ce7e3e 410f47d0 cmova edx, r8d
+5ce7e42 83f811 cmp eax, 0x11
+5ce7e45 410f43d0 cmovae edx, r8d
+5ce7e49 ff2551767f00 jmp qword ptr [rip + 0x7f7651]
+5ce7e4f c3 ret
+.text.slow 0x5ce8580 raw 4157415653488b1f4c8b7708498b064d8b7e104885c07412498d4fff4883e1f0488d3c0b4883c710ffd04883fbff744cf048ff4b087545498b4e084983ff09b808000000490f43c74801c14883c10f4889c648f7de4821ce7422f3480fbcc831d24839f00f47d14183ff110f43d14889df5b415e415fff25000000005b415e415fc34989c74889df4c89f6e8000000004c89ffe800000000 target 4157415653488b1f4c8b7708498b064d8b7e104885c07412498d4fff4883e1f0488d3c0b4883c710ffd04883fbff744cf048ff4b087545498b4e084983ff09b808000000490f43c74801c14883c10f4889c648f7de4821ce7422f3480fbcc831d24839f00f47d14183ff110f43d14889df5b415e415fff25a46e7f005b415e415fc34989c74889df4c89f6e8f0f7ffff4c89ffe838847000
+120 9 release -4 0x64df4a0
+140 4 .text._ZN7trailer4weak17haea47f66ed1982d0E -4 0x5ce7e00
+148 4 _Unwind_Resume -4 0x63f0a50
+raw matches 142 placed 152 masks 0, single-bit controls 152
+.text._ZN7trailer4weak17haea47f66ed1982d0E 0x5ce7e00 raw 4883ffff7449f048ff4f087542488b5608488b46104883f809b908000000480f43c84801ca4883c20f4889ce48f7de4821d6741bf34c0fbcc131d24839f1410f47d083f811410f43d0ff2500000000c3 target 4883ffff7449f048ff4f087542488b5608488b46104883f809b908000000480f43c84801ca4883c20f4889ce48f7de4821d6741bf34c0fbcc131d24839f1410f47d083f811410f43d0ff2551767f00c3
+75 9 release -4 0x64df4a0
+raw matches 77 placed 80 masks 0, single-bit controls 80
+LSDA 0x40345c ffff010928028201002a6e0000
+edge 0x5ce85f6 0x64df4a0 ff25a46e7f00
+edge 0x5ce7e49 0x64df4a0 ff2551767f00
+edge 0x5ce860b 0x5ce7e00 e8f0f7ffff
+edge 0x5ce8613 0x63f0a50 e838847000
+two 28-byte trailer LSDAs and 13-byte slow LSDA match

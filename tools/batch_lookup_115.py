@@ -125,18 +125,28 @@ def skip_word(base_skip, range18, range20):
             | _exact(range20, "range word")) & MASK64
 
 
-def pair_index(ptr, table):
-    """(ptr - (table + 0x18)) / 8, the member-feed pair index."""
+def pair_index(ptr, begin):
+    """(ptr - begin) sar 3, the member-feed pair index as a qword.
+
+    begin is the qword stored at table +0x18, not its address."""
+    # sub 0x18(%rdx),%rax at 0x5f0e0cc loads the operand from
+    # memory; sar $0x3,%rax at 0x5f0e0d0 shifts in the sign.
     ptr = _exact(ptr, "pointer") & MASK64
-    table = _exact(table, "table") & MASK64
-    return ((ptr - ((table + 0x18) & MASK64)) & MASK64) // 8
+    begin = _exact(begin, "table +0x18 qword") & MASK64
+    diff = (ptr - begin) & MASK64
+    if diff >> 63:
+        diff -= 1 << 64
+    return (diff >> 3) & MASK64
 
 
-def pair_address(table, index):
-    """table + 0x30 + index * 16, the looked-up pair address."""
-    table = _exact(table, "table") & MASK64
+def pair_address(pairs, index):
+    """pairs + index * 16, the looked-up pair address.
+
+    pairs is the qword stored at table +0x30, not its address."""
+    # shl $0x4,%rax at 0x5f0e0d4, add 0x30(%rdx),%rax at 0x5f0e0d8.
+    pairs = _exact(pairs, "table +0x30 qword") & MASK64
     index = _exact(index, "index") & MASK64
-    return (table + 0x30 + index * 16) & MASK64
+    return (pairs + index * 16) & MASK64
 
 
 def max_update(old, new):
@@ -158,23 +168,26 @@ def driver_outcome(result_byte, flag_byte):
     return "next"
 
 
-def sweep_aftermath(f10, options78, later_clear):
-    """After the sweep move and callback: when base +0xf10 reaches
-    options +0x78 the fill is skipped and the driver loop resumes;
-    otherwise every later clear entry is filled and reaching the
-    range end ends the function via the epilogue."""
-    if (_exact(f10, "f10") & MASK64) >= \
-            (_exact(options78, "options78") & MASK64):
+def sweep_aftermath(f10, options78, clear):
+    """After the sweep move and callback: while base +0xf10 is at
+    most options +0x78 the fill is skipped and the driver loop
+    resumes; once it exceeds the limit every clear entry of the
+    whole range is filled and reaching the range end ends the
+    function via the epilogue."""
+    # cmp %rsi,0x78(%rax) at 0x5f0df69 has the limit on the left,
+    # so jae at 0x5f0df6d resumes when options78 >= f10 (unsigned).
+    if (_exact(options78, "options78") & MASK64) >= \
+            (_exact(f10, "f10") & MASK64):
         # The fill list is read only on the epilogue arm.
         return ("resume", [])
     # The fill is an exact list/tuple of exact indices: list()
     # alone would fill a str's characters or a dict's keys as
     # entry records, and a bool element aliases index 1.
-    if type(later_clear) not in (list, tuple) or any(
-            type(i) is not int for i in later_clear):
+    if type(clear) not in (list, tuple) or any(
+            type(i) is not int for i in clear):
         raise ValueError(
-            "later_clear must be a list/tuple of exact indices")
-    return ("epilogue", list(later_clear))
+            "clear must be a list/tuple of exact indices")
+    return ("epilogue", list(clear))
 
 
 def run_batch(n, skip, flag, probe_present, probe_pass, driver,
@@ -248,9 +261,13 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
                    + (_exact(second_word.get(i, 0), "second word")
                       & MASK64)) & MASK64
             skip = set(skip) | {i}
-            later = [j for j in range(i + 1, n)
-                     if j not in skip and j not in done]
-            how, filled = sweep_aftermath(f10, options78, later)
+            # The fill rescans from the range start (0x8(%r13) at
+            # 0x5f0df73) under range +0x18/+0x20 and base +0xf08
+            # (0x5f0df80..0x5f0df88). Neither the status6 install
+            # (0x5f0dea8..0x5f0decc) nor a probe miss (stack -0x540
+            # only, 0x5f0dbe6) sets those bits, so both are filled.
+            unswept = [j for j in range(n) if j not in skip]
+            how, filled = sweep_aftermath(f10, options78, unswept)
             for j in filled:
                 records[j] = (10, 0, None)
             if how == "epilogue":

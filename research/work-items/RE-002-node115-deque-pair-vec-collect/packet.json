@@ -1,0 +1,41 @@
+{
+ "id_prefix": "node115-deque-pair-vec-collect-",
+ "shard": "research/byte-windows/dep-rust-alloc-deque-pair-vec-collect.json",
+ "source_kind": "Rust 1.95.0 standard-library generic instantiated for a layout-equivalent probe type",
+ "min_bytes": 10,
+ "symbol": "from_iter",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2344d70": {
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), 0x38-byte pair whose M at +0x18 is a VecDeque of 0x58-byte (Bytes, (u64, tagged result)) pairs or, by capacity niche, a BTreeMap (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x2347330": {
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x234f6c0": {
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x2364270": {
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x2365570": {
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x2368630": {
+   "instance": "Vec<(K, M)>::from_iter(vec_deque::IntoIter<(K, M)>), the same code for another 0x38-byte pair type of the same shape (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  }
+ }
+}

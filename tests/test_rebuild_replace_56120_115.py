@@ -9,14 +9,14 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from rebuild_replace_56120_115 import (
     Dest, NewObject, Ref, Singleton, apply, cleanup_delete, cleanup_full,
-    cleanup_resume, release,
+    cleanup_resume, incref, release,
 )
 
 
 def test_full_apply_refcounts_and_install():
     a, b = Ref("A", owners=0), Ref("B", owners=0)
     old = NewObject()
-    dest = Dest(owner=old)
+    dest = Dest(view="old-view", owner=old)
     events = []
     new = apply(dest, ("a0", a), ("b0", b), Singleton(), events.append)
     assert a.owners == 2, a.owners  # dest copy + subobject copy
@@ -24,20 +24,24 @@ def test_full_apply_refcounts_and_install():
     assert dest.view is new.sub and dest.owner is new
     assert new.sub.table == 0x64D08A8 and new.table == 0x64C9830
     assert new.packed == 0x100000001 and new.singleton_link == "record_a+0x10"
-    assert old.owners == 0 and old.destroyed is True
-    assert ("release", "installed-object") in events
-    assert ("destroy", "installed-object") in events
+    # 0x5d56183 movups %xmm0,0x20(%rbx) zeroes 16 bytes (+0x20 view AND +0x28 owner)
+    # BEFORE 0x5d561f1 reloads 0x28(%rbx), so pre-existing dest.owner is dropped
+    # without calling 0x5d350c0.
+    assert old.owners == 1 and not getattr(old, "destroyed", False)
+    assert ("release", "installed-object") not in events
+    assert ("return_no_release",) in events
 
 
-def test_old_owner_release_event():
+def test_movups_zeroes_preexisting_owner_without_release():
     old_ref = Ref("old-owner", owners=1)
-    dest = Dest(owner=None)
-    # Simulate the previous owner as a refcounted target released by helper.
-    dest.owner = old_ref
+    dest = Dest(view="stale", owner=old_ref)
     events = []
-    apply(dest, (None, None), (None, None), Singleton(), events.append)
-    assert ("release", "old-owner") in events
-    assert ("destroy", "old-owner") in events
+    new = apply(dest, (None, None), (None, None), Singleton(), events.append)
+    assert dest.view is new.sub and dest.owner is new
+    assert old_ref.owners == 1 and old_ref.destroyed is False
+    assert ("release", "old-owner") not in events
+    assert ("destroy", "old-owner") not in events
+    assert ("return_no_release",) in events
 
 
 def test_null_refs_and_null_owner():
@@ -89,7 +93,7 @@ def test_cleanup_delete_and_resume():
     assert events == [("delete_new", 0x58), ("release", "A"), ("destroy", "A"),
                       ("unwind_resume",)], events
     events = []
-    cleanup_resume(dest, events)
+    cleanup_resume(Dest(a1=Ref("A", owners=2), b1=None, owner=None), events)
     assert events == [("release", "A"), ("unwind_resume",)], events
 
 
@@ -171,3 +175,42 @@ def test_release_refuses_zero_owner_ref():
     release(ref, events)
     assert ref.owners == 0 and ref.destroyed is True
     assert events == [("release", "Y"), ("destroy", "Y")]
+
+
+def test_incref_wraps_as_a_dword():
+    # 0x5d56151/0x5d56176/0x5d561e5 are addl on 0x8(%rax).
+    ref = Ref("W", owners=0xFFFFFFFE)
+    events = []
+    incref(ref, events)
+    assert ref.owners == 0xFFFFFFFF
+    incref(ref, events)
+    assert ref.owners == 0 and events == [("incref", "W")] * 2
+    # apply takes two references per pair: the dest copy and the
+    # new object's copy.
+    a, b = Ref("A", owners=0xFFFFFFFF), Ref("B", owners=0xFFFFFFFE)
+    apply(Dest(), ("a0", a), ("b0", b), Singleton(), lambda e: None)
+    assert a.owners == 1 and b.owners == 0
+
+
+def test_zero_pointer_qwords():
+    # 0x5d5613c / 0x5d56161 / 0x5d561d4 / 0x5fe7256 test 64-bit pointers against 0.
+    for zero_ptr in (0, 1 << 64):
+        events = []
+        incref(zero_ptr, events)
+        release(zero_ptr, events)
+        assert events == [], events
+        dest = Dest(a1=zero_ptr, b1=zero_ptr, owner=zero_ptr)
+        got = []
+        new = apply(dest, ("a0", zero_ptr), ("b0", zero_ptr), Singleton(), got.append)
+        assert new is dest.owner
+        assert ("return_no_release",) in got
+        assert not any(ev[0] == "incref" for ev in got), got
+    _assert_raises(TypeError, lambda: incref(1, []))
+    _assert_raises(TypeError, lambda: release(1, []))
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("PASS", name)

@@ -171,6 +171,40 @@ def main():
           ("delete-node", "n0", 0x60))
     check("deep-child-chain-last", deletes[-1],
           ("delete-node", "n4999", 0x60))
+
+    # Respelled member keys refuse: a str-subclass key is not
+    # the documented "trees"/"strings" field name.
+    class Resp(str):
+        pass
+    for name in ("trees", "strings"):
+        bad = obj()
+        bad[Resp(name)] = bad.pop(name)
+        expect_raises("respelled-%s" % name,
+                      lambda bad=bad: destroy_object(bad))
+    # Heads and the +0x18/+0x10 links are pointer qwords: the
+    # `test reg,reg` at 0x5d50182/0x5d501e7 (heads), 0x5d501d5/
+    # 0x5d5023a (+0x10) and 0x5d4cfd0 (+0x18) take any zero qword as
+    # null, so 0 and a wide zero end a list exactly like None.
+    for null in (0, 1 << 64):
+        check("null-qword-heads-%#x" % null,
+              destroy_object(obj(t288=null, t258=null)), [])
+        check("null-qword-first-head-%#x" % null,
+              destroy_object(obj(t288=null, t258=Node("only"))),
+              [("delete-node", "only", 0x60)])
+        check("null-qword-links-%#x" % null,
+              destroy_object(obj(t288=Node(
+                  "a", child=Node("c", child=null, nxt=null), nxt=null))),
+              [("delete-node", "c", 0x60), ("delete-node", "a", 0x60)])
+    # A nonzero qword is not null, and False is not a qword.
+    for bad in (1, (1 << 64) + 1, False):
+        expect_raises("non-null-head-%r" % bad,
+                      lambda bad=bad: destroy_object(obj(t288=bad)))
+        expect_raises("non-null-child-%r" % bad,
+                      lambda bad=bad: destroy_object(
+                          obj(t288=Node("a", child=bad))))
+        expect_raises("non-null-next-%r" % bad,
+                      lambda bad=bad: destroy_object(
+                          obj(t288=Node("a", nxt=bad))))
     print("checks pass (%d checks)" % len(CHECKS))
 
 

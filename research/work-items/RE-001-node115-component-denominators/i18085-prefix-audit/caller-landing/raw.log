@@ -1,0 +1,111 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 visitor replay OK caller comparisons replayed dispatch replayed
+caller 0x2024570 fde 0x10d0188 lsda 0x1ebb18 ff9b9401018d0100ae020000ae020ff70d00bd02b5020000f20419c00d008b05390000c40524c00d00840608a60d00aa0688018c0e00d50705d50d00da07eb010000c50933c00d008c0a258c0e00e00a118e0e00f90a0d940d00860b360000bc0b198e0e00d70b19940d00a90c168e0e00ce0c41c00d00c30d0acf0d01e20d0df10d01fa0d0a860e01910e0da60e019e0e0e0000
+callsites [{'index': 0, 'start_offset': 0, 'byte_length': 302, 'landing_pad': '0x0', 'action': 0}, {'index': 1, 'start_offset': 302, 'byte_length': 15, 'landing_pad': '0x6f7', 'action': 0}, {'index': 2, 'start_offset': 317, 'byte_length': 309, 'landing_pad': '0x0', 'action': 0}, {'index': 3, 'start_offset': 626, 'byte_length': 25, 'landing_pad': '0x6c0', 'action': 0}, {'index': 4, 'start_offset': 651, 'byte_length': 57, 'landing_pad': '0x0', 'action': 0}, {'index': 5, 'start_offset': 708, 'byte_length': 36, 'landing_pad': '0x6c0', 'action': 0}, {'index': 6, 'start_offset': 772, 'byte_length': 8, 'landing_pad': '0x6a6', 'action': 0}, {'index': 7, 'start_offset': 810, 'byte_length': 136, 'landing_pad': '0x70c', 'action': 0}, {'index': 8, 'start_offset': 981, 'byte_length': 5, 'landing_pad': '0x6d5', 'action': 0}, {'index': 9, 'start_offset': 986, 'byte_length': 235, 'landing_pad': '0x0', 'action': 0}, {'index': 10, 'start_offset': 1221, 'byte_length': 51, 'landing_pad': '0x6c0', 'action': 0}, {'index': 11, 'start_offset': 1292, 'byte_length': 37, 'landing_pad': '0x70c', 'action': 0}, {'index': 12, 'start_offset': 1376, 'byte_length': 17, 'landing_pad': '0x70e', 'action': 0}, {'index': 13, 'start_offset': 1401, 'byte_length': 13, 'landing_pad': '0x694', 'action': 0}, {'index': 14, 'start_offset': 1414, 'byte_length': 54, 'landing_pad': '0x0', 'action': 0}, {'index': 15, 'start_offset': 1468, 'byte_length': 25, 'landing_pad': '0x70e', 'action': 0}, {'index': 16, 'start_offset': 1495, 'byte_length': 25, 'landing_pad': '0x694', 'action': 0}, {'index': 17, 'start_offset': 1577, 'byte_length': 22, 'landing_pad': '0x70e', 'action': 0}, {'index': 18, 'start_offset': 1614, 'byte_length': 65, 'landing_pad': '0x6c0', 'action': 0}, {'index': 19, 'start_offset': 1731, 'byte_length': 10, 'landing_pad': '0x6cf', 'action': 1}, {'index': 20, 'start_offset': 1762, 'byte_length': 13, 'landing_pad': '0x6f1', 'action': 1}, {'index': 21, 'start_offset': 1786, 'byte_length': 10, 'landing_pad': '0x706', 'action': 1}, {'index': 22, 'start_offset': 1809, 'byte_length': 13, 'landing_pad': '0x726', 'action': 1}, {'index': 23, 'start_offset': 1822, 'byte_length': 14, 'landing_pad': '0x0', 'action': 0}]
+739 0x2024853 e8c8408600 call 0x2888920
+775 0x2024877 e8a4408600 call 0x2888920
+1029 0x2024975 c3 ret
+1267 0x2024a63 e8b83e8600 call 0x2888920
+1297 0x2024a81 e85a098200 call 0x28453e0
+1684 0x2024c04 4889c3 mov rbx, rax
+1687 0x2024c07 4d85e4 test r12, r12
+1690 0x2024c0a 7475 je 0x2024c81
+1692 0x2024c0c 488b7c2458 mov rdi, qword ptr [rsp + 0x58]
+1697 0x2024c11 4c89e6 mov rsi, r12
+1700 0x2024c14 eb10 jmp 0x2024c26
+1702 0x2024c16 4889c3 mov rbx, rax
+1705 0x2024c19 488b742460 mov rsi, qword ptr [rsp + 0x60]
+1710 0x2024c1e 4885f6 test rsi, rsi
+1713 0x2024c21 745e je 0x2024c81
+1715 0x2024c23 4c89f7 mov rdi, r14
+1718 0x2024c26 31d2 xor edx, edx
+1720 0x2024c28 ff1572a84b04 call qword ptr [rip + 0x44ba872]
+1726 0x2024c2e eb51 jmp 0x2024c81
+1728 0x2024c30 4889c3 mov rbx, rax
+1731 0x2024c33 488d7c2438 lea rdi, [rsp + 0x38]
+1736 0x2024c38 e873421b00 call 0x21d8eb0
+1741 0x2024c3d eb42 jmp 0x2024c81
+1743 0x2024c3f ff157ba84b04 call qword ptr [rip + 0x44ba87b]
+1749 0x2024c45 4889c3 mov rbx, rax
+1752 0x2024c48 80bc248000000016 cmp byte ptr [rsp + 0x80], 0x16
+1760 0x2024c50 743c je 0x2024c8e
+1762 0x2024c52 488dbc2480000000 lea rdi, [rsp + 0x80]
+1770 0x2024c5a e851421b00 call 0x21d8eb0
+1775 0x2024c5f eb2d jmp 0x2024c8e
+1777 0x2024c61 ff1559a84b04 call qword ptr [rip + 0x44ba859]
+1783 0x2024c67 4889c3 mov rbx, rax
+1786 0x2024c6a 488d7c2408 lea rdi, [rsp + 8]
+1791 0x2024c6f e86c598000 call 0x282a5e0
+1796 0x2024c74 eb18 jmp 0x2024c8e
+1798 0x2024c76 ff1544a84b04 call qword ptr [rip + 0x44ba844]
+1804 0x2024c7c eb00 jmp 0x2024c7e
+1806 0x2024c7e 4889c3 mov rbx, rax
+1809 0x2024c81 488dbc2480000000 lea rdi, [rsp + 0x80]
+1817 0x2024c89 e8f2731b00 call 0x21dc080
+1822 0x2024c8e 4889df mov rdi, rbx
+1825 0x2024c91 e8babd3c04 call 0x63f0a50
+1830 0x2024c96 ff1524a84b04 call qword ptr [rip + 0x44ba824]
+site 0x2024853 target 0x2888920 landing 0x2024c30 action 0
+site 0x2024877 target 0x2888920 landing 0x2024c16 action 0
+site 0x2024a63 target 0x2888920 landing 0x2024c30 action 0
+site 0x2024a81 target 0x28453e0 landing 0x2024c7c action 0
+site 0x2024c38 target 0x21d8eb0 landing 0x2024c3f action 1
+site 0x2024c89 target 0x21dc080 landing 0x2024c96 action 1
+relative 1720 0x64df4a0 0x635de30
+relative 1743 0x64df4c0 0x1680cab
+relative 1830 0x64df4c0 0x1680cab
+LSDA only 0x1ebb44 a60d -> 8c0e redirects +775 to wrapper pad; +780 uncovered
+caller 0x3a7d0d0 fde 0x1233934 lsda 0x2e6694 ff9b9401018d0100ae020000ae020ff70d00bd02b5020000f20419c00d008b05390000c40524c00d00840608a60d00aa0688018c0e00d50705d50d00da07eb010000c50933c00d008c0a258c0e00e00a118e0e00f90a0d940d00860b360000bc0b198e0e00d70b19940d00a90c168e0e00ce0c41c00d00c30d0acf0d01e20d0df10d01fa0d0a860e01910e0da60e019e0e0e0000
+callsites [{'index': 0, 'start_offset': 0, 'byte_length': 302, 'landing_pad': '0x0', 'action': 0}, {'index': 1, 'start_offset': 302, 'byte_length': 15, 'landing_pad': '0x6f7', 'action': 0}, {'index': 2, 'start_offset': 317, 'byte_length': 309, 'landing_pad': '0x0', 'action': 0}, {'index': 3, 'start_offset': 626, 'byte_length': 25, 'landing_pad': '0x6c0', 'action': 0}, {'index': 4, 'start_offset': 651, 'byte_length': 57, 'landing_pad': '0x0', 'action': 0}, {'index': 5, 'start_offset': 708, 'byte_length': 36, 'landing_pad': '0x6c0', 'action': 0}, {'index': 6, 'start_offset': 772, 'byte_length': 8, 'landing_pad': '0x6a6', 'action': 0}, {'index': 7, 'start_offset': 810, 'byte_length': 136, 'landing_pad': '0x70c', 'action': 0}, {'index': 8, 'start_offset': 981, 'byte_length': 5, 'landing_pad': '0x6d5', 'action': 0}, {'index': 9, 'start_offset': 986, 'byte_length': 235, 'landing_pad': '0x0', 'action': 0}, {'index': 10, 'start_offset': 1221, 'byte_length': 51, 'landing_pad': '0x6c0', 'action': 0}, {'index': 11, 'start_offset': 1292, 'byte_length': 37, 'landing_pad': '0x70c', 'action': 0}, {'index': 12, 'start_offset': 1376, 'byte_length': 17, 'landing_pad': '0x70e', 'action': 0}, {'index': 13, 'start_offset': 1401, 'byte_length': 13, 'landing_pad': '0x694', 'action': 0}, {'index': 14, 'start_offset': 1414, 'byte_length': 54, 'landing_pad': '0x0', 'action': 0}, {'index': 15, 'start_offset': 1468, 'byte_length': 25, 'landing_pad': '0x70e', 'action': 0}, {'index': 16, 'start_offset': 1495, 'byte_length': 25, 'landing_pad': '0x694', 'action': 0}, {'index': 17, 'start_offset': 1577, 'byte_length': 22, 'landing_pad': '0x70e', 'action': 0}, {'index': 18, 'start_offset': 1614, 'byte_length': 65, 'landing_pad': '0x6c0', 'action': 0}, {'index': 19, 'start_offset': 1731, 'byte_length': 10, 'landing_pad': '0x6cf', 'action': 1}, {'index': 20, 'start_offset': 1762, 'byte_length': 13, 'landing_pad': '0x6f1', 'action': 1}, {'index': 21, 'start_offset': 1786, 'byte_length': 10, 'landing_pad': '0x706', 'action': 1}, {'index': 22, 'start_offset': 1809, 'byte_length': 13, 'landing_pad': '0x726', 'action': 1}, {'index': 23, 'start_offset': 1822, 'byte_length': 14, 'landing_pad': '0x0', 'action': 0}]
+739 0x3a7d3b3 e858ef9d00 call 0x445c310
+775 0x3a7d3d7 e834ef9d00 call 0x445c310
+1029 0x3a7d4d5 c3 ret
+1267 0x3a7d5c3 e848ed9d00 call 0x445c310
+1297 0x3a7d5e1 e86ac39600 call 0x43e9950
+1684 0x3a7d764 4889c3 mov rbx, rax
+1687 0x3a7d767 4d85e4 test r12, r12
+1690 0x3a7d76a 7475 je 0x3a7d7e1
+1692 0x3a7d76c 488b7c2458 mov rdi, qword ptr [rsp + 0x58]
+1697 0x3a7d771 4c89e6 mov rsi, r12
+1700 0x3a7d774 eb10 jmp 0x3a7d786
+1702 0x3a7d776 4889c3 mov rbx, rax
+1705 0x3a7d779 488b742460 mov rsi, qword ptr [rsp + 0x60]
+1710 0x3a7d77e 4885f6 test rsi, rsi
+1713 0x3a7d781 745e je 0x3a7d7e1
+1715 0x3a7d783 4c89f7 mov rdi, r14
+1718 0x3a7d786 31d2 xor edx, edx
+1720 0x3a7d788 ff15121da602 call qword ptr [rip + 0x2a61d12]
+1726 0x3a7d78e eb51 jmp 0x3a7d7e1
+1728 0x3a7d790 4889c3 mov rbx, rax
+1731 0x3a7d793 488d7c2438 lea rdi, [rsp + 0x38]
+1736 0x3a7d798 e8934e0e00 call 0x3b62630
+1741 0x3a7d79d eb42 jmp 0x3a7d7e1
+1743 0x3a7d79f ff151b1da602 call qword ptr [rip + 0x2a61d1b]
+1749 0x3a7d7a5 4889c3 mov rbx, rax
+1752 0x3a7d7a8 80bc248000000016 cmp byte ptr [rsp + 0x80], 0x16
+1760 0x3a7d7b0 743c je 0x3a7d7ee
+1762 0x3a7d7b2 488dbc2480000000 lea rdi, [rsp + 0x80]
+1770 0x3a7d7ba e8714e0e00 call 0x3b62630
+1775 0x3a7d7bf eb2d jmp 0x3a7d7ee
+1777 0x3a7d7c1 ff15f91ca602 call qword ptr [rip + 0x2a61cf9]
+1783 0x3a7d7c7 4889c3 mov rbx, rax
+1786 0x3a7d7ca 488d7c2408 lea rdi, [rsp + 8]
+1791 0x3a7d7cf e88c5f2e00 call 0x3d63760
+1796 0x3a7d7d4 eb18 jmp 0x3a7d7ee
+1798 0x3a7d7d6 ff15e41ca602 call qword ptr [rip + 0x2a61ce4]
+1804 0x3a7d7dc eb00 jmp 0x3a7d7de
+1806 0x3a7d7de 4889c3 mov rbx, rax
+1809 0x3a7d7e1 488dbc2480000000 lea rdi, [rsp + 0x80]
+1817 0x3a7d7e9 e822790e00 call 0x3b65110
+1822 0x3a7d7ee 4889df mov rdi, rbx
+1825 0x3a7d7f1 e85a329702 call 0x63f0a50
+1830 0x3a7d7f6 ff15c41ca602 call qword ptr [rip + 0x2a61cc4]
+site 0x3a7d3b3 target 0x445c310 landing 0x3a7d790 action 0
+site 0x3a7d3d7 target 0x445c310 landing 0x3a7d776 action 0
+site 0x3a7d5c3 target 0x445c310 landing 0x3a7d790 action 0
+site 0x3a7d5e1 target 0x43e9950 landing 0x3a7d7dc action 0
+site 0x3a7d798 target 0x3b62630 landing 0x3a7d79f action 1
+site 0x3a7d7e9 target 0x3b65110 landing 0x3a7d7f6 action 1
+relative 1720 0x64df4a0 0x635de30
+relative 1743 0x64df4c0 0x1680cab
+relative 1830 0x64df4c0 0x1680cab
+LSDA only 0x2e66c0 a60d -> 8c0e redirects +775 to wrapper pad; +780 uncovered

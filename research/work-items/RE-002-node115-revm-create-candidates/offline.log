@@ -1,0 +1,17 @@
+$ git rev-parse HEAD  (base)
+a928db34582b4af944a7e7fb60ec2a0ef412988e
+$ python3 research/work-items/RE-002-node115-revm-create-candidates/verify.py --write   (cargo +1.95.0 build of the RE-002-node115-revm-journal-entry-revert harness, save-temps; first attempt with MAX_DIFFERENCES = 24 stopped: create2 has 29 differences)
+CANDIDATE 0x4f07460..0x4f07ada: 1658 bytes, 1542 raw-equal, 22 relocations, 29 non-relocation bytes differ at [204, 206, 700, 1170, 1345, 1346, 1347, 1348, 1349, 1350, 1351, 1352, 1353, 1354, 1356, 1357, 1358, 1359, 1360, 1361, 1362, 1363, 1366, 1367, 1368, 1374, 1375, 1376, 1377]
+CANDIDATE 0x4f07ae0..0x4f08082: 1442 bytes, 1332 raw-equal, 22 relocations, 24 non-relocation bytes differ at [134, 135, 183, 185, 976, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1154, 1155, 1156, 1157, 1158, 1159, 1160, 1165, 1166, 1167, 1168, 1169]
+PASS 2 FDE candidates, 5 controls
+$ python3 research/work-items/RE-002-node115-revm-create-candidates/verify.py --register
+CANDIDATE 0x4f07460..0x4f07ada: 1658 bytes, 1542 raw-equal, 22 relocations, 29 non-relocation bytes differ at [204, 206, 700, 1170, 1345, 1346, 1347, 1348, 1349, 1350, 1351, 1352, 1353, 1354, 1356, 1357, 1358, 1359, 1360, 1361, 1362, 1363, 1366, 1367, 1368, 1374, 1375, 1376, 1377]
+CANDIDATE 0x4f07ae0..0x4f08082: 1442 bytes, 1332 raw-equal, 22 relocations, 24 non-relocation bytes differ at [134, 135, 183, 185, 976, 1145, 1146, 1147, 1148, 1149, 1150, 1151, 1154, 1155, 1156, 1157, 1158, 1159, 1160, 1165, 1166, 1167, 1168, 1169]
+PASS 2 FDE candidates, 5 controls
+$ overlaps.py
+200067 windows 0 overlaps
+$ regcheck.py
+regcheck: 2 windows checked, 0 problems
+$ python3 tools/run_tests.py --only tests/test_revm_create_candidates_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

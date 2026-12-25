@@ -1,0 +1,76 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD  (tree the search ran against)
+c8c61cd6da384e0a1c8c7cb83d29b77f40a1b7b6
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vt --write --discover
+    Finished `release` profile [optimized] target(s) in 58.36s
+{"functions": 1, "windows": 2, "bytes": 918, "relocation_fields": 8, "try_fold": {"windows": 2, "bytes": 918}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 1, "windows": 2, "bytes": 918, "relocation_fields": 8, "try_fold": {"windows": 2, "bytes": 918}}
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 cargo +1.95.0 build --release --locked --bins (into $TMPDIR/vtc1), then rebuild.run(..., discover=True) without writing (negative control)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+{"functions": 0, "windows": 0, "bytes": 0, "relocation_fields": 0} []
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=2 cargo +1.95.0 build --release --locked --bins (into $TMPDIR/vtc2), then rebuild.run(..., discover=True) without writing (negative control)
+    Finished `release` profile [optimized] target(s) in 52.36s
+{"functions": 0, "windows": 0, "bytes": 0, "relocation_fields": 0} []
+$ path test: copy RE-001-node115-alt-l1map-ops, RE-001-node115-alt-l1map-insert and this packet to $TMPDIR/px/research/work-items, build there, compare the binary with the $TMPDIR/vt build
+    Finished `release` profile [optimized] target(s) in 47.25s
+binaries identical
+f4beba227913cbc9f97fa994668242258240b5e1dc1532614553a795dde2c728
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 2 shard ok
+
+=== 2026-12-23: two Copy-row probes added (l1map_copies_f64_row_folds.rs, l1map_copies_two_b12_row_folds.rs)
+$ git rev-parse HEAD  (tree the search ran against)
+c8ef567173886f885cc54c381332310523888218
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vtf --write --discover
+{"functions": 5, "windows": 6, "bytes": 2334, "relocation_fields": 16, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 4, "bytes": 1597}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 5, "windows": 6, "bytes": 2334, "relocation_fields": 16, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 4, "bytes": 1597}}
+(A first control run built with --target and without -Csave-temps; it left no objects in DIR/release/deps, so its
+ zero result was vacuous and is not evidence. Rerun with the flags of compile_probe:)
+$ RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 and =2 cargo +1.95.0 build --release --locked --bins (into $TMPDIR/vtc1, vtc2), then rebuild.run(..., discover=True) without writing (controls)
+    Finished `release` profile [optimized] target(s) in 1m 01s
+cu=1 objects=91
+{"functions": 2, "windows": 2, "bytes": 737, "relocation_fields": 4} ['0x4fcf190', '0x4fd5f00']
+    Finished `release` profile [optimized] target(s) in 1m 12s
+cu=2 objects=98
+{"functions": 4, "windows": 4, "bytes": 1416, "relocation_fields": 8} ['0x4fcf190', '0x4fd5f00', '0x4fde630', '0x4fdfc90']
+$ path test: copy RE-001-node115-alt-l1map-ops, RE-001-node115-alt-l1map-insert and this packet to $TMPDIR/px/research/work-items, build there with the RUSTFLAGS of compile_probe, cmp each binary with the $TMPDIR/vtf build
+l1map_copies_f64_row_folds identical ba6513d11fbfa4d628b2663627a54f7ef722b64a2b0f5287cc9f5c832beee8fb
+l1map_copies_two_b12_row_folds identical f9ecb6005e916ce6e4eb5c9510820049320ac9df923e13c482914779999c8d6a
+l1map_copies_vec_try_folds identical f4beba227913cbc9f97fa994668242258240b5e1dc1532614553a795dde2c728
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 6 shard ok
+
+=== 2026-12-23: probe l1map_copies_nested_row.rs added (same file as the nested-row-clone packet)
+$ git rev-parse HEAD
+e694fc45fc6609144c7c003c947183ece7b3e80c
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vtf --write --discover
+{"functions": 6, "windows": 8, "bytes": 3900, "relocation_fields": 32, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 6, "bytes": 3163}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 6, "windows": 8, "bytes": 3900, "relocation_fields": 32, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 6, "bytes": 3163}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 8 shard ok
+
+=== 2026-12-23: probe l1map_copies_nested_row_b12.rs added; 0x52346e0 (clone_subtree) left to rust-alloc-p05 via LEFT_TO_OTHERS in rebuild.py
+$ git rev-parse HEAD
+f75cce378d6903fc77e07bcc7d3a0f8dfd268b09
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/vtf --write --discover
+{"functions": 7, "windows": 9, "bytes": 4687, "relocation_fields": 40, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 7, "bytes": 3950}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 7, "windows": 9, "bytes": 4687, "relocation_fields": 40, "fold": {"windows": 2, "bytes": 737}, "try_fold": {"windows": 7, "bytes": 3950}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py --write
+windows 9 shard ok
+
+=== 2026-12-23: probe l1map_copies_w6_pair_f64_row_folds.rs added (0x50 Copy row)
+$ git rev-parse HEAD
+f47858f9439ca243e424d85a3ae37a66eb945404
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py --build $TMPDIR/tf --write --discover
+{"functions": 9, "windows": 11, "bytes": 5439, "relocation_fields": 44, "fold": {"windows": 3, "bytes": 1119}, "try_fold": {"windows": 8, "bytes": 4320}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/rebuild.py   (stored bodies compared with the node again)
+{"functions": 9, "windows": 11, "bytes": 5439, "relocation_fields": 44, "fold": {"windows": 3, "bytes": 1119}, "try_fold": {"windows": 8, "bytes": 4320}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-vec-try-folds/register.py
+windows 11 shard ok
+$ overlaps.py
+199352 windows 0 overlaps

@@ -3,7 +3,10 @@
 //! scalar Exchange fields as #115 does (`RE-012-i11358-state-file-scalars`)
 //! its Time fields (`RE-012-i11358-state-file-times`) and its guard records
 //! (`RE-012-i11358-state-file-guards`) and its gas auctions
-//! (`RE-012-i11358-state-file-gas-auctions`).
+//! (`RE-012-i11358-state-file-gas-auctions`) and seven more records and
+//! addresses (`RE-012-i11358-state-file-small-records`) and five
+//! address-keyed maps (`RE-012-i11358-state-file-address-maps`) and four
+//! trackers (`RE-012-i11358-state-file-trackers`).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -296,6 +299,164 @@ fn gas_auction_fields_are_read_as_115_does() {
     let (_, stdout, _) = check(&dir.0, "neg.rmp", &state(&neg));
     assert!(
         stdout.contains(" auctions=refused:register_token_gas_auction:wei_i64:-1"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn record_and_address_fields_are_read_as_115_does() {
+    let dir = Dir::new("records");
+    let state = |hil: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                // one bin address in each set
+                CheckpointField::Exchange { slot: 7 | 44, .. } => {
+                    out.extend_from_slice(&[0x91, 0xc4, 20]);
+                    out.extend_from_slice(&[0x11; 20]);
+                }
+                CheckpointField::Exchange { slot: 27, .. } => out.extend_from_slice(&[0x92, 1, 2]),
+                CheckpointField::Exchange { slot: 42, .. } => {
+                    out.extend_from_slice(&[0x96, 1, 2, 3, 4, 5, 6])
+                }
+                CheckpointField::Exchange { slot: 47, .. } => out.push(7),
+                CheckpointField::Exchange { slot: 51, .. } => out.extend_from_slice(hil),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    // [mode "x", half_life None]: the last two hil elements have defaults
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&[0x92, 0xa1, b'x', 0xc0]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" records=7/7"), "{stdout}");
+    // half_life has none
+    let (_, stdout, _) = check(&dir.0, "short.rmp", &state(&[0x91, 0xa1, b'x']));
+    assert!(
+        stdout.contains(" records=refused:hil:invalid_length:1"),
+        "{stdout}"
+    );
+    let (_, stdout, _) = check(&dir.0, "mode.rmp", &state(&[0x92, 0xa1, b'y', 0xc0]));
+    assert!(
+        stdout.contains(" records=refused:hil:unknown_variant"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn address_keyed_maps_are_read_as_115_does() {
+    let dir = Dir::new("maps");
+    let state = |names: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 19, .. } => out.extend_from_slice(names),
+                CheckpointField::Exchange {
+                    slot: 21 | 34 | 40 | 49,
+                    ..
+                } => out.push(0x80),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let entry = |b: u8| [&[0xc4, 20][..], &[b; 20], b"\xa1n"].concat();
+    let ok = [&[0x82][..], &entry(2), &entry(1)].concat();
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&ok));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" maps=5/5"), "{stdout}");
+    // a repeated address
+    let twice = [&[0x82][..], &entry(1), &entry(1)].concat();
+    let (_, stdout, _) = check(&dir.0, "twice.rmp", &state(&twice));
+    assert!(
+        stdout.contains(" maps=refused:user_to_display_name:custom:duplicate key"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn trackers_are_read_as_115_does() {
+    let dir = Dir::new("trackers");
+    let state = |signers: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Exchange { slot: 22, .. } => out.extend_from_slice(&[0x91, 0x80]),
+                CheckpointField::Exchange { slot: 35, .. } => out.extend_from_slice(signers),
+                CheckpointField::Exchange { slot: 36, .. } => out.push(0x80),
+                CheckpointField::Exchange { slot: 52, .. } => out.push(0x90),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "ok.rmp", &state(&[0x91, 0x80]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" trackers=4/4"), "{stdout}");
+    assert!(stdout.contains(" multi_sig_users=0"), "{stdout}");
+    // user_to_multi_sig_signers has no default
+    let (_, stdout, _) = check(&dir.0, "bare.rmp", &state(&[0x80]));
+    assert!(
+        stdout.contains(
+            " trackers=refused:multi_sig_tracker:missing_field:user_to_multi_sig_signers"
+        ),
+        "{stdout}"
+    );
+    assert!(stdout.contains(" multi_sig_users=unread"), "{stdout}");
+
+    // Two accounts, one with the snake-case member name (0x33a58f8) and one
+    // with a threshold above its member count, which #115 does not check.
+    let address = |b: u8| [[0xc4, 0x14].as_slice(), &[b; 20]].concat();
+    let mut two = vec![0x91, 0x82];
+    two.extend(address(1));
+    two.extend([0x82, 0xb0]);
+    two.extend(b"authorized_users");
+    two.push(0x91);
+    two.extend(address(3));
+    two.push(0xa9);
+    two.extend(b"threshold");
+    two.push(0x01);
+    two.extend(address(2));
+    two.extend([0x92, 0x90, 0x05]);
+    let (_, stdout, _) = check(&dir.0, "two.rmp", &state(&two));
+    assert!(stdout.contains(" trackers=4/4"), "{stdout}");
+    assert!(stdout.contains(" multi_sig_users=2"), "{stdout}");
+}
+
+/// Locus `ust` (reader 0x30afe30, `RE-012-i11358-state-file-locus-ust`): an
+/// array of `[address, row]` pairs; a repeated address is refused.
+#[test]
+fn locus_ust_rows_are_read_as_115_does() {
+    let dir = Dir::new("locus-ust");
+    let state = |ust: &[u8]| {
+        encode_named_checkpoint(|field, out| {
+            match field {
+                CheckpointField::Locus { index: 4, .. } => out.extend_from_slice(ust),
+                _ => out.push(0xc0),
+            }
+            Ok::<(), ()>(())
+        })
+        .unwrap()
+    };
+    let (code, stdout, _) = check(&dir.0, "empty.rmp", &state(&[0x90]));
+    assert_eq!(code, Some(4));
+    assert!(stdout.contains(" locus_ust=0"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "nil.rmp", &state(&[0xc0]));
+    assert!(
+        stdout.contains(" locus_ust=refused:ust:invalid_type:unit"),
+        "{stdout}"
+    );
+
+    // [address, row] with the row as a map (`R` = 5, `a` = "u") and as an array
+    let pair = |b: u8, row: &[u8]| [&[0x92, 0xc4, 0x14][..], &[b; 20], row].concat();
+    let rows = |pairs: &[Vec<u8>]| [vec![0x90 | pairs.len() as u8], pairs.concat()].concat();
+    let first = pair(1, &[0x82, 0xa1, b'R', 0x05, 0xa1, b'a', 0xa1, b'u']);
+    let second = pair(2, &[0x92, 0x01, 0x02]);
+    let (_, stdout, _) = check(&dir.0, "two.rmp", &state(&rows(&[first.clone(), second])));
+    assert!(stdout.contains(" locus_ust=2"), "{stdout}");
+    let (_, stdout, _) = check(&dir.0, "repeat.rmp", &state(&rows(&[first.clone(), first])));
+    assert!(
+        stdout.contains(" locus_ust=refused:ust:custom:duplicate key"),
         "{stdout}"
     );
 }

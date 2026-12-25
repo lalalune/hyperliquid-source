@@ -107,3 +107,15 @@ the nested maps. The local create, put and remove bodies are respectively
 claimed for those helpers, diagnostic data identity, vtable code,
 system memcmp, allocator or final linking. No gate requested. Can the
 entry insertion remain outlined and recover 0x4717ed0 in this object?
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads `l1/src/qtys/mod.rs:834:1` (cash add alert), `l1/src/qtys/mod.rs:847:1` (checked u64 -> i64 amount) and
+`l1/src/qtys/impl_ntl.rs:70:1` (cash sub alert) in 0x4472ea0, 0x4477930 and 0x447db40; all are macro invocation sites.
+The harness had them inline in `credit.rs`. They now come from `overflow_alert!` and `signed_from_unsigned!` invocations
+at those lines and columns (`[path]` modules `l1/src/qtys/mod.rs` and `impl_ntl.rs`; names provisional); the arithmetic
+stays at the call sites. `replay.sh` passes `--remap-path-prefix PACKET/l1=l1`. In the built object `credit` loads
+mod.rs:834:1, `unsigned` mod.rs:834:1 and 847:1, `debit` impl_ntl.rs:70:1 and mod.rs:847:1, as in #115. bodies.bin
+is unchanged and the raw-equal counts are the same; records.json changed only in symbol names.
+`tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

@@ -41,28 +41,51 @@ DIGIT_TABLE = b"".join(("%02d" % i).encode("ascii") for i in range(100))
 # 0x432082 "Invalid").
 PRIORITY_NAMES = ("Bottom", "Low", "High", "User")
 
-# 192-byte level struct: i64 paddq lanes, a u64 scalar, an i32 scalar,
-# then i32 paddd lanes.  Bytes 0xbc..0xbf are not touched by the
+# 192-byte level struct: i64 paddq/psubq lanes (+0x00..+0x3f, +0x50..+0x5f),
+# i32 paddd/psubd lanes (+0x40..+0x4f and +0x6c..+0xbb), a u64 scalar (+0x60),
+# and an i32 scalar (+0x68).  Bytes 0xbc..0xbf are not touched by the
 # accumulation (the last paddd lane ends at 0xbc).
-I64_LANES = (0x00, 0x10, 0x20, 0x30, 0x40, 0x50)
+I64_LANES = (0x00, 0x10, 0x20, 0x30, 0x50)
 U64_SCALAR = 0x60
 I32_SCALAR = 0x68
-I32_LANES = (0x6C, 0x7C, 0x8C, 0x9C, 0xAC)
+I32_LANES = (0x40, 0x6C, 0x7C, 0x8C, 0x9C, 0xAC)
 STRUCT_SIZE = 192
 
 
+
+def _pinned(name, expected):
+    # MASK64/MAGIC100/MAGIC10000/DIGIT_TABLE are the u64
+    # mask, divide-by-100/10000 magics and digit-pair
+    # table, PRIORITY_NAMES/STRUCT_SIZE/the lane offsets
+    # and suffix shifts the dump layout: rebound, decimal
+    # output, priority labels, struct lanes or a suffixed
+    # size spelled another value.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_layout():
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('STRUCT_SIZE', 192)
+    _pinned('I64_LANES', (0, 16, 32, 48, 80))
+    _pinned('U64_SCALAR', 96)
+    _pinned('I32_SCALAR', 104)
+    _pinned('I32_LANES', (64, 108, 124, 140, 156, 172))
+
 def u64(v):
+    _pinned('MASK64', 18446744073709551615)
     # Exact int only: bool and int subclasses are not qwords -- a
     # subclass could spell a different value through __and__ than
     # its face value when masked below.
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     return v & MASK64
 
 
 def i64(v):
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     v &= MASK64
     return v - (1 << 64) if v >> 63 else v
 
@@ -70,7 +93,7 @@ def i64(v):
 def u64_to_double(v):
     """The binary's u64 -> double fixup (used whenever the high bit is set)."""
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     v &= MASK64
     if v >> 63:
         t = (v >> 1) | (v & 1)
@@ -80,6 +103,7 @@ def u64_to_double(v):
 
 def div100(v):
     """Literal emulation of the binary's divide-by-100 step."""
+    _pinned('MAGIC100', 2951479051793528259)
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -88,6 +112,7 @@ def div100(v):
 
 def digit_count(v):
     """Literal emulation of the binary's digit-count dispatch."""
+    _pinned('MAGIC10000', 3777893186295716171)
     if v <= 9:
         return 1
     if v <= 99:
@@ -116,8 +141,10 @@ def digit_count(v):
 
 def to_decimal(v):
     """Literal emulation of the binary's u64 -> decimal string."""
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('DIGIT_TABLE', b'00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899')
     if type(v) is not int:
-        raise ValueError("value is not an exact integer: %r" % (v,))
+        raise ValueError("value is not an exact integer")
     v &= MASK64
     if v <= 9:
         return chr(ord("0") + v)
@@ -139,20 +166,31 @@ def to_decimal(v):
 
 
 def level_label(index):
-    """The "L<i>" label the dump routine builds for level index."""
+    """The "L<i>" label the dump routine builds for level index.
+
+    The index is a signed dword (%edx): 0x5ef6941..0x5ef6953 splits off
+    the sign (shr $0x1f) and takes the 32-bit magnitude (neg / cmovs),
+    and 0x5ef69e4..0x5ef6a0a fills sign + digits with '-' before the
+    digits are written after the sign, so -1 is "L-1"."""
+    if type(index) is not int:
+        raise ValueError("value is not an exact integer")
+    index &= 0xFFFFFFFF
+    if index >> 31:
+        return "L-" + to_decimal((1 << 32) - index)
     return "L" + to_decimal(index)
 
 
 def priority_name(index):
     """The priority name assigned by priority_name 0x5fcebc0."""
-    # The native index is an exact integer word: True/int-subclass
-    # spellings aliased "Low" and 1.0 crashed raw on the tuple index,
-    # while an exact out-of-range index still maps to "Invalid".
+    # The native index is an exact 32-bit dword (%esi at 0x5fcebc8..0x5fcebeb):
+    # True/int-subclass spellings aliased "Low" and 1.0 crashed raw on the
+    # tuple index, while exact integers wrap at 32 bits before matching 0..3.
+    _pinned('PRIORITY_NAMES', ('Bottom', 'Low', 'High', 'User'))
     if type(index) is not int:
-        raise ValueError("priority index is not an exact integer: %r"
-                         % (index,))
-    if 0 <= index <= 3:
-        return PRIORITY_NAMES[index]
+        raise ValueError("priority index is not an exact integer")
+    idx32 = index & 0xFFFFFFFF
+    if idx32 <= 3:
+        return PRIORITY_NAMES[idx32]
     return "Invalid"
 
 
@@ -161,10 +199,11 @@ def priority_count(begin, end):
     # begin/end are qword pointers: bool/float/subclass spellings
     # invented a count (True..192 -> 0, 0..192.0 -> 1.0) and a
     # reversed range returned a negative struct count.
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('STRUCT_SIZE', 192)
     if type(begin) is not int or type(end) is not int \
             or not 0 <= begin <= end <= MASK64:
-        raise ValueError("priority range is not a qword [begin, end): "
-                         "%r..%r" % (begin, end))
+        raise ValueError("priority range is not a qword [begin, end)")
     return (end - begin) // STRUCT_SIZE
 
 
@@ -177,8 +216,7 @@ def filler_skip(first16_zero, elem_count):
     # float equality, skipping a level the filler would dump.
     if type(first16_zero) is not bool or type(elem_count) is not int \
             or elem_count < 0:
-        raise ValueError("filler skip inputs are not exact bool/count: "
-                         "%r/%r" % (first16_zero, elem_count))
+        raise ValueError("filler skip inputs are not exact bool/count")
     return first16_zero and elem_count == 0
 
 
@@ -203,8 +241,8 @@ def _struct192(value, name, writable=False):
     exact = type(value) is bytearray if writable else \
         type(value) is bytes or type(value) is bytearray
     if not exact or len(value) != STRUCT_SIZE:
-        raise ValueError("%s is not an exact %d-byte struct: %r"
-                         % (name, STRUCT_SIZE, value))
+        raise ValueError("%s is not an exact %d-byte struct"
+                         % (name, STRUCT_SIZE))
     return value
 
 
@@ -212,6 +250,7 @@ def accumulate_192(dst, src):
     """Lane-wise accumulation of one 192-byte level struct into dst
     (the filler's snapshot accumulation; dst and src are bytearrays of
     192 bytes).  Returns dst."""
+    _pinned_layout()
     dst = _struct192(dst, "dst", writable=True)
     src = _struct192(src, "src")
     for off in I64_LANES:
@@ -231,6 +270,7 @@ def accumulate_192(dst, src):
 def diff_192(cur, prev):
     """Lane-wise difference of two 192-byte structs (the "Int" row's
     aggregate: current snapshot minus the previous snapshot)."""
+    _pinned_layout()
     cur = _struct192(cur, "cur")
     prev = _struct192(prev, "prev")
     out = bytearray(STRUCT_SIZE)
@@ -260,30 +300,30 @@ def struct_i64(buf, off):
     if (type(buf) is not bytes and type(buf) is not bytearray) \
             or type(off) is not int \
             or not 0 <= off <= len(buf) - 8:
-        raise ValueError("struct_i64 field is not in an exact buffer: "
-                         "%r+%r" % (buf, off))
+        raise ValueError("struct_i64 field is not in an exact buffer")
     return int.from_bytes(buf[off:off + 8], "little", signed=True)
 
 
 def sum_s(elements):
-    """The filler's S_i: sum over the non-null elements of a level's
-    vector of *(element + 0x10) as i64.  elements is a list of
-    (is_null, value_at_plus_0x10)."""
+    """The filler's S_i (0x5f6c300 -> 0x5da4de0): sum of *(element + 0x10)
+    as i64 over the leading run of non-null elements, stopping immediately
+    at the first null pointer (sum_vec.txt 0x5da4e0d..0x5da4e19).
+    elements is a list of (is_null, value_at_plus_0x10)."""
     # elements is an exact list of exact (bool, i64) tuples: a
     # string element unpacked as (is_null, value), a bool value
     # summed as 1, and truthy spellings dropped live elements.
     if type(elements) is not list:
-        raise ValueError("elements is not an exact list: %r" % (elements,))
+        raise ValueError("elements is not an exact list")
     total = 0
     for entry in elements:
         if type(entry) is not tuple or len(entry) != 2 \
                 or type(entry[0]) is not bool \
                 or type(entry[1]) is not int:
-            raise ValueError("element is not an exact (bool, int) tuple: "
-                             "%r" % (entry,))
+            raise ValueError("element is not an exact (bool, int) tuple")
         is_null, value = entry
-        if not is_null:
-            total = (total + value) & MASK64
+        if is_null:
+            break
+        total = (total + value) & MASK64
     return i64(total)
 
 
@@ -331,11 +371,14 @@ def blob_line(count, total, garbage):
     """The blob totals line (format 0x957c88):
     "\\nBlob file count: %zu, total size: %.1f GB, garbage size: %.1f GB,
     space amp: %.1f\\n\\n".  space amp is total/(total-garbage) when
-    garbage < total, else 0.0."""
+    u64(garbage) < u64(total), else 0.0."""
+    count = u64(count)
+    total = u64(total)
+    garbage = u64(garbage)
     total_gb = u64_to_double(total) * 2.0 ** -30
     garbage_gb = u64_to_double(garbage) * 2.0 ** -30
     if garbage < total:
-        space_amp = u64_to_double(total) / u64_to_double(total - garbage)
+        space_amp = u64_to_double(total) / u64_to_double(u64(total - garbage))
     else:
         space_amp = 0.0
     return ("\nBlob file count: %d, total size: %.1f GB, "
@@ -346,8 +389,9 @@ def blob_line(count, total, garbage):
 def uptime_line(now_us, prev_total_us, owner700):
     """The uptime line (format 0x9621a8):
     "Uptime(secs): %.1f total, %.1f interval\\n".  total_secs is
-    (now - prev_total) / 1e6; interval_secs is total_secs - owner+0x700."""
-    total_secs = i64(now_us - prev_total_us) / 1e6
+    u64_to_double(u64(now - prev_total)) / 1e6 (0x5ef7451..0x5ef7468 +
+    0x5ef7c6e unsigned fixup); interval_secs is total_secs - owner+0x700."""
+    total_secs = u64_to_double(u64(now_us - prev_total_us)) / 1e6
     interval_secs = total_secs - owner700
     return "Uptime(secs): %.1f total, %.1f interval\n" % (total_secs, interval_secs)
 
@@ -379,63 +423,90 @@ def addfile_count_line(kind, cum, prev):
 def compaction_lines(write_total, read_total, secs_total, uptime_total,
                      write_prev, read_prev, secs_prev, interval_secs):
     """The cumulative and interval compaction lines (formats 0x964aa8
-    and 0x964b10).  Each MB/s divisor is max(uptime, 0.001): when the
-    uptime is below 0.001 the binary divides by 0.001 instead."""
-    cum_div = uptime_total if uptime_total >= 0.001 else 0.001
-    int_div = interval_secs if interval_secs >= 0.001 else 0.001
+    and 0x964b10).  Each MB/s divisor uses `comisd %xmm0, 0.001; ja`
+    (0x5ef773f / 0x5ef77f9), substituting 0.001 only when 0.001 > uptime
+    so NaN propagates rather than clamping to 0.001.  Both cumulative and
+    interval microsecond totals convert via unsigned u64->double
+    (0x5ef76cd/0x5ef7c99 and 0x5ef7788/0x5ef7b98)."""
+    cum_div = 0.001 if 0.001 > uptime_total else uptime_total
+    int_div = 0.001 if 0.001 > interval_secs else interval_secs
     cumulative = ("Cumulative compaction: %.2f GB write, %.2f MB/s write, "
                   "%.2f GB read, %.2f MB/s read, %.1f seconds\n"
                   % (u64_to_double(write_total) * 2.0 ** -30,
                      (u64_to_double(write_total) * 2.0 ** -20) / cum_div,
                      u64_to_double(read_total) * 2.0 ** -30,
                      (u64_to_double(read_total) * 2.0 ** -20) / cum_div,
-                     secs_total / 1e6))
+                     u64_to_double(secs_total) / 1e6))
     interval = ("Interval compaction: %.2f GB write, %.2f MB/s write, "
                 "%.2f GB read, %.2f MB/s read, %.1f seconds\n"
                 % (u64_to_double(u64(write_total - write_prev)) * 2.0 ** -30,
                    (u64_to_double(u64(write_total - write_prev)) * 2.0 ** -20) / int_div,
                    u64_to_double(u64(read_total - read_prev)) * 2.0 ** -30,
                    (u64_to_double(u64(read_total - read_prev)) * 2.0 ** -20) / int_div,
-                   i64(secs_total - secs_prev) / 1e6))
+                   u64_to_double(u64(secs_total - secs_prev)) / 1e6))
     return cumulative, interval
 
 
+_PARSE_U64_SUFFIX_SHIFTS = {
+    "K": 10, "k": 10,
+    "M": 20, "m": 20,
+    "G": 30, "g": 30,
+    "T": 40, "t": 40,
+}
+
+
 def parse_u64(text):
-    """The decimal-string -> u64 parser 0x61d1540 (strtoull base 10
-    semantics on the well-formed path): leading whitespace and an
-    optional sign are skipped, digits are consumed, no digits yields 0,
-    overflow clamps to 2^64-1."""
-    # strtoull reads a C string of ASCII digits: a list/str
-    # subclass spelling is not that string, and str.isdigit()
-    # also accepts non-ASCII digits (Arabic-Indic, fullwidth)
-    # whose ord() offset then invents a value strtoull never
-    # parses (parse_u64("\u0665") returned 1589, not 0).
+    """The decimal-string -> u64 parser 0x61d1540 (strlen + __isoc23_strtoull
+    base 10 + K/M/G/T suffix shift table at 0x61d1630..0x61d1714).
+
+    Raises ValueError on no digits (0x61d15f4..0x61d15f7 -> 0x61d1756
+    __throw_invalid_argument) and OverflowError on u64 overflow / ERANGE
+    (0x61d15fd..0x61d1602 -> 0x61d1719 __throw_out_of_range), matching
+    the binary instead of returning 0 or clamping."""
+    _pinned('MASK64', 18446744073709551615)
+    _pinned('_PARSE_U64_SUFFIX_SHIFTS',
+            {'K': 10, 'k': 10, 'M': 20, 'm': 20,
+             'G': 30, 'g': 30, 'T': 40, 't': 40})
     if type(text) is not str:
         raise ValueError("parse_u64 text must be an exact string")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("parse_u64 text is not valid UTF-8")
+    # 0x61d1588: strlen stops the strtoull copy at the first embedded NUL.
+    cstr = text.split("\x00", 1)[0]
     i = 0
-    n = len(text)
-    while i < n and text[i] in " \t\n\v\f\r":
+    n = len(cstr)
+    while i < n and cstr[i] in " \t\n\v\f\r":
         i += 1
     sign = 1
-    if i < n and text[i] in "+-":
-        if text[i] == "-":
+    if i < n and cstr[i] in "+-":
+        if cstr[i] == "-":
             sign = -1
         i += 1
     value = 0
     any_digit = False
-    while i < n and "0" <= text[i] <= "9":
+    overflow = False
+    while i < n and "0" <= cstr[i] <= "9":
         any_digit = True
-        value = value * 10 + (ord(text[i]) - ord("0"))
-        if value > MASK64:
-            value = MASK64
-            while i < n and "0" <= text[i] <= "9":
-                i += 1
-            break
+        digit = ord(cstr[i]) - ord("0")
+        if not overflow:
+            if value > (MASK64 - digit) // 10:
+                overflow = True
+            else:
+                value = value * 10 + digit
         i += 1
     if not any_digit:
-        return 0
+        raise ValueError("stoull: invalid_argument (no digits converted)")
+    if overflow:
+        raise OverflowError("stoull: out_of_range (ERANGE)")
     if sign < 0:
-        return (-value) & MASK64
+        value = (-value) & MASK64
+    # 0x61d1630..0x61d1714: single suffix char at orig_str[consumed].
+    if i < len(text):
+        shift = _PARSE_U64_SUFFIX_SHIFTS.get(text[i])
+        if shift is not None:
+            value = (value << shift) & MASK64
     return value
 
 
@@ -446,7 +517,9 @@ def stall_sum(stops_text, delays_text):
 
 def stall_interval_line(total, prev):
     """The sibling 0x5ef6280 interval line, appended only when the
-    stall total is nonzero: "interval: <total - prev> total count\\n"."""
+    64-bit stall total is nonzero (0x5ef63c6..0x5ef63cc):
+    "interval: <total - prev> total count\\n"."""
+    total = u64(total)
     if total == 0:
         return ""
     return "interval: %d total count\n" % u64(total - prev)

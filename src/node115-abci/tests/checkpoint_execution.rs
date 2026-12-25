@@ -1208,3 +1208,86 @@ mod checkpoint_queue {
         assert_eq!(q.notification.load(SeqCst), 0);
     }
 }
+
+#[test]
+fn batch_index_controls_execution_but_replies_keep_their_original_positions() {
+    use ItemResult::{Continued, InnerRejected};
+    use node115_abci::actions::{ActionMembership, BatchAction, ItemResult, PreparedAction};
+    use node115_abci::state::ACTION_SUCCESS_CODE;
+
+    struct Action(u32);
+    impl BatchAction for Action {
+        fn kind(&self) -> u32 {
+            self.0
+        }
+        fn is_cancel(&self) -> bool {
+            matches!(self.0, 0x89 | 0x8a)
+        }
+        fn is_alo_only(&self) -> bool {
+            self.0 == 0x94
+        }
+    }
+
+    let mut e = engine(1, 100, None);
+    let b = block(500);
+    // Other, cancel, noop, ALO order, second cancel.
+    let rows = [0x8b, 0x89, 0x86, 0x94, 0x8a].map(|kind| PreparedAction {
+        tag: ACTION_SUCCESS_CODE,
+        inline: [kind as u8; 20],
+        descriptor: [0; 20],
+        payload: Action(kind),
+    });
+    let input = CheckpointBlockInput {
+        block: &b,
+        rows: &rows,
+        header_actions: rows.len() as u64,
+        chain: REQUIRED_REPLAY_CHAIN,
+        incoming_clock: None,
+    };
+    e.apply_checkpoint_block(
+        &input,
+        &support(),
+        &BTreeMap::new(),
+        0,
+        |state, items| {
+            let result = state.actions.execute_batch(
+                true,
+                items,
+                &ActionMembership::default(),
+                |_| 1,
+                |s, item| {
+                    if item.is_some() && s.index == 2 {
+                        0x15
+                    } else {
+                        ACTION_SUCCESS_CODE
+                    }
+                },
+                |s, _| s.index,
+            );
+            // The first cancellation runs third and receives the rejection.
+            assert_eq!(
+                result.items,
+                [
+                    Continued(4),
+                    InnerRejected(0x15),
+                    Continued(0),
+                    Continued(1),
+                    Continued(3)
+                ]
+            );
+            assert_eq!(
+                result.reply_keys,
+                items.iter().map(|i| Some(i.inline)).collect::<Vec<_>>()
+            );
+        },
+        |s| {
+            let a = s.actions;
+            assert_eq!((a.index, a.checks, a.successful_checks), (5, 6, 5));
+            vec![]
+        },
+        |_| unreachable!(),
+        |_, _| unreachable!(),
+        |_, _| unreachable!(),
+    )
+    .unwrap();
+}

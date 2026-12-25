@@ -2,9 +2,11 @@
 //!
 //! It has the JSON layout of node #115: `[name, book]` pairs in name order. A
 //! book is `[bids, asks]`, and each side has its best price first. Evidence is
-//! in `research/work-items/RE-012-i3929-l4-snapshot-file`.
+//! in `research/work-items/RE-012-i3929-l4-snapshot-file`; whole files that the
+//! target code makes are in `research/work-items/RE-012-i11361-l4-snapshot-replies`.
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 use info_api::response::L4SnapshotOptions;
 use info_api::save_l4_snapshots::{
@@ -12,6 +14,7 @@ use info_api::save_l4_snapshots::{
     name_is_accepted,
 };
 use node115_assets::Side;
+use node115_db::db_home::publish::{Staging, ensure_dirs, execute};
 use node115_orderbook::slab::OrderRecord;
 use serde::Serialize;
 
@@ -40,11 +43,20 @@ pub(crate) struct Order {
     pub cloid: Option<String>,
 }
 
+/// `includeL4Details` picks the second form (`0x22b7d50`, `0x23f6ec0`).
+#[derive(Serialize)]
+#[serde(untagged)]
+enum View {
+    Order(Order),
+    #[serde(rename_all = "camelCase")]
+    Detailed { db_order: Order, priority_rate: Option<u32> },
+}
+
 #[derive(Serialize)]
 #[serde(untagged)]
 enum Row {
-    WithUser(String, Order),
-    Bare(Order),
+    WithUser(String, View),
+    Bare(View),
 }
 
 #[derive(Serialize)]
@@ -55,7 +67,7 @@ enum Orders {
 }
 
 /// `0x44a61d0`: ten decimals, less the trailing zeros after the first one.
-fn decimal(value: f64) -> String {
+pub(crate) fn decimal(value: f64) -> String {
     let mut text = format!("{value:.10}");
     while text.ends_with('0') && !text.ends_with(".0") {
         text.pop();
@@ -64,7 +76,7 @@ fn decimal(value: f64) -> String {
 }
 
 /// `0x2eabb50`
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     bytes.iter().fold("0x".into(), |text, byte| format!("{text}{byte:02x}"))
 }
 
@@ -98,22 +110,24 @@ pub(crate) fn order(market: &PerpMarket, order: &OrderRecord) -> Result<Order, S
     })
 }
 
-fn row(row: OrderRow<[u8; 20], Order>) -> Row {
+fn row(row: OrderRow<[u8; 20], View>) -> Row {
     match row {
         OrderRow::WithUser(user, order) => Row::WithUser(hex(&user), order),
         OrderRow::Bare(order) => Row::Bare(order),
     }
 }
 
-type BookSides = [Vec<([u8; 20], Order)>; 2];
+type BookSides = [Vec<([u8; 20], View)>; 2];
+type Rows = Vec<(String, Orders)>;
 
 /// Build the ordered `(coin, book)` rows for all markets or a single named market.
 /// State that the snapshot cannot represent is an error.
 fn build_rows(
     engine: &NodeEngine,
     options: &L4SnapshotOptions,
+    details: bool,
     coin: Option<&str>,
-) -> Result<Vec<(String, Orders)>, String> {
+) -> Result<Rows, String> {
     let (markets, books) = (&engine.perps().markets, engine.books());
     if coin.is_none() {
         let unlisted = |(asset, book): &(&u32, &node115_orderbook::matching::Book)| {
@@ -141,9 +155,17 @@ fn build_rows(
         let market = &markets[asset];
         let mut sides = [Vec::new(), Vec::new()];
         let asset_u32 = u32::try_from(asset).expect("market index fits in u32");
-        for resting in books.get(&asset_u32).map(|book| book.open_orders()).unwrap_or_default() {
+        let book = books.get(&asset_u32);
+        for resting in book.map(|book| book.open_orders()).unwrap_or_default() {
             let side = usize::from(resting.side == Side::Ask);
-            sides[side].push((resting.user, order(market, resting)?));
+            let db_order = order(market, resting)?;
+            let view = if details {
+                let priority_rate = book.and_then(|book| book.order_priority(resting.oid));
+                View::Detailed { db_order, priority_rate }
+            } else {
+                View::Order(db_order)
+            };
+            sides[side].push((resting.user, view));
         }
         levels.insert(asset, sides);
     }
@@ -180,55 +202,79 @@ fn build_rows(
     .collect())
 }
 
-/// Two-space indented JSON. State that the file cannot show is an error.
-fn json(engine: &NodeEngine, options: &L4SnapshotOptions) -> Result<String, String> {
-    let file = build_rows(engine, options, None)?;
-    serde_json::to_string_pretty(&file).map_err(|e| e.to_string())
+/// `0x26a6650`, or `0x26a5890` with the height in front: two-space indented
+/// JSON, or MessagePack with every struct as a map for `.rmp`.
+pub(crate) fn encode<R: Serialize>(rows: &R, height: Option<u64>, rmp: bool) -> Result<Vec<u8>, String> {
+    #[derive(Serialize)]
+    #[serde(untagged)]
+    enum File<'a, R> {
+        AtHeight(u64, &'a R),
+        Rows(&'a R),
+    }
+    let file = height.map_or(File::Rows(rows), |height| File::AtHeight(height, rows));
+    if rmp {
+        rmp_serde::to_vec_named(&file).map_err(|e| e.to_string())
+    } else {
+        serde_json::to_vec_pretty(&file).map_err(|e| e.to_string())
+    }
 }
 
 /// Write the snapshot to `path`. A failure before the write leaves the file alone.
 pub fn save(engine: &NodeEngine, options: &L4SnapshotOptions, path: &str) -> Result<(), String> {
-    match file_format(path) {
-        FileFormat::Discard => Ok(()),
-        FileFormat::Rmp => Err("MessagePack output is not implemented".into()),
-        FileFormat::Json => {
-            let text = json(engine, options)?;
-            std::fs::write(path, text).map_err(|e| format!("cannot write {path}: {e}"))
-        }
+    let format = file_format(path);
+    if format == FileFormat::Discard {
+        return Ok(());
     }
+    // State that the file cannot show is an error.
+    let rows = build_rows(engine, options, false, None)?;
+    write(path, &encode(&rows, None, format == FileFormat::Rmp)?)
+}
+
+/// The file of a command, which has no staging directory of its own.
+pub(crate) fn write(path: &str, bytes: &[u8]) -> Result<(), String> {
+    ensure_dirs(Path::new(path))
+        .and_then(|()| std::fs::write(path, bytes))
+        .map_err(|e| format!("cannot write {path}: {e}"))
 }
 
 /// Write an HTTP `/info` `fileSnapshot` (`l4Snapshots`) file to `path`.
 ///
-/// Honors node #115's overlong-coin drop (`0x22b7148`: >100 bytes writes nothing
-/// and succeeds with `null`), optional single-market selection, optional height
-/// wrapper (`0x22b711c` -> `0x26a5890`), and `/dev/null` discard (`0x26a58bd`).
-/// Any unrepresented state fails closed before writing.
+/// #115 drops three failures and still answers `null` (`0x22b6cd0`, `0x22b7d50`):
+/// a coin of more than 100 bytes, a coin that names no market, and a file that
+/// cannot be written. An error here is state that this engine cannot show, found
+/// before anything is written.
 pub(crate) fn save_http(
     engine: &NodeEngine,
     options: &L4SnapshotOptions,
+    details: bool,
     coin: Option<&str>,
     include_height: bool,
     path: &str,
 ) -> Result<(), String> {
-    // #115 `0x22b7148`: explicit coin > 100 bytes drops error 0x158 via
-    // `0x2308120` and exits worker 1 without looking up a market or writing.
-    if coin.is_some_and(|name| !name_is_accepted(name)) {
+    let known = |name: &str| engine.perps().markets.iter().any(|market| market.name == name);
+    if coin.is_some_and(|name| !name_is_accepted(name) || !known(name)) {
         return Ok(());
     }
-    let file = build_rows(engine, options, coin)?;
-    match file_format(path) {
-        FileFormat::Discard => Ok(()),
-        FileFormat::Rmp => Err("MessagePack output is not implemented".into()),
-        FileFormat::Json => {
-            let text = if include_height {
-                serde_json::to_string_pretty(&(engine.latest_height(), file))
-            } else {
-                serde_json::to_string_pretty(&file)
-            }
-            .map_err(|e| e.to_string())?;
-            std::fs::write(path, text).map_err(|e| format!("cannot write {path}: {e}"))
-        }
+    let format = file_format(path);
+    if format == FileFormat::Discard {
+        return Ok(());
+    }
+    let rows = build_rows(engine, options, details, coin)?;
+    let height = include_height.then(|| engine.latest_height());
+    let bytes = encode(&rows, height, format == FileFormat::Rmp)?;
+    publish(engine, &bytes, path);
+    Ok(())
+}
+
+/// Missing directories are made (`0x15020f0`) and the file is staged and moved into
+/// place (`0x15024a0`). #115 drops the error of either; here it is printed.
+pub(crate) fn publish(engine: &NodeEngine, bytes: &[u8], path: &str) {
+    let base = engine.db_home().root().to_string_lossy();
+    let written = ensure_dirs(Path::new(path)).and_then(|()| {
+        Staging::new(base).write_bytes_to_file(bytes, Path::new(path), &mut execute)
+    });
+    if let Err(error) = written {
+        eprintln!("fileSnapshot: {path} was not written: {error}");
     }
 }
 
@@ -250,5 +296,28 @@ mod tests {
         ] {
             assert_eq!(decimal(value), text);
         }
+    }
+
+    #[test]
+    fn unknown_coin_and_discard_write_nothing_and_succeed() {
+        let dir = std::env::temp_dir().join(format!("hl-l4-unknown-coin-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let engine =
+            NodeEngine::open_or_restore(global_constants::ChainName::Local, &dir).unwrap();
+        let options = L4SnapshotOptions::default();
+        // No market is loaded, so "NOPE" is an unknown coin: dropped with no
+        // error and no file, like an overlong name in `collect_books`.
+        let out = dir.join("snapshot.json");
+        save_http(&engine, &options, false, Some("NOPE"), false, out.to_str().unwrap()).unwrap();
+        assert!(!out.exists());
+        // A discarded path succeeds without building rows, unknown coin or not.
+        save_http(&engine, &options, false, Some("NOPE"), false, "/dev/null").unwrap();
+        save_http(&engine, &options, false, None, false, "/dev/null").unwrap();
+        // The all-markets JSON path still writes.
+        save_http(&engine, &options, false, None, false, out.to_str().unwrap()).unwrap();
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "[]");
+        drop(engine);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

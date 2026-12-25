@@ -1,0 +1,141 @@
+[
+ {
+  "name": "baseline",
+  "edits": []
+ },
+ {
+  "name": "lead_check_returns_early",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "        let (valid, fraction) = if lead < 1e-7 { (0, 0.0) } else { ratio_pair(lead, total as f64 / 1e6) };\n        if valid != 1 || fraction < 0.05 {",
+    "        if lead < 1e-7 {\n            return Err(L1Err::U2);\n        }\n        let (valid, fraction) = ratio_pair(lead, total as f64 / 1e6);\n        if valid != 1 || fraction < 0.05 {"
+   ]
+  ]
+ },
+ {
+  "name": "child_test_repeated",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    let child = matches!(vault.relationship, Relationship::Child { .. });\n    if child && *user != vault.leader {",
+    "    if matches!(vault.relationship, Relationship::Child { .. }) && *user != vault.leader {"
+   ],
+   [
+    "eq/src/lib.rs",
+    "        && !child\n",
+    "        && !matches!(vault.relationship, Relationship::Child { .. })\n"
+   ]
+  ]
+ },
+ {
+  "name": "context_rest_array",
+  "edits": [
+   [
+    "base/src/lib.rs",
+    "    pub a: u64,\n    pub b: u64,\n}",
+    "    pub rest: [u64; 2],\n}"
+   ],
+   [
+    "eq/src/lib.rs",
+    "    pub a: u64,\n    pub b: u64,\n}",
+    "    pub rest: [u64; 2],\n}"
+   ],
+   [
+    "eq/src/lib.rs",
+    "let equity = equity(vault, &AmountContext { perps: &*ctx.perps, a: ctx.a, b: ctx.b });",
+    "let equity = equity(vault, &AmountContext { perps: &*ctx.perps, rest: ctx.rest });"
+   ],
+   [
+    "eq/src/lib.rs",
+    "add_deposit(vault, *user, amount, equity, time, &AmountContext { perps: &*ctx.perps, a: ctx.a, b: ctx.b });",
+    "add_deposit(vault, *user, amount, equity, time, &AmountContext { perps: &*ctx.perps, rest: ctx.rest });"
+   ]
+  ]
+ },
+ {
+  "name": "leader_ok_or",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "let Some(leader) = vault.followers.get(&vault.leader) else {\n            return Err(L1Err::U2);\n        };",
+    "let leader = vault.followers.get(&vault.leader).ok_or(L1Err::U2)?;"
+   ]
+  ]
+ },
+ {
+  "name": "units_before_available",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    let capacity = available(ctx.perps, source) as u64;\n    let units = u64::try_from(amount).unwrap();",
+    "    let units = u64::try_from(amount).unwrap();\n    let capacity = available(ctx.perps, source) as u64;"
+   ]
+  ]
+ },
+ {
+  "name": "total_before_lead",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "        let lead = to_amount(equity as f64 * leader.share) as f64 / 1e6;\n        let total = increase(equity.max(0) as u64, amount as u64);",
+    "        let total = increase(equity.max(0) as u64, amount as u64);\n        let lead = to_amount(equity as f64 * leader.share) as f64 / 1e6;"
+   ]
+  ]
+ },
+ {
+  "name": "lead_check_option",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "        let (valid, fraction) = if lead < 1e-7 { (0, 0.0) } else { ratio_pair(lead, total as f64 / 1e6) };\n        if valid != 1 || fraction < 0.05 {",
+    "        let fraction = if lead < 1e-7 { None } else { match ratio_pair(lead, total as f64 / 1e6) { (1, f) => Some(f), _ => None } };\n        if !fraction.is_some_and(|f| f >= 0.05) {"
+   ]
+  ]
+ },
+ {
+  "name": "debit_by_reference_to_user",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    let source = *user;\n    let capacity = available(ctx.perps, source) as u64;",
+    "    let capacity = available(ctx.perps, *user) as u64;"
+   ],
+   [
+    "eq/src/lib.rs",
+    "debit(ctx.perps, &source, units);",
+    "debit(ctx.perps, user, units);"
+   ]
+  ]
+ },
+ {
+  "name": "debit_by_value",
+  "edits": [
+   [
+    "base/src/lib.rs",
+    "pub fn debit(perps: &mut Perps, user: &User, units: u64) {",
+    "pub fn debit(perps: &mut Perps, user: User, units: u64) {"
+   ],
+   [
+    "base/src/lib.rs",
+    "black_box((perps as *mut _ as usize, user, units));",
+    "black_box((perps as *mut _ as usize, &user, units));"
+   ],
+   [
+    "eq/src/lib.rs",
+    "debit(ctx.perps, &source, units);",
+    "debit(ctx.perps, source, units);"
+   ]
+  ]
+ },
+ {
+  "name": "equity_not_inline",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "#[inline]\nfn equity(vault: &Vault",
+    "fn equity(vault: &Vault"
+   ]
+  ]
+ }
+]

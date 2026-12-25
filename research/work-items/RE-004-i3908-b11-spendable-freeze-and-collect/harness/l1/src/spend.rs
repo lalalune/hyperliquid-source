@@ -21,7 +21,7 @@ pub fn to_size(amount: u64, token: usize, meta: &SpotMeta) -> u64 {
 /// Target `0x3c0dc30` (486 B).
 #[inline(never)]
 pub fn spendable_3c0dc30(ledger: &Ledger, user: &User, spot: usize, sell: bool, px: NonZeroU64) -> Option<u64> {
-    let info = &ledger.meta.spot_infos[spot];
+    let info = crate::spot_meta::spot(&ledger.meta.spot_infos, spot);
     let token = if sell { info[0] } else { info[1] };
     let balances = ledger.balances.get(user).unwrap_or(&EMPTY);
     let available = balances.tokens.available(token);
@@ -61,7 +61,7 @@ pub fn collect_59443d0(captured: &mut &mut Order<'_>, item: &u64) -> bool {
     }
     let (ledger, spot, user) = (captured.ledger, *captured.spot, *captured.user);
     let balances = ledger.balances.get(&user).unwrap_or(&EMPTY);
-    let [base, quote, ..] = ledger.meta.spot_infos[spot];
+    let [base, quote, ..] = *crate::spot_meta::spot(&ledger.meta.spot_infos, spot);
     totals_46de680(&[base, quote], balances);
     captured.out.push(item);
     false

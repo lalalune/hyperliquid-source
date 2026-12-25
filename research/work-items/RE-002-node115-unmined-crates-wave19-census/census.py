@@ -37,6 +37,7 @@ from fde_extents import fde_extents  # noqa: E402
 sys.path.insert(0, str(HERE.parent / 'RE-002-node115-wave13-monomorph-census/peer-readers'))
 from dependency_peer_reports import PeerReports  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
+from census_evidence import is_target_disassembly  # noqa: E402
 
 
 def sha(data: bytes) -> str:
@@ -231,7 +232,7 @@ def load_occupied_intervals():
             continue
         repeated = peers.repeats(p, raw, d)
         for index, w in enumerate(rows):
-            if index in repeated:
+            if index in repeated or is_target_disassembly(w):
                 continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))

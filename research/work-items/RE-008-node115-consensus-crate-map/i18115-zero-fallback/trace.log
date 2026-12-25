@@ -1,0 +1,141 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 GNU readelf (GNU Binutils for Ubuntu) 2.42
+006e9ee4 0000000000000050 003537bc FDE cie=0039672c pc=000000000595cb30..000000000595e5b8
+1404 instructions 72269f5da4f7512f491c648182c6f537e11aba34bf230b911f7b55a4348bfea5
+00707d58 0000000000000050 00371630 FDE cie=0039672c pc=0000000005acbdf0..0000000005acc192
+218 instructions 2c0a32929c7bdaa6392fcc35477688c1dcb118667d9a2fe254b7b27dd5fc2fc2
+002d4ff4 0000000000000054 002d4ff8 FDE cie=00000000 pc=00000000053eaec0..00000000053eb03d
+100 instructions 206b5e0c4e8cb2661bee30bd25e6f2e3b8d2f3de5afdf3bfa058e58053b7ea9b
+595d6b8 e833e71600               call 0x5acbdf0
+595dc57 488b442410               mov rax, qword ptr [rsp + 0x10]
+595dc5c 488d4808                 lea rcx, [rax + 8]
+595dc60 48894c2428               mov qword ptr [rsp + 0x28], rcx
+595dc65 4883c0c0                 add rax, -0x40
+595dc69 4889442418               mov qword ptr [rsp + 0x18], rax
+595dc6e 31ed                     xor ebp, ebp
+595dc70 4d89e7                   mov r15, r12
+595dc73 eb52                     jmp 0x595dcc7
+595dcc7 410fb64708               movzx eax, byte ptr [r15 + 8]
+595dccc 85c0                     test eax, eax
+595dcce 7440                     je 0x595dd10
+595dd10 488bbc24b0000000         mov rdi, qword ptr [rsp + 0xb0]
+595dd18 4885ff                   test rdi, rdi
+595dd1b 0f84fe000000             je 0x595de1f
+595dd21 4989fe                   mov r14, rdi
+595dd24 49c1e605                 shl r14, 5
+595dd28 31c0                     xor eax, eax
+595dd2a 4883ff01                 cmp rdi, 1
+595dd2e 0f95c0                   setne al
+595dd31 488b542428               mov rdx, qword ptr [rsp + 0x28]
+595dd36 8b4a10                   mov ecx, dword ptr [rdx + 0x10]
+595dd39 898c24d0000000           mov dword ptr [rsp + 0xd0], ecx
+595dd40 0f1002                   movups xmm0, xmmword ptr [rdx]
+595dd43 0f298424c0000000         movaps xmmword ptr [rsp + 0xc0], xmm0
+595dd4b 488b742410               mov rsi, qword ptr [rsp + 0x10]
+595dd50 488b0e                   mov rcx, qword ptr [rsi]
+595dd53 4883f901                 cmp rcx, 1
+595dd57 4883d1ff                 adc rcx, -1
+595dd5b 48890e                   mov qword ptr [rsi], rcx
+595dd5e c1e005                   shl eax, 5
+595dd61 488d0c06                 lea rcx, [rsi + rax]
+595dd65 4883c120                 add rcx, 0x20
+595dd69 8b540618                 mov edx, dword ptr [rsi + rax + 0x18]
+595dd6d 4c8d8424e8000000         lea r8, [rsp + 0xe8]
+595dd75 418950fc                 mov dword ptr [r8 - 4], edx
+595dd79 0f10440608               movups xmm0, xmmword ptr [rsi + rax + 8]
+595dd7e 410f1140ec               movups xmmword ptr [r8 - 0x14], xmm0
+595dd83 488b1406                 mov rdx, qword ptr [rsi + rax]
+595dd87 4883fa01                 cmp rdx, 1
+595dd8b 4883d2ff                 adc rdx, -1
+595dd8f 48891406                 mov qword ptr [rsi + rax], rdx
+595dd93 4883c020                 add rax, 0x20
+595dd97 4c39f0                   cmp rax, r14
+595dd9a 480f44ce                 cmove rcx, rsi
+595dd9e 8b4118                   mov eax, dword ptr [rcx + 0x18]
+595dda1 41894010                 mov dword ptr [r8 + 0x10], eax
+595dda5 660f104108               movupd xmm0, xmmword ptr [rcx + 8]
+595ddaa 66410f1100               movupd xmmword ptr [r8], xmm0
+595ddaf 488b01                   mov rax, qword ptr [rcx]
+595ddb2 4883f801                 cmp rax, 1
+595ddb6 4883d0ff                 adc rax, -1
+595ddba 488901                   mov qword ptr [rcx], rax
+595ddbd 488d44240f               lea rax, [rsp + 0xf]
+595ddc2 4889842480010000         mov qword ptr [rsp + 0x180], rax
+595ddca 4883ff01                 cmp rdi, 1
+595ddce 0f853e010000             jne 0x595df12
+595ddd4 488b8424b0000000         mov rax, qword ptr [rsp + 0xb0]
+595dddc 48ffc8                   dec rax
+595dddf 4889c1                   mov rcx, rax
+595dde2 48c1e105                 shl rcx, 5
+595dde6 488b542410               mov rdx, qword ptr [rsp + 0x10]
+595ddeb 48833c0a00               cmp qword ptr [rdx + rcx], 0
+595ddf0 755e                     jne 0x595de50
+595ddf2 4c03742418               add r14, qword ptr [rsp + 0x18]
+595ddf7 660f1f840000000000       nop word ptr [rax + rax]
+595de00 4885c0                   test rax, rax
+595de03 7438                     je 0x595de3d
+595de05 48ffc8                   dec rax
+595de08 49833e00                 cmp qword ptr [r14], 0
+595de0c 4d8d76e0                 lea r14, [r14 - 0x20]
+595de10 74ee                     je 0x595de00
+595de12 48ffc0                   inc rax
+595de15 48898424b0000000         mov qword ptr [rsp + 0xb0], rax
+595de1d eb31                     jmp 0x595de50
+595de1f 48c78424b000000000000000 mov qword ptr [rsp + 0xb0], 0
+595de2b 4983c720                 add r15, 0x20
+595de2f 4939df                   cmp r15, rbx
+595de32 0f858ffeffff             jne 0x595dcc7
+595de38 e9cbfcffff               jmp 0x595db08
+595de3d 48c78424b000000000000000 mov qword ptr [rsp + 0xb0], 0
+595de49 0f1f8000000000           nop dword ptr [rax]
+595de50 0f108424ec000000         movups xmm0, xmmword ptr [rsp + 0xec]
+595de58 0f118424ac010000         movups xmmword ptr [rsp + 0x1ac], xmm0
+595de60 660f288424c0000000       movapd xmm0, xmmword ptr [rsp + 0xc0]
+595de69 660f288c24d0000000       movapd xmm1, xmmword ptr [rsp + 0xd0]
+595de72 660f289424e0000000       movapd xmm2, xmmword ptr [rsp + 0xe0]
+595de7b 660f299424a0010000       movapd xmmword ptr [rsp + 0x1a0], xmm2
+595de84 660f298c2490010000       movapd xmmword ptr [rsp + 0x190], xmm1
+595de8d 660f29842480010000       movapd xmmword ptr [rsp + 0x180], xmm0
+595de96 488b842498000000         mov rax, qword ptr [rsp + 0x98]
+595de9e 4829e8                   sub rax, rbp
+595dea1 4883f802                 cmp rax, 2
+595dea5 0f8691000000             jbe 0x595df3c
+595deab 488d04ad00000000         lea rax, [rbp*4]
+595deb3 4801e8                   add rax, rbp
+595deb6 0f108424ac010000         movups xmm0, xmmword ptr [rsp + 0x1ac]
+595debe 410f1144852c             movups xmmword ptr [r13 + rax*4 + 0x2c], xmm0
+595dec4 660f28842480010000       movapd xmm0, xmmword ptr [rsp + 0x180]
+595decd 660f288c2490010000       movapd xmm1, xmmword ptr [rsp + 0x190]
+595ded6 660f289424a0010000       movapd xmm2, xmmword ptr [rsp + 0x1a0]
+595dedf 66410f11548520           movupd xmmword ptr [r13 + rax*4 + 0x20], xmm2
+595dee6 66410f114c8510           movupd xmmword ptr [r13 + rax*4 + 0x10], xmm1
+595deed 66410f11448500           movupd xmmword ptr [r13 + rax*4], xmm0
+595def4 4883c503                 add rbp, 3
+595def8 4889ac24a8000000         mov qword ptr [rsp + 0xa8], rbp
+595df00 4983c720                 add r15, 0x20
+595df04 4939df                   cmp r15, rbx
+595df07 0f85bafdffff             jne 0x595dcc7
+595df0d e9f6fbffff               jmp 0x595db08
+595df12 488bb424b0000000         mov rsi, qword ptr [rsp + 0xb0]
+595df1a 4883fe15                 cmp rsi, 0x15
+595df1e 7351                     jae 0x595df71
+595df20 ba01000000               mov edx, 1
+595df25 488b7c2410               mov rdi, qword ptr [rsp + 0x10]
+595df2a 488d8c2480010000         lea rcx, [rsp + 0x180]
+595df32 e889cfa8ff               call 0x53eaec0
+595df37 e998feffff               jmp 0x595ddd4
+595df71 488b7c2410               mov rdi, qword ptr [rsp + 0x10]
+595df76 488d942480010000         lea rdx, [rsp + 0x180]
+595df7e ff157cdbb800             call qword ptr [rip + 0xb8db7c]
+595df84 e94bfeffff               jmp 0x595ddd4
+5acbf4d 4c8938                   mov qword ptr [rax], r15
+5acbfac 48892c02                 mov qword ptr [rdx + rax], rbp
+length 1 origins [(0, 0), (0, 0), (0, 0)] 60/60 bytes; duplicate writes agree at 44..47
+length 2 origins [(0, 0), (1, 0), (0, 0)] 60/60 bytes; duplicate writes agree at 44..47
+length 3 origins [(0, 0), (1, 0), (2, 0)] 60/60 bytes; duplicate writes agree at 44..47
+length 4 origins [(0, 0), (1, 0), (2, 0)] 60/60 bytes; duplicate writes agree at 44..47
+length 20 origins [(0, 0), (1, 0), (2, 0)] 60/60 bytes; duplicate writes agree at 44..47
+length 21 origins [(0, 0), (1, 0), (2, 0)] 60/60 bytes; duplicate writes agree at 44..47
+0x595dd69 displacement corruption changed key origins
+0x595dd79 displacement corruption changed key origins
+0x595debe displacement corruption broke store invariant
+8/8 control transfers land on expected instruction boundaries

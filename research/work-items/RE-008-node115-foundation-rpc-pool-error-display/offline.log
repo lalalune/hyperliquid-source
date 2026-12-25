@@ -1,0 +1,51 @@
+RE-008-node115-foundation-rpc-pool-error-display offline log. Commands run from the repository root on 2026-12-23. No captured binary was executed.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ strings -t x -n 8 artifacts/node/115/hl-node | grep z_forks/reth-rpc-eth-types/
+ 4421f2 z_forks/reth-rpc-eth-types/src/fee_history.rs
+ 443ecc z_forks/reth-rpc-eth-types/src/utils.rs
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^00000000064ec258|^00000000064df6f0"
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+00000000064ec258  0000000000000008 R_X86_64_RELATIVE                         5bd8880
+
+$ python3 research/work-items/RE-008-node115-foundation-rpc-pool-error-display/bindings.py
+arms ['0x24', '0x169', '0xda', '0xf7', '0x4b', '0x186', '0x1b8', '0x114', '0x1f2', '0x85', '0x1d5', '0x41', '0x68', '0x1a3']
+0x32 literal 'already known' 0x0
+0x47 got-jmp '0x64ec258' 0x0
+0x59 literal 'replacement transaction underpriced' 0x0
+0x76 literal 'address already reserved' 0x0
+0xa4 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h100b9f4e26ec9aadE' 0x5bdb5a0
+0xc6 template 'oversized data: transaction size {}, limit {}' 0x0
+0xd1 got-call '0x64df6f0' 0x0
+0xe8 literal 'transaction underpriced' 0x0
+0x105 literal 'txpool is full' 0x0
+0x133 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hd6fc367ed3fc93dfE' 0x5bdb6d0
+0x155 template 'tx fee ({} wei) exceeds the configured cap ({} wei)' 0x0
+0x160 got-call '0x64df6f0' 0x0
+0x177 literal 'invalid sender' 0x0
+0x194 literal 'exceeds block gas limit' 0x0
+0x1c6 literal 'exceeds max transaction gas limit' 0x0
+0x1e3 literal 'max initcode size exceeded' 0x0
+0x200 literal 'negative value' 0x0
+
+$ bash research/work-items/RE-008-node115-foundation-rpc-pool-error-display/build.sh 2>&1 | grep -c Finished
+2
+
+$ python3 research/work-items/RE-008-node115-foundation-rpc-pool-error-display/check.py
+RE-008 rpc-pool-error-display node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/rpe-a size 527 fields 18 field bytes 72 raw equal 462 equal outside fields 455 rejected flips 455
+work/rpe-b size 527 fields 18 field bytes 72 raw equal 462 equal outside fields 455 rejected flips 455
+OK
+
+$ bash research/work-items/RE-008-node115-foundation-rpc-pool-error-display/control.sh
+control size 518
+
+$ overlaps.py
+175786 windows 0 overlaps
+
+$ python3 /home/user/bin/regcheck.py
+regcheck: 1 windows checked, 0 problems
+

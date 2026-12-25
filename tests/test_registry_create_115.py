@@ -75,11 +75,11 @@ check("Statistics bucket7", TYPE_KEY_HASH % 7, 3)
 # --- Status builder 0x61cf670 ----------------------------------------
 check("status ok", Status.ok(), Status(0, 0, None, 0))
 check_true("status ok is_ok", Status.ok().is_ok())
-s = Status.build(3, 0, "Could not load to Statistics", "Foo")
+s = Status.build(3, 0, "Could not load Statistics", "Foo")
 check("status code", s.code, 3)
 check("status subcode", s.subcode, 0)
 check("status severity", s.severity, 0)
-check("status msg1+msg2", s.msg, "Could not load to Statistics: Foo")
+check("status msg1+msg2", s.msg, "Could not load Statistics: Foo")
 s2 = Status.build(4, 0, "Cannot make a shared Statistics from unguarded one ")
 check("status msg1 only", s2.msg,
       "Cannot make a shared Statistics from unguarded one ")
@@ -124,19 +124,53 @@ check("extra pattern", extra.matches("Two"), True)
 check("extra own name", extra.matches("One"), True)
 check("extra neither", extra.matches("Three"), False)
 
-# submatch unit cases.
-check("submatch literal ok", submatch(2, "Bar", "FooBar", 3), 6)
+# Multi-segment patterns (0x61f8430): sub_patterns[0]'s separator is
+# matched literally (0x61f84d6: mov $2,%edx), then each subsequent
+# entry's separator is matched with the previous entry's mode
+# (0x61f84f6: mov 0x20(%r12),%edx), and the last entry's mode validates
+# the trailing suffix query[pos:] (0x61f8598..0x61f866e).
+p_multi = PatternEntry("Foo", flag=0, offset=0,
+                       sub_patterns=[(3, ":"), (2, ".txt")])
+check("multi int+suffix match", p_multi.matches("Foo:42.txt"), True)
+check("multi int+suffix neg", p_multi.matches("Foo:-7.txt"), True)
+check("multi int+suffix non-digit", p_multi.matches("Foo:4x.txt"), False)
+check("multi int+suffix empty token", p_multi.matches("Foo:.txt"), False)
+check("multi int+suffix wrong tail", p_multi.matches("Foo:42.bin"), False)
+check("multi int+suffix extra tail", p_multi.matches("Foo:42.txt!"), False)
+p_float_sep = PatternEntry("P", flag=0, offset=0,
+                           sub_patterns=[(4, "="), (3, ":")])
+check("multi float+int match", p_float_sep.matches("P=1.5:99"), True)
+check("multi float+int bad float", p_float_sep.matches("P=1.2.3:99"), False)
+check("multi float+int bad int", p_float_sep.matches("P=1.5:9x"), False)
+p_str_tail = PatternEntry("S", flag=0, offset=0,
+                          sub_patterns=[(1, ":"), (1, "/")])
+check("multi wildcard match", p_str_tail.matches("S:abc/def"), True)
+check("multi wildcard empty first", p_str_tail.matches("S:/def"), False)
+check("multi wildcard empty tail", p_str_tail.matches("S:abc/"), False)
+p_opt_tail = PatternEntry("O", flag=0, offset=0, sub_patterns=[(0, ":")])
+check("optional tail empty ok", p_opt_tail.matches("O:"), True)
+check("optional tail non-empty ok", p_opt_tail.matches("O:anything"), True)
+
+# submatch unit cases (0x61f8280).
+check("submatch literal eof ok", submatch(2, "Bar", "FooBar", 3), 6)
+check("submatch literal non-eof ok", submatch(2, ":", "Foo:42", 3), 4)
 check("submatch literal no", submatch(2, "Bar", "FooBaz", 3), -1)
-check("submatch int", submatch(3, "", "12x", 0), 2)
-check("submatch int neg", submatch(3, "", "-12", 0), 3)
-check("submatch int none", submatch(3, "", "x", 0), -1)
-check("submatch float", submatch(4, "", "1.5x", 0), 3)
-check("submatch float dot", submatch(4, "", ".5", 0), 2)
-check("submatch float none", submatch(4, "", ".", 0), -1)
-check("submatch other mode", submatch(9, "ab", "xxab12", 0), 6)
+check("submatch int before sep", submatch(3, ".txt", "12.txt", 0), 6)
+check("submatch int neg before sep", submatch(3, ":", "-12:rest", 0), 4)
+check("submatch int rejects sep at pos", submatch(3, ":", ":rest", 0), -1)
+check("submatch int rejects junk before sep", submatch(3, ":", "12x:rest", 0), -1)
+check("submatch int none", submatch(3, ":", "x:", 0), -1)
+check("submatch float before sep", submatch(4, ":", "1.5:rest", 0), 4)
+check("submatch float dot before sep", submatch(4, ":", ".5:rest", 0), 3)
+check("submatch float double dot", submatch(4, ":", "1.2.3:rest", 0), -1)
+check("submatch float none", submatch(4, ":", ".:rest", 0), -1)
+check("submatch wildcard mode consumes sep", submatch(1, "ab", "xxab12", 0), 4)
+check("submatch wildcard rejects sep at pos", submatch(1, "ab", "ab12", 0), -1)
 # ASCII digits only: str.isdigit() also accepts non-ASCII digits.
-check("submatch int non-ascii", submatch(3, "", "\uff14\uff12", 0), -1)
-check("submatch float non-ascii", submatch(4, "", "\uff14\uff12.5", 0), -1)
+check("submatch int non-ascii", submatch(3, ":", "\uff14\uff12:", 0), -1)
+check("submatch float non-ascii", submatch(4, ":", "\uff14\uff12.5:", 0), -1)
+check("pattern int non-ascii", pint.matches("N\uff14\uff12"), False)
+check("pattern float non-ascii", pfloat.matches("F\uff14\uff12.5"), False)
 
 # --- Manager 0x606fa50 -----------------------------------------------
 dest = [None]
@@ -227,6 +261,28 @@ check("find shadowing", find_factory(reg2, "BasicStatistics").creator
 child = Registry(parent=registry_with(basic_factory))
 check("find parent", find_factory(child, "BasicStatistics").found, True)
 check("find parent miss", find_factory(child, "Other").found, False)
+# A matching entry with a null manager (0x607676f) leaves the result
+# empty: 0x607679e/0x60767ab step to the next vector entry, skipping the
+# other factories of this one, and then to the parent.
+for null in (None, 0, 1 << 64):
+    empty = FactoryEntry(PatternEntry("BasicStatistics"))
+    empty.manager = null
+    shadowed = FactoryEntry(PatternEntry("BasicStatistics"))
+    reg_null = Registry()
+    for factories in ([first], [empty, shadowed]):
+        entry_null = RegistryEntry()
+        entry_null.map.insert(TYPE_KEY, factories)
+        reg_null.add_entry(entry_null)
+    check("find null manager %r steps to the next entry" % null,
+          find_factory(reg_null, "BasicStatistics").creator
+          is first.creator, True)
+    check("find null manager %r falls back to the parent" % null,
+          find_factory(registry_with(empty, parent=registry_with(second)),
+                       "BasicStatistics").creator is second.creator, True)
+    check("find null manager %r alone is not found" % null,
+          find_factory(registry_with(empty), "BasicStatistics").found, False)
+    check("found tests the manager qword %r" % null,
+          FoundFactory(manager=null).found, False)
 # A wrong type key never matches.
 reg3 = Registry()
 e3 = RegistryEntry()
@@ -262,7 +318,7 @@ check("new control fresh", slot.control.use_count, 1)
 slot2 = SharedPtrSlot()
 status3 = create_by_name(registry_with(basic_factory), "NoSuch", slot2)
 check("create not found", status3,
-      Status(3, 0, "Could not load to Statistics: NoSuch", 0))
+      Status(3, 0, "Could not load Statistics: NoSuch", 0))
 check("create not found slot empty", slot2.obj, None)
 check("create not found control", slot2.control, None)
 
@@ -288,7 +344,7 @@ slot3 = SharedPtrSlot()
 st = create_by_name(registry_with_creator(failing_creator(None)),
                     "BasicStatistics", slot3)
 check("create fail no err", st,
-      Status(4, 0, "Could not load to Statistics: BasicStatistics", 0))
+      Status(4, 0, "Could not load Statistics: BasicStatistics", 0))
 check("create fail slot empty", slot3.obj, None)
 
 slot4 = SharedPtrSlot()
@@ -308,7 +364,7 @@ slot5 = SharedPtrSlot()
 st = create_by_name(registry_with_creator(install_then_fail),
                     "BasicStatistics", slot5)
 check("create fail installed status", st,
-      Status(4, 0, "Could not load to Statistics: BasicStatistics", 0))
+      Status(4, 0, "Could not load Statistics: BasicStatistics", 0))
 check("create fail installed destroyed", installed[0].destroyed, True)
 check("create fail installed size", installed[0].deleted_size,
       STATISTICS_IMPL_SIZE)
@@ -509,6 +565,89 @@ except ValueError:
 check("exact registry still creates",
       create_by_name(_registry(), "BasicStatistics",
                      SharedPtrSlot()).is_ok(), True)
+
+
+# --- TDD checks: Status.is_ok byte width (0x60779b4/0x6076c2e) and CountedPtr.release 0x100000001/u32/weak reload ---
+from registry_create_115 import CountedPtr as _Ctrl9, StatisticsImpl as _Stats9
+check("Status.is_ok masks code at byte width (0x60779b4)",
+      Status(code=0x100).is_ok(), True)
+check("Status.is_ok nonzero low byte is False (0x60779b4)",
+      Status(code=0x104).is_ok(), False)
+_seen9 = []
+_cb9 = _Ctrl9(_Stats9(4), 0x64D0000)
+_cb9.on_dispose = lambda c: _seen9.append((c.use_count, c.weak_count))
+_cb9.release()
+check("CountedPtr.release (1,1) fast path zeroes before dispose (0x6077bbb)",
+      _seen9 == [(0, 0)] and _cb9.disposed and _cb9.destroyed, True)
+_cb9_wrap = _Ctrl9(_Stats9(4), 0x64D0000)
+_cb9_wrap.use_count = (1 << 32) + 2
+_cb9_wrap.release()
+check("CountedPtr.release wraps use_count at 32-bit dword (0x6071ca5)",
+      _cb9_wrap.use_count == 1 and not _cb9_wrap.disposed, True)
+_cb9_rel = _Ctrl9(_Stats9(4), 0x64D0000)
+_cb9_rel.use_count = 1
+_cb9_rel.weak_count = 2
+_cb9_rel.on_dispose = lambda c: setattr(c, "weak_count", c.weak_count - 1)
+_cb9_rel.release()
+check("CountedPtr.release reloads weak_count post-dispose (0x6071ca5)",
+      (_cb9_rel.use_count, _cb9_rel.weak_count) == (0, 0) and _cb9_rel.destroyed, True)
+
+# The "Could not load " prefix is built inline as two overlapping qword
+# stores (0x607702a at +0, 0x6077041 at +7; again at 0x60771ee and
+# 0x6077200) with length 0xf, then the 10-byte "Statistics" literal at
+# 0x4465db is appended: no "to " between them.
+_prefix = bytearray(15)
+_prefix[0:8] = (0x6F6E20646C756F43).to_bytes(8, "little")
+_prefix[7:15] = (0x2064616F6C20746F).to_bytes(8, "little")
+check("could-not-load message matches the stored immediates",
+      MSG_COULD_NOT_LOAD.encode(), bytes(_prefix) + b"Statistics")
+
+# 0x6071a85 -> 0x60716d0 (0x60716fc..0x6071713): signed int32 shard_bits loop
+for _hw, _want_bits in ((0, 3), (1, 3), (8, 3), (9, 4), (16, 4),
+                        (17, 5), (32, 5), (33, 6), (64, 6),
+                        (0x40000000, 30), (0x80000000, 3), (0xFFFFFFFF, 3)):
+    _st = StatisticsImpl(hardware_concurrency=_hw)
+    check("shard_bits(%#x)" % _hw, (_st.shard_bits, _st.shard_count),
+          (_want_bits, 1 << _want_bits))
+try:
+    StatisticsImpl(hardware_concurrency=0x40000001)
+    check("shard_bits(0x40000001) non-terminating raises ValueError", False, True)
+except ValueError:
+    check("shard_bits(0x40000001) non-terminating raises ValueError", True, True)
+
+
+# Creator installs then raises a BaseException: the installed
+# object is still disposed and the exception propagates.
+for _failure in (KeyboardInterrupt(), SystemExit(3)):
+    _installed = []
+
+    def _install_then_base_raise(functor, name, slot, err,
+                                 failure=_failure,
+                                 installed=_installed):
+        obj = StatisticsImpl()
+        installed.append(obj)
+        slot.set(obj)
+        raise failure
+
+    _slot = SharedPtrSlot()
+    try:
+        create_by_name(registry_with_creator(_install_then_base_raise),
+                       "BasicStatistics", _slot)
+        check("create base raise propagates", False, True)
+    except BaseException as _caught:
+        check("create base raise propagates", _caught is _failure, True)
+    check("create base raise installed destroyed",
+          _installed[0].destroyed, True)
+    check("create base raise installed size",
+          _installed[0].deleted_size, STATISTICS_IMPL_SIZE)
+    check("create base raise slot empty", _slot.obj, None)
+
+# 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb test 64-bit pointers against 0.
+for _z in (0, 1 << 64):
+    delete_object(_z)
+    _cp_z = CountedPtr(_z, 0x64D2F00)
+    _cp_z.dispose()
+    check(f"CountedPtr.dispose treats {_z:#x} obj as null", _cp_z.disposed, False)
 
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:

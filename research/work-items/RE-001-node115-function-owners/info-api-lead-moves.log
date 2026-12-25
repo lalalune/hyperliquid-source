@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-001-node115-function-owners/info_api_moves.py
+0x2a38440 node115-info-profiled-read-2a38440 info-api->evm-rpc: 2 direct call/jmp site(s)
+    site 0x2a24cba in node115-i3922-evm-rpc-lock-2a24be0 [evm-rpc] evm-rpc evm_rpc.rs:454 eth_usingBigBlocks lock-scoped handler (0x2a24b
+    site 0x2a253bb in node115-i3922-evm-rpc-lock-2a24be0 [evm-rpc] evm-rpc evm_rpc.rs:454 eth_usingBigBlocks lock-scoped handler (0x2a24b
+0x2a5ac50 node115-profiled-lock-2a5ac50 info-api->consensus: 2 direct call/jmp site(s)
+    site 0x29be689 in node115-fp-foundation-lock-scopes-29be600 [foundation] called from 1 site(s)
+        site 0x2af72f4 in unregistered 0x2af7150: proved component:consensus own-location node/src/consensus/execution_state.rs:128
+    site 0x29bedfa in node115-fp-foundation-lock-scopes-29be600 [foundation] called from 1 site(s)
+        site 0x2af72f4 in unregistered 0x2af7150: proved component:consensus own-location node/src/consensus/execution_state.rs:128
+0x4fc7980 node115-profiled-read-4fc7980 info-api->consensus: 2 direct call/jmp site(s)
+    site 0x4f1a9c9 in node115-fp-foundation-lock-snapshot-4f1a940 [foundation] called from 1 site(s)
+        site 0x4dfe88e in unregistered 0x4dfe6d0: proved component:consensus own-location node/src/consensus/execution_state.rs:128
+    site 0x4f1b157 in node115-fp-foundation-lock-snapshot-4f1a940 [foundation] called from 1 site(s)
+        site 0x4dfe88e in unregistered 0x4dfe6d0: proved component:consensus own-location node/src/consensus/execution_state.rs:128
+0x4fc1160 node115-profiled-read-4fc1160 info-api->node-runtime: 2 direct call/jmp site(s)
+    site 0x4f2bb7c in node115-fp-foundation-lock-snapshot-4f2baf0 [foundation] called from 1 site(s)
+        site 0x4ec765c in unregistered 0x4ec71b0: proved component:node-runtime own-location node/src/artifact.rs:26
+    site 0x4f2c33e in node115-fp-foundation-lock-snapshot-4f2baf0 [foundation] called from 1 site(s)
+        site 0x4ec765c in unregistered 0x4ec71b0: proved component:node-runtime own-location node/src/artifact.rs:26
+OK 4 moves

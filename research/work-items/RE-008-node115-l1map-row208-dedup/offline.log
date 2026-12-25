@@ -33,3 +33,11 @@ committed harness: 3/3 windows match
 control: value without the Vec<u64> field: 0/3 windows still match; lost: 0x2318860 0x3d9a9c0 0x5b2dd70
 control: plain Vec instead of Option<Vec>: 0/3 windows still match; lost: 0x2318860 0x3d9a9c0 0x5b2dd70
 control: dedup keeps the first row (no swap): 0/3 windows still match; lost: 0x2318860 0x3d9a9c0 0x5b2dd70
+
+== 2026-12-23 owner fix (rust-core -> rust-alloc for alloc::vec items): python3 -B verify.py
+    +0x1f3 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x211 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x228 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x39e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x3ce got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+PASS 3 windows, 3006 B, 1 distinct bodies, 2946 non-relocation bytes equal, every relocation destination decoded

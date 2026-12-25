@@ -22,7 +22,7 @@
 //! The error is only written to the event log (records "add_tx" "ok"/"err") and dropped;
 //! `add_tx` returns nothing. Not modeled: the record itself, the first map's representation
 //! changes (`0x234cae0` below 32 entries of the tree form, `0x23b39d0` above 63 of the ring form;
-//! `RE-001-node115-mempool-registry-hysteresis`), the broadcaster check's second set, and the
+//! `RE-001-node115-mempool-registry-hysteresis`), and the
 //! weights of action kinds whose adjusted kind is 24, 52 or 68.
 
 use super::commit_step::CommitReport;
@@ -42,6 +42,8 @@ pub const FAST_PATH_ACTION_KIND: u32 = 0xdc;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct TxAction {
     pub kind: u64,
+    /// Byte at action +0x18, read only for kind 0xc2 on the second-set path.
+    pub subtype: u8,
     pub list_len: u64,
     pub word_38: u64,
 }
@@ -78,6 +80,16 @@ pub fn fast_path_word(actions: &[TxAction]) -> Option<u64> {
         .iter()
         .all(|a| a.kind as u32 == FAST_PATH_ACTION_KIND && a.word_38 == first)
         .then_some(first)
+}
+
+/// Action filter at 0x57bc1a6..0x57bc203. The pair comparison uses
+/// the low dword after adjustment, the subtype arm the full qword.
+pub fn secondary_eligible(actions: &[TxAction]) -> bool {
+    !actions.is_empty()
+        && actions.iter().all(|action| {
+            let tag = action.kind.checked_sub(0x86).unwrap_or(0x14);
+            (tag as u32).wrapping_sub(0x56) < 2 || (tag == 0x3c && action.subtype == 2)
+        })
 }
 
 /// Keccak-256 as `0x2e1a14f..0x2e1a216` computes it (rate 136, delimiter 0x01), over the
@@ -161,6 +173,30 @@ impl AddTxOutcome {
     }
 }
 
+/// `0x2e215f0`: the size bound, the decoder `0x36abb10` and the weight. No arrival time.
+fn decode_batch(
+    tx_hash: [u8; 32],
+    bytes: &[u8],
+    decode: impl FnOnce(&[u8]) -> Option<DecodedTx>,
+) -> Result<BatchMeta, AddTxOutcome> {
+    let size = bytes.len() as u64;
+    if size > MAX_TX_BYTES {
+        return Err(AddTxOutcome::TooLarge { tx_hash, size });
+    }
+    let tx = decode(bytes).ok_or(AddTxOutcome::NotSignedAction { tx_hash })?;
+    Ok(BatchMeta {
+        nonce: tx.nonce,
+        broadcaster: tx.broadcaster,
+        arrival: None,
+        weight: tx
+            .actions
+            .iter()
+            .fold(0u64, |sum, action| sum.saturating_add(action_weight(action))),
+        fast_path: fast_path_word(&tx.actions),
+        secondary_eligible: secondary_eligible(&tx.actions),
+    })
+}
+
 /// One `add_tx`: its outcome and the commit (with its vote) that follows every exit.
 #[derive(Clone, Debug)]
 pub struct AddTxReport<PE> {
@@ -169,8 +205,7 @@ pub struct AddTxReport<PE> {
 }
 
 impl HotStuffVoteState {
-    /// The broadcaster check `0x57bbfd0` as far as it is modeled: the action fast path, then the
-    /// first address set.
+    /// The broadcaster check `0x57bbfd0`: fast path, primary set, then restricted set.
     pub fn broadcaster_admitted(&self, meta: &BatchMeta) -> bool {
         if let (Some(config), Some(word)) = (self.broadcaster_fast_path, meta.fast_path) {
             if config == word {
@@ -178,6 +213,7 @@ impl HotStuffVoteState {
             }
         }
         self.allowed_broadcasters.contains(&meta.broadcaster)
+            || (self.restricted_broadcasters.contains(&meta.broadcaster) && meta.secondary_eligible)
     }
 
     /// Reconstructs `0x2e1a120`. `decode` stands for the decoder `0x36abb10` (`None`: failure).
@@ -195,7 +231,27 @@ impl HotStuffVoteState {
         AddTxReport { outcome, commit }
     }
 
-    fn admit_tx(
+    /// A transaction that came with a block in a reply (`0x2e0d6b0..0x2e0dc05`): one that is in
+    /// neither batch map nor committed goes to the second map under the row's own hash. Its
+    /// broadcaster and nonce are not checked here. Returns whether it was stored and sent.
+    pub(super) fn store_supplied_tx(
+        &mut self,
+        tx_hash: [u8; 32],
+        bytes: &[u8],
+        decode: impl FnOnce(&[u8]) -> Option<DecodedTx>,
+    ) -> bool {
+        if self.batch_size(&tx_hash).is_some() || self.excluded_batches.contains(&tx_hash) {
+            return false;
+        }
+        let Ok(meta) = decode_batch(tx_hash, bytes, decode) else {
+            return false;
+        };
+        self.fallback_tx_sizes.insert(tx_hash, bytes.len() as u64);
+        self.batch_meta.insert(tx_hash, meta);
+        true
+    }
+
+    pub(super) fn admit_tx(
         &mut self,
         clock: PackedDateTime,
         bytes: &[u8],
@@ -209,21 +265,9 @@ impl HotStuffVoteState {
             return AddTxOutcome::Committed { tx_hash };
         }
         let size = bytes.len() as u64;
-        if size > MAX_TX_BYTES {
-            return AddTxOutcome::TooLarge { tx_hash, size };
-        }
-        let Some(tx) = decode(bytes) else {
-            return AddTxOutcome::NotSignedAction { tx_hash };
-        };
-        let meta = BatchMeta {
-            nonce: tx.nonce,
-            broadcaster: tx.broadcaster,
-            arrival: Some(clock),
-            weight: tx
-                .actions
-                .iter()
-                .fold(0u64, |sum, action| sum.saturating_add(action_weight(action))),
-            fast_path: fast_path_word(&tx.actions),
+        let meta = match decode_batch(tx_hash, bytes, decode) {
+            Ok(meta) => BatchMeta { arrival: Some(clock), ..meta },
+            Err(refused) => return refused,
         };
         if let Some(existing) = self.committed_nonces.get(&(meta.broadcaster, meta.nonce)) {
             return AddTxOutcome::DuplicateBroadcasterNonce {
@@ -262,7 +306,7 @@ mod tests {
 
     #[test]
     fn weights_and_fast_path() {
-        let a = |kind, list_len, word_38| TxAction { kind, list_len, word_38 };
+        let a = |kind, list_len, word_38| TxAction { kind, subtype: 0, list_len, word_38 };
         assert_eq!(action_weight(&a(0x88, 0, 0)), 1);
         assert_eq!(action_weight(&a(0x88, 7, 0)), 7);
         assert_eq!(action_weight(&a(0x86, 9, 0)), 1);

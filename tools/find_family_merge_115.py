@@ -212,6 +212,20 @@ class MapNode:
         self.next = None
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError -- in some paths only after
+    # state had already moved -- instead of the ValueError every
+    # other malformed state gets. Preflight before anything moves.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class OptionsMap:
     """An unordered_map<string, string> in the binary's layout:
     buckets, bucket_count, before-begin list, element count,
@@ -277,6 +291,7 @@ class OptionsMap:
         return None
 
     def find(self, key):
+        _require_fields(self, "bucket_count", "buckets", "first", "element_count", "max_load_factor", "next_resize")
         node = self._find_node(key)
         return None if node is None else node.value
 
@@ -330,6 +345,7 @@ class OptionsMap:
         return prev
 
     def index(self, key):
+        _require_fields(self, "bucket_count", "buckets", "first", "element_count", "max_load_factor", "next_resize")
         """0x60c0e90 (operator[]): the node's value string,
         inserting a 0x50-byte node (key copied, value "", hash
         stored, count incremented) when the key is absent.
@@ -368,6 +384,7 @@ class OptionsMap:
         return _ValueRef(self, node)
 
     def erase(self, key):
+        _require_fields(self, "bucket_count", "buckets", "first", "element_count", "max_load_factor", "next_resize")
         """0x609a2f0: unlink the node for ``key``, destroy both
         strings and sized-delete the 0x50-byte node, fixing any
         bucket pointer that pointed at it (as its before-begin)
@@ -401,6 +418,7 @@ class OptionsMap:
         return nxt
 
     def erase_node(self, node):
+        _require_fields(self, "bucket_count", "buckets", "first", "element_count", "max_load_factor", "next_resize")
         """0x609a2f0 (map_erase_next): unlink the given node
         object (not by key), destroy both strings and
         sized-delete the 0x50-byte node, fixing any bucket
@@ -426,6 +444,7 @@ class OptionsMap:
         return nxt
 
     def clear(self):
+        _require_fields(self, "bucket_count", "buckets", "first", "element_count", "max_load_factor", "next_resize")
         """0x5d5b300: destroy both strings of every node,
         sized-delete each 0x50-byte node, zero the buckets,
         the first node and the element count."""
@@ -438,6 +457,7 @@ class OptionsMap:
         self.element_count = 0
 
     def items(self):
+        _require_fields(self, "bucket_count", "buckets", "first", "element_count", "max_load_factor", "next_resize")
         return [(node.key, node.value) for node in self._nodes()]
 
     def __len__(self):
@@ -491,13 +511,18 @@ class SharedControl:
         self.destroyed = True
 
     def acquire(self):
-        self.use_count += 1
+        # 0x60b9ddf / 0x60b9df0: addl $1 at control+0x08, a
+        # dword increment that wraps at 32 bits.
+        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count -= 1
-        if self.use_count == 0:
-            self.disposed = True
-            self.obj = None
+        # The value destructor 0x5e33fb0 calls the counted
+        # release 0x5d350c0 on the +0x48 control, so this is
+        # that release, not a plain use-count decrement: the
+        # (1, 1) fast path zeroes both counts and destroys
+        # the block, and the last use with weak references
+        # left disposes and drops the weak count.
+        counted_release(self)
 
 
 class Value:
@@ -1385,8 +1410,8 @@ def shared_release(control):
     if control is None:
         return
     control.dispose()
-    old_weak = control.weak_count
-    control.weak_count -= 1
+    old_weak = control.weak_count & 0xFFFFFFFF
+    control.weak_count = (old_weak - 1) & 0xFFFFFFFF
     if old_weak == 1:
         control.destroy_control()
 
@@ -1407,8 +1432,8 @@ def counted_release(control):
         control.dispose()
         control.destroy_control()
         return
-    old_use = control.use_count
-    control.use_count -= 1
+    old_use = control.use_count & 0xFFFFFFFF
+    control.use_count = (old_use - 1) & 0xFFFFFFFF
     if old_use == 1:
         shared_release(control)
 

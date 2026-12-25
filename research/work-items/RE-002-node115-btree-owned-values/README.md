@@ -2,17 +2,44 @@
 
 Issue #3929. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 25 key and value layouts, compiled with Rust 1.95.0, emit 22 functions that equal 29 complete `.eh_frame`
-FDEs (84,531 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
-relocation-qualified: the 1,156 operand fields are resolved, not placed. All 29 are code of Rust's `alloc` library.
+**Result.** 25 key and value layouts, compiled with Rust 1.95.0, emit 27 functions that equal 36 complete `.eh_frame`
+FDEs (89,397 bytes). Every byte outside a relocation field and every exception table is equal. The bodies are
+relocation-qualified: the 1,243 operand fields are resolved, not placed. All 36 are code of Rust's `alloc` library.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
 | `Handle::insert_recursing` | 10 | 45,196 |
-| `NodeRef::bulk_push` | 14 | 36,237 |
+| `NodeRef::bulk_push` | 15 | 37,911 |
 | `Handle::remove_leaf_kv` | 2 | 1,793 |
 | `VacantEntry::insert_entry` | 2 | 965 |
 | `BTreeMap::remove` (inlined into the probe wrapper `remove::tree_remove`) | 1 | 340 |
+| `DedupSortedIter::next` | 3 | 1,587 |
+| `from_iter` (`BTreeMap` from a `VecDeque` iterator; `Vec` from a `btree_map::IntoIter`) | 3 | 1,605 |
+
+Added 2026-12-23 (issue #11390): `removals()` also compiles `u64 => Three<Option<u64>, Words<5>, NamedRows<10>>`, the
+layout that `inserts()` already had for `0x1c85030`. With removal and sorted construction in the same crate, two more
+FDEs are equal with every operand resolved: `NodeRef::bulk_push` at `0x1cffab0` (1,674 B, `default` build only; the
+`limit70` form is 1,846 B) and `BTreeMap::from_iter::<vec_deque::IntoIter<_>>` at `0x23a13b0` (477 B, both builds).
+`0x23a13b0` was already registered by RE-008-node115-deploy-action-content (`node115-deploy-action-content-23a13b0`,
+also `rust-alloc`) when this record landed, so this packet keeps it as a second reproduction and adds no registry
+row for it; only `0x1cffab0` (1,674 B) is new in the registry. The
+node calls `DedupSortedIter::next` (`0x266bd90`) and `bulk_steal_left` (`0x1cc03c0`) from `0x1cffab0` out of
+line; the probe does the same only with the removal company. Its value is 88 bytes with an `Option<u64>` first: the
+node tests the first dword of the pending pair's value against 2 for the end of the iterator. The value's destructor
+`0x1c575b0` and the `Peekable` destructor `0x1c5dbf0` are registered by RE-002-node115-rust-core-p02-state-drops
+with other stand-ins of the same layout; their bodies are not compared here. The owner table gives `0x1cffab0` to
+`sysroot:alloc` and the single caller of `0x23a13b0` to `foundation`. The 34 earlier records are unchanged; only
+their registry pointers and source offsets moved.
+
+Added 2026-12-19 (issue #11390): the scan now also reads `from_iter` and `next`. The probe source is unchanged; before,
+`FAMILY` in `rebuild.py` dropped these functions of the same build. Five more FDEs are equal, in both builds, with every
+operand resolved: `DedupSortedIter<(u32, u32, u32), Vec<Two<Option<u64>, OutOfLine<39>>>, vec::IntoIter<_>>::next` at
+`0x2673800`, `0x3656d90` and `0x4d58d20` (529 B each, one body); `BTreeMap<Bytes<32>, Four<u64, BTreeSet<u8>, [u64; 3],
+bool>>::from_iter::<vec_deque::IntoIter<_>>` at `0x23a3320` (416 B); and `Vec<(Bytes<20>, Five<..>)>::from_iter` over a
+`btree_map::IntoIter` at `0x5ba2870` (712 B). 2,715 B in total. The 29 earlier records are unchanged; only their
+registry pointers and source offsets moved, because records are kept in address order. `0x23a3320` is registered under
+`consensus`: the owner table (RE-001-node115-function-owners) gives its one caller to that component. The other four
+keep `foundation`, as the rest of this packet does. The types are layout stand-ins, as above.
 
 Added 2026-12-18: `removals()` compiles seven layouts with a 32-byte key and a value whose only owned field is a set of
 one-byte keys at offset 8. The node's unwind pads in `0x1d50600` and `0x1d4a390` drop exactly that field
@@ -38,9 +65,9 @@ One compiler setting does not reproduce all 15 windows. The packet compiles the 
 
 | Equal in | Windows |
 | --- | --- |
-| `default` only | `0x1c6a640` `0x1c85030` `0x1ce8960` `0x1d18080` `0x1d1c330` `0x1d40bc0` `0x34bf110` `0x3596350` `0x4ce9ca0` |
+| `default` only | `0x1c6a640` `0x1c85030` `0x1cffab0` `0x1ce8960` `0x1d18080` `0x1d1c330` `0x1d40bc0` `0x34bf110` `0x3596350` `0x4ce9ca0` |
 | `limit70` only | `0x1c97a60` `0x1caf870` `0x1d14110` `0x1d445e0` `0x4c77b70` `0x4cbdcb0` `0x4cca730` |
-| both | `0x1c73bf0` `0x1c862c0` `0x1caa7b0` `0x1d2a3e0` `0x1d3a400` `0x1d43cc0` `0x4cfc010` |
+| both | `0x1c73bf0` `0x1c862c0` `0x1caa7b0` `0x1d2a3e0` `0x1d3a400` `0x1d43cc0` `0x23a13b0` `0x4cfc010` |
 
 **The flag is a device of this probe. Nothing here shows that the node was built with it.** `0x34bf110` and `0x1c97a60`
 equal the `default` and the `limit70` form of one probe function, so the node contains both forms. That fits import

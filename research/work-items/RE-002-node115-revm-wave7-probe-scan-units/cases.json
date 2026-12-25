@@ -1,0 +1,38 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the revm-wave7-probe-scan harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "w7_evm_alloy_revm_crypto-u2": {
+   "manifest": "../RE-002-node115-revm-wave7-probe-scan/harness/Cargo.toml",
+   "package": "w7_evm_alloy_revm_crypto",
+   "target": "w7_evm_alloy_revm_crypto",
+   "cargo": [
+    "--bin",
+    "w7_evm_alloy_revm_crypto"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RNvMCs[0-9A-Za-z]+_7rfc6979INtB2_8HmacDrbgINtNtNtCs[0-9A-Za-z]+_6digest8core_api7wrapper11CoreWrapperINtNtBI_11ct_variable21CtVariableCoreWrapperNtNtCs[0-9A-Za-z]+_4sha28core_api13Sha256VarCoreINtNtCs[0-9A-Za-z]+_7typenum4uint4UIntIB33_IB33_IB33_IB33_IB33_NtB35_5UTermNtNtB37_3bit2B1ENtB4g_2B0EB4u_EB4u_EB4u_EB4u_ENtB2l_9OidSha256EEE3newCs[0-9A-Za-z]+_24w7_evm_alloy_revm_crypto(\\.llvm\\.\\d+)?$": "0x15cbaa0",
+  "^_ZN6subtle9black_box17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x168be60",
+  "^_RNvMCs[0-9A-Za-z]+_7rfc6979INtB2_8HmacDrbgINtNtNtCs[0-9A-Za-z]+_6digest8core_api7wrapper11CoreWrapperINtNtBI_11ct_variable21CtVariableCoreWrapperNtNtCs[0-9A-Za-z]+_4sha28core_api13Sha256VarCoreINtNtCs[0-9A-Za-z]+_7typenum4uint4UIntIB33_IB33_IB33_IB33_IB33_NtB35_5UTermNtNtB37_3bit2B1ENtB4g_2B0EB4u_EB4u_EB4u_EB4u_ENtB2l_9OidSha256EEE10fill_bytesCs[0-9A-Za-z]+_24w7_evm_alloy_revm_crypto(\\.llvm\\.\\d+)?$": "0x15cb480",
+  "^_RINvNtCs[0-9A-Za-z]+_7rfc69796ct_cmp5ct_ltINtNtCs[0-9A-Za-z]+_7typenum4uint4UIntIBE_IBE_IBE_IBE_IBE_NtBG_5UTermNtNtBI_3bit2B1ENtB1L_2B0EB1Y_EB1Y_EB1Y_EB1Y_EECs[0-9A-Za-z]+_24w7_evm_alloy_revm_crypto(\\.llvm\\.\\d+)?$": "0x150da30",
+  "^_RINvNtCs[0-9A-Za-z]+_5ecdsa6hazmat14sign_prehashedNtCs[0-9A-Za-z]+_4k2569Secp256k1NtNtNtBM_10arithmetic6scalar6ScalarECs[0-9A-Za-z]+_24w7_evm_alloy_revm_crypto(\\.llvm\\.\\d+)?$": "0x1550bc0",
+  "^_ZN4core9panicking13assert_failed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cae530",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_neg_overflow(\\.llvm\\.\\d+)?$": "0x1681de0"
+ },
+ "cases": [
+  {
+   "address": "0x15f7d90",
+   "build": "w7_evm_alloy_revm_crypto-u2",
+   "symbol": "^_RINvYNtNtNtCs[0-9A-Za-z]+_4k25610arithmetic6scalar6ScalarINtNtCs[0-9A-Za-z]+_5ecdsa6hazmat13SignPrimitiveNtB9_9Secp256k1E26try_sign_prehashed_rfc6979INtNtNtCs[0-9A-Za-z]+_6digest8core_api7wrapper11CoreWrapperINtNtB2p_11ct_variable21CtVariableCoreWrapperNtNtCs[0-9A-Za-z]+_4sha28core_api13Sha256VarCoreINtNtCs[0-9A-Za-z]+_7typenum4uint4UIntIB4L_IB4L_IB4L_IB4L_IB4L_NtB4N_5UTermNtNtB4P_3bit2B1ENtB5Y_2B0EB6c_EB6c_EB6c_EB6c_ENtB43_9OidSha256EEECs[0-9A-Za-z]+_24w7_evm_alloy_revm_crypto(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<k256::arithmetic::scalar::Scalar as ecdsa::hazmat::SignPrimitive<k256::Secp256k1>>::try_sign_prehashed_r",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

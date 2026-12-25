@@ -31,6 +31,7 @@ from hash_long_seed_61c2cb0_115 import (  # noqa: E402
     scramble_acc,
     secret_bytes,
 )
+import hash_long_seed_61c2cb0_115 as m  # noqa: E402
 
 CHECKS = [0]
 
@@ -310,6 +311,74 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
+
+def test_deleted_module_fields_refused():
+    cases = [('MASK64', lambda: m._fold64(1, 2)), ('DEFAULT_SECRET', lambda: m.custom_secret(1)), ('_exact', lambda: m._acc_words([0] * 8)), ('_secret_words', lambda: m.secret_bytes([0] * 24))]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), exc
+            else:
+                raise AssertionError(
+                    "deleted %s was not refused" % field)
+        finally:
+            setattr(m, field, saved)
+    check(True, "deleted module fields refused")
+
 if __name__ == "__main__":
     main()
+    test_deleted_module_fields_refused()
 
+def test_tampered_pinned_constants_2015():
+    # MASK64=0 zeroed the custom secret; PRIME32_1=1 left the
+    # scramble unmultiplied; PRIME64_1=1 spelled the merge start
+    # as the bare length. The seed-0 delegate arm reads none of
+    # them and stays unread.
+    saved = (m.MASK64, m.PRIME32_1, m.PRIME64_1)
+
+    class _Env:
+        def delegate(self, data, length):
+            return (data, length)
+
+    try:
+        m.MASK64 = 0
+        try:
+            custom_secret(1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered MASK64 accepted")
+        m.MASK64 = saved[0]
+        m.PRIME32_1 = 1
+        acc = [1] + [0] * 7
+        try:
+            scramble_acc(acc, [0] * 24)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered PRIME32_1 accepted")
+        assert acc == [1] + [0] * 7
+        m.PRIME32_1 = saved[1]
+        m.PRIME64_1 = 1
+        assert hash_long_seed(bytearray(0), 7, 9, 0, _Env()) == (7, 9)
+        try:
+            hash_long_seed(bytearray(0), 0, 0, 1, _Env())
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered PRIME64_1 accepted")
+    finally:
+        m.MASK64, m.PRIME32_1, m.PRIME64_1 = saved
+    assert custom_secret(0) == list(DEFAULT_SECRET)
+    acc = [1] + [0] * 7
+    scramble_acc(acc, [0] * 24)
+    assert acc[0] == 0x9E3779B1
+    check(True, "tampered pinned constants refused")
+
+
+if __name__ == "__main__":
+    test_tampered_pinned_constants_2015()

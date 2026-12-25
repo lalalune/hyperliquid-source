@@ -1,0 +1,339 @@
+$ git rev-parse --short HEAD
+f124689073
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-foundation-data-closure/verify.py   (closure before this registration: open targets plus targets covered by these windows)
+o pointer array": 3, ".data.rel.ro str slice array": 98, ".data.rel.ro unrelocated words": 5, ".data.rel.ro vtable-shaped, no drop, not listed": 157, ".got got slot, dynamic symbol": 4, ".got got slot, relative to unregistered code": 9, ".rodata binary": 364, ".rodata text": 709, ".text .text": 2}}
+
+$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --scan   (DIR = a new scratch directory)
+0x63f85b0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x63f85c8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x63f85f8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x63f8d58 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x63fc008 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x63fc160 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs 579 14
+0x63fc660 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x63fc678 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x63fd730 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs 131 29
+0x63fdad0 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x63ff260 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6400090 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs 2865 11
+0x64001a8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x6400e90 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x6401240 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x6401bd8 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x6402e28 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/subtle/src/lib.rs 701 9
+0x6407830 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs 1201 13
+0x6407ac8 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 160 9
+0x6407ae0 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 132 30
+0x6411248 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x641f9b0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x641f9c8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x641f9e0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 574 61
+0x641f9f8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x641fa10 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 593 61
+0x641fb30 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 618 9
+0x64229e8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6424440 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+0x6424458 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+0x642c1b0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
+0x642e2b8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
+0x642fb90 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs 1569 44
+0x642fd20 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64304f0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x64327a0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs 878 13
+0x64327b8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs 897 13
+0x6433610 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6433bb0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x6433be0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 510 42
+0x6433bf8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 524 42
+0x6433c58 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x6433c70 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x6433c88 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x64376d0 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs 614 42
+0x64376e8 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x6437700 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x6437760 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64379c0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x643b6a0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x643b6d0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6440bc0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6440c20 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6440cb0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6443cf0 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x6444230 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs 28 9
+0x6444378 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6445578 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6445938 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 169 43
+0x64459b0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 2489 9
+0x6445c40 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x644b108 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x644da18 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x644f1e8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x644f200 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x644f678 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x644f690 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020 51
+0x6451d08 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs 2539 9
+0x64528a0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6452d60 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x6452d78 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6453388 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x64533a0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x6460d28 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x6460d40 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x6464f60 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x6464f78 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x6464f90 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 574 61
+0x6464fa8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x6464fc0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 593 61
+0x6468e38 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x646a888 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6473f88 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
+0x6473fa0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
+0x6478240 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64787e0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6479740 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x6479758 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x6479770 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6479d30 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6479dd8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x647a820 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 2489 9
+0x647a910 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 169 43
+0x647dd08 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x647f5d0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+0x647f5e8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+0x6484038 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x6484240 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6484870 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x6484888 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6487a18 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6487d80 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x6487d98 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x648c940 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x648de00 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x648f2b8 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x648f338 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x648f350 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x648f4e0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/parking_lot/src/raw_rwlock.rs 1145 45
+0x6493818 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6493860 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1979 9
+0x6493890 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1989 9
+0x6493ad0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x6494308 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6496440 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x6497328 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x649a3a8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x649a3c0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x649a3d8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 574 61
+0x649a3f0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x649a408 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 593 61
+0x649a528 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 618 9
+0x649cd88 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs 2539 9
+0x649ce38 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x649ceb0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x649cec8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x649cef8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
+0x649cf10 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x649cf28 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x649dd40 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x649dd58 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x649f858 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x649fc78 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs 28 9
+0x64a0cf0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs 838 13
+0x64a1e58 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1979 9
+0x64a1e88 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1989 9
+0x64a1eb8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x64a1ee8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 510 42
+0x64a1f00 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 524 42
+0x64a36b8 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs 1569 44
+0x64a36d0 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs 614 42
+0x64a41c8 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64a8078 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x64ab5d0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x64ab600 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x64b0240 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
+0x64b0d08 rust-alloc /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs 971 9
+0x64b6720 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x64b6f80 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x64bab28 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x64bb250 rust-core /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020 51
+0x64bd6e0 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x64c1f38 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/format.rs 15 32
+0x64c3bc8 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs 581 17
+0x64c58d0 rust-std /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x64c5bc0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs 17 17
+0x64c76c0 vendored-crates /home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs 2851 11
+157 dependency Location records referenced by registered foundation code
+$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --build DIR   (DIR = a new scratch directory)
+$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --objects DIR   (DIR = a new scratch directory)
+probe Location sections 49 for 157 #115 records
+$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --verify   (DIR = a new scratch directory)
+0x63f85b0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x63f85c8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x63f85f8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x63f8d58 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x63fc008 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x63fc160 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs 579 14
+0x63fc660 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x63fc678 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x63fd730 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs 131 29
+0x63fdad0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x63ff260 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6400090 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs 2865 11
+0x64001a8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x6400e90 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x6401240 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x6401bd8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x6402e28 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/subtle/src/lib.rs 701 9
+0x6407830 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs 1201 13
+0x6407ac8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 160 9
+0x6407ae0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/memchr.rs 132 30
+0x6411248 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x641f9b0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x641f9c8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x641f9e0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 574 61
+0x641f9f8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x641fa10 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 593 61
+0x641fb30 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 618 9
+0x64229e8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6424440 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+0x6424458 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+0x642c1b0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
+0x642e2b8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
+0x642fb90 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs 1569 44
+0x642fd20 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64304f0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x64327a0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs 878 13
+0x64327b8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs 897 13
+0x6433610 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6433bb0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x6433be0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 510 42
+0x6433bf8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 524 42
+0x6433c58 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x6433c70 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x6433c88 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x64376d0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs 614 42
+0x64376e8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x6437700 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x6437760 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64379c0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x643b6a0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x643b6d0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6440bc0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6440c20 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6440cb0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6443cf0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x6444230 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs 28 9
+0x6444378 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6445578 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6445938 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 169 43
+0x64459b0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 2489 9
+0x6445c40 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x644b108 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x644da18 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x644f1e8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x644f200 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x644f678 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x644f690 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020 51
+0x6451d08 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs 2539 9
+0x64528a0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6452d60 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x6452d78 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6453388 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x64533a0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x6460d28 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x6460d40 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x6464f60 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x6464f78 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x6464f90 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 574 61
+0x6464fa8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x6464fc0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 593 61
+0x6468e38 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x646a888 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6473f88 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
+0x6473fa0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
+0x6478240 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64787e0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6479740 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x6479758 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x6479770 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6479d30 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6479dd8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x647a820 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 2489 9
+0x647a910 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 169 43
+0x647dd08 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x647f5d0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1838 17
+0x647f5e8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1849 17
+0x6484038 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x6484240 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6484870 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x6484888 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x6487a18 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6487d80 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x6487d98 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x648c940 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x648de00 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x648f2b8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x648f338 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x648f350 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x648f4e0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/parking_lot/src/raw_rwlock.rs 1145 45
+0x6493818 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x6493860 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1979 9
+0x6493890 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1989 9
+0x6493ad0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x6494308 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1882 17
+0x6496440 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x6497328 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x649a3a8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 621 17
+0x649a3c0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 569 17
+0x649a3d8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 574 61
+0x649a3f0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 588 17
+0x649a408 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs 593 61
+0x649a528 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 618 9
+0x649cd88 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs 2539 9
+0x649ce38 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x649ceb0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x649cec8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x649cef8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs 1096 17
+0x649cf10 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1434 17
+0x649cf28 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1445 17
+0x649dd40 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 560 47
+0x649dd58 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 173 36
+0x649f858 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x649fc78 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs 28 9
+0x64a0cf0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/ser/impls.rs 838 13
+0x64a1e58 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1979 9
+0x64a1e88 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 1989 9
+0x64a1eb8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 664 42
+0x64a1ee8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 510 42
+0x64a1f00 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 524 42
+0x64a36b8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs 1569 44
+0x64a36d0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs 614 42
+0x64a41c8 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+0x64a8078 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x64ab5d0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2032 9
+0x64ab600 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x64b0240 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs 1716 31
+0x64b0d08 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs 971 9
+0x64b6720 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x64b6f80 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/time.rs 962 23
+0x64bab28 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 2022 9
+0x64bb250 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020 51
+0x64bd6e0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x64c1f38 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/format.rs 15 32
+0x64c3bc8 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs 581 17
+0x64c58d0 24 B raw_equal True /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs 479 25
+0x64c5bc0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs 17 17
+0x64c76c0 24 B raw_equal True /home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs 2851 11
+157 of 157 records raw-equal, 3768 B
+$ python3 research/work-items/RE-001-node115-foundation-dependency-locations/locations.py --register   (DIR = a new scratch directory)
+registered 157 data windows 3768 B
+$ python3 - $P/records.json  (count records by crate directory):
+    import json, collections, sys
+    r = json.load(open(sys.argv[1]))['records']
+    c = collections.Counter(x['file'].split('/z_vendor/')[1].split('/')[0] if '/z_vendor/' in x['file'] else x['file'].split('/library/')[1].split('/')[0] for x in r)
+    print(sorted(c.items(), key=lambda kv: -kv[1]), sum(c.values()))
+[('serde_json', 72), ('rmp-serde', 18), ('std', 17), ('alloc', 17), ('core', 11), ('serde_core', 7), ('hashbrown-0.15.2', 4), ('serde', 3), ('tokio', 3), ('url', 2), ('chrono', 1), ('subtle', 1), ('parking_lot', 1)] 157
+$ python3 research/work-items/RE-001-node115-foundation-data-closure/verify.py   (closure after --register)
+": 320, ".data.rel.ro open": 305, ".data.rel.ro vtable": 357, ".got got slot of registered code": 86, ".got open": 13, ".rodata data": 825, ".rodata open": 1073, ".text code": 107, ".text open": 2}, "open_by_kind": {".bss .bss": 5, ".data .data": 33, ".data.rel.ro pointer and word": 42, ".data.rel.ro pointer array": 3, ".data.rel.ro str slice array": 98, ".data.rel.ro unrelocated words": 5, ".data.rel.ro vtable-shaped, no drop, not listed": 157, ".got got slot, dynamic symbol": 4, ".got got slot, relative to unregistered code": 9, ".rodata binary": 364, ".rodata text": 709, ".text .text": 2}}
+

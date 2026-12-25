@@ -235,3 +235,6 @@ mod tests {
         assert_eq!(a.load(Ordering::SeqCst), 0);
     }
 }
+
+mod partition;
+pub use partition::{Partition, SearchRange};

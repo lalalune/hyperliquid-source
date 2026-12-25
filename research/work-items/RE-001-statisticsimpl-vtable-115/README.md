@@ -502,3 +502,15 @@ here; the packet carries its own runnable `verify.py` and the
 model tests instead, both run with the system Python 3. `work/hl-node-115.bin`
 is the materialized node #115 binary (its SHA-256 matches
 `provenance/artifacts.json`).
+
+## Evidence
+
+- `record_tick.txt` (`0x606fba0`): `606fbd7: d3 e2 shl %cl,%edx` (32-bit shift count masked mod 32); same at `record_hist.txt` `606ff21` and `record_hist_devirt.txt` `6070016`.
+- `set_core.txt` (`0x6070ac0`): `6070ad5: mov 0x68(%rdi),%eax; test %eax,%eax; je 6070b1a` (early return when 32-bit `shard_bits == 0`), `6070b12: shl %cl,%rax`.
+- `Status::code_` at `+0x00` is tested at byte width (`& 0xFF`).
+
+## Model update
+
+- `StatisticsImpl._pick_shard()` in `tools/statisticsimpl_vtable_115.py` now masks `shard_bits` mod 32 (`shl %cl, %edx`).
+- `StatisticsImpl._set_core()` now checks 32-bit `shard_bits == 0` for early return before clearing shards `1..`.
+- `Status.ok()` now masks `self.code` to 8-bit width (`& 0xFF`).

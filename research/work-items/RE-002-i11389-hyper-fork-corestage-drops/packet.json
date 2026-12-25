@@ -1,0 +1,53 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "owners": [
+  {
+   "first_crate": "tokio",
+   "crate": "tokio 1.53.1",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "^(?!.*Connection\\$LT\\$tokio\\.\\.net\\.\\.tcp)"
+  },
+  {
+   "first_crate": "futures_util",
+   "crate": "futures-util 0.3.31",
+   "license": "MIT OR Apache-2.0",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "hyper",
+   "crate": "hyper-fork (hyper 0.14.16 with the node patch)",
+   "license": "MIT",
+   "forbid_locations": [
+    "z_vendor/hyper/"
+   ],
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "window_prefix": "node115-i11389-hfcs-",
+ "only": [
+  "0x15de9c0",
+  "0x15dfe00",
+  "0x16f2b70",
+  "0x2311d60",
+  "0x24b6150",
+  "0x2a98950"
+ ],
+ "labels": {
+  "0x15de9c0": "tokio 1.53.1 core::ptr::drop_in_place::<tokio::runtime::task::core::CoreStage<futures_util Map<PollFn<hyper-fork Client<C>::send_request closure>, closure>>> (connector C not determined: the body does not depend on it in this build)",
+  "0x15dfe00": "tokio 1.53.1 core::ptr::drop_in_place::<tokio::runtime::task::core::CoreStage<futures_util Map<MapErr<hyper-fork client::conn::Connection<hyper_tls MaybeHttpsStream<TcpStream>, Body>, closure>, closure>>> (IO type from the tail-called ProtoClient<MaybeHttpsStream> drop 0x15db000; the TcpStream instance compiles to the same body)",
+  "0x16f2b70": "tokio 1.53.1 core::ptr::drop_in_place::<tokio::sync::mpsc::UnboundedSender<hyper-fork client::dispatch::Envelope<Request<Body>, Response<Body>>>>",
+  "0x2311d60": "hyper-fork (hyper 0.14.16 with the node patch) core::ptr::drop_in_place::<hyper::client::client::PoolTx<Body>>",
+  "0x24b6150": "hyper-fork (hyper 0.14.16 with the node patch) core::ptr::drop_in_place::<hyper::client::client::PoolTx<Body>> (second copy, own callees)",
+  "0x2a98950": "futures-util 0.3.31 core::ptr::drop_in_place::<TryFlatten<MapOk<MapErr<Oneshot<hyper_tls HttpsConnector<HttpConnector>, Uri>, hyper::Error::new_connect<Box<dyn Error + Send + Sync>>>, hyper-fork Client<HttpsConnector<HttpConnector>>::connect_to closure>, Either<..>>> (the HttpConnector instance differs in 3 bytes)"
+ }
+}

@@ -226,7 +226,8 @@ def test_string_fields_read_from_exact_stored_keys():
 
     for fn in (lambda: concat(respell(make_string(b"ab"), "bytes"),
                               empty_sso()),
-               lambda: concat(empty_sso(),
+               # rhs sso is loaded only once the total exceeds lhs.
+               lambda: concat(make_string(b"a" * 14),
                               respell(make_string(b"cd"), "sso")),
                lambda: capacity(respell(
                    make_string(b"a" * 20, 64, False), "capacity"))):
@@ -271,3 +272,25 @@ def test_strided_memoryview_string_refused():
         pass
     else:
         raise AssertionError("multi-dimensional string view accepted")
+
+
+def test_same_object_operands_leave_both_views_reset():
+    # rsi == rdx: the reset at 0x5d5abed..0x5d5abf8 hits the one
+    # object both operands name, on the inline-copy and heap paths.
+    for string, sso in ((make_string(b"abc"), True),
+                        (make_string(b"a" * 10), False),
+                        (make_string(b"a" * 20, 20, False), False),
+                        (make_string(b"ab", 64, False), False)):
+        data = string["bytes"]
+        result, path, lhs_after, rhs_after = concat(string, string)
+        assert (path, result["bytes"]) == ("append", data + data)
+        assert result["sso"] is sso
+        assert lhs_after == empty_sso() and rhs_after == empty_sso()
+
+
+def test_equal_but_distinct_operands_keep_rhs():
+    lhs = make_string(b"abc")
+    rhs = make_string(b"abc")
+    _result, path, lhs_after, rhs_after = concat(lhs, rhs)
+    assert path == "append"
+    assert lhs_after == empty_sso() and rhs_after == rhs

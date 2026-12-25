@@ -13,7 +13,7 @@ cargo +1.95.0 build --offline --locked --release -j4 --manifest-path "$base/Carg
 d=work/rayon28t/release/deps
 libs=("$d"/libtikv_jemallocator-*.rlib)
 test "${#libs[@]}" = 1
-flags=(--edition 2024 -Copt-level=3 -Coverflow-checks=yes)
+flags=(--remap-path-prefix "$p/l1=l1" --edition 2024 -Copt-level=3 -Coverflow-checks=yes)
 for b in first second; do
     mkdir "$o/$b"
     rustc +1.95.0 "${flags[@]}" -Ccodegen-units=1 -Cembed-bitcode=yes --crate-type rlib "$num" --out-dir "$o/$b"

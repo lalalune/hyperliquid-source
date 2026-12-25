@@ -1,0 +1,30 @@
+python3 -B research/work-items/RE-010-node115-i3919-step2-b/verify.py
+RE-010-node115-i3919-step2-b #3919 3cd8446c63d55ccd4a9908f5bf4388fc25984a79 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64 3.14.10 pyelftools 0.33 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU c++filt (GNU Binutils) 2.47
+cargo +1.95.0 build --offline --locked --release -j1 ThinLTO, 16 CGUs, overflow checks, opt-level 3
+baseline set_outcome_description e1d3fbbe41821b5447ed8e1be4cb9baf6f556ddb5c3dfc686658189699aa68e2 set_question_description 7618a43177007d9a6a5a6bf9cb49ad8b648b97461f4a75fdefec30e9836cc591
+revision A set_outcome_description cde31eb9ace13da5fb05ddf219c8ca092bc7f5a4bf955262593e82568e28a48a set_question_description 1f464662fd2df0b790b7485f967d59d1c4aa391ccc60c9d38ea0d94279c9eb59
+revision B set_outcome_description cde31eb9ace13da5fb05ddf219c8ca092bc7f5a4bf955262593e82568e28a48a set_question_description 1f464662fd2df0b790b7485f967d59d1c4aa391ccc60c9d38ea0d94279c9eb59
+set_outcome_description 0x3c08910..0x3c08a5f: raw 293 -> 302/335, fixed 290 -> 299/299, placed 326 -> 335/335
+rejections {'bit_flips': 2680, 'short': 2, 'omitted': 9, 'shifted': 9, 'wrong_addend': 9, 'wrong_destination': 9, 'alternate_lookup': 1, 'alternate_location': 1}
+set_question_description 0x3c08d00..0x3c08e45: raw 282 -> 291/325, fixed 280 -> 289/289, placed 316 -> 325/325
+rejections {'bit_flips': 2600, 'short': 2, 'omitted': 9, 'shifted': 9, 'wrong_addend': 9, 'wrong_destination': 9, 'alternate_lookup': 1, 'alternate_location': 1}
+18 RELAs placed, 2x72 FDE, 2x16 LSDA, shared 32-byte CIE agree
+Rust 54 vectors, 110 static comparisons, 6 changed 3000-byte decisions under 2999 limit
+d547353200e06a00105b1034b4164562e8f005a624d93a05b8bc6a4796e55c15 placed.bin
+b4cacb747c3b3e1998dce2d16a26c7eb84593a7ed081225ed3d1f2c25c83e0d0 candidates.json
+97da56fe6c76fc0cb805955c2fec0d06b9470038159d6aa96950b5330e6dffa0 records.json
+e2cfc2959652ad4f0f3dd9262fe50ba2fe8b1db7dc542a15297bcf24714cdb35 paths.json
+PASS, replacement candidates only, zero new intervals
+
+Review: original log above. Archive after shortening four displayed compiler Location prefixes:
+229b1557639e0a47cde52b41cc2541e6454c5f6405949a451348aa3c47ed5aaa records.json

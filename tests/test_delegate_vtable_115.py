@@ -14,6 +14,7 @@ is the cross-check source for the vtable family data.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -145,14 +146,39 @@ def test_is_instance_of_mockenv_compositeenv():
 
 
 def test_is_instance_of_empty_name():
-    # Env's Name() and NickName() are both "": the empty string
-    # matches by length 0 then a zero-length memcmp.
-    assert m.is_instance_of("Env", "") == 1
-    assert m.is_instance_of("CompositeEnv", "") == 1
-    # SystemClockWrapper's Name() is NULL, so only its NickName ""
-    # can match -- the empty string still matches.
-    assert m.is_instance_of("SystemClockWrapper", "") == 1
-    assert m.is_instance_of("SystemClockWrapper", "x") == 0
+    # 0x5d2e774 cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor eax; ret):
+    # an empty input is rejected before Name() or NickName() runs,
+    # even where both are "".
+    assert m.is_instance_of("Env", "") == 0
+    assert m.is_instance_of("CompositeEnv", "") == 0
+    assert m.is_instance_of("SystemClockWrapper", "") == 0
+    assert m.is_instance_of("MockEnv", "") == 0
+
+
+def test_is_instance_of_pure_virtual_name_raises():
+    # 0x5d2e792 calls slot 0x70 for every non-empty candidate, before
+    # NickName() is reached; on SystemClockWrapper (0x64cdd88 + 0x70)
+    # the slot is __cxa_pure_virtual, so no result is ever returned.
+    slot = [v for v in RECORDS["vtables"]
+            if v["vtable"] == "0x64cdd88"][0]["slots"]["0x70"]
+    assert slot["kind"] == "pure-virtual"
+    for candidate in ("x", "SystemClockWrapper"):
+        try:
+            m.is_instance_of("SystemClockWrapper", candidate)
+        except ValueError as exc:
+            assert "pure virtual" in str(exc)
+        else:
+            raise AssertionError("SCW is_instance_of should raise")
+
+
+def test_wrapped_object_is_a_qword():
+    # mov 0x20/0x48/0x28(%rdi),%rax at 0x5fcc3f4 / 0x5fd4e74 /
+    # 0x606fa34 load 64 bits: 1 << 64 is the null pointer.
+    for cls, off in (("SystemClockWrapper", 0x20), ("MockEnv", 0x48),
+                     ("StatisticsImpl", 0x28)):
+        assert m.wrapped_object(cls, {off: 1 << 64}) == 0
+        assert m.wrapped_object(cls, {off: (1 << 64) + 0x5555}) == 0x5555
+        assert m.wrapped_object(cls, {off: 0x5555}) == 0x5555
 
 
 def test_is_instance_of_canonical():
@@ -218,6 +244,10 @@ def test_dotted_name_no_prefix_falls_back():
     assert m.dotted_name("PosixEnv", "log_level") is None
     assert m.dotted_name("PosixEnv", "PosixEnvX.log") is None
     assert m.dotted_name("PosixEnv", "PosixEnv") is None
+    # 0x609da14 lea 0x1(%rcx),%r9 / cmp %r8,%r9 / jae: a bare prefix
+    # with nothing after the dot falls back too.
+    assert m.dotted_name("PosixEnv", "PosixEnv.") is None
+    assert m.dotted_name("Env", ".") is None
     assert m.dotted_name("Env", "log_level") is None
 
 
@@ -240,34 +270,33 @@ def test_get_option_id():
 
 
 def test_configure_option_guards():
-    # value +0x2c byte <= 1 returns 1 before anything else.
+    # value +0x2c byte <= 1 returns 1 before anything else (0x609dc62).
     assert m.configure_option(0, object(), "a", "b") == ("return", 1, None)
     assert m.configure_option(1, object(), "a", "b") == ("return", 1, None)
-    # A null delegate returns 0.
+    # A null delegate returns 0 (0x609dc7b).
     assert m.configure_option(3, None, "a", "b") == ("return", 0, None)
-    # Matching names return 1 with no rewrite.
-    assert m.configure_option(3, object(), "x", "x") == ("return", 1, None)
-    assert m.configure_option(9, object(), "x", "x") == ("return", 1, None)
+    # Matching names (r14b == 1): flags <= 2 returns 1, flags > 2
+    # tail-jumps to Configurable::AreEquivalent 0x60996a0 (0x609dd0a).
+    assert m.configure_option(2, object(), "x", "x") == ("return", 1, None)
+    assert m.configure_option(3, object(), "x", "x") == ("forward", None, None)
+    assert m.configure_option(9, object(), "x", "x") == ("forward", None, None)
 
 
 def test_configure_option_mismatch():
-    # Mismatch + flags > 2: rewrite to "id", forward to Configurable.
-    assert m.configure_option(3, object(), "a", "b") == \
-        ("forward", None, "id")
-    assert m.configure_option(9, object(), "a", "b") == \
-        ("forward", None, "id")
-    # Mismatch + flags == 2: rewrite to "id", return 1.
-    assert m.configure_option(2, object(), "a", "b") == \
-        ("return", 1, "id")
+    # Mismatch (0x609dd01 test %r14b,%r14b; je 0x609ddcd): rewrites
+    # mismatch name to "id" and returns 0 (0x609dde8 xor %eax,%eax).
+    assert m.configure_option(2, object(), "a", "b") == ("return", 0, "id")
+    assert m.configure_option(3, object(), "a", "b") == ("return", 0, "id")
+    assert m.configure_option(9, object(), "a", "b") == ("return", 0, "id")
     # The +0x2c flags are a byte (cmpb $1 / cmpb $2): bits above
-    # the low byte are invisible, so 0x100 takes the <= 1 return
-    # and 0x102 the == 2 return instead of forwarding.
+    # the low byte are invisible, so 0x100 takes the <= 1 return,
+    # 0x102 takes == 2 (return 1 on match), and 0x103 forwards on match.
     assert m.configure_option(0x100, object(), "a", "b") == \
         ("return", 1, None)
-    assert m.configure_option(0x102, object(), "a", "b") == \
-        ("return", 1, "id")
-    assert m.configure_option(0x103, object(), "a", "b") == \
-        ("forward", None, "id")
+    assert m.configure_option(0x102, object(), "x", "x") == \
+        ("return", 1, None)
+    assert m.configure_option(0x103, object(), "x", "x") == \
+        ("forward", None, None)
 
 
 def test_set_option():
@@ -292,29 +321,36 @@ def test_set_option():
     assert m.set_option(1, 3, "x") == ("forward",)
 
 
-def test_validate_always_one():
+def test_validate():
     assert m.validate(True, False, "log_level") == (1, "log_level")
-    assert m.validate(False, True, "log_level") == (1, "log_level")
+    # The first check fails, the by-name fallback accepts: the
+    # name is blanked (0x6095793) and 1 is returned.
+    assert m.validate(False, True, "log_level") == (1, "")
     assert m.validate(True, True, "log_level") == (1, "log_level")
-    # Both validators reject: the name is blanked, still returns 1.
-    assert m.validate(False, False, "log_level") == (1, "")
+    # Both reject: 0x609577e returns the fallback's zero al and the
+    # name stays as it was.
+    assert m.validate(False, False, "log_level") == (0, "log_level")
 
 
 def test_serialize_id():
-    assert m.serialize_id("opts", "PosixEnv", "val", 1) == \
-        "optsid=PosixEnvval"
-    # An empty delegate name composes the id form at any kind.
-    assert m.serialize_id("opts", "", "val", 2) == "optsid=val"
-    assert m.serialize_id("opts", "", "val", 0) == "optsid=val"
-    # Kind != 1 with a non-empty delegate name forwards.
-    assert m.serialize_id("opts", "PosixEnv", "val", 2) is None
-    assert m.serialize_id("opts", "PosixEnv", "val", 0) is None
-    # The +0x28 kind is compared as a dword (cmpl $1): bits above
-    # bit 31 are invisible, so 2**32 + 1 composes and 2**32 + 2
-    # still forwards.
-    assert m.serialize_id("opts", "PosixEnv", "val", 2**32 + 1) == \
-        "optsid=PosixEnvval"
-    assert m.serialize_id("opts", "PosixEnv", "val", 2**32 + 2) is None
+    # Kind 1 or an empty id skips 0x60985e0, leaves the value string
+    # empty and assigns the bare id to out (0x609df09).
+    assert m.serialize_id("opts.", "PosixEnv", "val", 1, ";") == "PosixEnv"
+    assert m.serialize_id("opts.", "", "val", 2, ";") == ""
+    assert m.serialize_id("opts.", "", "val", 0, ";") == ""
+    # Otherwise an empty serialization still yields the bare id ...
+    assert m.serialize_id("opts.", "PosixEnv", "", 2, ";") == "PosixEnv"
+    # ... and a non-empty one composes prefix + "id=" + id +
+    # delimiter + value (0x609df78..0x609e069).
+    assert m.serialize_id("opts.", "PosixEnv", "a=1", 2, ";") == \
+        "opts.id=PosixEnv;a=1"
+    assert m.serialize_id("", "PosixEnv", "a=1", 0, "; ") == \
+        "id=PosixEnv; a=1"
+    # The +0x28 kind is compared as a dword (cmpl $1).
+    assert m.serialize_id("opts.", "PosixEnv", "val", 2**32 + 1, ";") == \
+        "PosixEnv"
+    assert m.serialize_id("opts.", "PosixEnv", "val", 2**32 + 2, ";") == \
+        "opts.id=PosixEnv;val"
 
 
 def test_parse_gate_28():
@@ -363,6 +399,9 @@ def test_posix_clock_now():
     assert m.posix_clock_now(0, 999999) == 999999
     # 2026-11-06 20:00 KST ~= 1794000000 s: a realistic epoch value.
     assert m.posix_clock_now(1794000000, 123456) == 1794000000123456
+    # 0x5fe1562 imul / 0x5fe156a add on rax: the result is a qword.
+    assert m.posix_clock_now(-1, 0) == 2**64 - 1000000
+    assert m.posix_clock_now(-1, 1000000) == 0
 
 
 def test_emulated_clock_now():
@@ -489,7 +528,7 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(m.configure_option(0, None, 'a', 'b'), ('return', 1, None))
         self.assertEqual(m.set_option(0, 0, 'x'), ('forward',))
         self.assertEqual(m.validate(True, False, 'x'), (1, 'x'))
-        self.assertEqual(m.serialize_id('opt', 'del', 'val', 1), 'optid=delval')
+        self.assertEqual(m.serialize_id('opt', 'del', 'val', 1, ';'), 'del')
         self.assertTrue(m.parse_gate_28(6 << 32, True, True))
         self.assertTrue(m.parse_gate_30(6 << 32, True))
         self.assertEqual(m.posix_clock_now(2, 3), 2000003)
@@ -518,8 +557,8 @@ class ExactTypeControls(unittest.TestCase):
                          (m.validate, (1, False, 'x')),
                          (m.validate, (True, 0, 'x')),
                          (m.validate, (True, False, Text('x'))),
-                         (m.serialize_id, (Text('opt'), 'del', 'val', 1)),
-                         (m.serialize_id, ('opt', 'del', 'val', True)),
+                         (m.serialize_id, (Text('opt'), 'del', 'val', 1, ';')),
+                         (m.serialize_id, ('opt', 'del', 'val', True, ';')),
                          (m.parse_gate_28, (True, True, True)),
                          (m.parse_gate_28, (6 << 32, 1, True)),
                          (m.parse_gate_30, (Va(6 << 32), True)),

@@ -1,0 +1,167 @@
+{
+ "builds": {
+  "two_units": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cb.codegen-units=16",
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=2",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=16",
+    "--features",
+    "cd-plain0,cd-inspect0,cd-inspect1"
+   ],
+   "flags": []
+  },
+  "four_units": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cb.codegen-units=16",
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=4",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=1",
+    "--features",
+    "cb-tab0,cb-tab1,cd-many0,cd-commit1,ca-plain0,ca-plain1"
+   ],
+   "flags": []
+  },
+  "six_units": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cb.codegen-units=10",
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=6",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=12",
+    "--features",
+    "cb-tab1,cb-plain1,cb-many1,cd-tab0,cd-plain0,ca-plain0,ca-plain1"
+   ],
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "revm 41.0.0 account loaders, BLOCKHASH and the precompile provider over the node's database shapes",
+  "issues": "#11389 #3918",
+  "notes": "## What the node code shows\n\n- BLOCKHASH (0x29951e0, 0x4f04fc0) loads one pointer from the context at +0x398, passes it with the block number to 0x43c8b20 (`EvmDb::block_hash_ref`, identified by RE-011-node115-evm-block-hash-43c8b20)\n  and uses the result without a test for an error. So the database of these hosts is a one-pointer wrapper around a shared reference, and its error type has no values. The third BLOCKHASH\n  handler of the lower tables (0x2995350, still open) also calls a hash table growth function, as `CacheDB` does for its cache of block hashes.\n- `load_account` (0x4f02780) and `load_account_with_code_mut` (0x299f4d0, 0x5479640) call the account loader 0x4323870 through a relocated slot in another crate, and 0x43c8ec0\n  (`EvmDb::code_by_hash_ref`) for missing code.\n- Account maps are hashed with foldhash and a per-map seed: alloy-primitives 1.6 or later with the feature `rand` (1.6.1 here). With 1.5.2 none of these functions is equal.\n\n## The harness\n\n`hosts` defines `StateDb`, a stand-in for the node's state database with four lookups that cannot fail and are never inlined, and three host types: two that read the state directly through\n`WrapDatabaseRef<&StateDb>` and one through `&mut CacheDB<&StateDb>`. The crates `base`, `cb`, `cd` and `ca` instantiate the EVM for them in the order in which the node's crates depend on each other, so that\nthe `#[inline(never)]` loaders are shared as in the node (see RE-002-i11389-revm-shared-call-helper).\n\nBuild devices, which say nothing about the node's own calls: the cargo features (which crate holds an opcode table and which runs transactions, plain, inspected, several at once or with a commit) and\nthe unit counts were found by a search. The contents of `StateDb` are not the node's. ruint is 1.21.1; the node's panic locations fit 1.20.0."
+ },
+ "bindings": {
+  "^_ZN78_\\$LT\\$opcode_hosts\\.\\.StateDb\\$u20\\$as\\$u20\\$revm_database_interface\\.\\.DatabaseRef\\$GT\\$14block_hash_ref17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43c8b20",
+  "^_ZN12revm_context7journal5inner25JournalInner\\$LT\\$ENTRY\\$GT\\$25load_account_mut_optional17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4323870",
+  "^_ZN78_\\$LT\\$opcode_hosts\\.\\.StateDb\\$u20\\$as\\$u20\\$revm_database_interface\\.\\.DatabaseRef\\$GT\\$16code_by_hash_ref17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43c8ec0",
+  "^_ZN13revm_bytecode8bytecode8Bytecode11default_ref7DEFAULT17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fdfc0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN8foldhash4seed6global19GLOBAL_SEED_STORAGE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64ffe90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core3fmt5write(\\.llvm\\.\\d+)?$": "0x1680500",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN12revm_handler19precompile_provider39precompile_output_to_interpreter_result17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5be6a80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core4cell30panic_already_mutably_borrowed(\\.llvm\\.\\d+)?$": "0x1680ba0",
+  "^_ZN4core3ptr65drop_in_place\\$LT\\$revm_precompile\\.\\.interface\\.\\.PrecompileOutput\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e51910",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN4core3ptr64drop_in_place\\$LT\\$revm_precompile\\.\\.interface\\.\\.PrecompileError\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e518b0",
+  "^_ZN9hashbrown11rustc_entry62_\\$LT\\$impl\\$u20\\$hashbrown\\.\\.map\\.\\.HashMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$C\\$A\\$GT\\$\\$GT\\$11rustc_entry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4ef7e50",
+  "^memset(\\.llvm\\.\\d+)?$": "memset",
+  "^KECCAK_ASM_SHA3_absorb(\\.llvm\\.\\d+)?$": "0x633a380",
+  "^KECCAK_ASM_SHA3_squeeze(\\.llvm\\.\\d+)?$": "0x633a460",
+  "^_ZN4core4cell4once17OnceCell\\$LT\\$T\\$GT\\$8try_init17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5be82c0"
+ },
+ "cases": [
+  {
+   "address": "0x29951e0",
+   "build": "two_units",
+   "symbol": "^_ZN16revm_interpreter12instructions4host9blockhash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::host::blockhash, entry 0x40 of the opcode table 0x6441f00 [stand-in state database]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x299f4d0",
+   "build": "two_units",
+   "symbol": "^_ZN22revm_context_interface15journaled_state9JournalTr26load_account_with_code_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context-interface 41.0.0 JournalTr::load_account_with_code_mut [stand-in state database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bde820",
+    "^_ZN3std4sync9once_lock17OnceLock\\$LT\\$T\\$GT\\$10initialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x22f39c5"
+   }
+  },
+  {
+   "address": "0x4e2b310",
+   "build": "six_units",
+   "symbol": "^_ZN134_\\$LT\\$revm_handler\\.\\.precompile_provider\\.\\.EthPrecompiles\\$u20\\$as\\$u20\\$revm_handler\\.\\.precompile_provider\\.\\.PrecompileProvider\\$LT\\$CTX\\$GT\\$\\$GT\\$3run17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-handler 41.0.0 <EthPrecompiles as PrecompileProvider<CTX>>::run [stand-in state database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x457c350",
+    "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5c15260",
+     "0x5c30300"
+    ]
+   }
+  },
+  {
+   "address": "0x4f02780",
+   "build": "two_units",
+   "symbol": "^_ZN16revm_interpreter12instructions4host12load_account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::host::load_account [stand-in state database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bde820",
+    "^_ZN3std4sync9once_lock17OnceLock\\$LT\\$T\\$GT\\$10initialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b084ff"
+   }
+  },
+  {
+   "address": "0x4f04fc0",
+   "build": "two_units",
+   "symbol": "^_ZN16revm_interpreter12instructions4host9blockhash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::host::blockhash, entry 0x40 of the opcode table 0x649eea0 [stand-in state database]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x54793e0",
+   "build": "four_units",
+   "symbol": "^_ZN22revm_context_interface15journaled_state7account34JournaledAccount\\$LT\\$DB\\$C\\$ENTRY\\$GT\\$24load_code_preserve_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context-interface 41.0.0 JournaledAccount::load_code_preserve_error [stand-in state database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bde820",
+    "^_ZN3std4sync9once_lock17OnceLock\\$LT\\$T\\$GT\\$10initialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b084ff"
+   }
+  },
+  {
+   "address": "0x5479640",
+   "build": "two_units",
+   "symbol": "^_ZN22revm_context_interface15journaled_state9JournalTr26load_account_with_code_mut17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-context-interface 41.0.0 JournalTr::load_account_with_code_mut [stand-in state database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bde820",
+    "^_ZN3std4sync9once_lock17OnceLock\\$LT\\$T\\$GT\\$10initialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b084ff"
+   }
+  },
+  {
+   "address": "0x5be8480",
+   "build": "two_units",
+   "symbol": "^_ZN4core4cell4once17OnceCell\\$LT\\$T\\$GT\\$8try_init17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::cell::once::OnceCell<T>::try_init around the keccak code hash of revm-interpreter 41.0.0 [stand-in state database]",
+   "dependency": "rust-core"
+  }
+ ]
+}

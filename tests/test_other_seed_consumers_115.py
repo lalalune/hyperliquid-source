@@ -42,6 +42,10 @@ from other_seed_consumers_115 import (  # noqa: E402
     ONESHOT_PATH_STRING,
     SAMPLE_MAGIC_1024,
 )
+import other_seed_consumers_115 as subject  # noqa: E402
+
+QWORD_MAX = (1 << 64) - 1
+SEED = 12345
 
 MOD = 0x7FFFFFFF
 
@@ -401,6 +405,36 @@ class TestNativeWidthExactness(unittest.TestCase):
         # bound unread on the count<=1 arm; sixth arg unread on lookup.
         self.assertEqual(height_draw(7, "unread", 1), (1, 7, 0))
         self.assertEqual(level_record_flag_byte("lookup", "unread"), 0)
+
+
+class CountWidthTests(unittest.TestCase):
+    def test_counts_above_qword_refused(self):
+        for bad in (QWORD_MAX + 1, QWORD_MAX + 2, 1 << 65):
+            with self.assertRaisesRegex(ValueError, "exact positive count"):
+                subject.descent_pick(SEED, bad)
+            with self.assertRaisesRegex(ValueError, "exact positive count"):
+                subject.sampler_step(SEED, bad, 1)
+            with self.assertRaisesRegex(ValueError, "exact positive count"):
+                subject.zstd_gate(SEED, bad)
+            with self.assertRaisesRegex(ValueError, "exact positive count"):
+                subject.bitmap_start(SEED, bad)
+            with self.assertRaisesRegex(ValueError, "exact positive count"):
+                subject.bitmap_word_count(bad)
+
+    def test_qword_counts_unchanged(self):
+        cur = subject.mersenne_step(SEED)
+        self.assertEqual(subject.descent_pick(SEED, QWORD_MAX),
+                         (cur, cur % QWORD_MAX))
+        self.assertEqual(subject.descent_pick(SEED, 7), (cur, cur % 7))
+        self.assertEqual(subject.zstd_gate(SEED, 1), (cur, True))
+        self.assertEqual(subject.bitmap_start(SEED, 32),
+                         (cur, cur % 32, subject.log2_byte(32)))
+        self.assertEqual(subject.bitmap_word_count(32),
+                         ((32 - 1) >> subject.log2_byte(32)) // 32 + 1)
+        for bad in (0, -1, True, 1.0):
+            with self.assertRaisesRegex(ValueError, "exact positive count"):
+                subject.descent_pick(SEED, bad)
+
 
 
 if __name__ == "__main__":

@@ -124,5 +124,41 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class HyperliquidDataFilesRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+    def test_render_refuses_lone_surrogate_text(self):
+        # An exact str holding a lone surrogate is not UTF-8
+        # evidence text: json.dumps escaped it as a \udXXX
+        # sequence instead of refusing, in values, nested
+        # values, and keys alike.
+        for bad in ({'a': '\ud800'}, {'a': ['ok\udfff']},
+                    {'\ud800': 1}, {'a': {'b': '\udc00'}}):
+            with self.assertRaisesRegex(ValueError, 'UTF-8'):
+                packet.render(bad)
+        self.assertEqual(packet.render({'a': 'héllo'}),
+                         '{\n  "a": "h\\u00e9llo"\n}\n'.encode())
+
+
 if __name__ == '__main__':
     unittest.main()

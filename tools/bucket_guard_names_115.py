@@ -26,6 +26,7 @@ Addresses are ELF virtual addresses; FDE ends are exclusive.
 import argparse
 import collections
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -231,9 +232,12 @@ def rsp_disp(raw):
     for i in range(1, len(raw) - 1):
         modrm = raw[i]
         if raw[i + 1] == 0x24 and modrm & 7 == 4 and modrm >> 6 in (1, 2):
-            if modrm >> 6 == 1:
-                return raw[i + 2]
-            return struct.unpack_from('<I', raw, i + 2)[0]
+            # disp8/disp32 are signed native widths: sign-extend them,
+            # and refuse a truncated displacement as ValueError.
+            width = 1 if modrm >> 6 == 1 else 4
+            if i + 2 + width > len(raw):
+                raise ValueError(f'truncated [rsp+disp] operand in {raw.hex()}')
+            return struct.unpack_from('<b' if width == 1 else '<i', raw, i + 2)[0]
     raise ValueError(f'no [rsp+disp] operand in {raw.hex()}')
 
 
@@ -269,6 +273,11 @@ def dynamic_symbol(data, index):
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame requires exact list fdes and int va')
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -278,6 +287,8 @@ def frame(fdes, va):
 def direct_calls(data, targets):
     if type(data) is not bytes:
         raise ValueError('direct calls requires exact bytes data')
+    if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
+        raise ValueError('direct calls requires exact bytes data and set of int targets')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = collections.defaultdict(list), 0
@@ -507,6 +518,44 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=(), path=()):
+        # name_struct decodes two doubles for each static site and wrapper
+        # caller. These five values exhaust the 60 pairs in the #115 bind.
+        if type(value) is float and value in (0.01, 0.03, 0.05, 0.07, 0.35):
+            if path in (('sites', None, 'pair', None),
+                        ('sites', None, 'wrapper_callers', None, 'pair', None)):
+                return
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (NaN, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        # The packet holds measured finite doubles.
+        if type(value) is float and math.isfinite(value):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),), path + (None,))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),), path + (key,))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

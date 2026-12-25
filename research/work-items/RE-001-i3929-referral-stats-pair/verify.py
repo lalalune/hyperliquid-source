@@ -117,10 +117,9 @@ codegen-units=16
 autocfg={path="../../src/node-runtime/vendor/autocfg-1.5.1"}
 byteorder={path="../../src/node-runtime/vendor/byteorder-1.5.0"}
 num-traits={path="../../src/node-runtime/vendor/num-traits-0.2.19"}
-paste={path="../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15"}
 proc-macro2={path="../../src/node-runtime/vendor/proc-macro2-1.0.107"}
 quote={path="../../src/node-runtime/vendor/quote-1.0.47"}
-rmp={path="../../src/node115-db/vendor/rmp-0.8.14"}
+rmp={path="../../src/node-runtime/vendor/rmp-0.8.15"}
 rmp-serde={path="../../src/node-runtime/vendor/rmp-serde-1.3.0"}
 serde={path="../../src/node-runtime/vendor/serde-1.0.229"}
 serde_core={path="../../src/node-runtime/vendor/serde_core-1.0.229"}

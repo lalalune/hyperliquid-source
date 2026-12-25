@@ -1,0 +1,27 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-firewall-retain/rebuild.py --build DIR/probe
+{"functions": 1, "windows": 1, "bytes": 410, "relocation_fields": 2, "extract_if_next": {"windows": 1, "bytes": 410}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-firewall-retain/rebuild.py
+{"functions": 1, "windows": 1, "bytes": 410, "relocation_fields": 2, "extract_if_next": {"windows": 1, "bytes": 410}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_firewall_retain
+----------------------------------------------------------------------
+Ran 4 tests in 5.697s
+OK
+exit 0
+
+== codegen-unit sweep: ExtractIfInner::next length and how it calls Fw::lookup (node: 410 bytes at 0x51eab50, GOT call)
+codegen-units 1 GOT call
+codegen-units 2 GOT call
+codegen-units 4 410 GOT call
+codegen-units 6 410 GOT call
+codegen-units 8 410 GOT call
+codegen-units 16 410 GOT call
+== control: Fw::lookup defined in the probe crate itself (one crate)
+one crate 411 direct call

@@ -93,6 +93,18 @@ def sx(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if type(data) is not bytes:
@@ -106,6 +118,7 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _require_fields(self, "secs")
         if type(va) is not int or not 0 <= va <= MASK:
             raise Reject('VA outside the modelled address space')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
@@ -114,6 +127,7 @@ class Image:
         return hits[0]
 
     def read(self, va, n):
+        _require_fields(self, "data", "secs")
         if type(n) is not int or n < 0:
             raise Reject('read length outside the modelled domain')
         s = self.section_of(va)
@@ -125,6 +139,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields(self, "rela", "data")
         if type(wanted) not in (set, frozenset) or any(type(w) is not int or not 0 <= w <= MASK for w in wanted):
             raise Reject('wanted relocations outside the modelled domain')
         out = {}
@@ -516,9 +531,14 @@ class Machine:
                 v = self.xmm[ins.rm[1]]
                 self.regs[ins.reg] = sum(((v >> (8 * k + 7)) & 1) << k for k in range(16))
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                # inc/dec set OF on signed overflow (INT_MAX+1 / INT_MIN-1)
+                # and leave CF unchanged.
+                self.of = a == ((1 << (8 * size - 1)) - 1 if op == 'inc'
+                                else 1 << (8 * size - 1))
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
@@ -1119,7 +1139,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     return {

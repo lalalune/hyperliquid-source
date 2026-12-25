@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-004: node #115 spot quote lookup, complete FDE `0x420e860..0x420ea91` (561 B; l1/src/spot_meta.rs:119:33 unwrap, 590:25 index) relocation-qualified match.
+"""RE-004: node #115 spot quote lookup, complete FDE `0x420e860..0x420ea91` (561 B; l1/src/spot_meta.rs:119:33 unwrap, 590:25 index) relocation-qualified match, and the reset of the same hybrid book, FDE `0x420eaa0..0x420eb81` (225 B).
 
 Built from `#![forbid(unsafe_code)]` clean-room Rust with `rustc 1.95.0` ThinLTO (only external crate: tikv-jemallocator =0.6.0 as the global allocator).
 
@@ -43,12 +43,14 @@ TOOLCHAIN = 'rustc 1.95.0 (59807616e 2026-04-14)'
 PROFILE = (
     'cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; '
     'profile opt-level=3, overflow-checks=true, lto="thin", '
-    '[profile.release.package.hl_sl_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; '
+    '[profile.release.package.hl_sl_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; arrayvec =0.7.9 and path dependency src/node115-base; '
     'RUSTFLAGS="-C save-temps" only to retain post-LTO objects'
 )
 
 TARGET_SPECS = [
+    (0x420e760, "2sl7new_rec17h", 'new_rec(e, _ctx (unused rdx), n, f1, f2) -> Option<Rec 72 B>: s = n * 100 unless n > u64::MAX / 10_000 (then n); x = s / 100 * 100; x >= u64::MAX / 100 -> None; else force node115-base build_mode::cached_arguments (LazyLock 0x64f01c0, value unused) and Some(Rec { 0, 0, f1 floored at 10.0, 0, ArrayVec<u64, 1>::new(), e, x, f2 }) - the Val layout lookup reads (RE-004 reconstruction; names inferred)', 'no Location; base crate LazyLock 0x64f01c0'),
     (0x420e860, "2sl6lookup17h", 'lookup(book: &Book<u64, Val 72 B>, meta, quote) -> Option<Out 32 B>: meta.kind (u32) != 1 -> None; tok = meta.tokens.get(meta.token).unwrap() (stride 0x158, l1/src/spot_meta.rs:119:33); a = first of tok.spots (Vec<u64> at +0x50) whose universe[i].tokens[1] == 0, b = first whose tokens[1] == quote (universe stride 32, bounds-checked at l1/src/spot_meta.rs:590:25), else None; book.get(&a) (hybrid VecDeque<(u64, Val)> binary_search_by out of line 0x4551e90 / BTreeMap search inlined) .map(|v| Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 }) (RE-004 reconstruction; names inferred)', 'l1/src/spot_meta.rs'),
+    (0x420eaa0, "2sl5reset17h", 'reset(book: &mut Book<u64, Val 72 B>): *book = Book::Small(VecDeque::new()), dropping the old deque (80-byte entries) or draining the B-tree through dying_next (RE-004 reconstruction; names inferred)', 'no Location; same Book type as 0x420e860'),
 ]
 
 sys.path.insert(0, str(ROOT / 'tools'))

@@ -44,12 +44,14 @@ class ConstantsDenominator115(unittest.TestCase):
 
     def test_window_set_is_exact_and_disjoint(self):
         ws = self.rec["window_set"]
-        self.assertEqual((ws["windows"], ws["bytes"], ws["distinct_extents"]), (71, 46261, 71))
-        self.assertEqual((ws["first_party"], ws["first_party_bytes"]), (44, 36112))
-        self.assertEqual((ws["first_party_raw_equal"], ws["first_party_normalized_only"]), (38, 6))
+        self.assertEqual((ws["windows"], ws["bytes"], ws["distinct_extents"]), (85, 57466, 85))
+        self.assertEqual((ws["first_party"], ws["first_party_bytes"]), (58, 47317))
+        self.assertEqual((ws["first_party_raw_equal"], ws["first_party_normalized_only"]), (38, 20))
         self.assertEqual((ws["dependency_lane"], ws["dependency_lane_bytes"], ws["dependency_lane_raw_equal"]), (27, 10149, 27))
-        self.assertEqual((ws["raw_equal"], ws["normalized_only"]), (65, 6))
-        self.assertEqual(ws["normalized_only_ids"], ["0x14be160", "0x14be630", "0x14c1cb0", "0x14c2880", "0x564d360", "0x57d15b0"])
+        self.assertEqual((ws["raw_equal"], ws["normalized_only"]), (65, 20))
+        self.assertEqual(ws["normalized_only_ids"], [
+            "0x14bcbe0", "0x14bceb0", "0x14bdc30", "0x14be160", "0x14be630", "0x14c1cb0", "0x14c2880", "0x2674e40", "0x268fcc0", "0x268fe60",
+            "0x26900f0", "0x467f590", "0x467fc30", "0x467fec0", "0x4680060", "0x564d360", "0x57c23c0", "0x57c26f0", "0x57c2930", "0x57d15b0"])
         for k in ("not_complete_fde", "body_hash_mismatch", "duplicate_extents", "overlaps"):
             self.assertEqual(ws[k], [], k)
         self.assertTrue(ws["all_relocation_qualified"])
@@ -75,7 +77,13 @@ class ConstantsDenominator115(unittest.TestCase):
         self.assertEqual(by_text["variant index 0 <= i < 79"], ["0x14c1cb0"])
         self.assertEqual(sum("pool" in r for r in t["anchors"]), 6)
         self.assertEqual(sum("pointer_array" in r for r in t["anchors"]), 5)
-        self.assertEqual({k: len(v) for k, v in t["registered_consumers"].items()}, {"action-wire": 41})
+        self.assertEqual({k: len(v) for k, v in t["registered_consumers"].items()}, {"action-wire": 40})  # and 0x3bc9b20, disposed
+
+    def test_decoders_above_the_name_visitors(self):
+        d = self.rec["decoder_census"]
+        self.assertEqual((d["decoders"], d["in_window_set"]), (21, 17))
+        self.assertEqual(d["library_generics"], ["0x149ea20", "0x17b6a40", "0x2f35c20", "0x478c610"])
+        self.assertEqual(d["unaccounted"], [])
 
     def test_base_functions_are_disposed_not_counted(self):
         d = {r["start"]: r for r in self.rec["dispositions"]}
@@ -98,7 +106,7 @@ class ConstantsDenominator115(unittest.TestCase):
 
     def test_no_unregistered_same_destination_twin(self):
         t = self.rec["masked_twins"]
-        self.assertEqual(t["windows_scanned"], 68)
+        self.assertEqual(t["windows_scanned"], 82)
         self.assertEqual(t["unregistered_same_destination_twins"], [])
         self.assertEqual(len(t["unregistered_twin_pairs"]), 0)
 
@@ -139,6 +147,12 @@ class ConstantsDenominator115(unittest.TestCase):
     def test_control_dropping_the_integer_reader_is_detected(self):
         pins = [w for w in self.store["windows"] if w["start"] != 0x14C1CB0]
         self.assertEqual(self.run_audit(pins)["text_anchor_census"]["unaccounted"], ["0x14c1cb0"])
+
+    def test_control_dropping_a_decoder_is_detected(self):
+        pins = [w for w in self.store["windows"] if w["start"] != 0x14BCEB0]
+        out = self.run_audit(pins)
+        self.assertEqual(out["decoder_census"]["unaccounted"], ["0x14bceb0"])
+        self.assertEqual(out["text_anchor_census"]["unaccounted"], [])  # the text census alone cannot see it
 
     def test_control_duplicate_window_is_detected(self):
         pins = copy.deepcopy(self.store["windows"]) + [copy.deepcopy(self.store["windows"][5])]

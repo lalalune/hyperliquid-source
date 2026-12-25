@@ -11,6 +11,12 @@ cache ctor. Nothing here claims the repo gates; run the packet's
 verify.py and the tests in tests/test_fragmented_range_tombstones_115.py.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 # --- ReadOptions default construction (0x60b21f0) -----------------------
 # Exact byte-level init map, offset -> (size_in_bytes, value). The
 # per-field source names are open (see records.json unknowns); the
@@ -38,18 +44,21 @@ MASK8 = (1 << 8) - 1
 
 
 def _qword(value, label):
+    _require_fields('MASK64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK64
 
 
 def _byte(value, label):
+    _require_fields('MASK8')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % label)
     return value & MASK8
 
 
 def _flag_byte(value, label):
+    _require_fields('_byte')
     if type(value) is bool:
         return int(value)
     return _byte(value, label)
@@ -65,6 +74,7 @@ def _entry_pair(entry):
 
 
 def _entry(entry):
+    _require_fields('_entry_pair', '_qword')
     entry = _entry_pair(entry)
     return (_qword(entry[0], "entry first qword"),
             _qword(entry[1], "entry second qword"))
@@ -77,6 +87,7 @@ def default_readopts():
     (little-endian); +0x2c is 0x101 (bytes 01 01), +0x78 is -1
     (all-bits-one), +0x88 is 0x0100.
     """
+    _require_fields('READOPTS_INIT')
     out = {}
     for off, _size, value in READOPTS_INIT:
         out[off] = value
@@ -89,6 +100,7 @@ def readopts_slot_48_callable(opts):
     The ctor zeroes +0x48 and no store in the host flow rewrites it,
     so the slot is always null here and the call never fires.
     """
+    _require_fields('_qword')
     return _qword(opts.get(0x48, 0), "readopts +0x48 slot") != 0
 
 
@@ -98,6 +110,7 @@ def readopts_slot_48_callable(opts):
 
 def compare_entry(a, b):
     """Lexicographic unsigned order on (first, second); -1/0/1."""
+    _require_fields('_entry_pair', '_qword')
     a = _entry_pair(a)
     b = _entry_pair(b)
     a_first = _qword(a[0], "entry first qword")
@@ -112,6 +125,7 @@ def compare_entry(a, b):
 
 
 def _less(a, b):
+    _require_fields('compare_entry')
     return compare_entry(a, b) < 0
 
 
@@ -119,6 +133,7 @@ def _less(a, b):
 
 def insertion_sort(entries):
     """Faithful insertion sort over 16-byte entries (in place)."""
+    _require_fields('_less')
     entries = list(entries)
     for i in range(1, len(entries)):
         value = entries[i]
@@ -136,6 +151,7 @@ def insertion_sort(entries):
 
 def adjust_heap(entries, hole, length, value):
     """Faithful __adjust_heap over 16-byte entries (in place)."""
+    _require_fields('_less')
     entries = list(entries)
     top = hole
     child = hole
@@ -164,6 +180,7 @@ def adjust_heap(entries, hole, length, value):
 
 def make_heap(entries):
     """__make_heap: adjust_heap from parent (n-2)/2 down to 0."""
+    _require_fields('adjust_heap')
     entries = list(entries)
     n = len(entries)
     if n <= 1:
@@ -179,6 +196,7 @@ def make_heap(entries):
 
 def sort_heap(entries):
     """__sort_heap: move the max to the end, re-heap the rest."""
+    _require_fields('adjust_heap')
     entries = list(entries)
     n = len(entries)
     while n > 1:
@@ -204,25 +222,31 @@ def depth_limit(n):
     return 2 * (n.bit_length() - 1)
 
 
-def _median_of_three(entries, a, b, c):
-    """Median of entries[a], entries[b], entries[c] by the order."""
-    x, y, z = entries[a], entries[b], entries[c]
-    if _less(x, y):
-        if _less(y, z):
-            return y
-        if _less(x, z):
-            return z
-        return x
-    if _less(x, z):
-        return x
-    if _less(y, z):
-        return z
-    return y
+def _move_median_to_first(entries, result, a, b, c):
+    """libstdc++ __move_median_to_first (0x5f05400..0x5f05591):
+    swap the median of entries[a], entries[b], entries[c] into
+    entries[result] in place."""
+    _require_fields('_less')
+    if _less(entries[a], entries[b]):
+        if _less(entries[b], entries[c]):
+            pick = b
+        elif _less(entries[a], entries[c]):
+            pick = c
+        else:
+            pick = a
+    elif _less(entries[a], entries[c]):
+        pick = a
+    elif _less(entries[b], entries[c]):
+        pick = c
+    else:
+        pick = b
+    entries[result], entries[pick] = entries[pick], entries[result]
 
 
 def _unguarded_partition(entries, first, last, pivot):
-    """libstdc++ __unguarded_partition over [first, last)."""
-    entries = list(entries)
+    """libstdc++ __unguarded_partition over [first, last) in place
+    (0x5f05475..0x5f055b0)."""
+    _require_fields('_less')
     i, j = first, last
     while True:
         while _less(entries[i], pivot):
@@ -234,11 +258,11 @@ def _unguarded_partition(entries, first, last, pivot):
             return i
         entries[i], entries[j] = entries[j], entries[i]
         i += 1
-    return i
 
 
 def introsort_loop(entries, depth):
-    """Faithful __introsort_loop over 16-byte entries (in place)."""
+    """Faithful __introsort_loop (0x5f053d0) over 16-byte entries."""
+    _require_fields('_move_median_to_first', '_unguarded_partition', 'introsort_loop_range', 'make_heap', 'sort_heap')
     entries = list(entries)
     first, last = 0, len(entries)
     while last - first > 16:
@@ -248,8 +272,8 @@ def introsort_loop(entries, depth):
             return head + tail + entries[last:]
         depth -= 1
         mid = first + (last - first) // 2
-        pivot = _median_of_three(entries, first, mid, last - 1)
-        cut = _unguarded_partition(entries, first, last, pivot)
+        _move_median_to_first(entries, first, first + 1, mid, last - 1)
+        cut = _unguarded_partition(entries, first + 1, last, entries[first])
         entries = introsort_loop_range(entries, cut, last, depth)
         last = cut
     return entries
@@ -257,6 +281,7 @@ def introsort_loop(entries, depth):
 
 def introsort_loop_range(entries, first, last, depth):
     """__introsort_loop restricted to [first, last) (recursion)."""
+    _require_fields('introsort_loop')
     sub = introsort_loop(entries[first:last], depth)
     return entries[:first] + sub + entries[last:]
 
@@ -268,6 +293,7 @@ def final_insertion_sort(entries):
     unguarded insertion loop for the rest; otherwise insertion-sort
     the whole range.
     """
+    _require_fields('_less', 'insertion_sort')
     entries = list(entries)
     if len(entries) > 16:
         head = insertion_sort(entries[:16])
@@ -289,6 +315,7 @@ def final_insertion_sort(entries):
 
 def sort_index(entries):
     """The host's sort sequence: __introsort_loop, then final insertion sort."""
+    _require_fields('_entry', 'depth_limit', 'final_insertion_sort', 'introsort_loop')
     entries = [_entry(entry) for entry in entries]
     return final_insertion_sort(
         introsort_loop(entries, depth_limit(len(entries))))
@@ -298,6 +325,7 @@ def sort_index(entries):
 
 def dedup_sorted(entries):
     """Compact adjacent duplicates in a sorted list (keep the first)."""
+    _require_fields('_entry', 'compare_entry')
     out = []
     for e in [_entry(entry) for entry in entries]:
         if not out or compare_entry(out[-1], e) != 0:
@@ -306,6 +334,11 @@ def dedup_sorted(entries):
 
 
 # --- Cleanable (0x61bd0c0 ctor / 0x61bd0e0 DoCleanup) ---------------------
+
+def _is_null_qword(value):
+    # 0x61bd0e7 / 0x5f059c3 / 0x5f0a570 / 0x5f0a590 / 0x5f0a7a1 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
 
 class Cleanable:
     """A Cleanable: head fn + arg1/arg2, plus a chain of 0x20-byte nodes."""
@@ -317,10 +350,13 @@ class Cleanable:
         self.chain = []  # list of (fn, arg1, arg2), in link order
 
     def do_cleanup(self, trace):
-        """DoCleanup: run the head fn, then each chain node's fn."""
-        if self.fn is not None:
-            trace.append(("head", self.fn, self.arg1, self.arg2))
-            self.fn(self.arg1, self.arg2)
+        """DoCleanup (0x61bd0e0): if head fn (+0x0) is null, return
+        immediately without walking the +0x18 chain; otherwise run head
+        then each chain node."""
+        if _is_null_qword(self.fn):
+            return
+        trace.append(("head", self.fn, self.arg1, self.arg2))
+        self.fn(self.arg1, self.arg2)
         for fn, arg1, arg2 in self.chain:
             trace.append(("chain", fn, arg1, arg2))
             fn(arg1, arg2)
@@ -333,16 +369,32 @@ class Cleanable:
 # --- node-tree release (0x5f059b0) ----------------------------------------
 
 def release_tree(node, trace):
-    """Recursively release a tree of 0x28-byte nodes.
+    """Release a tree of 0x28-byte nodes.
 
     node is None or {"child": ..., "sibling": ...}; the order is
     child first, then the node, then the sibling.
+
+    The walk uses an explicit stack instead of Python recursion:
+    the recursive form died with RecursionError on a child (or
+    sibling) chain a few hundred nodes deep, releasing only the
+    prefix it reached before the limit, while the host walk has
+    no such depth bound.
     """
-    if node is None:
-        return
-    release_tree(node.get("child"), trace)
-    trace.append(("node", node.get("name")))
-    release_tree(node.get("sibling"), trace)
+    _require_fields('release_tree')
+    # (node, expanded): an unexpanded node queues its own
+    # emit/sibling step under its child chain, so the order stays
+    # child subtree, node, sibling subtree at any depth.
+    stack = [(node, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if _is_null_qword(current):
+            continue
+        if expanded:
+            trace.append(("node", current.get("name")))
+            stack.append((current.get("sibling"), False))
+        else:
+            stack.append((current, True))
+            stack.append((current.get("child"), False))
 
 
 # --- the 0xe8-byte FragmentedRangeTombstoneListCache ----------------------
@@ -351,7 +403,10 @@ class TombstoneCache:
     """The cache object: index vector, ready flag, Cleanable, node lists."""
 
     def __init__(self, index_entries=None, ready=False):
-        self.index = list(index_entries or [])  # (arg, fn-id) pairs
+        _require_fields('Cleanable')
+        # (arg, fn-id) pairs; None is the null +0xc0 begin the cache
+        # ctor leaves (0x5f374ec) until an entry array is allocated.
+        self.index = None if index_entries is None else list(index_entries)
         self.ready = ready  # +0xb8 flag byte
         self.cleanable = Cleanable()  # +0x98
         self.nodes_80 = []  # +0x80 list of 0x30-byte nodes (names)
@@ -364,36 +419,43 @@ class TombstoneCache:
         fn_registry maps fn-id -> callable. trace records each
         observable step in order.
         """
+        _require_fields('_flag_byte', 'dedup_sorted', 'release_tree', 'sort_index')
         if _flag_byte(self.ready, "ready flag byte") != 0:
+            # 0x5f0a6a8: movb $0x0,0xb8(%r12) clears the ready byte up front.
+            self.ready = 0
             trace.append("ready_sort")
-            self.index = dedup_sorted(sort_index(self.index))
+            if not _is_null_qword(self.index):
+                self.index = dedup_sorted(sort_index(self.index))
             trace.append("ready_dedup")
-            for arg, fn_id in self.index:
-                fn = fn_registry[fn_id]
-                trace.append(("entry_dtor", arg, fn_id))
-                fn(arg)
-            # Head cleanup, then the +0xb0 chain, then zero both.
-            if self.cleanable.fn is not None:
+            if not _is_null_qword(self.index):
+                for arg, fn_id in self.index:
+                    fn = fn_registry[fn_id]
+                    trace.append(("entry_dtor", arg, fn_id))
+                    fn(arg)
+                # 0x5f0a799: mov %rbp,0xc8(%r12) resets index end = begin.
+                self.index = []
+            # 0x5f0a7a1..0x5f0a80b: if head fn (+0x98) is null, skip the
+            # +0xb0 chain and jump directly to zeroing +0x98 and +0xb0
+            # (leaving +0xa0/+0xa8 untouched).
+            if not _is_null_qword(self.cleanable.fn):
                 trace.append(("head", self.cleanable.fn,
                               self.cleanable.arg1, self.cleanable.arg2))
                 self.cleanable.fn(self.cleanable.arg1, self.cleanable.arg2)
-            for fn, arg1, arg2 in self.cleanable.chain:
-                trace.append(("chain", fn, arg1, arg2))
-                fn(arg1, arg2)
+                for fn, arg1, arg2 in self.cleanable.chain:
+                    trace.append(("chain", fn, arg1, arg2))
+                    fn(arg1, arg2)
             self.cleanable.fn = None
-            self.cleanable.arg1 = None
-            self.cleanable.arg2 = None
             self.cleanable.chain = []
             trace.append("zero_98_b0")
-        # Common tail.
-        if self.index is not None:
+        # Common tail. 0x5f0a590..0x5f0a593: a null begin skips the free.
+        if not _is_null_qword(self.index):
             trace.append("free_index_array")
         self.cleanable.do_cleanup(trace)  # no-op after the ready path zeroed it
         for name in self.nodes_80:
             trace.append(("free_node_80", name))
         release_tree(self.tree_60, trace)
         for slot in ("+0x30", "+0x18", "+0x00"):
-            if self.buffers[slot] is not None:
+            if not _is_null_qword(self.buffers[slot]):
                 trace.append(("free_buffer", slot))
         trace.append("delete_cache")
 
@@ -407,6 +469,7 @@ def build_iterator(owner, rep_iterator):
     (+0x10, +0x31, +0x60, +0x6c, +0xa58, +0xc58). rep_iterator is
     the (owner+0xa58)->vtable slot 0x90 result, by contract.
     """
+    _require_fields('Cleanable', '_byte')
     return {
         "+0x00": "vtable 0x64cc648 (rocksdb::MemTableIterator)",
         "+0x08": Cleanable(),
@@ -418,7 +481,9 @@ def build_iterator(owner, rep_iterator):
         "+0x50": rep_iterator,
         "+0x58": 0,
         "+0x5a": _byte(owner["+0x31"], "owner +0x31 byte") ^ 1,
-        "+0x60": owner["+0x6c"],
+        # 0x5f0a4c4..0x5f0a4c7: mov 0x6c(%rbx),%eax; mov %rax,0x60(%rbp)
+        "+0x60": (owner["+0x6c"] & 0xFFFFFFFF
+                  if type(owner["+0x6c"]) is int else owner["+0x6c"]),
         "+0x68": 0,
         "+0x6c": 0,
         "+0x70": 0,
@@ -444,6 +509,7 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     fresh TombstoneCache built from the temp iterator. fn_registry
     maps fn-ids to callables for the teardown.
     """
+    _require_fields('_flag_byte', 'build_iterator', 'default_readopts', 'readopts_slot_48_callable')
     trace = []
     if _flag_byte(owner.already_built, "already-built flag byte") != 0:
         trace.append("early_return")
@@ -455,11 +521,15 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     trace.append("build_iterator")
     new_cache = build_cache(iterator)
     trace.append("build_cache")
+    # 0x5f0a53b..0x5f0a548 destroys the temp iterator and
+    # 0x5f0a54b..0x5f0a55d frees the scratch array before 0x5f0a562..0x5f0a569
+    # loads the old cache from owner+0xce0 and stores the new one; its
+    # teardown (0x5f0a570..0x5f0a69b) is the host's last work.
+    trace.append("destroy_iterator")
+    trace.append("free_scratch")
     old = owner.cache
     owner.cache = new_cache
     trace.append("install_cache")
-    if old is not None:
+    if not _is_null_qword(old):
         old.teardown(fn_registry, trace)
-    trace.append("destroy_iterator")
-    trace.append("free_scratch")
     return trace, new_cache

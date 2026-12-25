@@ -1,0 +1,52 @@
+rustc:
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ path string of the panic Locations used by 0x169df80 (R_X86_64_RELATIVE addend 0x441145, length 0x3b)
+/home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs
+$ sh research/work-items/RE-002-i3929-p01-ethabi-encode-token-append/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 15.84s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-ethabi-encode-token-append python3 -B research/work-items/RE-002-i3929-p01-ethabi-encode-token-append/extract.py WORK/b/code_Mainnet/probe/target/release/deps/eth_probe-*.rcgu.o WORK/out 0x169df80 0x169e1d0
+objects 149 nodes 145 code 55 bytes 20431
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-i3929-p01-ethabi-encode-token-append/objects.bin
+exit 0
+$ objects.json equal with symbol and section names dropped (names carry hashes of the absolute path of the path crate)
+equal
+$ python3 -B research/work-items/RE-002-i3929-p01-ethabi-encode-token-append/verify.py
+functions 2 of 2 bytes 950
+relocations 23 {'equal': 22, 'open': 1} | functions without any 0
+functions with every reference equal 1 bytes 370
+functions with more than one equal instance 0
+control: panic line number changed by one -> functions lost 1
+control: one character of a source path changed -> functions lost 2
+control: one code byte changed in 0x169df80 -> functions lost 1
+control: one code byte changed in 0x169e1d0 -> functions lost 1
+control: two data references swapped -> functions lost 1
+ok
+exit 0
+--- negative control: ethabi 18.0.0 from the crates.io registry path (no z_vendor path crate, no remap)
+$ diff research/work-items/RE-002-i3929-p01-ethabi-encode-token-append/Cargo.toml WORK/n/Cargo.toml
+13,15d12
+< 
+< [patch.crates-io]
+< ethabi = { path = "../z_vendor/ethabi" }
+exit 1
+    Finished `release` profile [optimized] target(s) in 18.50s
+$ env PYTHONPATH=WORK/nk python3 -B WORK/nk/extract.py WORK/n/target/release/deps/eth_probe-*.rcgu.o WORK/nk 0x169df80 0x169e1d0
+objects 149 nodes 135 code 49 bytes 18674
+exit 0
+$ python3 -B WORK/nk/verify.py --write
+functions 0 of 2 bytes 0
+relocations 0 {} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+ok
+exit 0
+$ overlaps.py
+149361 windows 0 overlaps
+exit 0

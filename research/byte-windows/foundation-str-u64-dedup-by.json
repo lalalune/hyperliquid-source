@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-foundation-str-u64-dedup-by-5b2d070",
+   "label": "alloc Rust 1.95.0 Vec<(&str, u64)>::dedup_by with the L1Map::from_iter last-wins swap closure, 24-byte rows (layout representative) (0x5b2d070)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 95604848,
+   "end": 95605191,
+   "target_body_sha256": "15cee3b6a822cc95742218bff68cc655d4fc928b1a4742a2ff4a1cdd3c104221",
+   "source": {
+    "path": "research/work-items/RE-001-i3926-str-u64-dedup-by/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 343,
+    "body_sha256": "e38d2d0eb073b17444722d7a3ca06ed31eb69fb44953df7f0385135ee80aa9c2"
+   },
+   "source_kind": "Rust 1.95.0 sysroot Vec::dedup_by instantiated by an independent rustc 1.95.0 rebuild",
+   "boundary_basis": "Complete 115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+   "evidence": "research/work-items/RE-001-i3926-str-u64-dedup-by/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3926-str-u64-dedup-by/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+import runpy
 from pathlib import Path
 import sys
 import unittest
@@ -27,12 +28,23 @@ class ExactCopyRegistration115(unittest.TestCase):
             self.assertGreater(records, 0)
             self.assertGreaterEqual(controls, records)
 
+    def test_a_rerun_moves_no_record(self):
+        old = [dict(start=s, run=1) for s in (10, 20, 30)]
+        rows = search.settled(old, [dict(start=s, run=2) for s in (40, 30, 10)], kept={10: None})
+        self.assertEqual([(r['start'], r['run'], 'replaced' in r) for r in rows],
+                         [(10, 1, False), (20, 1, True), (30, 2, False), (40, 2, False)])
+        self.assertEqual([r['start'] for r in search.live(rows)], [10, 30, 40])
+        # A function that no other packet covers any more takes its index back.
+        self.assertEqual(search.settled(rows, [dict(start=20, run=3)])[1], dict(start=20, run=3))
+
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
         from moved import restore  # owners the copies were registered with (moved-windows.tsv)
         node = [w for w in restore(registry['windows']) if w['target'] == 'node115']
         current = {w['id']: w for w in registry['windows'] if w['target'] == 'node115'}
+        # Copies whose type RE-002-i11389 read from their own vtables, with that packet's label.
+        retyped = runpy.run_path(str(ROOT / 'research/work-items/RE-002-i11389-anyhow-errorvtable-types/relabel.py'))['wanted']()
         prefixes = tuple(search.PREFIX.values())
         active = [w for w in node if w['id'].startswith(prefixes)]
         by_id = {w['id']: w for w in active}
@@ -53,17 +65,27 @@ class ExactCopyRegistration115(unittest.TestCase):
                 for field in ('start', 'end', 'target_body_sha256'):
                     self.assertEqual(prior[field], w[field], key)
                 archived[key] = prior
+        # Another packet may use the id prefix for copies it registered itself, with its own evidence.
+        for ident in by_id.keys() - search.own_ids():
+            self.assertFalse(by_id[ident]['evidence'].startswith(search.REL + '/'), ident)
         for group in GROUPS:
             path = PACKET / f'{group}.json'
             rel = path.relative_to(ROOT).as_posix()
             self.assertEqual(registry['evidence_sha256'][rel], hashlib.sha256(path.read_bytes()).hexdigest())
             records = json.loads(path.read_text())['records']
-            expected = {search.PREFIX[group] + format(r['start'], 'x') for r in records}
-            self.assertEqual(len(expected), len(records))
-            mine = {i for i in by_id if i.startswith(search.PREFIX[group])}
+            expected = {search.PREFIX[group] + format(r['start'], 'x') for r in search.live(records)}
+            self.assertEqual(len(expected), len(search.live(records)))
+            mine = {i for i in by_id if i.startswith(search.PREFIX[group]) and i in search.own_ids()}
             self.assertEqual(mine, expected - archived.keys())
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
+                if r.get('replaced'):
+                    # Another packet has the function; the record keeps its index for the row that packet archived.
+                    self.assertNotIn(ident, search.own_ids())
+                    ref = archived.get(ident, {}).get('relocations')
+                    if isinstance(ref, dict) and ref['path'] == rel:
+                        self.assertEqual(ref['pointer'], ['records', i, 'relocations'], ident)
+                    continue
                 w = by_id[ident] if ident in by_id else archived[ident]
                 now = current.get(ident)
                 if ident in by_id and now is not None and now['component'] == r['component'] \
@@ -72,10 +94,19 @@ class ExactCopyRegistration115(unittest.TestCase):
                 if ident == 'node115-dcopy-3c6f090':
                     self.check_bridge_refresh(registry, w, r)
                     continue
+                if ident in by_id and w['evidence'] != rel:
+                    self.check_refreshed(registry, w, r)
+                    continue
                 for key in ('start', 'end', 'component', 'target_body_sha256', 'source'):
                     self.assertEqual(w[key], r[key], w['id'])
                 self.assertEqual(w.get('dependency'), r.get('dependency'))
                 self.assertEqual(w['relocations'], {'path': rel, 'pointer': ['records', i, 'relocations']})
+                if ident in retyped:
+                    self.assertEqual(w['label'], retyped[ident])
+                    self.assertIn(f"Same compiled body as {r['twin']} ({r['twin_start']:#x})", w['label'])
+                    self.assertEqual([[o, y] for o, _, y in r['differing_fields']],
+                                     [[7, int(re.search(r'dyn Error vtable (0x[0-9a-f]+)', w['label'])[1], 16)]])
+                    continue
                 self.assertEqual(w['label'], search.label(r, group))
         spans = sorted((w['start'], w['end'], w['id']) for w in node)
         for a, b in zip(spans, spans[1:]):
@@ -93,6 +124,24 @@ class ExactCopyRegistration115(unittest.TestCase):
         end = start + body['end'] - body['start']
         self.assertEqual((start, end), (window['start'], window['end']), prior['id'])
         return {**prior, 'start': start, 'end': end, 'target_body_sha256': window['target_body_sha256']}
+
+    def check_refreshed(self, registry, window, record):
+        # Another packet linked its own body for this copy in place (search.refreshed keeps it). It must cover the same
+        # function for the same owner, from pinned evidence, and equal the target in every byte.
+        ident = window['id']
+        for field in ('start', 'end', 'component', 'target_body_sha256'):
+            self.assertEqual(window[field], record[field], ident)
+        self.assertEqual(window.get('dependency'), record.get('dependency'), ident)
+        self.assertFalse(window['evidence'].startswith(search.REL + '/'), ident)
+        self.assertFalse(window['source']['path'].startswith(search.REL + '/'), ident)
+        for name in {window['source']['path'], window['evidence']}:
+            self.assertEqual(registry['evidence_sha256'][name], hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), name)
+        source = window['source']
+        body = (ROOT / source['path']).read_bytes()[source['offset']:source['offset'] + source['length']]
+        self.assertEqual(len(body), window['end'] - window['start'], ident)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), source['body_sha256'], ident)
+        self.assertEqual(source['body_sha256'], window['target_body_sha256'], ident)
+        self.assertIsNone(window.get('relocations'), ident)
 
     def check_bridge_refresh(self, registry, window, record):
         # The Bridge2 probe replaced this entry in place. Prove it compiled

@@ -133,7 +133,20 @@ fn classify(error: &anyhow::Error) -> Vec<String> {
 
 #[test]
 fn frame_readers_match_the_115_poll_replay() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(VECTORS);
+    compare_polls(VECTORS, 62, 41_150);
+}
+
+#[test]
+fn terminal_read_beats_elapsed_timer_after_suspension() {
+    compare_polls(
+        "../../research/work-items/RE-012-i3911-frame-reader-replay/terminal-race/vectors.tsv",
+        18,
+        41_151,
+    );
+}
+
+fn compare_polls(vectors: &str, count: usize, port: u16) {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(vectors);
     let tsv = std::fs::read_to_string(path).expect("vectors.tsv");
     let mut lines = tsv.lines();
     assert_eq!(
@@ -147,7 +160,10 @@ fn frame_readers_match_the_115_poll_replay() {
         .unwrap();
     let mut checked = 0;
     for (index, line) in lines.enumerate() {
-        let row: Vec<&str> = line.split('\t').collect();
+        let mut row: Vec<&str> = line.split('\t').collect();
+        // The race packet omits empty trailing alert and observer fields.
+        assert!((8..=10).contains(&row.len()));
+        row.resize(10, "");
         assert!(row[0] == "rpc" || row[0] == "listener");
         let col = &row[1..];
         let (case, time_header, desc, limit) = (
@@ -159,7 +175,6 @@ fn frame_readers_match_the_115_poll_replay() {
         let script = Arc::new(Mutex::new(Script::default()));
         // A distinct endpoint per case keeps the shared registry counters apart.
         let ip = Ipv4Addr::new(198, 18, 115, index as u8);
-        let port = 41_150;
         let mut stream = Stream::new(Socket(script.clone()), ip, port);
         let observer = Stream::new((), ip, port);
         let mut alerts = Vec::new();
@@ -245,5 +260,48 @@ fn frame_readers_match_the_115_poll_replay() {
         assert_eq!(lz4, col[8], "{case}: LZ4 counters");
         checked += 1;
     }
-    assert_eq!(checked, 62);
+    assert_eq!(checked, count);
+}
+
+#[test]
+fn cancelling_owned_rpc_read_releases_socket_and_preserves_charges() {
+    // Exchange poll 0x5a6b78c, outer drop 0x5a44990. The mock socket's
+    // final Arc release is our observable boundary for the stream drop.
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap();
+    for (id, prefix, reads, charged) in [
+        (1, "00", vec![5, 4], 5),
+        (2, "000000090061", vec![5, 9, 8], 14),
+        (3, "000000090161", vec![5, 9, 8], 14),
+    ] {
+        let ip = Ipv4Addr::new(198, 18, 115, id);
+        let script = Arc::new(Mutex::new(Script {
+            events: [Event::Data(hex(prefix)), Event::Pending].into(),
+            ..Default::default()
+        }));
+        let observer = Stream::new((), ip, 41_152);
+        let mut stream = Stream::new(Socket(script.clone()), ip, 41_152);
+        rt.block_on(async {
+            let mut exchange = Box::pin(async move {
+                let desc = String::from("cancel");
+                stream.read_bytes(true, &desc, 9, |_| panic!("alert")).await
+            });
+            let result = poll_fn(|cx| Poll::Ready(exchange.as_mut().poll(cx))).await;
+            assert!(result.is_pending());
+            assert_eq!(Arc::strong_count(&script), 2);
+            assert_eq!(observer.totals(In).requested, charged);
+            drop(exchange);
+            assert_eq!(Arc::strong_count(&script), 1);
+            tokio::time::advance(Duration::from_secs(61)).await;
+        });
+        let socket = script.lock().unwrap();
+        assert!(socket.events.is_empty());
+        assert_eq!(socket.remaining, reads);
+        let totals = observer.totals(In);
+        assert_eq!(totals.requested, charged);
+        assert_eq!(totals.blocks, 0);
+    }
 }

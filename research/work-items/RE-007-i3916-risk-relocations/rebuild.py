@@ -356,6 +356,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -464,7 +466,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             merged = {k: v for k, v in cur.items() if k != "prior_candidate"}
             merged.update(prior)
             cur = merged
-        ev_name = cur.get("evidence", "").split("/")[-2]
+        _ev_parts = cur.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name in ELIGIBLE_CENSUS_NAMES:
             raw_risk_windows.append(cur)
 
@@ -484,7 +486,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         for k in w["relocations"]["pointer"][:-1]:
             owner = owner[k]
         lbl = w["label"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         ri = region_idx(s)
         preds: dict[int, tuple[int, str]] = {}
 

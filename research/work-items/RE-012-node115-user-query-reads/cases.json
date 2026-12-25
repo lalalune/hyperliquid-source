@@ -1,0 +1,104 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-012 #3921: Eight profiled read closures of info queries, seven of them by user",
+  "issues": "#3921",
+  "notes": "Each function is the closure that `ProfiledRwLock::compute_read` runs inside its outer lock scope, for one query of the info server. RDI is the\nreply. Seven of them take RSI = the closure environment {&lock +0, &call site +8, 20-byte user +0x10}; 0x2a42a60 captures nothing, so lock and call site\narrive in RSI and RDX.\n\nObserved in the node code\n\n| Function | Reader | Arguments of the reader | Reply |\n|---|---|---|---|\n| 0x2a37dc0 | 0x2b7c2b0 (delegations) | chain, copy of the user | vector of plain 40-byte rows |\n| 0x2a3b6a0 | 0x235ed60 | iterator over the ring-or-tree map at chain+0x1a28 (ring rows of 0xa0 bytes), copy of the user | vector of plain 0x30-byte rows |\n| 0x2a42a60 | 0x2b7c760 (exchangeStatus) | chain | 0x20 bytes: optional vector of strings, one word |\n| 0x2a49ce0 | 0x2350ba0 | iterator over the map at chain+0x1588 (ring rows of 0xd0 bytes), copy of the user, chain | vector of plain 40-byte rows |\n| 0x2a4e390 | 0x2ef4050 (approved builders), through the GOT | chain+0x1348, copy of the user | vector of plain 20-byte rows |\n| 0x2a4f580 | 0x2b7c650 (extraAgents) | chain, copy of the user | vector of 0x40-byte rows with a string at +0x10 |\n| 0x2a53be0 | 0x2eed750 (star rows) | the 0x510-byte rows of the vector at chain+0x1330, copy of the user | ring-or-tree map, 0x20 bytes |\n| 0x2a55b20 | 0x23703e0 | iterator over the map at chain+0x1588, copy of the user | vector of 0x30-byte rows with a string at +0 |\n\n- The chain is the box at lock+0xb00. The user is copied once at the entry and once more before each of the two reader calls (with and without tracking).\n- The map iterator is built inline: a negated tag at +0 with overflow means the tree (+8 root, +0x10 height, +0x18 length), otherwise the ring (capacity +0,\n  buffer +8, head +0x10, length +0x18) becomes two row ranges.\n- The lock part is the one described in RE-012-node115-dex-named-reads: call site copy, enabling byte lock+0xb20, timed acquisition of the raw lock at +0x6a8,\n  tracking at +0x28 with the writer stamp at +0x118 and the origin at +0x120, overlap taken under the guard, release, hold time, sampling with 50\n  (0x1562120), recording (0x4771f70) after the release, and the lazy report 0x64f01c0 above 3.0 seconds of wait plus hold.\n- Replies with owned parts have three cleanup functions: for the timed measurement, for the reply, and for the reply with its overlap.\n\nWhat the source shape had to say for equal bytes (new against RE-012-node115-dex-named-reads)\n\n- The helper that measures and reports is only a candidate for inlining (`#[inline]`), not `#[inline(always)]`. It is then simplified before it is inlined, and\n  the closure argument keeps its own stack slot with lifetime marks. With `#[inline(always)]` the compiler merges that slot with a later copy, loses the marks,\n  and the two halves of the call site copy come out in the other order.\n- The reader closure is the second argument and the copy of the call site the last one; the slot of that copy is declared before both.\n- The user is passed as `&user` out of a `move` closure, which gives the copy before each reader call.\n- The map iterator is an enum of the two row iterators inside one more wrapper; without the wrapper the choice of the tree root is compiled differently.\n\nInferred: all names. The query names follow the request table of RE-001-i11361-w20-info-request-evidence. Key and value types only fix sizes and ownership; the\nreader bodies are placeholders. Compared with `src/net-utils/src/rw_lock.rs`: `compute_read` has neither the wait and hold measurement nor the report above three\nseconds, which all eight functions contain.\n\nBuild devices: `#[inline(never)]` on the outer scope and on the reader stubs; a second crate `sampler` for everything reached outside the reading crate (sampler,\nrecorder, mode, writer stamp accessor, builders reader, map type); the lazy report value in another module, so that it is a named symbol; stand-in types.\nThe eight bodies are equal at 2, 4, 8, 12 and 16 codegen units and differ at one unit.\n\nOpen: the readers 0x235ed60, 0x2350ba0 and 0x23703e0, and the closures of the same family whose replies are small values."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_RNvNtCs[0-9A-Za-z]+_16user_query_reads5model11delegations(\\.llvm\\.\\d+)?$": "0x2b7c2b0",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_16user_query_reads5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_16user_query_reads5model9vote_rowsINtCs[0-9A-Za-z]+_7sampler4RowsINtBS_6EitherINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTAhj14_Ayj11_EENCNvMs0_BS_INtBS_3MapB3l_B3r_E4iter0EINtNtNtB2r_5btree3map4IterB3l_B3r_EEEEB4_(\\.llvm\\.\\d+)?$": "0x235ed60",
+  "^_RNvNtCs[0-9A-Za-z]+_16user_query_reads5model6status(\\.llvm\\.\\d+)?$": "0x2b7c760",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_16user_query_reads4lock5TimedTNtNtBL_5model6StatusINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e84b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_16user_query_reads5model6StatusEBK_(\\.llvm\\.\\d+)?$": "0x29f1d40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_16user_query_reads5model6StatusINtNtB4_6option6OptiondEEEBL_(\\.llvm\\.\\d+)?$": "0x29e4a60",
+  "^_RINvNtCs[0-9A-Za-z]+_16user_query_reads5model11equity_rowsINtCs[0-9A-Za-z]+_7sampler4RowsINtBV_6EitherINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTAhj14_Ayj17_EENCNvMs0_BV_INtBV_3MapB3o_B3u_E4iter0EINtNtNtB2u_5btree3map4IterB3o_B3u_EEEEB4_(\\.llvm\\.\\d+)?$": "0x2350ba0",
+  "^_ZN7sampler8builders17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ef4050",
+  "^_RNvNtCs[0-9A-Za-z]+_16user_query_reads5model6agents(\\.llvm\\.\\d+)?$": "0x2b7c650",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_16user_query_reads4lock5TimedTINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_5model5AgentEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e8ff0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_16user_query_reads5model5AgentEEB1h_(\\.llvm\\.\\d+)?$": "0x29f2d40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_16user_query_reads5model5AgentEINtNtB4_6option6OptiondEEEB1i_(\\.llvm\\.\\d+)?$": "0x29e57c0",
+  "^_RNvNtCs[0-9A-Za-z]+_16user_query_reads5model9star_rows(\\.llvm\\.\\d+)?$": "0x2eed750",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_16user_query_reads4lock5TimedTINtCs[0-9A-Za-z]+_7sampler3MapNtNtCs[0-9A-Za-z]+_5alloc6string6StringtEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e82c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_7sampler3MapNtNtCs[0-9A-Za-z]+_5alloc6string6StringtEECs[0-9A-Za-z]+_16user_query_reads(\\.llvm\\.\\d+)?$": "0x29f1a20",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtCs[0-9A-Za-z]+_7sampler3MapNtNtCs[0-9A-Za-z]+_5alloc6string6StringtEINtNtB4_6option6OptiondEEECs[0-9A-Za-z]+_16user_query_reads(\\.llvm\\.\\d+)?$": "0x29e4840",
+  "^_RINvNtCs[0-9A-Za-z]+_16user_query_reads5model10vault_rowsINtCs[0-9A-Za-z]+_7sampler4RowsINtBU_6EitherINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTAhj14_Ayj17_EENCNvMs0_BU_INtBU_3MapB3n_B3t_E4iter0EINtNtNtB2t_5btree3map4IterB3n_B3t_EEEEB4_(\\.llvm\\.\\d+)?$": "0x23703e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_16user_query_reads4lock5TimedTINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_5model8VaultRowEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e7670",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_16user_query_reads5model8VaultRowEEB1h_(\\.llvm\\.\\d+)?$": "0x29ef560",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_16user_query_reads5model8VaultRowEINtNtB4_6option6OptiondEEEB1i_(\\.llvm\\.\\d+)?$": "0x29e2e40"
+ },
+ "cases": [
+  {
+   "address": "0x2a37dc0",
+   "symbol": "^_RNCINvM.*r_2a37dc0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: delegations of a user"
+  },
+  {
+   "address": "0x2a3b6a0",
+   "symbol": "^_RNCINvM.*r_2a3b6a0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: votes of a user"
+  },
+  {
+   "address": "0x2a42a60",
+   "symbol": "^_RNCINvM.*r_2a42a60",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: exchangeStatus"
+  },
+  {
+   "address": "0x2a49ce0",
+   "symbol": "^_RNCINvM.*r_2a49ce0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: userVaultEquities of a user"
+  },
+  {
+   "address": "0x2a4e390",
+   "symbol": "^_RNCINvM.*r_2a4e390",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: approvedBuilders of a user"
+  },
+  {
+   "address": "0x2a4f580",
+   "symbol": "^_RNCINvM.*r_2a4f580",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: extraAgents of a user"
+  },
+  {
+   "address": "0x2a53be0",
+   "symbol": "^_RNCINvM.*r_2a53be0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: userStarState of a user"
+  },
+  {
+   "address": "0x2a55b20",
+   "symbol": "^_RNCINvM.*r_2a55b20",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: leadingVaults of a user"
+  }
+ ]
+}

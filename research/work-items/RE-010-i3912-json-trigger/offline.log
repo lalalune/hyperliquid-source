@@ -1,0 +1,35 @@
+== clean rebuild, empty CARGO_HOME, compares with the committed bodies ==
+$ CARGO_HOME=$(mktemp -d) python3 -B research/work-items/RE-010-i3912-json-trigger/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x2762a10..0x2762b7a   362 B,  14 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x18 call -> 0x41c57f0 (rebuilt: _ZN12json_trigger7decimal17h0d114f7a472e9a70E.llvm.8523511498718740696)
+    unproven +0x63 call -> 0x259ef80 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h1641e831912fc4f0E)
+    unproven +0xf1 call -> 0x25947d0 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h9cb22b95cc4c89d1E)
+OK: 1 functions, 362 bytes, 14 relocation fields, 3 destinations with unproven content
+exit 0
+
+$ python3 -B research/work-items/RE-010-i3912-json-trigger/verify.py
+0x2762a10..0x2762b7a   362 B,  14 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x18 call -> 0x41c57f0 (rebuilt: _ZN12json_trigger7decimal17h0d114f7a472e9a70E.llvm.8523511498718740696)
+    unproven +0x63 call -> 0x259ef80 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h1641e831912fc4f0E)
+    unproven +0xf1 call -> 0x25947d0 (rebuilt: _ZN10serde_core3ser12SerializeMap15serialize_entry17h9cb22b95cc4c89d1E)
+OK: 1 functions, 362 bytes, 14 relocation fields, 3 destinations with unproven content
+exit 0
+
+== negative control (scratch build, same crate, From written as Self { is_market: t.is_market, trigger_px: decimal(t.trigger_px), tpsl: t.tpsl }); normalised instruction diff node vs build ==
+_ZN12json_trigger1_78_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$json_trigger..Tr node 92 build 95 362 374
+--- node
++++ build
+@@ -5,3 +5,4 @@
+ mov rbx, rsi
+-movzx ebp, word ptr [rdi + 8]
++mov r14, rdi
++movzx ebp, byte ptr [rdi + 8]
+ mov rsi, qword ptr [rdi]
+@@ -9,3 +10,5 @@
+ call T
+-mov word ptr [rsp + 0x30], bp
++movzx eax, byte ptr [r14 + 9]
++mov byte ptr [rsp + 0x30], bpl
++mov byte ptr [rsp + 0x31], al
+ mov r14, qword ptr [rbx]

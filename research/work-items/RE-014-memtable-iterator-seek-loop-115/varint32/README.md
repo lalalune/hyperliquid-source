@@ -58,10 +58,19 @@ library only. The historical control uses a temporary directory.
     (cd "$p" && sha256sum -c MANIFEST.sha256)
     python3 -I -B "$p/trace.py" | diff - "$p/static.log"
     python3 -I -B "$p/control.py" | diff - "$p/after.log"
-    python3 -I -B tests/test_memtable_iterator_seek_loop_115.py | diff - "$p/tests.log"
+    python3 -I -B tests/test_memtable_iterator_seek_loop_115.py | diff - "$p/replay-17906.log"
     tmp=$(mktemp -d)
     mkdir "$tmp/tools"
     f=tools/memtable_iterator_seek_loop_115.py
     git show "51293fae463407a4a02d9f98c614525d442eb2b0:$f" > "$tmp/$f"
     script="$PWD/$p/control.py"
     (cd "$tmp" && python3 -I -B "$script") | diff - "$p/before.log"
+
+## #17906 replay
+
+The model and test digests changed after the original comparison. At
+`b45759d75ed49e3b0ee6e87c25e163cede71ac6c`, replaying the #115 trace
+and two-entry counterexample produced the exact bytes of `static.log`
+and `after.log`. The [current tests](replay-17906.log) retain every
+line in [the original run](tests.log) in order. The four added lines
+check input types, the short prefix, rotation and the probe base.

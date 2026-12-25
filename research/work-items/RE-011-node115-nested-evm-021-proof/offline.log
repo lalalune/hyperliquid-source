@@ -1,0 +1,70 @@
+RE-011 #3918 Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE d73864 CIE ca6ed8 2994e90..2994f1e 819cc3ce7dafff758f3d35c5d2428e591645c16906b8d9f494b1a5efed9d5abe
+FDE d72a84 CIE ca6ed8 2972390..2972c20 f47ba29ca1c91c4bb21e63de7cfa7f860f5ad05a2cd8ab9fb4d58a16165b8bcf
+FDE 13c8f34 CIE 103d604 5be3400..5be3b49 4a8b4fea6a81a6f5df1b3d20db194fe346694ff6f59cea63c9a1663069e2202a
+FDE fd9fac CIE ca6ed8 5be1fd0..5be222b d23f2e8885c58d61ae87d89d35e0d30caf3a5b9a0231d0f539cdf1162e64c1e5
+path to 2994f0c instructions=30 taken 0x2994eac
+5be3417 488d352aeed5fa lea rsi, [rip - 0x52a11d6]
+5be3414 0fb607 movzx eax, byte ptr [rdi]
+5be341e 48630486 movsxd rax, dword ptr [rsi + rax*4]
+5be3422 4801f0 add rax, rsi
+5be3425 ffe0 jmp rax
+path to 2972712 instructions=118 taken 0x297244d 0x29724ba
+path to 5be3a31 instructions=106 taken 0x5be3910
+29723bf 0f840b010000 je 0x29724d0
+297244d 7461 je 0x29724b0
+29724ba 0f8505010000 jne 0x29725c5
+29725d7 0f8497050000 je 0x2972b74
+297262a 0f8582050000 jne 0x2972bb2
+5be3772 0f846c020000 je 0x5be39e4
+5be3798 0f8458020000 je 0x5be39f6
+5be37d4 0f8439020000 je 0x5be3a13
+5be3851 0f85b7020000 jne 0x5be3b0e
+5be3910 e903010000 jmp 0x5be3a18
+2994f0c e87fd4fdff call 0x2972390
+5be37c8 e8a3e6ffff call 0x5be1e70
+5be3a2c e89fe5ffff call 0x5be1fd0
+29725f7 644833042588faffff xor rax, qword ptr fs:[0xfffffffffffffa88]
+297260b 644889042588faffff mov qword ptr fs:[0xfffffffffffffa88], rax
+PT_TLS filesz/memsz/alignment/offset/tbss-relative/tpoff 0xb20 0x1180 0x10 0xc08 0xe8 -0x578
+29725ed 48b8447370032e8a1913 movabs rax, 0x13198a2e03707344
+2972600 488d542420 lea rdx, [rsp + 0x20]
+2972605 48f7e2 mul rdx
+2972608 4831d0 xor rax, rdx
+2972614 48bad0319f29223809a4 movabs rdx, 0xa4093822299f31d0
+297261e 48f7e2 mul rdx
+297266d 4831c2 xor rdx, rax
+2972699 48c1e006 shl rax, 6
+297269d 4d89c4 mov r12, r8
+29726a0 4929c4 sub r12, rax
+29726f7 48f7d8 neg rax
+29726fa 49895400f8 mov qword ptr [r8 + rax - 8], rdx
+297270d 49335424f8 xor rdx, qword ptr [r12 - 8]
+5be37b7 4889e3 mov rbx, rsp
+5be3829 48f7e3 mul rbx
+5be388f 4831c2 xor rdx, rax
+5be38be 48c1e006 shl rax, 6
+5be38c2 4889ce mov rsi, rcx
+5be38c5 4829c6 sub rsi, rax
+5be3904 48f7d8 neg rax
+5be3907 48895401f8 mov qword ptr [rcx + rax - 8], rdx
+5be3a18 4883c6d8 add rsi, -0x28
+5be1fee 48335620 xor rdx, qword ptr [rsi + 0x20]
+2972630 0f1005a1f5ac03 movups xmm0, xmmword ptr [rip + 0x3acf5a1]
+297263c 0f100585f5ac03 movups xmm0, xmmword ptr [rip + 0x3acf585]
+RELATIVE 0x6441bc8 -> 0x450150 ffffffffffffffffffffffffffffffff
+5be3857 0f10057ac08d00 movups xmm0, xmmword ptr [rip + 0x8dc07a]
+5be3863 0f10055ec08d00 movups xmm0, xmmword ptr [rip + 0x8dc05e]
+RELATIVE 0x64bf8c8 -> 0x450150 ffffffffffffffffffffffffffffffff
+wrapper +ad GOTPCREL -> _ZN8foldhash4seed19gen_per_hasher_seed17hc0e9d72be54515fdE raw 50488d3d00000000e8000000004889c148b8447370032e8a1913483381000000004889e248f7e24831d04889810000000048b9d0319f29223809a448f7e14831d059c3
+TLSLD +4 DTPOFF32 +1d/+2d .tbss._ZN8foldha 8
+5be3809 target 66666664488b0425000000004889c148b8447370032e8a191348338188faffff
+5be382c target 4831d048898188faffff48b9d0319f29223809a448f7e1
+build 1 matched 32+23 bytes 66666664488b0425000000004889c148b8447370032e8a191348338188faffff 4831d048898188faffff48b9d0319f29223809a448f7e1
+rejected adjacent cells +/-8 and separate load/store ModRM corruptions
+wrapper +ad GOTPCREL -> _ZN8foldhash4seed19gen_per_hasher_seed17hc0e9d72be54515fdE raw 50488d3d00000000e8000000004889c148b8447370032e8a1913483381000000004889e248f7e24831d04889810000000048b9d0319f29223809a448f7e14831d059c3
+TLSLD +4 DTPOFF32 +1d/+2d .tbss._ZN8foldha 8
+5be3809 target 66666664488b0425000000004889c148b8447370032e8a191348338188faffff
+5be382c target 4831d048898188faffff48b9d0319f29223809a448f7e1
+build 2 matched 32+23 bytes 66666664488b0425000000004889c148b8447370032e8a191348338188faffff 4831d048898188faffff48b9d0319f29223809a448f7e1
+rejected adjacent cells +/-8 and separate load/store ModRM corruptions

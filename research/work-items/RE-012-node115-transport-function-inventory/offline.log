@@ -1,38 +1,41 @@
 $ git rev-parse --short HEAD
-17b20a9b13
+2fa41af074
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py
-compared-raw	92	48430
-compared-relocation	148	85970
+compared-raw	85	49727
+compared-relocation	156	94002
 compared-differs	0	0
-extent-mismatch	5	17796
-registered-not-in-catalogue	0	0
-uncompared-proved	3	6634
-uncompared-lead	12	7217
-total	260	166047
-excluded-registered-elsewhere	37	55928
-excluded-reassigned-reviewed	7	17859
+extent-mismatch	0	0
+registered-not-in-catalogue	1	852
+uncompared-proved	1	2760
+uncompared-lead	0	0
+total	243	147341
+excluded-registered-elsewhere	66	82120
+excluded-reassigned-reviewed	13	24970
 $ python3 research/work-items/RE-012-node115-transport-function-inventory/inventory.py --check
 inventory files are current
 $ cut -f4 research/work-items/RE-012-node115-transport-function-inventory/inventory.tsv | sort | uniq -c
-     92 compared-raw
-    148 compared-relocation
-      5 extent-mismatch
+     85 compared-raw
+    156 compared-relocation
+      1 registered-not-in-catalogue
       1 state
-     12 uncompared-lead
-      3 uncompared-proved
+      1 uncompared-proved
 $ cut -f4,6 research/work-items/RE-012-node115-transport-function-inventory/excluded.tsv | cut -d: -f1 | sort | uniq -c
-      7 reassigned-reviewed	component
+     11 reassigned-reviewed	component
+      2 reassigned-reviewed	dependency
+      9 registered-elsewhere	action-wire
       1 registered-elsewhere	action-wire/vendored-crates
       6 registered-elsewhere	consensus
+      2 registered-elsewhere	evm-rpc
+      4 registered-elsewhere	foundation
       3 registered-elsewhere	foundation/rust-core
       8 registered-elsewhere	foundation/vendored-crates
-      6 registered-elsewhere	node-runtime
+      7 registered-elsewhere	node-runtime
+     12 registered-elsewhere	orderbook
       9 registered-elsewhere	serialization
+      1 registered-elsewhere	transport/rust-core
       4 registered-elsewhere	transport/vendored-crates
       1 state	basis
-
-Lead review (owner leads re-checked against callers, callees and referenced strings):
-$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x232b9b0 0x25ec850 0x26a8070 0x26b0c40 0x2aa96b0 0x2aac510 0x2b67e50 0x2b69d20 0x2ceda40 0x2cedc50 0x2cedf60 0x477cb30 0x4d54eb0 0x50e9340 0x5626340 0x56419c0 0x5a48720 0x5a48950 0x5a6a640
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x232b9b0 0x25ec850 0x26a8070 0x26b0c40 0x2aa96b0 0x2aac510 0x2b67e50 0x2b69d20 0x2ceda40 0x2cedc50 0x2cedf60 0x477cb30 0x4d54eb0 0x50e9340 0x5626340 0x56419c0 0x5649680 0x5a48720 0x5a48950 0x5a6a640
 == 0x232b9b0 232 lead component:transport callers-first-party 
   caller 0x2701490 0x27013e0 component:transport transport
   caller 0x2701638 0x27013e0 component:transport transport
@@ -205,6 +208,25 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
   callee 0x5642360 0x5642360  
   callee 0x56324b0 0x56324b0 component:node-runtime node-runtime
   callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x5649680 1899 proved component:transport own-location 
+  ref 0x92a814 b'SlowAbciThreadPool::newcompute_write/spawn_slow_abci_driver_appl'
+  ref 0x92a82b b'compute_write/spawn_slow_abci_driver_apply_blockoverride_gossip_'
+  callee 0x51d4530 0x51d4530 sysroot:alloc rust-alloc
+  callee 0x4d56560 0x4d56560 component:node-runtime 
+  ref 0x92a82b b'compute_write/spawn_slow_abci_driver_apply_blockoverride_gossip_'
+  callee 0x51d4df0 0x51d4df0 sysroot:alloc rust-alloc
+  callee 0x4d54eb0 0x4d54eb0 component:transport 
+  callee 0x521cde0 0x521cde0 sysroot:alloc rust-alloc
+  callee 0x521f010 0x521f010 sysroot:alloc rust-alloc
+  callee 0x5841410 0x5841410 sysroot:alloc rust-alloc
+  callee 0x5852ff0 0x5852ff0 sysroot:alloc rust-alloc
+  callee 0x5620af0 0x5620af0  
+  callee 0x52421a0 0x52421a0 sysroot:core rust-alloc
+  callee 0x5624390 0x5624390 component:foundation foundation
+  callee 0x56419c0 0x56419c0 component:transport 
+  callee 0x56385a0 0x56385a0 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+  callee 0x5643d10 0x5643d10 component:foundation foundation
 == 0x5a48720 97 lead component:transport callers-first-party 
   caller 0x5a6b096 0x5a6a640 component:transport 
   callee 0x5a41000 0x5a41000  
@@ -251,13 +273,13 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
   ref 0x93a9f7 b'called `Result::unwrap()` on an `Err` value000102030405060708091'
   callee 0x5a40000 0x5a40000 sysroot:core rust-core
   callee 0x5a3b760 0x5a3b760 component:node-runtime node-runtime
-$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py (registered owners of the callers and callees named above)
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py 0x27013e0 0x26ff830 0x2d4e520 0x27005e0 0x476be20 0x4e40010 0x567bc40 0x2aac1b0 0x2aad520 0x2aadba0 0x2ac1ea0 0x2ac9270 0x2ac03f0 0x56324b0 0x5a44990 0x2ced6b0 0x2cede00 0x2cee110 0x4e49490 0x57d8f30 0x2b69d20
 0x27013e0 0x27013e0 transport  node115-i3911-tcp-write-encode-27013e0 | transport net_utils/src/tcp/write.rs shared encode wrapper (0x27013e0)
 0x26ff830 0x26ff830 transport  node115-i3911-evm-decode-26ff830 | EVM snapshot page limited decode wrapper (0x26ff830)
 0x2d4e520 0x2d4e520 transport  node115-dcopy-2d4e520 | same compiled body as node115-fp-report-lines-476f710 (0x476f710), but 2 of 11 callee/data referents differ: +
 0x27005e0 0x27005e0 transport  node115-i3911-limited-decode-27005e0 | net_utils::tcp::typed limited_decode (400 B 8-variant Drop enum)
 0x476be20 0x476be20 transport  node115-fp-delay-table-476be20 | Writer delay table construction and representation selection (0x476be20)
-0x4e40010 0x4e40010 transport  node115-dcopy-4e40010 | same compiled body as node115-fp-report-lines-476f710 (0x476f710), but 1 of 11 callee/data referents differ: +
+0x4e40010 0x4e40010 node-runtime  node115-dcopy-4e40010 | same compiled body as node115-fp-report-lines-476f710 (0x476f710), but 1 of 11 callee/data referents differ: +
 0x567bc40 0x567bc40 transport  node115-fp-rw-tracking-567bc40 | Profiled rw lock builder ProfiledRwLock<T>::with_tracking (0x567bc40)
 0x2aac1b0 0x2aac1b0 node-runtime  node115-fp-i3927-w8-drop-tag0-box-2aac1b0 | core::ptr::drop_in_place::<Tag0OrOptBoxDyn> (#3927 wave8)
 0x2aad520 0x2aad520 node-runtime  node115-fp-i3927-w8-drop-tag0-box-2aad520 | core::ptr::drop_in_place::<Tag0OrOptBoxDyn> (#3927 wave8)
@@ -270,16 +292,125 @@ $ python3 research/work-items/RE-012-node115-transport-function-inventory/review
 0x2ced6b0 0x2ced6b0 transport  node115-fp-channels-2ced6b0 | Metered unbounded receive poll (0x2ced6b0)
 0x2cede00 0x2cede00 transport  node115-transport-a-frame-send-2cede00 | Metered listener frame channel send (0x2cede00)
 0x2cee110 0x2cee110 transport  node115-fp-channel-forwarder-2cee110 | net_utils channel send, one-pointer item (0x2cee110)
-
-$ python3 research/work-items/RE-012-node115-transport-function-inventory/unknown_callers.py
-0x2aaece0	288	2	unknown	['', 'component:transport']
-0x5628d20	169	3	unknown	['component:node-runtime', 'component:transport', 'sysroot:alloc']
-0x5642360	3451	4	unknown	['component:node-runtime', 'component:transport', 'node-runtime']
-0x57e44e0	148	2	unknown	['transport', 'transport/rust-core']
-0x5a41000	455	13	unknown	['', 'component:abci', 'component:consensus', 'component:node-runtime', 'component:transport', 'node-runtime']
-0x5b2d070	343	2	unknown	['component:node-runtime', 'component:transport']
-n 6 bytes 4854
-$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py 0x4e49490 0x57d8f30 0x2b69d20
 0x4e49490 0x4e49490 transport  node115-i3911-net-utils-bip-4e49490 | net_utils::tcp::typed maybe_block_in_place (inlined decode_from_slice 16 B align-8 Drop payload)
 0x57d8f30 0x57d8f30 transport rust-core node115-decode-cleanups-57d8f30 | transport decode result cleanup model, original type unknown (second)
 0x2b69d20 unregistered
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/unknown_callers.py
+0x2aaece0	288	2	unknown	['component:transport', 'foundation/rust-core']
+n 1 bytes 288
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x26b0c40 0x477cb30
+== 0x26b0c40 907 lead component:transport callers-first-party 
+  caller 0x2700c2f 0x27005e0 component:transport transport
+  caller 0x2700c5d 0x27005e0 component:transport transport
+  caller 0x2700c75 0x27005e0 component:transport transport
+  callee 0x26b1510 0x26b1510 sysroot:core rust-core
+  callee 0x26afee0 0x26afee0 sysroot:core rust-core
+  callee 0x2448aa0 0x2448aa0 sysroot:alloc rust-alloc
+  callee 0x2474d20 0x2474d20 sysroot:core rust-core
+  callee 0x2447f90 0x2447f90 sysroot:alloc rust-alloc
+  callee 0x2445350 0x2445350 sysroot:alloc rust-alloc
+  callee 0x246e3a0 0x246e3a0 sysroot:core rust-alloc
+  callee 0x26aa790 0x26aa790 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x477cb30 1788 lead component:transport callers-first-party 
+  caller 0x476be55 0x476be20 component:transport 
+  callee 0x4787e90 0x4787e90 sysroot:alloc rust-alloc
+  callee 0x4763bf0 0x4763bf0 component:transport vendored-crates
+  callee 0x477c420 0x477c420 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py 0x27005e0 0x476be20
+0x27005e0 0x27005e0 transport  node115-i3911-limited-decode-27005e0 | net_utils::tcp::typed limited_decode (400 B 8-variant Drop enum)
+0x476be20 0x476be20 transport  node115-fp-delay-table-476be20 | Writer delay table construction and representation selection (0x476be20)
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_shape.py 0x26b0c40:907 0x477cb30:1788
+== 0x26b0c40 907 B 227 instructions | {'indirect jmp (jump table)': 1, 'lock-prefixed / atomic': 1, 'call': 14}
+  0x26b0c40 push r15
+  0x26b0c42 push r14
+  0x26b0c44 push r12
+  0x26b0c46 push rbx
+  0x26b0c47 sub rsp, 0x68
+  0x26b0c4b movabs r12, 0x8000000000000000
+  0x26b0c55 mov rsi, qword ptr [rdi]
+  0x26b0c58 mov rcx, rsi
+  0x26b0c5b xor rcx, r12
+  0x26b0c5e test rsi, rsi
+  0x26b0c61 mov eax, 2
+  0x26b0c66 cmovs rax, rcx
+  0x26b0c6a cmp rax, 5
+  0x26b0c6e ja 0x26b0f73
+  0x26b0c74 mov rbx, rdi
+  0x26b0c77 lea rcx, [rip - 0x20bdb22]
+  0x26b0c7e movsxd rax, dword ptr [rcx + rax*4]
+  0x26b0c82 add rax, rcx
+  0x26b0c85 jmp rax
+  0x26b0c87 mov rax, qword ptr [rbx + 8]
+== 0x477cb30 1788 B 376 instructions | {'pmovmskb (hashbrown group scan)': 2, 'call': 22}
+  0x477cb30 push rbp
+  0x477cb31 push r15
+  0x477cb33 push r14
+  0x477cb35 push r13
+  0x477cb37 push r12
+  0x477cb39 push rbx
+  0x477cb3a sub rsp, 0x138
+  0x477cb41 mov r14, rsi
+  0x477cb44 mov rbp, rdi
+  0x477cb47 mov rbx, qword ptr [rsi + 0x38]
+  0x477cb4b test rbx, rbx
+  0x477cb4e je 0x477cc5f
+  0x477cb54 movzx ecx, word ptr [r14 + 0x30]
+  0x477cb59 mov rax, qword ptr [r14 + 0x18]
+  0x477cb5d test cx, cx
+  0x477cb60 jne 0x477cb92
+  0x477cb62 mov rdx, qword ptr [r14 + 0x20]
+  0x477cb66 nop word ptr cs:[rax + rax]
+  0x477cb70 movdqa xmm0, xmmword ptr [rdx]
+  0x477cb74 add rax, -0x300
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_refs.py 0x422eac0 0x422ecc0
+== 0x422eac0 163 lead component:transport registered-claim transport
+  caller 0x422e6e6 0x422e410 component:abci 
+  caller 0x422ea29 0x422e730 component:abci 
+  callee 0x43034f0 0x43034f0 crate:anyhow vendored-crates
+  callee 0x4232440 0x4232440 sysroot:core rust-core
+  callee 0x4232720 0x4232720 sysroot:core vendored-crates
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+== 0x422ecc0 115 lead component:transport registered-claim transport
+  caller 0x422e598 0x422e410 component:abci 
+  caller 0x422e8d1 0x422e730 component:abci 
+  callee 0x43034f0 0x43034f0 crate:anyhow vendored-crates
+  callee 0x4232440 0x4232440 sysroot:core rust-core
+  callee 0x63f0a50 0x63f09f0 native:glibc native-libraries
+$ python3 research/work-items/RE-012-node115-transport-function-inventory/review_windows.py 0x422eac0 0x422ecc0 0x422e410 0x422e730 0x4773910 0x4773b10 0x47735e0
+0x422eac0 0x422eac0 transport  node115-xcopy-422eac0 | exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. S
+0x422ecc0 0x422ecc0 transport  node115-xcopy-422ecc0 | exact copy of node115-fp-ip-config-reader-4773b10 (0x4773b10); every callee and data referent is equivalent. S
+0x422e410 0x422e410 foundation  node115-fp-base-file-reader-422e410 | base file reader read_from_file<AbciStateDe>, second copy (0x422e410)
+0x422e730 0x422e730 evm  node115-p07-lthashes-422e730 | node115-base read_from_file::<LtHashes> (expand, is_file, .rmp/JSON dispatch) instance called only from the EV
+0x4773910 0x4773910 transport  node115-fp-ip-config-reader-4773910 | IP config reader rmp failure closure: anyhow!("rmp_from_slice: {path}: {err}") (0x4773910)
+0x4773b10 0x4773b10 transport  node115-fp-ip-config-reader-4773b10 | IP config reader read failure closure: anyhow!("read: {path}: {err}") (0x4773b10)
+0x47735e0 0x47735e0 transport  node115-fp-ip-config-reader-47735e0 | IP limiter alert config reader: node115-base read_from_file::<AlertConfig> (expand, is_file, .rmp/JSON dispatc
+$ python3 research/work-items/RE-012-node115-exchange-drop-owner/verify.py
+window node115-fp-transport-exchange-5a41000 component node-runtime fp-transport.json
+caller 0x5a3c390 call unregistered
+caller 0x5a3da78 jmp node115-gossip-exchange-5a3da50 node-runtime fp-node-runtime.json
+caller 0x5a3da95 jmp node115-gossip-exchange-5a3da50 node-runtime fp-node-runtime.json
+caller 0x5a443c4 jmp node115-gossip-exchange-5a44390 node-runtime fp-node-runtime.json
+caller 0x5a443e1 jmp node115-gossip-exchange-5a44390 node-runtime fp-node-runtime.json
+caller 0x5a4499b call node115-dcopy-5a44990 node-runtime exact-copies-differing-callees.json
+caller 0x5a45c61 call node115-gated-handle-join-5a45c10 foundation foundation-gated-handle-join.json
+caller 0x5a48749 jmp node115-nested-timeout-5a48720 node-runtime fp-node-runtime.json
+caller 0x5a48755 jmp node115-nested-timeout-5a48720 node-runtime fp-node-runtime.json
+caller 0x5a4897e jmp node115-nested-timeout-5a48950 node-runtime fp-node-runtime.json
+caller 0x5a4a3d1 jmp node115-nested-owner-transfer-5a4a380 foundation foundation-nested-owner-transfer.json
+caller 0x5a4a3ee jmp node115-nested-owner-transfer-5a4a380 foundation foundation-nested-owner-transfer.json
+caller 0x5a4a68c jmp node115-shared-return-distance-5a4a630 foundation foundation-shared-return-distance.json
+caller 0x5a4a6a9 jmp node115-shared-return-distance-5a4a630 foundation foundation-shared-return-distance.json
+caller 0x5a5bda8 jmp node115-p01-probe-5a5bd80 node-runtime fp-node-runtime.json
+caller 0x5a5bdc5 jmp node115-p01-probe-5a5bd80 node-runtime fp-node-runtime.json
+caller 0x5a5cddf jmp node115-nested-timeout-5a5cdc0 node-runtime fp-node-runtime.json
+caller 0x5a5cdfc jmp node115-nested-timeout-5a5cdc0 node-runtime fp-node-runtime.json
+caller 0x5a6b00c call unregistered
+caller 0x5a6b06c call unregistered
+caller 0x5a8379f call unregistered
+caller 0x5a85aef call unregistered
+direct callers 22 registered caller components foundation,node-runtime
+model defines exchange in user crate gossip_rpc_client.rs: True
+exchange poll 0x5a6a640 reviewed as node-runtime: True
+verdict: node-runtime

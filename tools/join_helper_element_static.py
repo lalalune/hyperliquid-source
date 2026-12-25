@@ -62,6 +62,12 @@ from elf_index import sections
 from fde_extents import fde_extents
 from foundation_millis import decode_export as _foundation_decode
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 PACKET_ID = 'RE-006-node115-join-helper-element'
 ARTIFACT_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 ARTIFACT_SIZE = 105896032
@@ -512,10 +518,12 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    _require_fields('_section_bytes', 'hashlib')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
 def _decode(data, secs, start, end):
+    _require_fields('Path', '_LINE_RE', '_foundation_decode', '_section_bytes', 'subprocess', 'tempfile')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -549,6 +557,7 @@ def _check_pins(rows, pins, what):
 
 def _rela_entries(data, secs):
     """All (offset, type, sym, addend) tuples from SHT_RELA sections."""
+    _require_fields('_section_bytes', 'struct')
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -597,6 +606,7 @@ _EIGHT = {0x40, 0x58, 0x60, 0x78, 0x80, 0x88, 0x90, 0x98}
 
 
 def _reg_of(tok):
+    _require_fields('_REG64')
     tok = tok.strip()
     if tok.startswith('%'):
         return _REG64.get(tok[1:])
@@ -604,6 +614,7 @@ def _reg_of(tok):
 
 
 def _parse_mem(tok):
+    _require_fields('_MEMFULL_RE', '_REG64')
     match = _MEMFULL_RE.match(tok.strip())
     if not match:
         return None
@@ -647,6 +658,7 @@ def _census_fde(data, secs, start, end):
     the ABI preserves them). A store is element-derived when its
     base register is tainted at the store.
     """
+    _require_fields('_EIGHT', '_REG64', '_decode', '_parse_mem', '_reg_of', '_split_ops')
     rows = _decode(data, secs, start, end)
     taint = {r: set() for r in set(_REG64.values())}
     stores_eight, stores_elem, stores_range = [], [], []
@@ -719,6 +731,7 @@ def _census_fde(data, secs, start, end):
 
 
 def analyze(data):
+    _require_fields('ARTIFACT_SHA256', 'ARTIFACT_SIZE', 'CALLEE', 'CALLEE_HELPER_CALLS', 'CALLERS', 'ELEMENT_LOADS', 'ELEMENT_OFFSETS', 'EXPECTED', 'FALLBACK', 'FALLBACK_IMUL_B8', 'FALLBACK_PINS', 'FDE_COUNT', 'HELPER', 'HELPER_DIVS', 'HELPER_PINS', 'HELPER_RETS', 'HELPER_SLOT', 'PACKET_ID', 'SIBLING', 'SIBLING_STORES', 'SLOT_CENSUS', 'STORES8', 'WINDOW_CALLERS', '_MEM_RE', '_MODRM_RE', '_census_fde', '_check_pins', '_decode', '_digest', '_hx', '_rela_entries', '_section_bytes', '_stores', 'fde_extents', 'sections', 'struct')
     secs = sections(data)
     if struct.unpack_from('<H', data, 16)[0] != 3:
         raise AssertionError('artifact is not ET_DYN (static PIE)')
@@ -1047,6 +1060,7 @@ def analyze(data):
 
 
 def _frames(data):
+    _require_fields('CALLEE', 'FALLBACK', 'HELPER', 'Path', 'SIBLING', 'WINDOW_CALLERS', 're', 'subprocess', 'tempfile')
     retained = {HELPER['range'], FALLBACK['range'], SIBLING['range'],
                 CALLEE['range']} | {rng for rng, _sha in WINDOW_CALLERS.values()}
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
@@ -1070,6 +1084,7 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    _require_fields('Path', 'subprocess', 'tempfile')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -1088,6 +1103,7 @@ class PacketError(AssertionError):
 
 
 def generate(data, out_dir):
+    _require_fields('ARTIFACT_SHA256', 'ARTIFACT_SIZE', 'FALLBACK', 'HELPER', 'PacketError', 'Path', '_body_export', '_frames', 'analyze', 'hashlib', 'json')
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256 or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
     records = analyze(data)

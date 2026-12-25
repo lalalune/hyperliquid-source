@@ -445,7 +445,6 @@ fn a_snapshot_that_would_be_wrong_is_not_written() {
     };
     assert_eq!(snapshot(&dir, &[], "l4.json").0, Some(0));
     fails(&["--include-trigger-orders"], "l4.json", "local trigger orders do not record their market");
-    fails(&[], "l4.RMP", "MessagePack output is not implemented");
 
     engine.perps_mut().markets[0].sz_decimals = 7;
     engine.persist_checkpoint().unwrap();
@@ -556,7 +555,9 @@ fn open_orders_are_answered_in_the_json_of_node_115() {
             assert_eq!(ask(name, user, dex), (500, body));
         }
     };
-    fails(user, r#","dex":"other""#, "unknown dex");
+    for name in ["openOrders", "frontendOpenOrders"] {
+        assert_eq!(ask(name, user, r#","dex":"other""#), (500, "null".to_owned()));
+    }
 
     // State that the rows need and that is not stored.
     insert(&mut engine.write().unwrap(), 2, 60, [7; 20], Side::Bid, false, 1);

@@ -17,3 +17,22 @@ $ census.py
 verified {"fdes": 1, "bytes": 177, "raw_equal_bytes": 153}
 $ python3 tools/run_tests.py --only tests/test_header_hash_cell_115.py
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+## 2026-12-22 rebuild: closure body 0x2b7b580 added (vendored-crates-p06)
+$ build.sh A; build.sh B (two clean output directories)
+    Finished `release` profile [optimized] target(s) in 10.66s
+    Finished `release` profile [optimized] target(s) in 12.71s
+$ nm -S <probe cgu.0 object> | grep "vtable.shim\|initialize28"
+0000000000000000 00000000000000b1 t _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h50282850bc0bd275E
+0000000000000000 000000000000000d t _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hde628fbd306522adE
+0000000000000000 00000000000000b4 t _ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize28_$u7b$$u7b$closure$u7d$$u7d$17h5b459ebca2b8993dE
+$ readelf -rW hl-node | grep -E "^0*644b08[08] "
+000000000644b080  0000000000000008 R_X86_64_RELATIVE                         2a92a50
+000000000644b088  0000000000000008 R_X86_64_RELATIVE                         2b7b580
+$ census.py --write A B
+2 identical builds
+verified {"fdes": 2, "bytes": 357, "raw_equal_bytes": 309}
+$ census.py
+verified {"fdes": 2, "bytes": 357, "raw_equal_bytes": 309}
+$ python3 tools/run_tests.py --only tests/test_header_hash_cell_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

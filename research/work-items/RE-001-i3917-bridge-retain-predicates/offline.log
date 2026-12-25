@@ -44,3 +44,59 @@ OK
 $ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/verify.py --write
 sys	0m1.874s
 (two clean builds agree, 15714 compiled bytes; bodies.bin unchanged, records.json component only)
+
+== 2026-12-23 bridge-p01: vote map retain 0x3cea030 (real ValidatorL1VoteAction key, RING_ROWS, two captures)
+Scratch variants (same probe, cargo +1.95.0 rustc --release -p ret --lib, nm -S on libret.so; sizes of expire_votes):
+  stand-in Act key, shrink below a fixed 32:                0x4e3 = 1251 B (calls BTreeMap drop and from_iter: shrink kept)
+  stand-in Act key, RING_ROWS rule:                         0x2ce =  718 B (Act drop inlined, 7 calls through rbx)
+  real key, no address-taken drops:                         0x69b = 1691 B (vote and outcome drops inlined)
+  real key, drops address-taken, one capture:               0x19d =  413 B, 82/102 insns equal (env 8 B, target 16 B)
+  two captures, second captured as &&Log:                   0x1ad =  429 B, 95/102 insns equal
+  two captures, second as &log.0 after the use of now:      0x19d =  413 B, 102/102 insns equal (below)
+  deque body VecDeque::retain_mut in the final build:       0x7cf = 1999 B (target 0x4550620 is 2239 B; not compared)
+$ python3 verify.py --build
+two clean builds agree, 16127 compiled bytes
+0x24c08f0 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x24c10a0 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x57f0a90 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x57f2020 1516 bytes, 1448 equal outside 17 operands: VecDeque<([u8; 20], 88-byte row)>::retain_mut, !set.contains(k)
+0x239c260 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x239c580 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x51506d0 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x51509f0 796 bytes, 788 equal outside 2 operands: BTreeMap<[u8; 20], 88-byte row> ExtractIf::next, !set.contains(k)
+0x24c26d0 1049 bytes, 1029 equal outside 5 operands: VecDeque<([u8; 20], 32 bytes)>::retain_mut, set.contains(k)
+0x57f1080 1049 bytes, 1029 equal outside 5 operands: VecDeque<([u8; 20], 32 bytes)>::retain_mut, set.contains(k)
+0x24c0ee0 444 bytes, 432 equal outside 3 operands: VecDeque<48-byte row>::retain_mut, zero +0x18 and keep if +0x20 is nonzero
+0x57f0120 444 bytes, 432 equal outside 3 operands: VecDeque<48-byte row>::retain_mut, zero +0x18 and keep if +0x20 is nonzero
+0x454f450 672 bytes, 652 equal outside 5 operands: VecDeque<(u64, 64 bytes)>::retain_mut, drop default user entries
+0x454f190 692 bytes, 680 equal outside 3 operands: VecDeque<(u64, 16 bytes)>::retain_mut, !set.contains(k)
+0x3877d60 561 bytes, 557 equal outside 1 operands: BTreeMap<u64, 16 bytes> ExtractIf::next, !set.contains(k)
+0x3ce8df0 937 bytes, 909 equal outside 7 operands: L1Map<u64, 16 bytes>::retain with the shrink below 32
+0x57f0840 581 bytes, 561 equal outside 5 operands: VecDeque<([u8; 20], time)>::retain_mut, expired keys go to a set
+0x5151060 568 bytes, 560 equal outside 2 operands: BTreeMap<[u8; 20], time> ExtractIf::next, expired keys go to a set
+0x454eeb0 732 bytes, 668 equal outside 16 operands: VecDeque<([u8; 20], time)>::retain_mut, drop at cutoff >= time
+0x38781c0 587 bytes, 559 equal outside 7 operands: BTreeMap<[u8; 20], time> ExtractIf::next, drop at cutoff >= time
+0x454f870 1493 bytes, 1353 equal outside 35 operands: VecDeque<([u8; 20], time)>::retain_mut, drop at now >= time + 300 s
+0x3878630 917 bytes, 861 equal outside 14 operands: BTreeMap<[u8; 20], time> ExtractIf::next, drop at now >= time + 300 s
+0x24c1690 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x24c3a60 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x57f14a0 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x57f1690 484 bytes, 464 equal outside 5 operands: VecDeque<(u64, time)>::retain calling an out-of-line deadline closure
+0x57f1880 1248 bytes, 1208 equal outside 10 operands: VecDeque<([u8; 20], sender handle, u64)>::retain_mut, !set.contains(k)
+0x5151e00 752 bytes, 744 equal outside 2 operands: BTreeMap<[u8; 20], (sender handle, u64)> ExtractIf::next, !set.contains(k)
+0x57f1d60 692 bytes, 652 equal outside 10 operands: VecDeque<(u64, row with an L1Map and a time)>::retain_mut calling an out-of-line expiry closure
+0x3877970 993 bytes, 933 equal outside 15 operands: BTreeMap<L1 vote action, tally> ExtractIf::next, drop done votes and votes 86400 s past their time
+0x3cea030 413 bytes, 377 equal outside 9 operands: L1Map<ValidatorL1VoteAction, tally>::retain, rows of 0x130 bytes (no shrink), predicate with two captures
+31 functions, 26008 bytes; {'byte_flips_rejected': 26008, 'omitted_operands_rejected': 253}
+(bodies.bin: 30 earlier bodies unchanged, one body appended for 0x3cea030)
+$ python3 tools/run_tests.py --only tests/test_bridge_i3917_retain_predicates_115.py
+test_packet_and_registry (test_bridge_i3917_retain_predicates_115.RetainPredicates.test_packet_and_registry) ... ok
+Ran 1 test in 1.294s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== 2026-12-23 bridge-p01: expire_votes rows (0x3877970, 0x3cea030) owner -> foundation (caller 0x422dbb0)
+$ python3 research/work-items/RE-001-i3917-bridge-retain-predicates/verify.py --write
+31 functions, 26008 bytes; {'byte_flips_rejected': 26008, 'omitted_operands_rejected': 253}
+$ python3 tools/run_tests.py --only tests/test_bridge_i3917_retain_predicates_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

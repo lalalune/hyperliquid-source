@@ -1,0 +1,52 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller sites 0x2a4f6d1 0x2a4f80c
+0x2b7c668 get 0x4716a30
+0x2b7c68e fail 0x64df498
+0x2b7c6bf malloc 0x64df480
+0x2b7c6d5 fail 0x64df498
+0x2b7c71c fold 0x294a930
+0x2b7c749 cleanup 0x23124e0
+0x2b7c751 _Unwind_Resume 0x63f0a50
+get eq return
+get ne above fail
+get ne bounded eq fold return
+get ne bounded ne malloc eq fail
+get ne bounded ne malloc ne fold return
+landing cleanup _Unwind_Resume
+0x18 get .text._ZN6reader5seams3get17h48bb7f79db310418E
+0x4c malloc malloc
+0x62 fail fail
+0xc2 fold .text._ZN6reader5seams4fold17h0d428e164aa65b2cE
+0xec fail fail
+0xfa cleanup .text._ZN6reader5seams7cleanup17h3778d1252d4daadaE
+0x102 _Unwind_Resume _Unwind_Resume
+target 262 b011b408b32f60ce6925e2502895704c6cb9b6e50ff345169ab0f2db49121c23 415741564154534883ec384889fb488dbea84600004889d6e8c3a3b9014885c074224c8b78104c89fe48c1e60648b9f8ffffffffffff7f4839ce762431ffff15042e960348c7030000000048c743080800000048c7431000000000e9820000004c8b70084885f674224989f44889f7ff15bb2d96034c89f94885c07515bf080000004c89e6ff15bd2d9603b80800000031c9496bf7384c01f648894c24084889442410488d4c241848c744241800000000488944243048894c242048c744242800000000488d5424204c89f7e80fe2dcff488b442418488943100f104424080f11034889d84883c4385b415c415e415fc34889c3488d7c2408e8925d79ff4889dfe8fa428703
+object 263 d91fd9a60551f1383079fc3a4375d67e002514dad977379f0b91a67dde93514e 415741564154534883ec384889fb488dbea84600004889d6e8000000004885c074464c8b60104d89e749c1e70648b9f8ffffffffffff7f4939cf0f87a70000004c8b70084d85ff74384c89ffff15000000004c89e14885c0752ebf080000004c89feff150000000048c7030000000048c743080800000048c7431000000000eb57b80800000031c9496bf4384c01f648894c24084889442410488d4c241848c744241800000000488944243048894c242048c744242800000000488d5424204c89f7e800000000488b442418488943100f104424080f11034889d84883c4385b415c415e415fc331ff4c89feff15000000004889c3488d7c2408e8000000004889dfe800000000
+rejected target flip 0x20
+rejected target flip 0x19
+rejected target flip 0x11
+rejected target flip 0x3a
+baseline
+test seams::empty_hit ... ok
+test seams::hit ... ok
+test seams::miss ... ok
+test seams::null_allocation ... ok
+test seams::unwind ... ok
+0x46a8
+test seams::empty_hit ... FAILED
+test seams::hit ... FAILED
+test seams::miss ... FAILED
+test seams::null_allocation ... FAILED
+test seams::unwind ... FAILED
+written = 0
+test seams::empty_hit ... FAILED
+test seams::hit ... FAILED
+test seams::miss ... ok
+test seams::null_allocation ... ok
+test seams::unwind ... FAILED
+fail(8, bytes)
+test seams::empty_hit ... ok
+test seams::hit ... ok
+test seams::miss ... ok
+test seams::null_allocation ... FAILED
+test seams::unwind ... ok

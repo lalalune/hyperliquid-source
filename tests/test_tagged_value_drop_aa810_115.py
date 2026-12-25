@@ -160,6 +160,18 @@ class TestUnwindCleanup(unittest.TestCase):
              ("twin", BUF + 0x20), ("dealloc", BUF, 2 << 5),
              ("dealloc", CHILD, 0x20)])
 
+    def test_box_self_raise_frees_box(self):
+        # The ("self", CHILD) effect is the recursive drop call:
+        # an emit raise there stands in for that call raising, so
+        # the box arm's landing pad must still free the 32-byte
+        # box before the exception propagates.
+        seen = []
+        emit = self.raising_emit(seen, ("self", CHILD))
+        with self.assertRaises(RuntimeError):
+            drop(Value(17, a=CHILD), heap_of({CHILD: Value(0)}), emit)
+        self.assertEqual(
+            seen, [("self", CHILD), ("dealloc", CHILD, 0x20)])
+
     def test_cleanup_raise_is_cleanup_panic(self):
         seen = []
 
@@ -238,6 +250,29 @@ class TestExactShapes(unittest.TestCase):
             drop(Value(17, a=CHILD), heap_of({CHILD: child}),
                  seen.append)
         self.assertEqual(seen, [("self", CHILD)])
+
+    def test_element_addresses_wrap_at_qword_width(self):
+        # Buffer near the top of the address space: element
+        # pointer arithmetic wraps modulo 2**64 in both the
+        # value-vector and pair-vector arms, cleanup included.
+        top = (1 << 64) - 1
+        self.assertEqual(
+            drop(Value(20, a=0, b=top - 0x10, c=2), EMPTY_HEAP),
+            [("twin", top - 0x10), ("twin", 0xF)])
+        self.assertEqual(
+            drop(Value(0x15, a=0, b=top - 0x10, c=2), EMPTY_HEAP),
+            [("twin", top - 0x10), ("twin", 0xF),
+             ("twin", 0x2F), ("twin", 0x4F)])
+        seen = []
+
+        def raising_emit(effect):
+            seen.append(effect)
+            raise RuntimeError("drop raised")
+
+        with self.assertRaises(CleanupPanic):
+            drop(Value(20, a=0, b=top - 0x10, c=2), EMPTY_HEAP,
+                 raising_emit)
+        self.assertEqual(seen, [("twin", top - 0x10), ("twin", 0xF)])
 
 if __name__ == "__main__":
     unittest.main()

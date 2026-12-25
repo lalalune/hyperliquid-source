@@ -1,0 +1,55 @@
+RE-010 #3919 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+verified visitor 0x23c6720 error helper 0x2cf1360
+verified visitor 0x3bdd5e0 error helper 0x45a8fe0
+node115-serde-mono3-vendored-crates-1deba10 fix_position 0x2cf8390 xref 0x1debabf e85cac5d00 call 0x23c6720
+CFG 101 instructions, final jmp
+rejected prior 0x2883770 and swapped 0x3bdd5e0
+equal 382 -> 385 / 385 residual [] candidate 9bb48e35ae8c454c6e706e2364439dca9a0c933d5143dfdd112d63fe23bc3643
+0x1deba40 49bc0026000001000000 movabs r12, 0x100002600
+0x1debac4 807c241801 cmp byte ptr [rsp + 0x18], 1
+0x1debac9 0f84b0000000 je 0x1debb7f
+0x1debada 7333 jae 0x1debb0f
+0x1debaef 4883ff3a cmp rdi, 0x3a
+0x1debaf3 7773 ja 0x1debb68
+0x1debaf5 490fa3fc bt r12, rdi
+0x1debaf9 7330 jae 0x1debb2b
+0x1debb0d 75db jne 0x1debaea
+0x1debb0f 48c7042403000000 mov qword ptr [rsp], 3
+0x1debb2b 4883ff3a cmp rdi, 0x3a
+0x1debb2f 7537 jne 0x1debb68
+0x1debb68 48c7042406000000 mov qword ptr [rsp], 6
+0x1debafb 49894628 mov qword ptr [r14 + 0x28], rax
+0x1debb36 49894628 mov qword ptr [r14 + 0x28], rax
+0x1debb26 c60307 mov byte ptr [rbx], 7
+Rust status + consumed bytes 2056 matched
+node115-serde-mono3-vendored-crates-1e21fc0 fix_position 0x2cf8390 xref 0x1e22089 e892465a00 call 0x23c6720
+CFG 72 instructions, final call
+rejected prior 0x2883770 and swapped 0x3bdd5e0
+equal 284 -> 287 / 291 residual [238, 239, 240, 241] candidate 4c1c19b78fe0a7672cd590e47731336f3b59206b5f2078630b2023547478b89b
+open lea rdx, [rip + 0x4601fce] ce1f6004
+node115-serde-mono3-vendored-crates-3f7f820 fix_position 0x4671240 xref 0x3f7f8cf e80cddc5ff call 0x3bdd5e0
+CFG 101 instructions, final jmp
+rejected prior 0x44622a0 and swapped 0x23c6720
+equal 381 -> 385 / 385 residual [] candidate 73140643c494480b593cd33f70a7d55a64ac26a5617b0d2a0a71e70f26e46efa
+0x3f7f850 49bc0026000001000000 movabs r12, 0x100002600
+0x3f7f8d4 807c241801 cmp byte ptr [rsp + 0x18], 1
+0x3f7f8d9 0f84b0000000 je 0x3f7f98f
+0x3f7f8ea 7333 jae 0x3f7f91f
+0x3f7f8ff 4883ff3a cmp rdi, 0x3a
+0x3f7f903 7773 ja 0x3f7f978
+0x3f7f905 490fa3fc bt r12, rdi
+0x3f7f909 7330 jae 0x3f7f93b
+0x3f7f91d 75db jne 0x3f7f8fa
+0x3f7f91f 48c7042403000000 mov qword ptr [rsp], 3
+0x3f7f93b 4883ff3a cmp rdi, 0x3a
+0x3f7f93f 7537 jne 0x3f7f978
+0x3f7f978 48c7042406000000 mov qword ptr [rsp], 6
+0x3f7f90b 49894628 mov qword ptr [r14 + 0x28], rax
+0x3f7f946 49894628 mov qword ptr [r14 + 0x28], rax
+0x3f7f936 c60307 mov byte ptr [rbx], 7
+Rust status + consumed bytes 2056 matched
+node115-serde-mono3-vendored-crates-3fbb170 fix_position 0x4671240 xref 0x3fbb239 e8a223c2ff call 0x3bdd5e0
+CFG 72 instructions, final call
+rejected prior 0x44622a0 and swapped 0x23c6720
+equal 283 -> 287 / 291 residual [238, 239, 240, 241] candidate 7925b13188a2c7d528b710b9c2c4de51c310001a801c5012a45d2c5ca0ad3deb
+open lea rdx, [rip + 0x24c3f56] 563f4c02

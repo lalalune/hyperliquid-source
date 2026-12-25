@@ -1,0 +1,27 @@
+import json
+import runpy
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-001-node115-p06-clearinghouse-drop'
+SHARD = ROOT / 'research/byte-windows/p06-clearinghouse-drop.json'
+
+
+class ClearinghouseDropTest(unittest.TestCase):
+    def test_bodies_against_target_and_corrupted_bodies(self):
+        census = runpy.run_path(str(PACKET / 'census.py'))
+        doc, blob = census['load']()
+        self.assertEqual(census['verify'](doc, blob), {'windows': 3, 'bytes': 2037, 'raw_equal': 1785})
+        self.assertEqual(census['self_test'](doc, blob), 3)
+
+    def test_shard_follows_the_census(self):
+        doc = json.loads((PACKET / 'census.json').read_text())
+        windows = json.loads(SHARD.read_text())['windows']
+        self.assertEqual([(w['start'], w['end'], w['id']) for w in windows], [(r['start'], r['end'], r['id']) for r in doc['records']])
+        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        self.assertIn(SHARD.relative_to(ROOT).as_posix(), registry['shards'])
+
+
+if __name__ == '__main__':
+    unittest.main()

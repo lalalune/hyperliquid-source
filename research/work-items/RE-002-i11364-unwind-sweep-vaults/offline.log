@@ -1,0 +1,65 @@
+base: 7dd8e863183a8e9dfac96c3a43526fdb8fbc7017
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults/verify.py --open
+53 open vaults windows
+6 RE-010-i3925-vaults-relationship
+6 RE-010-i3925-vaults-vec-placement
+4 RE-010-i3925-vaults-sub-writers
+3 RE-010-i3925-vaults-vault-pretty
+3 RE-010-i3925-vaults-borrowed-fields
+3 RE-007-node115-vaults-identity-batch-1
+2 RE-010-i3925-vaults-liquidator
+2 RE-001-i3925-sub-account-lookup-relocations
+2 RE-010-i3925-vaults-records
+2 RE-010-i3925-vaults-borrowed-f64
+2 RE-010-i3925-vaults-sub-rmp
+2 RE-010-i3925-vaults-tracker-json
+2 RE-010-i3925-vaults-tracker-twins
+2 RE-010-i3925-vaults-outer-rmp
+2 RE-010-i3925-vaults-json-state
+1 RE-010-i3925-vaults-snapshot-collector
+1 RE-001-node115-foundation-json-harness-neighbours
+1 RE-010-i3925-vaults-borrowed-parents
+1 RE-010-i3925-vaults-debug-tables
+1 RE-010-i3925-vaults-byte-seq
+1 RE-010-i3925-vaults-create-row
+1 RE-010-i3925-vaults-rename-exits
+1 RE-010-i3925-vaults-json-second-band
+1 RE-010-i3925-pvs-pretty
+1 RE-007-node115-vaults-identity-batch-5
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults/verify.py --rustc-open --cargo-open --jobs 3
+rustc-open: 6 standalone .rs files across open packets (jobs=3)
+  rustc progress: 6/6 (compiled=1, new_windows=0, new_equal=0)
+cargo-open: 10 unbuilt Cargo.toml crates (min_open=1, jobs=3)
+  [1/10] (3w RE-007-node115-vaults-identity-batch-1) research/work-items/RE-007-node115-vaults-identity-batch-1/harness: fn=3159 bound=4 +win=4 +eq=1 108s 
+  [2/10] (2w RE-002-i3929-rmp-address-address-seq) research/work-items/RE-002-i3929-rmp-address-address-seq/harness: fn=3379 bound=4 +win=8 +eq=8 113s 
+  [3/10] (1w RE-010-i3925-vaults-create-row) research/work-items/RE-010-i3925-vaults-create-row: fn=0 bound=0 +win=0 +eq=0 0s error: failed to parse manifest at `research/work-items/RE-0
+  [4/10] (1w RE-007-node115-vaults-identity-batch-9) research/work-items/RE-007-node115-vaults-identity-batch-9/harness: fn=3161 bound=1 +win=1 +eq=1 77s 
+  [5/10] (1w RE-001-i3925-vaults-holding-value) research/work-items/RE-001-i3925-vaults-holding-value/harness: fn=457 bound=2 +win=2 +eq=2 6s 
+  [6/10] (1w RE-001-i3925-p01-withdraw-gate) research/work-items/RE-001-i3925-p01-withdraw-gate/harness: fn=3176 bound=1 +win=1 +eq=1 62s 
+  [7/10] (1w RE-007-node115-vaults-identity-batch-3) research/work-items/RE-007-node115-vaults-identity-batch-3/harness: fn=454 bound=1 +win=0 +eq=0 5s 
+  [8/10] (1w RE-007-node115-vaults-identity-batch-4) research/work-items/RE-007-node115-vaults-identity-batch-4/harness: fn=444 bound=1 +win=1 +eq=1 5s 
+  [9/10] (1w RE-007-node115-vaults-identity-batch-5) research/work-items/RE-007-node115-vaults-identity-batch-5/harness: fn=450 bound=1 +win=1 +eq=0 5s 
+  [10/10] (1w RE-007-node115-vaults-identity-batch-6) research/work-items/RE-007-node115-vaults-identity-batch-6/harness: fn=457 bound=2 +win=2 +eq=2 7s 
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-vaults/verify.py
+14 windows rechecked against #115 (0 no longer registered vaults)
+{
+ "open.equal": {
+  "windows": 10,
+  "fde_bytes": 828,
+  "lsda_bytes": 309,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 4,
+  "fde_bytes": 308,
+  "lsda_bytes": 72,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

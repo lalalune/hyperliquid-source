@@ -460,3 +460,200 @@ fn real_selector_chain_matches_interpreted_node() {
         assert!(n > 0, "control {v:?} is not detected");
     }
 }
+
+/// Arm 21 through the dispatcher: each vote row of both chains as a D action (text = the row's key) from the voter,
+/// through `Admission::handle` with a tracker context (bypass byte and enabled byte set, as verify.py sets them).
+/// The reply, the entry count and the entry must be the interpreted node's.
+fn arm21_disagreements(table: &str, skip_validator_check: bool, enabled: bool) -> Vec<String> {
+    use action_dispatch::aliases::{AliasTable, Overrides};
+    use action_dispatch::checks::TradingState;
+    use action_dispatch::l1_vote::{VoteContext, VoteKey, VoteStaking, VoteTracker};
+    use action_dispatch::selection::{ActionView, Admission, HandlerContext, HandlerResult};
+    let time = TrackerTime {
+        days: 739_604,
+        secs: 45_296,
+        nanos: 789_000_000,
+    };
+    let mut bad = vec![];
+    let mut sc: Option<(Live, VoteTracker<VoteKey>)> = None;
+    for line in table.lines().skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[2] == "setup" {
+            let l = live(f[3]);
+            let tracker = VoteTracker {
+                tracked: BTreeMap::new(),
+                signer_fraction: l.second,
+                enabled,
+            };
+            sc = Some((l, tracker));
+            continue;
+        }
+        let (l, tracker) = sc.as_mut().unwrap();
+        if f[3] == "edit" {
+            let (kind, arg) = f[2].split_once(':').unwrap();
+            let (who, val) = arg.split_once('=').unwrap_or((arg, arg));
+            match kind {
+                "cap" => l.cap = cap(arg),
+                "stake" => {
+                    l.delegations.active_stakes.insert(address(who), stake(val));
+                }
+                "self" => {
+                    let owner = address(who);
+                    l.delegations.user_delegations.insert(
+                        owner,
+                        BTreeMap::from([(owner, self_delegation(val.parse().unwrap()))]),
+                    );
+                }
+                _ => panic!("{line}"),
+            }
+            continue;
+        }
+        let (who, key) = f[2].split_once(':').unwrap();
+        let text = key.as_bytes();
+        let context = HandlerContext {
+            l1_vote: Some(VoteContext {
+                tracker: std::mem::take(tracker).into(),
+                staking: VoteStaking {
+                    state: l.state.clone(),
+                    delegations: l.delegations.clone(),
+                    live_limit: l.cap,
+                    signer_set: l.signer_set.clone(),
+                    validators: BTreeSet::new(),
+                    skip_validator_check,
+                },
+                time,
+            }),
+            ..HandlerContext::default()
+        };
+        let mut d = [0u8; 0xb8];
+        d[..8].copy_from_slice(&(0x86u64 + 21).to_le_bytes());
+        d[8..0x10].copy_from_slice(&NICHE_BASE.to_le_bytes());
+        d[0x10..0x18].copy_from_slice(&(text.len() as u64).to_le_bytes());
+        d[0x20..0x28].copy_from_slice(&(text.len() as u64).to_le_bytes());
+        let action = ActionView {
+            strings: &[(0x10, text)],
+            ..ActionView::inline(&d)
+        };
+        let mut accounts = action_dispatch::accounts::AccountState::default();
+        let (overrides, restricted, selector) =
+            (BTreeMap::new(), BTreeSet::new(), Default::default());
+        let mut state = TradingState::default();
+        let mut gate = Admission {
+            overrides: Overrides::Tree(&overrides),
+            aliases: AliasTable {
+                rows: &[],
+                controls: &[],
+                buckets: &[],
+                seeds: [0, 0],
+            },
+            restricted: &restricted,
+            selector: &selector,
+            state: &mut state,
+            accounts: &mut accounts,
+        };
+        let got = gate.handle(
+            action,
+            address(who),
+            &context,
+            |va, _| panic!("unexpected resolver {va:#x}"),
+            |_| (),
+        );
+        let result = match got {
+            Ok(HandlerResult::DigestVote { selected: false }) => "ok:0".to_string(),
+            Ok(HandlerResult::Forwarded(())) => "ok:1".to_string(),
+            Err(DispatchError::Rejected(w)) => format!("err:{w:#x}"),
+            other => format!("{other:?}"),
+        };
+        *tracker = context.l1_vote.unwrap().tracker.into_inner();
+        let entry = tracker.tracked.get(&VoteKey::D(text.to_vec()));
+        let ok = result == f[3]
+            && tracker.tracked.len().to_string() == f[4]
+            && match entry {
+                None => f[5] == "-" && f[6] == "-",
+                Some(e) => entry_matches(e, f[5]) && round_text(&e.round) == f[6],
+            };
+        if !ok {
+            bad.push(format!("{}/{}", f[0], f[1]));
+        }
+    }
+    bad
+}
+
+#[test]
+fn arm21_dispatch_replays_both_interpreted_chains() {
+    for table in [CHAIN, SELECTORS] {
+        assert_eq!(arm21_disagreements(table, true, true), Vec::<String>::new());
+        // Wiring controls: without the bypass (empty validator set at +0x2d8) or with the tracker disabled, every
+        // vote is refused with 0x98 and the rows that record disagree.
+        assert!(!arm21_disagreements(table, false, true).is_empty());
+        assert!(!arm21_disagreements(table, true, false).is_empty());
+    }
+}
+
+/// The keys arm 21 builds from the action (vote offsets + 8): P and G with the same text and flag are separate
+/// entries, Q and E read their inline fields, and an O vote is forwarded unrecorded.
+#[test]
+fn arm21_vote_keys_from_action_bytes() {
+    use action_dispatch::l1_vote::{vote_key, VoteKey};
+    use action_dispatch::selection::ActionView;
+    let key = |word: u64, fill: &dyn Fn(&mut [u8; 0xb8]), text: &[u8]| {
+        let mut d = [0u8; 0xb8];
+        d[..8].copy_from_slice(&(0x86u64 + 21).to_le_bytes());
+        d[8..0x10].copy_from_slice(&word.to_le_bytes());
+        fill(&mut d);
+        let strings = [(0x10, text)];
+        let action = ActionView {
+            strings: &strings,
+            ..ActionView::inline(&d)
+        };
+        vote_key(&action).unwrap()
+    };
+    let with_text = |d: &mut [u8; 0xb8]| {
+        d[0x20..0x28].copy_from_slice(&3u64.to_le_bytes());
+        d[0x28] = 1;
+        d[0x28..0x3c].copy_from_slice(&[0x77; 20]);
+    };
+    let t = b"abc".to_vec();
+    assert_eq!(
+        key(NICHE_BASE, &with_text, b"abc"),
+        Some(VoteKey::D(t.clone()))
+    );
+    assert_eq!(
+        key(NICHE_BASE + 2, &with_text, b"abc"),
+        Some(VoteKey::C(t.clone(), [0x77; 20]))
+    );
+    assert_eq!(
+        key(NICHE_BASE + 3, &with_text, b"abc"),
+        Some(VoteKey::P(t.clone(), true))
+    );
+    assert_eq!(
+        key(NICHE_BASE + 4, &with_text, b"abc"),
+        Some(VoteKey::G(t.clone(), true))
+    );
+    let q = |d: &mut [u8; 0xb8]| {
+        d[0x10] = 1;
+        d[0x11..0x25].copy_from_slice(&[0x42; 20]);
+    };
+    assert_eq!(
+        key(NICHE_BASE + 1, &q, b""),
+        Some(VoteKey::Q([0x42; 20], true))
+    );
+    let e = |d: &mut [u8; 0xb8]| {
+        d[0x10..0x18].copy_from_slice(&7u64.to_le_bytes());
+        for (i, at) in [0x18, 0x2c, 0x40, 0x54].into_iter().enumerate() {
+            d[at..at + 20].copy_from_slice(&[i as u8 + 1; 20]);
+        }
+    };
+    assert_eq!(
+        key(NICHE_BASE + 6, &e, b""),
+        Some(VoteKey::E {
+            token: 7,
+            technical_staker: [1; 20],
+            treasury_staker: [2; 20],
+            treasury_evm_address: [3; 20],
+            evm_rebalance_contract: [4; 20],
+        })
+    );
+    assert_eq!(key(3, &|_| (), b""), None);
+    assert_eq!(key(NICHE_BASE + 5, &|_| (), b""), None);
+}

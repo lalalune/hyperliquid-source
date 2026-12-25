@@ -101,3 +101,7 @@ variant bodies:
             gone.extend(removed.into_iter().flatten());
             active && !agents.is_empty()
         });
+
+$ python3 -B research/work-items/RE-010-node115-agent-prune-retain/verify.py   (2026-12-22: require() shim passes bool(ok), byte_progress.require takes an exact bool since bad2042874)
+[1, 366, 338, 338]
+{"matched_in_order": 182, "rebuild_bytes": 991, "rebuild_instructions": 256, "target_bytes": 984, "target_instructions": 256}

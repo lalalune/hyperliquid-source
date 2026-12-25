@@ -1,0 +1,88 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+Two separate locked graphs, final bin with -C save-temps
+wd
+c7527cec4ee69a4b214c9470a36f3daa64cee22e12794cc71c56599c1a2c5270  Cargo.lock
+e97dfbdd8595c4d93ec2f107f3e3c3c499e046a018d497f636d05b66be301eb3  Cargo.toml
+5a6e112f37cb2773cf86da5c34367e193e895f1ea8267f37c34df25bbb82ed91  bin_alloy/Cargo.toml
+c6e061015cd393931fcc2744f585e40f9d908a4cc9f857ae21e49e7406065ef6  lib_alloy/Cargo.toml
+100d59aa0ba7e3c36afc4e6677b5f5a910aeeacf21c7a8c11b87d53a7e197519  bin_alloy/src/main.rs
+4b4bfd2559cb39628af0675661c1f50f2d112ce8496691f0c94e067ba763fc37  lib_alloy/src/lib.rs
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.0
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-eip7702 v0.6.3
+   Compiling alloy-eip2930 v0.2.3
+   Compiling alloy-consensus v2.1.1
+warning: `hl_i3929_alloy_lib` (lib) generated 4 warnings
+    Finished `release` profile [optimized] target(s) in 3m 59s
+al
+6f0da94d28413a23ee4a90097bfab14539167cb0eda6bcc484b5a438f90e677a  Cargo.lock
+8fabc75633601da88953e4de37b4326c1f5308eb1857aa60c4a2066cc0937549  Cargo.toml
+0fecc1b28c6d2fde6da49867161d06d24bd012aba4e81173d7117483bf26cbc8  bin_alloy/Cargo.toml
+ff46004a1f40314af1dde0311594bb229c062e483b46dc4b42ce24ec58171532  lib_alloy/Cargo.toml
+8737087e452bb3c1623c9982995b28c7d4f647aeef183701dfbe491fc6696675  bin_alloy/src/main.rs
+635eb61cb1ed6fc8082c399e2bd865be724d166e917c41b8d18cfad4ad79f4c2  lib_alloy/src/lib.rs
+   Compiling ruint v1.21.1
+   Compiling alloy-rlp v0.3.16
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-eip7702 v0.6.4
+   Compiling alloy-eip2930 v0.2.4
+   Compiling alloy-consensus v2.1.1
+warning: `hl_i3929_alloy_lib` (lib) generated 4 warnings
+    Finished `release` profile [optimized] target(s) in 3m 35s
+trie_bytes_14290c0 531 -> 563 / 563 fields 8 remaining []
+trie_u64_1429380 521 -> 529 / 529 fields 2 remaining []
+trie_u128_14295a0 536 -> 544 / 544 fields 2 remaining []
+trie_wide_14297c0 694 -> 714 / 714 fields 5 remaining []
+trie_authorizations_1429a90 880 -> 904 / 904 fields 6 remaining []
+trie_delegated_1429e20 2636 -> 2700 / 2700 fields 16 remaining []
+trie_bytes_142bbe0 531 -> 563 / 563 fields 8 remaining []
+trie_u64_142bea0 521 -> 529 / 529 fields 2 remaining []
+trie_u128_142c0c0 536 -> 544 / 544 fields 2 remaining []
+trie_wide_142c2e0 694 -> 714 / 714 fields 5 remaining []
+trie_slots_142c5b0 995 -> 1019 / 1019 fields 6 remaining []
+trie_blob_142c9b0 1735 -> 1795 / 1795 fields 15 remaining []
+trie_bytes_142df30 531 -> 563 / 563 fields 8 remaining []
+trie_u64_142e1f0 521 -> 529 / 529 fields 2 remaining []
+trie_u128_142e410 536 -> 544 / 544 fields 2 remaining []
+trie_wide_142e630 694 -> 714 / 714 fields 5 remaining []
+trie_access_142e900 2585 -> 2649 / 2649 fields 16 remaining []
+trie_bytes_14304b0 531 -> 563 / 563 fields 8 remaining []
+trie_u64_1430770 521 -> 529 / 529 fields 2 remaining []
+trie_access_1430990 2585 -> 2649 / 2649 fields 16 remaining []
+trie_txhash_14326a0 467 -> 531 / 531 fields 16 remaining []
+trie_signing_1432bd0 332 -> 348 / 348 fields 4 remaining []
+trie_u64_1432d50 521 -> 529 / 529 fields 2 remaining []
+trie_short_14367d0 661 -> 681 / 681 fields 5 remaining []
+trie_withdrawals_1439bc0 2572 -> 2712 / 2712 fields 36 remaining []
+trie_growblob_143af10 83 -> 88 / 88 fields 2 remaining []
+trie_short_143c180 661 -> 681 / 681 fields 5 remaining []
+trie_authorization_143c5e0 2417 -> 2457 / 2457 fields 10 remaining []
+trie_growslots_14502d0 83 -> 88 / 88 fields 2 remaining []
+Original 27111 linked 27973 / 27973 no exclusions
+RELA types [(2, 27), (4, 39), (9, 152)] same candidates under 00 and ff
+Rejected 27973 byte flips, 58 shifted starts, 218 displaced fields, 30 alternative destinations
+2f371c8999fff132ed891f93e26abcd2af55a6fdb910bd90dfea3ec485ccc676 input.bin
+426f2c523af82403aa4a52e9783a32ab8324b841e0932aaa173dca06d329a19c linked.bin
+e5c07670255330a61c0ab8878093153f10d2870d41883c05286e93d01f044349 links.json
+1e0bab7ec39ea27cf038090a4f5add1f4f2c967d2409eddc7c19d254fe19b248  dc1/placed/normal
+3cb500803d405df191f6b7b448398d3868b197e2a75cc107fa8c4c734d4511c0  dc1/pool/normal
+9697ab699af47dca561d14e23dd1215452c0b30761bdc3922ac277f4c23930aa  dc1/placed/shift
+657e5879ea15aaeb031ae30a62bb641ff0ff413de02deec81099eea2ba4ec9cd  dc1/raw-symbols.json
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for this proposal and all eight link packets
+decoders {'bytes': 27973, 'raw_equal_bytes': 27973, 'relocation_bytes': 0, 'non_relocation_bytes': 27973, 'equal_non_relocation_bytes': 27973, 'windows': 29, 'raw_equal_windows': 29, 'relocation_qualified_windows': 29}
+Archive chains [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 3, 2, 2, 3]
+eight {'bytes': 186609, 'raw_equal_bytes': 186609, 'relocation_bytes': 0, 'non_relocation_bytes': 186609, 'equal_non_relocation_bytes': 186609, 'windows': 139, 'raw_equal_windows': 139, 'relocation_qualified_windows': 139}
+Archive chains [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 3, 2, 3, 2, 3, 4, 3, 3, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]

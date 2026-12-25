@@ -3,7 +3,7 @@
 
 use std::hint::black_box;
 
-use crate::qty::SignedNtl;
+use crate::qtys::SignedNtl;
 
 /// Optional adjustment: a flag and the amount at `+0x08`.
 #[repr(C)]
@@ -26,7 +26,7 @@ pub struct Excess<'a> {
 
 impl Excess<'_> {
     fn total(&self) -> u64 {
-        let total = SignedNtl(i64::try_from(*self.ntl).unwrap()) + self.adjustment.value();
+        let total = SignedNtl::from_unsigned(*self.ntl) + self.adjustment.value();
         total.0.max(0) as u64
     }
 }

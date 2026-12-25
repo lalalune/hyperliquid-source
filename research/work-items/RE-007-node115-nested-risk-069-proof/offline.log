@@ -1,0 +1,17 @@
+RE-007 #3916 nested-risk-069 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE 0x12a5080 0x4473d10+13269 instructions=2575 sha256=31333cd99fd618320ec49b1d8ade330be707c538f05f7f2bc8e63752896ac6fc
+FDE 0xe4ef18 0x3beb700+626 instructions=152 sha256=fea574e8264076e7e4fd7a71576f5c6444a209a270ff148aec8528713e8fe983
+FDE 0xe4ef68 0x3beb980+994 instructions=239 sha256=dc0fa79ea0f26ce952051901ca3051f87e43242681eaaaf550c585d2c6eaf7ad
+FDE 0x126bde4 0x3db8470+1299 instructions=293 sha256=6a2040950658148ec03b88f7806e0330974c3537a9fb6484e118b5618b25c907
+FDE 0xec33d4 0x44dcf80+548 instructions=138 sha256=ad8ab2d7a8ea91768150a9e518a7d2a6ccc01e88899656662f15b4469588b0e2
+RELATIVE 0x64e6d20 -> 0x3beb980
+RELATIVE 0x64e8bb0 -> 0x3beb700
+A totals @3beb7cf -> available A[0]-A[1]; B totals @447494b -> sret owner+0x50
+CFG instructions owner/cross/collector/leaf 80 32 37 84
+ctx+0x8 -> owner+0x230 <- B[2]
+ctx+0x18 -> owner+0x3f8 <- A[0]-A[1]
+ctx+0x20 -> owner+0x1e0 <- B[0]
+{'total': 'B[2]', 'scale': 'A[0]-A[1]', 'acc': 'B[0]'}
+REJECT producer mismatch
+REJECT capture mismatch

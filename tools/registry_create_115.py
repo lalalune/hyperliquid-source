@@ -30,9 +30,9 @@ Behaviour, pinned from the node #115 binary
     +0x01, severity u8 +0x02, msg char* +0x08}; the message is
     msg1, or msg1 + ": " + msg2 when the second string is
     non-empty. The translator reports three failures this way:
-    no factory -> code 3, "Could not load to Statistics";
+    no factory -> code 3, "Could not load Statistics";
     creator returned null with an empty error string -> code 4,
-    "Could not load to Statistics"; creator returned null with
+    "Could not load Statistics"; creator returned null with
     a message -> code 4, that message; creator returned a
     non-null pointer without installing it in the slot ->
     code 4, "Cannot make a shared Statistics from unguarded
@@ -101,7 +101,7 @@ TYPE_KEY_HASH = 0xD971F53C71278410
 NOT_SUPPORTED = 3
 INVALID_ARGUMENT = 4
 
-MSG_COULD_NOT_LOAD = "Could not load to Statistics"
+MSG_COULD_NOT_LOAD = "Could not load Statistics"
 MSG_UNGUARDED = "Cannot make a shared Statistics from unguarded one "
 
 MASK64 = (1 << 64) - 1
@@ -172,7 +172,8 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
-        return self.code == 0
+        # host.txt 0x60779b4 / translator.txt 0x6076c2e: cmpb $0x0,0x30(%rsp) / 0x40(%rsp)
+        return (self.code & 0xFF) == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -189,54 +190,67 @@ class Status:
 def submatch(mode, pattern, query, pos):
     """Sub-pattern matcher 0x61f8280 (re-shipped from #3386).
 
-    Consumes one token from ``query`` starting at ``pos`` and
-    returns the position after it, or -1 on failure. ``pattern``
-    is the 0x28-byte record's string field; ``mode`` is its +0x20
-    field: 2 = literal substring, 3 = integer, 4 = float, any
-    other value = find the pattern text first.
+    Matches the segment of ``query`` starting at ``pos`` followed by
+    the separator ``pattern`` and returns the position immediately
+    after ``pattern``, or -1 on failure:
+      * 0x61f8290..0x61f8297: refuse when ``pos + len(pattern) > len(query)``.
+      * mode == 2 (literal, 0x61f83b8..0x61f840b): compare ``pattern``
+        at ``pos`` and return ``pos + len(pattern)`` (does not require
+        EOF).
+      * mode != 2 (0x61f82af..0x61f83a8): locate the separator starting
+        at ``pos + 1`` (``pos + 1`` directly when ``pattern == ""``,
+        else ``query.find(pattern, pos + 1)``), then validate
+        ``query[pos:found]`` as an integer (mode 3), float (mode 4), or
+        non-empty wildcard token (any other mode) and return
+        ``found + len(pattern)``.
     """
-    if pos > len(query):
+    if pos < 0 or pos + len(pattern) > len(query):
         return -1
     if mode == 2:
         if query[pos:pos + len(pattern)] != pattern:
             return -1
-        end = pos + len(pattern)
-        if end != len(query):
+        return pos + len(pattern)
+    if not pattern:
+        found = pos + 1
+    else:
+        found = query.find(pattern, pos + 1)
+        if found == -1:
             return -1
-        return end
     if mode == 3:
-        i = pos
-        if i < len(query) and query[i] == "-":
-            i += 1
-        start = i
-        while i < len(query) and "0" <= query[i] <= "9":
-            i += 1
-        if i == start:
+        if pos >= len(query) or found > len(query):
             return -1
-        return i
-    if mode == 4:
-        i = pos
-        if i < len(query) and query[i] == "-":
+        i = pos + 1 if query[pos] == "-" else pos
+        if i >= found:
+            return -1
+        while i < found:
+            ch = query[i]
+            if not ("0" <= ch <= "9"):
+                return -1
             i += 1
+        return found + len(pattern)
+    if mode == 4:
+        if pos >= len(query) or found > len(query):
+            return -1
+        i = pos + 1 if query[pos] == "-" else pos
+        if i >= found:
+            return -1
         digits = 0
         seen_dot = False
-        while i < len(query):
+        while i < found:
             ch = query[i]
-            if "0" <= ch <= "9":
-                digits += 1
-                i += 1
-            elif ch == "." and not seen_dot:
+            if ch == ".":
+                if seen_dot:
+                    return -1
                 seen_dot = True
-                i += 1
+            elif "0" <= ch <= "9":
+                digits += 1
             else:
-                break
-        if digits == 0:
+                return -1
+            i += 1
+        if digits <= 0:
             return -1
-        return i
-    found = query.find(pattern, pos)
-    if found == -1:
-        return -1
-    return submatch(3, pattern, query, found + len(pattern))
+        return found + len(pattern)
+    return found + len(pattern)
 
 
 def _field(obj, name):
@@ -289,14 +303,48 @@ class PatternEntry:
             return bool(_field(self, "flag")) and pattern == query
         if _field(self, "offset") + prefix_len > len(query):
             return False
-        if len(pattern) > prefix_len or not query.startswith(pattern):
+        if len(pattern) != prefix_len or not query.startswith(pattern):
             return False
+        # 0x61f84d6: first sub_pattern's separator is always matched
+        # literally (mode 2); 0x61f84f6 loads the previous entry's
+        # +0x20 mode for the next separator, and the final entry's mode
+        # validates the trailing suffix query[pos:] at 0x61f8598..0x61f866e.
         pos = prefix_len
-        for mode, text in _field(self, "sub_patterns"):
+        mode = 2
+        for entry_mode, text in _field(self, "sub_patterns"):
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
-        return pos == len(query)
+            mode = entry_mode
+        if mode == 2:
+            return pos == len(query)
+        if pos > len(query):
+            return False
+        if pos == len(query) and mode != 0:
+            return False
+        if mode == 3:
+            i = pos + 1 if pos < len(query) and query[pos] == "-" else pos
+            if i >= len(query):
+                return False
+            for ch in query[i:]:
+                if not ("0" <= ch <= "9"):
+                    return False
+            return True
+        if mode == 4:
+            i = pos + 1 if pos < len(query) and query[pos] == "-" else pos
+            digits = 0
+            seen_dot = False
+            for ch in query[i:]:
+                if ch == ".":
+                    if seen_dot:
+                        return False
+                    seen_dot = True
+                elif "0" <= ch <= "9":
+                    digits += 1
+                else:
+                    return False
+            return digits > 0
+        return True
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""
@@ -313,6 +361,33 @@ class PatternEntry:
         return _field(self, "name")
 
 
+def _shard_bits_for(hardware_concurrency):
+    """Shard-bit count chosen by 0x60716d0 (0x60716fc..0x6071713).
+
+    hardware_concurrency() returns an unsigned 32-bit dword in %eax, which
+    0x60716fc..0x6071713 compares as signed int32:
+    - int32(%eax) <= 8 (including 0x80000000..0xffffffff) -> 3 bits (8 shards).
+    - 9..0x40000000 -> smallest bits in 4..30 with (1 << bits) >= int32.
+    - 0x40000001..0x7fffffff -> 32-bit shl/jl loop never terminates;
+      raises ValueError.
+    """
+    if type(hardware_concurrency) is not int or hardware_concurrency < 0:
+        raise ValueError("hardware_concurrency must be a non-negative exact int")
+    hw32 = hardware_concurrency & 0xFFFFFFFF
+    signed = hw32 - (1 << 32) if hw32 >= 0x80000000 else hw32
+    if signed <= 8:
+        return 3
+    if signed > 0x40000000:
+        raise ValueError(
+            "hardware_concurrency %#x does not terminate in 0x6071708..0x6071713"
+            % hw32
+        )
+    bits = 4
+    while (1 << bits) < signed:
+        bits += 1
+    return bits
+
+
 class StatisticsImpl:
     """The 0x70-byte object built by ctor 0x6071a00 (from #3386)."""
 
@@ -324,7 +399,7 @@ class StatisticsImpl:
         self.name = name
         self.shared_slot = None
         self.mutex_locked = False
-        self.shard_bits = 3 if hardware_concurrency <= 8 else 4
+        self.shard_bits = _shard_bits_for(hardware_concurrency)
         self.shard_count = 1 << self.shard_bits
         self.destroyed = False
         self.deleted_size = None
@@ -339,13 +414,18 @@ class StatisticsImpl:
         self.shared_slot = None
 
 
+def _is_null_qword(value):
+    # 0x60778f4 / 0x60779e0 / 0x6077a38 / 0x6077adb: test %reg,%reg; je.
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def delete_object(obj):
     """The translator tail (0x6076cfb) / creator (0x6071bec) disposal:
     when the object's vtable slot 1 (deleting destructor) is
     0x6071040, call dtor 0x6070ea0 then sized delete 0x70; else
     call the virtual deleting destructor. Either way the object
     is destroyed; the size is recorded for the fast path."""
-    if obj is None:
+    if _is_null_qword(obj):
         return
     if _field(obj, "vptr") == STATISTICS_IMPL_VPTR:
         obj.destroy()
@@ -375,13 +455,31 @@ class CountedPtr:
         self.destroyed = False
 
     def release(self):
-        self.use_count = _field(self, "use_count") - 1
-        if _field(self, "use_count") == 0:
+        use = _field(self, "use_count") & 0xFFFFFFFF
+        weak = _field(self, "weak_count") & 0xFFFFFFFF
+        # 0x6077bbb / 0x6071c2b: packed (1, 1) == 0x100000001 fast-path zeroing before dispose.
+        if ((weak << 32) | use) == 0x100000001:
+            self.use_count = 0
+            self.weak_count = 0
+            on_dispose = getattr(self, "on_dispose", None)
+            if on_dispose is not None:
+                on_dispose(self)
             self.dispose()
-            self.destroy()
+            self.destroyed = True
+            return
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        if use == 1:
+            on_dispose = getattr(self, "on_dispose", None)
+            if on_dispose is not None:
+                on_dispose(self)
+            self.dispose()
+            post_weak = _field(self, "weak_count") & 0xFFFFFFFF
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
+                self.destroyed = True
 
     def dispose(self):
-        if _field(self, "obj") is not None \
+        if not _is_null_qword(_field(self, "obj")) \
                 and not _field(self, "disposed"):
             self.disposed = True
             delete_object(_field(self, "obj"))
@@ -491,7 +589,7 @@ class RegistryMap:
         hash-bucket walk (hash, length, memcmp)."""
         if self.element_count <= LINEAR_WALK_LIMIT:
             node = self.before_begin
-            while node is not None:
+            while not _is_null_qword(node):
                 if node["key_len"] == len(key) and node["key"] == key:
                     return node
                 node = node["next_list"]
@@ -499,7 +597,7 @@ class RegistryMap:
         h = hash_bytes(key)
         bucket = h % self.bucket_count
         node = self.buckets[bucket]
-        while node is not None:
+        while not _is_null_qword(node):
             if node["hash"] == h and node["key_len"] == len(key) \
                     and node["key"] == key:
                 return node
@@ -577,6 +675,13 @@ class Registry:
         self.entries.append(entry)
 
 
+def _is_null_manager(manager):
+    """The manager qword the find and the translator test for zero
+    (0x607676f, 0x607679e, 0x6076b69)."""
+    return manager is None or (type(manager) is int
+                               and manager & MASK64 == 0)
+
+
 class FoundFactory:
     """The 32-byte find result: {functor[16] +0x00, manager
     +0x10, creator +0x18}. manager None means not found."""
@@ -588,7 +693,7 @@ class FoundFactory:
 
     @property
     def found(self):
-        return _field(self, "manager") is not None
+        return not _is_null_manager(_field(self, "manager"))
 
 
 def find_factory(registry, name, type_key=TYPE_KEY):
@@ -597,7 +702,9 @@ def find_factory(registry, name, type_key=TYPE_KEY):
     look the type key up in the map; the first FactoryEntry whose
     pattern Matches the name wins and its functor is cloned
     (manager op 2, a no-op for the stateless lambda) into the
-    result. No match recurses into the parent; no parent at all
+    result. A matching entry whose manager is null leaves the
+    result empty and moves on to the next vector entry, without
+    trying the rest of this one. No match recurses into the parent; no parent at all
     returns a zeroed result (manager None)."""
     if registry is None:
         return FoundFactory()
@@ -611,6 +718,11 @@ def find_factory(registry, name, type_key=TYPE_KEY):
                     continue
                 for factory in factories:
                     if factory.matches(name):
+                        # 0x607676f/0x6076772: a null manager skips
+                        # the clone, so 0x607679e finds the result
+                        # empty and 0x60767ab steps the vector.
+                        if _is_null_manager(_field(factory, "manager")):
+                            break
                         # Clone the functor (op 2, no-op) into a
                         # fresh 16-byte slot; copy manager+creator.
                         manager_call(2, [None],
@@ -641,14 +753,18 @@ def create_by_name(registry, name, shared_slot):
     exception propagates."""
     found = find_factory(registry, name)
     if not found.found:
-        # No factory: code 3, "Could not load to Statistics".
+        # No factory: code 3, "Could not load Statistics".
         return Status.build(NOT_SUPPORTED, 0, MSG_COULD_NOT_LOAD, name)
     slot = PtrSlot()
     err_string = [""]
     try:
         returned = _field(found, "creator")(
             _field(found, "functor"), name, slot, err_string)
-    except Exception:
+    except BaseException:
+        # A creator that raises after installing an object has
+        # it disposed on every unwind, not only Exception
+        # subclasses: a KeyboardInterrupt/SystemExit leaked
+        # the installed object.
         left = slot.get()
         if left is not None:
             delete_object(left)

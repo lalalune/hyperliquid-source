@@ -172,6 +172,16 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn(row['id'], splits)
                 splits[row['id']] = (row, str((packet / 'linked-comparison.json').relative_to(ROOT)))
         for w in self.registry['windows']:
+            if w['id'] == 'node115-rsc-458c2b0':
+                # Replay the exact voter-map deque drop and the earlier partial import placement.
+                self.assertEqual(w['evidence'], 'research/work-items/RE-010-node115-i3917-step2-b/records.json')
+                prior = w['prior_candidate']
+                for key in ('id', 'start', 'end', 'target', 'dependency', 'component', 'target_body_sha256'):
+                    self.assertEqual(w[key], prior[key])
+                self.assertIsNone(w['relocations'])
+                self.assertTrue(self.check_placement(w))
+                self.assertFalse(self.check_placement(prior, raw_bytes=242))
+                w = prior
             if w['id'] == 'node115-gossip-dep-child-status-5135900':
                 # The queue iterator completed the intermediate gossip candidate.
                 self.assertEqual(w['evidence'], 'research/work-items/'
@@ -659,7 +669,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertEqual(sha(body), source['body_sha256'], va)
                 self.assertNotEqual(len(body), w['end'] - w['start'], va)
                 continue
-            if w['start'] == 0x38dfb50:
+            if w['start'] == 0x38dfb50 and w['evidence'] == 'research/work-items/RE-007-risk-builtin-tier-aligned/records.json':
                 # 0d98c52448 (#3916) registered the built-in tier initializer as a partial
                 # first-party comparison; reproduce the residual its packet records.
                 self.assertEqual(w['evidence'], 'research/work-items/RE-007-risk-builtin-tier-aligned/records.json')
@@ -677,6 +687,49 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                     self.assertEqual(result[key], packet['comparison'][key], key)
                 self.assertFalse(result['relocation_qualified'])
                 continue
+            if (isinstance(w.get('relocations'), dict)
+                    and w['relocations'].get('pointer', [None])[0] == 'records'
+                    and len(w['relocations']['pointer']) == 3
+                    and w['relocations']['pointer'][2] == 'relocations'):
+                rec_path = w['relocations']['path']
+                rec_idx = w['relocations']['pointer'][1]
+                doc = json.loads(self.pinned_bytes(rec_path))
+                rec = doc['records'][rec_idx]
+                comp = rec.get('comparison') if isinstance(rec.get('comparison'), dict) else (
+                    doc.get('comparison') if len(doc['records']) == 1 and isinstance(doc.get('comparison'), dict) else None
+                )
+                is_recorded_partial = bool(rec.get('non_relocation_difference_offsets')) or (
+                    comp is not None and (
+                        comp.get('equal_outside_relocations') is False
+                        or comp.get('relocation_qualified') is False
+                        or bool(comp.get('non_relocation_difference_offsets'))
+                    )
+                )
+                if is_recorded_partial:
+                    # Documented unmatched same-extent partial candidate (e.g. 0x51f8a10, 0x2e32e60):
+                    # authenticate pinned source/target bodies and reproduce the exact recorded residual.
+                    self.assertEqual((rec['start'], rec['end']), (w['start'], w['end']), va)
+                    size = w['end'] - w['start']
+                    source = w['source']
+                    body = self.pinned_bytes(source['path'])[source.get('offset', 0):source.get('offset', 0) + size]
+                    self.assertEqual((sha(body), rec['source_body_sha256']), (source['body_sha256'],) * 2)
+                    target = self.read(w['start'], size)
+                    self.assertEqual(sha(target), w['target_body_sha256'])
+                    result = byte_progress.compare(body, target, rec['relocations'])
+                    if 'raw_equal_bytes' in rec:
+                        self.assertEqual(result['raw_equal_bytes'], rec['raw_equal_bytes'], va)
+                    if 'non_relocation_difference_offsets' in rec:
+                        self.assertEqual(result['non_relocation_difference_offsets'], rec['non_relocation_difference_offsets'], va)
+                    if comp is not None:
+                        if 'raw_equal_bytes' in comp:
+                            self.assertEqual(result['raw_equal_bytes'], comp['raw_equal_bytes'], va)
+                        if 'differing_bytes' in comp:
+                            self.assertEqual(len(result['non_relocation_difference_offsets']), comp['differing_bytes'], va)
+                        if 'non_relocation_difference_offsets' in comp:
+                            self.assertEqual(result['non_relocation_difference_offsets'], comp['non_relocation_difference_offsets'], va)
+                    self.assertTrue(result['non_relocation_difference_offsets'], va)
+                    self.assertFalse(result['relocation_qualified'], va)
+                    continue
             self.check_placement(w)
         # Later placements may fill in more operands, so the raw-equal count can only grow.
         self.assertGreaterEqual(raw_equal, 38)

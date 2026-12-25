@@ -34,18 +34,22 @@ only by count, and stay open for later packets.
 
 ## TLS helper `0x63ef640` (mode = 2nd argument)
 
-State byte ctx+0x330. State > 2: store mode, then call `0x63ef410` if
-mode <= 2 else call `0x63eec10`, and tail-call `0x63eec10`. State <= 2 and
-mode > 2: the global-mutex path (mutex `0x67288e0`, counters, list splice,
-contended-byte clear, unlock), store mode, tail-call `0x63eec10`.
-State <= 2 and mode <= 2: spin/wait loop; exits to the xchg path when
-state > 2, gate neighbour `0x64ffab0` != 0, ctx+0 != 0, or ctx+1 > 0.
+The helper reads the state byte at ctx+0x330 and the low byte of the mode.
+When state > 2 it stores mode, calls `0x63ef410` only for mode ≤ 2, then
+tail-calls `0x63eec10` once. For state ≤ 2 and mode > 2 it takes the mutex
+path, stores mode after unlocking and tail-calls `0x63eec10`.
+For state ≤ 2 and mode ≤ 2, `xchg` retries only if the old byte was 2.
+A reloaded state above 2 is itself the candidate. Otherwise a nonzero
+`0x64ffab0`, zero ctx[0] or positive signed ctx[1] selects 1. All other
+cases use the boolean value of the word at `0x6728880`. On exit the helper
+calls `0x63eec10` and then tail-calls it again.
+
 Callers (whole-`.text` E8 census): 5, none E9 — 3 in the TLS slow path
 FDE `0x63ef8e0..0x63efba2` (modes 5/3/0 per packet #258), 1 in FDE
 `0x63ef810..0x63ef8d7`, 1 in FDE `0x6367e60..0x6368e3f`.
 
 `0x63eec10` (97B, "cached bounds refresh"): if state == 0, clamp
-ctx+0x10/+0x20 to 0 when >= -4095 and store to ctx+0x340/+0x350, then a
+ctx+0x10/+0x20 to 0 when ≥ `0xfffffffffffff001` (unsigned) and store to ctx+0x340/+0x350, then a
 `lock orq $0,(%rsp)` barrier and a state re-check; if state != 0 on
 entry or after the barrier, zero 0x340/0x350 and return. Callers: E8 4
 (1 in `0x63ef640`, 3 in the slow path), E9 5 (1 in `0x63ef5e0`, 3 in

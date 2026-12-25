@@ -260,7 +260,9 @@ def extract_rule(rows):
 
 def model(left, right):
     """Independent value model. Only AL is a specified result, not all of RAX."""
-    require(len(left) == len(right) == 5, 'Expected five raw words per record')
+    require(type(left) in (list, tuple) and type(right) in (list, tuple)
+            and len(left) == len(right) == 5,
+            'Expected five raw words per record')
     require(all(type(x) is int and 0 <= x < 1 << 64 for x in (*left, *right)),
             'Words must be unsigned 64-bit values')
     a, b = left[0], right[0]

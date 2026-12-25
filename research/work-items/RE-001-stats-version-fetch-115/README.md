@@ -97,10 +97,12 @@ with a stack canary.
      ptr, replacement len)` — the string at `rsp+0xc0`
      supplies the replacement — then apply the value rule.
    - Flag zero and value length nonzero: decimal-parse the value
-     with `0x61d1540` (whitespace, optional sign, `K`/`M`/`G`/`T`
-     suffix shifts; throws on no digits or overflow) into
-     `*out_u64`, then zero the 16-byte out Status (OK) and jump
-     to the epilogue.
+     with `0x61d1540` (`strlen`-terminated `strtoull` over leading
+     whitespace and optional sign, throwing on no digits or
+     `ERANGE`, followed by an optional case-insensitive
+     `K`/`M`/`G`/`T` suffix shift wrapping mod `2**64` and ignoring
+     any non-suffix or trailing bytes) into `*out_u64`, then zero
+     the 16-byte out Status (OK) and jump to the epilogue.
    - Flag zero and value length zero: `NotFound`, same message.
 5. `NotFound` message build at `0x606e572`: reserve
    `key length + 0x1d` in a string at `rsp+0xa0`, append the

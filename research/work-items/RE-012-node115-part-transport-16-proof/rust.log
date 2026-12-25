@@ -1,0 +1,57 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Linux x86_64
+   Compiling node115-tcp-bincode-error v0.1.0 (/var/tmp/hl115/part-transport-16/tree/src/node115-tcp-bincode-error)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running unittests lib.rs (src/node115-tcp-bincode-error/target/debug/deps/node115_tcp_bincode_error-09ef68492a0d562b)
+
+running 3 tests
+test tests::lifetime_and_explicit_unsupported_boundary ... ok
+test tests::raw_tags_literal_and_decimal_boundaries ... ok
+test tests::raw_integer_pairs_exact_names ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/node115-tcp-bincode-error/target/debug/deps/adversarial-4724116a8bf3ccac)
+
+running 5 tests
+test distinct_unsigned_words_and_inactive_tail ... ok
+test invalid_integer_type_checks_expected_before_found_and_preserves_frame ... ok
+test release_reports_exact_message_length_and_80_byte_owner ... ok
+test single_integer_type_ignores_the_second_byte ... ok
+test unsupported_tags_preserve_owned_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_bincode_error
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-tcp-bincode-error v0.1.0 (/var/tmp/hl115/part-transport-16/tree/src/node115-tcp-bincode-error)
+    Finished `release` profile [optimized] target(s) in 0.31s
+     Running unittests lib.rs (src/node115-tcp-bincode-error/target/release/deps/node115_tcp_bincode_error-76d311c5bd0f0318)
+
+running 3 tests
+test tests::lifetime_and_explicit_unsupported_boundary ... ok
+test tests::raw_tags_literal_and_decimal_boundaries ... ok
+test tests::raw_integer_pairs_exact_names ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/node115-tcp-bincode-error/target/release/deps/adversarial-ccbb2a723fa9ecc1)
+
+running 5 tests
+test release_reports_exact_message_length_and_80_byte_owner ... ok
+test invalid_integer_type_checks_expected_before_found_and_preserves_frame ... ok
+test distinct_unsigned_words_and_inactive_tail ... ok
+test single_integer_type_ignores_the_second_byte ... ok
+test unsupported_tags_preserve_owned_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_tcp_bincode_error
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

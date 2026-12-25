@@ -1,0 +1,288 @@
+{
+ "records": [
+  {
+   "id": "node115-l1map-values-collect-5b89cf0",
+   "label": "alloc (rustc 1.95.0) <Vec<u64> as SpecFromIterNested<u64, I>>::from_iter, I = Map<Map<L1Map::Iter<K, V>, |(_, v)| v>, |v| g(v, *a, *b)> (20-byte key, 184-byte value, layout stand-ins; g = GOT slot 0x64e5070 -> 0x44ab020, stand-in body); built with -inline-threshold=100 (0x5b89cf0)",
+   "component": "action-dispatch",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 95984880,
+   "end": 95985854,
+   "target_body_sha256": "1ee373e4aa48a4c4b9d2d30f61bbb389c0d8ac61be683cc6e66446430fe1869b",
+   "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08",
+   "source_offset": 0,
+   "source_length": 974,
+   "raw_equal_bytes": 942,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h34bfa91139a91b7eE",
+   "callers": [
+    89609856,
+    89612128
+   ],
+   "relocations": [
+    {
+     "offset": 103,
+     "kind": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h9050f642fa07e126E",
+     "addend": -4,
+     "node_target": 85174080,
+     "binding": "FDE 0x513a740-0x513a95f",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 189,
+     "kind": 9,
+     "symbol": "_ZN6callee1g17hde4cead78b7c0c0aE",
+     "addend": -4,
+     "node_target": 105795696,
+     "binding": "GOT RELATIVE 0x44ab020",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 323,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184,
+     "binding": "GOT RELATIVE 0x141e264",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 340,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160,
+     "binding": "GOT RELATIVE 0x6355830",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 461,
+     "kind": 9,
+     "symbol": "_ZN6callee1g17hde4cead78b7c0c0aE",
+     "addend": -4,
+     "node_target": 105795696,
+     "binding": "GOT RELATIVE 0x44ab020",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 500,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3dd689536abeba76E",
+     "addend": -4,
+     "node_target": 93731344,
+     "binding": "FDE 0x5963a10-0x5963a9e",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 614,
+     "kind": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h9050f642fa07e126E",
+     "addend": -4,
+     "node_target": 85174080,
+     "binding": "FDE 0x513a740-0x513a95f",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 932,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184,
+     "binding": "GOT RELATIVE 0x141e264",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 962,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192,
+     "binding": "GOT RELATIVE 0x635de30",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 970,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704,
+     "binding": "PLT _Unwind_Resume",
+     "start": 95984880,
+     "end": 95985854,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    }
+   ]
+  },
+  {
+   "id": "node115-l1map-values-collect-23659e0",
+   "label": "alloc (rustc 1.95.0) <Vec<u64> as SpecFromIterNested<u64, I>>::from_iter, I = Map<Map<L1Map::Iter<K, V>, |(_, v)| v>, |v| g(v, *a, *b)> (20-byte key, 184-byte value, layout stand-ins; g = GOT slot 0x64e5070 -> 0x44ab020, stand-in body); built with -inline-threshold=100 (0x23659e0)",
+   "component": "action-dispatch",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 37116384,
+   "end": 37117358,
+   "target_body_sha256": "69a9be8bc0f03901da792c421b5bb886ddfb63746086b61c677bf8885337cc34",
+   "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08",
+   "source_offset": 0,
+   "source_length": 974,
+   "raw_equal_bytes": 936,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h34bfa91139a91b7eE",
+   "callers": [
+    45616768,
+    46344544
+   ],
+   "relocations": [
+    {
+     "offset": 103,
+     "kind": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h9050f642fa07e126E",
+     "addend": -4,
+     "node_target": 37293040,
+     "binding": "FDE 0x2390bf0-0x2390e0f",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 189,
+     "kind": 9,
+     "symbol": "_ZN6callee1g17hde4cead78b7c0c0aE",
+     "addend": -4,
+     "node_target": 105795696,
+     "binding": "GOT RELATIVE 0x44ab020",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 323,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184,
+     "binding": "GOT RELATIVE 0x141e264",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 340,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160,
+     "binding": "GOT RELATIVE 0x6355830",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 461,
+     "kind": 9,
+     "symbol": "_ZN6callee1g17hde4cead78b7c0c0aE",
+     "addend": -4,
+     "node_target": 105795696,
+     "binding": "GOT RELATIVE 0x44ab020",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 500,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3dd689536abeba76E",
+     "addend": -4,
+     "node_target": 36823120,
+     "binding": "FDE 0x231e050-0x231e0de",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 614,
+     "kind": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h9050f642fa07e126E",
+     "addend": -4,
+     "node_target": 37293040,
+     "binding": "FDE 0x2390bf0-0x2390e0f",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 932,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184,
+     "binding": "GOT RELATIVE 0x141e264",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 962,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192,
+     "binding": "GOT RELATIVE 0x635de30",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    },
+    {
+     "offset": 970,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "addend": -4,
+     "node_target": 104794704,
+     "binding": "PLT _Unwind_Resume",
+     "start": 37116384,
+     "end": 37117358,
+     "source_offset": 0,
+     "source_body_sha256": "42fdcfd9d5164882efe5926fa61bbc1e9abf2ef88f3277c15af619155fc9dc08"
+    }
+   ]
+  }
+ ]
+}

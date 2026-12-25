@@ -31,6 +31,12 @@ from artifacts import ROOT, check, manifest_item
 from freeze_snapshot_115 import (RELATIVE, SHA256, TARGET, direct_calls, fixed, read_va,
                                  relative_relocations, rip_target, text)
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 PACKET = ROOT / 'research/work-items/RE-008-hash-signature-tracker-record-115'
 
 INSERT, TWIN = 0x537b870, 0x537aa60
@@ -102,6 +108,7 @@ CLEAR_FIXED = {
 
 
 def slot_calls(data, slot):
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(slot) is not int:
         raise ValueError('slot-call census requires exact bytes data and int slot')
     if not 0 <= slot < 1 << 64:
@@ -120,6 +127,7 @@ def slot_calls(data, slot):
 
 
 def map_references(data):
+    _require_fields('LOCK', 'MAP', 'ONCE', 're', 'struct', 'text')
     if type(data) is not bytes:
         raise ValueError('map census requires exact bytes data')
     """Every RIP-relative mov/lea or lock cmpxchg whose target is the lock, map or Once word."""
@@ -142,6 +150,7 @@ def map_references(data):
 
 
 def bind(data):
+    _require_fields('CLEAR', 'CLEAR_FIXED', 'CLEAR_SLOT', 'FILE', 'FIXED', 'INSERT', 'KEY_INSERT', 'LOCATIONS', 'LOCK', 'MAP', 'MAP_INSERT', 'OR_INSERT', 'RECORDER', 'RECORDER_SLOT', 'REFERENCES', 'RELATIVE', 'SENDER_INSERT', 'SHA256', 'TWIN', 'TWIN_OR_INSERT', 'direct_calls', 'fixed', 'map_references', 'read_va', 'relative_relocations', 'rip_target', 'slot_calls', 'struct')
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     for va, expect in {**FIXED, **CLEAR_FIXED}.items():
@@ -207,12 +216,43 @@ def bind(data):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

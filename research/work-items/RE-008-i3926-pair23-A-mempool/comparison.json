@@ -1,0 +1,87 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 91996112,
+  "end": 91996748,
+  "target_body_sha256": "a61f66e9c84dd5d08a8a8711a6a325b083411f7ea8ac619921da19d8671a2a85",
+  "source_body_sha256": "a6093759fb8013456312aa57c18d6acf29bc39b044b5eedd1c4d4c1d30611bf2",
+  "source_sha256": "7a01f2303d3774dfe5100867d3b428caebfb33a930afdc273ac69b9a67164420",
+  "symbol": "_ZN9admission5check17h7e030e504bbbfb71E",
+  "object_sha256": "46fd38906f4636f23a780c4accbe75294cf8b35d583f286f0fb5185af14e71e5",
+  "builds": 2,
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "--crate-type=lib",
+    "-C",
+    "relocation-model=pie",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "comparison": {
+    "bytes": 636,
+    "raw_equal_bytes": 630,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 628,
+    "equal_non_relocation_bytes": 628,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      132,
+      133,
+      134,
+      322,
+      323,
+      324
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocations": [
+    {
+      "offset": 132,
+      "width": 4,
+      "type": 9,
+      "symbol": "memcmp",
+      "addend": -4
+    },
+    {
+      "offset": 322,
+      "width": 4,
+      "type": 9,
+      "symbol": "memcmp",
+      "addend": -4
+    }
+  ],
+  "memcmp_slot": 105773904,
+  "caller_slot": 105809544,
+  "callers": [
+    {
+      "start": 48341280,
+      "end": 48346527,
+      "pc": 48344454,
+      "raw": "ff15fcd86c03"
+    },
+    {
+      "start": 48265728,
+      "end": 48269125,
+      "pc": 48267769,
+      "raw": "ff1589046e03"
+    },
+    {
+      "start": 48055056,
+      "end": 48055597,
+      "pc": 48055420,
+      "raw": "ff1506427103"
+    }
+  ],
+  "bound_equal_bytes": 636,
+  "target_mutations_detected": 636,
+  "incorrect_import_slot_detected": true
+}

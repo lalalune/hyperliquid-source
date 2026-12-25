@@ -110,7 +110,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # Exact Table only: a subclass/duck table can spell the
         # embedded-slot flag (and head) through properties, so the
         # value deciding freed_old_array is not the stored flag.
-        raise ValueError("table %r is not an exact Table" % (table,))
+        raise ValueError("table is not an exact Table")
     embedded = table.embedded
     if type(embedded) is not bool:
         # The embedded flag records whether buckets is the +0x30
@@ -120,7 +120,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # before allocation failure can restore field_0x28 or the
         # list is detached, and decide `freed` from the snapshot.
         raise ValueError(
-            "embedded flag %r is not an exact bool" % (embedded,))
+            "embedded flag is not an exact bool")
     # The old array (+0x00) and its count (+0x08) decide the sized
     # delete[] (old_count * 8 bytes) and, with `embedded`, whether
     # it runs at all. Neither was read: a str/dict/list-subclass
@@ -135,15 +135,14 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     old_count = table.bucket_count
     if type(buckets) is not list:
         raise ValueError(
-            "old buckets %r is not an exact list" % (buckets,))
+            "old buckets is not an exact list")
     if type(old_count) is not int:
         raise ValueError(
-            "old bucket count %r is not an integer qword"
-            % (old_count,))
+            "old bucket count is not an integer qword")
     if len(buckets) != old_count & MASK64:
         raise ValueError(
-            "old bucket count %r does not match %d slots"
-            % (old_count, len(buckets)))
+            "old bucket count does not match %d slots"
+            % len(buckets))
     if embedded and len(buckets) != 1:
         raise ValueError(
             "embedded old array has %d slots, not the single +0x30 "
@@ -155,7 +154,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # 2**61 can mask under the BadArrayNewLength threshold. Bool
         # is a subclass spelling and is refused by the same check.
         raise ValueError(
-            "bucket count %r is not an integer qword" % (new_count,))
+            "bucket count is not an integer qword")
     new_count &= MASK64
     if new_count == 1:
         new_buckets = [None]
@@ -178,10 +177,14 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     # like the distinct-key walk's cycle check; the binary faults or
     # loops on such state. Valid lists detach and reinsert exactly
     # as before, including the count-0 div fault after the detach.
+    def _is_null_qword(value):
+        # 0x5f0e57e / 0x5f0e59c / 0x5f0e5d7: test %rsi,%rsi treats 64-bit zero pointers as null.
+        return value is None or (type(value) is int and (value & MASK64) == 0)
+
     nodes = []
     seen = set()
     cur = table.head
-    while cur is not None:
+    while not _is_null_qword(cur):
         if type(cur) is not Node:
             # Exact Node only, like the exact Table above: a duck
             # or subclass node can spell hash_code/next through
@@ -189,7 +192,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             # assignment left rehash returning success over a
             # chain that never took the splice. Refuse during
             # collection, before the list is detached.
-            raise ValueError("node %r is not an exact Node" % (cur,))
+            raise ValueError("node is not an exact Node")
         if id(cur) in seen:
             raise ValueError("node list does not terminate")
         seen.add(id(cur))
@@ -207,7 +210,7 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             # the bucketed value (hash & MASK64) % new_count is not
             # the validated hash the snapshot above exists to pin.
             raise ValueError(
-                "hash code %r is not an integer qword" % (hash_code,))
+                "hash code is not an integer qword")
         nodes.append((cur, hash_code & MASK64))
         cur = cur.next
 

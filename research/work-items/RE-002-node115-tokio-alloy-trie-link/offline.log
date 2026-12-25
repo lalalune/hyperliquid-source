@@ -1,0 +1,58 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+Independent check first
+Released writer after link 1831 / 1848
+0x1449600 entries 1806 -> 1876 exact 22 fields
+0x144a970 genesis 752 -> 806 exact 15 fields
+0x144b500 storage 1777 -> 1848 exact 20 fields
+0x144bd00 builder_drop 455 -> 501 exact 13 fields
+0x144bf00 tracking_drop 40 -> 48 exact 2 fields
+0x144bf30 proof_drop 477 -> 513 exact 9 fields
+0x144c230 sort_main 379 -> 392 exact 4 fields
+0x144c3c0 sort_quick 1705 -> 1753 exact 12 fields
+0x144d4c0 sort_heap 479 -> 487 exact 2 fields
+0x144d6b0 arc_drop 53 -> 61 exact 2 fields
+Original 7923 linked 8285 / 8285 no exclusions
+RELA types [(2, 13), (4, 28), (9, 60)] same candidates under 00 and ff
+Rejected 8285 byte flips, 20 shifted starts, 101 shifted link operands
+bc684421e348162741be90ccc2dede96223199076749aeb054f1ad865446bd55 input.bin
+0abecc44768d29d93d07bf70deba77f4fa2208b9f771e1aff6cea03bf5ec35a6 linked.bin
+218debb3ec156074249d7adb096d38b763c4723ee672849859ae2bf2a8b50323 stock-linked.bin
+84992918012e5c42bbe89205a9cf71afcf50dfefa5f79a395d6089aa333fc4dc links.json
+b14b9d0b7a4c507413cff5b3f43e43a79e196e0dd7a6d4101fd92191f928cdb6  spare/normal
+2b8657055b3e261fa7b62c84edd5480d1efff219d6b1af2167d8d01d4258857c  spare/shift
+a172d82a356a6daf9feb8527b840f07dcc1202a14ed99c89bb3836f38f47f90c  release/normal
+Independent check second
+Released writer after link 1831 / 1848
+0x1449600 entries 1806 -> 1876 exact 22 fields
+0x144a970 genesis 752 -> 806 exact 15 fields
+0x144b500 storage 1777 -> 1848 exact 20 fields
+0x144bd00 builder_drop 455 -> 501 exact 13 fields
+0x144bf00 tracking_drop 40 -> 48 exact 2 fields
+0x144bf30 proof_drop 477 -> 513 exact 9 fields
+0x144c230 sort_main 379 -> 392 exact 4 fields
+0x144c3c0 sort_quick 1705 -> 1753 exact 12 fields
+0x144d4c0 sort_heap 479 -> 487 exact 2 fields
+0x144d6b0 arc_drop 53 -> 61 exact 2 fields
+Original 7923 linked 8285 / 8285 no exclusions
+RELA types [(2, 13), (4, 28), (9, 60)] same candidates under 00 and ff
+Rejected 8285 byte flips, 20 shifted starts, 101 shifted link operands
+bc684421e348162741be90ccc2dede96223199076749aeb054f1ad865446bd55 input.bin
+0abecc44768d29d93d07bf70deba77f4fa2208b9f771e1aff6cea03bf5ec35a6 linked.bin
+218debb3ec156074249d7adb096d38b763c4723ee672849859ae2bf2a8b50323 stock-linked.bin
+84992918012e5c42bbe89205a9cf71afcf50dfefa5f79a395d6089aa333fc4dc links.json
+b14b9d0b7a4c507413cff5b3f43e43a79e196e0dd7a6d4101fd92191f928cdb6  spare/normal
+2b8657055b3e261fa7b62c84edd5480d1efff219d6b1af2167d8d01d4258857c  spare/shift
+a172d82a356a6daf9feb8527b840f07dcc1202a14ed99c89bb3836f38f47f90c  release/normal
+Isolated byte_progress.load_coverage and census_evidence._placement_sources on the proposed ten rows
+{'bytes': 8285, 'raw_equal_bytes': 8285, 'relocation_bytes': 0, 'non_relocation_bytes': 8285, 'equal_non_relocation_bytes': 8285, 'windows': 10, 'raw_equal_windows': 10, 'relocation_qualified_windows': 10}
+Archive chains [2, 2, 2, 3, 2, 3, 2, 2, 2, 2]

@@ -1,0 +1,124 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash build.sh $TMPDIR/ep/pk   (first build; cargo output tail)
+   Compiling eip2930_pretty v0.0.0 (/home/user/w/foundation-p03/research/work-items/RE-002-i3906-eip2930-pretty-json/harness)
+    Finished `release` profile [optimized] target(s) in 1m 04s
+$ python3 census.py --build $TMPDIR/ep/pk
+0x22cf700: alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 PrettyFormatter into Vec<u8> (0x22cf700)
+  build: _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Seriali at 0x1b5a0, 379 bytes
+  compare: 332 / 379 raw-equal, 0 differences outside 52 relocation bytes
+    +85 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.2.llvm.11232 -> 0x5ea883: data: text 'address', 7 bytes
+    +100 kind 4 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u -> 0x26077c0: call to a complete #115 function, 520 bytes
+    +169 kind 4 _ZN16alloy_primitives4bits5serde107_$LT$impl$u20$s -> 0x298b150: call to a complete #115 function, 814 bytes
+    +186 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.9.llvm.11232 -> 0x5ea94d: data: text 'storageKeys', 11 bytes
+    +204 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25bab60: call to a complete #115 function, 958 bytes
+    +242 kind 4 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$ -> 0x232b070: call to a complete #115 function, 311 bytes
+    +286 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21d -> 0x231e050: call to a complete #115 function, 142 bytes
+    +305 kind 2 anon.92ccc6a50ab14e2ce6a4ca3c89a1a051.11.llvm.7800 -> 0x5f2167: data: text 'internal error: entered unreachable code', 40 bytes
+    +312 kind 2 anon.92ccc6a50ab14e2ce6a4ca3c89a1a051.23.llvm.7800 -> 0x6433bb0: data: panic Location line 664 column 42 in both builds (file path not compared)
+    +323 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60: GOT to a complete #115 function, 18 bytes
+    +350 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21d -> 0x231e050: call to a complete #115 function, 142 bytes
+    +369 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.46.llvm.1123 -> 0x642dc18: data: panic Location line 2022 column 9 in both builds (file path not compared)
+    +375 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const -> 0x1681da0: GOT to a complete #115 function, 25 bytes
+0x22cf880: alloy-eip2930 0.2.4 AccessListItem::serialize, serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter (0x22cf880)
+  build: _ZN13alloy_eip29301_86_$LT$impl$u20$serde_core..ser..Seriali at 0x1b720, 462 bytes
+  compare: 418 / 462 raw-equal, 0 differences outside 48 relocation bytes
+    +90 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.2.llvm.11232 -> 0x5ea883: data: text 'address', 7 bytes
+    +103 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25b65a0: call to a complete #115 function, 177 bytes
+    +129 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.9.llvm.11232 -> 0x5ea94d: data: text 'storageKeys', 11 bytes
+    +145 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25ac080: call to a complete #115 function, 177 bytes
+    +193 kind 2 anon.bdd6344c1bab9bd2c5f56e5eed34d4eb.0.llvm.12937 -> 0x6447ec: data: text 'Memory capacity exceeded', 24 bytes
+    +200 kind 9 _RINvMs5_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB6_5Erro -> 0x5c700a0: GOT to a complete #115 function, 265 bytes
+    +207 kind 2 .rodata -> 0x5e93c4: data: jump table of 4 entries, same function offsets [295, 224, 304, 336]
+    +234 kind 4 _ZN4core3ptr42drop_in_place$LT$std..io..error..Err -> 0x2308f50: call to a complete #115 function, 209 bytes
+    +376 kind 9 _ZN10serde_json5error5Error2io17h796ac54f7bf92b43E -> 0x5c54780: GOT to a complete #115 function, 120 bytes
+    +384 kind 4 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u -> 0x2331790: call to a complete #115 function, 388 bytes
+    +410 kind 9 _ZN10serde_json5error5Error6syntax17h50f65b903f1cc -> 0x5c54800: GOT to a complete #115 function, 121 bytes
+    +449 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21d -> 0x2f1e460: call to a complete #115 function, 142 bytes
+0x22a20c0: alloy-eips 2.1.1 Withdrawal::serialize, serde_json 1.0.154 compact into &mut jsonrpsee-core BoundedWriter (0x22a20c0)
+  build: _ZN10alloy_eips7eip48951_88_$LT$impl$u20$serde_core..ser..Se at 0x1b350, 592 bytes
+  compare: 534 / 592 raw-equal, 0 differences outside 64 relocation bytes
+    +92 kind 2 .rodata -> 0x5ea870: data: text 'index', 5 bytes
+    +112 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25903d0: call to a complete #115 function, 336 bytes
+    +148 kind 2 .rodata -> 0x5ea875: data: text 'validatorIndex', 14 bytes
+    +168 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25903d0: call to a complete #115 function, 336 bytes
+    +199 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.2.llvm.11232 -> 0x5ea883: data: text 'address', 7 bytes
+    +214 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25b65a0: call to a complete #115 function, 177 bytes
+    +250 kind 2 .rodata -> 0x5ea88a: data: text 'amount', 6 bytes
+    +270 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry -> 0x25903d0: call to a complete #115 function, 336 bytes
+    +319 kind 2 anon.bdd6344c1bab9bd2c5f56e5eed34d4eb.0.llvm.12937 -> 0x6447ec: data: text 'Memory capacity exceeded', 24 bytes
+    +326 kind 9 _RINvMs5_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB6_5Erro -> 0x5c700a0: GOT to a complete #115 function, 265 bytes
+    +333 kind 2 .rodata -> 0x5e9308: data: jump table of 4 entries, same function offsets [423, 352, 432, 464]
+    +362 kind 4 _ZN4core3ptr42drop_in_place$LT$std..io..error..Err -> 0x2308f50: call to a complete #115 function, 209 bytes
+    +504 kind 9 _ZN10serde_json5error5Error2io17h796ac54f7bf92b43E -> 0x5c54780: GOT to a complete #115 function, 120 bytes
+    +528 kind 9 _ZN10serde_json5error5Error6syntax17h50f65b903f1cc -> 0x5c54800: GOT to a complete #115 function, 121 bytes
+    +540 kind 4 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u -> 0x2331790: call to a complete #115 function, 388 bytes
+    +579 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21d -> 0x2f1e460: call to a complete #115 function, 142 bytes
+$ bash build.sh $TMPDIR/ep/pk2   (second, independent build directory)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+$ python3 census.py --build $TMPDIR/ep/pk2 | grep compare
+  compare: 332 / 379 raw-equal, 0 differences outside 52 relocation bytes
+    +312 kind 2 anon.92ccc6a50ab14e2ce6a4ca3c89a1a051.23.llvm.7800 -> 0x6433bb0: data: panic Location line 664 column 42 in both builds (file path not compared)
+    +369 kind 2 anon.051a2adde7778d2a75f8b67b42dabfab.46.llvm.1123 -> 0x642dc18: data: panic Location line 2022 column 9 in both builds (file path not compared)
+  compare: 418 / 462 raw-equal, 0 differences outside 48 relocation bytes
+  compare: 534 / 592 raw-equal, 0 differences outside 64 relocation bytes
+$ python3 census.py --recorded
+recorded: 0x22cf700..0x22cf87b 379 bytes, 332 raw-equal, 0 differences outside 52 relocation bytes (13 fields)
+  negative controls: 327 single-bit flips outside relocations rejected, 13 differing fields each needed
+recorded: 0x22cf880..0x22cfa4e 462 bytes, 418 raw-equal, 0 differences outside 48 relocation bytes (12 fields)
+  negative controls: 414 single-bit flips outside relocations rejected, 12 differing fields each needed
+recorded: 0x22a20c0..0x22a2310 592 bytes, 534 raw-equal, 0 differences outside 64 relocation bytes (16 fields)
+  negative controls: 528 single-bit flips outside relocations rejected, 16 differing fields each needed
+
+Negative results (scratch harness variants, scratch script: normalised-instruction similarity, size and address of the
+best symbol; columns per n: 0x22cf700 vs AccessListItem, then 0x22cf880 vs AccessListItem, two candidates each).
+
+1. 0x22cf700 only, Ev and grow devices, no bounded writer (probe codegen-units sweep):
+n=2
+n=3 1.000 379 0x1af80 _ZN13alloy_eip2930
+n=4 0.615 675 0x1bc10 _ZN13alloy_eip2930
+n=5 0.615 675 0x1a960 _ZN13alloy_eip2930
+n=6 0.540 648 0x1cbc0 _ZN13alloy_eip2930
+n=7 0.615 675 0x1a980 _ZN13alloy_eip2930
+n=8 0.540 648 0x1bd50 _ZN13alloy_eip2930
+n=10 0.615 675 0x1c570 _ZN13alloy_eip293
+n=12 0.615 675 0x1d120 _ZN13alloy_eip293
+n=16 0.615 675 0x1cca0 _ZN13alloy_eip293
+n=2: the scratch script printed no matching symbol; the cause was not examined.
+
+2. Same without the grow device (reserve layout constants folded; 357 B at n=3):
+n=2 
+n=3 0.945 357 0x1a3d0 _ZN13alloy_eip2930
+n=4 0.608 620 0x1b810 _ZN13alloy_eip2930
+n=5 0.608 620 0x1aed0 _ZN13alloy_eip2930
+n=6 0.540 648 0x1c8f0 _ZN13alloy_eip2930
+n=7 0.540 648 0x1c310 _ZN13alloy_eip2930
+n=8 0.615 675 0x1cf30 _ZN13alloy_eip2930
+
+3. BoundedWriter copy in its own crate, AccessList only (n=3: end inlined, 691 B; n>=4: write_all out of line, 224 B):
+n=3	1.000 379 0x1b9c0 _ZN13alloy_e	0.207 691 0x1bb40 _ZN13alloy_e	0.544 691 0x1bb40 _ZN13alloy_e	0.250 379 0x1b9c0 _ZN13alloy_e
+   (later runs of this variant with device structs S1..S3 gave the same sizes)
+
+4. BoundedWriter copy inside the probe crate (write_all always out of line, 224 B):
+n=3	1.000 379 0x1b5d0 _ZN13alloy_e	0.244 224 0x1b750 _ZN13alloy_e	0.292 224 0x1b750 _ZN13alloy_e	0.250 379 0x1b5d0 _ZN13alloy_e
+n=2	0.886 376 0x19a30 _ZN13alloy_e	0.244 224 0x19bb0 _ZN13alloy_e	0.292 224 0x19bb0 _ZN13alloy_e	0.251 376 0x19a30 _ZN13alloy_e
+n=4	0.883 356 0x1ba00 _ZN13alloy_e	0.244 224 0x1b920 _ZN13alloy_e	0.292 224 0x1b920 _ZN13alloy_e	0.249 356 0x1ba00 _ZN13alloy_e
+n=5	0.615 675 0x1d070 _ZN13alloy_e	0.244 224 0x1d320 _ZN13alloy_e	0.292 224 0x1d320 _ZN13alloy_e	0.213 675 0x1d070 _ZN13alloy_e
+n=6	0.615 675 0x1c040 _ZN13alloy_e	0.244 224 0x1bf60 _ZN13alloy_e	0.292 224 0x1bf60 _ZN13alloy_e	0.213 675 0x1c040 _ZN13alloy_e
+n=8	0.615 675 0x1e1b0 _ZN13alloy_e	0.244 224 0x1e460 _ZN13alloy_e	0.292 224 0x1e460 _ZN13alloy_e	0.213 675 0x1e1b0 _ZN13alloy_e
+
+5. Own crate plus Withdrawal and SignedAuthorization writers, no boxed io::Error device (431 B; Interrupted path passes the error by value):
+n=3	1.000 379 0x1c930 _ZN13alloy_e	0.255 431 0x1cab0 _ZN13alloy_e	0.690 431 0x1cab0 _ZN13alloy_e	0.250 379 0x1c930 _ZN13alloy_e
+n=2	0.623 673 0x19d00 _ZN13alloy_e	0.247 241 0x19fb0 _ZN13alloy_e	0.283 241 0x19fb0 _ZN13alloy_e	0.215 673 0x19d00 _ZN13alloy_e
+n=4	0.615 675 0x1e220 _ZN13alloy_e	0.244 224 0x1e140 _ZN13alloy_e	0.292 224 0x1e140 _ZN13alloy_e	0.213 675 0x1e220 _ZN13alloy_e
+n=5	0.615 675 0x1cd00 _ZN13alloy_e	0.244 224 0x1cfb0 _ZN13alloy_e	0.292 224 0x1cfb0 _ZN13alloy_e	0.213 675 0x1cd00 _ZN13alloy_e
+n=6	0.615 675 0x1cc20 _ZN13alloy_e	0.244 224 0x1cb40 _ZN13alloy_e	0.292 224 0x1cb40 _ZN13alloy_e	0.213 675 0x1cc20 _ZN13alloy_e
+n=8	0.615 675 0x1d960 _ZN13alloy_e	0.244 224 0x1d880 _ZN13alloy_e	0.292 224 0x1d880 _ZN13alloy_e	0.213 675 0x1d960 _ZN13alloy_e
+
+6. Final harness (adds device::boxed): 0x22cf700 and 0x22cf880 both reproduce only at n=3:
+n=3	1.000 379 0x1b590 _ZN13alloy_e	0.250 462 0x1b710 _ZN13alloy_e	1.000 462 0x1b710 _ZN13alloy_e	0.250 379 0x1b590 _ZN13alloy_e
+n=2	0.623 673 0x20550 _ZN13alloy_e	0.247 241 0x20800 _ZN13alloy_e	0.283 241 0x20800 _ZN13alloy_e	0.215 673 0x20550 _ZN13alloy_e
+n=4	0.615 675 0x1ee40 _ZN13alloy_e	0.244 224 0x1ed60 _ZN13alloy_e	0.292 224 0x1ed60 _ZN13alloy_e	0.213 675 0x1ee40 _ZN13alloy_e
+n=5	0.615 675 0x1cd00 _ZN13alloy_e	0.244 224 0x1cfb0 _ZN13alloy_e	0.292 224 0x1cfb0 _ZN13alloy_e	0.213 675 0x1cd00 _ZN13alloy_e

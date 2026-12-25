@@ -1,0 +1,35 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010-node115-perp-notional-fold-1340: perp order notional step for the second exchange state",
+  "issues": "#3919, #3929",
+  "notes": "## What the function does\n\nIt is one `Map::try_fold` step of collecting order notionals from a slice of 72-byte requests into `Result<Vec<(asset, notional)>, _>`. The code equals `0x294c250` and `0x543f7c0` of [RE-010-node115-perp-notional-fold](../RE-010-node115-perp-notional-fold/README.md) except for the offset of the clearinghouse vector length in the exchange state: `+0x1340` here, `+0x7d0` there. That packet describes the steps: kind check, clearinghouse lookup, book lookup, best bid and ask, midpoint, checked product, and the errors 0x62, 0x156, 0x196 and 0x6d.\n\nIts caller `0x5b8b260` calls it twice. The registry has that caller as a copy of `0x5b8b400` with other callees.\n\n## Harness\n\nThe source is the one of that packet with the state layout as a const parameter and these changes:\n\n- The error type and the clearinghouse lookup are in the crate `l1`, the closure is in the crate `exchange`. The node calls two copies of the error drop glue here (`0x44e0810` from the lookup and its panic path, `0x5630000` from the closure), and two crates give two copies in the same places. The two bindings of `drop_in_place<L1Err>` are therefore pinned to the symbol hash of each copy.\n- The conversion of the asset index to its wire id is in the crate `asset`, with the +100000 case in a `#[cold]` function.\n- `#[inline(never)]` on the collection, on the stand-in for the book lookup and on the stand-in for the best prices. Only the call boundary of the two stand-ins is modelled.\n\nThe crate boundaries are build devices. The node may have a module boundary in these places."
+ },
+ "bindings": {
+  "^_ZN8exchange4book17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5b03a10",
+  "^_ZN8exchange5sides17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x50eaf10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x54413e0",
+   "build": "main",
+   "symbol": "^_ZN102_\\$LT\\$core\\.\\.iter\\.\\.adapters\\.\\.map\\.\\.Map\\$LT\\$I\\$C\\$F\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$8try_fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Map::try_fold step of the perp order notional collection, exchange state with the clearinghouses at +0x1330 [probe names]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN4core3ptr35drop_in_place\\$LT\\$l1\\.\\.err\\.\\.L1Err\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x44e0810",
+     "0x5630000"
+    ]
+   }
+  }
+ ]
+}

@@ -31,11 +31,11 @@ def specification():
 
 
 def read(data,va,n):
-    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) is not bytes or type(va) is not int or type(n) is not int:
-        raise ValueError('read requires exact bytes data and int va/n')
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int:
+        raise ValueError('read requires exact bytes/bytearray data and int va/n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
@@ -63,11 +63,19 @@ def stable_tag(p,mask):
     # parameter word is returned as the tag or shifts by a float.
     if type(mask) is not int or not 0<mask<=U64:
         raise ValueError('requires stable nonzero raw cache word')
+    # Widths are the measured operand widths parameters() reads:
+    # first/second_mask are dwords, the rest single bytes. An
+    # out-of-width value (high_tag 0x104, word_sign_tag -1,
+    # first_mask -1 or 1<<40) otherwise tags/shifts as a value no
+    # byte/dword operand in #115 can spell.
+    widths = {'first_mask': 0xFFFFFFFF, 'second_mask': 0xFFFFFFFF,
+              'word_sign_condition': 0xFF, 'fallback_shift': 0xFF,
+              'fallback_mask': 0xFF, 'high_tag': 0xFF,
+              'word_sign_tag': 0xFF}
     if type(p) is not dict or any(
-            type(p.get(name)) is not int for name in (
-                'first_mask', 'second_mask', 'word_sign_condition',
-                'fallback_shift', 'fallback_mask', 'high_tag',
-                'word_sign_tag')):
+            type(p.get(name)) is not int
+            or not 0 <= p[name] <= limit
+            for name, limit in widths.items()):
         raise ValueError('runtime tag parameters must be exact integers')
     if (mask&p['first_mask']) and (mask&p['second_mask']):return p['high_tag']
     sign=bool(mask&(1<<15))

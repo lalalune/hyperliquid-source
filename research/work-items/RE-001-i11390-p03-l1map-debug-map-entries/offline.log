@@ -1,0 +1,35 @@
+$ sha256sum harness/src/l1_map.rs (frozen copy of RE-001-node115-l1map-debug-entries/l1_map.rs without the inline hint on Iter::next)
+bc9eb3413b360f7c7097b3c2b865f8592f7fd6aac9ee4a43a275565dcdda1dd2  RE-001-node115-l1map-debug-entries/l1_map.rs
+061115a70357b5afd4b8dac34cc90bc233e447745242dbf4496e13f54fb6b46b  RE-001-i11390-p03-l1map-debug-map-entries/harness/src/l1_map.rs
+238d237
+<     #[inline]
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-debug-map-entries/packet.py --packet research/work-items/RE-001-i11390-p03-l1map-debug-map-entries --write FIRST_BUILD/release/deps
+0x25f7da0 474 raw 436 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 1, 'function equal': 2}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x238a120 function differs (539 bytes here, 538 in target)
+0x25f7f80 474 raw 436 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 1, 'function equal': 2}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x238a120 function differs (539 bytes here, 538 in target)
+0x50ed440 474 raw 437 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 1, 'function equal': 2}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x513b200 function differs (539 bytes here, 538 in target)
+0x50ed620 474 raw 437 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 1, 'function equal': 2}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x513b200 function differs (539 bytes here, 538 in target)
+0x50ed800 474 raw 438 split 0 {'data equal': 5, 'got function equal': 2, 'function differs': 1, 'function equal': 2}
+    0xc4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator 0x513b200 function differs (539 bytes here, 538 in target)
+windows 5 bytes 2370 raw-equal 2184
+$ sh research/work-items/RE-001-i11390-p03-l1map-debug-map-entries/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 3.21s
+verified 5 windows 2370 bytes 2184 raw-equal; 2170 one-bit changes rejected
+rebuild gives the same 5 bodies
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 2.80s
+927 _ZN4core3fmt8builders8DebugMap7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=5, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 3.34s
+927 _ZN4core3fmt8builders8DebugMap7entries
+$ (control) CARGO_PROFILE_RELEASE_CODEGEN_UNITS=3, size of the rebuilt entries
+    Finished `release` profile [optimized] target(s) in 2.98s
+386 _ZN4core3fmt8builders8DebugMap7entries
+$ (control) inline hint restored on l1_map::Iter::next, codegen-units 6
+    Finished `release` profile [optimized] target(s) in 2.83s
+927 _ZN4core3fmt8builders8DebugMap7entries

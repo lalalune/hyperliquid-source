@@ -1,0 +1,32 @@
+{
+ "component": "evm-rpc",
+ "components": {
+  "0x2b14010": "node-runtime",
+  "0x2b69280": "node-runtime",
+  "0x2e6f390": "foundation"
+ },
+ "matcher": "match.py",
+ "owners": [
+  {
+   "crate": "alloc (rustc-1.95.0-sysroot)",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "rust-alloc",
+   "symbol": "drop_slow"
+  },
+  {
+   "first_crate": "tokio",
+   "crate": "tokio 1.53.1",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "window_prefix": "node115-i3922-fwdtimeout-",
+ "only": [
+  "0x16fbea0",
+  "0x16f6a00",
+  "0x2b14010",
+  "0x2b69280",
+  "0x2e6f390"
+ ]
+}

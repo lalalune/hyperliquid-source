@@ -40,6 +40,11 @@ FORMS = [
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    # generate() and the corruption controls map the image with mmap.
+    if type(data) not in (bytes, mmap.mmap):
+        raise ValueError('sections requires exact bytes data')
     if data[:16] != b'\x7fELF\x02\x01\x01' + b'\0' * 9:
         raise ValueError('unsupported ELF identity')
     shoff = struct.unpack_from('<Q', data, 40)[0]
@@ -139,6 +144,11 @@ def direct_transfers(data, sec):
 
 
 def analyze(data, authenticate=True):
+    # Exact bool gate: a falsy non-bool (0, '', None, []) silently
+    # skipped the target SHA-256 check, and a truthy non-bool (1)
+    # spelled the opt-in; only True/False may select authentication.
+    if type(authenticate) is not bool:
+        raise ValueError('authenticate must be an exact bool')
     if authenticate and hashlib.sha256(data).hexdigest() != TARGET_HASH:
         raise ValueError('target SHA-256 mismatch')
     sec = sections(data)

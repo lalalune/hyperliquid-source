@@ -109,7 +109,11 @@ class Elf:
         return None
 
     def read(self, va, n):
+        if type(va) is not int or type(n) is not int or n <= 0:
+            raise ValueError('read requires exact int va and positive exact int n')
         o = self.va2off(va)
+        if o is None or o + n > len(self.data):
+            raise ValueError(f'unmapped read {va:#x}+{n}')
         return self.data[o:o + n]
 
     def fdes(self):

@@ -1,0 +1,12 @@
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --bin sp -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x2c00460 893 B  _RNvMCs4ybQ11uN9Sd_2spNtB2_5State6submit@0  non-relocation diffs 0  raw-equal 849/893  relocations 11
+0x2c00460: 1 distinct targets are FDE starts
+0x2c00460 relocations: 11 fields, 10 distinct symbols, each reaching one node address: 0x2bfd360, 0x64768d8, 0x64df480, 0x64df498, 0x64df4a0, 0x64df508, 0x64df830, 0x64e4e60, 0x64e50f8, 0x64e6468
+0x54ec710 893 B  _RNvMCs4ybQ11uN9Sd_2spNtB2_5State6submit@0  non-relocation diffs 0  raw-equal 859/893  relocations 11
+0x54ec710: 1 distinct targets are FDE starts
+0x54ec710 relocations: 11 fields, 10 distinct symbols, each reaching one node address: 0x54e9610, 0x64768d8, 0x64df480, 0x64df498, 0x64df4a0, 0x64df508, 0x64df830, 0x64e4e60, 0x64e50f8, 0x64e6468
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --bin sp -q -- -Csave-temps -Csymbol-mangling-version=v0 --cfg recording
+0x54eca90 893 B  _RNvMCs4ybQ11uN9Sd_2spNtB2_5State6submit@0  non-relocation diffs 0  raw-equal 859/893  relocations 11
+0x54eca90: 1 distinct targets are FDE starts
+0x54eca90 relocations: 11 fields, 10 distinct symbols, each reaching one node address: 0x54e6510, 0x64768d8, 0x64df480, 0x64df498, 0x64df4a0, 0x64df508, 0x64df830, 0x64e4e60, 0x64e50f8, 0x64e6468
+functions 3, bytes 2679, raw-equal 2567, non-relocation diffs 0

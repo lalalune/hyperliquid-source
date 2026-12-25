@@ -1,0 +1,65 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-btree-vec-drops/packet.py --packet research/work-items/RE-001-i11390-p03-btree-vec-drops --write FIRST_BUILD/target/release/deps
+0x247b8b0 372 raw 333 split 0 {'function differs': 4, 'got function not in build': 2, 'function equal': 1, 'plt': 1, 'got function equal': 2}
+    0x69 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2445e60 function differs (938 bytes here, 938 in target)
+    0x88 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2445e60 function differs (938 bytes here, 938 in target)
+    0xe1 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x2309b80 function differs (1681 bytes here, 4242 in target)
+    0x130 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x2309b80 function differs (1681 bytes here, 4242 in target)
+    0x152 _rjem_sdallocx 0x635de30 got function not in build
+0x5249c70 372 raw 334 split 0 {'function differs': 4, 'got function not in build': 2, 'function equal': 1, 'plt': 1, 'got function equal': 2}
+    0x69 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51de1f0 function differs (938 bytes here, 938 in target)
+    0x88 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51de1f0 function differs (938 bytes here, 938 in target)
+    0xe1 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x5b1d0f0 function differs (1681 bytes here, 4460 in target)
+    0x130 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x5b1d0f0 function differs (1681 bytes here, 4460 in target)
+    0x152 _rjem_sdallocx 0x635de30 got function not in build
+0x247ed90 372 raw 332 split 0 {'function differs': 4, 'got function not in build': 2, 'function equal': 1, 'plt': 1, 'got function equal': 2}
+    0x69 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x24432e0 function differs (938 bytes here, 938 in target)
+    0x88 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x24432e0 function differs (938 bytes here, 938 in target)
+    0xe1 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x23001a0 function differs (1681 bytes here, 330 in target)
+    0x130 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x23001a0 function differs (1681 bytes here, 330 in target)
+    0x152 _rjem_sdallocx 0x635de30 got function not in build
+0x524b5d0 372 raw 334 split 0 {'function differs': 4, 'got function not in build': 2, 'function equal': 1, 'plt': 1, 'got function equal': 2}
+    0x69 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51dcf80 function differs (938 bytes here, 938 in target)
+    0x88 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51dcf80 function differs (938 bytes here, 938 in target)
+    0xe1 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x5b11010 function differs (1681 bytes here, 748 in target)
+    0x130 _ZN4core3ptr32drop_in_place$LT$hl_btvd..IE$GT$ 0x5b11010 function differs (1681 bytes here, 748 in target)
+    0x152 _rjem_sdallocx 0x635de30 got function not in build
+windows 4 bytes 1488 raw-equal 1333
+$ sh research/work-items/RE-001-i11390-p03-btree-vec-drops/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 1m 21s
+verified 4 windows 1488 bytes 1333 raw-equal; 1328 one-bit changes rejected
+rebuild gives the same 4 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-btree-vec-drops/packet.py --packet research/work-items/RE-001-i11390-p03-btree-vec-drops --verify
+verified 4 windows 1488 bytes 1333 raw-equal; 1328 one-bit changes rejected
+$ (negative control) same harness with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, sizes of the rebuilt BTreeMap drops
+    Finished `release` profile [optimized] target(s) in 1m 11s
+371 _ZN4core3ptr115drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$hl_btvd..K$C$alloc..vec..Vec$LT$hl_btvd..T$GT$$GT$$GT$
+371 _ZN4core3ptr115drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$hl_btvd..K$C$alloc..vec..Vec$LT$hl_btvd..U$GT$$GT$$GT$
+$ rel32 call/jmp sites in #115 .text (numpy scan of E8/E9 rel32, first 12 shown, then the count)
+247b8b0 ['0x1813366', '0x1882519', '0x18902df', '0x18a248d', '0x1bdeba8', '0x1bdee4b', '0x1bdf398', '0x1d9b149', '0x1db006d', '0x1f43c57', '0x1f43f56', '0x1f440c6'] 17
+5249c70 ['0x47eaa56', '0x4856f69', '0x4864aef', '0x48768fd', '0x4ac33e8', '0x4ac368b', '0x4ac3bd8', '0x4df730d', '0x520fa4c', '0x520fa6e', '0x5626529', '0x563770d'] 13
+247ed90 ['0x1809cd7', '0x182866d', '0x1879cf0', '0x18904c9', '0x189844f', '0x189f789', '0x18a321a', '0x1b052ea', '0x1b05a0d', '0x1bd7701', '0x1bd79bc', '0x1bd7c04'] 31
+524b5d0 ['0x47e13e7', '0x4801a1d', '0x484e9c0', '0x4864d09', '0x486c99f', '0x4873b59', '0x48776ca', '0x4996ada', '0x49971fd', '0x4a02f81', '0x4a0323c', '0x4a03484'] 22
+$ registered windows that contain sample callers and the element-field drops (research/byte-windows/*.json)
+0x1882519 [(25699584, 25699694, 'node115-dequemap-variant-1882500', 'core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x28, align 8 [layout-equivalent representative (u64, (D, ', 'foundat
+0x1bdeba8 [(29217024, 29227738, 'serde-family-b-1bdd100', '<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::misc::ActionDelayer as serde_core::de::Deserialize>:', 'serde-family-b.js
+0x1d9b149 [(31043888, 31043998, 'node115-dequemap-variant-1d9b130', 'core (rustc 1.95.0) drop_in_place::<Result<VecDeque<(K, V)>, BTreeMap<K, V>>>, entry stride 0x28, align 8 [layout-equivalent representative (u64, (D, ', 'foundat
+0x1809cd7 [(25205584, 25206121, 'elf-rmp-message-readers-1809b50', 'MessagePack struct reader family (0x1809b50)', 'fp-foundation.json')]
+0x1b052ea [(28329456, 28337307, 'node115-alt-decode4-1b045f0', '<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_evm_decode::node::BuildBlockContext as serde_core::de::Des', 'fp-evm.json'
+0x4ac33e8 [(78387520, 78398234, 'serde-family-b-4ac1940', '<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::misc::ActionDelayer as serde_core::de::Deserialize>:', 'serde-family-b.js
+0x47e13e7 [(75371104, 75371641, 'elf-rmp-message-readers-47e1260', 'MessagePack struct reader family (0x47e1260)', 'fp-foundation.json')]
+0x4a02f81 [(77602016, 77609166, 'node115-alt-decode4-4a01ce0', '<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_evm_decode::node::Mempool as serde_core::de::Deserialize>:', 'fp-evm.json'
+0x2309b80 NONE
+0x5b1d0f0 NONE
+0x23001a0 [(36700576, 36700906, 'node115-evm-node-drop-23001a0', 'HyperEVM node rethp::TransactionSigned drop (0x23001a0)', 'dep-rust-core-02.json')]
+0x5b11010 [(95490064, 95490812, 'node115-xcopy-5b11010', 'exact copy of node115-evm-context-seq-3d85960 (0x3d85960); every callee and data referent is equivalent. Source window: evm drop_in_place<TransactionS', 'exact-copies.json'
+0x2445e60 [(38035040, 38035978, 'node115-w20-sysroot-mono-2445e60', 'rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next', 'dep-rust-alloc-02.json')]
+0x2433a10 [(37960208, 37960484, 'node115-p03drop-2433a10', 'core (rustc 1.95.0) core::ptr::drop_in_place<<alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop::DropGuard<..> [real typ', 'dep-rust-core-p0
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x247ed90, 0x524b5d0 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

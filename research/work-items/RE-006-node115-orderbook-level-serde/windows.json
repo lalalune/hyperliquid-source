@@ -1,0 +1,86 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-re006-lvlserde-4495c70",
+   "label": "l1/book price Level::serialize (keys f, l, p, q, z, s), pretty JSON (0x4495c70)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 71916656,
+   "end": 71917658,
+   "target_body_sha256": "19d4ab3d3ff49b9c317b1af3f8965aa50cd5ff0956d6224a914caa97dcfb8a4e",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-level-serde/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "dc52eecdfab3230a61f8900f825ca350c18cd5cc3a9ec0e415a24169de8c7b4c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+   "evidence": "research/work-items/RE-006-node115-orderbook-level-serde/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-level-serde/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-lvlserde-4496060",
+   "label": "l1/book price Level::serialize (keys f, l, p, q, z, s), pretty JSON (0x4496060)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 71917664,
+   "end": 71918666,
+   "target_body_sha256": "f0b8c4bac6f88488a04e66ca17110360fbe832f97c188edffb55ded66739f293",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-level-serde/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "dc52eecdfab3230a61f8900f825ca350c18cd5cc3a9ec0e415a24169de8c7b4c"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+   "evidence": "research/work-items/RE-006-node115-orderbook-level-serde/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-level-serde/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-lvlserde-4650be0",
+   "label": "serde SerializeMap::serialize_entry for the Level field q (VecDeque<PriorityDequeEntry>), pretty JSON (0x4650be0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 73731040,
+   "end": 73731969,
+   "target_body_sha256": "a68adab067f029b5d800e5238730a31405a22479530272c470f3936528d0f0ec",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-level-serde/bodies.bin",
+    "encoding": "binary",
+    "offset": 1002,
+    "body_sha256": "ff4ac03f9a641dc79c439e18d565f92d9a4cf0d028cdfbaeb1e5c93a24f5e3e0"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+   "evidence": "research/work-items/RE-006-node115-orderbook-level-serde/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-level-serde/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

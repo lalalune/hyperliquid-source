@@ -1,0 +1,117 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "router",
+  "inner",
+  "multi"
+ ],
+ "metrics": {
+  "bytes": 1840,
+  "sections": 5,
+  "consumers": 5,
+  "cells": 460,
+  "references": 5,
+  "bases": 5,
+  "wrong_with_first_base": 0,
+  "small": 0,
+  "distinct_code_hashes": 5,
+  "multiple_bases": 0
+ },
+ "sections": [
+  {
+   "va": "0x609f00",
+   "size": 368,
+   "build": "router",
+   "consumer": "0x2bda7c0",
+   "length": 2661,
+   "component": "action-dispatch",
+   "dependency": null,
+   "symbol": "_ZN5roots8dispatch7central17h0d28051ddac94f22E",
+   "input_sha256": "be9c7ca86c91cf893fbf58498f94c57a380c34169d49ae1e56b3926df707e34d",
+   "refs": [
+    [
+     124,
+     0,
+     "488d05bdf6a2fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x60a080",
+   "size": 368,
+   "build": "multi",
+   "consumer": "0x2bdb5b0",
+   "length": 865,
+   "component": "action-dispatch",
+   "dependency": null,
+   "symbol": "_ZN5kroot12key_selector78_$LT$impl$u20$kroot..dispatch..Action$LT$$u5b$u32$u3b$$u20$58$u5d$$C$V$GT$$GT$11select_keys17h3cc791eafdfefa49E",
+   "input_sha256": "a74f1741b099f23d1711e690d72f76d24a2f59219be24d87ca26a54da11c621c",
+   "refs": [
+    [
+     24,
+     0,
+     "488d0db1eaa2fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x60a360",
+   "size": 368,
+   "build": "inner",
+   "consumer": "0x2bdbaa0",
+   "length": 4293,
+   "component": "action-dispatch",
+   "dependency": null,
+   "symbol": "_ZN5roots8dispatch6direct17hcb973fdf273e37ddE",
+   "input_sha256": "8774ffb0cdf4da1361c2e7a6564e0da5a0e8b2e44bf83abe55bc6452c13387e5",
+   "refs": [
+    [
+     127,
+     0,
+     "488d053ae8a2fd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x79afb0",
+   "size": 368,
+   "build": "multi",
+   "consumer": "0x36c30f0",
+   "length": 133,
+   "component": "action-dispatch",
+   "dependency": null,
+   "symbol": "_ZN5typed8classify17h88b75814eb956616E",
+   "input_sha256": "ef8936b5f917a9ef2fc1e718a7e6fe373a3ba5cc3aa0254979fa9ad4fa458948",
+   "refs": [
+    [
+     21,
+     0,
+     "488d15a47e0dfd"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x927b08",
+   "size": 368,
+   "build": "inner",
+   "consumer": "0x55f99b0",
+   "length": 4297,
+   "component": "action-dispatch",
+   "dependency": null,
+   "symbol": "_ZN5roots8dispatch5timed17h51aaf28bae25a70cE",
+   "input_sha256": "b45c8d242214a965c8e24ed95affd42158a210d861495c9a16cf045c688b8ff7",
+   "refs": [
+    [
+     107,
+     0,
+     "488d05e6e032fb"
+    ]
+   ],
+   "secondary_cells": 0
+  }
+ ]
+}

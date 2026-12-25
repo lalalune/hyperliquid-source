@@ -42,7 +42,7 @@ pub struct Ledger<P> {
     /// Unlisted positions have unchanged nonzero leverage during settlement.
     pub zero_leverage: BTreeSet<(Address, u64)>,
     /// Secondary store at clearinghouse +0xa8, independent of live positions.
-    pub leverage_users: BTreeMap<Address, leverage_aggregate::User>,
+    pub leverage_users: leverage_aggregate::Users,
 }
 
 #[derive(Debug, Default)]

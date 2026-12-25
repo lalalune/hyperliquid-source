@@ -1,0 +1,87 @@
+Raw offline log. OUT is a fresh scratch directory; target artifacts/node/115/hl-node.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ sh research/work-items/RE-002-node115-p07-decimal-repeat/build.sh $OUT/a | tail -1   (only stdout goes through tail; cargo stderr is shown in full)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling rust_decimal v1.36.0
+   Compiling arrayvec v0.7.6
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rdd v0.1.0 (REPO/research/work-items/RE-002-node115-p07-decimal-repeat/harness)
+    Finished `release` profile [optimized] target(s) in 28.14s
+$OUT/a/t/release/deps
+
+$ sh research/work-items/RE-002-node115-p07-decimal-repeat/build.sh $OUT/b | tail -1   (only stdout goes through tail; cargo stderr is shown in full)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling rust_decimal v1.36.0
+   Compiling arrayvec v0.7.6
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rdd v0.1.0 (REPO/research/work-items/RE-002-node115-p07-decimal-repeat/harness)
+    Finished `release` profile [optimized] target(s) in 29.96s
+$OUT/b/t/release/deps
+
+$ python3 research/work-items/RE-002-node115-p07-decimal-repeat/census.py --generate $OUT/a/t/release/deps $OUT/b/t/release/deps
+5 records, 3496 bytes, 3288 raw-equal, 5 compiled bodies, 41 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 400 bytes, 362 raw-equal; already registered elsewhere: node115-alt-decode4-5c45ca0, node115-i11389-p20-decimal-display-5c43040, node115-i11389-p20-decimal-display-5c449c0, node115-w2-thinlto-5c45d60
+
+$ python3 research/work-items/RE-002-node115-p07-decimal-repeat/census.py --rebuild $OUT/b/t/release/deps
+fresh build contains all 5 bodies
+5 records, 3496 bytes, 3288 raw-equal, 5 compiled bodies, 41 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 400 bytes, 362 raw-equal; already registered elsewhere: node115-alt-decode4-5c45ca0, node115-i11389-p20-decimal-display-5c43040, node115-i11389-p20-decimal-display-5c449c0, node115-w2-thinlto-5c45d60
+
+$ python3 research/work-items/RE-002-node115-p07-decimal-repeat/census.py
+5 records, 3496 bytes, 3288 raw-equal, 5 compiled bodies, 41 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 400 bytes, 362 raw-equal; already registered elsewhere: node115-alt-decode4-5c45ca0, node115-i11389-p20-decimal-display-5c43040, node115-i11389-p20-decimal-display-5c449c0, node115-w2-thinlto-5c45d60
+
+Control: the same harness with rust_decimal at other codegen-unit counts (16 is the p20 packet setting).
+$ sh research/work-items/RE-002-node115-p07-decimal-repeat/sweep.sh $OUT/sw 16 12 8 6 4 2
+rust_decimal codegen-units = 16
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+5c45ca0 123 bytes: qualified False, raw-equal -1, closest body length 142
+5c45d60 1049 bytes: qualified False, raw-equal -1, closest body length 1060
+5c461a0 400 bytes: qualified False, raw-equal -1, closest body length 411
+rust_decimal codegen-units = 12
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+5c45ca0 123 bytes: qualified True, raw-equal 113, closest body length 123
+5c45d60 1049 bytes: qualified True, raw-equal 985, closest body length 1049
+5c461a0 400 bytes: qualified True, raw-equal 362, closest body length 400
+rust_decimal codegen-units = 8
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+5c45ca0 123 bytes: qualified False, raw-equal -1, closest body length 142
+5c45d60 1049 bytes: qualified False, raw-equal -1, closest body length 1060
+5c461a0 400 bytes: qualified False, raw-equal -1, closest body length 411
+rust_decimal codegen-units = 6
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+5c45ca0 123 bytes: qualified True, raw-equal 113, closest body length 123
+5c45d60 1049 bytes: qualified True, raw-equal 985, closest body length 1049
+5c461a0 400 bytes: qualified True, raw-equal 362, closest body length 400
+rust_decimal codegen-units = 4
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+5c45ca0 123 bytes: qualified False, raw-equal -1, closest body length 142
+5c45d60 1049 bytes: qualified False, raw-equal -1, closest body length 1060
+5c461a0 400 bytes: qualified False, raw-equal -1, closest body length 411
+rust_decimal codegen-units = 2
+5c43040 1541 bytes: qualified False, raw-equal -1, closest body length 1462
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+5c45ca0 123 bytes: qualified True, raw-equal 113, closest body length 123
+5c45d60 1049 bytes: qualified True, raw-equal 985, closest body length 1049
+5c461a0 400 bytes: qualified False, raw-equal 346, closest body length 400
+

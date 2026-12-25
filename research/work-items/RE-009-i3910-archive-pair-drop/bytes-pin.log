@@ -1,0 +1,91 @@
+# RE-009 #3910 bytes pin: offline runs on the lane box (2026-12-19T16:09:16Z); hl-node is never executed
+$ rustc +1.95.0 -V: rustc 1.95.0 (59807616e 2026-04-14)
+
+## archive-block: CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked [--all-features] --manifest-path src/node115-db/archive-block/Cargo.toml
+   Compiling bytes v1.11.1 (src/node115-l1-block-number-precompile/vendor/bytes-1.11.1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+EXIT 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+EXIT 0
+
+## hl-node: CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+   Compiling bytes v1.11.1 (src/node115-l1-block-number-precompile/vendor/bytes-1.11.1)
+EXIT 0
+80 test result lines: 557 passed, 0 failed, 0 ignored
+
+## RE-009-node115-archive-joins overlay (b12): a copy of the packet with the archive-block path-patch table, built with CARGO_HOME=$(mktemp -d) cargo +1.95.0 build --offline --locked --release, RUSTFLAGS="-C save-temps"
+version = "1.12.2"
+39dbc6b82d2f89c543843f028111c91c69ad88512328d4d166766dc9a2cb25d5  block-join
+$ python3 -B research/work-items/RE-009-node115-archive-joins/verify_join.py <block-join>
+PASS 11 caller guards and 276 changed table/string bytes rejected
+RE-009-node115-archive-joins retained bytes and compared fields verified across builds
+0x2a191e0 BlockReader point future 967 28 relocations, all positions challenged
+0x29e6c90 Drop point future 235 7 relocations, all positions challenged
+0x29e7380 Drop range future 235 7 relocations, all positions challenged
+0x29ec2f0 Drop point join future 95 2 relocations, all positions challenged
+0x29ec150 Drop range join future 95 2 relocations, all positions challenged
+0x29f5570 Drop archive reader 50 2 relocations, all positions challenged
+0x2a02770 Format blocking task diagnostic 58 3 relocations, all positions challenged
+0x2a02070 Wrap literal blocking task diagnostic 51 2 relocations, all positions challenged
+0x16940b0 BlockReaderError display recheck 297 16 relocations, all positions challenged
+0x2b3ddb0 unmatched 720 vs 747
+0x2e4b3d0 unmatched 339 vs 354
+0x29b0880 unmatched 246 vs 227
+PASS 15 caller edges, 8 new windows, 1786 bytes
+exit 0
+
+## RE-009-node115-archive-joins overlay (b11): a copy of the packet with the archive-block path-patch table, built with CARGO_HOME=$(mktemp -d) cargo +1.95.0 build --offline --locked --release, RUSTFLAGS="-C save-temps"
+version = "1.11.1"
+976291344a6fd0bd188d61b60fd5208a2f6b0450b3c416376bfa353caed32863  block-join
+$ python3 -B research/work-items/RE-009-node115-archive-joins/verify_join.py <block-join>
+PASS 11 caller guards and 276 changed table/string bytes rejected
+Traceback (most recent call last):
+  File "research/work-items/RE-009-node115-archive-joins/verify_join.py", line 320, in <module>
+    verify_export(path, contents)
+  File "research/work-items/RE-009-node115-archive-joins/replay.py", line 66, in verify_export
+    visit(json.loads(saved), json.loads(fresh))
+  File "research/work-items/RE-009-node115-archive-joins/replay.py", line 54, in visit
+    visit(a[key], b[key], where + (key,))
+  File "research/work-items/RE-009-node115-archive-joins/replay.py", line 58, in visit
+    visit(x, y, where + (i,))
+  File "research/work-items/RE-009-node115-archive-joins/replay.py", line 52, in visit
+    raise ValueError(f"changed open body at {where}")
+ValueError: changed open body at ('unmatched', 1)
+exit 1
+
+## b11 report written with verify_join.py --write (the packet files were restored from git afterwards), compared with the committed records.json
+matched records (symbols ignored) identical to committed: True 9
+windows identical: True callers identical: True calls identical: True
+0x2b3ddb0 unmatched linked 720 -> 720 target 747
+0x2e4b3d0 unmatched linked 339 -> 498 target 354
+0x29b0880 unmatched linked 246 -> 246 target 227
+
+## Rebased rerun on origin/main 9688e48399 (2026-12-23T08:34:45Z), same commands
+archive-block (all features, then default):
+18 test result lines: 49 passed, 0 failed
+EXIT 0
+EXIT 0
+hl-node:
+95 test result lines: 722 passed, 0 failed, 0 ignored
+EXIT 0
+
+## RE-002-i11387-crate-version-table/check_lock.py (lane i11387 #115 crate version table)
+origin/main src/hl-node/Cargo.lock:
+SUMMARY {"conflict": 8, "match": 24, "missing": 99}
+this src/hl-node/Cargo.lock:
+SUMMARY {"conflict": 8, "match": 24, "missing": 99}
+[{'crate': 'bytes', 'directory': 'bytes', 'lock': ['1.11.1'], 'status': 'exact', 'verdict': 'match', 'versions': ['1.11.1']}]

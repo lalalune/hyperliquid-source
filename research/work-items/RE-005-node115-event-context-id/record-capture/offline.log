@@ -1,0 +1,105 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+076c7902297c3030a01e88347e86891ab2c73d0558ecdbbc1588f1d32ecae2e6  src/node115-event-context-id/ledger_record.rs
+342c5f50e826bf0be3d55aac664ed97bed5ec84e8029be5109490816150c6ef7  src/node115-event-context-id/ledger_capture.rs
+682896d3f37ccc3a547bc06e9d26f34b7c470d69c5b50f271e3ede11d6a7175f  src/node115-event-context-id/ledger_append.rs
+7a2f6a61aa8ae5e9d80a44911de73fe450caa6a955a5711c25c429432c157c9c  src/node115-event-context-id/tests/ledger_capture_115.rs
+0000000000018b70 0000000000000158 t linked::events::log_51fbe10
+0000000000018cd0 000000000000017a t linked::events::log_51fc5d0
+0000000000018e50 0000000000000195 t linked::events::log_51fc750
+00000000000191a0 0000000000000126 t linked::events::record::event_hash
+ddf7875fb0b5c0b88aa2f5f39169516b31e54714ba7f2dbeb70234dcf62d2a2f  research/work-items/RE-005-node115-event-context-id/record-callers/raw.log
+455ab23a5a28b8a19c8bcd74aac9be8b1c8baf55632e8ae2c9f2fc635f4e61cd  research/work-items/RE-005-node115-event-context-id/record-send/offline.log
+ 51fbe23:	48 3b 87 98 07 00 00 	cmp    rax,QWORD PTR [rdi+0x798]
+ 51fbe42:	ff 15 48 4b 2e 01    	call   QWORD PTR [rip+0x12e4b48]        # 64e0990 <__register_atfork@plt+0xeee00>
+ 51fbe7a:	83 38 01             	cmp    DWORD PTR [rax],0x1
+ 51fbe7d:	75 16                	jne    51fbe95 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4c59b>
+ 51fbe8e:	e8 6d 1d 02 ff       	call   421dc00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b2a830>
+ 51fbe9f:	4d 3b 6c 24 28       	cmp    r13,QWORD PTR [r12+0x28]
+ 51fbea4:	0f 83 b1 00 00 00    	jae    51fbf5b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4c4d5>
+ 51fbeaa:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 51fbeb4:	48 8d bb 98 07 00 00 	lea    rdi,[rbx+0x798]
+ 51fc5e3:	48 3b 87 98 07 00 00 	cmp    rax,QWORD PTR [rdi+0x798]
+ 51fc606:	ff 15 84 43 2e 01    	call   QWORD PTR [rip+0x12e4384]        # 64e0990 <__register_atfork@plt+0xeee00>
+ 51fc643:	83 3a 01             	cmp    DWORD PTR [rdx],0x1
+ 51fc646:	75 15                	jne    51fc65d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4bdd3>
+ 51fc656:	e8 a5 15 02 ff       	call   421dc00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b2a830>
+ 51fc667:	4c 3b 6d 28          	cmp    r13,QWORD PTR [rbp+0x28]
+ 51fc66b:	0f 83 cc 00 00 00    	jae    51fc73d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4bcf3>
+ 51fc671:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 51fc67b:	48 8d bb 98 07 00 00 	lea    rdi,[rbx+0x798]
+ 51fc763:	48 3b 87 98 07 00 00 	cmp    rax,QWORD PTR [rdi+0x798]
+ 51fc786:	ff 15 04 42 2e 01    	call   QWORD PTR [rip+0x12e4204]        # 64e0990 <__register_atfork@plt+0xeee00>
+ 51fc7a3:	75 2f                	jne    51fc7d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4bc5c>
+ 51fc7a5:	41 83 3c 24 01       	cmp    DWORD PTR [r12],0x1
+ 51fc7aa:	75 28                	jne    51fc7d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4bc5c>
+ 51fc7c8:	e8 33 14 02 ff       	call   421dc00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b2a830>
+ 51fc7fa:	4c 3b 6d 28          	cmp    r13,QWORD PTR [rbp+0x28]
+ 51fc7fe:	0f 83 d4 00 00 00    	jae    51fc8d8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb4bb58>
+ 51fc804:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000051ca4e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7df50>:
+ 51ca4e0:	55                   	push   rbp
+ 51ca4e1:	41 57                	push   r15
+ 51ca4e3:	41 56                	push   r14
+ 51ca4e5:	41 55                	push   r13
+ 51ca4e7:	41 54                	push   r12
+ 51ca4e9:	53                   	push   rbx
+ 51ca4ea:	48 81 ec 48 01 00 00 	sub    rsp,0x148
+ 51ca4f1:	48 89 cb             	mov    rbx,rcx
+ 51ca4f4:	48 8b 87 b0 00 00 00 	mov    rax,QWORD PTR [rdi+0xb0]
+ 51ca4fb:	49 b9 00 00 00 00 00 00 00 80 	movabs r9,0x8000000000000000
+ 51ca505:	49 31 c1             	xor    r9,rax
+ 51ca508:	48 85 c0             	test   rax,rax
+ 51ca50b:	b9 01 00 00 00       	mov    ecx,0x1
+ 51ca510:	49 0f 48 c9          	cmovs  rcx,r9
+ 51ca514:	48 85 c9             	test   rcx,rcx
+ 51ca517:	74 59                	je     51ca572 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7debe>
+ 51ca519:	48 83 f9 01          	cmp    rcx,0x1
+ 51ca51d:	75 63                	jne    51ca582 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7deae>
+ 51ca51f:	4c 8b b7 c0 00 00 00 	mov    r14,QWORD PTR [rdi+0xc0]
+ 51ca526:	49 39 c6             	cmp    r14,rax
+ 51ca529:	75 16                	jne    51ca541 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7deef>
+ 51ca52b:	48 8d 87 b0 00 00 00 	lea    rax,[rdi+0xb0]
+ 51ca532:	49 89 ff             	mov    r15,rdi
+ 51ca535:	48 89 c7             	mov    rdi,rax
+ 51ca538:	ff 15 9a 16 32 01    	call   QWORD PTR [rip+0x132169a]        # 64ebbd8 <__register_atfork@plt+0xfa048>
+ 51ca53e:	4c 89 ff             	mov    rdi,r15
+ 51ca541:	49 69 c6 f8 00 00 00 	imul   rax,r14,0xf8
+ 51ca548:	48 03 87 b8 00 00 00 	add    rax,QWORD PTR [rdi+0xb8]
+ 51ca54f:	ba f8 00 00 00       	mov    edx,0xf8
+ 51ca554:	49 89 ff             	mov    r15,rdi
+ 51ca557:	48 89 c7             	mov    rdi,rax
+ 51ca55a:	48 89 de             	mov    rsi,rbx
+ 51ca55d:	ff 15 a5 4f 31 01    	call   QWORD PTR [rip+0x1314fa5]        # 64df508 <__register_atfork@plt+0xed978>
+ 51ca563:	49 ff c6             	inc    r14
+ 51ca566:	4d 89 b7 c0 00 00 00 	mov    QWORD PTR [r15+0xc0],r14
+ 51ca56d:	e9 f2 01 00 00       	jmp    51ca764 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb7dccc>
+PASS 24576 records, all 256 target scale entries, 8 amounts, 2 tags, 2 flags, 3 layouts
+assertion `left == right` failed
+PASS substituting sample for context timestamp rejected
+dev
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test clock_failure_precedes_mutation ... ok
+test sample_order_and_append_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+release
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test clock_failure_precedes_mutation ... ok
+test sample_order_and_append_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;

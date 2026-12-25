@@ -22,7 +22,11 @@ rehash, and splice a new node in?
   packet's open unknown about the callee's third argument: this
   caller passes the address of a stack copy of this+0x28, and the
   callee's landing pad writes the saved value back), the element
-  count rule, the LSDA call sites, the landing pad and the caller
+  count rule (`addq $0x1,0x18(%r12)` at `0x5f0e7c5` increments the
+  live element count after `_M_need_rehash`/rehash, and
+  `0x5f0e7a0..0x5f0e7af` reloads the bucket array and target slot
+  after `_M_need_rehash` on both rehash and non-rehash paths), the
+  LSDA call sites, the landing pad and the caller
   census; inference for the names "hash-table find-or-insert",
   "before-node" and "head field" (they describe the observed
   roles) and for the operator[] reading of the return; unresolved

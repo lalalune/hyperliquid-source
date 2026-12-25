@@ -94,6 +94,12 @@ GETTER = 0x4e4ca30
 
 
 def read(data, va, n):
+    # A negative n passed the range test from outside the section and
+    # returned no bytes; a bool va or n was read as 0 or 1.
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('read requires exact int va and n')
+    if n <= 0:
+        raise ValueError('read requires positive n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]

@@ -1,0 +1,75 @@
+# RE-012-i3929-send-slack-alert-acks offline log (2026-12-24T17:44:30Z); base 5a1d994d919e024263545d9ddab598c6665c1b87
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (read only, never executed)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+capstone 5.0.7
+
+$ python3 research/work-items/RE-012-i3929-send-slack-alert-acks/check.py
+FDE [0x1544990,0x1544af2) 98 instructions: no +0x90..+0xef operand off a non-stack base
+FDE [0x1509b70,0x150acf5) 861 instructions: no +0x90..+0xef operand off a non-stack base
+FDE [0x150b310,0x150baaf) 362 instructions: no +0x90..+0xef operand off a non-stack base
+FDE [0x154bec0,0x154c0bb) 109 instructions: no +0x90..+0xef operand off a non-stack base
+control FDE 0x150c020 81 instructions: 6 ack-range operands
+  0x150c0c2 movups xmmword ptr [rbx + 0x90], xmm0
+  0x150c0c9 movups xmmword ptr [rbx + 0xa0], xmm1
+  0x150c0d0 movups xmmword ptr [rbx + 0xb0], xmm2
+  0x150c0d7 movups xmmword ptr [rbx + 0xc0], xmm3
+  0x150c0e6 movups xmmword ptr [rbx + 0xd0], xmm0
+  0x150c0f5 movups xmmword ptr [rbx + 0xe0], xmm0
+19 instruction anchors, 3 data strings, 1 slot and 10 FDE starts match; 35 changed bytes, 1 moved slot and 1 planted load are each reported once
+
+$ cargo +1.95.0 build --release --offline --locked --manifest-path src/hl-node/Cargo.toml --bin hl-node   # empty CARGO_HOME; same sha256 after a forced lib.rs recompile (not a clean rebuild)
+    Finished `release` profile [optimized] target(s) in 0.39s
+reconstructed hl-node sha256: 7a309e7d1e6980e3904eb9995ca65d28b7868b322f729c5c2aef71cee5e0121e
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib send_slack_alert   # debuginfo off
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 334 filtered out; finished in 0.00s
+test send_slack_alert::tests::a_failed_default_write_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_is_refused_after_the_ack_default_is_written ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::decodable_ack_lists_are_silent_and_bad_ack_records_are_refused ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::non_default_trackers_are_refused_without_sleeping ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+test a_directory_in_place_of_a_tracker_is_not_a_regular_file ... ok
+test a_fresh_home_gets_both_default_trackers_and_stays_silent ... ok
+test a_matching_ignore_rule_is_as_silent_as_a_miss ... ok
+test configured_chains_are_refused_at_once ... ok
+test local_with_decodable_acknowledgements_is_silent ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+test undecodable_or_non_default_trackers_are_refused ... ok
+
+$ bash research/work-items/RE-012-i3929-send-slack-alert-acks/cli.sh target/release/hl-node
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # two acknowledgements, map and sequence forms
+exit=0 elapsed_ms=5018
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # an unknown key, an escaped key and a fraction
+exit=0 elapsed_ms=5016
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # an out-of-range last_seen_before
+send-slack-alert: $H/hl/file_mod_time_tracker/bug_alert_ack.json does not decode as BugAlertAcks (input is out of range at line 1 column 63); #115 keeps the fallback and reports "could not load file, using default value" (0x43dc01) through the sink 0x150b310 during initialization, which is not reconstructed
+exit=4 elapsed_ms=15
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # a missing field
+send-slack-alert: $H/hl/file_mod_time_tracker/bug_alert_ack.json does not decode as BugAlertAcks (missing field `last_seen_before` at line 1 column 22); #115 keeps the fallback and reports "could not load file, using default value" (0x43dc01) through the sink 0x150b310 during initialization, which is not reconstructed
+exit=4 elapsed_ms=18
+
+$ HOME=$H hl-node --chain Local send-slack-alert 'disk full'   # a third element in the sequence form
+send-slack-alert: $H/hl/file_mod_time_tracker/bug_alert_ack.json does not decode as BugAlertAcks (trailing characters at line 1 column 29); #115 keeps the fallback and reports "could not load file, using default value" (0x43dc01) through the sink 0x150b310 during initialization, which is not reconstructed
+exit=4 elapsed_ms=19
+
+$ od -c $H/hl/file_mod_time_tracker/bug_alert_ack.json   # never rewritten
+0000000   [   [   "   a   "   ,   "   2   0   2   4   -   0   1   -   0
+0000020   1   T   0   0   :   0   0   :   0   0   "   ,   0   ]   ]
+0000037

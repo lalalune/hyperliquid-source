@@ -1,0 +1,269 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "spot_px_check",
+      "component": "assets",
+      "start": 62978112,
+      "end": 62978817,
+      "symbol": "<spot_px::Meta>::check_px",
+      "source_sha256": "db0ce25fac16e3eb5b19defc9bc445750df95e0547c1398c1484098754c77258",
+      "target_body_sha256": "882c6c91d30c74e80dd266804349c9a55f297c5c57c973ce3c46f20fd9c44064",
+      "raw_equal": 649,
+      "non_relocation_equal": 645,
+      "differing_offsets": [
+        239,
+        240,
+        241,
+        255,
+        256,
+        257,
+        368,
+        369,
+        370,
+        371,
+        380,
+        381,
+        382,
+        383,
+        433,
+        434,
+        435,
+        436,
+        441,
+        442,
+        443,
+        444,
+        469,
+        470,
+        471,
+        472,
+        505,
+        506,
+        507,
+        508,
+        519,
+        520,
+        521,
+        522,
+        572,
+        573,
+        574,
+        588,
+        589,
+        590,
+        664,
+        665,
+        666,
+        667,
+        679,
+        680,
+        681,
+        682,
+        686,
+        687,
+        688,
+        689,
+        701,
+        702,
+        703,
+        704
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          42553248,
+          42555309
+        ],
+        [
+          85438288,
+          85440349
+        ],
+        [
+          85442624,
+          85444685
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 469,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 664,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 679,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 686,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 239,
+          "source": "<indexmap::map::IndexMap<u64, u64>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 255,
+          "source": "<indexmap::map::core::IndexMapCore<u64, u64>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2180..3ed2274"
+        },
+        {
+          "offset": 368,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes 00003043000030450000000000000000 at 451210 equal"
+        },
+        {
+          "offset": 380,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes 00000000000030430000000000003045 at 450170 equal"
+        },
+        {
+          "offset": 433,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f0bf at 458dc8 equal"
+        },
+        {
+          "offset": 441,
+          "source": "data:.rodata.cst16",
+          "target": "data:.rodata.cst16 bytes ffffffffffffff7fffffffffffffff7f at 450180 equal"
+        },
+        {
+          "offset": 469,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 505,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f0bf at 458dc8 equal"
+        },
+        {
+          "offset": 519,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 0000000000005940 at 459498 equal"
+        },
+        {
+          "offset": 572,
+          "source": "<indexmap::map::IndexMap<u64, spot_px::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 588,
+          "source": "<indexmap::map::core::IndexMapCore<u64, spot_px::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 664,
+          "source": "loc:l1/src/spot_meta.rs",
+          "target": "Location 6476678: l1/src/spot_meta.rs:590:25"
+        },
+        {
+          "offset": 679,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 686,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 701,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "368": "00003043000030450000000000000000",
+        "380": "00000000000030430000000000003045",
+        "433": "000000000000f0bf",
+        "441": "ffffffffffffff7fffffffffffffff7f",
+        "469": "000000000000f03f",
+        "505": "000000000000f0bf",
+        "519": "0000000000005940",
+        "664": "13000000000000004e02000019000000",
+        "686": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}

@@ -204,6 +204,8 @@ def check_kernel_args(lo, mid, hi, e2, positive, is64, rounding):
 
 
 def load_image(data):
+    if type(data) is not bytes:
+        raise cpu.ToolError("load_image requires exact bytes data")
     if hashlib.sha256(data).hexdigest() != SHA:
         raise cpu.ToolError("input binary digest differs from node #115")
     return cpu.Image(data)
@@ -556,6 +558,12 @@ def control_results(image, data):
 
 
 def write_evidence(out, image, data):
+    if not isinstance(out, Path) or not str(out):
+        raise cpu.ToolError("write_evidence requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise cpu.ToolError("write_evidence requires an exact out path")
     out.mkdir(parents=True, exist_ok=True)
     summary = {"kernel_cases": 0, "kernel_mismatch": 0, "kernel_refused": 0, "caller_cases": 0, "caller_mismatch": 0}
     seen = set()
@@ -624,6 +632,14 @@ def write_evidence(out, image, data):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise cpu.ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise cpu.ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
     args = ap.parse_args(argv)

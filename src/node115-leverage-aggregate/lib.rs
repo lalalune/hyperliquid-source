@@ -2,8 +2,15 @@
 #![no_std]
 #![forbid(unsafe_code)]
 extern crate alloc;
-use alloc::collections::BTreeMap;
+mod row_map;
+mod user_to_data;
+pub use row_map::{Entry, RowMap};
+pub use user_to_data::{write_open_order_tracker, write_user_to_data};
 pub type Address = [u8; 20];
+/// The resting-margin index: one row per user, in #115's row order.
+/// `==` on the index, a `User` or its `assets` ignores row order; compare
+/// `rows()` where the order matters.
+pub type Users = RowMap<Address, User>;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Row {
     pub price: u64,
@@ -16,7 +23,8 @@ pub struct Row {
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct User {
-    pub assets: BTreeMap<u64, Row>,
+    /// One row per asset, in #115's row order.
+    pub assets: RowMap<u64, Row>,
     pub aggregate: u64,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -60,7 +68,7 @@ fn selected_value(row: &Row) -> u64 {
 /// separately. Faults are owned diagnostics for excluded native division-fault
 /// premises; a new zero leverage is written before its fault, as in the target.
 pub fn update(
-    users: &mut BTreeMap<Address, User>,
+    users: &mut Users,
     user: &Address,
     asset: u64,
     leverage: u32,

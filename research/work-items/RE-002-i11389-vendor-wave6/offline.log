@@ -1,0 +1,21 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+empty_cargo_home: true
+total_fdes: 4
+total_bytes: 2308
+total_raw_equal_bytes: 2086
+total_relocations: 58
+deterministic_double_build: true
+byte_flip_controls_rejected: 4/4
+live_registry_overlaps: 0
+  0x47f2a30..0x47f2bd3 (419 B) raw_eq=378 relocs=11 diffs=0 node115-i11389-w6-serde-core-tuple-visitor-47f2a30
+  0x173e740..0x173e8dd (413 B) raw_eq=378 relocs=9 diffs=0 node115-i11389-w6-serde-json-serialize-entry-opt-cow-raw-173e740
+  0x267b330..0x267b612 (738 B) raw_eq=664 relocs=19 diffs=0 node115-i11389-w6-serde-core-vec-visitor-pair352-267b330
+  0x38b2070..0x38b2352 (738 B) raw_eq=666 relocs=19 diffs=0 node115-i11389-w6-serde-core-vec-visitor-pair352-38b2070
+  neg_control pair_twovar32_shrink_to_24b: rejected=True (symbol extent changed (no same-length match))
+  neg_control sj_optcow_omit_none_branch: rejected=True (symbol extent changed (no same-length match))
+  neg_control vec_pair352_align_16_to_8: rejected=True (symbol extent changed (no same-length match))
+  neg_control vec_txenv336_pad_29_to_30: rejected=True (24 non-reloc byte diffs)
+  rust_test l_pair: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  rust_test l_sj: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  rust_test l_vec: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

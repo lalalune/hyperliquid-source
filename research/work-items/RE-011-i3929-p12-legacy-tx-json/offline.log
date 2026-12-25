@@ -1,0 +1,28 @@
+$ (cd crate && CARGO_TARGET_DIR=T CARGO_INCREMENTAL=0 RUSTFLAGS="-Csave-temps -Awarnings -Cllvm-args=-import-instr-limit=400" cargo +1.95.0 build --release --locked)   (codegen-units = 11 in crate/Cargo.toml)
+    Finished `release` profile [optimized] target(s) in 58.23s
+$ python3 record.py --write T
+0x2961fa0 legacy 314 raw-equal 258 operands {'constant': 7, 'function': 7} literals ['chainId', 'gas', 'gasPrice', 'input', 'nonce', 'to', 'value']
+   callees [('_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$', '0x250e570'), ('_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$', '0x250e2a0'), ('_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$', '0x250e8f0'), ('_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$', '0x250e2a0'), ('_ZN105_$LT$serde..private..ser..FlatMapSerializeStruct$LT$M$', '0x250ebe0'), ('_ZN10serde_core3ser12SerializeMap15serialize_entry17hb17495d', '0x25b3530'), ('_ZN10serde_core3ser12SerializeMap15serialize_entry17h4e37f1f', '0x25a2fc0')]
+windows 1 bytes 314 raw-equal 258 distinct compiled bodies 1
+$ python3 record.py --check T
+0x2961fa0 legacy 314 candidate sizes [314] qualifying 1
+
+Controls: crate/ rebuilt with the codegen-unit count and import limit overridden (CARGO_PROFILE_RELEASE_CODEGEN_UNITS, -Cllvm-args=-import-instr-limit; 100 is the LLVM default, which the RE-011-i3924-eth-rpc-json-writers packet uses).
+$ control codegen-units,import-limit = 4,default
+0x2961fa0 legacy 314 candidate sizes [] qualifying 0
+$ control codegen-units,import-limit = 8,default
+0x2961fa0 legacy 314 candidate sizes [] qualifying 0
+$ control codegen-units,import-limit = 16,default
+0x2961fa0 legacy 314 candidate sizes [] qualifying 0
+$ control codegen-units,import-limit = 11,250
+0x2961fa0 legacy 314 candidate sizes [314] qualifying 1
+$ control codegen-units,import-limit = 11,1000
+0x2961fa0 legacy 314 candidate sizes [314] qualifying 1
+$ control codegen-units,import-limit = 11,3000
+0x2961fa0 legacy 314 candidate sizes [314] qualifying 1
+$ control codegen-units,import-limit = 8,1000
+0x2961fa0 legacy 314 candidate sizes [] qualifying 0
+$ control codegen-units,import-limit = 16,400
+0x2961fa0 legacy 314 candidate sizes [] qualifying 0
+$ control codegen-units,import-limit = 11,default
+0x2961fa0 legacy 314 candidate sizes [] qualifying 0

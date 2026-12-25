@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use action_wire::Address;
 use action_wire::user::orders::{Grouping, Order, OrderId, OrderType, TimeInForce};
 use chrono::{DateTime, Datelike, Timelike};
-use clearinghouse::leverage_aggregate::{Row, User};
+use clearinghouse::leverage_aggregate::{Row, User, Users};
 use clearinghouse::margin_user_state::MarginTier;
 use dex_registry::registry::Pdi;
 use dex_registry::schema::DexMetadata;
@@ -22,7 +22,6 @@ use exchange::clock::ExchangeTime;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_order_ids::PerpInsertion;
 use exchange::perp_pretrade::PerpPretrade;
-use exchange::perp_rest_risk::RestCancelError;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
 use exchange::placement::{Placement, PlacementRequest};
 use exchange::placement_gate::PlacementCounters;
@@ -67,7 +66,7 @@ pub struct PerpLedger {
     pub next_order_id: u64,
     pub(crate) counters: PlacementCounters,
     open_orders: BTreeMap<Address, u64>,
-    margin: BTreeMap<Address, User>,
+    margin: Users,
     /// By account and market. Stored in a section of its own.
     pub(crate) leverages: BTreeMap<(Address, u64), Choice>,
     /// Stored in a section of its own.
@@ -226,10 +225,12 @@ impl PerpLedger {
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
         let mut venue = Venue { ex, live };
-        let result = operation(&mut venue, self, books)?;
-        if let Some(trading) = &mut self.trading {
-            trading.store(&mut venue)?;
-        }
+        let result = operation(&mut venue, self, books);
+        let store_result = if result.is_ok() {
+            self.trading.as_mut().map_or(Ok(()), |trading| trading.store(&mut venue))
+        } else {
+            Ok(())
+        };
         let mut ex = venue.ex;
 
         for index in 0..self.markets.len() as u64 {
@@ -237,11 +238,15 @@ impl PerpLedger {
                 *books.entry_or_default(index as u32) = std::mem::take(book);
             }
         }
+        self.open_orders = ex.open_orders.counts;
+        if let Ok(dex) = ex.dex_registry.get_mut(Pdi(0)) {
+            self.margin = std::mem::take(&mut dex.clearinghouse.margin.leverage_index);
+        }
+        let result = result?;
+        store_result?;
         self.next_order_id = ex.next_order_id;
         self.counters = ex.placement_counters;
-        self.open_orders = ex.open_orders.counts;
         let house = &mut ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
-        self.margin = std::mem::take(&mut house.margin.leverage_index);
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {
@@ -269,7 +274,7 @@ impl PerpLedger {
 
     #[cfg(test)]
     pub(crate) fn reserve(&mut self, user: Address, aggregate: u64) {
-        self.margin.insert(user, User { assets: BTreeMap::new(), aggregate });
+        self.margin.insert(user, User { assets: Default::default(), aggregate });
     }
 
     fn first_leverage(&self, market: &PerpMarket) -> Option<u8> {
@@ -455,24 +460,29 @@ pub(crate) fn cancel(
     id: OrderId,
 ) -> Result<Result<u64, CancelError>, String> {
     let asset = PerpAsset(asset.into());
-    let oid = match id {
-        OrderId::Numeric(oid) => oid,
-        OrderId::Client(cloid) => {
-            match ex.perp_books.get(&asset).and_then(|book| book.get_order_by_cloid(user, cloid)) {
-                Some(order) => order.oid,
-                None => return Ok(Err(CancelError::NotFound)),
-            }
-        }
+    let order = ex.perp_books.get(&asset).and_then(|book| match id {
+        OrderId::Numeric(oid) => book.get_order(oid),
+        OrderId::Client(cloid) => book.get_order_by_cloid(user, cloid),
+    });
+    let oid = match order {
+        Some(order) if &order.user == user => order.oid,
+        Some(_) => return Ok(Err(CancelError::WrongOwner)),
+        None => return Ok(Err(CancelError::NotFound)),
     };
-    match ex.cancel_perp_rest(asset, user, oid, &mut NoopOverflowSink, |_| {}) {
-        Ok(order) => Ok(Ok(order.oid)),
-        Err(RestCancelError::Book(error)) => Ok(Err(error)),
-        Err(RestCancelError::AfterUnlink(error)) => Err(format!("margin not released: {error:?}")),
+    // `0x23cdb30` takes the children of the order too and clears the links to it.
+    match ex.cancel_perp_order(asset, user, oid, &mut NoopOverflowSink, |_| {}) {
+        Ok(Some(_)) => Ok(Ok(oid)),
+        Ok(None) => Err("an order in the book was not removed".into()),
+        Err(error) => Err(format!("order not removed: {error:?}")),
     }
 }
 
 #[cfg(test)]
 impl PerpLedger {
+    pub(crate) fn open_orders_mut(&mut self) -> &mut BTreeMap<Address, u64> {
+        &mut self.open_orders
+    }
+
     pub(crate) fn sample() -> Self {
         let tier = |lower_bound, cap| TradeTier {
             margin: MarginTier { lower_bound, max_leverage: 80, maintenance_deduction: 81 },

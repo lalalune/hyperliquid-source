@@ -1,0 +1,28 @@
+$ python3 research/work-items/RE-002-i11389-alloy-vec-f64-entry-p10/verify.py   (repository root)
+functions 1 of 1 bytes 570
+relocations 24 {'equal': 24} | functions without any 0
+functions with every reference equal 1 bytes 570
+functions with more than one equal instance 0
+control: one code byte changed -> functions lost 1
+control: call to an equal compiled callee repointed at a data object -> functions lost 1
+ok
+
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ sh build.sh B1; sh build.sh B2   (two fresh directories); extract.py on each with addresses.txt; sha256 (B1 = the committed files)
+0294c55a95a5c6af9ea5b8a35d6512c00c6a560bf4e28b374896c19d679cb84d B1/objects.bin
+0294c55a95a5c6af9ea5b8a35d6512c00c6a560bf4e28b374896c19d679cb84d B2/objects.bin
+ec1daeb4e35ba189deb3ba581c6e770776675b8addd5eee95524aa50d424b7bf B1/objects.json
+ec1daeb4e35ba189deb3ba581c6e770776675b8addd5eee95524aa50d424b7bf B2/objects.json
+
+$ control C: sh research/work-items/RE-002-node115-alloy-rpc-transaction-serialize/build.sh C   (unchanged harness, no zmij profile)
+$ PYTHONPATH=$P python3 $P/extract.py "C/target/release/deps/evm_rpc_api-*.rcgu.o" OUT 0x25a0a10
+objects 779 nodes 0 code 0 bytes 0
+$ nm -S -C C/target/release/evm_rpc_api | grep -E "serialize_entry::<str, alloc::vec::Vec<f64>>|zmij::write|write_to_zmij"   (size 0x239 = 569; target 570)
+0000000000117b00 00000000000003b1 t zmij::write::<f64>
+00000000000d18e0 0000000000000239 t <serde_json::ser::Compound<&mut jsonrpsee_core::server::method_response::BoundedWriter, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serial
+$ same nm on B1   (0x23a = 570; write_to_zmij_buffer 945 B as at 0x5d0e4c0 in #115)
+00000000000d1800 000000000000023a t <serde_json::ser::Compound<&mut jsonrpsee_core::server::method_response::BoundedWriter, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serial
+0000000000117b00 00000000000003b1 T <f64 as zmij::private::Sealed>::write_to_zmij_buffer

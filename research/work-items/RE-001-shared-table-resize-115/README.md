@@ -53,15 +53,21 @@ happens to the table the object held before?
   install, return), and `release_table()` models the release loop
   exactly as written, labelled as the unreachable path here and
   the live path in the helper.
-- Sizing, in full: k = 3 and N = 8 when hardware_concurrency()
-  returns 8 or less (including 0, the "unknown" value); otherwise
-  k is the smallest value >= 4 with 2**k >= the returned count,
-  and N = 2**k. The log field (object + 0x08) is set to k before
-  allocation. Allocation is 16*N + 8 bytes (an 8-byte count header
-  holding N, then N zeroed 16-byte entries); when N >> 59 is
-  nonzero the window instead calls operator new with -1, which
-  throws — unreachable for a 32-bit hardware_concurrency return,
-  but present in the code and modelled as a raising guard.
+- Sizing, in full: hardware_concurrency() returns a 32-bit dword
+  in %eax, compared as a signed 32-bit integer at 0x5f0b447
+  (`cmp $0x8,%eax; jle 0x5f0b5a0`): k = 3 and N = 8 when signed
+  int32(%eax) <= 8 (including 0 and bit-31-set values
+  0x80000000..0xffffffff); for 9 <= int32(%eax) <= 2**30, k is the
+  smallest value >= 4 with 2**k >= int32(%eax) and N = 2**k; for
+  2**30 < int32(%eax) <= 0x7fffffff, the signed 32-bit shift loop
+  (`shl %cl,%esi; cmp %eax,%esi; jl` at 0x5f0b450..0x5f0b45b) wraps
+  to -2**31 at cl=31 and 1 at cl=32 and never terminates. The log
+  field (object + 0x08) is set to k before allocation. Allocation is
+  16*N + 8 bytes (an 8-byte count header holding N, then N zeroed
+  16-byte entries); when N >> 59 is nonzero the window instead calls
+  operator new with -1, which throws — unreachable for a 32-bit
+  hardware_concurrency return, but present in the code and modelled
+  as a raising guard.
 - Allocation-failure state, also literal: the only landing pad
   covers the operator-new call, and it destroys the object's
   current array via 0x5f0a1dc and resumes unwinding — but the array
@@ -76,9 +82,9 @@ happens to the table the object held before?
   otherwise the use count is decremented — plainly when the
   __libc_single_threaded byte (GOT slot 0x64ed290) is nonzero,
   with LOCK XADD otherwise — and an old use count of 1 calls the
-  dispose helper 0x5d35070 (dispose virtual, then a weak-count
-  decrement, then the destroy virtual when the old weak count was
-  1). A zero use count wraps to 2**32 - 1 with no dispose. The
+  dispose helper 0x5d35070 (dispose virtual first, then load and
+  decrement the post-dispose weak count at +0x0c, then call the
+  destroy virtual when that post-dispose weak count was 1). A zero use count wraps to 2**32 - 1 with no dispose. The
   freed size for a released table is 16*N_old + 8 bytes at the
   header base (old start minus 8); a null table frees nothing,
   and an empty (N_old == 0) table frees just the 8-byte header.

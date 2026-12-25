@@ -2141,6 +2141,469 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c2440",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with PerpMarket by address order only; payload types are layout stand-ins] (0x58c2440)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93070400,
+   "end": 93070831,
+   "target_body_sha256": "fdbab43a77bfeb51417356e507eb0a1d7f107fa3e600762e51cec587af231211",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 431,
+    "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-book-user-state-from-58c25f0",
+   "label": "orderbook From impl turning UserStateSerde into BookUserState (serde from): take U or convert the legacy untriggered_orders L1Map row by row [market instance paired with SpotMarket by address order only; payload types are layout stand-ins] (0x58c25f0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 93070832,
+   "end": 93071263,
+   "target_body_sha256": "4897d58fe6efd9cddab4fc564fde79492d7124e17be541b624291e5a677a2504",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 431,
+    "length": 431,
+    "body_sha256": "10e098cfac3b2b476a51522de1ad0435395faa78f4835f12dbd9f8948b935400"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-book-user-state-from/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-u64-set-from-iter-53497f0",
+   "label": "alloc (rustc 1.95.0 sysroot) BTreeSet<u64>::from_iter of the dex-registry key-set GenericShunt (caller 0x50f9920): collect to Vec, insertion sort up to 20 keys, driftsort_main through the GOT, bulk build [iterator is a layout stand-in] (0x53497f0)",
+   "component": "dex-registry",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 87332848,
+   "end": 87333328,
+   "target_body_sha256": "cb12f0f4b00934cac769de5140005749c7e84a7da48209b4a7ef0334f4607f69",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 480,
+    "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-u64-set-from-iter-5347b00",
+   "label": "alloc (rustc 1.95.0 sysroot) BTreeSet<u64>::from_iter of the dex-registry key-set GenericShunt (caller 0x50fb0e0): collect to Vec, insertion sort up to 20 keys, driftsort_main through the GOT, bulk build [iterator is a layout stand-in] (0x5347b00)",
+   "component": "dex-registry",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 87325440,
+   "end": 87325920,
+   "target_body_sha256": "87fc04c1043d5538ae9efdbf9d56fe6c266da5db02f89859b5d43198e972e7d9",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 480,
+    "length": 480,
+    "body_sha256": "3a7a4be1e25f5dbca0b10fe3c897bf5183488b727850f93f8e38f1d186da3e83"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-u64-set-from-iter/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-log-fields-drop-51c16d0",
+   "label": "core (rustc 1.95.0) drop glue of a node-runtime struct of eight 0xc8-byte fields, each dropped out of line, the last by tail call [layout representative; field types not rebuilt] (0x51c16d0)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 85726928,
+   "end": 85727168,
+   "target_body_sha256": "2152cfb599f289e065d9ce8a443093f23360931efbe7223f69e80d95cbab9806",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-log-fields-drop/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 240,
+    "body_sha256": "8a88ba7784009d2a5cdf7e880d8da5432388bed68f4bbad28981ea2b5c55d79f"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-log-fields-drop/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-log-fields-drop/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-59d6520",
+   "label": "tokio 1.53.1 (rustc 1.95.0) broadcast Recv<Ev>::poll: recv_ref with the waiter, Lagged/Closed/Pending mapping, slot value clone (Arc increments) and inlined RecvGuard drop (rem decrement, value drop, parking_lot unlock) [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x59d6520)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 94201120,
+   "end": 94201432,
+   "target_body_sha256": "365600a719627fe2e854d9f51e1e25d747bff3f0841b84b42b4eb0225437696f",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 312,
+    "body_sha256": "b33e15a1abdc7940ed8200affb0015ac9d831f22f1fc438f94dd376a729c228a"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-5969290",
+   "label": "tokio 1.53.1 (rustc 1.95.0) Drop for broadcast Receiver<Ev>: rx_cnt decrement, close notify, drain to tail via recv_ref [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x5969290)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 93754000,
+   "end": 93754463,
+   "target_body_sha256": "597bb3f072a809f064dd3183d27d34ab69797fe70dc43e49cf487b5fcb163e9e",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 312,
+    "length": 463,
+    "body_sha256": "fa6cd32ab00c3672f7c57fa51e7f6c97c258fccdd93c048f192ad06ebfeea823"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-5963aa0",
+   "label": "tokio 1.53.1 (rustc 1.95.0) broadcast Sender<Ev>::send: tail lock, slot overwrite (old value dropped), notify_rx [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x5963aa0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 93731488,
+   "end": 93731950,
+   "target_body_sha256": "a793801a4195db399d007502ff265fad047078191615a93bd3a9425220512898",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 775,
+    "length": 462,
+    "body_sha256": "1a23f19a4d417cc3a811484c66dc43a5763864a2d80b339041ddb4917108acf9"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-594de60",
+   "label": "core (rustc 1.95.0) drop glue of the tokio broadcast slot buffer Box<[Mutex<Slot<Ev>>]> (0x30-byte slots) [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x594de60)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 93642336,
+   "end": 93642561,
+   "target_body_sha256": "f85430bcc22a5d578a12055bc4354d7556e2f4c3d52a2d6ac6fa81a63f4e7e84",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1237,
+    "length": 225,
+    "body_sha256": "a3807bed7367822250a5c4a0eec5c73f8a1c1700cce9a3a7074c4a81369c6c71"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-broadcast-recv-5956b80",
+   "label": "core (rustc 1.95.0) drop glue of the broadcast payload enum: two Arcs (second optional) or one Arc, drop_slow through the GOT [payload Ev is a layout stand-in for the node-runtime broadcast item] (0x5956b80)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 93678464,
+   "end": 93678612,
+   "target_body_sha256": "167dbc57490859eb41dcf60c7be93a41d5af42dc60b163d63169a510c0b38161",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1462,
+    "length": 148,
+    "body_sha256": "02c5bc75c1a5538394501c8e8cb3bd041a549bdd4ee370ff8ee1ee2a0155209f"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-broadcast-recv/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-spot-submit-2c00460",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, central exchange copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x2c00460)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 46138464,
+   "end": 46139357,
+   "target_body_sha256": "f48ae708cfd57bdf840399de79fc8b59598b7ee8e895db8beebfaf3bdb5bcd15",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 893,
+    "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-spot-submit-54ec710",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, timed-router copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x54ec710)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89048848,
+   "end": 89049741,
+   "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 893,
+    "length": 893,
+    "body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-spot-submit-54eca90",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, recording-router copy (halted flag +0x4e1c) [callees are stand-ins; the error enum, request and state are layout models] (0x54eca90)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 89049744,
+   "end": 89050637,
+   "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1786,
+    "length": 893,
+    "body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE and complete compiled rustc 1.95.0 function (v0 symbol); every relocation field bound to one node address",
+   "evidence": "research/work-items/RE-010-i3924-spot-submit/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-spot-submit/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-action-dispatch-cdeposit-rate-gate-recording-55fbc70",
+   "label": "Action dispatch cdeposit wrapper with class gate and two per-period admission limits (recording copy, recording router state layout (accounts at 0x14d8)) at 0x55fbc70",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 90160240,
+   "end": 90161109,
+   "target_body_sha256": "ed5af9f8287677618fcf401a1f7405c2b9f3f4063417727378bc28941c08fb7e",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-cdeposit-rate-gate/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "d10e9fe44b492f568fb9ecbc15c494d2a524905526c236dd14a3906bfec9cf1f"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section; CIE, CFI and LSDA equal. External callees are opaque stand-ins.",
+   "evidence": "research/work-items/RE-010-i3924-cdeposit-rate-gate/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-cdeposit-rate-gate/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-action-dispatch-cdeposit-rate-gate-timed-55fbfe0",
+   "label": "Action dispatch cdeposit wrapper with class gate and two per-period admission limits (timed copy, timed router state layout (accounts at 0x968)) at 0x55fbfe0",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 90161120,
+   "end": 90161989,
+   "target_body_sha256": "d518337cfabf566c6ba5bb8b166ae114949acfa142377732caa9fb9030daa118",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-cdeposit-rate-gate/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 869,
+    "body_sha256": "73bc06f57c19d664908b4b5b30757c97ae73827eb19f9cb3c0817ab7b47f36cb"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section; CIE, CFI and LSDA equal. External callees are opaque stand-ins.",
+   "evidence": "research/work-items/RE-010-i3924-cdeposit-rate-gate/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-cdeposit-rate-gate/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-action-dispatch-deposit-credit-timed-54ee070",
+   "label": "Action dispatch bridge deposit credit after a decided deposit vote (timed copy) at 0x54ee070",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 89055344,
+   "end": 89056901,
+   "target_body_sha256": "1f924596893adc5231f980d0bb88a2a57f5877e73d2ec594d68767a40bae001e",
+   "source": {
+    "path": "research/work-items/RE-010-node115-deposit-credit-apply/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "f575b7392cda196ec717249729e745e6a3140412f4cfdd288ab2c237e7b6c715"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "complete FDE; text, CIE, CFI and LSDA equal after operand placement (operand addresses from the node, checked by FDE start, GOT content and constant bytes)",
+   "evidence": "research/work-items/RE-010-node115-deposit-credit-apply/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-deposit-credit-apply/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-action-dispatch-deposit-credit-recording-54ee690",
+   "label": "Action dispatch bridge deposit credit after a decided deposit vote (recording copy) at 0x54ee690",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 89056912,
+   "end": 89058476,
+   "target_body_sha256": "8881120edaab8887723716c22ee6cd5936fdb28203b41a5e0f700c76e22e591b",
+   "source": {
+    "path": "research/work-items/RE-010-node115-deposit-credit-apply/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1557,
+    "body_sha256": "16131d18361d206c1442568e24137fc01303e5f1dfaa9a1cfe93b8bbffeff301"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "complete FDE; text, CIE, CFI and LSDA equal after operand placement (operand addresses from the node, checked by FDE start, GOT content and constant bytes)",
+   "evidence": "research/work-items/RE-010-node115-deposit-credit-apply/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-deposit-credit-apply/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }

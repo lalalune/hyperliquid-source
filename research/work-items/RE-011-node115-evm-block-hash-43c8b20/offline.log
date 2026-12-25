@@ -1,0 +1,214 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-011-node115-evm-block-hash-43c8b20/verify.py --rebuild
+PASS 0x43c8b20..0x43c8eb8: 920 bytes, 881 raw-equal, 10 relocations, 0 other differences
+PASS 1 FDEs (920 B, 881 raw-equal, 10 relocations), 10 operand bindings, 7 controls, rebuilt
+exit=0
+$ python3 -c (digit-pair table at 0x46ea12 equals b"00"..b"99")
+True
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x43c8b20 --stop-address=0x43c8eb8 artifacts/node/115/hl-node (target listing)
+ 43c8b20:	push   rbp
+ 43c8b21:	push   r15
+ 43c8b23:	push   r14
+ 43c8b25:	push   r13
+ 43c8b27:	push   r12
+ 43c8b29:	push   rbx
+ 43c8b2a:	sub    rsp,0x1b8
+ 43c8b31:	mov    r14,rdx
+ 43c8b34:	mov    r15,rsi
+ 43c8b37:	mov    rbx,rdi
+ 43c8b3a:	pxor   xmm0,xmm0
+ 43c8b3e:	movdqu XMMWORD PTR [rsp+0x8],xmm0
+ 43c8b44:	mov    QWORD PTR [rsp+0x18],0x0
+ 43c8b4d:	mov    QWORD PTR [rsp],rdx
+ 43c8b51:	mov    r12,QWORD PTR [rsi+0x1b20]
+ 43c8b58:	mov    rax,r12
+ 43c8b5b:	neg    rax
+ 43c8b5e:	jno    43c8ba4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f88c>
+ 43c8b60:	mov    rsi,QWORD PTR [r15+0x1b28]
+ 43c8b67:	test   rsi,rsi
+ 43c8b6a:	je     43c8bf8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f838>
+ 43c8b70:	mov    rdx,QWORD PTR [r15+0x1b30]
+ 43c8b77:	lea    rdi,[rsp+0x20]
+ 43c8b7c:	mov    rcx,rsp
+ 43c8b7f:	call   35bf5a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2788e90>
+ 43c8b84:	cmp    DWORD PTR [rsp+0x20],0x1
+ 43c8b89:	je     43c8bf8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f838>
+ 43c8b8b:	mov    rax,QWORD PTR [rsp+0x28]
+ 43c8b90:	mov    rcx,QWORD PTR [rsp+0x38]
+ 43c8b95:	shl    rcx,0x5
+ 43c8b99:	add    rax,rcx
+ 43c8b9c:	add    rax,0x160
+ 43c8ba2:	jmp    43c8be5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f84b>
+ 43c8ba4:	lea    rdi,[r15+0x1b20]
+ 43c8bab:	mov    rsi,rsp
+ 43c8bae:	call   4559810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x17eec20>
+ 43c8bb3:	test   al,0x1
+ 43c8bb5:	jne    43c8bf8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f838>
+ 43c8bb7:	cmp    rdx,QWORD PTR [r15+0x1b38]
+ 43c8bbe:	jae    43c8bf8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f838>
+ 43c8bc0:	add    rdx,QWORD PTR [r15+0x1b30]
+ 43c8bc7:	xor    eax,eax
+ 43c8bc9:	cmp    rdx,r12
+ 43c8bcc:	cmovae rax,r12
+ 43c8bd0:	sub    rdx,rax
+ 43c8bd3:	mov    rax,QWORD PTR [r15+0x1b28]
+ 43c8bda:	shl    rdx,0x6
+ 43c8bde:	add    rax,rdx
+ 43c8be1:	add    rax,0x20
+ 43c8be5:	movups xmm0,XMMWORD PTR [rax]
+ 43c8be8:	movups xmm1,XMMWORD PTR [rax+0x10]
+ 43c8bec:	movups XMMWORD PTR [rbx+0x10],xmm1
+ 43c8bf0:	movups XMMWORD PTR [rbx],xmm0
+ 43c8bf3:	jmp    43c8e95 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f59b>
+ 43c8bf8:	mov    ebp,0x14
+ 43c8bfd:	lea    rsi,[rip+0xfffffffffc0a5e0e]        # 46ea12 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58d9a1e>
+ 43c8c04:	mov    rdx,r14
+ 43c8c07:	cmp    r14,0x3e8
+ 43c8c0e:	jb     43c8c70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f7c0>
+ 43c8c10:	movabs rdi,0x346dc5d63886594b
+ 43c8c1a:	mov    rcx,r14
+ 43c8c1d:	nop    DWORD PTR [rax]
+ 43c8c20:	mov    rax,rcx
+ 43c8c23:	mul    rdi
+ 43c8c26:	shr    rdx,0xb
+ 43c8c2a:	imul   eax,edx,0x2710
+ 43c8c30:	mov    r8d,ecx
+ 43c8c33:	sub    r8d,eax
+ 43c8c36:	imul   eax,r8d,0x147b
+ 43c8c3d:	shr    eax,0x13
+ 43c8c40:	imul   r9d,eax,0x64
+ 43c8c44:	sub    r8d,r9d
+ 43c8c47:	movzx  r8d,r8w
+ 43c8c4b:	movzx  eax,WORD PTR [rsi+rax*2]
+ 43c8c4f:	movd   xmm0,eax
+ 43c8c53:	pinsrw xmm0,WORD PTR [rsi+r8*2],0x1
+ 43c8c5a:	movd   DWORD PTR [rsp+rbp*1+0x1c],xmm0
+ 43c8c60:	add    rbp,0xfffffffffffffffc
+ 43c8c64:	cmp    rcx,0x98967f
+ 43c8c6b:	mov    rcx,rdx
+ 43c8c6e:	ja     43c8c20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f810>
+ 43c8c70:	cmp    rdx,0x9
+ 43c8c74:	jbe    43c8c9f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f791>
+ 43c8c76:	mov    eax,edx
+ 43c8c78:	shr    eax,0x2
+ 43c8c7b:	movzx  eax,ax
+ 43c8c7e:	imul   eax,eax,0x147b
+ 43c8c84:	shr    eax,0x11
+ 43c8c87:	imul   ecx,eax,0x64
+ 43c8c8a:	sub    edx,ecx
+ 43c8c8c:	movzx  ecx,dx
+ 43c8c8f:	movzx  ecx,WORD PTR [rsi+rcx*2]
+ 43c8c93:	mov    WORD PTR [rsp+rbp*1+0x1e],cx
+ 43c8c98:	add    rbp,0xfffffffffffffffe
+ 43c8c9c:	mov    rdx,rax
+ 43c8c9f:	test   r14,r14
+ 43c8ca2:	je     43c8d34 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f6fc>
+ 43c8ca8:	test   rdx,rdx
+ 43c8cab:	jne    43c8d34 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f6fc>
+ 43c8cb1:	lea    r14,[rbp-0x14]
+ 43c8cb5:	neg    r14
+ 43c8cb8:	cmp    rbp,0x14
+ 43c8cbc:	jne    43c8d54 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f6dc>
+ 43c8cc2:	pxor   xmm0,xmm0
+ 43c8cc6:	movdqa XMMWORD PTR [rsp+0xe0],xmm0
+ 43c8ccf:	movdqa XMMWORD PTR [rsp+0xd0],xmm0
+ 43c8cd8:	movdqa XMMWORD PTR [rsp+0xc0],xmm0
+ 43c8ce1:	movdqa XMMWORD PTR [rsp+0xb0],xmm0
+ 43c8cea:	movdqa XMMWORD PTR [rsp+0xa0],xmm0
+ 43c8cf3:	movdqa XMMWORD PTR [rsp+0x90],xmm0
+ 43c8cfc:	movdqa XMMWORD PTR [rsp+0x80],xmm0
+ 43c8d05:	movdqa XMMWORD PTR [rsp+0x70],xmm0
+ 43c8d0b:	movdqa XMMWORD PTR [rsp+0x60],xmm0
+ 43c8d11:	movdqa XMMWORD PTR [rsp+0x50],xmm0
+ 43c8d17:	movdqa XMMWORD PTR [rsp+0x40],xmm0
+ 43c8d1d:	movdqa XMMWORD PTR [rsp+0x30],xmm0
+ 43c8d23:	movdqa XMMWORD PTR [rsp+0x20],xmm0
+ 43c8d29:	mov    r15d,0x1
+ 43c8d2f:	jmp    43c8e04 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f62c>
+ 43c8d34:	and    edx,0xf
+ 43c8d37:	movzx  eax,BYTE PTR [rsi+rdx*2+0x1]
+ 43c8d3c:	mov    BYTE PTR [rsp+rbp*1+0x1f],al
+ 43c8d40:	dec    rbp
+ 43c8d43:	lea    r14,[rbp-0x14]
+ 43c8d47:	neg    r14
+ 43c8d4a:	cmp    rbp,0x14
+ 43c8d4e:	je     43c8cc2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f76e>
+ 43c8d54:	mov    rdi,r14
+ 43c8d57:	call   QWORD PTR [rip+0x2116723]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 43c8d5d:	test   rax,rax
+ 43c8d60:	je     43c8eaa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f586>
+ 43c8d66:	mov    r15,rax
+ 43c8d69:	lea    rsi,[rsp+rbp*1]
+ 43c8d6d:	add    rsi,0x20
+ 43c8d71:	mov    r12,QWORD PTR [rip+0x2116790]        # 64df508 <__register_atfork@plt+0xed978>
+ 43c8d78:	mov    rdi,rax
+ 43c8d7b:	mov    rdx,r14
+ 43c8d7e:	call   r12
+ 43c8d81:	pxor   xmm0,xmm0
+ 43c8d85:	movdqa XMMWORD PTR [rsp+0xd0],xmm0
+ 43c8d8e:	movdqa XMMWORD PTR [rsp+0xc0],xmm0
+ 43c8d97:	movdqa XMMWORD PTR [rsp+0xb0],xmm0
+ 43c8da0:	movdqa XMMWORD PTR [rsp+0xa0],xmm0
+ 43c8da9:	movdqa XMMWORD PTR [rsp+0x90],xmm0
+ 43c8db2:	movdqa XMMWORD PTR [rsp+0x80],xmm0
+ 43c8dbb:	movdqa XMMWORD PTR [rsp+0x70],xmm0
+ 43c8dc1:	movdqa XMMWORD PTR [rsp+0x60],xmm0
+ 43c8dc7:	movdqa XMMWORD PTR [rsp+0x50],xmm0
+ 43c8dcd:	movdqa XMMWORD PTR [rsp+0x40],xmm0
+ 43c8dd3:	movdqa XMMWORD PTR [rsp+0x30],xmm0
+ 43c8dd9:	movdqa XMMWORD PTR [rsp+0x20],xmm0
+ 43c8ddf:	mov    QWORD PTR [rsp+0xe0],0x0
+ 43c8deb:	lea    rdi,[rsp+0xf0]
+ 43c8df3:	mov    rsi,r15
+ 43c8df6:	mov    rdx,r14
+ 43c8df9:	call   r12
+ 43c8dfc:	mov    QWORD PTR [rsp+0xe8],r14
+ 43c8e04:	lea    rdx,[rbp+0x74]
+ 43c8e08:	lea    r12,[rsp+0xf0]
+ 43c8e10:	lea    rdi,[rsp+r14*1]
+ 43c8e14:	add    rdi,0xf0
+ 43c8e1b:	xor    esi,esi
+ 43c8e1d:	call   QWORD PTR [rip+0x211692d]        # 64df750 <__register_atfork@plt+0xedbc0>
+ 43c8e23:	mov    BYTE PTR [rsp+r14*1+0xf0],0x1
+ 43c8e2c:	or     BYTE PTR [rsp+0x177],0x80
+ 43c8e34:	lea    r13,[rsp+0x20]
+ 43c8e39:	mov    edx,0x88
+ 43c8e3e:	mov    ecx,0x88
+ 43c8e43:	mov    rdi,r13
+ 43c8e46:	mov    rsi,r12
+ 43c8e49:	call   QWORD PTR [rip+0x2116979]        # 64df7c8 <__register_atfork@plt+0xedc38>
+ 43c8e4f:	lea    rsi,[rsp+0x198]
+ 43c8e57:	mov    edx,0x20
+ 43c8e5c:	mov    ecx,0x88
+ 43c8e61:	mov    rdi,r13
+ 43c8e64:	call   QWORD PTR [rip+0x2116966]        # 64df7d0 <__register_atfork@plt+0xedc40>
+ 43c8e6a:	movups xmm0,XMMWORD PTR [rsp+0x198]
+ 43c8e72:	movups xmm1,XMMWORD PTR [rsp+0x1a8]
+ 43c8e7a:	movups XMMWORD PTR [rbx+0x10],xmm1
+ 43c8e7e:	movups XMMWORD PTR [rbx],xmm0
+ 43c8e81:	cmp    rbp,0x14
+ 43c8e85:	je     43c8e95 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197f59b>
+ 43c8e87:	mov    rdi,r15
+ 43c8e8a:	mov    rsi,r14
+ 43c8e8d:	xor    edx,edx
+ 43c8e8f:	call   QWORD PTR [rip+0x211660b]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 43c8e95:	mov    rax,rbx
+ 43c8e98:	add    rsp,0x1b8
+ 43c8e9f:	pop    rbx
+ 43c8ea0:	pop    r12
+ 43c8ea2:	pop    r13
+ 43c8ea4:	pop    r14
+ 43c8ea6:	pop    r15
+ 43c8ea8:	pop    rbp
+ 43c8ea9:	ret
+ 43c8eaa:	mov    edi,0x1
+ 43c8eaf:	mov    rsi,r14
+ 43c8eb2:	call   QWORD PTR [rip+0x21165e0]        # 64df498 <__register_atfork@plt+0xed908>
+
+Negative result: the same harness with the [profile.release.package.evm_block_hash_43c8b20] codegen-units = 16 lines removed
+$ cargo +1.95.0 rustc --release --offline --locked --bin evm_block_hash_43c8b20 -- -C save-temps -A warnings; nm -S <binary> | grep evm_block_hash_43c8b20
+000000000002c480 0000000000000422 T evm_block_hash_43c8b20
+(0x422 = 1058 bytes, not the 920 of the target)

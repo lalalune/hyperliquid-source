@@ -1,0 +1,173 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 3,
+ "total_bytes": 591,
+ "raw_equal_bytes": 556,
+ "unique_bodies": 1,
+ "bodies_sha256": "97f5a7d758b81b150b8e5f88d129df2a1719d553304d946f342d315916c8b00f",
+ "callee_rows": {
+  "different length": 3,
+  "equal outside relocations": 3
+ },
+ "records": [
+  {
+   "id": "node115-p04-usdc-ntl-field-282edc0",
+   "start": 42134976,
+   "end": 42135173,
+   "bytes": 197,
+   "target_body_sha256": "692517dcd33d53377832966424aae8c85cd206ced6cefefb8a36ec2bfb008836",
+   "harness_crate": "hl_p04_usdc_ntl_field",
+   "source_symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1530d000a499ccb4E",
+   "source_body_sha256": "97f5a7d758b81b150b8e5f88d129df2a1719d553304d946f342d315916c8b00f",
+   "source_offset": 0,
+   "raw_equal_bytes": 185,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN82_$LT$harness..scale..Scale$u20$as$u20$serde_core..ser..Serialize$GT$9serialize",
+     "destination": 39707824,
+     "body": "different length",
+     "sites": [
+      99
+     ]
+    },
+    {
+     "callee": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "destination": 36823120,
+     "body": "equal outside relocations",
+     "sites": [
+      129,
+      174
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-p04-usdc-ntl-field-44f8980",
+   "start": 72321408,
+   "end": 72321605,
+   "bytes": 197,
+   "target_body_sha256": "2309683138b4ba8bca0339a78b5c3a73365159b07c6dd4b15d411325efa2dd6d",
+   "harness_crate": "hl_p04_usdc_ntl_field",
+   "source_symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1530d000a499ccb4E",
+   "source_body_sha256": "97f5a7d758b81b150b8e5f88d129df2a1719d553304d946f342d315916c8b00f",
+   "source_offset": 0,
+   "raw_equal_bytes": 186,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN82_$LT$harness..scale..Scale$u20$as$u20$serde_core..ser..Serialize$GT$9serialize",
+     "destination": 74083152,
+     "body": "different length",
+     "sites": [
+      99
+     ]
+    },
+    {
+     "callee": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "destination": 71031056,
+     "body": "equal outside relocations",
+     "sites": [
+      129,
+      174
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-p04-usdc-ntl-field-5b6a670",
+   "start": 95856240,
+   "end": 95856437,
+   "bytes": 197,
+   "target_body_sha256": "a89adc6f8d001040948d2a3583ec76a5f6fff31674d4061608b186b4faf2007c",
+   "harness_crate": "hl_p04_usdc_ntl_field",
+   "source_symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1530d000a499ccb4E",
+   "source_body_sha256": "97f5a7d758b81b150b8e5f88d129df2a1719d553304d946f342d315916c8b00f",
+   "source_offset": 0,
+   "raw_equal_bytes": 185,
+   "locations": [],
+   "calls": [
+    {
+     "callee": "_ZN82_$LT$harness..scale..Scale$u20$as$u20$serde_core..ser..Serialize$GT$9serialize",
+     "destination": 84667472,
+     "body": "different length",
+     "sites": [
+      99
+     ]
+    },
+    {
+     "callee": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "destination": 93731344,
+     "body": "equal outside relocations",
+     "sites": [
+      129,
+      174
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

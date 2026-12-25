@@ -61,6 +61,10 @@ class Stop(Exception):
 def check_digest(data, expected=SHA256):
     if type(data) is not bytes or type(expected) is not str:
         raise ValueError('check_digest requires exact bytes data and str expected')
+    try:
+        expected.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('check_digest requires exact bytes data and str expected')
     got = hashlib.sha256(data).hexdigest()
     if got != expected:
         raise EvidenceError(f'sha256 mismatch: {got} != {expected}')
@@ -80,6 +84,8 @@ class Image:
         self.patches = patches or {}
 
     def off(self, va, size=1):
+        if type(va) is not int or type(size) is not int or size < 0:
+            raise ValueError('Image.off requires exact int va and exact int size >= 0')
         for addr, off, sz, typ in self.sec.values():
             if addr and typ != 8 and addr <= va and va + size <= addr + sz:
                 return off + va - addr
@@ -315,7 +321,7 @@ def decode_one(code, i, va):
         return done('movsxd', (gpr(reg | rr << 3, width), rm))
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
-        v = imm(4 if b == 0x69 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
         return done('imul', (gpr(reg | rr << 3, width), rm, v))
     if 0x70 <= b <= 0x7f:
         rel = imm(1)[1]
@@ -391,7 +397,7 @@ def decode_one(code, i, va):
     if b == 0xf7:
         reg, rm = modrm(width)
         if reg == 0:
-            return done('test', (rm, imm(4)))
+            return done('test', (rm, imm(2 if width == 16 else 4)))
         if reg not in (2, 3, 4, 5):
             raise EvidenceError(f'{va:#x}: unlisted f7 /{reg}')
         return done({2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1'}[reg], (rm,))
@@ -873,13 +879,27 @@ class Machine:
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op in ('shl', 'shr', 'sar'):
-                n = ops[1][1] & 63
+                n = ops[1][1] & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
                 if op == 'sar':
                     res = (signed(a, ins.width) >> n) & ((1 << ins.width) - 1)
                 else:
                     res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
-                self.nz(res, ins.width)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif op == 'shr':
+                        self.cf = bool(a >> (n - 1) & 1) if n <= ins.width else False
+                    else:
+                        self.cf = bool(a >> (n - 1) & 1) if n < ins.width else bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)
@@ -1616,7 +1636,28 @@ def copy_diff_rows(ctx):
     return rows
 
 
+def _exact_cell(cell):
+    if type(cell) is str:
+        cell.encode("utf-8")
+    elif type(cell) in (list, tuple):
+        for item in cell:
+            _exact_cell(item)
+    elif type(cell) not in (int, float, bool, type(None)):
+        raise ValueError('write_tsv requires exact row cells')
+
+
 def write_tsv(path, header, rows):
+    if not (type(path) is str or isinstance(path, Path)) or not str(path) or type(header) not in (list, tuple) or type(rows) not in (list, tuple) or any(type(row) not in (list, tuple) for row in rows):
+        raise ValueError('write_tsv requires an exact path, header and rows')
+    try:
+        str(path).encode("utf-8")
+        for cell in header:
+            _exact_cell(cell)
+        for row in rows:
+            for cell in row:
+                _exact_cell(cell)
+    except UnicodeEncodeError:
+        raise ValueError('write_tsv requires an exact path, header and rows')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\t'.join(header) + '\n')
         for r in rows:
@@ -1624,6 +1665,12 @@ def write_tsv(path, header, rows):
 
 
 def generate(data, out_dir):
+    if type(data) is not bytes or not (type(out_dir) is str or isinstance(out_dir, Path)) or not str(out_dir):
+        raise ValueError('generate requires exact bytes data and an exact out_dir')
+    try:
+        str(out_dir).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('generate requires exact bytes data and an exact out_dir')
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     sha = check_digest(data)
@@ -1712,10 +1759,18 @@ def generate(data, out_dir):
     return measure, evidence
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     data = (ROOT / BINARY).read_bytes()
     measure, evidence = generate(data, args.out)
     print(json.dumps(measure, sort_keys=True))

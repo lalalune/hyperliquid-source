@@ -24,8 +24,8 @@ class NodeRuntimeP01ProbesTests(unittest.TestCase):
     def test_self_test(self) -> None:
         out = subprocess.check_output([sys.executable, str(PACKET / "verify.py"), "--self-test"], text=True)
         doc = json.loads(out)
-        self.assertEqual(doc["summary"]["window_count"], 15)
-        self.assertEqual(doc["summary"]["total_bytes"], 3930)
+        self.assertEqual(doc["summary"]["window_count"], 19)
+        self.assertEqual(doc["summary"]["total_bytes"], 7747)
         self.assertTrue(all(doc["negative_controls"].values()))
 
 

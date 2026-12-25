@@ -1,0 +1,15 @@
+unwind 2ac0140 result equal
+unwind 2ca3cd0 result equal
+unwind 2ac24f0 result equal
+unwind 2ca6090 result equal
+unwind 2ca8130 result padding
+unwind 5a59110 result padding
+two offline builds with an empty CARGO_HOME: identical
+controls {"one_bit_flips_rejected": 1166, "structural_controls_rejected": 36}
+2ac0140 181 bytes, 166 raw-equal, 16 in relocation fields, join
+2ca3cd0 181 bytes, 165 raw-equal, 16 in relocation fields, join
+2ac24f0 245 bytes, 197 raw-equal, 48 in relocation fields, sweep
+2ca6090 245 bytes, 197 raw-equal, 48 in relocation fields, sweep
+2ca8130 265 bytes, 221 raw-equal, 44 in relocation fields, two_phase
+5a59110 265 bytes, 226 raw-equal, 44 in relocation fields, two_phase
+PASS 6 windows, 1382 bytes

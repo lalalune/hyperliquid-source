@@ -1,0 +1,404 @@
+{
+  "packet": "RE-011-node115-i3922-pair-b",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "object_sha256": "87afbef93e8301476a7acc4e83d3f4caf09a78d22e8a54241f0b4ce24691f218",
+  "functions": [
+    {
+      "window": "node115-fp-i3922-forward-error-message-174c7b0",
+      "start": "0x174c7b0",
+      "end": "0x174c927",
+      "source_sha256": "a0c0ba4f11f8ad640e277584f7c00524ddfd586d00c28c1216f753a398eacada",
+      "target_sha256": "d5cb2d0a5a9a0817b31dd454401928ec9a37e8be9afcda19c6d7798047bf78e1",
+      "relocations": 13,
+      "residual": 6,
+      "raw_equal_before": 351,
+      "raw_equal_after": 363,
+      "remaining_offsets": [
+        240,
+        299,
+        306
+      ],
+      "xrefs": [
+        [
+          "0x174c812",
+          "488d058044d3fe",
+          101,
+          "0x480c99",
+          true
+        ],
+        [
+          "0x174c819",
+          "488d355e44d3fe",
+          108,
+          "0x480c7e",
+          true
+        ],
+        [
+          "0x174c879",
+          "488d3554d3cffe",
+          204,
+          "0x449bd4",
+          true
+        ]
+      ],
+      "unwind": {
+        "fde": "0x107e890",
+        "cie": "0x103d604",
+        "personality_slot": "0x64efa28",
+        "compiled_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "linked_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "compiled_fde": "440000005000000000000000770100000400000000410e10420e18420e20420e28410e30440e7083068c058e048f0386020301010e30410e28420e20420e18420e10410e08410e70",
+        "linked_fde": "440000009012040018df6c00770100000443e211ff410e10420e18420e20420e28410e30440e7083068c058e048f0386020301010e30410e28420e20420e18420e10410e08410e70",
+        "verdict": "equal",
+        "lsda": "0x19cae4",
+        "compiled": "ffff01154618d602005ec6010000a40220c60200c402330000000000",
+        "linked": "ffff01154618d602005ec6010000a40220c60200c402330000000000",
+        "logical_size": 25,
+        "sites": [
+          [
+            "0x174c7f6",
+            "0x174c80e",
+            "0x174c906",
+            [
+              "0x174c809"
+            ]
+          ],
+          [
+            "0x174c80e",
+            "0x174c8d4",
+            null,
+            [
+              "0x174c834",
+              "0x174c888"
+            ]
+          ],
+          [
+            "0x174c8d4",
+            "0x174c8f4",
+            "0x174c8f6",
+            [
+              "0x174c8ee"
+            ]
+          ],
+          [
+            "0x174c8f4",
+            "0x174c927",
+            null,
+            [
+              "0x174c919",
+              "0x174c922"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "window": "node115-fp-i3922-api-error-message-174c930",
+      "start": "0x174c930",
+      "end": "0x174cbbd",
+      "source_sha256": "8ba6746e51e934db678b2f9835b0cba4cb2fedc72c497de607521b63043d6d69",
+      "target_sha256": "62331a4c00d9963c8acacb2e8ea87cd4160c1214899f62191a4ba62fabf24a20",
+      "relocations": 27,
+      "residual": 17,
+      "raw_equal_before": 586,
+      "raw_equal_after": 605,
+      "remaining_offsets": [
+        186,
+        198,
+        205,
+        245,
+        257,
+        291,
+        298,
+        305,
+        336,
+        514,
+        574,
+        581
+      ],
+      "xrefs": [
+        [
+          "0x174c952",
+          "488d0da73bd3fe",
+          37,
+          "0x480500",
+          true
+        ],
+        [
+          "0x174c995",
+          "4c8d3d003fd3fe",
+          104,
+          "0x48089c",
+          true
+        ],
+        [
+          "0x174c9fa",
+          "488d1556eecefe",
+          205,
+          "0x43b857",
+          false
+        ],
+        [
+          "0x174ca35",
+          "488d15a537cffe",
+          264,
+          "0x4401e1",
+          true
+        ],
+        [
+          "0x174ca50",
+          "488d3d6b3dd3fe",
+          291,
+          "0x4807c2",
+          false
+        ],
+        [
+          "0x174ca7d",
+          "4c8d3d2a3ed3fe",
+          336,
+          "0x4808ae",
+          false
+        ],
+        [
+          "0x174cae4",
+          "488d0de941d3fe",
+          439,
+          "0x480cd4",
+          true
+        ],
+        [
+          "0x174cb09",
+          "488d35c4d0cffe",
+          476,
+          "0x449bd4",
+          true
+        ]
+      ],
+      "unwind": {
+        "fde": "0x107e8d8",
+        "cie": "0x103d604",
+        "personality_slot": "0x64efa28",
+        "compiled_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "linked_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "compiled_fde": "4c00000098000000000000008d0200000400000000410e10420e18420e20420e28410e30440e900183068c058e048f0386020313020e30410e28420e20420e18420e10410e08410e9001000000000000",
+        "linked_fde": "48000000d812040050e06c008d0200000417e211ff410e10420e18420e20420e28410e30440e900183068c058e048f0386020313020e30410e28420e20420e18420e10410e08410e90010000",
+        "verdict": "padding",
+        "lsda": "0x19cb00",
+        "compiled": "ffff0118c301ab01eb0400ee02c9010000b70422db0400d904340000",
+        "linked": "ffff0118c301ab01eb0400ee02c9010000b70422db0400d904340000",
+        "logical_size": 28,
+        "sites": [
+          [
+            "0x174c9f3",
+            "0x174ca9e",
+            "0x174cb9b",
+            [
+              "0x174ca0b",
+              "0x174ca46",
+              "0x174ca6f",
+              "0x174ca99"
+            ]
+          ],
+          [
+            "0x174ca9e",
+            "0x174cb67",
+            null,
+            [
+              "0x174cab1",
+              "0x174cb1a"
+            ]
+          ],
+          [
+            "0x174cb67",
+            "0x174cb89",
+            "0x174cb8b",
+            [
+              "0x174cb83"
+            ]
+          ],
+          [
+            "0x174cb89",
+            "0x174cbbd",
+            null,
+            [
+              "0x174cbaf",
+              "0x174cbb8"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "rodata": {
+    "0x480c99": {
+      "section": ".rodata..Lanon.b54406e58378165225527235af6a5925.15",
+      "symbol_offset": 0,
+      "size": 29,
+      "compiled": "496e76616c6964207472616e73616374696f6e20726573706f6e73652e",
+      "linked": "496e76616c6964207472616e73616374696f6e20726573706f6e73652e",
+      "cells": [],
+      "matches": 1
+    },
+    "0x480c7e": {
+      "section": ".rodata..Lanon.b54406e58378165225527235af6a5925.16",
+      "symbol_offset": 0,
+      "size": 27,
+      "compiled": "556e61626c6520746f2073656e64207472616e73616374696f6e2e",
+      "linked": "556e61626c6520746f2073656e64207472616e73616374696f6e2e",
+      "cells": [],
+      "matches": 1
+    },
+    "0x449bd4": {
+      "section": ".rodata.str1.1",
+      "symbol_offset": 170,
+      "size": 28,
+      "compiled": "17556e6578706563746564206572726f722028636f64653dc0012900",
+      "linked": "17556e6578706563746564206572726f722028636f64653dc0012900",
+      "cells": [],
+      "matches": 1
+    },
+    "0x480500": {
+      "section": ".rodata.rpc_174c930",
+      "symbol_offset": 0,
+      "size": 16,
+      "compiled": "00000000000000000000000000000000",
+      "linked": "62c42c01a1c42c0162c42c01abc42c01",
+      "cells": [
+        [
+          0,
+          50,
+          "0x174c962"
+        ],
+        [
+          4,
+          117,
+          "0x174c9a1"
+        ],
+        [
+          8,
+          58,
+          "0x174c962"
+        ],
+        [
+          12,
+          135,
+          "0x174c9ab"
+        ]
+      ],
+      "matches": 1
+    },
+    "0x48089c": {
+      "section": ".rodata..Lanon.b54406e58378165225527235af6a5925.7",
+      "symbol_offset": 0,
+      "size": 18,
+      "compiled": "4d697373696e672072657175657374204950",
+      "linked": "4d697373696e672072657175657374204950",
+      "cells": [],
+      "matches": 1
+    },
+    "0x43b857": {
+      "section": ".rodata.str1.1",
+      "symbol_offset": 91,
+      "size": 2,
+      "compiled": "c000",
+      "linked": "c000",
+      "cells": [],
+      "matches": 986
+    },
+    "0x4401e1": {
+      "section": ".rodata.str1.1",
+      "symbol_offset": 77,
+      "size": 14,
+      "compiled": "0b415049206572726f723a20c000",
+      "linked": "0b415049206572726f723a20c000",
+      "cells": [],
+      "matches": 1
+    },
+    "0x4807c2": {
+      "section": ".rodata..Lanon.b54406e58378165225527235af6a5925.11",
+      "symbol_offset": 0,
+      "size": 55,
+      "compiled": "6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79",
+      "linked": "6120446973706c617920696d706c656d656e746174696f6e2072657475726e656420616e206572726f7220756e65787065637465646c79",
+      "cells": [],
+      "matches": 40
+    },
+    "0x4808ae": {
+      "section": ".rodata..Lanon.b54406e58378165225527235af6a5925.8",
+      "symbol_offset": 0,
+      "size": 12,
+      "compiled": "72617465206c696d69746564",
+      "linked": "72617465206c696d69746564",
+      "cells": [],
+      "matches": 4
+    },
+    "0x480cd4": {
+      "section": ".rodata..Lswitch.table.rpc_174c930",
+      "symbol_offset": 0,
+      "size": 12,
+      "compiled": "419c0000439c0000449c0000",
+      "linked": "419c0000439c0000449c0000",
+      "cells": [],
+      "matches": 1
+    }
+  },
+  "personality": [
+    "0x64efa28",
+    "R_X86_64_RELATIVE",
+    "0x5cad7b0",
+    "rust_eh_personality"
+  ],
+  "overlaps": [
+    "node115-serialization-diagnostics-43b857"
+  ],
+  "totals": {
+    "rodata_bytes": 213,
+    "unique_layout_bytes": 144,
+    "pc32_fields": 11,
+    "lsda_section_bytes": 56
+  },
+  "rejected": {
+    "format terminator": [
+      "0xf9d",
+      0,
+      1,
+      "rodata bytes"
+    ],
+    "crossed message": [
+      "0x243c",
+      63,
+      64,
+      "rodata bytes"
+    ],
+    "landing pad": [
+      "0xe38",
+      235,
+      234,
+      "LSDA bytes"
+    ],
+    "CFA instruction": [
+      "0x1577",
+      16,
+      17,
+      "frame program"
+    ],
+    "dispatch addend": [
+      "0x27e8",
+      50,
+      113,
+      "rodata bytes"
+    ],
+    "code table": [
+      "0x11ac",
+      67,
+      66,
+      "rodata bytes"
+    ],
+    "consumer opcode": [
+      "0xb90",
+      85,
+      84,
+      "consumer"
+    ]
+  }
+}

@@ -17,7 +17,7 @@ whole child chain first, then tear down its nested tree, then
 delete the node itself with size 0x58. The binary unrolls the
 first six child-chain levels inline and recurses (site
 0x5d4d2e8) for deeper levels; the observable order is the same
-post-order either way, so the model is a plain recursion. A null
+post-order either way, so the model walks it with an explicit stack. A null
 head destroys nothing. The binary has no cycle guard; the model
 raises on a revisited node instead of looping, and cyclic
 behavior is not claimed.
@@ -30,6 +30,8 @@ are snapshotted once from a plain dict, and the whole tree is
 validated before any event is appended, so a malformed node
 after a valid prefix is refused with nothing emitted.
 """
+
+import numbers
 
 _NODE_SIZE = 0x58
 _MASK64 = (1 << 64) - 1
@@ -51,13 +53,20 @@ def _is_null_pointer(value, name):
             raise ValueError(
                 "%s pointer must be an exact integer" % name)
         return value & _MASK64 == 0
+    if isinstance(value, numbers.Number):
+        # Float/Decimal/Fraction/complex spellings compare or
+        # hash equal to a qword (0.0/Decimal(0)/Fraction(0)/0j
+        # equal the null pointer) yet read as a live nested
+        # tree here, unlike a refused bool spelling.
+        raise ValueError(
+            "%s pointer must be an exact integer" % name)
     return False
 
 
 def _snapshot(node):
     """Snapshot one node's slots exactly once, or refuse it."""
     if type(node) is not Node58:
-        raise ValueError("node must be an exact Node58: %r" % (node,))
+        raise ValueError("node must be an exact Node58")
     slots = node.__dict__
     if type(slots) is not dict or set(slots) != {
             "name", "child", "next", "nested"} or any(
@@ -67,7 +76,7 @@ def _snapshot(node):
         return (slots["name"], slots["child"], slots["next"],
                 slots["nested"])
     except KeyError:
-        raise ValueError("node is missing a slot: %r" % (node,))
+        raise ValueError("node is missing a slot")
 
 
 class Node58:
@@ -103,17 +112,32 @@ def destroy(head, events=None):
 
 
 def _destroy_chain(head, events, seen):
-    node = head
-    while not _is_null_pointer(node, "next"):
+    # Explicit stack, not recursion on the child link: the binary
+    # recurses natively for child chains past its six unrolled
+    # levels, but a recursive model dies with RecursionError on a
+    # child chain a few hundred deep, before emitting any event.
+    # Each frame is ("chain", node) to enter a sibling chain or
+    # ("finish", (name, nested)) to emit a node's own events after
+    # its child chain; the next sibling is entered only after the
+    # finish frame, preserving the observable post-order.
+    stack = [("chain", head)]
+    while stack:
+        kind, node = stack.pop()
+        if kind == "finish":
+            name, nested = node
+            if not _is_null_pointer(nested, "nested"):
+                events.append(("nested", name))
+            events.append(("delete", name, _NODE_SIZE))
+            continue
+        if _is_null_pointer(node, "next"):
+            continue
         if type(node) is int:
-            raise ValueError("dangling node pointer: %r" % (node,))
+            raise ValueError("dangling node pointer")
         name, child, next_node, nested = _snapshot(node)
         if id(node) in seen:
-            raise ValueError("cycle: node %r revisited" % (name,))
+            raise ValueError("cycle: node revisited")
         seen.add(id(node))
+        stack.append(("chain", next_node))
+        stack.append(("finish", (name, nested)))
         if not _is_null_pointer(child, "child"):
-            _destroy_chain(child, events, seen)
-        if not _is_null_pointer(nested, "nested"):
-            events.append(("nested", name))
-        events.append(("delete", name, _NODE_SIZE))
-        node = next_node
+            stack.append(("chain", child))

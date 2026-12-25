@@ -1,0 +1,149 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 settings and lookup equal, FDE 0x1630c90..0x16352c2
+0x16317de 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+0x16317e3 6681392d2d cmp word ptr [rcx], 0x2d2d
+0x16317e8 4c8b642428 mov r12, qword ptr [rsp + 0x28]
+0x16317ed 0f8495000000 je 0x1631888
+0x1631888 498b842440020000 mov rax, qword ptr [r12 + 0x240]
+0x1631890 4883f8ff cmp rax, -1
+0x1631894 0f8489350000 je 0x1634e23
+0x163189a 48ffc0 inc rax
+0x163189d 4989842440020000 mov qword ptr [r12 + 0x240], rax
+0x16318a5 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x16318aa 488b4c2418 mov rcx, qword ptr [rsp + 0x18]
+0x16318af 4c8d3408 lea r14, [rax + rcx]
+0x16318b3 31c0 xor eax, eax
+0x16318b5 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x16318c0 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+0x16318c5 803c013d cmp byte ptr [rcx + rax], 0x3d
+0x16318c9 0f8411010000 je 0x16319e0
+0x16318cf 48ffc0 inc rax
+0x16318d2 4839442418 cmp qword ptr [rsp + 0x18], rax
+0x16318d7 75e7 jne 0x16318c0
+0x16318d9 31ff xor edi, edi
+0x16318db 0f1f440000 nop dword ptr [rax + rax]
+0x16318e0 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x16318e5 803c382d cmp byte ptr [rax + rdi], 0x2d
+0x16318e9 0f8582020000 jne 0x1631b71
+0x16318ef 48ffc7 inc rdi
+0x16318f2 48397c2418 cmp qword ptr [rsp + 0x18], rdi
+0x16318f7 75e7 jne 0x16318e0
+0x16318f9 4531ff xor r15d, r15d
+0x16318fc 48c744244000000000 mov qword ptr [rsp + 0x40], 0
+0x1631905 498b842450010000 mov rax, qword ptr [r12 + 0x150]
+0x163190d 4885c0 test rax, rax
+0x1631910 0f858b020000 jne 0x1631ba1
+0x1631916 e906040000 jmp 0x1631d21
+0x16319e0 31ff xor edi, edi
+0x16319e2 66666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x16319f0 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x16319f5 803c382d cmp byte ptr [rax + rdi], 0x2d
+0x16319f9 0f85de000000 jne 0x1631add
+0x16319ff 48ffc7 inc rdi
+0x1631a02 48397c2418 cmp qword ptr [rsp + 0x18], rdi
+0x1631a07 75e7 jne 0x16319f0
+0x1631a09 4531ff xor r15d, r15d
+0x1631a0c e9e2000000 jmp 0x1631af3
+0x1631add 4c8b7c2418 mov r15, qword ptr [rsp + 0x18]
+0x1631ae2 4929ff sub r15, rdi
+0x1631ae5 0f821e310000 jb 0x1634c09
+0x1631aeb 48037c2420 add rdi, qword ptr [rsp + 0x20]
+0x1631af0 4989fe mov r14, rdi
+0x1631af3 4b8d043e lea rax, [r14 + r15]
+0x1631af7 31ff xor edi, edi
+0x1631af9 0f1f8000000000 nop dword ptr [rax]
+0x1631b00 4939ff cmp r15, rdi
+0x1631b03 744c je 0x1631b51
+0x1631b05 4889fe mov rsi, rdi
+0x1631b08 4883ffff cmp rdi, -1
+0x1631b0c 0f84ce320000 je 0x1634de0
+0x1631b12 488d7e01 lea rdi, [rsi + 1]
+0x1631b16 41803c363d cmp byte ptr [r14 + rsi], 0x3d
+0x1631b1b 75e3 jne 0x1631b00
+0x1631b1d 4c39fe cmp rsi, r15
+0x1631b20 0f87f7300000 ja 0x1634c1d
+0x1631b26 0f83d5310000 jae 0x1634d01
+0x1631b2c 4929ff sub r15, rdi
+0x1631b2f 4c897c2450 mov qword ptr [rsp + 0x50], r15
+0x1631b34 4c01f7 add rdi, r14
+0x1631b37 4989f7 mov r15, rsi
+0x1631b3a 48897c2440 mov qword ptr [rsp + 0x40], rdi
+0x1631b3f 498b842450010000 mov rax, qword ptr [r12 + 0x150]
+0x1631b47 4885c0 test rax, rax
+0x1631b4a 7555 jne 0x1631ba1
+0x1631b71 4c8b7c2418 mov r15, qword ptr [rsp + 0x18]
+0x1631b76 4929ff sub r15, rdi
+0x1631b79 0f828a300000 jb 0x1634c09
+0x1631b7f 48037c2420 add rdi, qword ptr [rsp + 0x20]
+0x1631b84 4989fe mov r14, rdi
+0x1631b87 48c744244000000000 mov qword ptr [rsp + 0x40], 0
+0x1631b90 498b842450010000 mov rax, qword ptr [r12 + 0x150]
+0x1631b98 4885c0 test rax, rax
+0x1631b9b 0f8480010000 je 0x1631d21
+0x1631c55 488b742428 mov rsi, qword ptr [rsp + 0x28]
+0x1631c5a 48b80000000020000000 movabs rax, 0x2000000000
+0x1631c64 480986e8010000 or qword ptr [rsi + 0x1e8], rax
+0x1631c6b 4531c9 xor r9d, r9d
+0x1631c6e 488b542440 mov rdx, qword ptr [rsp + 0x40]
+0x1631c73 4885d2 test rdx, rdx
+0x1631c76 410f95c1 setne r9b
+0x1631c7a 488b442430 mov rax, qword ptr [rsp + 0x30]
+0x1631c7f 48890424 mov qword ptr [rsp], rax
+0x1631c83 488d7c2470 lea rdi, [rsp + 0x70]
+0x1631c88 488b4c2450 mov rcx, qword ptr [rsp + 0x50]
+0x1631c8d 4989e8 mov r8, rbp
+0x1631c90 ff15c2ffea04 call qword ptr [rip + 0x4eaffc2]
+{'slot': '0x64e1c58', 'type': 8, 'symbol': 0, 'addend': '0x163a070'}
+hl-node let Some(rest) = tok.strip_prefix("--") let (raw_name, inline_val) = match rest.split_once('=') {
+            Some((k, v)) => (k, Some(v.to_string())),
+            None => (rest, None),
+        };
+node-runtime let Some(key) = tok.strip_prefix("--") let (name, inline) = key
+            .split_once('=')
+            .map_or((key, None), |(k, v)| (k, Some(v)));
+---write-user-clearinghouse-states target value hit None
+---write-user-clearinghouse-states= target value hit ''
+---write-user-clearinghouse-states=-x target value hit '-x'
+---write-user-clearinghouse-states=--dry-run target value hit '--dry-run'
+---write-user-clearinghouse-states==x target value hit '=x'
+---write-user-clearinghouse-states=x=y target value hit 'x=y'
+---write-user-clearinghouse-states=é target value hit 'é'
+---replica-cmds-style target value hit None
+---replica-cmds-style= target value hit ''
+---replica-cmds-style=-x target value hit '-x'
+---replica-cmds-style=--dry-run target value hit '--dry-run'
+---replica-cmds-style==x target value hit '=x'
+---replica-cmds-style=x=y target value hit 'x=y'
+---replica-cmds-style=é target value hit 'é'
+----write-user-clearinghouse-states target value hit None
+----write-user-clearinghouse-states= target value hit ''
+----write-user-clearinghouse-states=-x target value hit '-x'
+----write-user-clearinghouse-states=--dry-run target value hit '--dry-run'
+----write-user-clearinghouse-states==x target value hit '=x'
+----write-user-clearinghouse-states=x=y target value hit 'x=y'
+----write-user-clearinghouse-states=é target value hit 'é'
+----replica-cmds-style target value hit None
+----replica-cmds-style= target value hit ''
+----replica-cmds-style=-x target value hit '-x'
+----replica-cmds-style=--dry-run target value hit '--dry-run'
+----replica-cmds-style==x target value hit '=x'
+----replica-cmds-style=x=y target value hit 'x=y'
+----replica-cmds-style=é target value hit 'é'
+-----------------write-user-clearinghouse-states target value hit None
+-----------------write-user-clearinghouse-states= target value hit ''
+-----------------write-user-clearinghouse-states=-x target value hit '-x'
+-----------------write-user-clearinghouse-states=--dry-run target value hit '--dry-run'
+-----------------write-user-clearinghouse-states==x target value hit '=x'
+-----------------write-user-clearinghouse-states=x=y target value hit 'x=y'
+-----------------write-user-clearinghouse-states=é target value hit 'é'
+-----------------replica-cmds-style target value hit None
+-----------------replica-cmds-style= target value hit ''
+-----------------replica-cmds-style=-x target value hit '-x'
+-----------------replica-cmds-style=--dry-run target value hit '--dry-run'
+-----------------replica-cmds-style==x target value hit '=x'
+-----------------replica-cmds-style=x=y target value hit 'x=y'
+-----------------replica-cmds-style=é target value hit 'é'
+plain dash to plus changes 26
+attached dash to plus changes 146
+rustc 1.95.0 (59807616e 2026-04-14)
+opt 0 tokens 172 name differences 129 value lookup changes 42
+opt 3 tokens 172 name differences 129 value lookup changes 42

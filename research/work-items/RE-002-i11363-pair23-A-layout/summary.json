@@ -1,0 +1,366 @@
+{
+  "bytes_by_status": {
+    "TLS-separate": 2848,
+    "compiler-stamps": 209,
+    "excluded": 95506500,
+    "layout-model": 5726,
+    "link-digest": 20,
+    "loader-slot": 62024,
+    "pending": 800,
+    "prior-CRT": 4504,
+    "prior-normalized": 334907,
+    "prior-w46": 960,
+    "published": 7249779,
+    "restored": 9072,
+    "unlinked-relative": 1424616,
+    "unpaired-object": 1294067
+  },
+  "comparison_windows": {
+    "pending": 25,
+    "published": 32771,
+    "restored": 378
+  },
+  "file_bytes": 105896032,
+  "input_sha256": {
+    "research/work-items/RE-001-i11363-w46-elf-verneed-rebuild/rebuilt.bin": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+    "research/work-items/RE-002-node115-data-objects/equal-ranges.tsv.xz": "d08ff54726f82fa8fea671b6e943d383284a5c51e42069dc7bf6cca60787dc3d",
+    "research/work-items/RE-002-node115-data-objects/objects.tsv.xz": "c54a35311bb02f2216852af463835d4f17c5f443daac8d6954b18e4aa8e0ef8b"
+  },
+  "issue_bytes": 10389532,
+  "ledger_sha256": "6ef06cc969db588b823d030d86d9454b47405a0c300796ad42ecb7dc7b5394eb",
+  "object_coverage_after_restoration": {
+    ".data bytes smaller than a word": {
+      "bytes": 152,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 40
+    },
+    ".data function pointer table": {
+      "bytes": 504,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 57
+    },
+    ".data plain words, type undecided": {
+      "bytes": 8624,
+      "completely_covered_objects": 241,
+      "covered_bytes": 1928,
+      "objects": 357
+    },
+    ".data string pointer table": {
+      "bytes": 392,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 14
+    },
+    ".data string slices": {
+      "bytes": 16,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 1
+    },
+    ".data struct with pointers, type undecided": {
+      "bytes": 41696,
+      "completely_covered_objects": 569,
+      "covered_bytes": 9800,
+      "objects": 585
+    },
+    ".data zero words after a record": {
+      "bytes": 4616,
+      "completely_covered_objects": 240,
+      "covered_bytes": 1920,
+      "objects": 264
+    },
+    ".data zero words, referenced": {
+      "bytes": 10536,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 128
+    },
+    ".data.rel.ro C++ type info": {
+      "bytes": 15208,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 720
+    },
+    ".data.rel.ro C++ vtable": {
+      "bytes": 48032,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 378
+    },
+    ".data.rel.ro Rust vtable": {
+      "bytes": 438720,
+      "completely_covered_objects": 8490,
+      "covered_bytes": 275576,
+      "objects": 12581
+    },
+    ".data.rel.ro function pointer table": {
+      "bytes": 25376,
+      "completely_covered_objects": 1,
+      "covered_bytes": 48,
+      "objects": 225
+    },
+    ".data.rel.ro panic location": {
+      "bytes": 203400,
+      "completely_covered_objects": 5176,
+      "covered_bytes": 124224,
+      "objects": 8475
+    },
+    ".data.rel.ro plain words, type undecided": {
+      "bytes": 1152,
+      "completely_covered_objects": 59,
+      "covered_bytes": 472,
+      "objects": 140
+    },
+    ".data.rel.ro string pointer table": {
+      "bytes": 10328,
+      "completely_covered_objects": 1,
+      "covered_bytes": 104,
+      "objects": 200
+    },
+    ".data.rel.ro string slices": {
+      "bytes": 114272,
+      "completely_covered_objects": 1211,
+      "covered_bytes": 38256,
+      "objects": 3523
+    },
+    ".data.rel.ro struct with pointers, type undecided": {
+      "bytes": 22808,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 167
+    },
+    ".data.rel.ro tokio task table": {
+      "bytes": 12240,
+      "completely_covered_objects": 8,
+      "covered_bytes": 640,
+      "objects": 153
+    },
+    ".data.rel.ro tracing metadata": {
+      "bytes": 68520,
+      "completely_covered_objects": 568,
+      "covered_bytes": 68160,
+      "objects": 571
+    },
+    ".data.rel.ro zero words after a record": {
+      "bytes": 2344,
+      "completely_covered_objects": 4,
+      "covered_bytes": 32,
+      "objects": 197
+    },
+    ".data.rel.ro zero words, referenced": {
+      "bytes": 1736,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 109
+    },
+    ".rodata NUL-separated text": {
+      "bytes": 614,
+      "completely_covered_objects": 16,
+      "covered_bytes": 598,
+      "objects": 18
+    },
+    ".rodata alignment zeros": {
+      "bytes": 22342,
+      "completely_covered_objects": 3090,
+      "covered_bytes": 15085,
+      "objects": 5614
+    },
+    ".rodata binary data behind text": {
+      "bytes": 12753,
+      "completely_covered_objects": 11,
+      "covered_bytes": 348,
+      "objects": 398
+    },
+    ".rodata binary data, not referenced": {
+      "bytes": 19178,
+      "completely_covered_objects": 15,
+      "covered_bytes": 225,
+      "objects": 163
+    },
+    ".rodata binary data, referenced": {
+      "bytes": 2562571,
+      "completely_covered_objects": 403,
+      "covered_bytes": 2492192,
+      "objects": 1623
+    },
+    ".rodata constant loaded by code": {
+      "bytes": 35698,
+      "completely_covered_objects": 551,
+      "covered_bytes": 7400,
+      "objects": 2395
+    },
+    ".rodata jump table": {
+      "bytes": 4420868,
+      "completely_covered_objects": 15074,
+      "covered_bytes": 3890484,
+      "objects": 19974
+    },
+    ".rodata powers of ten, f64": {
+      "bytes": 4656,
+      "completely_covered_objects": 1,
+      "covered_bytes": 184,
+      "objects": 12
+    },
+    ".rodata powers of ten, u32": {
+      "bytes": 240,
+      "completely_covered_objects": 1,
+      "covered_bytes": 40,
+      "objects": 6
+    },
+    ".rodata powers of ten, u64": {
+      "bytes": 280,
+      "completely_covered_objects": 1,
+      "covered_bytes": 128,
+      "objects": 2
+    },
+    ".rodata relative string table": {
+      "bytes": 4192,
+      "completely_covered_objects": 0,
+      "covered_bytes": 0,
+      "objects": 73
+    },
+    ".rodata text, length from a slice": {
+      "bytes": 220825,
+      "completely_covered_objects": 837,
+      "covered_bytes": 13775,
+      "objects": 7015
+    },
+    ".rodata text, not referenced": {
+      "bytes": 3985,
+      "completely_covered_objects": 13,
+      "covered_bytes": 90,
+      "objects": 107
+    },
+    ".rodata text, referenced": {
+      "bytes": 483039,
+      "completely_covered_objects": 7511,
+      "covered_bytes": 251385,
+      "objects": 20823
+    },
+    ".rodata zero bytes, not referenced": {
+      "bytes": 72,
+      "completely_covered_objects": 1,
+      "covered_bytes": 72,
+      "objects": 1
+    },
+    ".rodata zero bytes, referenced": {
+      "bytes": 879,
+      "completely_covered_objects": 27,
+      "covered_bytes": 724,
+      "objects": 48
+    }
+  },
+  "ranges": 143229,
+  "sections": {
+    ".comment": {
+      "compiler-stamps": 209
+    },
+    ".data": {
+      "pending": 16,
+      "prior-normalized": 34523,
+      "published": 13632,
+      "unpaired-object": 18365
+    },
+    ".data.rel.ro": {
+      "pending": 784,
+      "prior-normalized": 87648,
+      "published": 497656,
+      "restored": 9072,
+      "unpaired-object": 368976
+    },
+    ".dynamic": {
+      "published": 528
+    },
+    ".dynstr": {
+      "published": 12533
+    },
+    ".dynsym": {
+      "published": 12240
+    },
+    ".eh_frame": {
+      "excluded": 7803772
+    },
+    ".eh_frame_hdr": {
+      "excluded": 1082516
+    },
+    ".fini": {
+      "prior-CRT": 13
+    },
+    ".fini_array": {
+      "loader-slot": 8
+    },
+    ".gcc_except_table": {
+      "excluded": 2900276
+    },
+    ".gnu.hash": {
+      "published": 32
+    },
+    ".gnu.version": {
+      "published": 1020
+    },
+    ".gnu.version_r": {
+      "prior-w46": 960
+    },
+    ".got": {
+      "loader-slot": 60672
+    },
+    ".got.plt": {
+      "layout-model": 2248
+    },
+    ".init": {
+      "prior-CRT": 27
+    },
+    ".init_array": {
+      "loader-slot": 1344
+    },
+    ".interp": {
+      "layout-model": 28
+    },
+    ".note.ABI-tag": {
+      "layout-model": 32
+    },
+    ".note.gnu.build-id": {
+      "layout-model": 16,
+      "link-digest": 20
+    },
+    ".plt": {
+      "prior-CRT": 4464
+    },
+    ".rela.dyn": {
+      "published": 32736,
+      "unlinked-relative": 1424616
+    },
+    ".rela.plt": {
+      "published": 6672
+    },
+    ".rodata": {
+      "prior-normalized": 212736,
+      "published": 6672730,
+      "unpaired-object": 906726
+    },
+    ".shstrtab": {
+      "layout-model": 323
+    },
+    ".tdata": {
+      "TLS-separate": 2848
+    },
+    ".text": {
+      "excluded": 83719936
+    },
+    "ELF": {
+      "layout-model": 64
+    },
+    "PHDR": {
+      "layout-model": 672
+    },
+    "SHDR": {
+      "layout-model": 2112
+    },
+    "pad": {
+      "layout-model": 231
+    }
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

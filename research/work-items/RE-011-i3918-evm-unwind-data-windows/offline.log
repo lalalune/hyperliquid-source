@@ -1,0 +1,348 @@
+RE-011 #3918 evm unwind data windows: raw log. Linux x86-64 box, rustc 1.95.0. Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+$ python3 extract.py --build-root $TMPDIR/uw --only RE-002-node115-revm-alloy-wave18-census --keep   (harness built first by the same cargo command into that directory)
+wanted evm windows without an .eh_frame data window 1182
+RE-002-node115-revm-alloy-wave18-census objects 604 records kept 593
+
+$ python3 extract.py --build-root $TMPDIR/uw/b   (pass 1: kind sh ran build.sh under /bin/sh)
+wanted evm windows without an .eh_frame data window 1182
+RE-002-i11389-revm-lazy-opcodes objects 604 records kept 25 
+RE-008-alt-state-type-decoders objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-008-alt-state-type-decoders/build.sh: 5: 2: parameter not set
+RE-002-i11389-revm-ruint120 objects 0 records kept 0 note exit 101:  | Caused by: |   attempting to make an HTTP request, but --offline was specified
+RE-002-i11389-revm-rand objects 0 records kept 0 note exit 101:  | Caused by: |   attempting to make an HTTP request, but --offline was specified
+RE-002-i11389-revm-optional-cfg objects 604 records kept 15 
+RE-011-node115-evm-block-writers objects 275 records kept 7 
+RE-002-i11389-revm-rand-units objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-i11389-revm-rand-units/build.sh: 5: 2: parameter not set
+RE-011-evm-wire-json-5b61290 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-wire-json-5b61290/build.sh: 19: 2: parameter not set
+RE-009-node115-evm-hardfork-activation objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-009-node115-evm-hardfork-activation/build.sh: 3: set: Illegal option -o pipefail
+RE-002-i11389-revm-foldhash-journal objects 609 records kept 17 
+RE-011-evm-compact-5b63c30 objects 38 records kept 4 
+RE-011-node115-evm-json-readers objects 250 records kept 22 
+RE-015-node115-evm-db-table-helpers objects 287 records kept 6 note exit 101:  | warning: `evm_db_table_helpers` (bin "evm_db_table_helpers") generated 1 warning | error: could not compile `evm_db_table_helpers` (bin "evm_db_table_helpers") due to 1 previous error; 1 warning emitted
+RE-011-evm-tx-seq-17ff280 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-tx-seq-17ff280/build.sh: 10: Syntax error: "(" unexpected
+RE-002-node115-vendored-p16-json-readers objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-node115-vendored-p16-json-readers/build.sh: 3: set: Illegal option -o pipefail
+RE-011-evm-json-fields-5b640d0 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-json-fields-5b640d0/build.sh: 12: 2: parameter not set
+RE-011-evm-eip2930-5b5faa0 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-eip2930-5b5faa0/build.sh: 6: 2: parameter not set
+RE-002-node115-evm-wire-encoders objects 374 records kept 12 
+RE-011-node115-evm-identity-batch-3 objects 253 records kept 5 
+RE-011-node115-evm-identity-batch-8 objects 22 records kept 5 
+RE-011-i3918-evm-tx-write-2331bf0 objects 3 records kept 8 
+RE-011-node115-evm-chain-spec-getter objects 20 records kept 5 
+RE-011-node115-evm-queries-and-readers objects 339 records kept 4 
+RE-001-node115-evm-pool-filters objects 0 records kept 0 
+RE-001-node115-evm-pool-prune objects 0 records kept 0 note exit 1:   |     ^^^^^ |  | error: aborting due to 2 previous errors
+RE-001-node115-evm-pool-insert objects 0 records kept 0 
+RE-011-evm-system-seq-183ae60 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-system-seq-183ae60/build.sh: 10: [[: not found | /home/user/w/evm-lead/research/work-items/RE-011-evm-system-seq-183ae60/build.sh: 15: Syntax error: "(" unexpected
+RE-011-evm-rmp-signed-5b63fb0 objects 436 records kept 17 
+RE-008-fam-a-order-decoders objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-008-fam-a-order-decoders/build.sh: 6: set: Illegal option -o pipefail
+RE-011-i3918-evm-send-to-evm-serializers-wave2-115 objects 222 records kept 0 
+RE-011-evm-hyper-json-1e95b10 objects 0 records kept 0 note exit 2: warning: `chrono` (lib) generated 1 warning |     Finished `release` profile [optimized] target(s) in 6.08s | /home/user/w/evm-lead/research/work-items/RE-011-evm-hyper-json-1e95b10/build.sh: 15: Syntax error: "(" unexpected
+RE-011-node115-journal-checkpoint-revert objects 354 records kept 0 
+RE-011-node115-agy-evm-b1 objects 214 records kept 4 
+RE-011-evm-context-seq-2fae280 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-context-seq-2fae280/build.sh: 16: Syntax error: "(" unexpected
+RE-011-evm-hyper-drop-3030f20 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-hyper-drop-3030f20/build.sh: 20: Syntax error: "(" unexpected
+RE-001-node115-evm-pool-queue objects 0 records kept 0 
+RE-001-node115-evm-pool-trim-order objects 0 records kept 0 
+RE-016-i3924-serde-bytes-bytearray-2048 objects 83 records kept 3 
+RE-011-mempool-pretty-2526e20 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-mempool-pretty-2526e20/build.sh: 3: set: Illegal option -o pipefail
+RE-002-node115-deps-wave-alloy-serde objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-node115-deps-wave-alloy-serde/build.sh: 3: set: Illegal option -o pipefail
+RE-011-i3914-evm-bn254-istanbul-thunks objects 191 records kept 3 
+RE-001-node115-evm-tx-group-iter-drop objects 24 records kept 3 
+RE-011-node115-evm-identity-batch-2 objects 255 records kept 3 
+RE-011-i3918-evm-vec-dynamic-23326f0 objects 3 records kept 6 
+RE-015-node115-evm-db-table-reads objects 249 records kept 3 note exit 101:  | warning: `evm_db_table_reads` (bin "evm_db_table_reads") generated 1 warning | error: could not compile `evm_db_table_reads` (bin "evm_db_table_reads") due to 1 previous error; 1 warning emitted
+RE-011-node115-evm-block-wrapper objects 275 records kept 3 
+RE-011-evm-state-rmp-3197450 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-state-rmp-3197450/build.sh: 20: Syntax error: "(" unexpected
+RE-011-evm-hyper-rmp-33b8530 objects 0 records kept 0 note exit 2: warning: `chrono` (lib) generated 1 warning |     Finished `release` profile [optimized] target(s) in 6.53s | /home/user/w/evm-lead/research/work-items/RE-011-evm-hyper-rmp-33b8530/build.sh: 15: Syntax error: "(" unexpected
+RE-001-node115-p11-newtype-rmp-shims objects 28 records kept 3 
+RE-002-node115-json-record-writers objects 305 records kept 3 
+RE-002-i11389-p12-revm-journal-finalize objects 609 records kept 0 
+RE-002-i11389-p12-ruint-wrapping-pow objects 0 records kept 0 note exit 101:  | Caused by: |   attempting to make an HTTP request, but --offline was specified
+RE-002-node115-p19-json-vec-entry objects 229 records kept 3 
+RE-011-i3921-revm-host-sstore-2977910 objects 357 records kept 0 
+RE-001-node115-evm-pool-replace objects 0 records kept 0 
+RE-011-evm-block-vectors-3da0cd0 objects 200 records kept 5 
+RE-001-i11390-p03-btree-vec-drops objects 211 records kept 2 
+RE-011-evm-rmp-wide-4f00770 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-rmp-wide-4f00770/build.sh: 4: 2: parameter not set
+RE-011-evm-outcome-5af5b00 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-outcome-5af5b00/build.sh: 6: 2: parameter not set
+RE-002-node115-revm-journal-entry-revert objects 1024 records kept 0 
+RE-001-node115-foundation-l1map-owned-iter-drop objects 28 records kept 2 
+RE-015-node115-enum-visit-bytes objects 216 records kept 2 
+RE-011-node115-evm-json-pretty-22eab20 objects 34 records kept 2 
+RE-011-i3918-evm-vec-fields-233a4f0 objects 3 records kept 2 
+RE-011-i3918-evm-vec-price-2331e60 objects 3 records kept 1 
+RE-011-i3918-evm-authorization-2337060 objects 3 records kept 3 
+RE-011-evm-header-seq-18027b0 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-header-seq-18027b0/build.sh: 10: Syntax error: "(" unexpected
+RE-011-evm-pretty-4212780 objects 52 records kept 4 
+RE-011-evm-archive-json-5af7b60 objects 40 records kept 4 
+RE-011-evm-archive-fields-5b63d50 objects 38 records kept 2 
+RE-011-evm-system-mp-5af6460 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-system-mp-5af6460/build.sh: 7: 2: parameter not set
+RE-011-evm-receipt-mp-5b5e2e0 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-receipt-mp-5b5e2e0/build.sh: 4: 2: parameter not set
+RE-002-node115-evm-account-view-action9 objects 172 records kept 1 
+RE-011-i3906-revm-timeout-inspector-frames objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-i3906-revm-timeout-inspector-frames/build.sh: 4: set: Illegal option -o pipefail
+RE-002-node115-serde-family-b objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-node115-serde-family-b/build.sh: 5: set: Illegal option -o pipefail
+RE-009-node115-receipt-in-place-collect objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-009-node115-receipt-in-place-collect/build.sh: 3: set: Illegal option -o pipefail
+RE-002-i11389-revm-call-outcome-drop objects 420 records kept 0 
+RE-011-i3922-server-glue-unit-sweep objects 568 records kept 0 
+RE-011-node115-evm-transaction-signed-u8 objects 39 records kept 1 
+RE-002-node115-evm-pool-drift-sort objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-node115-evm-pool-drift-sort/build.sh: 4: set: Illegal option -o pipefail
+RE-002-i11389-kzg-scalar-p09 objects 1108 records kept 1 
+RE-011-i3921-revm-evm-drop-29f0bd0 objects 0 records kept 0 note exit 101:  | Caused by: |   attempting to make an HTTP request, but --offline was specified
+RE-002-i11389-revm-inspect-log objects 0 records kept 0 note exit 101:  | Caused by: |   attempting to make an HTTP request, but --offline was specified
+RE-002-node115-tracing-subscriber-link objects 217 records kept 0 
+RE-002-node115-btree-search-keys objects 248 records kept 1 
+RE-001-node115-evm-pool-drift objects 0 records kept 0 
+RE-011-evm-archive-cleanup-5b1c460 objects 186 records kept 0 note exit 2:    Compiling evm_block_node_176cc20 v0.0.0 (/home/user/w/evm-lead/research/work-items/RE-011-node115-evm-block-node-176cc20/harness) |     Finished `release` profile [optimized] target(s) in 34.79s | /home/user/w/evm-lead/research/work-items/RE-011-evm-archive-cleanup-5b1c460/build.sh: 10: Syntax error: "(" unexpected
+RE-002-node115-core-drop-offset-thunks objects 1 records kept 1 
+RE-002-node115-alloy-signature-json-22ddef0 objects 34 records kept 1 
+RE-011-evm-archive-header-5ae03e0 objects 38 records kept 1 
+RE-011-evm-rmp-u64-4fb2950 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-rmp-u64-4fb2950/build.sh: 4: 2: parameter not set
+RE-011-evm-nested-5056520 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-nested-5056520/build.sh: 5: 2: parameter not set
+RE-002-i11389-reth115-tx-signed-json objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-i11389-reth115-tx-signed-json/build.sh: 6: set: Illegal option -o pipefail
+RE-002-i11388-chainspec-builder objects 221 records kept 0 
+RE-002-i3914-chainspec-blob-params-4309bf0 objects 221 records kept 1 
+RE-011-i3918-optional-target objects 0 records kept 0 note exit 101: error: could not find `Cargo.toml` in `/home/user/w/evm-lead/research/work-items/RE-011-i3918-optional-target` or any parent directory
+RE-001-node115-foundation-p07-lthashes-reader objects 352 records kept 3 
+RE-009-i3923-abci-lthash-entry-link objects 0 records kept 0 note exit 101: location searched: crates.io index | required by package `lthash_link_probe v0.1.0 (/home/user/w/evm-lead/research/work-items/RE-009-i3923-abci-lthash-entry-link)` | As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+RE-001-node115-state-json-readers objects 256 records kept 0 
+RE-001-node115-first-party-serialize-wave5-census objects 268 records kept 4 
+RE-011-node115-evm-identity-batch-1 objects 248 records kept 0 
+RE-011-node115-evm-identity-batch-5 objects 214 records kept 1 
+RE-011-node115-position-38bebf0 objects 24 records kept 1 
+RE-011-node115-evm-reth115-json-22eb100 objects 38 records kept 2 
+RE-011-node115-evm-identity-batch-6 objects 251 records kept 1 
+RE-011-node115-evm-block-wire-176b890 objects 234 records kept 1 
+RE-011-node115-evm-auth-list-wire-1769260 objects 306 records kept 0 
+RE-011-node115-evm-auth-list-node-176ed40 objects 307 records kept 1 
+RE-011-node115-evm-block-node-176cc20 objects 234 records kept 0 
+RE-011-i3918-evm-envelope-2336a80 objects 3 records kept 0 
+RE-011-i3918-evm-vec-envelope-2336410 objects 3 records kept 2 
+RE-011-i3918-evm-reth-block-2333f10 objects 3 records kept 0 
+RE-011-node115-evm-tx-wire-176b400 objects 1 records kept 1 
+RE-011-node115-evm-signed-wire-176a1f0 objects 1 records kept 0 
+RE-001-node115-residual-evm-empty objects 0 records kept 0 note exit 101:  | Caused by: |   No such file or directory (os error 2)
+RE-001-node115-residual-evm-account objects 0 records kept 0 note exit 101:  | Caused by: |   No such file or directory (os error 2)
+RE-001-node115-evm-pool-lookup objects 0 records kept 0 
+RE-011-evm-send-seq-48195f0 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-send-seq-48195f0/build.sh: 19: Syntax error: "(" unexpected
+RE-011-evm-archive-rmp-5af60d0 objects 436 records kept 2 note exit 2:    Compiling evm_ser_bin v0.0.0 (/home/user/w/evm-lead/research/work-items/RE-011-node115-evm-block-writers/harness/b) |     Finished `release` profile [optimized] target(s) in 40.11s | /home/user/w/evm-lead/research/work-items/RE-011-evm-archive-rmp-5af60d0/build.sh: 12: Syntax error: "(" unexpected
+RE-001-node115-evm-pool-submit objects 0 records kept 0 
+RE-011-node115-evm-db-pair-clone objects 223 records kept 1 
+RE-012-node115-node-runtime-p01-probes objects 240 records kept 1 
+RE-011-evm-chain-json-44caa00 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-chain-json-44caa00/build.sh: 6: Syntax error: "(" unexpected
+RE-011-evm-send-44daad0 objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-011-evm-send-44daad0/build.sh: 8: Syntax error: "(" unexpected
+RE-011-evm-hyper-seq-2fc0e20 objects 0 records kept 0 note exit 2: warning: `chrono` (lib) generated 1 warning |     Finished `release` profile [optimized] target(s) in 5.58s | /home/user/w/evm-lead/research/work-items/RE-011-evm-hyper-seq-2fc0e20/build.sh: 12: Syntax error: "(" unexpected
+RE-011-node115-evm-block-hash-43c8b20 objects 254 records kept 1 
+RE-001-i3912-evm-set-record-clone objects 210 records kept 0 
+RE-002-node115-elf-rmp-message-readers objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-002-node115-elf-rmp-message-readers/build.sh: 3: set: Illegal option -o pipefail
+RE-001-node115-harness-units objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-001-node115-harness-units/build.sh: 22: Syntax error: redirection unexpected
+RE-001-node115-p08-small-drops objects 0 records kept 0 note exit 2: /home/user/w/evm-lead/research/work-items/RE-001-node115-p08-small-drops/build.sh: 3: set: Illegal option -o pipefail
+
+$ pass 2: removed the 37 extract JSONs of pass 1 with note "exit 2" and no records; build.sh now runs under bash with the arguments in builds.tsv (alt-state-type-decoders evm/state-full at 16 codegen units, wire-json compact/pretty at 2 and 3 units); the first attempt stopped at a parse error before building anything and was rerun
+$ python3 extract.py --build-root $TMPDIR/uw/b
+wanted evm windows without an .eh_frame data window 1182
+RE-008-alt-state-type-decoders objects 95 records kept 14 
+RE-008-alt-state-type-decoders--state-full objects 145 records kept 4 
+RE-002-i11389-revm-rand-units objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-002-i11389-revm-rand-units/build.sh: line 5: $2: unbound variable
+RE-011-evm-wire-json-5b61290--compact-2 objects 40 records kept 6 
+RE-011-evm-wire-json-5b61290--compact-3 objects 41 records kept 9 
+RE-011-evm-wire-json-5b61290--pretty-2 objects 40 records kept 8 
+RE-011-evm-wire-json-5b61290--pretty-3 objects 41 records kept 3 
+RE-009-node115-evm-hardfork-activation objects 573 records kept 8 
+RE-011-evm-tx-seq-17ff280 objects 330 records kept 9 
+RE-002-node115-vendored-p16-json-readers objects 184 records kept 10 
+RE-011-evm-json-fields-5b640d0 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-json-fields-5b640d0/build.sh: line 12: $2: unbound variable
+RE-011-evm-eip2930-5b5faa0 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-eip2930-5b5faa0/build.sh: line 6: $2: unbound variable
+RE-011-evm-system-seq-183ae60 objects 332 records kept 3 
+RE-008-fam-a-order-decoders objects 0 records kept 0 note exit 1: find: ‘/home/user/w/evm-lead/research/work-items/RE-008-fam-a-order-decoders/../../../work/fam-a-/home/user/tmp/evm-lead/uw/b/RE-008-fam-a-order-decoders/x86_64-unknown-linux-gnu/release/deps’: No such file or directory | find: ‘/home/user/w/evm-lead/research/work-items/RE-008-fam-a-order-decoders/../../../work/fam-a-/home/user/tmp/evm-lead/uw/b/RE-008-fam-a-order-decoders/x86_64-unknown-linux-gnu
+RE-011-evm-hyper-json-1e95b10 objects 4274 records kept 18 
+RE-011-evm-context-seq-2fae280 objects 342 records kept 8 
+RE-011-evm-hyper-drop-3030f20 objects 342 records kept 1 
+RE-011-mempool-pretty-2526e20 objects 0 records kept 0 note exit 1: mkdir: cannot create directory ‘/home/user/w/evm-lead/work//home/user/tmp/evm-lead/uw/b/RE-011-mempool-pretty-2526e20’: No such file or directory
+RE-002-node115-deps-wave-alloy-serde objects 2459 records kept 3 
+RE-011-evm-state-rmp-3197450 objects 874 records kept 3 
+RE-011-evm-hyper-rmp-33b8530 objects 1088 records kept 5 
+RE-011-evm-rmp-wide-4f00770 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-rmp-wide-4f00770/build.sh: line 4: $2: unbound variable
+RE-011-evm-outcome-5af5b00 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-outcome-5af5b00/build.sh: line 6: $2: unbound variable
+RE-011-evm-header-seq-18027b0 objects 332 records kept 4 
+RE-011-evm-system-mp-5af6460 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-system-mp-5af6460/build.sh: line 7: $2: unbound variable
+RE-011-evm-receipt-mp-5b5e2e0 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-receipt-mp-5b5e2e0/build.sh: line 5: $2: unbound variable
+RE-011-i3906-revm-timeout-inspector-frames objects 775 records kept 3 
+RE-002-node115-serde-family-b objects 0 records kept 0 note exit 101:  | Caused by: |   No such file or directory (os error 2)
+RE-009-node115-receipt-in-place-collect objects 243 records kept 2 
+RE-002-node115-evm-pool-drift-sort objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-002-node115-evm-pool-drift-sort/build.sh: line 7: $2: unbound variable
+RE-011-evm-archive-cleanup-5b1c460 objects 194 records kept 1 
+RE-011-evm-rmp-u64-4fb2950 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-rmp-u64-4fb2950/build.sh: line 5: $2: unbound variable
+RE-011-evm-nested-5056520 objects 0 records kept 0 note exit 1: /home/user/w/evm-lead/research/work-items/RE-011-evm-nested-5056520/build.sh: line 5: $2: unbound variable
+RE-002-i11389-reth115-tx-signed-json objects 826 records kept 1 
+RE-011-evm-send-seq-48195f0 objects 342 records kept 1 
+RE-011-evm-chain-json-44caa00 objects 10 records kept 1 
+RE-011-evm-send-44daad0 objects 80 records kept 1 
+RE-011-evm-hyper-seq-2fc0e20 objects 576 records kept 1 
+RE-002-node115-elf-rmp-message-readers objects 278 records kept 1 
+RE-001-node115-harness-units objects 3571 records kept 4 
+RE-001-node115-p08-small-drops objects 14 records kept 1 
+
+$ pass-1 extract JSONs: keys packet, argument, env added from builds.tsv (94 files; records unchanged)
+
+$ python3 register.py --check   (after hl-sync to origin/main ff11645bf7)
+492 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 635
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 339,
+   "windows": 216,
+   "windows_if_registered": 216,
+   "bytes": 23636,
+   "filled_link_field_bytes": 3324,
+   "compiled_bytes": 20312,
+   "owners": {
+    "evm/-": 220,
+    "evm/vendored-crates": 102,
+    "evm/rust-core": 15,
+    "evm/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 153,
+   "windows": 0,
+   "windows_if_registered": 136,
+   "bytes": 16445,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 16445,
+   "owners": {
+    "evm/-": 92,
+    "evm/vendored-crates": 46,
+    "evm/rust-core": 14,
+    "evm/rust-alloc": 1
+   },
+   "tables_found_once_in_the_section": 91
+  }
+ }
+}
+
+
+$ python3 tools/run_tests.py --only tests/test_evm_unwind_data_windows_115.py
+Ran 6 tests
+OK
+
+$ overlaps.py
+261703 windows 0 overlaps
+$ python3 ~/bin/regcheck.py
+regcheck: 216 windows checked, 0 problems
+
+$ pass 3 (chained builds; the 8 failed single-row JSONs of these packets removed; synced to origin/main 9d70765dfb)
+$ python3 extract.py --build-root $TMPDIR/uw/c
+wanted evm windows without an .eh_frame data window 569
+mp-a objects 436 records kept 0 
+RE-011-evm-eip2930-5b5faa0--full-a objects 17 records kept 7 
+RE-011-evm-rmp-wide-4f00770--uint-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-rmp-wide-4f00770--vec-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-system-mp-5af6460--st-a objects 17 records kept 4 
+RE-011-evm-receipt-mp-5b5e2e0--rc-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-rmp-u64-4fb2950--uint64-a objects 0 records kept 0 note exit 1: error: aborting due to 58 previous errors |  | For more information about this error, try `rustc --explain E0220`.
+RE-011-evm-json-fields-5b640d0--pretty objects 38 records kept 0 
+RE-011-evm-json-fields-5b640d0--compact objects 38 records kept 0 
+RE-011-evm-json-fields-5b640d0--vec objects 38 records kept 0 
+wj-compact-2 objects 40 records kept 0 
+RE-011-evm-outcome-5af5b00--out objects 4 records kept 1 
+RE-011-evm-nested-5056520--nest objects 4 records kept 2 
+
+$ python3 register.py
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 635
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 353,
+   "windows": 219,
+   "windows_if_registered": 219,
+   "bytes": 24600,
+   "filled_link_field_bytes": 3444,
+   "compiled_bytes": 21156,
+   "owners": {
+    "evm/-": 229,
+    "evm/vendored-crates": 107,
+    "evm/rust-core": 15,
+    "evm/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 155,
+   "windows": 0,
+   "windows_if_registered": 138,
+   "bytes": 16487,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 16487,
+   "owners": {
+    "evm/-": 92,
+    "evm/vendored-crates": 48,
+    "evm/rust-core": 14,
+    "evm/rust-alloc": 1
+   },
+   "tables_found_once_in_the_section": 91
+  }
+ }
+}
+
+
+$ python3 register.py --check
+508 records recomputed from the committed files; shards and pins reproduce
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {
+  "another packet registered these bytes": 635
+ },
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 353,
+   "windows": 219,
+   "windows_if_registered": 219,
+   "bytes": 24600,
+   "filled_link_field_bytes": 3444,
+   "compiled_bytes": 21156,
+   "owners": {
+    "evm/-": 229,
+    "evm/vendored-crates": 107,
+    "evm/rust-core": 15,
+    "evm/rust-alloc": 2
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 155,
+   "windows": 0,
+   "windows_if_registered": 138,
+   "bytes": 16487,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 16487,
+   "owners": {
+    "evm/-": 92,
+    "evm/vendored-crates": 48,
+    "evm/rust-core": 14,
+    "evm/rust-alloc": 1
+   },
+   "tables_found_once_in_the_section": 91
+  }
+ }
+}
+
+
+$ extract.wanted_starts() with this shard counted
+evm one-FDE windows without an .eh_frame data window now 216

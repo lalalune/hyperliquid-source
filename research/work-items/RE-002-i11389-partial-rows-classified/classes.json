@@ -1,0 +1,343 @@
+[
+ {
+  "id": "node115-i3929-hse-14664c0",
+  "start": "0x14664c0",
+  "bytes": 2200,
+  "differing_bytes": 48,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 23363b829578cdb9 x1 in .text | 262cc28c2b3cb740",
+   "imm64 004938ca859381c4 x1 in .text | 5648e02838d2b11d",
+   "imm64 296ec26b9a3607d2 x2 in .text | 0dcbd8bea09c411e",
+   "imm64 27f690e490437f6b x2 in .text | 2fa998cbf0763568",
+   "imm64 296ec26b9a3607d2 x2 in .text | 0dcbd8bea09c411e",
+   "imm64 27f690e490437f6b x2 in .text | 2fa998cbf0763568"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-14da3d0",
+  "start": "0x14da3d0",
+  "bytes": 513,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335",
+   "imm64 de78858330543857 x3 in .text | f0d2eafe407987f2"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-15d0080",
+  "start": "0x15d0080",
+  "bytes": 209,
+  "differing_bytes": 10,
+  "class": "instruction",
+  "differences": [
+   "insn mov/mov",
+   "insn mov/None"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-16d0190",
+  "start": "0x16d0190",
+  "bytes": 513,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335",
+   "imm64 de78858330543857 x3 in .text | f0d2eafe407987f2"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-1718220",
+  "start": "0x1718220",
+  "bytes": 279,
+  "differing_bytes": 7,
+  "class": "instruction",
+  "differences": [
+   "operand mov [rax, qword ptr [rbx + 0x20] | rdi, qword ptr [rbx + 0x38]]",
+   "operand mov [rsi, qword ptr [rbx + 0x28] | rax, qword ptr [rbx + 0x20]]",
+   "insn lea/mov"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-176bce0",
+  "start": "0x176bce0",
+  "bytes": 113,
+  "differing_bytes": 2,
+  "class": "operand-constant",
+  "differences": [
+   "operand mov [eax, dword ptr [rbx + 0x138] | eax, dword ptr [rbx + 0x128]]",
+   "operand mov [ecx, dword ptr [rbx + 0x138] | ecx, dword ptr [rbx + 0x128]]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-29624c0",
+  "start": "0x29624c0",
+  "bytes": 953,
+  "differing_bytes": 32,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 7a8e7472c26f427f x3 in .text | 2f456e410106cdb4",
+   "imm64 8fc9cf335bb7d1dc x1 in .text | 355cca2a861bf6d1",
+   "imm64 7a8e7472c26f427f x3 in .text | 2f456e410106cdb4",
+   "imm64 7a8e7472c26f427f x3 in .text | 2f456e410106cdb4"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-298d2f0",
+  "start": "0x298d2f0",
+  "bytes": 1719,
+  "differing_bytes": 4,
+  "class": "operand-constant",
+  "differences": [
+   "operand mov [dword ptr [rsp + 0x3b], ecx | dword ptr [rsp + 0x38], eax]",
+   "operand mov [dword ptr [rsp + 0x38], eax | dword ptr [rsp + 0x3b], ecx]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-298e150",
+  "start": "0x298e150",
+  "bytes": 1710,
+  "differing_bytes": 4,
+  "class": "operand-constant",
+  "differences": [
+   "operand mov [dword ptr [rsp + 0x33], ecx | dword ptr [rsp + 0x30], eax]",
+   "operand mov [dword ptr [rsp + 0x30], eax | dword ptr [rsp + 0x33], ecx]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-29951e0",
+  "start": "0x29951e0",
+  "bytes": 354,
+  "differing_bytes": 17,
+  "class": "instruction",
+  "differences": [
+   "operand mov [r9, qword ptr [rsi + 0x30] | r10, qword ptr [rsi + 0x30]]",
+   "operand mov [r11, r9 | r11, r10]",
+   "operand movzx [r10d, r8b | r9d, r8b]",
+   "operand cmp [r12, r10 | r12, r9]",
+   "operand cmp [r12, r10 | r12, r9]",
+   "operand cmp [r9, rax | r10, rax]",
+   "insn lea/add",
+   "insn mov/None"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-29e3690",
+  "start": "0x29e3690",
+  "bytes": 744,
+  "differing_bytes": 8,
+  "class": "instruction",
+  "differences": [
+   "imm add [rdi, -0x90 | rdi, -0xa8]",
+   "operand mov [rax, qword ptr [r12 + 0x18] | rdi, qword ptr [r12 + 0x30]]",
+   "operand mov [rsi, qword ptr [r12 + 0x20] | rax, qword ptr [r12 + 0x18]]",
+   "insn lea/mov"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-29e9260",
+  "start": "0x29e9260",
+  "bytes": 173,
+  "differing_bytes": 8,
+  "class": "stale-in-catalogue",
+  "differences": [
+   "recorded differing offsets are equal in the registered candidate"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-29e9a40",
+  "start": "0x29e9a40",
+  "bytes": 96,
+  "differing_bytes": 4,
+  "class": "stale-in-catalogue",
+  "differences": [
+   "recorded differing offsets are equal in the registered candidate"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-29efc10",
+  "start": "0x29efc10",
+  "bytes": 176,
+  "differing_bytes": 8,
+  "class": "operand-constant",
+  "differences": [
+   "operand mov [rdi, qword ptr [rbx + 0x3e0] | rdi, qword ptr [rbx + 0x430]]",
+   "operand lea [r15, [rbx + 0x410] | r15, [rbx + 0x460]]",
+   "operand mov [rdi, qword ptr [rbx + 0x418] | rdi, qword ptr [rbx + 0x468]]",
+   "operand mov [rdi, qword ptr [rbx + 0x418] | rdi, qword ptr [rbx + 0x468]]",
+   "operand mov [rdi, qword ptr [rbx + 0x3e0] | rdi, qword ptr [rbx + 0x430]]",
+   "imm add [rbx, 0x400 | rbx, 0x450]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-29f6e50",
+  "start": "0x29f6e50",
+  "bytes": 513,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 52b285dcc4b367fb x3 in .text | 935d727ff355b335",
+   "imm64 de78858330543857 x3 in .text | f0d2eafe407987f2"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-29f7060",
+  "start": "0x29f7060",
+  "bytes": 535,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 67c2086887b147e8 x1 in .text | f8dda95a7d345721",
+   "imm64 a58a8890a9155bb9 x1 in .text | 1a7e0370efe65d32"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-2a5f020",
+  "start": "0x2a5f020",
+  "bytes": 918,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 df41c43e080d495a x1 in .text | 5685d5cd0595827a",
+   "imm64 613d8096baff2199 x1 in .text | 7683fc27e9504184"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-2a8e250",
+  "start": "0x2a8e250",
+  "bytes": 1926,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 277541aff18618c2 x2 in .text | 10bb7b223ddbcc87",
+   "imm64 7034197ead8d34b9 x2 in .text | b3502d521a95d510"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-2a8e9e0",
+  "start": "0x2a8e9e0",
+  "bytes": 1659,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 277541aff18618c2 x2 in .text | 10bb7b223ddbcc87",
+   "imm64 7034197ead8d34b9 x2 in .text | b3502d521a95d510"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-2a93c50",
+  "start": "0x2a93c50",
+  "bytes": 95,
+  "differing_bytes": 8,
+  "class": "operand-constant",
+  "differences": [
+   "operand lea [rdi, [rbx + 0x6c0] | rdi, [rbx + 0x1d0]]",
+   "imm add [rbx, 0x6e0 | rbx, 0x238]",
+   "operand lea [rdi, [rbx + 0x6c0] | rdi, [rbx + 0x1d0]]",
+   "imm add [rbx, 0x6e0 | rbx, 0x238]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-2aac2a0",
+  "start": "0x2aac2a0",
+  "bytes": 64,
+  "differing_bytes": 8,
+  "class": "operand-constant",
+  "differences": [
+   "operand movzx [eax, byte ptr [rdi + 0x1eb2] | eax, byte ptr [rdi + 0x178]]",
+   "imm add [rdi, 0xf20 | rdi, 0xa8]",
+   "operand mov [byte ptr [rbx + 0x1eb1], 0 | byte ptr [rbx + 0x179], 0]",
+   "operand mov [byte ptr [rbx + 0x1eb1], 0 | byte ptr [rbx + 0x179], 0]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-2aadfc0",
+  "start": "0x2aadfc0",
+  "bytes": 489,
+  "differing_bytes": 11,
+  "class": "operand-constant",
+  "differences": [
+   "operand mov [r12, qword ptr [rbx + 0x2a8] | r12, qword ptr [rbx + 0x288]]",
+   "operand cmp [byte ptr [rbx + 0x2d0], 3 | byte ptr [rbx + 0x2b0], 3]",
+   "operand lea [rdi, [rbx + 0x2b0] | rdi, [rbx + 0x290]]",
+   "operand mov [rbx, qword ptr [rbx + 0x2d8] | rbx, qword ptr [rbx + 0x2b8]]",
+   "operand mov [rax, qword ptr [rbx + 0x668] | rax, qword ptr [rbx + 0x648]]",
+   "operand lea [rdi, [rbx + 0x668] | rdi, [rbx + 0x648]]",
+   "imm add [rbx, 0xc0 | rbx, 0xa0]",
+   "imm add [rbx, 0xc0 | rbx, 0xa0]",
+   "operand cmp [byte ptr [rbx + 0x2d0], 3 | byte ptr [rbx + 0x2b0], 3]",
+   "operand lea [rdi, [rbx + 0x2b0] | rdi, [rbx + 0x290]]",
+   "operand mov [rdi, qword ptr [rbx + 0x2d8] | rdi, qword ptr [rbx + 0x2b8]]"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-2cf0080",
+  "start": "0x2cf0080",
+  "bytes": 571,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 c191b552c2026282 x1 in .text | fa9ff2ed60dea516",
+   "imm64 f90d5b4b49473fe6 x1 in .text | 88e5762faa4c991a"
+  ]
+ },
+ {
+  "id": "node115-i3929-hitoa-2e5ef30",
+  "start": "0x2e5ef30",
+  "bytes": 12084,
+  "differing_bytes": 32,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 74af90ee247b4769 x1 in .text | 59fe077f3cc93cb6",
+   "imm64 58d5c12460846df3 x1 in .text | cf271d0564c57632",
+   "imm64 5072ba0960bee397 x1 in .text | bdc85a06a895a687",
+   "imm64 6e2c7336f2965ca4 x1 in .text | c68499d357264f8e"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse-2e7a850",
+  "start": "0x2e7a850",
+  "bytes": 5470,
+  "differing_bytes": 16,
+  "class": "imm64-constant",
+  "differences": [
+   "imm64 f96d0471a1b0c460 x1 in .text | 72be5c449ccd50bc",
+   "imm64 dba8c15c60cfb6a0 x1 in .text | 61a05b731899f9b4"
+  ]
+ },
+ {
+  "id": "node115-i3929-hse2-36e0eb0",
+  "start": "0x36e0eb0",
+  "bytes": 106,
+  "differing_bytes": 8,
+  "class": "stale-in-catalogue",
+  "differences": [
+   "recorded differing offsets are equal in the registered candidate"
+  ]
+ },
+ {
+  "id": "node115-dep-alt-hhq-vec-visitor-58ca280",
+  "start": "0x58ca280",
+  "bytes": 826,
+  "differing_bytes": 9,
+  "class": "instruction",
+  "differences": [
+   "insn add/inc",
+   "insn inc/None",
+   "insn nop/None"
+  ]
+ },
+ {
+  "id": "node115-dep-alt-hhq-vec-visitor-58cd140",
+  "start": "0x58cd140",
+  "bytes": 826,
+  "differing_bytes": 9,
+  "class": "instruction",
+  "differences": [
+   "insn add/inc",
+   "insn inc/None",
+   "insn nop/None"
+  ]
+ }
+]

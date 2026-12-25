@@ -31,10 +31,11 @@ BRANCHES = {0x14: (0x84, 0x169), 0x21: (0x84, 0x169),
 
 
 def read(data, va, n):
-    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) is not bytes or type(va) is not int or type(n) is not int:
+    # Corruption controls edit the image as a bytearray.
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
@@ -93,7 +94,15 @@ def analyze(data):
     _, fs, _ = fde_extents(data)
     frames = {(f['start'], f['end']): f for f in fs}
     relsec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    rels = {a: (i, v) for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']])}
+    rels = {}
+    for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']]):
+        # A second record for one slot silently shadowed the
+        # first in the dict comprehension: a conflicting earlier
+        # record beside the genuine later one still certified
+        # the slot's binding as unique.
+        if a in rels:
+            raise ValueError('priority duplicate relocation record')
+        rels[a] = (i, v)
     owners = []
     text = b'struct PriorityRateDelayParams with 6 elements'
     for start, end, slot in OWNERS:

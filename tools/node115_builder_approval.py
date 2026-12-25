@@ -268,17 +268,28 @@ def file_offset(secs, va, size=1, executable=False):
     return sec['offset'] + va - sec['address']
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, secs):
         self.data, self.secs = data, secs
 
     def read(self, va, size, executable=False):
+        _require_fields(self, 'data', 'secs')
         off = file_offset(self.secs, va, size, executable)
         if off + size > len(self.data):
             raise ValueError('range extends beyond file')
         return self.data[off:off + size]
 
     def offset(self, va, size=1, executable=False):
+        _require_fields(self, 'secs')
         return file_offset(self.secs, va, size, executable)
 
 

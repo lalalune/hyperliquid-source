@@ -28,3 +28,31 @@ $ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/callees.py $
 0x3f1a150	0x370e210	305	305	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<u64, [u64; 22: usize]>>::insert_entry
 0x3f1a150	0x4549a40	251	251	EQUAL	<alloc::collections::vec_deque::VecDeque<(u64, [u64; 22: usize])>>::insert_mut
 callees equal outside relocations: 7 of 12
+
+2026-12-23 (#3906, foundation-p03): layout u64 => [u64; 20] added to harness/src/lib.rs (160-byte value), for #115 0x2424c30 and 0x4da8390
+Two clean builds, same command as above, target dirs BUILD/p1 and BUILD/p2 (Finished lines only).
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/census.py --write $TMPDIR/p1/release/deps
+('foundation', '') 8 1395
+windows 8 bytes 1395 {'already registered': 1439}
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/census.py --register
+registered research/byte-windows/p06-l1map-insert-entry.json 8 windows
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/census.py --verify --rebuild $TMPDIR/p2/release/deps
+verified 8 windows 1395 bytes 1323 raw-equal
+$ python3 research/work-items/RE-001-node115-p06-l1map-insert-entry/callees.py $TMPDIR/p2/release/deps
+0x2424c30	0x26dd450	315	402	DIFF	<alloc::collections::btree::map::entry::VacantEntry<u64, [u64; 20: usize]>>::insert_entry
+0x2424c30	0x24ba700	251	282	DIFF	<alloc::collections::vec_deque::VecDeque<(u64, [u64; 20: usize])>>::insert_mut
+0x2424ce0	0x26d5810	330	393	DIFF	<alloc::collections::btree::map::entry::VacantEntry<[u8; 20: usize], [u64; 4: usize]>>::insert_entry
+0x2424ce0	0x24be360	265	296	DIFF	<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u64; 4: usize])>>::insert_mut
+0x3f19e60	0x370ed00	320	320	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<[u8; 20: usize], [u32; 3: usize]>>::insert_entry
+0x3f19e60	0x454b7c0	254	254	EQUAL	<alloc::collections::vec_deque::VecDeque<([u8; 20: usize], [u32; 3: usize])>>::insert_mut
+0x3f19f10	0x3706900	283	286	DIFF	<alloc::collections::btree::map::entry::VacantEntry<(u64, u64), u64>>::insert_entry
+0x3f19f10	0x454caa0	253	253	EQUAL	<alloc::collections::vec_deque::VecDeque<((u64, u64), u64)>>::insert_mut
+0x3f19fa0	0x370f210	263	263	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<u64, u64>>::insert_entry
+0x3f19fa0	0x4546250	271	271	EQUAL	<alloc::collections::vec_deque::VecDeque<(u64, u64)>>::insert_mut
+0x3f1a030	0x454a1f0	293	282	DIFF	<alloc::collections::vec_deque::VecDeque<(p06entry::NicheKey, [u64; 16: usize])>>::insert_mut
+0x3f1a030	0x370faf0	531	633	DIFF	<alloc::collections::btree::map::entry::VacantEntry<p06entry::NicheKey, [u64; 16: usize]>>::insert_entry
+0x3f1a150	0x370e210	305	305	EQUAL	<alloc::collections::btree::map::entry::VacantEntry<u64, [u64; 22: usize]>>::insert_entry
+0x3f1a150	0x4549a40	251	251	EQUAL	<alloc::collections::vec_deque::VecDeque<(u64, [u64; 22: usize])>>::insert_mut
+0x4da8390	0x51f3910	315	402	DIFF	<alloc::collections::btree::map::entry::VacantEntry<u64, [u64; 20: usize]>>::insert_entry
+0x4da8390	0x57ec4d0	251	282	DIFF	<alloc::collections::vec_deque::VecDeque<(u64, [u64; 20: usize])>>::insert_mut
+callees equal outside relocations: 7 of 16

@@ -6,7 +6,46 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-281cafa394b71a07687b86d468bf201f40dced5944e7ab321ed64b93d339e146  research/work-items/RE-004-size-crossing-115/sign.rs
+80e5c3c8e3b6b642109e71b9d0dae23f20360d9d5e8389f49c05f93c6c550b5c  research/work-items/RE-004-size-crossing-115/sign.rs
+warning: field `0` is never read
+ --> l1/src/qtys/impl_sz.rs:5:21
+  |
+5 | pub struct SignedSz(pub i64);
+  |            -------- ^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: field `0` is never read
+ --> l1/src/qtys/impl_sz.rs:5:21
+  |
+5 | pub struct SignedSz(pub i64);
+  |            -------- ^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: field `0` is never read
+ --> l1/src/qtys/impl_sz.rs:5:21
+  |
+5 | pub struct SignedSz(pub i64);
+  |            -------- ^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
 
 running 5 tests
 test tests::layout ... ok
@@ -26,4 +65,4 @@ BTreeMap::insert source / target [489, 547]
 0x50ebc20 FDE 0xf51700 raw 492 placed 530 CIE/CFI equal mutations rejected 530 including masked 40
 0x41d5100 FDE 0xe7f0ec raw 263 placed 293 CIE/CFI equal mutations rejected 293 including masked 32
 bodies.bin e3f96874340ec9d529a33957f933f8de8bdd35d0c85c564a8717013f1c2097e7
-records.json 3d2e1f16695dbbaf669b272cbe1be3e821d5e45dc3bbdbf01be187b700e11f7d
+records.json bb7968b3b58ad3f1cb3b4dd75501901bf38dc2f78bf89b4c96c5027c74dc36f5

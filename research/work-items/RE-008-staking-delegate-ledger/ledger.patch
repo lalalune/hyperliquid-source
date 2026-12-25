@@ -1,0 +1,70 @@
+--- probe.rs
++++ ledger.rs
+@@ -135,6 +135,8 @@
+     #[repr(u16)]
+     pub enum UserError {
+         Wide([u128; 6]) = 0,
++        Zero = 0x33,
++        Missing = 0x10a,
+         NoProfile = 0x95,
+         NoEpoch = 0x9b,
+         Disabled = 0x10c,
+@@ -153,14 +155,13 @@
+         Undelegate(Rule),
+         Delegate(bool),
+     }
+-    #[repr(C)]
+     pub struct Request {
+-        op: Op,
+-        wei: Wei,
+-        now: Moment,
+-        user: Address,
+-        validator: Address,
+-        chain: Chain,
++        pub now: Moment,
++        pub chain: Chain,
++        pub user: Address,
++        pub validator: Address,
++        pub wei: Wei,
++        pub op: Op,
+     }
+     /// The node refuses on `disabled == 1`; the byte's type is unknown.
+     #[repr(C)]
+@@ -203,7 +204,7 @@
+         pending: L1Map<Address, Pending>,
+         runtime: L1Map<Address, Runtime>,
+         f: [u64; 12],
+-        min_self: Wei,
++        pub min_self: Wei,
+     }
+     pub struct Delegate<'a> {
+         chain: Chain,
+@@ -228,7 +229,7 @@
+     #[derive(Clone, Copy)]
+     pub enum Rule {
+         Checked { min_left: Wei },
+-        Unchecked,
++        Unchecked(u64),
+     }
+     impl L1Map<Address, Account> {
+         /// Contract.
+@@ -371,3 +372,19 @@
+         }
+     }
+ }
++
++// As in the standalone caller, model destruction with an external contract.
++// A generic thunk makes this instantiation local to the consuming crate.
++impl Drop for staking::UserError {
++    #[inline]
++    fn drop(&mut self) {
++        #[inline(never)]
++        fn dispose<T>(error: &mut T) {
++            unsafe extern "Rust" {
++                fn release_error(error: *mut ());
++            }
++            unsafe { release_error((error as *mut T).cast()) }
++        }
++        dispose(self)
++    }
++}

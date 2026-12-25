@@ -40,6 +40,15 @@ class Reject(Exception):
     pass
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     """Read-only view of the mapped PROGBITS sections plus RELATIVE relocation addends."""
 
@@ -55,21 +64,25 @@ class Image:
         self.patch = {}
 
     def section_of(self, va):
+        _require_fields(self, 'secs')
         for s in self.secs:
             if s['address'] <= va < s['address'] + s['size']:
                 return s
         raise Reject('unmapped %#x' % va)
 
     def byte(self, va):
+        _require_fields(self, 'patch', 'secs', 'data')
         if va in self.patch:
             return self.patch[va]
         s = self.section_of(va)
         return self.data[s['offset'] + va - s['address']]
 
     def read(self, va, n):
+        _require_fields(self, 'patch', 'secs', 'data')
         return bytes(self.byte(va + i) for i in range(n))
 
     def q(self, va):
+        _require_fields(self, 'rel', 'patch', 'secs', 'data')
         if va in self.rel and not any(va + i in self.patch for i in range(8)):
             return self.rel[va]
         return int.from_bytes(self.read(va, 8), 'little')
@@ -681,6 +694,12 @@ def display_segments(img, rows, tag):
 
 def display_text(img, rows, tag, hole='{}'):
     """Message with every argument replaced by `hole` (formatter bodies are not modelled)."""
+    if type(hole) is not str:
+        raise ValueError('display_text requires an exact str hole')
+    try:
+        hole.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError('display_text requires an exact str hole')
     return b''.join(x[1] if x[0] == 'text' else hole.encode() for x in display_segments(img, rows, tag))
 
 
@@ -834,10 +853,18 @@ def render(img, rows, targets, start, end, cases, bad, ctl):
     return files
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     data = TARGET.read_bytes()
     img, rows, targets, start, end, cases, bad, ctl = build(data)
     if bad:

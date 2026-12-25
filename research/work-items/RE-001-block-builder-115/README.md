@@ -61,13 +61,15 @@ capacity is smaller than the piece.
 
 Finish (0x6129c10, 376 bytes): appends every restart offset as
 little-endian uint32; then, only when the annex is enabled and
-estimate + num_buckets + 2 <= 0x10000, appends the annex block
-through the annex Finish; then stores the trailer word
-num_restarts, with the top bit 0x80000000 set exactly when the
-annex block was appended (the trailer helper at 0x612ce90, 22
-bytes, sets the bit only for flag == 1); then sets finished_ to
-1. The Finish body contains no finished_ guard, so a second
-Finish appends the restart array and trailer a second time.
+`(estimate + num_buckets + 2) mod 2^64 <= 0x10000` (`lea
+0x2(%rcx,%rdx,1),%rdx; cmp $0x10000,%rdx; ja` at 0x6129d1e..0x6129d2a),
+appends the annex block through the annex Finish; then stores the
+trailer word num_restarts, with the top bit 0x80000000 set exactly when
+the annex block was appended (the trailer helper at 0x612ce90, 22 bytes,
+sets the bit whenever the low byte of flag equals 1 via `cmp $0x1,%dil`
+at 0x612ce9e); then sets finished_ to 1. The Finish body contains no
+finished_ guard, so a second Finish appends the restart array and
+trailer a second time.
 
 Reset (0x6129f60, 160 bytes): clears buffer_, truncates restarts_
 to one element (growing it back to one through the helper at

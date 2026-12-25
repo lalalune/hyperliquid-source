@@ -343,6 +343,106 @@ def test_exact_shapes_0745():
           "exact-string refusal side-effect free")
 
 
+def test_refusals_do_not_repr_the_refused_value():
+    # A malformed tag/count/string whose __repr__ raises must
+    # still refuse with the model's ValueError, not leak the
+    # repr's own exception from the refusal message.
+    class Exploding:
+        def __len__(self):
+            return 0
+
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for src in (Container(root=Node("r", tag=Exploding()), count=1),
+                Container(root=Node("r", extra40=Exploding()), count=1),
+                Container(root=Node("r"), count=Exploding()),
+                Container(root=Node("r", s=Exploding()), count=1)):
+        dst = Container(root=Node("old"), count=1)
+        old = dst.root
+        try:
+            assign(dst, src, [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exploding-repr spelling accepted")
+        check(dst.root is old and dst.count == 1,
+              "exploding-repr refusal side-effect free")
+
+
+def test_deep_child_chain_assign_and_teardown():
+    # A child chain far past the recursion limit assigns and
+    # tears down iteratively instead of raising RecursionError
+    # after the destination was detached.
+    deep = None
+    for index in reversed(range(5000)):
+        deep = Node(str(index), child=deep)
+    dst = Container()
+    assign(dst, Container(root=deep, count=5000), [])
+    depth = 0
+    cursor = dst.root
+    while cursor is not None:
+        depth += 1
+        cursor = cursor.child
+    check(depth == 5000 and dst.count == 5000, "deep assign complete")
+    events = []
+    _teardown(deep, events, set())
+    deletes = [event for event in events if event[0] == "delete"]
+    check(len(deletes) == 5000 and deletes[0][1] == "4999"
+          and deletes[-1][1] == "0", "deep teardown deepest-first")
+
+
+def test_zero_pointer_qwords_are_null():
+    # test/je at 0x5d4cba0 (teardown), 0x5d4e184 and 0x5d4e1c3
+    # (assign), 0x5d4de3b..0x5d4e0cc (pop) and 0x5d4debc/0x5d4ded8
+    # (rebuilder): a zero qword takes the same arm as None.
+    def run(null):
+        events = []
+        _teardown(null, events, set())
+        check(events == [], "null teardown returns at once")
+        check(_pop([null, null]) is None, "null pool head is empty")
+        lone = Node("L", link=null)
+        pool = [lone, lone]
+        check(_pop(pool) is lone and pool[0] is None,
+              "null link empties the pool")
+        # Splice walk: P.child is X, P.next Q has no child or next.
+        q = Node("Q", child=null, next_=null)
+        p = Node("P", next_=q)
+        p.child = x = Node("X", link=p)
+        pool = [p, x]
+        check(_pop(pool) is x and pool[1] is q, "splice stops at Q")
+        kid = Node("kid", s="k" * 20, next_=null, child=null)
+        old = Node("old", link=null, next_=null, child=kid)
+        kid.link = old
+        dst = Container(root=old, slot18=old, slot20=kid, count=2)
+        assign(dst, Container(
+            root=Node("S", tag=7, s="solo", next_=null, child=null),
+            count=1), events)
+        check(dst.root is kid and dst.slot18 is kid
+              and dst.slot20 is kid and dst.count == 1, "kid reused")
+        shape(kid, "kid", 7, "solo", 0, HEADER, None, None)
+        assign(dst, Container(root=null), events)
+        check(dst.root is None and dst.count == 0, "null source")
+        assign(Container(root=null, slot20=null),
+               Container(root=null), events)
+        return events
+
+    want = run(None)
+    check(want == [("dispose", "kid", 21), ("delete", "old", 0x48),
+                   ("delete", "kid", 0x48)], "null-link events")
+    for null in (0, 1 << 64):
+        check(run(null) == want, "zero qword events match None")
+    # A nonzero integer is still not a node.
+    try:
+        _teardown(8, [], set())
+    except ValueError:
+        return
+    raise AssertionError("nonzero junk pointer accepted")
+
+
 if __name__ == "__main__":
     main()
+    test_zero_pointer_qwords_are_null()
     test_tag_extra_and_count_at_native_width()
+    test_refusals_do_not_repr_the_refused_value()
+    test_deep_child_chain_assign_and_teardown()

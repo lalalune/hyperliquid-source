@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Indexed FDE, decoded CFG and LSDA vs whole ET_REL STT_FUNC",
+      "comparison_mode": "extent-mismatch",
+      "component": "abci",
+      "end": 72527545,
+      "evidence": "research/work-items/RE-009-node115-i3923-step2-b/records.json",
+      "id": "node115-i3923-checkpoint-blocking-452aab0",
+      "label": "Linked checkpoint run_maybe_blocking (0x452aab0)",
+      "source": {
+        "body_sha256": "7adb2b0448f81161a78d515ca3b2a06e66a47205855c2f2cf945a71b58b0779d",
+        "encoding": "binary",
+        "length": 1093,
+        "offset": 0,
+        "path": "research/work-items/RE-009-node115-i3923-step2-b/compiler.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO checkpoint adapter with Tokio 1.53.1",
+      "start": 72526512,
+      "target": "node115",
+      "target_body_sha256": "cf60e97bab0d2aa5e4a948071e08336a582cec9f214f372f7188c8571b2d50d4"
+    }
+  ]
+}

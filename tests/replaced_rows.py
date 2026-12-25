@@ -1,0 +1,98 @@
+"""Follow a registry row that a later packet replaced back to the row a test pins.
+
+A better body may replace a packet's row. The replacement counts only when it
+keeps the replaced row as prior_candidate, over the same complete extent, target
+body and owner, and its own stored body passes the registry comparison: every
+byte without a relocation mask, every byte outside it with one.
+"""
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+NODE = "artifacts/node/115/hl-node"
+SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+SAME = ("id", "target", "start", "end", "target_body_sha256", "component", "dependency")
+
+
+def require(ok, message):
+    if not ok:
+        raise AssertionError(message)
+
+
+class ReplacedRows:
+    def __init__(self, root, registry):
+        self.root, self.pins = Path(root), registry["evidence_sha256"]
+        self.files, self.docs, self.node = {}, {}, None
+        sys.path.insert(0, str(self.root / "tools"))
+
+    def evidence(self, path):
+        if path not in self.files:
+            data = (self.root / path).read_bytes()
+            require(hashlib.sha256(data).hexdigest() == self.pins.get(path), "unpinned or changed evidence: " + path)
+            self.files[path] = data
+        return self.files[path]
+
+    def record(self, ref):
+        if ref["path"] not in self.docs:
+            self.docs[ref["path"]] = json.loads(self.evidence(ref["path"]))
+        value = self.docs[ref["path"]]
+        for key in ref["pointer"]:
+            value = value[key]
+        return value
+
+    def chain(self, row):
+        """The row, then each row it replaced, newest first. Reads no target bytes."""
+        while True:
+            yield row
+            prior = row.get("prior_candidate")
+            if prior is None:
+                return
+            if set(prior) == {"path", "pointer"}:
+                prior = self.record(prior)
+            # Some packets keep only the fields that changed.
+            prior = {**{k: v for k, v in row.items() if k != "prior_candidate"}, **prior}
+            for key in SAME:
+                require(prior.get(key) == row.get(key), f"{row['id']}: replaced row has another {key}")
+            row = prior
+
+    def compare(self, row):
+        """The registry comparison of one row's stored body with node #115."""
+        from byte_progress import compare
+        from elf_index import sections
+        if self.node is None:
+            node = (self.root / NODE).read_bytes()
+            require(hashlib.sha256(node).hexdigest() == SHA256, "another node binary")
+            self.text, = [s for s in sections(node) if s["name"] == ".text"]
+            self.node = node
+        name, start, end = row["id"], row["start"], row["end"]
+        size, at = end - start, start - self.text["address"] + self.text["offset"]
+        require(0 <= start - self.text["address"] < end - self.text["address"] <= self.text["size"], name + ": outside .text")
+        target = self.node[at:at + size]
+        require(hashlib.sha256(target).hexdigest() == row["target_body_sha256"], name + ": another target body or extent")
+        source = row["source"]
+        data = self.evidence(source["path"])
+        if source["encoding"] == "hex":
+            data = bytes.fromhex(data.decode("ascii"))
+        offset = source.get("offset", 0)
+        body = data[offset:offset + source.get("length", size)]
+        require(len(body) == size, name + ": source body has another extent")
+        require(hashlib.sha256(body).hexdigest() == source["body_sha256"], name + ": another source body")
+        ref = row.get("relocations")
+        fields = self.record(ref) if ref else []
+        if ref and len(ref["pointer"]) == 3 and ref["pointer"][2] == "relocations":
+            owner = self.record({**ref, "pointer": ref["pointer"][:2]})
+            if isinstance(owner, dict) and "start" in owner and "end" in owner:
+                require((owner["start"], owner["end"]) == (start, end),
+                        name + ": relocation record of another window")
+        result = compare(body, target, [fields] if isinstance(fields, dict) else fields)
+        require(result["relocation_qualified"], name + ": body differs from the target")
+        return result
+
+    def pinned(self, row, matches):
+        """The first row in the chain that matches; every row above it must pass the comparison."""
+        for old in self.chain(row):
+            if matches(old):
+                return old
+            self.compare(old)
+        raise AssertionError(row["id"] + ": the pinned row is neither registered nor kept as a prior candidate")

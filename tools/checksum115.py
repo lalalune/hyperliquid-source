@@ -43,9 +43,8 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301):
   ``XXH3_64bits(data, n-1)`` (``lea -0x1(%rdx),%rsi``), then
   ``(u32) helper ^ (data[n-1] * 0x6b9083d9)`` -- the last input byte
   plays the role the appended byte plays in the WithLastByte arm.
-  The helper is modelled only for inputs of length 0..16 (the short
-  branches reconstructed in PR #5409), so this arm is modelled only
-  for ``n <= 17``.
+  The archived sample covers only n <= 17. Longer blocks enter
+  the paired mixes, the 129..240 helper or the long-input helper.
 
 The Python model below implements each arm twice independently
 (bit-by-bit vs table-driven extend; one-shot vs streaming XXH32/XXH64;
@@ -63,6 +62,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 
+import xxh3_hashlong_64b115 as long64  # noqa: E402
+import xxh3_len_129to240_64b115 as mid64  # noqa: E402
+import xxh3_streaming115 as stream64  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
@@ -152,8 +154,8 @@ WINDOWS = (
     ('xxh3_64bits', XXH3_START, XXH3_END),
 )
 
-# The dispatch table as observed in the disassembly. All four hash arms
-# are modelled here (type 4 only for n <= 17, per the XXH3 short range).
+# Preserve the four archived files exactly. The recorded type-4 limit
+# describes the historical sample, not the public dispatcher.
 DISPATCH = (
     (0, 'default_arm', 'returns 0 (kNoChecksum and any other type)'),
     (1, 'crc32c_arm', 'mask(extend(0, data, n))'),
@@ -180,7 +182,8 @@ BOUNDARY_LENGTHS_MULMIX = tuple(range(MAX_MULMIX_LEN + 1))
 
 def _int(value, name, lo, hi):
     if type(value) is not int or not lo <= value <= hi:
-        raise ValueError(f'{name} must be an int in [{lo}, {hi}]: {value!r}')
+        raise ValueError(f'{name} must be an int in [{lo}, {hi}], '
+                         f'not {type(value).__name__}')
     return value
 
 
@@ -217,7 +220,8 @@ def _table(table):
 def _section(sec, name):
     if type(sec) is not dict or set(sec) != {'name', 'type', 'flags',
                                              'address', 'offset', 'size'}:
-        raise ValueError(f'{name} is not a section record: {sec!r}')
+        raise ValueError(f'{name} is not a section record: '
+                         f'{type(sec).__name__}')
     if type(sec['name']) is not str:
         raise ValueError(f'{name} name must be a string')
     _int(sec['type'], f'{name} type', 0, MASK32)
@@ -236,12 +240,12 @@ def _sections_map(secs, data_len=None):
     if type(secs) is not dict:
         raise ValueError('sections must be a name -> section dict')
     for key, sec in secs.items():
-        _section(sec, f'section {key!r}')
+        _section(sec, 'section')
         if key != sec['name']:
-            raise ValueError(f'section key {key!r} != record name {sec["name"]!r}')
+            raise ValueError('section key != record name')
         if (data_len is not None and sec['type'] != 8
                 and sec['offset'] + sec['size'] > data_len):
-            raise ValueError(f'section {key!r} extends past the image')
+            raise ValueError('section extends past the image')
     return secs
 
 
@@ -863,6 +867,25 @@ def xxh3_64_short_reference(data):
 
 # --- Dispatcher model ---
 
+def _type4_payload(payload):
+    """XXH3 at 0x61db650, called with the block minus its last byte."""
+    n = len(payload)
+    if n <= 16:
+        return xxh3_64_short(payload)
+    if n <= 128:
+        # 0x61db73e, 0x61db796 and 0x61db7ee add a front/back pair
+        # after each of 32, 64 and 96 bytes. The pair can overlap.
+        acc = n * P1_64
+        for offset in range(0, n, 32):
+            i = offset // 2
+            acc += mid64._mix16b(payload, i, mid64.KSECRET, offset, 0)
+            acc += mid64._mix16b(payload, n - i - 16, mid64.KSECRET, offset + 16, 0)
+        return _xxh3_avalanche(acc & MASK64)
+    if n <= 240:
+        return mid64.xxh3_len_129to240(payload)
+    return long64.hashlong_64b_default(payload)
+
+
 def compute_checksum(type_, data):
     """The dispatcher at 0x616bca0, via the per-arm models."""
     type_ = _u8(type_, 'checksum type')
@@ -876,7 +899,7 @@ def compute_checksum(type_, data):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64_short(data[:-1])
+        helper = _type4_payload(data[:-1])
         return ((helper & MASK32)
                 ^ ((data[-1] * MULMIX_IMUL) & MASK32)) & MASK32
     return 0
@@ -900,7 +923,8 @@ def compute_checksum_reference(type_, data, table):
     if type_ == 4:
         if len(data) == 0:
             return 0
-        helper = xxh3_64_short_reference(data[:-1])
+        helper = (xxh3_64_short_reference(data[:-1]) if len(data) <= 17
+                  else stream64.ref_oneshot(data[:-1]))
         return ((helper % (1 << 32))
                 ^ ((data[-1] * 0x6B9083D9) % (1 << 32))) % (1 << 32)
     return 0
@@ -970,7 +994,8 @@ def fde_extent(data, start):
     seen = set()
     for rec in fdes:
         if type(rec) is not dict or 'start' not in rec or 'end' not in rec:
-            raise ValueError(f'FDE record has no start/end: {rec!r}')
+            raise ValueError('FDE record has no start/end: '
+                                 f'{type(rec).__name__}')
         rec_start = _u64v(rec['start'], 'FDE record start')
         rec_end = _u64v(rec['end'], 'FDE record end')
         if not rec_start < rec_end:
@@ -1089,12 +1114,11 @@ def run_cases(cases, table):
     rows = []
     for case in cases:
         if type(case) is not tuple or len(case) != 2:
-            raise ValueError(f'case is not a (type, data) tuple: {case!r}')
+            raise ValueError('case is not a (type, data) tuple: '
+                                 f'{type(case).__name__}')
         type_, data = case
         type_ = _u8(type_, 'case type')
         data = _bytes(data, 'case data')
-        if type_ == 4 and len(data) > MAX_MULMIX_LEN:
-            raise ValueError('type-4 case exceeds the modelled length')
         out = compute_checksum(type_, data)
         ref = compute_checksum_reference(type_, data, table)
         if out != ref:
@@ -1111,7 +1135,8 @@ def case_aggregate(rows):
     hasher = hashlib.sha256()
     for row in rows:
         if type(row) is not tuple or len(row) != 3:
-            raise ValueError(f'row is not a (type, data, out) tuple: {row!r}')
+            raise ValueError('row is not a (type, data, out) tuple: '
+                                 f'{type(row).__name__}')
         type_, data, out = row
         type_ = _u8(type_, 'row type')
         data = _bytes(data, 'row data')
@@ -1401,20 +1426,23 @@ def _strict_json(raw, name):
 
 def _hex(value, name, width=None):
     if type(value) is not str or not value.startswith('0x'):
-        raise ValueError(f'{name} is not a canonical hex string: {value!r}')
+        raise ValueError(f'{name} is not a canonical hex string: '
+                         f'{type(value).__name__}')
     digits = value[2:]
     if (not digits or digits != digits.lower()
             or any(c not in '0123456789abcdef' for c in digits)
             or (width is not None and len(digits) != width)
             or (width is None and len(digits) > 1 and digits[0] == '0')):
-        raise ValueError(f'{name} is not a canonical hex string: {value!r}')
+        raise ValueError(f'{name} is not a canonical hex string: '
+                         f'{type(value).__name__}')
     return int(digits, 16)
 
 
 def _digest(value, name):
     if (type(value) is not str or len(value) != 64
             or any(c not in '0123456789abcdef' for c in value)):
-        raise ValueError(f'{name} is not a SHA-256 hex digest: {value!r}')
+        raise ValueError(f'{name} is not a SHA-256 hex digest: '
+                         f'{type(value).__name__}')
     return value
 
 

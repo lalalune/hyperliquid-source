@@ -1,0 +1,81 @@
+--- a/main.rs
++++ b/main.rs
+@@ -121,5 +121,6 @@
+     pub _pad1: [u8; 0xdb8 - 0xb9b],
+     pub members: BTreeSet<User>,
+-    pub ahead: [u8; 0x3ca0 - 0xdd0],
++    pub ahead: [u8; 0x3c58 - 0xdd0],
++    pub rows: boundary::Rows,
+     pub alias_table: IndexMap<User, User, SipState>,
+     pub pad2: [u8; 0x3f08 - 0x3ca0 - std::mem::size_of::<IndexMap<User, User, SipState>>()],
+@@ -674,6 +675,6 @@
+     admit!(ex, user, AuxSet::new());
+     let sender = *user;
+-    let state = &mut ex.ahead[0x3c58 - 0xdd0];
+-    let child = act.owner.as_slice();
++    let state = &mut ex.rows;
++    let child = act.child.as_slice();
+     match boundary::sub(
+         state,
+@@ -682,11 +683,11 @@
+             name: match &act.name {
+                 Some(z) => Some(if z.is_empty() {
+-                    Vec::new()
++                    String::new()
+                 } else {
+-                    Vec::from(Box::<[u8]>::from(z.as_slice()))
++                    z.as_str().to_owned()
+                 }),
+                 None => None,
+             },
+-            owner: child.try_into().unwrap(),
++            child: child.try_into().unwrap(),
+         },
+     ) {
+@@ -763,5 +764,6 @@
+         _pad1: [0; 0xdb8 - 0xb9b],
+         members: BTreeSet::new(),
+-        ahead: [0; 0x3ca0 - 0xdd0],
++        ahead: [0; 0x3c58 - 0xdd0],
++        rows: boundary::Rows::new(),
+         alias_table: IndexMap::with_hasher(SipState::default()),
+         pad2: [0; 0x3f08 - 0x3ca0 - std::mem::size_of::<IndexMap<User, User, SipState>>()],
+@@ -779,5 +781,5 @@
+         black_box(&Sub {
+             name: None,
+-            owner: u.0,
++            child: u.0,
+         }),
+     ));
+--- a/boundary.rs
++++ b/boundary.rs
+@@ -9,5 +9,8 @@
+     Overflow(u64) = 0x154,
+     Disabled = 0x99,
+-    Length(usize) = 0x158,
++    TooLong = 0x158,
++    InvalidLabel = 0xe8,
++    DuplicateLabel = 0xe6,
++    NoChild([u8; 20], [u8; 20]) = 0xeb,
+     Other([u128; 6]) = 417,
+ }
+@@ -59,6 +62,6 @@
+ #[derive(Clone)]
+ pub struct Sub {
+-    pub name: Option<Vec<u8>>,
+-    pub owner: [u8; 20],
++    pub name: Option<String>,
++    pub child: [u8; 20],
+ }
+ #[repr(C)]
+@@ -74,9 +77,5 @@
+     pub signature: [u64; 9],
+ }
+-#[inline(never)]
+-pub fn sub(state: &mut u8, caller: &[u8; 20], act: Sub) -> Result<(), ActionError> {
+-    black_box((state, caller, act));
+-    black_box(Ok(()))
+-}
++include!("writer.rs");
+ #[inline(never)]
+ pub fn signed(

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-p01anyhow-14c5450",
+      "label": "core::ptr::drop_in_place::<anyhow::error::ErrorImpl<hyper::Error>> drop glue (anyhow 1.0.86, hyper 0.14): drops the captured std Backtrace LazyLock (0x1553950) and the boxed hyper error with its optional cause; referenced from the data slots 0x63f9b80 and 0x63f9ba0 (0x14c5450)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 21779536,
+      "end": 21779763,
+      "target_body_sha256": "1f47383ed5517766f7e9ca0f6f1681e2c4c79fb242a540ef50553e550ffa5783",
+      "source": {
+        "path": "research/work-items/RE-002-i11390-p01-anyhow-hyper-error-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 227,
+        "body_sha256": "fe5be0c39e5c56a8d2990a38efee21c6fdc46e0e356e5c5fcbb0a3463bb6907f"
+      },
+      "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (RE-002-i3929-p01-hyper-fork-client harness + anyhow 1.0.86 overlay, codegen-units 28)",
+      "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
+      "evidence": "research/work-items/RE-002-i11390-p01-anyhow-hyper-error-drop/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i11390-p01-anyhow-hyper-error-drop/windows.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-p01anyhow-16cf2f0",
+      "label": "core::ptr::drop_in_place::<anyhow::error::ErrorImpl<hyper::Error>> drop glue (anyhow 1.0.86, hyper 0.14): drops the captured std Backtrace LazyLock (0x1553950) and the boxed hyper error with its optional cause; referenced from the data slots 0x640a3b0 and 0x640a3d0 (0x16cf2f0)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 23917296,
+      "end": 23917523,
+      "target_body_sha256": "df7d5dad68009ceccdeb493663d38fa3d6251dd6f1e6fcc783c27a2cbd1247c2",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 116470,
+        "length": 227,
+        "body_sha256": "92bed8c3e3e734b055f8e683c0cda2fedeae24a10602f2bcc2714ca031a6822d"
+      },
+      "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (RE-002-i3929-p01-hyper-fork-client harness + anyhow 1.0.86 overlay, codegen-units 28)",
+      "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          519,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-p01anyhow-16cf2f0",
+        "label": "core::ptr::drop_in_place::<anyhow::error::ErrorImpl<hyper::Error>> drop glue (anyhow 1.0.86, hyper 0.14): drops the captured std Backtrace LazyLock (0x1553950) and the boxed hyper error with its optional cause; referenced from the data slots 0x640a3b0 and 0x640a3d0 (0x16cf2f0)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 23917296,
+        "end": 23917523,
+        "target_body_sha256": "df7d5dad68009ceccdeb493663d38fa3d6251dd6f1e6fcc783c27a2cbd1247c2",
+        "source": {
+          "path": "research/work-items/RE-002-i11390-p01-anyhow-hyper-error-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 227,
+          "length": 227,
+          "body_sha256": "fe5be0c39e5c56a8d2990a38efee21c6fdc46e0e356e5c5fcbb0a3463bb6907f"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (RE-002-i3929-p01-hyper-fork-client harness + anyhow 1.0.86 overlay, codegen-units 28)",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; every relocation field resolves equal",
+        "evidence": "research/work-items/RE-002-i11390-p01-anyhow-hyper-error-drop/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i11390-p01-anyhow-hyper-error-drop/windows.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

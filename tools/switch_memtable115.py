@@ -2703,6 +2703,10 @@ def live_engine_check():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or set(argv) - {"--write-cases", "--verify-cases", "--live"}:
+        print("usage: %s [--write-cases] [--verify-cases] [--live]"
+              % sys.argv[0])
+        return 2
     if "--write-cases" in argv:
         write_cases()
     if "--verify-cases" in argv:
@@ -2713,10 +2717,6 @@ def main(argv=None):
         ok = live_engine_check()
         if not ok:
             return 1
-    if not argv:
-        print("usage: %s [--write-cases] [--verify-cases] [--live]"
-              % sys.argv[0])
-        return 2
     return 0
 
 

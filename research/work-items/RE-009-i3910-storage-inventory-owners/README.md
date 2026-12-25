@@ -32,24 +32,29 @@ the same extent.
 
 | Decision | Functions | Bytes | Compared functions | Compared bytes |
 | --- | ---: | ---: | ---: | ---: |
-| proved storage | 27 | 49,084 | 26 | 47,101 |
-| lead storage | 118 | 63,304 | 102 | 48,646 |
+| proved storage | 27 | 49,084 | 27 | 49,084 |
+| lead storage | 112 | 59,852 | 99 | 46,411 |
 | undecided | 3 | 1,490 | 0 | 0 |
-| upstream (dependency code) | 445 | 142,508 | n/a | n/a |
-| elsewhere (other component) | 70 | 45,567 | n/a | n/a |
+| upstream (dependency code) | 455 | 147,289 | n/a | n/a |
+| elsewhere (other component) | 74 | 48,527 | n/a | n/a |
 
-Refreshed 2026-12-18 with `--write` against the live registry (663 candidates, 301,953 B); the
+Refreshed 2026-12-23 with `--write` against the live registry at `85c1d483ea` (671 candidates, 306,242 B).
+The 2026-12-22 refresh (`507fa6c99f`, 668 candidates) gave 27 proved (all compared) and 116 lead (101 compared). Drift since then:
+the savep writers `0x422f030`, `0x26a4e10`, `0x50dd6e0`, `0x50df110` are now registered `evm` (lead -> elsewhere),
+`0x422ebf0` moved back from `evm` to `storage`, and `0x2305a10` is now a `foundation`/`rust-alloc` window;
+the drop glue `0x26b51d0`, `0x18a49a0`, `0x2781840` is registered `storage`/`rust-core` (upstream).
+The 2026-12-18 refresh gave 27 proved (26 compared) and 118 lead (102 compared); the
 first pin (registry `9b586d10f9`) gave 28 proved (22 compared) and 110 lead (78 compared).
 
-Of the 176 old inventory rows, 67 (44,020 B) are registered to or owned by another component
-(evm 34, foundation 22, info-api 6, abci 3, evm-rpc 1, assets 1), 10 (6,109 B) are upstream code
-and 3 (1,490 B) are undecided. 49 storage functions (36,050 B) are outside the old inventory.
+Of the 176 old inventory rows, 68 (44,760 B) are registered to or owned by another component
+(evm 35, foundation 16, info-api 6, node-runtime 6, abci 3, evm-rpc 1, assets 1), 11 (6,213 B) are upstream code
+and 3 (1,490 B) are undecided. 45 storage functions (33,442 B) are outside the old inventory.
 
-The one proved function that is not compared is `0x183e710` (own-type, 1,983 B). The `db/src` items
-`0x25d3f20`, `0x59ffa30`, `0x4468e30` and `0x57c6530` are now compared. `0x2b2be60` (1,681 B,
+All 27 proved functions are now compared (`0x183e710`, own-type, 1,983 B, was the last one; see
+[archive-bin](../RE-009-i3910-archive-bin/README.md)). `0x2b2be60` (1,681 B,
 RE-001 own-location: it loads the `db/src/block_reader.rs:29` Location) is registered by
 [point-task](../RE-009-i3910-point-task/README.md) as a Tokio `raw::poll` dependency window, so it
-counts as upstream here; the closure inlined into it is storage code. 16 lead functions (14,658 B) are
+counts as upstream here; the closure inlined into it is storage code. 13 lead functions (13,441 B) are
 not compared; `offline.log` lists them.
 
 ## Observations, inferences, unknowns
@@ -68,6 +73,14 @@ not compared; `offline.log` lists them.
   `offline.log` holds the objdump destinations.
 - Inference: the 145 storage functions (proved plus lead) are an upper estimate of the first-party set
   among these candidates. The 118 lead rows rest on registry claims or RE-001 lead rules, not proofs.
+- Observation (`--callees`, `offline.log`, live registry at `85c1d483ea`): the direct `call`/`jmp` targets of
+  the proved and lead functions that are not candidates are 178 functions (77,192 B). 169 have a registry window,
+  all of another component or with a dependency tag; 8 more have an RE-001 lead owner outside storage (7 of them
+  crates or sysroot). One (626 B) has neither: `0x3d517e0`, called from `0x422f320`; its body calls only
+  `sysroot:core`/`sysroot:alloc`/`crate:rmp` functions and the allocator (drop-glue or generic shape; inference,
+  not proved). The two 696 B callees of the 2026-12-22 run (`0x18a49a0`, `0x2781840`) are now registered as
+  `drop_in_place<CheckedArchiveRow>` (`rust-core`) by [archive-row-drop](../RE-009-i3910-archive-row-drop/README.md).
+  So one call level adds no first-party storage function to the candidates.
 - Unknown: storage functions that cite no `db/src` Location, are not registered and are not given to
   storage by RE-001 are not candidates here. `total_function_windows` therefore stays `null`.
 

@@ -1,5 +1,6 @@
 import csv
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -34,6 +35,30 @@ class TypeReaderOwnersTests(unittest.TestCase):
             for name in ('review.tsv', 'summary.json'):
                 self.assertEqual((Path(tmp) / name).read_text(), (PACKET / name).read_text(), name)
 
+    def test_evm_contract_readers_replay_without_reverting_assets(self):
+        mod = runpy.run_path(str(PACKET / 'verify.py'))
+        image = mod['ELF'].read_bytes()
+        va, off, _ = mod['sections'](image)['.text']
+
+        def read(start, size):
+            pos = start - va + off
+            return image[pos:pos + size]
+
+        restore = mod['historical_readers']
+        for wid in mod['EVM_READERS']:
+            live = self.reg[wid]
+            old = restore([live], read)[wid]
+            self.assertEqual(old, {**live, 'component': 'evm'})
+            self.assertEqual(self.review[wid]['types'], 'EvmContract')
+            self.assertEqual(self.review[wid]['registered'], old['component'])
+            self.assertEqual(live['component'], 'assets')
+            self.assertNotIn(wid, {row['window_id'] for row in self.moved})
+            for change in ({'component': 'foundation'}, {'dependency': 'rust-core'}, {'id': 'other'}):
+                self.assertEqual(restore([{**live, **change}], read), {})
+            for change in ({'end': live['end'] + 1}, {'target_body_sha256': '0' * 64}):
+                with self.assertRaisesRegex(ValueError, 'changed EvmContract reader'):
+                    restore([{**live, **change}], read)
+
     def test_counts(self):
         s = json.loads((PACKET / 'summary.json').read_text())
         self.assertEqual(s['placeholders_listed'], 490)
@@ -41,8 +66,11 @@ class TypeReaderOwnersTests(unittest.TestCase):
         self.assertEqual(len(self.moved), 467)
 
     def test_moved_windows_sit_with_the_type_owner(self):
+        # The three GossipPriorityGasAuctionChange readers moved on to action-wire with caller evidence of their own.
+        restore = runpy.run_path(str(ROOT / 'research/work-items/RE-012-node115-transport-owner-corrections'
+                                     / 'corrections.py'))['restore']
         for r in self.moved:
-            w = self.reg[r['window_id']]
+            w, = restore([self.reg[r['window_id']]])
             self.assertEqual(w['component'], r['component'], r['window_id'])
             self.assertNotIn('dependency', {k for k, v in w.items() if v}, r['window_id'])
             self.assertRegex(w['label'], r'\b%s\b' % r['type'], r['window_id'])

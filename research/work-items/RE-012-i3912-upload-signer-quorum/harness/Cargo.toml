@@ -1,0 +1,21 @@
+[package]
+name = "signer_quorum"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+base = { path = "base" }
+anyhow = "=1.0.86"
+chrono = "=0.4.38"
+tikv-jemallocator = "=0.6.0"
+
+[workspace]
+members = ["base"]
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true

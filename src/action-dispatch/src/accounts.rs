@@ -129,6 +129,51 @@ pub(crate) fn staking_time(context: &HandlerContext) -> Result<JailingTime, Disp
     Ok(JailingTime::new(days, seconds, nanos))
 }
 
+pub mod cancellation_calls;
+pub mod cancellation_inputs;
+pub mod market_users;
+pub mod markets;
+pub mod scheduled;
+
+impl markets::Visit {
+    /// Resolve a market event against its book. Trigger visits use a separate map.
+    pub fn market_user<'a>(
+        self,
+        book: &[market_users::MarketUsers<'a>],
+    ) -> Option<&'a market_users::MarketValue> {
+        match self {
+            Self::Market(index, user, _) => book.get(index)?.lookup(&user),
+            Self::Triggers(..) => None,
+        }
+    }
+}
+
+/// Node #115 request (0x2c78640) and finalization (0x469fe90).
+/// Both the dispatch state and a local block use the live balance index.
+pub fn apply_staking_link(
+    links: &mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
+    balances: &BTreeMap<Address, u64>,
+    original: Address,
+    peer: Address,
+    mode: u8,
+) -> Result<(), node115_staking::link_staking_state::Error> {
+    use node115_staking::link_staking_state::{apply, Outcome, State};
+    let mut state = State {
+        links: std::mem::take(links),
+        ..Default::default()
+    };
+    // 0x2c78731 looks up just this key. A zero balance still counts.
+    if mode == 0 && balances.contains_key(&peer) {
+        state.staked.insert(peer);
+    }
+    let result = apply(&mut state, peer, original, mode);
+    *links = state.links;
+    match result {
+        Outcome::Accepted => Ok(()),
+        Outcome::Rejected(error) => Err(error),
+    }
+}
+
 impl AccountState {
     pub(crate) fn link_staking<R>(
         &mut self,
@@ -136,22 +181,15 @@ impl AccountState {
         peer: Address,
         mode: u8,
     ) -> Result<HandlerResult<R>, DispatchError> {
-        use node115_staking::link_staking_state::{apply, Outcome, State};
-        let mut state = State {
-            links: std::mem::take(&mut self.staking_links),
-            ..Default::default()
-        };
-        // 0x2c78731 searches exchange +0xfb0 (staking +0x228) by key.
-        // Presence suffices, even if the balance field is zero.
-        if mode == 0 && self.staking.user_balances.contains_key(&peer) {
-            state.staked.insert(peer);
-        }
-        let result = apply(&mut state, peer, original, mode);
-        self.staking_links = state.links;
-        match result {
-            Outcome::Accepted => Ok(HandlerResult::Success),
-            Outcome::Rejected(error) => Err(DispatchError::LinkStaking(error)),
-        }
+        apply_staking_link(
+            &mut self.staking_links,
+            &self.staking.user_balances,
+            original,
+            peer,
+            mode,
+        )
+        .map(|()| HandlerResult::Success)
+        .map_err(DispatchError::LinkStaking)
     }
 
     /// 0x3c3f420 either returns immediately or replaces the timestamp.
@@ -226,13 +264,22 @@ impl AccountState {
         } else if additional == Some(StakeRequirementCategory::Category3) {
             counts[3] = 0;
         }
-        let mut required = 0u64;
+        // 0x2c69863 returns a partial vector on multiplication error. The
+        // caller discards it before entering the reporting loop at 0x2c698d0.
+        let mut products = [0; StakeRequirementCategory::ALL.len()];
         for category in StakeRequirementCategory::ALL {
-            let part =
-                category_required_stake(chain, category, counts[category.index()], additional)
-                    .map_err(|error| DispatchError::Rejected(error.native_tag()))?;
-            required = required.saturating_add(part);
+            let i = category.index();
+            products[i] = category_required_stake(chain, category, counts[i], additional)
+                .map_err(|error| DispatchError::Rejected(error.native_tag()))?;
         }
+        let required = products.into_iter().fold(0u64, |sum, part| {
+            sum.checked_add(part).unwrap_or_else(|| {
+                if let Some(report) = context.report_stake_sum_overflow {
+                    report();
+                }
+                u64::MAX
+            })
+        });
         Ok((chain, required))
     }
 
@@ -421,14 +468,23 @@ impl AccountState {
         status(reply.error.unwrap_or(ACTION_SUCCESS_TAG))
     }
 
-    /// Project just the queried referrer into 0x3c17590's state type.
-    /// The core only writes history. Retain all other packed timestamps.
     pub(crate) fn refer<R>(
         &mut self,
         user: Address,
         code: &str,
         now: set_referrer::Moment,
     ) -> Result<HandlerResult<R>, DispatchError> {
+        status(self.assign_referrer(user, code, now) as u16)
+    }
+
+    /// Project the queried owner into 0x3c17590's state. Entry creation can
+    /// precede a refusal. Only a successful write replaces a history timestamp.
+    pub fn assign_referrer(
+        &mut self,
+        user: Address,
+        code: &str,
+        now: set_referrer::Moment,
+    ) -> set_referrer::Status {
         let owner = self.referrals.codes.get(code).copied();
         let mut state = set_referrer::State {
             codes: std::mem::take(&mut self.referrals.codes),
@@ -462,7 +518,7 @@ impl AccountState {
                 stored.history.insert(address, [date, seconds, nanos]);
             }
         }
-        status(result as u16)
+        result
     }
 
     /// The zero path at 0x2c6905a skips the root, lookup and signed gate.

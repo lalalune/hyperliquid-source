@@ -23,6 +23,7 @@ use super::restore::{
     CheckpointPrefix, CheckpointScalar, DecoderError, DecoderInput, RootDispatch, RootKey,
 };
 use node115_chain_name_codec::ChainName;
+use node115_checkpoint_clock_text::ClockWords;
 
 /// `Exchange` field names in matcher order. Index 0 is `locus`; index `i`
 /// is root slot `i` (`RE-009-node115-checkpoint-to-root-slots`).
@@ -183,6 +184,17 @@ pub enum StateFileError {
     Unrecovered(&'static str),
 }
 
+impl StateFileError {
+    // RE-012-i11358-pair23-B-state-array-excess. The #115 readers store
+    // tag 4 and a u32 *consumed* count at +4. Clear unspecified bytes.
+    fn excess_elements(consumed: u32) -> Self {
+        Self::Decoder {
+            words: [4 | (u64::from(consumed) << 32), 0, 0, 0],
+            message: None,
+        }
+    }
+}
+
 impl std::fmt::Display for StateFileError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -311,7 +323,91 @@ pub struct StateFile<'a> {
     pub trailing: usize,
 }
 
+/// Inputs read together by the #115 exchangeStatus comparison at 0x2b7c760.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ExchangeStatusClocks {
+    pub height: u64,
+    pub time: ClockWords,
+    pub post_only_until_time: ClockWords,
+}
+
 impl<'a> StateFile<'a> {
+    /// Read both clocks from named or positional Exchange and Locus records.
+    /// This projects selected values only. A successful projection says nothing
+    /// about the validity of unrelated fields or the authenticity of the file.
+    pub fn exchange_status_clocks(&self) -> Option<ExchangeStatusClocks> {
+        use super::state_scalars::{Cursor, unsigned};
+        use super::state_times::decode_time;
+
+        // The Exchange array arm at 0x32cd2dd reads the same deadline as
+        // map key 16. Both call the Locus reader for slot 0. Its positional
+        // arm reads Context at 0x332c6ad and the chain at 0x332f373.
+        // Reader::record already enforces the required fields and lengths.
+        if self.trailing != 0 {
+            return None;
+        }
+        // #115 Context reader 0x30d1c60, dispatch table 0x68ac4c.
+        // Map completion guards at 0x30d2f54..0x30d317d require fields
+        // 0, 2, 5, 6, 7 and 8. A sequence may end after next_lid, since
+        // the four remaining slots have exhaustion defaults (0x30d3992..0x30d3c68).
+        let mut reader = Reader::new(self.locus.fields[0]?);
+        let ctx = reader
+            .record(
+                "Context",
+                &Expects {
+                    record: "struct Context",
+                    first: "u64",
+                },
+                &[
+                    "hardfork_height",
+                    "hardfork",
+                    "height",
+                    "tx_index",
+                    "round",
+                    "time",
+                    "prev_time",
+                    "next_oid",
+                    "next_lid",
+                    "next_twap_id",
+                    "system_nonce",
+                    "use_system_nonce",
+                    "mac",
+                ],
+                &[R, D, R, D, D, R, R, R, R, D, D, D, D],
+                &[("initial_height", 0), ("consensus_round", 4)],
+                |reader, _| reader.value(),
+            )
+            .ok()?;
+        if !reader.span().is_empty() {
+            return None;
+        }
+        // Scalar slot 0x64e2580 at 0x30d2be9. The returned height is at +0x28.
+        let mut input = Cursor {
+            bytes: ctx.fields[2]?,
+            at: 0,
+        };
+        let (marker, token) = input.token().ok()?;
+        let height = unsigned(marker, token).ok()?;
+        if input.at != input.bytes.len() {
+            return None;
+        }
+        // Context stub 0x3d4f3c0 and Exchange arms 0x2fd7f0b and 0x32cd2dd
+        // reach the Time reader at 0x2f6fa30. Keep nanoseconds intact.
+        let clock = |bytes: &[u8]| {
+            let (t, used) = decode_time(bytes).ok()?;
+            (used == bytes.len()).then_some(ClockWords {
+                date_word: t.date.packed as u32,
+                seconds: t.seconds_of_day,
+                nanos: t.nanoseconds,
+            })
+        };
+        Some(ExchangeStatusClocks {
+            height,
+            time: clock(ctx.fields[5]?)?,
+            post_only_until_time: clock(self.exchange.fields[16]?)?,
+        })
+    }
+
     /// Absent field names. A file that reads has none that is
     /// [`Absent::Rejected`], or [`Absent::MapOnly`] in an array record.
     pub fn defaulted(&self) -> Vec<&'static str> {
@@ -343,6 +439,20 @@ struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self {
+            input: DecoderInput::Rmp {
+                span_00: bytes,
+                span_10: bytes,
+                byte_20: 1,
+                word_22: DEPTH,
+                byte_24: 0,
+                argument: 0,
+            },
+            messages: Vec::new(),
+        }
+    }
+
     fn error(&mut self, error: DecoderError) -> StateFileError {
         match error {
             DecoderError::Rmp(words) => {
@@ -419,11 +529,6 @@ impl<'a> Reader<'a> {
         };
         match layout {
             Layout::Array => {
-                if count as usize > N {
-                    return Err(StateFileError::Unrecovered(
-                        "array record longer than its field count",
-                    ));
-                }
                 // Elements are read in field order; past the end, a field
                 // without a default is `invalid length` with its own index.
                 for index in 0..N {
@@ -436,6 +541,11 @@ impl<'a> Reader<'a> {
                             expected: N,
                         });
                     }
+                }
+                // Exchange 0x32ccb1c and Locus 0x333168f check the remainder
+                // after the last field succeeds, without reading another marker.
+                if count as usize > N {
+                    return Err(StateFileError::excess_elements(N as u32));
                 }
             }
             Layout::Map => {
@@ -561,31 +671,16 @@ enum Key<'a> {
 
 /// Split a #115 `abci_state` MessagePack image into its Exchange and Locus fields.
 pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
-    let mut reader = Reader {
-        input: DecoderInput::Rmp {
-            span_00: bytes,
-            span_10: bytes,
-            byte_20: 1,
-            word_22: DEPTH,
-            byte_24: 0,
-            argument: 0,
-        },
-        messages: Vec::new(),
-    };
+    let mut reader = Reader::new(bytes);
     let mut messages = Vec::new();
     let dispatch = reader.input.seek_exchange(|text| {
         messages.push(text);
         messages.len() as u64 - 1
     });
     reader.messages = messages;
-    let remaining = match dispatch.map_err(|e| reader.error(e))? {
-        RootDispatch::MapExchange { remaining } => Some(remaining),
-        RootDispatch::ArrayExchange { remaining: 0 } => None,
-        RootDispatch::ArrayExchange { .. } => {
-            return Err(StateFileError::Unrecovered(
-                "root array longer than one element",
-            ));
-        }
+    let (map_pairs, excess_root) = match dispatch.map_err(|e| reader.error(e))? {
+        RootDispatch::MapExchange { remaining } => (remaining, false),
+        RootDispatch::ArrayExchange { remaining } => (0, remaining != 0),
         RootDispatch::DeferredKey { .. } => {
             return Err(StateFileError::Unrecovered("root key form"));
         }
@@ -615,7 +710,11 @@ pub fn read_state_file(bytes: &[u8]) -> Result<StateFile<'_>, StateFileError> {
             Ok(&start[..start.len() - reader.span().len()])
         },
     )?;
-    for _ in 0..remaining.unwrap_or(0) {
+    // 0x32670e4 checks the root array length only after reading Exchange.
+    if excess_root {
+        return Err(StateFileError::excess_elements(1));
+    }
+    for _ in 0..map_pairs {
         match reader.input.read_root_key().map_err(|e| reader.error(e))? {
             RootKey::Exchange => {
                 return Err(StateFileError::Duplicate {

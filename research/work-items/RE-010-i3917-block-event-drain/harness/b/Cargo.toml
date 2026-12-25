@@ -1,0 +1,9 @@
+[package]
+name = "block_events_bin"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+base = { path = "../base" }
+events = { path = "../e" }
+block_events = { path = "../l" }
+tikv-jemallocator = "=0.6.0"

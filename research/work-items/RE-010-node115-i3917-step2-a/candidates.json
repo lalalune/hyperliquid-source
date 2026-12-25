@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete node #115 FDE, compiler section and decoded call edges",
+      "component": "bridge",
+      "end": 92214425,
+      "evidence": "research/work-items/RE-010-node115-i3917-step2-a/records.json",
+      "id": "node115-i3917-bridge-retain-57f1080",
+      "label": "VecDeque::retain_mut keeping active bridge members",
+      "relocations": null,
+      "source": {
+        "body_sha256": "857eeff39f31f3d89bf8bd91c08ec7ca4a5cc4a3642b84d2b702d0b9502f7704",
+        "encoding": "binary",
+        "length": 1049,
+        "offset": 0,
+        "path": "research/work-items/RE-010-node115-i3917-step2-a/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object with all RELA fields placed",
+      "start": 92213376,
+      "target": "node115",
+      "target_body_sha256": "857eeff39f31f3d89bf8bd91c08ec7ca4a5cc4a3642b84d2b702d0b9502f7704"
+    },
+    {
+      "boundary_basis": "Complete node #115 FDE, compiler section and decoded call edges",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "end": 95894657,
+      "evidence": "research/work-items/RE-010-node115-i3917-step2-a/records.json",
+      "id": "node115-foundation-map-lookup-5b739c0",
+      "label": "Vec::from_iter consuming the member statistics tree",
+      "relocations": null,
+      "source": {
+        "body_sha256": "e4e6f21e0f021bda049b05d5536f45cce3d25987f997ec43522bcc0053948e73",
+        "encoding": "binary",
+        "length": 705,
+        "offset": 1049,
+        "path": "research/work-items/RE-010-node115-i3917-step2-a/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object with all RELA fields placed",
+      "start": 95893952,
+      "target": "node115",
+      "target_body_sha256": "e4e6f21e0f021bda049b05d5536f45cce3d25987f997ec43522bcc0053948e73"
+    },
+    {
+      "boundary_basis": "Complete node #115 FDE, compiler section and decoded call edges",
+      "component": "bridge",
+      "end": 81669625,
+      "evidence": "research/work-items/RE-010-node115-i3917-step2-a/records.json",
+      "id": "node115-i3917-bridge-w5-4de2a50",
+      "label": "SmallMap::retain active bridge members, context +0x14d8",
+      "relocations": null,
+      "source": {
+        "body_sha256": "887fec0acd00ef08bcdda9c51429b73bc8441c7d0e677aee126f4962ff6d28fb",
+        "encoding": "binary",
+        "length": 937,
+        "offset": 1754,
+        "path": "research/work-items/RE-010-node115-i3917-step2-a/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object with all RELA fields placed",
+      "start": 81668688,
+      "target": "node115",
+      "target_body_sha256": "887fec0acd00ef08bcdda9c51429b73bc8441c7d0e677aee126f4962ff6d28fb"
+    },
+    {
+      "boundary_basis": "Complete node #115 FDE, compiler section and decoded call edges",
+      "component": "bridge",
+      "end": 81664393,
+      "evidence": "research/work-items/RE-010-node115-i3917-step2-a/records.json",
+      "id": "node115-i3917-bridge-w5-4de15e0",
+      "label": "SmallMap::retain active bridge members, context +0x968",
+      "relocations": null,
+      "source": {
+        "body_sha256": "c48aed5568726ef887c0d7be0266fcce4b8885627d79b961d1206a79263dfd07",
+        "encoding": "binary",
+        "length": 937,
+        "offset": 2691,
+        "path": "research/work-items/RE-010-node115-i3917-step2-a/placed.bin"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO object with all RELA fields placed",
+      "start": 81663456,
+      "target": "node115",
+      "target_body_sha256": "c48aed5568726ef887c0d7be0266fcce4b8885627d79b961d1206a79263dfd07"
+    }
+  ]
+}

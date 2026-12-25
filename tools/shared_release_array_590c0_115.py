@@ -20,6 +20,11 @@ the null begin).
 
 MASK32 = 0xFFFFFFFF
 MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5d59143: test %rbx,%rbx; je 0x5d591b8 skips null control qwords.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 SENTINEL = 0x100000001  # use == 1 and weak == 1 as one 64-bit value
 
 
@@ -120,6 +125,18 @@ def release_array(holder, single_threaded=True):
     # subclass could spell elements that are not in the range.
     if type(holder) is not dict:
         raise ValueError("holder must be an exact dict")
+    # Exact holder/elements only: a dict subclass lying through
+    # __getitem__ could spell the elements/buffer the holder
+    # does not hold (or flip the buffer on reload), and a list
+    # subclass could spell elements that are not in the range.
+    if type(holder) is not dict:
+        raise ValueError("holder must be an exact dict")
+    # Documented shape only: an undocumented extra key hides
+    # beside the pinned {elements, buffer} holder, even on
+    # the null-buffer arm below.
+    if any(type(key) is not str or key not in
+           {"elements", "buffer"} for key in holder):
+        raise ValueError("holder carries undocumented keys")
     elements = holder["elements"]
     if type(elements) is not list:
         raise ValueError("elements must be an exact list")
@@ -137,8 +154,16 @@ def release_array(holder, single_threaded=True):
         # cannot leave earlier controls already released.
         if type(element) is not dict:
             raise ValueError("element must be an exact dict")
+        # Exact element/Control/string shapes, all checked in
+        # this pre-validation pass so a lying later element
+        # cannot leave earlier controls already released.
+        if type(element) is not dict:
+            raise ValueError("element must be an exact dict")
+        if any(type(key) is not str or key not in
+               {"control", "string"} for key in element):
+            raise ValueError("element carries undocumented keys")
         ctrl = element["control"]
-        if ctrl is not None:
+        if not _is_null_qword(ctrl):
             if type(ctrl) is not Control:
                 raise ValueError("control must be an exact Control")
             _exact(ctrl.use, "use count", MASK32)
@@ -155,7 +180,7 @@ def release_array(holder, single_threaded=True):
     ops = []
     for index, element in enumerate(elements):
         ctrl = element["control"]
-        if ctrl is None:
+        if _is_null_qword(ctrl):
             ops.append((index, "skip_null_control"))
         else:
             for op in release_control(ctrl, single_threaded):

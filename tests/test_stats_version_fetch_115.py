@@ -186,23 +186,35 @@ def test_parse_u64():
     check(parse_u64(b"+7") == 7, "plus sign")
     check(parse_u64(b"-1") == MAX_U64, "minus wraps like strtoull")
     check(parse_u64(b"12K") == 12 << 10, "K suffix")
+    check(parse_u64(b"12k") == 12 << 10, "lowercase k suffix")
     check(parse_u64(b"3M") == 3 << 20, "M suffix")
+    check(parse_u64(b"3m") == 3 << 20, "lowercase m suffix")
     check(parse_u64(b"2G") == 2 << 30, "G suffix")
+    check(parse_u64(b"2g") == 2 << 30, "lowercase g suffix")
     check(parse_u64(b"1T") == 1 << 40, "T suffix")
+    check(parse_u64(b"1t") == 1 << 40, "lowercase t suffix")
     check(parse_u64(b"18446744073709551615") == MAX_U64, "max u64")
-    for bad in (b"", b" ", b"abc", b"K", b"+", b"-"):
+    # 0x61d1630..0x61d1714 shifts r15 in place (mod 2**64) and ignores
+    # non-suffix or trailing characters; 0x61d1588 calls strlen@plt.
+    check(parse_u64(b"18446744073709551615K") == ((MAX_U64 << 10) & MAX_U64),
+          "suffix shift wraps mod 2**64 without throwing")
+    check(parse_u64(b"12X") == 12, "non-suffix byte ignored")
+    check(parse_u64(b"12 ") == 12, "trailing space ignored")
+    check(parse_u64(b"1.5") == 1, "decimal point stops strtoull")
+    check(parse_u64(b"12K trailing") == 12 << 10, "bytes after suffix ignored")
+    check(parse_u64(b"42\x00K") == 42, "embedded NUL ends cstr before suffix")
+    check(parse_u64(b"42K\x0099") == 42 << 10, "embedded NUL after suffix")
+    for bad in (b"", b" ", b"abc", b"K", b"+", b"-", b"\x0042"):
         try:
             parse_u64(bad)
             check(False, "parse %r must throw" % bad)
         except ValueError:
             check(True, "parse %r throws invalid_argument" % bad)
-    for bad in (b"18446744073709551616", b"18446744073709551615K",
-                b"12X", b"12 ", b"1.5"):
-        try:
-            parse_u64(bad)
-            check(False, "parse %r must throw" % bad)
-        except (ValueError, OverflowError):
-            check(True, "parse %r throws" % bad)
+    try:
+        parse_u64(b"18446744073709551616")
+        check(False, "strtoull ERANGE must throw OverflowError")
+    except OverflowError:
+        check(True, "strtoull ERANGE throws out_of_range")
 
 
 def test_state_init():
@@ -319,6 +331,24 @@ def test_fetch_end_to_end():
     status, out = fetch(1, source)
     check(status.is_ok() and out == 1234, "custom path fetches")
     check(status.message is None, "OK has no message")
+
+    # 0x606e8f0..0x606e919 jumps straight to 0x606e55c, bypassing the
+    # 0x606e528 aux_flag check and 0x606e830 replacement on custom slot_e8.
+    source_custom_aux = FakeSource(
+        slot_e8=lambda: result(b"1234", aux_flag=1, replacement=b"9999"))
+    status, out = fetch(1, source_custom_aux)
+    check(status.is_ok() and out == 1234,
+          "custom path ignores aux_flag and replacement")
+    source_custom_empty_rep = FakeSource(
+        slot_e8=lambda: result(b"55", aux_flag=1, replacement=b""))
+    status, out = fetch(1, source_custom_empty_rep)
+    check(status.is_ok() and out == 55,
+          "custom path keeps value even when aux_flag set with empty replacement")
+    source_custom_empty_val = FakeSource(
+        slot_e8=lambda: result(b"", aux_flag=1, replacement=b"77"))
+    status, out = fetch(1, source_custom_empty_val)
+    check(status.code == NOT_FOUND and out is None,
+          "custom path returns NotFound on empty value despite replacement")
 
     # Default path: the chase finds the leaf's slot 0xf0.
     leaf = FakeSource(slot_f0=lambda: result(b"55"))
@@ -454,6 +484,28 @@ def test_exactness_hardening():
         next_node=tail)
     chain_destroy(head2)
     check(ran == ["head", "tail"], "chain callbacks snapshotted")
+    # chain_dtor.txt 0x61bd110 calls *(%rbx) unconditionally on every
+    # chained node: a null callback on a non-head node refuses atomically
+    # before head->callback runs.
+    ran_null = []
+    null_tail_head = ChainNode(
+        callback=lambda a, b: ran_null.append("head"),
+        next_node=ChainNode(callback=None),
+    )
+    try:
+        chain_destroy(null_tail_head)
+    except ValueError:
+        check(ran_null == [], "null chained callback refused before head runs")
+    else:
+        raise AssertionError("null chained callback was not refused")
+    # chain_dtor.txt 0x61bd0e4..0x61bd0ea null-checks head->callback before
+    # entering the loop: a null head callback remains a valid no-op fast path.
+    ran_head_null = []
+    chain_destroy(ChainNode(
+        callback=None,
+        next_node=ChainNode(callback=lambda a, b: ran_head_null.append("tail")),
+    ))
+    check(ran_head_null == [], "null head callback returns early as no-op")
     # A cyclic canonical forwarder refuses instead of recursing.
     loop = FakeSource()
     loop.next_source = loop
@@ -504,6 +556,38 @@ def test_exact_shapes_0845():
     check(select_key(1)[0] == FORMAT_VERSION_KEY,
           "exact mode still selects format key")
 
+
+def test_malformed_source_operands_1745():
+    # A malformed produce source refuses with ValueError naming
+    # the missing field instead of dying raw with AttributeError.
+    class Bare:
+        pass
+
+    class NoNext:
+        slot_f0 = CANONICAL_PRODUCE_F0
+
+    for make in (lambda: fetch(1, None),
+                 lambda: fetch(1, "\ud800"),
+                 lambda: fetch(2, Bare()),
+                 lambda: call_slot_f0(None),
+                 lambda: call_slot_f0("\ud800"),
+                 lambda: call_slot_f0(NoNext()),
+                 lambda: default_produce(None),
+                 lambda: default_produce(Bare()),
+                 lambda: caller_fetch_both("\ud800")):
+        try:
+            make()
+            check(False, "malformed source refused 1745")
+        except ValueError:
+            check(True, "malformed source refused 1745")
+    # An invalid mode still returns its Status without reading
+    # the source, and an exact source still fetches.
+    _key, _error = select_key(99)
+    check(_error.code == INVALID_ARGUMENT, "invalid mode unchanged")
+    _status, _out = fetch(
+        1, FakeSource(slot_e8=lambda: result(b"42")))
+    check(_status.is_ok() and _out == 42, "exact source still fetches")
+
 def main():
     test_addresses_and_constants()
     test_mode_table()
@@ -519,6 +603,7 @@ def main():
     test_caller()
     test_exactness_hardening()
     test_exact_shapes_0845()
+    test_malformed_source_operands_1745()
     # A multi-dimensional (or 0-d) C-contiguous memoryview must
     # refuse: cast("B") would flatten it into a byte string
     # nobody supplied flat.
@@ -537,6 +622,56 @@ def main():
           'plain 1-D memoryview still reads')
     check(_mod._bytes(memoryview(b'abcd').cast('H'), 'buffer') == b'abcd',
           'wide-format 1-D memoryview still reads')
+
+    # 0x5e61c16..0x5e61c3f passes c_str() to %s, stopping at first NUL byte.
+    check(caller_log_message(b"OK\x00hidden", b"NotFound\x00tail")
+          == caller_log_message(b"OK", b"NotFound"),
+          "caller_log_message truncates %s arguments at first NUL")
+
+    # 0x61bd0e7 / 0x61bd0fe / 0x61bd123: zero pointer qwords as null
+    for z in (0, 1 << 64):
+        n0 = ChainNode(callback=z, next_node=z)
+        check(n0.callback is None and n0.next is None,
+              "ChainNode normalizes zero callback/next qword %r" % (z,))
+        ran = []
+        head_z = ChainNode(callback=lambda a, b: ran.append((a, b)))
+        head_z.callback = z
+        chain_destroy(head_z)
+        check(ran == [], "chain_destroy skips mutated zero head callback %r" % (z,))
+        head_term = ChainNode(callback=lambda a, b: ran.append((a, b)), arg1=1, arg2=2)
+        head_term.next = z
+        chain_destroy(head_term)
+        check(ran == [(1, 2)], "chain_destroy terminates on mutated zero next qword %r" % (z,))
+        st_z = Status(NOT_FOUND, 0, z)
+        check(st_z.message is None and status_to_string(st_z) == b"NotFound: ",
+              "Status normalizes zero message qword %r" % (z,))
+        st_z.message = z
+        check(status_to_string(st_z) == b"NotFound: ",
+              "status_to_string treats mutated zero message qword %r as null" % (z,))
+        src_z = type("S", (), {"slot_f0": CANONICAL_PRODUCE_F0, "next_source": z})()
+        for fn, msg, lbl in (
+            (lambda: call_slot_f0(src_z), "canonical forwarder has no next source",
+             "call_slot_f0 treats zero next_source qword as null"),
+            (lambda: default_produce(src_z), "produce chain ends before a custom slot",
+             "default_produce treats zero hop qword as null"),
+        ):
+            try:
+                fn()
+            except ValueError as exc:
+                check(msg in str(exc), lbl)
+            else:
+                check(False, lbl)
+    for fn, lbl in (
+        (lambda: ChainNode(callback=False), "ChainNode refuses bool False callback"),
+        (lambda: ChainNode(next_node=False), "ChainNode refuses bool False next_node"),
+        (lambda: Status(NOT_FOUND, 0, False), "Status refuses bool False message"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, lbl)
+        else:
+            check(False, lbl)
 
     print("%d checks passed" % CHECKS[0])
 

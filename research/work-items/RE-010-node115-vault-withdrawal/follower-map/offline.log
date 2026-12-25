@@ -1,0 +1,107 @@
+6f2ec18bae054bb1498a9833923563c7be45ee9d
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+4258cc02061af8c3c670b6e5dd3a31cfc25b43deccdc330bcf36198495918df8  research/work-items/RE-010-node115-vault-withdrawal/lockup-wire/replay.py
+c7a2fc3cf3e4e4a4954c4c55989ee195540f44c20bb4cd4ed5ed527e943e607b  research/work-items/RE-010-node115-vault-withdrawal/vault-rows/readback.py
+7de78d16617c6ff8adc657c510711f01364dbfae3a053e8ed02c7aa66cb7a800  research/work-items/RE-010-node115-vault-withdrawal/locus-vlt/readback_outer.py
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+c09d3eafd58ff34ac2a685bd555a195e1b36f1dd17334323b11fef75c3c9fd02  src/vaults/Cargo.lock
+17e3c92692f582c63d824dd98a1c4db6ded1364b4776c65422abc3b24116d6d1  src/vaults/src/followers.rs
+0a081eb09aec889fa49d0e57ab2e68c7fd5d846155083a08f306fb8a7035a351  src/vaults/tests/follower_map_115.rs
+10346854e3c051e4016c884bf495c5210fc8fff28cbc8940f946135a542ed4a4  src/node115-abci/src/state/state_vaults.rs
+Capstone x86-64 Intel, unmasked bytes
+27b4939 e882b85e00 call 0x2da01c0
+27e125a e861ef5b00 call 0x2da01c0
+44ace0d 488db018020000 lea rsi, [rax + 0x218]
+44ace14 0fb788f6020000 movzx ecx, word ptr [rax + 0x2f6]
+44ace60 4883c330 add rbx, 0x30
+44ace9e 4a8b84f0f8020000 mov rax, qword ptr [rax + r14*8 + 0x2f8]
+44aceb2 e829aa0a00 call 0x45578e0
+44acf02 8b432c mov eax, dword ptr [rbx + 0x2c]
+2da0209 f30f6f01 movdqu xmm0, xmmword ptr [rcx]
+2da020d f30f6f4948 movdqu xmm1, xmmword ptr [rcx + 0x48]
+2da0212 660f74c8 pcmpeqb xmm1, xmm0
+2da0216 660f6e4110 movd xmm0, dword ptr [rcx + 0x10]
+2da021b 660f6e5158 movd xmm2, dword ptr [rcx + 0x58]
+2da0220 4883c148 add rcx, 0x48
+2da0224 660f74d0 pcmpeqb xmm2, xmm0
+2da0228 660fdbd1 pand xmm2, xmm1
+2da022c 660fd7d2 pmovmskb edx, xmm2
+2da0230 81faffff0000 cmp edx, 0xffff
+2da0236 75c8 jne 0x2da0200
+2da026f 4983fc40 cmp r12, 0x40
+2da0273 763c jbe 0x2da02b1
+2da029b e880f860ff call 0x23afb20
+2da02d0 e82b6673ff call 0x24d6900
+2da0312 4983fc15 cmp r12, 0x15
+2da0328 e8239a92ff call 0x26c9d50
+2da033d ff15fd7e7403 call qword ptr [rip + 0x3747efd]
+Initial base 8c20637b9d5667a2858234e656e6fb7e1b9ab9af
+verify_packets: Packet file digest mismatch: replay.log
+make: *** [Makefile:14: verify] Error 1
+error[E0277]: the trait bound `FollowerMap<_>: TryFrom<Vec<([u8; 20], FollowerLockup)>>` is not satisfied
+wrong-cutoff
+test persisted_follower_construction_and_lookup ... FAILED
+thread 'persisted_follower_construction_and_lookup' panicked at tests/follower_map_115.rs:56:17:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test follower_map_115`
+wrong-key
+test persisted_follower_construction_and_lookup ... FAILED
+thread 'persisted_follower_construction_and_lookup' panicked at tests/follower_map_115.rs:47:26:
+called `Result::unwrap()` on an `Err` value: DuplicateFollower
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test follower_map_115`
+Current base 6f2ec18bae054bb1498a9833923563c7be45ee9d
+Restored dev
+     Running tests/follower_equity_projection_115.rs
+test follower_equity_projection_matches_interpreted_binary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_lockup_leap_second.rs
+test follower_lockup_until_preserves_and_exits_leap_seconds_without_extra_second ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_map_115.rs
+test persisted_follower_construction_and_lookup ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_state_summary_115.rs
+test follower_state_summary_matches_interpreted_binary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/persisted_lockups_115.rs
+test expiry_uses_the_persisted_last_deposit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/relationship_equity_helper_115.rs
+test lockup_after_native_vault_readback ... ok
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Restored release
+     Running tests/follower_equity_projection_115.rs
+test follower_equity_projection_matches_interpreted_binary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_lockup_leap_second.rs
+test follower_lockup_until_preserves_and_exits_leap_seconds_without_extra_second ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_map_115.rs
+test persisted_follower_construction_and_lookup ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_state_summary_115.rs
+test follower_state_summary_matches_interpreted_binary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/persisted_lockups_115.rs
+test expiry_uses_the_persisted_last_deposit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/relationship_equity_helper_115.rs
+test lockup_after_native_vault_readback ... ok
+test lockup_converts_seconds_before_the_signed_nanosecond_cap ... ok
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+join debug
+6 duplicate refusals, 800 balances, 848 expiry queries matched
+join release
+6 duplicate refusals, 800 balances, 848 expiry queries matched
+warning: this function has too many arguments (8/7)
+   --> src/amount.rs:382:1

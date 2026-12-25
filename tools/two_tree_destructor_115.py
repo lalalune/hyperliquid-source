@@ -43,8 +43,17 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
+
+
+def _is_null_qword(value):
+    """Null test for the node pointer qwords (list heads, +0x18
+    child, +0x10 next): `test %rbp,%rbp` at 0x5d50182/0x5d501e7 on
+    the heads, `test %r12,%r12` at 0x5d501d5/0x5d5023a on +0x10,
+    and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 class StringField:
@@ -52,13 +61,13 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
+            raise ValueError("bad string kind")
         if self.kind != "heap":
             return None
         return (_qword("capacity", self.capacity) + 1) & MASK64
@@ -77,7 +86,7 @@ class Node:
 
 def _check_string(field):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     field.delete_size()
 
 
@@ -96,12 +105,12 @@ def _check_list(head, seen):
             _check_string(item[1].str_a)
             continue
         node = item
-        if node is None:
+        if _is_null_qword(node):
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
@@ -127,12 +136,12 @@ def _destroy_list(head, deletes, seen):
             deletes.append(("delete-node", node.label, NODE_SIZE))
             continue
         node = item
-        if node is None:
+        if _is_null_qword(node):
             continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
         stack.append(node.next)
         stack.append(("finish", node))
@@ -143,11 +152,16 @@ def destroy_object(obj):
     """Return the ordered delete list for one destructor run.
 
     obj is a dict with keys "trees" (dict offset -> head Node or
-    None, required for 0x288 and 0x258) and "strings" (dict offset
+    None/zero qword, required for 0x288 and 0x258) and "strings" (dict offset
     -> StringField, required for all twelve offsets). The input
     is not mutated. Shapes are read exactly and validated before any delete is emitted.
     """
-    if type(obj) is not dict or set(obj) != {"trees", "strings"}:
+    # A str-subclass key hash/eq-matches "trees"/"strings", so
+    # the key-set pin alone would read both members from keys
+    # that are not the documented field names (the offset keys
+    # inside them are already pinned exact int below).
+    if type(obj) is not dict or set(obj) != {"trees", "strings"} or any(
+            type(key) is not str for key in obj):
         raise ValueError("object must carry 'trees' and 'strings'")
     if type(obj["trees"]) is not dict or \
             set(obj["trees"]) != set(TREE_OFFSETS) or \

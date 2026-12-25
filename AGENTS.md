@@ -48,8 +48,9 @@ Every active component needs a documented #115 scope and real dependencies.
 
 ## Workflow and ownership
 
-1. Pick a task/component and bounded question. Inspect current work before
-   overlapping it; note the task ID and intended files in the change.
+1. Check the [PR limit](CONTRIBUTING.md#open-pr-limit-and-automated-submissions)
+   before starting and before submitting. Pick a task/component and bounded
+   question. Note the task ID and intended files in the change.
 2. Run `make doctor`, `make verify`, and inspect the relevant catalogue/seed
    records. Query focused addresses and xrefs before broad decompilation.
 3. Keep observations, inferred names/types and unknowns separate. Comment seeds
@@ -104,7 +105,7 @@ Report exact checks and #115 proof, attach real offline or authorized runtime
 logs for non-UI work, videos for approved UI fixes, comparable benchmarks for
 performance, and physical-device results for hardware changes. Maintainers
 close changes without proof and speculative changes that add complexity to
-unlikely paths. Slop.cash contributions closed on those grounds lose points.
+unlikely paths. See the evidence rules above for Slop eligibility and appeals.
 
 Report changes, verification scope, failures and remaining gaps. A complete
 task must satisfy its original acceptance criteria, not just pass a narrower

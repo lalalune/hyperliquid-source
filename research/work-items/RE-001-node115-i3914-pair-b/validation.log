@@ -1,0 +1,27 @@
+RE-001-node115-i3914-pair-b / Linux x86-64 node #115
+bash research/work-items/RE-001-node115-i3914-pair-b/replay.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+one two identical ELFs a5a89e3c196c27b7483d110ebb7a6c1d5623dbf594182785f13d1b0e0baacc8f
+pair two identical ELFs a5153bf094f2e2bda834b6a07a5ef1c0792a88093e7972ddeb50820ce9308865
+votes two identical ELFs 809473aafa18dfc4023d40b9a3f27dd0cea250f6d91c6df0d37f2f2d879f8efc
+0x368fa30 0x3a4b0 FDE 0x11eee14 84 B LSDA 0x2ba43c 65 B equal f1a03559f5e5a571 candidates ['0x2ba43c']
+0x368eeb0 0x379c0 FDE 0x11eedc0 84 B LSDA 0x2ba3f8 65 B equal 087e4629df0a9f31 candidates ['0x2ba3f8']
+0x3686fc0 0x1cd50 FDE 0x11ee88c 84 B LSDA 0x2b9ecc 49 B equal 862d67fe8a362b6f candidates ['0x2b9ecc']
+0x3687710 0x1d2f0 FDE 0x11ee968 84 B LSDA 0x2b9f50 49 B equal c68bc880e229436f candidates ['0x2b9f50']
+0x5373810 0x1d050 FDE 0x134769c 84 B LSDA 0x3a4560 49 B equal fa6d523437c04906 candidates ['0x23fd28', '0x3a4560']
+0x53779c0 0x1c600 FDE 0x134793c 84 B LSDA 0x3a4868 45 B equal f288b941ae4f4b81 candidates ['0x240064', '0x240094', '0x3a4868', '0x3a4898']
+0x5377df0 0x1c600 FDE 0x1347990 84 B LSDA 0x3a4898 45 B equal f288b941ae4f4b81 candidates ['0x240064', '0x240094', '0x3a4868', '0x3a4898']
+one in-build quorum 0x3a280 -> 0x36874e0 lengths 548/548 differences []
+pair in-build quorum 0x37790 -> 0x3686fc0 lengths 560/766 differences ['range', 'cfa', 'lsda']
+{"action_sites": 9, "cie_placed_equal": 32, "controls": 28, "fde_bytes": 588, "fde_placed_equal": 588, "fde_raw_equal": 520, "lsda_bytes": 367, "lsda_raw_equal": 367, "shared_cie_bytes": 32, "shared_cie_raw_equal": 28, "sites": 51, "text_bytes": 10047, "text_non_relocation_bytes": 9583, "text_raw_equal_bytes": 9622, "unique_lsda_placements": 4, "unique_symbols": 6, "windows": 7, "wrong_placements_rejected": 7}
+PASS complete frames, action/specification bytes, cleanup slots, resume imports, 7 validated unwind records and controls

@@ -45,6 +45,7 @@ default ctor, names from the v8.1.1 header in declaration order:
 ImmutableDBOptions compacts the tail (the ctor copies DBOptions+0x220 to
 ImmutableDBOptions+0x1a0):
   +0x1a0  log_readahead_size (from DBOptions+0x220)
+  +0x1a8  file_checksum_gen_factory (from DBOptions+0x228)
   +0x1b8  best_efforts_recovery (from DBOptions+0x238)
   +0x1bc  max_bgerror_resume_count (from DBOptions+0x23c)
   +0x1c0  bgerror_resume_retry_interval (from DBOptions+0x240)
@@ -226,13 +227,15 @@ class DBOptions:
         self.compaction_service = None
         self.lowest_used_cache_tier = LOWEST_USED_CACHE_TIER_DEFAULT
         self.enforce_single_del_contracts = ENFORCE_SINGLE_DEL_CONTRACTS_DEFAULT
-        # Fields the ImmutableDBOptions pack reads (defaults per header).
+        # Fields the ImmutableDBOptions pack reads (defaults from 0x60b2db0:
+        # movb $0,0x138(%rbx); movb $0,0x1c0(%rbx);
+        # movl $0x1010000,0x1d0(%rbx) -> +0x1d0=0, +0x1d1=0, +0x1d2=1, +0x1d3=1).
         self.persist_stats_to_disk = False  # DBOptions+0x138
         self.enable_thread_tracking = False  # DBOptions+0x1c0
         self.enable_pipelined_write = False  # DBOptions+0x1d0
         self.unordered_write = False  # DBOptions+0x1d1
-        self.allow_concurrent_memtable_write = False  # DBOptions+0x1d2
-        self.enable_write_thread_adaptive_yield = False  # DBOptions+0x1d3
+        self.allow_concurrent_memtable_write = True  # DBOptions+0x1d2
+        self.enable_write_thread_adaptive_yield = True  # DBOptions+0x1d3
 
     def copy(self):
         """DBOptions copy ctor 0x5d38750: mov 0x220(%rbp),%rax then
@@ -248,10 +251,16 @@ class DBOptions:
         return options.db_options.copy()
 
     def assign(self, other):
-        """DBOptions::operator= 0x60c3480: copies +0x220 verbatim."""
+        """DBOptions::operator= 0x60c3480: copies +0x220 verbatim.
+
+        The byte copies go +0x218, +0x219, +0x21a (0x60c3929..0x60c394a)
+        and then straight to the +0x220 qword (0x60c3950): +0x21b is not
+        copied, so the destination keeps its own byte."""
         tail = _tail_values(other)
+        kept_21b = self.write_dbid_to_manifest
         self.__dict__.update(other.__dict__)
         self.__dict__.update(tail)
+        self.write_dbid_to_manifest = kept_21b
         return self
 
 
@@ -275,6 +284,8 @@ class ImmutableDBOptions:
         # mov 0x220(%rbp),%rax; mov %rax,0x1a0(%rbx)
         tail = _tail_values(db_options)
         self.log_readahead_size = tail["log_readahead_size"]
+        # movdqu 0x228(%rbp),%xmm4; movups %xmm4,0x1a8(%rbx) (0x60a40d7)
+        self.file_checksum_gen_factory = db_options.file_checksum_gen_factory
         self.best_efforts_recovery = tail["best_efforts_recovery"]
         self.max_bgerror_resume_count = tail["max_bgerror_resume_count"]
         self.bgerror_resume_retry_interval = tail[
@@ -344,13 +355,54 @@ class MutableDBOptions:
 
 
 def build_db_options(immutable, mutable):
-    """rocksdb::BuildDBOptions 0x60c2e20 (options_helper.cc L319):
-    options.log_readahead_size = immutable_db_options.log_readahead_size;
-    options.max_open_files = mutable_db_options.max_open_files."""
+    """rocksdb::BuildDBOptions 0x60c2e20 (options_helper.cc):
+    copies modelled ImmutableDBOptions tail/packed fields back to DBOptions
+    and takes max_open_files from MutableDBOptions (L135). Note that the
+    binary does not copy avoid_unnecessary_blocking_io (+0x21a) or
+    compaction_service (+0x278)."""
     out = DBOptions()
+    # Packed bools: +0x197/+0x198/+0x199 -> +0x218/+0x219/+0x138;
+    # +0x158..+0x15c -> +0x1c0, +0x1d0..+0x1d3.
+    out.wal_compression = _byte(immutable.pack_197[0], "wal_compression")
+    out.atomic_flush = _bool_byte(immutable.pack_197[1], "atomic_flush")
+    out.persist_stats_to_disk = _bool_byte(
+        immutable.pack_197[2], "persist_stats_to_disk")
+    out.enable_thread_tracking = _bool_byte(
+        immutable.pack_158[0], "enable_thread_tracking")
+    out.enable_pipelined_write = _bool_byte(
+        immutable.pack_158[1], "enable_pipelined_write")
+    out.unordered_write = _bool_byte(
+        immutable.pack_158[2], "unordered_write")
+    out.allow_concurrent_memtable_write = _bool_byte(
+        immutable.pack_158[3], "allow_concurrent_memtable_write")
+    out.enable_write_thread_adaptive_yield = _bool_byte(
+        immutable.pack_15c, "enable_write_thread_adaptive_yield")
+    # Tail fields: +0x1a0 -> +0x220, +0x1a8 -> +0x228 (0x60c333d),
+    # +0x1b8 -> +0x238, +0x1bc -> +0x23c,
+    # +0x1c0 -> +0x240, +0x1c8 -> +0x248, +0x1d0 -> +0x250, +0x1f0 -> +0x270,
+    # +0x1f8 -> +0x288, +0x238 -> +0x289.
     out.log_readahead_size = _qword(immutable.log_readahead_size,
                                     "log_readahead_size")
-    out.max_open_files = mutable.max_open_files
+    out.file_checksum_gen_factory = immutable.file_checksum_gen_factory
+    out.best_efforts_recovery = _bool_byte(
+        immutable.best_efforts_recovery, "best_efforts_recovery")
+    out.max_bgerror_resume_count = _signed_dword(
+        immutable.max_bgerror_resume_count, "max_bgerror_resume_count")
+    out.bgerror_resume_retry_interval = _qword(
+        immutable.bgerror_resume_retry_interval,
+        "bgerror_resume_retry_interval")
+    out.allow_data_in_errors = _bool_byte(
+        immutable.allow_data_in_errors, "allow_data_in_errors")
+    out.db_host_id = immutable.db_host_id
+    out.checksum_handoff_file_types = immutable.checksum_handoff_file_types
+    out.lowest_used_cache_tier = _byte(
+        immutable.lowest_used_cache_tier, "lowest_used_cache_tier")
+    out.enforce_single_del_contracts = _bool_byte(
+        immutable.enforce_single_del_contracts,
+        "enforce_single_del_contracts")
+    # int field: mov 0x40(%r12),%eax; mov %eax,0x44(%rbx) at 0x60c2f0b.
+    out.max_open_files = _signed_dword(mutable.max_open_files,
+                                       "max_open_files")
     return out
 
 
@@ -359,14 +411,30 @@ class ConfigOptions:
     names resolved by this work item (see #4108 for the rest)."""
 
     def __init__(self):
-        self.flag0, self.flag1, self.flag2, self.flag3 = 0, 1, 1, 1
-        self.invoke_prepare_options = True  # +0x03, default 1
+        self.flag0, self.flag1, self.flag2 = 0, 1, 1
+        self._flag3 = 1  # +0x03 (invoke_prepare_options), default 1
         self.delimiter = ";"  # +0x08
         self.depth = 0  # +0x28
         self.sanity_level = CONFIGOPTIONS_SANITY_LEVEL_DEFAULT  # +0x2c
         self.file_readahead_size = CONFIGOPTIONS_FILE_READAHEAD_SIZE_DEFAULT  # +0x30
         self.env = "Env::Default()"
         self.registry = "ObjectRegistry::NewInstance()"
+
+    @property
+    def flag3(self):
+        return self._flag3
+
+    @flag3.setter
+    def flag3(self, value):
+        self._flag3 = int(value) if type(value) is bool else _byte(value, "flag3")
+
+    @property
+    def invoke_prepare_options(self):
+        return (self._flag3 & MASK8) != 0
+
+    @invoke_prepare_options.setter
+    def invoke_prepare_options(self, value):
+        self._flag3 = int(_bool_byte(value, "invoke_prepare_options"))
 
 
 class DBOptionsConfigurable:

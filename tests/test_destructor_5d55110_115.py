@@ -211,6 +211,19 @@ def main():
           and deletes[0] == ("delete-node", "n4999", 0x60)
           and deletes[-1] == ("delete-node", "n0", 0x60),
           "deep child chain destroys without recursion")
+    # Zero 64-bit pointer qwords (0 and 1<<64) in list heads/child/next are null per 0x5d5512e/0x5d55181.
+    for zero in (0, 1 << 64):
+        check(destroy_object(obj(teardown=zero, inline=zero)) == [],
+              "zero list head qwords destroy nothing")
+        n = Node("z", child=zero, nxt=zero)
+        check(destroy_object(obj(inline=n)) == [("delete-node", "z", 0x60)],
+              "zero child/next qwords treated as null")
+    for bad in (False, 1):
+        try:
+            destroy_object(obj(inline=bad))
+            check(False, "non-zero/bool list head refused")
+        except ValueError:
+            check(True, "non-zero/bool list head refused")
     print("checks pass: %d" % CHECKS[0])
 
 

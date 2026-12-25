@@ -1,0 +1,9 @@
+error[E0432]: unresolved import `node115_vault_weight_update::reserve`
+ --> research/work-items/RE-001-i3925-vaults-membership/index-resize/probe.rs:1:34
+  |
+1 | use node115_vault_weight_update::reserve::resize_index;
+  |                                  ^^^^^^^ could not find `reserve` in `node115_vault_weight_update`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.

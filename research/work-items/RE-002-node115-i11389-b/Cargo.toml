@@ -1,0 +1,17 @@
+[package]
+name = "idna-location-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[lib]
+path = "probe.rs"
+
+[dependencies]
+idna = "=1.0.3"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1

@@ -1,0 +1,539 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pic"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "try_process_string_tmpl",
+   "start": 64339936,
+   "end": 64340347,
+   "source_offset": 0,
+   "source_body_sha256": "276d158d13554def225eafb21ff3802e9e2c333d925a92361dbf24cdcbdc8c47",
+   "target_body_sha256": "738b771c5893f41f885aec7135d92e326ce2d5591687263f04dcfe4727c11446",
+   "relocations": [
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 326,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 352,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 393,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 401,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 76,
+     "target": "0x3d5e3f0",
+     "role": "in-place collect (from_iter_in_place)"
+    },
+    {
+     "offset": 198,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 223,
+     "target": "0x3d94740",
+     "role": "drop_in_place of the 128-byte element payload"
+    },
+    {
+     "offset": 276,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 318,
+     "target": "0x3d57b80",
+     "role": "drop_in_place of the residual error"
+    },
+    {
+     "offset": 326,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    },
+    {
+     "offset": 352,
+     "target": "0x3d85db0",
+     "role": "drop_in_place of the (String, payload) element"
+    },
+    {
+     "offset": 375,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 393,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 401,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 407,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 411,
+    "raw_equal_bytes": 371,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 367,
+    "equal_non_relocation_bytes": 367,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     76,
+     77,
+     198,
+     199,
+     200,
+     201,
+     223,
+     224,
+     225,
+     276,
+     277,
+     278,
+     279,
+     318,
+     319,
+     320,
+     321,
+     326,
+     327,
+     328,
+     329,
+     352,
+     353,
+     354,
+     375,
+     376,
+     377,
+     378,
+     393,
+     394,
+     395,
+     396,
+     401,
+     402,
+     403,
+     404,
+     407,
+     408,
+     409,
+     410
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "try_process_string",
+   "start": 64340352,
+   "end": 64340691,
+   "source_offset": 411,
+   "source_body_sha256": "f3805efed98c6abbf7e3442f949158cfd17fe11634bb9af06804f4c5ab16b0df",
+   "target_body_sha256": "2aa50f6cd10b2ac65501a64f249221344de3a0d2d459ab6af9ed5a4d904c49cd",
+   "relocations": [
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 321,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 329,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 335,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 76,
+     "target": "0x3d5ccf0",
+     "role": "in-place collect (from_iter_in_place)"
+    },
+    {
+     "offset": 204,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 279,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 321,
+     "target": "0x3d57b80",
+     "role": "drop_in_place of the residual error"
+    },
+    {
+     "offset": 329,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 335,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 339,
+    "raw_equal_bytes": 317,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 315,
+    "equal_non_relocation_bytes": 315,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     76,
+     77,
+     204,
+     205,
+     206,
+     207,
+     279,
+     280,
+     281,
+     282,
+     321,
+     322,
+     323,
+     324,
+     329,
+     330,
+     331,
+     332,
+     335,
+     336,
+     337,
+     338
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "try_process_string_string_u64",
+   "start": 64340704,
+   "end": 64341075,
+   "source_offset": 750,
+   "source_body_sha256": "6a62c92c7121acebc27d73c4e6b99786f46671b6ec10e5c7fdab750f2be7b065",
+   "target_body_sha256": "e6cee16286ccf25dab11db349dcadff691fbb936ad7b3935cd1277ffd0c46d81",
+   "relocations": [
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 100,
+     "target": "0x3db7110",
+     "role": "in-place collect (from_iter)"
+    },
+    {
+     "offset": 228,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 311,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 353,
+     "target": "0x3d57b80",
+     "role": "drop_in_place of the residual error"
+    },
+    {
+     "offset": 361,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 367,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 371,
+    "raw_equal_bytes": 348,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 347,
+    "equal_non_relocation_bytes": 347,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     100,
+     101,
+     102,
+     228,
+     229,
+     230,
+     231,
+     311,
+     312,
+     313,
+     314,
+     353,
+     354,
+     355,
+     356,
+     361,
+     362,
+     363,
+     364,
+     367,
+     368,
+     369,
+     370
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "try_process_string_string",
+   "start": 64341088,
+   "end": 64341447,
+   "source_offset": 1121,
+   "source_body_sha256": "77eea93b60712fe412a3d5f3b5cf06b4db00c58989532b23440fdb4172e12379",
+   "target_body_sha256": "d476a09bc7b01831b2e5084386e06960291851a212eb8ffd4f170e7f6100b775",
+   "relocations": [
+    {
+     "offset": 88,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 88,
+     "target": "0x3dc4670",
+     "role": "in-place collect (from_iter)"
+    },
+    {
+     "offset": 216,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 299,
+     "target": "0x64df4a0",
+     "role": "jemalloc dealloc"
+    },
+    {
+     "offset": 341,
+     "target": "0x3d57b80",
+     "role": "drop_in_place of the residual error"
+    },
+    {
+     "offset": 349,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 355,
+     "target": "0x64df4c0",
+     "role": "panic_in_cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 359,
+    "raw_equal_bytes": 336,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 335,
+    "equal_non_relocation_bytes": 335,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     88,
+     89,
+     90,
+     216,
+     217,
+     218,
+     219,
+     299,
+     300,
+     301,
+     302,
+     341,
+     342,
+     343,
+     344,
+     349,
+     350,
+     351,
+     352,
+     355,
+     356,
+     357,
+     358
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

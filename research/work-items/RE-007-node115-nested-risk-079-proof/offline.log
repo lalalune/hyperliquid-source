@@ -1,0 +1,65 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xebc8ac 0x44831a0+851 insns=242 jumps=33 sha256=31a93f5f461ecf4bc4ebbaf6b3f0df33635cc12af9d36f2cb82f7b1a6cee8b91
+risk 0x44833ee slot=0x64e4ea8 entry=0x4524e40 kind=0 l1/src/qtys/impl_ntl.rs:26:1
+risk 0x4483433 slot=0x64e4ea8 entry=0x4524e40 kind=0 l1/src/qtys/mod.rs:833:1
+risk 0x4483465 slot=0x64e4ea8 entry=0x4524e40 kind=0 l1/src/qtys/impl_sz.rs:9:1
+risk 0x44834b4 slot=0x64e4ea8 entry=0x4524e40 kind=0 l1/src/qtys/impl_sz.rs:9:1
+FDE 0x12aa4d8 0x4524c20+531 insns=108 jumps=14 sha256=16368d80f107f55e52f18d1b7eb320738f19e2f27ce33b00b6d2d942da126eb4
+FDE 0x124ec94 0x3cded00+1177 insns=268 jumps=28 sha256=903a50a7429382cd188a0f74dac131cbfbd7527f70b5411f2e5eaf29bb794465
+insert conversion 0x3cdedcd->0x3dd6300
+insert conversion 0x3cdeee1->0x3888780
+registered ThinLTO object 4156534883ec388b050000000085c07574b90800000031c0f0480fb10d000000000f85bc000000488d0500000000488d0d000000004839c10f82db0000000f10068b46100f1144240889442418400fb6d7488d3500000000488d7c2420488d4c2408e80000000031c9b808000000f0480fb10d000000000f85a90000004883c4385b415ec3488d05000000004889442420488d4424204889442408488d0500000000488d0d000000004c8d0500000000488d54240889fb4889c74989f6be01000000ff15000000004c89f689dfb90800000031c0f0480fb10d000000000f8444ffffff488d050000000089fb4889c7ba00ca9a3b4989f6ff15000000004c89f689df488d0500000000488d0d000000004839c10f8325ffffff488d3d00000000ff1500000000488d3d0000000031f6ff15000000004883c4385b415ec34889c331c9b808000000f0480fb10d0000000075084889dfe800000000488d3d0000000031f6ff1500000000ebe7ff1500000000
++009 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=36 predicted=db8cfd01
++01d PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=9f8cfd01
++02a PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=928cfd01
++031 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-3 predicted=8c8cfd01
++054 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=4 predicted=708cfd01
++063 PLT32 _ZN22node115_overflow_event12adaptive_map24AdaptiveMap$LT$ S=0x3cded00 A=-4 predicted=599e7bff
++073 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=498cfd01
++088 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=348cfd01
++09e PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=36 predicted=468cfd01
++0a5 PC32 anon.a12911c431870b889db24e7916cc43e1.0.llvm.9523997533994 S=0x648f290 A=-4 predicted=a7a3f601
++0ac PC32 anon.a12911c431870b889db24e7916cc43e1.2.llvm.9523997533994 S=0x648f2b8 A=-4 predicted=c8a3f601
++0c4 GOTPCREL _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5 S=0x64df9f0 -> 0x5c87d50 A=-4 predicted=e8aafb01
++0d9 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=e38bfd01
++0e6 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=d68bfd01
++0f9 GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slo S=0x64e0ff0 -> 0x5bb2440 A=-4 predicted=b3c0fb01
++105 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=b78bfd01
++10c PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-3 predicted=b18bfd01
++11c PC32 anon.a12911c431870b889db24e7916cc43e1.5.llvm.9523997533994 S=0x648f4e0 A=-4 predicted=80a5f601
++122 GOTPCREL _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_ S=0x64df520 -> 0x1681da0 A=-4 predicted=baa5fb01
++129 PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=938bfd01
++131 GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_s S=0x64e1000 -> 0x5bb35f0 A=-4 predicted=8bc0fb01
++14c PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=708bfd01
++156 PLT32 _Unwind_Resume S=0x63f0a50 A=-4 predicted=b6baec01
++15d PC32 _ZN22node115_overflow_event14overflow_event6EVENTS17h639ff S=0x64fdb00 A=-4 predicted=5f8bfd01
++165 GOTPCREL _ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_s S=0x64e1000 -> 0x5bb35f0 A=-4 predicted=57c0fb01
++16d GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup S=0x64df4c0 -> 0x1680cab A=-4 predicted=0fa5fb01
+raw unequal 104 fixed 265 predicted 104 matched 369
+FDE 0x12aa518 0x4524e40+369 insns=83 jumps=8 sha256=757524c681b8370fb31aede37a22db604ac1ba162ca15b9160a58647d4707b14
+LSDA 0x33df34 header+sites=ff9b1501104d1abd020067f3010000da020feb0201
++0x4d len=26 pad=+0x13d action=0 calls=['0x4524ea2']
++0x67 len=243 pad=+0x0 action=0 calls=['0x4524f02', '0x4524f37', '0x4524f60', '0x4524f6f', '0x4524f95']
++0x15a len=15 pad=+0x16b action=1 calls=['0x4524fa3']
+0x4524e7e movups xmm0, xmmword ptr [rsi]
+0x4524e81 mov eax, dword ptr [rsi + 0x10]
+0x4524e84 movups xmmword ptr [rsp + 8], xmm0
+0x4524e89 mov dword ptr [rsp + 0x18], eax
+0x4524e8d movzx edx, dil
+0x4524e91 lea rsi, [rip + 0x1fd8c70]
+0x4524e98 lea rdi, [rsp + 0x20]
+0x4524e9d lea rcx, [rsp + 8]
+0x4524ea2 call 0x3cded00
+0x4524f7d mov rbx, rax
+0x4524f80 xor ecx, ecx
+0x4524f82 mov eax, 8
+0x4524f87 lock cmpxchg qword ptr [rip + 0x1fd8b70], rcx
+0x4524f90 jne 0x4524f9a
+0x4524f92 mov rdi, rbx
+0x4524f95 call 0x63f0a50
+0x4524f9a lea rdi, [rip + 0x1fd8b5f]
+0x4524fa1 xor esi, esi
+0x4524fa3 call qword ptr [rip + 0x1fbc057]
+0x4524fa9 jmp 0x4524f92
+0x4524fab call qword ptr [rip + 0x1fba50f]
+rejected 369/369 text flips and LSDA landing 0x4524f7c (aligned ret)

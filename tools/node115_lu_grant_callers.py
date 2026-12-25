@@ -15,8 +15,9 @@ checks the binary digest, the exact FDE bytes, opcode spot checks, ELF
 relocation addends for the GOT slots the census uses, the panic Location,
 the packet hex reference, the packet records, the 66-site esi census
 (every site's xor bytes and rdi-writer bytes, with the site set re-derived
-by an every-position byte scan over .text), and the 58-site mov esi,1
-census (byte scan inside the 26 caller FDE ranges, each site's next
+by an every-position byte scan over .text), the 26 caller FDE ranges
+(each an exact .eh_frame extent, together holding every grant site), and
+the 58-site mov esi,1 census (byte scan inside those ranges, each site's next
 indirect call resolving to a non-grant GOT slot).
 
 Usage: python3 tools/node115_lu_grant_callers.py [binary-path]
@@ -27,6 +28,8 @@ import json
 import struct
 import sys
 from pathlib import Path
+
+from fde_extents import eh_frame_records
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-001-node115-lu-grant-callers"
@@ -64,6 +67,8 @@ def _expect(data, va, want, message):
 def parse_sections(data):
     """Return (sections, rela) where sections maps name -> (addr, offset, size)
     and rela maps r_offset -> addend for R_X86_64_RELATIVE entries."""
+    if type(data) is not bytes:
+        raise ValueError("parse_sections requires exact bytes data")
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         raise ValueError("not a 64-bit little-endian ELF file")
     (e_shoff,) = struct.unpack_from("<Q", data, 0x28)
@@ -183,6 +188,9 @@ def verify(data=None):
     (_ptr, _len, line, col) = struct.unpack_from("<QQII", data, loc_off)
     if (line, col) != (64, 17):
         raise ValueError("panic location changed: 0x649cc08")
+    # the file pointer reads 0 in the image; its relocation names the string
+    if rela.get(0x649CC08) != 0x4402CD:
+        raise ValueError("panic location relocation changed: 0x649cc08")
     msg_off = va_to_off(by_name, 0x9171A2)
     if data[msg_off:msg_off + 20] != b"Out of bounds access":
         raise ValueError("panic message changed")
@@ -202,13 +210,28 @@ def verify(data=None):
             or fde_rec["tail_bytes"] != TAIL_BYTES):
         raise ValueError("Exact FDE changed: records.json disagrees with binary")
 
+    # the 26 caller ranges bound the mov esi,1 search below, so take them
+    # from .eh_frame and not from records.json alone
+    fde_ends = record["census"]["fde_ends"]
+    callers = {(int(s, 16), int(fde_ends[s], 16)) for s in record["census"]["caller_fdes"]}
+    if len(callers) != 26:
+        raise ValueError("caller FDE count changed: %d" % len(callers))
+    missing = callers - {(f["start"], f["end"]) for f in eh_frame_records(data)[1]}
+    if missing:
+        raise ValueError("caller range is not an .eh_frame extent: %#x..%#x" % min(missing))
+
     # 66-site esi census: xor bytes, rdi-writer bytes, and the site set
     rec_sites = record["sites"]
     if len(rec_sites) != 66:
         raise ValueError("site count changed: %d" % len(rec_sites))
     for entry in rec_sites:
         site = int(entry["site"], 16)
+        if not any(start <= site < end for start, end in callers):
+            raise ValueError("site outside the caller FDEs: %s" % entry["site"])
         xor_addr = int(entry["xor_addr"], 16)
+        # the xor directly precedes every call; the one jmp has its own
+        if xor_addr != (0x4FB53DD if site == 0x4FB53E8 else site - 2):
+            raise ValueError("site xor misplaced: %s" % entry["site"])
         if data[TEXT_OFF(xor_addr):TEXT_OFF(xor_addr) + 2] != bytes.fromhex("31f6"):
             raise ValueError("site xor changed: %s" % entry["site"])
         w = int(entry["rdi_writer"], 16)
@@ -226,11 +249,8 @@ def verify(data=None):
         raise ValueError("GOT site set changed vs records.json")
 
     # 58-site mov esi,1 census inside the 26 caller FDE ranges
-    fde_ends = record["census"]["fde_ends"]
     mov_sites = []
-    for fde_s in record["census"]["caller_fdes"]:
-        start = int(fde_s, 16)
-        end = int(fde_ends[fde_s], 16)
+    for start, end in callers:
         blob = data[TEXT_OFF(start):TEXT_OFF(end)]
         i = 0
         while True:

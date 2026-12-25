@@ -13,3 +13,14 @@ lto = "thin"
 # changes as functions are added.
 [profile.release.package.hl_w20_fpl1_l1]
 codegen-units = 256
+
+[patch.crates-io]
+indexmap = { path = "../../../../src/node115-assets/vendor/indexmap-2.5.0" }
+hashbrown = { path = "../../../../src/node115-assets/vendor/hashbrown-0.14.5" }
+equivalent = { path = "../../../../src/node115-assets/vendor/equivalent-1.0.3" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }

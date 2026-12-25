@@ -99,7 +99,7 @@ in the target binary, not placeholders.
 `tools/objectregistry_lifecycle_115.py` models the lifecycle
 (getter -> ctor seeding -> AddLibrary -> clone parent link ->
 dispose order, map-node destroy, weak_ptr release, lock-guard
-unlock). `tests/test_objectregistry_lifecycle_115.py` has 27
+unlock). `tests/test_objectregistry_lifecycle_115.py` has 29
 checks against target-grounded expectations. The map insert in
 the model is a plain binary-tree insert: the binary uses
 std::_Rb_tree with balancing, but the destroy order the model
@@ -119,7 +119,7 @@ regeneration byte-for-byte, every excerpt instruction
 byte-for-byte against the raw binary, spot instructions
 (three random ones, seed 115: 0x61f8ff6, 0x5ff7a7c, 0x61f8242),
 the FDE ranges, the relocation set, the literals, census
-consistency, the semantic records, and the 27 model tests.
+consistency, the semantic records, and the 31 model tests.
 Prints ALL CHECKS PASSED on success.
 
 ## Environment limits
@@ -127,7 +127,7 @@ Prints ALL CHECKS PASSED on success.
 This VM has no cargo/rustc, no git-lfs, no Ghidra/Java, so the
 repo's `make verify` / `make test` / `make catalogue-check`
 gates (which need the Rust toolchain) were not run here; the
-packet's own `verify.py` (including the 27 model tests) is the
+packet's own `verify.py` (including the 31 model tests) is the
 check that ran. The packet is evidence + a Python model, not a
 Rust reconstruction, so it does not touch those gates.
 
@@ -146,3 +146,40 @@ Rust reconstruction, so it does not touch those gates.
   at 0x6509540 before the first getter call: the map is empty
   after static init, and the populating static initializers are
   not pinned.
+
+## Duplicate keys in the lifecycle model (#18047)
+
+The #115 dispose path at `0x61f87a0` walks the nodes of the registry map.
+The old model kept two tree nodes for one indexed key. Destroying that
+tree produced two release and delete sequences for the same key. The
+duplicate test now checks that the first node survives and the second
+weak pointer is never adopted. The distinct-key test still constructs
+both children. These are model checks. They do not establish RB-tree
+balancing or additional matching bytes.
+
+The original replay expected 27 passes after the lifecycle suite had
+grown to 29. It reached the binary and semantic checks, then rejected
+the successful test run. The replay now runs all 29 and the two
+`test_objectregistry_map_duplicate_insert_115.py` cases together.
+
+Offline Linux x86-64 replay against the #115 digest above with
+`python3 -B research/work-items/RE-001-objectregistry-lifecycle-115/verify.py`
+
+```text
+digest ok
+manifest ok (28 files)
+excerpts ok (19 windows)
+spots ok (22)
+frames ok
+relocations ok (20 records)
+literals ok (9)
+census ok (16 rows)
+records ok (census, relocations, callers, vtable, typeinfo, excerpts, model)
+model tests ok (31 tests)
+ALL CHECKS PASSED
+```
+
+## Model update
+
+- `ControlBlock.release_use()` in `tools/objectregistry_lifecycle_115.py` now zeroes both `use` and `weak` counts before calling `_dispose(owner)` and `_destroy()` on the `(1, 1)` fast path, matching `vec-sp-destroy-61f89e0.objdump.txt` `0x61f8a97: movq $0x0, 0x8(%rbp)`.
+- `ControlBlock`, `SharedPtrVector.append()`, and `ObjectRegistry.add_library()` now also match 32-bit dword wrapping on `use`/`weak` counts (`0x61f8a10..0x61f8a55`, `0x61f8f44`), byte-width `selector` gating (`cmpb $0x0,(%rax)` at `0x61f8a44`, `0x61f8f37`, `0x61f8f93`), `MAX_VECTOR_CAPACITY` (`0x7ffffffffffffff` at `0x5ff7964`/`0x5ff7b1c`), and propagation of the creator's 32-bit `%eax` return value across `temp.release()` (`0x61f8f68`, `0x61f9083..0x61f909e`, `0x61f90b3..0x61f90bc`).

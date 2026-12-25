@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-block-hash-43c8b20",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    "KECCAK_ASM_SHA3_absorb#1": "0x64df7c8",
+    "KECCAK_ASM_SHA3_squeeze#1": "0x64df7d0",
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+    "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1": "0x35bf5a0",
+    "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_byE#1": "0x4559810",
+    "_rjem_malloc#1": "0x64df480",
+    "_rjem_sdallocx#1": "0x64df4a0",
+    "anon.147#1": "0x46ea12",
+    "memcpy#1": "0x64df508",
+    "memset#1": "0x64df750"
+  },
+  "callee_facts": {
+    "operands_checked": 10,
+    "digit_pairs_va": "0x46ea12"
+  },
+  "records": [
+    {
+      "id": "node115-evm-block-hash-43c8b20",
+      "label": "HyperEVM EvmDb::block_hash_ref L1Map<U256,B256> lookup, miss hashes the decimal block number (0x43c8b20)",
+      "component": "evm",
+      "start": 71076640,
+      "end": 71077560,
+      "source_offset": 0,
+      "target_body_sha256": "21e5c3cd09e22579f9f20cb55cdb2dbfeed5830689c08b6c013451ec92b28c76",
+      "source_body_sha256": "9a4cbd070b3130880cbd0ecfd82e60d4d658a78ef4ccea8f75ac7eda6433b363",
+      "relocations": [
+        {
+          "offset": 96,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE#1"
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_byE#1"
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.147#1"
+        },
+        {
+          "offset": 569,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy#1"
+        },
+        {
+          "offset": 767,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memset#1"
+        },
+        {
+          "offset": 811,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "KECCAK_ASM_SHA3_absorb#1"
+        },
+        {
+          "offset": 838,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "KECCAK_ASM_SHA3_squeeze#1"
+        },
+        {
+          "offset": 881,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 916,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 920,
+        "raw_equal_bytes": 881,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 880,
+        "equal_non_relocation_bytes": 880,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          96,
+          97,
+          98,
+          99,
+          143,
+          144,
+          145,
+          224,
+          225,
+          226,
+          227,
+          569,
+          570,
+          571,
+          572,
+          596,
+          597,
+          598,
+          599,
+          767,
+          768,
+          769,
+          770,
+          811,
+          812,
+          813,
+          814,
+          838,
+          839,
+          840,
+          841,
+          881,
+          882,
+          883,
+          884,
+          916,
+          917,
+          918,
+          919
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

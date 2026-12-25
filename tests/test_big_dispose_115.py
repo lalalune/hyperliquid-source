@@ -152,6 +152,29 @@ def test_introsort_loop():
           "sort_pairs duplicates")
 
 
+def test_median_to_first_equal_candidates():
+    # 0x5f05404..0x5f05591: with equal candidates the compare order
+    # picks the swapped slot. Slots 1, 8 and 16 hold the candidates;
+    # the old first pair (9, 9) marks the slot that was swapped.
+    for a, b, c, slot in ((1, 1, 1, 8), (2, 2, 1, 8), (1, 1, 2, 1),
+                          (1, 2, 2, 16), (2, 1, 1, 8), (2, 1, 2, 16),
+                          (1, 2, 1, 1), (1, 2, 3, 8), (1, 3, 2, 16),
+                          (2, 3, 1, 1), (2, 1, 3, 1), (3, 1, 2, 16),
+                          (3, 2, 1, 8)):
+        pairs = [(9, 9)] + [(5, i) for i in range(1, 17)]
+        pairs[1], pairs[8], pairs[16] = (a, 0), (b, 0), (c, 0)
+        want = list(pairs)
+        want[0], want[slot] = want[slot], want[0]
+        m._median_to_first(pairs, 0, 8, 17)
+        check(pairs == want, "median of %r swaps slot %d" % ((a, b, c), slot))
+    # Array left by executing the bytes in introsort.txt.
+    pairs = [(9, 9)] + [(1, 0)] * 16
+    m.introsort_loop(pairs, 0, 17, m.depth_limit(17))
+    want = [(1, 0)] * 17
+    want[9] = (9, 9)
+    check(pairs == want, "introsort_loop array with equal candidates")
+
+
 def test_unique_pairs():
     pairs = [(1, 0), (1, 0), (1, 1), (2, 0), (2, 0), (3, 5)]
     check(m.unique_pairs(pairs) == [(1, 0), (1, 1), (2, 0), (3, 5)],
@@ -239,6 +262,30 @@ def test_tree_destroy():
     check(len(trace["freed"]) == 5, "tree_destroy frees five nodes")
     check(all(size == 0x28 for _a, size in trace["freed"]),
           "tree_destroy frees 0x28 each")
+
+
+def test_tree_destroy_deep_child_chain():
+    # A child chain deeper than the interpreter recursion
+    # limit: the recursive _check_tree/tree_destroy died with
+    # RecursionError part-way, leaving the tree half-freed.
+    # The iterative walk frees deepest-first, every node once.
+    depth = 5000
+    mem = m.Memory()
+    nodes = [mem.alloc(0x28) for _ in range(depth)]
+    for parent, child in zip(nodes, nodes[1:]):
+        mem.write_qword(parent + 0x18, child)
+        mem.write_qword(parent + 0x10, 0)
+    mem.write_qword(nodes[-1] + 0x18, 0)
+    mem.write_qword(nodes[-1] + 0x10, 0)
+    check(m._check_tree(mem, nodes[0]) == set(nodes),
+          "deep child chain checks whole")
+    trace = {"freed": [], "tree_frees": []}
+    m.tree_destroy(mem, nodes[0], trace)
+    check(trace["tree_frees"] == nodes[::-1],
+          "deep child chain frees deepest first")
+    check(len(trace["freed"]) == depth
+          and all(size == 0x28 for _a, size in trace["freed"]),
+          "deep child chain frees every node once")
 
 
 def _build_control(mem, state):
@@ -566,6 +613,23 @@ def test_big_dispose_lists_and_vectors():
     check((vec3, 0x20) in trace["freed"], "vec3 freed cap-begin")
 
 
+def test_big_dispose_string_size_wraps():
+    # 0x5f062c3..0x5f062cb: mov 0x20(%rbx),%rax; lea 0x1(%rax),%rsi.
+    mem = m.Memory()
+    control = mem.alloc(m.BIG_CONTROL_SIZE)
+    state = mem.alloc(m.STATE_SIZE)
+    mem.write_qword(control + m.STATE_PTR_OFF, state)
+    sentinel = state + m.STATE_STRING_LIST
+    node = mem.alloc(m.STRING_NODE_SIZE)
+    buf = mem.alloc(0x20)
+    mem.write_qword(sentinel, node)
+    mem.write_qword(node, sentinel)
+    mem.write_qword(node + 0x10, buf)
+    mem.write_qword(node + 0x20, (1 << 64) - 1)
+    trace = m.big_dispose(mem, control, {})
+    check(trace["freed"][0] == (buf, 0), "string size wraps to 0")
+
+
 def test_vtables_and_typeinfo():
     big = m.VTABLE_SLOTS[m.BIG_CONTROL_VTABLE]
     check(big[0x10] == m.BIG_DISPOSE, "big vtable slot 2 is the dispose")
@@ -708,6 +772,35 @@ def test_respelled_memory_fields_refused():
 
 
 
+def test_memory_refusals_never_render_refused_value():
+    # A refused mem / stored field value whose __repr__ raises
+    # must still refuse with the documented ValueError.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("repr exploded")
+
+    try:
+        m.big_dispose(Boom(), 0x1000, {})
+        check(False, "exploding-repr mem refused with ValueError")
+    except ValueError:
+        check(True, "exploding-repr mem refused with ValueError")
+    mem = m.Memory()
+    mem._bytes = Boom()
+    try:
+        m.big_dispose(mem, 0x1000, {})
+        check(False, "exploding-repr Memory field refused")
+    except ValueError:
+        check(True, "exploding-repr Memory field refused")
+    # Normal refusals / intact Memory unchanged.
+    try:
+        m.big_dispose(object(), 0x1000, {})
+        check(False, "non-Memory mem refused")
+    except ValueError:
+        check(True, "non-Memory mem refused")
+    trace = m.big_dispose(m.Memory(), 0x1000, {})
+    check(trace["state_null"] is True, "intact Memory null state")
+
+
 def test_deleted_memory_fields_refused_directly():
     # The entry points preflight via _check_memory, but the Memory
     # methods themselves did not: del mem.live crashed alloc() with
@@ -736,26 +829,173 @@ def test_deleted_memory_fields_refused_directly():
     mem.write_qword(addr, 0x1122334455667788)
     check(mem.read_qword(addr) == 0x1122334455667788, "intact Memory alloc/write/read")
 
+def test_sort_helper_range_spellings():
+    # The public sort helpers take begin/end (and heap/depth)
+    # offsets into the pair array: bool/int-subclass, negative,
+    # or past-the-end offsets have no array spelling. Before the
+    # gate, insertion_sort(first=True) silently left the array
+    # unsorted, first=-2 rotated it, last past the end died with
+    # a raw IndexError mid-mutation, a negative introsort depth
+    # decremented away from the heap fallback, and adjust_heap
+    # with a negative length overwrote a slot.
+    class EvilInt(int):
+        pass
+
+    long_pairs = [(20 - i, 0) for i in range(20)]
+    bad_calls = [
+        lambda p: m.insertion_sort(p, first=True),
+        lambda p: m.insertion_sort(p, first=-2),
+        lambda p: m.insertion_sort(p, last=-1),
+        lambda p: m.insertion_sort(p, last=EvilInt(2)),
+        lambda p: m.insertion_sort(p, last=5),
+        lambda p: m.insertion_sort(p, first=2, last=1),
+        lambda p: m.final_insertion_sort(p, first=False),
+        lambda p: m.introsort_loop(p, 0, len(p), True),
+        lambda p: m.adjust_heap(p, 0, True, 2, (1, 0)),
+        lambda p: m.adjust_heap(p, 0, 0, -1, (1, 0)),
+        lambda p: m.adjust_heap(p, 0, 2, 2, (1, 0)),
+        lambda p: m.adjust_heap(p, -1, 0, 2, (1, 0)),
+    ]
+    for call in bad_calls:
+        pairs = [(3, 0), (2, 0), (1, 0)]
+        try:
+            call(pairs)
+            check(False, "bad sort range refused")
+        except ValueError:
+            check(True, "bad sort range refused")
+        check(pairs == [(3, 0), (2, 0), (1, 0)],
+              "bad sort range refused before mutating")
+    for bad_depth in (True, -1, EvilInt(2)):
+        pairs = list(long_pairs)
+        try:
+            m.introsort_loop(pairs, 0, len(pairs), bad_depth)
+            check(False, "bad introsort depth refused")
+        except ValueError:
+            check(True, "bad introsort depth refused")
+        check(pairs == long_pairs,
+              "bad introsort depth refused before mutating")
+    try:
+        m.insertion_sort(((2, 0), (1, 0)))
+        check(False, "tuple pairs refused")
+    except ValueError:
+        check(True, "tuple pairs refused")
+    # Exact ranges, subranges, and the depth-0 fallback still work.
+    pairs = [(9, 0), (3, 0), (1, 0), (2, 0), (8, 0)]
+    check(m.insertion_sort(pairs, 1, 4)
+          == [(9, 0), (1, 0), (2, 0), (3, 0), (8, 0)],
+          "insertion_sort exact subrange")
+    check(m.introsort_loop(list(long_pairs), 0, 20, 0)
+          == _sorted(long_pairs), "introsort depth-0 still sorts")
+    check(m.sort_pairs([]) == [], "sort_pairs empty still works")
+
+
+def test_big_dispose_reloads_cleanable_next_and_pair_bounds():
+    # 0x61bd115 (cleanable_drain) and 0x5f06445 (big_dispose virtual phase)
+    # read node->next (+0x18) AFTER calling node->fn; 0x5f063ef/0x5f06458/
+    # 0x5f061e7 reload pair begin (+0xc0) and cap (+0xd0) after callbacks.
+    mem = m.Memory()
+    seen_nodes = []
+
+    def head_fn(a1, a2):
+        seen_nodes.append(("head", a1))
+
+    n1 = mem.alloc(m.CLEANABLE_NODE_SIZE)
+    n2 = mem.alloc(m.CLEANABLE_NODE_SIZE)
+    mem.write_qword(n2, 0xD0002)
+    mem.write_qword(n2 + 0x08, 22)
+    mem.write_qword(n2 + 0x10, 0)
+    mem.write_qword(n2 + 0x18, 0)
+
+    def n1_fn(a1, a2):
+        seen_nodes.append(("n1", a1))
+        # Mutate n1->next during the callback; binary reads +0x18 after call.
+        mem.write_qword(n1 + 0x18, n2)
+
+    def n2_fn(a1, a2):
+        seen_nodes.append(("n2", a1))
+
+    mem.write_qword(n1, 0xD0001)
+    mem.write_qword(n1 + 0x08, 11)
+    mem.write_qword(n1 + 0x10, 0)
+    mem.write_qword(n1 + 0x18, 0)
+
+    head = mem.alloc(0x20)
+    mem.write_qword(head, 0xD0000)
+    mem.write_qword(head + 0x08, 1)
+    mem.write_qword(head + 0x10, 0)
+    mem.write_qword(head + 0x18, n1)
+    trace = {"cleanable_calls": [], "freed": [], "cleanable_drain_noop": 0}
+    m.cleanable_drain(mem, head, {0xD0000: head_fn, 0xD0001: n1_fn, 0xD0002: n2_fn}, trace)
+    check(seen_nodes == [("head", 1), ("n1", 11), ("n2", 22)],
+          "cleanable_drain reloads node->next after callback")
+
+    # big_dispose virtual phase: reload +0x18 after node callback and reload
+    # +0xc0/+0xd0 after virtual phase before freeing pair buffer.
+    mem2 = m.Memory()
+    v_calls = []
+    alt_buf = mem2.alloc(0x30)
+
+    def v_n2(a1, a2):
+        v_calls.append(("n2", a1))
+        # Point +0xc0/+0xd0 to alt_buf so 0x5f06458/0x5f061e7 frees alt_buf.
+        mem2.write_qword(state2 + m.STATE_PAIRS_BEGIN, alt_buf)
+        mem2.write_qword(state2 + m.STATE_PAIRS_CAP, alt_buf + 0x30)
+
+    vn2 = mem2.alloc(m.CLEANABLE_NODE_SIZE)
+    mem2.write_qword(vn2, 0xD1002)
+    mem2.write_qword(vn2 + 0x08, 99)
+    mem2.write_qword(vn2 + 0x10, 0)
+    mem2.write_qword(vn2 + 0x18, 0)
+
+    def v_n1(a1, a2):
+        v_calls.append(("n1", a1))
+        mem2.write_qword(vn1 + 0x18, vn2)
+
+    state2 = _build_state(
+        mem2, flag=1, pairs=[],
+        head_fn=0xD1000, head_args=(7, 8),
+        chain=[], strings=[], nodes=[], vectors=(None, None, None))
+    vn1 = mem2.alloc(m.CLEANABLE_NODE_SIZE)
+    mem2.write_qword(vn1, 0xD1001)
+    mem2.write_qword(vn1 + 0x08, 88)
+    mem2.write_qword(vn1 + 0x10, 0)
+    mem2.write_qword(vn1 + 0x18, 0)
+    mem2.write_qword(state2 + m.STATE_CLEANABLE_NEXT, vn1)
+    ctl2 = _build_control(mem2, state2)
+    tr2 = m.big_dispose(mem2, ctl2, {0xD1000: lambda a, b: v_calls.append(("head", a)),
+                                     0xD1001: v_n1, 0xD1002: v_n2})
+    check(v_calls == [("head", 7), ("n1", 88), ("n2", 99)],
+          "big_dispose virtual phase reloads node->next after callback")
+    check((alt_buf, 0x30) in tr2["freed"],
+          "big_dispose reloads +0xc0/+0xd0 after virtual phase before free")
+
+
 def main():
     test_pair_less_and_depth()
+    test_sort_helper_range_spellings()
     test_pair_qword_spellings()
     test_insertion_sort()
     test_adjust_heap()
     test_introsort_loop()
+    test_median_to_first_equal_candidates()
     test_unique_pairs()
     test_cleanable()
     test_tree_destroy()
+    test_tree_destroy_deep_child_chain()
     test_big_dispose_null_state()
     test_big_dispose_flag_clear()
     test_big_dispose_flag_set()
     test_big_dispose_reloads_next_pair()
+    test_big_dispose_reloads_cleanable_next_and_pair_bounds()
     test_big_dispose_flag_set_null_head()
     test_big_dispose_flag_set_empty_pairs()
     test_big_dispose_lists_and_vectors()
+    test_big_dispose_string_size_wraps()
     test_big_dispose_refuses_unresolvable_and_cyclic_shapes()
     test_vtables_and_typeinfo()
     test_deleted_memory_fields_refused()
     test_respelled_memory_fields_refused()
+    test_memory_refusals_never_render_refused_value()
     test_deleted_memory_fields_refused_directly()
     print("all %d checks passed" % CHECKS)
     return 0

@@ -37,3 +37,11 @@ python3 -m unittest tests/test_partial_sibling_bodies_115.py -v
 windows that are still partial. `--register` replaces the rows. Output: [offline.log](offline.log).
 
 Next step: the 491 windows need the right type parameter. Their differing constants give its size.
+
+## Correction of 2026-12-23
+
+`tools/byte_progress.require` now refuses conditions that are not exact bools. `census.py` passed it the
+result tuple of `match(...)` and an `re.Match`, so it stopped with `ValueError: requirement condition must be exact
+bool` on correct records. Every record then raised, edited or not, so the edited-record control passed without
+testing anything. Both conditions are now `is not None`. The stored records, comparison rules and registry rows are
+unchanged and verify again. Before and after are at the end of [offline.log](offline.log).

@@ -418,6 +418,23 @@ fn block_receipts_take_the_block_locator_and_position() {
         let (_, reply) = srv.handle_http_body(body.as_bytes());
         let all: Vec<&str> = v.receipts.iter().map(|(_, out)| want(out)).collect();
         assert_eq!(reply, format!(r#"{{"jsonrpc":"2.0","id":1,"result":[{}]}}"#, all.join(",")), "{}", v.name);
+
+        // The single-receipt poll reads the same block and row by position even when
+        // the row's locator is stale. A different key for that position must still
+        // produce the selected transaction's hash, including on each log.
+        for (index, out) in &v.receipts {
+            let tx = srv.backend.transactions[&tx_hash(*index)].clone();
+            let alias = 0xa0 + *index as u8;
+            srv.backend.transactions.insert([alias; 32], RpcTransaction { hash: [alias; 32], ..tx });
+            for byte in [0x10 + *index as u8, alias] {
+                let body = format!(
+                    r#"{{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x{}"]}}"#,
+                    format!("{byte:02x}").repeat(32)
+                );
+                let (_, reply) = srv.handle_http_body(body.as_bytes());
+                assert_eq!(reply, format!(r#"{{"jsonrpc":"2.0","id":1,"result":{}}}"#, want(out)), "{} #{index}", v.name);
+            }
+        }
         checked += 1;
     }
     assert_eq!(checked, 1);

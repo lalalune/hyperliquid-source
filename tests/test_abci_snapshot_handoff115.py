@@ -83,7 +83,8 @@ class TargetEvidenceTests(unittest.TestCase):
                 raw = probe.read(self.data, self.secs, va, sizes[kind])
                 self.assertEqual(probe.decode_transfer(va, raw, kind), target)
                 damaged = bytearray(raw)
-                damaged[-1] ^= 1
+                # The low displacement byte: a flipped high byte can leave the u64 space.
+                damaged[-1 if kind in ('jcc8', 'jmp8') else -4] ^= 1
                 self.assertNotEqual(probe.decode_transfer(va, damaged, kind), target)
 
     def test_wrong_instruction_form_fails(self):
@@ -390,6 +391,22 @@ class AbciSnapshotHandoffExactStoredFieldsTest(unittest.TestCase):
         for field in ('type', 'address', 'offset', 'size'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 probe.file_range([respell(good, field)], 110, 5)
+
+
+class AbciSnapshotHandoffSurrogateJsonTest(unittest.TestCase):
+    def test_write_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate was written as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'evidence.json'
+            probe.write_json(path, {'a': 'x'})
+            self.assertEqual(path.read_bytes(), b'{\n  "a": "x"\n}\n')
+            for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+                path.unlink(missing_ok=True)
+                with self.assertRaises(ValueError):
+                    probe.write_json(path, bad)
+                self.assertFalse(path.exists())
 
 if __name__ == '__main__':
     unittest.main()

@@ -157,6 +157,12 @@ def supported_node(version):
 def find_node():
     explicit = os.environ.get('REA_NODE')
     if explicit:
+        # A bare executable name is probed through PATH by subprocess, so
+        # resolve it through PATH too: Path('node').resolve() would name
+        # a nonexistent file in the current directory instead, and the
+        # launcher/npm shim would then look beside that wrong path.
+        if os.sep not in explicit and (os.altsep is None or os.altsep not in explicit):
+            explicit = shutil.which(explicit) or explicit
         candidates = [explicit]
     else:
         if 'preferred_node' not in CONFIG:
@@ -196,10 +202,15 @@ def find_java_home(java):
             return None
     else:
         home = executable.parent.parent
+    # A Windows JDK spells its launchers java.exe/javac.exe, and
+    # shutil.which('java') finds java.exe through PATHEXT there, so the
+    # full-JDK check must look for the spelling the selected executable
+    # itself carries or a JDK on PATH is never recognised as JAVA_HOME.
+    suffix = '.exe' if executable.name.lower().endswith('.exe') else ''
     # Java 8 can expose the nested JRE executable even when a full JDK exists.
-    if home.name == 'jre' and (home.parent / 'bin/javac').is_file():
+    if home.name == 'jre' and (home.parent / 'bin' / ('javac' + suffix)).is_file():
         home = home.parent
-    if (home / 'bin/java').is_file() and (home / 'bin/javac').is_file():
+    if (home / 'bin' / ('java' + suffix)).is_file() and (home / 'bin' / ('javac' + suffix)).is_file():
         return home
     return None
 

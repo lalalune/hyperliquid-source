@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p14-jsonrpsee-batch-25be200",
+   "label": "serde_json 1.0.152 value::to_raw_value::<jsonrpsee_types::Response<()>> (jsonrpsee-core 0.26.1 MethodResponse error responses; Response/ErrorObject serialize inlined) (0x25be200)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 39576064,
+   "end": 39578959,
+   "target_body_sha256": "7ee33ae174bffb405f02906a44a495f2c0ac70d66cc787ecc310831b19f846a7",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "6b7246efe439c9f060fdb85a0506198f8b7895c55daf2d2620cdde7d70969aa7"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde 1.0.229, serde_json 1.0.152, itoa 1.0.11) through the RE-002-i11389-jsonrpsee-response-p10 probe (copied as harness-c) plus one serde_json collect_str user (format_args! into to_string) at 16 codegen units, probe package at 4; the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-jsonrpsee-batch-25bed50",
+   "label": "serde_json 1.0.152 value::to_raw_value::<String> (jsonrpsee-core 0.26.1 error data from format!) (0x25bed50)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 39578960,
+   "end": 39579253,
+   "target_body_sha256": "78515223a475f2d6ed5215ed49bad204f3bf10a2289c0ed87cf6ddad79e0a6c3",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 2895,
+    "body_sha256": "00b8ac83d234462d51b028d84d7a129fa433ad8b86f39699a8e6ec2c3be363be"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde 1.0.229, serde_json 1.0.152, itoa 1.0.11) through the RE-002-i11389-jsonrpsee-response-p10 probe (copied as harness-c) plus one serde_json collect_str user (format_args! into to_string) at 16 codegen units, probe package at 4; the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-jsonrpsee-batch-2d110d0",
+   "label": "jsonrpsee-types 0.26.1 <Id as Serialize>::serialize::<&mut serde_json::Serializer<&mut Vec<u8>>> (format_escaped_str inlined, contents out of line; caller to_raw_value::<Response<()>>) (0x2d110d0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 47255760,
+   "end": 47256168,
+   "target_body_sha256": "bc22b40ba25883c89ceeeeec37dcd41fe5c84bbb52684e7ca30f2914c23d6305",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 3188,
+    "body_sha256": "deeecb7b124f1df3b900528f7dc63d4f630303a3a8da03a6b7dbe2b94aabc4f3"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde 1.0.229, serde_json 1.0.152, itoa 1.0.11) through the RE-002-i11389-jsonrpsee-response-p10 probe (copied as harness-c) plus one serde_json collect_str user (format_args! into to_string) at 16 codegen units, probe package at 4; the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-jsonrpsee-batch-2f1b5f0",
+   "label": "hashbrown HashMap::rustc_entry on the jsonrpsee-core 0.26.1 Methods callback map (FxHashMap<&str, MethodCallback>, rustc-hash 2.1.0; caller Methods::verify_and_insert) (0x2f1b5f0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 49395184,
+   "end": 49395931,
+   "target_body_sha256": "4705c3611738050781dea5e0957d127bbe99b0237f5b3c0b584a2ac2e657c990",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 3596,
+    "body_sha256": "8422bacc488d0a3ff9f68ee5798cf4392efcbe887b5bd44797b7207bfef2a41a"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units with dependencies at 16 (harness-b); the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-jsonrpsee-batch-2f1b8e0",
+   "label": "hashbrown HashMap::contains_key::<str> on the jsonrpsee-core 0.26.1 Methods callback map (FxHashMap<&str, MethodCallback>, rustc-hash 2.1.0; caller Methods::verify_method_name) (0x2f1b8e0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 49395936,
+   "end": 49396545,
+   "target_body_sha256": "90018ac04a9064dd7ecc2d75fea6f66a9225a5676b669924a5d62dc747d5b3e0",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 4343,
+    "body_sha256": "ea0aa3483d8804ec2c96951f345aa55708338f7ef5ef006416f7aa282843c2c6"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units with dependencies at 16 (harness-b); the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-jsonrpsee-batch-2f1c480",
+   "label": "serde_core 1.0.228 SerializeMap::serialize_entry::<str, jsonrpsee_types::params::Id> for serde_json Compound<&mut Vec<u8>, CompactFormatter> (Id::serialize inlined; the id field of jsonrpsee Response) (0x2f1c480)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 49398912,
+   "end": 49399306,
+   "target_body_sha256": "1d4fcfecec1b86c599196c5d5b7c44d58c10326689f34c1753c639b3f75e74c2",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 4952,
+    "body_sha256": "840f751530090d449a67934a60047895237a12e9bb76be35e900b2a97a5e1269"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units (harness); the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-jsonrpsee-batch-2f1cec0",
+   "label": "jsonrpsee-core 0.26.1 BatchResponseBuilder::append [callee size differs at +0x95] (0x2f1cec0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 49401536,
+   "end": 49402531,
+   "target_body_sha256": "710527ac677be0ce40aa2af2cac3a5f463ee908f6569031e8d549b0e88766a69",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/bodies.bin",
+    "encoding": "binary",
+    "offset": 5346,
+    "body_sha256": "61eacbeafd7974ee2981b9b9773bcae18be632b021b9896e2182e811b0a8844a"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units (harness); the probe call sites are a build device",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/records.json",
+    "pointer": [
+     "records",
+     6,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

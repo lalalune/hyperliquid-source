@@ -1,0 +1,172 @@
+{
+ "work_item": "RE-012-i3921-annotation-brief-2f05140",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=8",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-annotation-brief-2f05140/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-annotation-brief-2f05140/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "e0195714e05da8033259fd418cb5fd041851ec31c58201a33b5da5ee76fd9cc5",
+ "sources": {
+  "research/work-items/RE-012-i3921-annotation-brief-2f05140/harness/state.rs": "258b04f8a77766fa69c34427c6c868dc6452e3903b499420e570f20ae8fa084b",
+  "research/work-items/RE-012-i3921-annotation-brief-2f05140/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 49303872,
+   "end": 49304211,
+   "symbol": "_ZN5state10Annotation5brief17h20f1e2b4374930cfE",
+   "source_offset": 0,
+   "target_sha256": "a37077812e3a646df707d2c7722aeb2c5075d336e39fff3b4ecf2f117da55626",
+   "source_body_sha256": "e0195714e05da8033259fd418cb5fd041851ec31c58201a33b5da5ee76fd9cc5",
+   "relocations": [
+    {
+     "offset": 39,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "constant": null
+    },
+    {
+     "offset": 66,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "constant": null
+    },
+    {
+     "offset": 131,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "constant": null
+    },
+    {
+     "offset": 156,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "constant": null
+    },
+    {
+     "offset": 183,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h795fbf8ca4f43637E",
+     "constant": null
+    },
+    {
+     "offset": 257,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "constant": null
+    },
+    {
+     "offset": 271,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "constant": null
+    },
+    {
+     "offset": 308,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 327,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 335,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105772160,
+    105772296,
+    105772160,
+    105772296,
+    49194768,
+    105772184,
+    105772184,
+    105772192,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 339,
+    "raw_equal_bytes": 299,
+    "relocation_bytes": 40,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

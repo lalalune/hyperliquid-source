@@ -1,17 +1,21 @@
 use node115_base::runtime_utils::{FileModTimeTracker, TrackedFile};
 use node115_base::time::{from_unix_millis, modified_time};
 use std::fs::{self, File};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 struct Fixture(String);
 
 impl Fixture {
     fn new() -> Self {
+        // Two concurrent tests can observe the same system clock tick.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let index = NEXT.fetch_add(1, Ordering::Relaxed);
         let nonce = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let path = std::env::temp_dir().join(format!("mtime-{}-{nonce}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("mtime-{}-{nonce}-{index}", std::process::id()));
         Self(path.to_str().unwrap().to_owned())
     }
 

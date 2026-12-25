@@ -59,8 +59,9 @@ def make_handle(**overrides):
 
 
 def make_fallback_obj(**overrides):
-    obj = {"key": bytearray(64), "key_size": 0, "flags": 0,
-           "klen28": 0, "hashes": [], "hash_slack": 0}
+    # A 12-byte header: 8 bytes, then the dword counter at +8.
+    obj = {"key": bytearray(64), "key_size": 12, "flags": 0,
+           "klen28": 0, "hashes": []}
     obj.update(overrides)
     return obj
 
@@ -276,11 +277,11 @@ def test_fallback_append_and_hash():
     fallback(out, obj, 3, arg4, arg5, stub_hash64)
     assert out == Status(0, 0, None)
     assert obj["flags"] == 2
-    # The setter bumps the size by 1 first, so the byte at the
-    # old size index is the stale buffer byte (0 here), then
-    # the leading 5, varint(3), varint(1), "K", varint(1), "V".
+    # The setter stores counter + 1 in the dword at key + 8
+    # (0x5fbbc34/0x5fbbc38); the append starts at the string's
+    # size: the leading 5, varint(3), varint(1), "K", varint(1), "V".
     assert bytes(obj["key"][:obj["key_size"]]) == (
-        b"\x00\x05\x03\x01K\x01V")
+        b"\x00" * 8 + b"\x01\x00\x00\x00" + b"\x05\x03\x01K\x01V")
     assert len(obj["hashes"]) == 1
     expected = stub_hash64(b"K", 1, FALLBACK_HASH_SEEDS[0])
     expected ^= stub_hash64(b"V", 1, FALLBACK_HASH_SEEDS[1])
@@ -295,7 +296,7 @@ def test_fallback_arg3_zero_and_rollback():
     obj = make_fallback_obj()
     fallback(out, obj, 0, {"data": b"K", "len8": 1},
              {"data": b"V", "len8": 1}, stub_hash64)
-    assert bytes(obj["key"][:obj["key_size"]]) == b"\x00\x01\x01K\x01V"
+    assert bytes(obj["key"][12:obj["key_size"]]) == b"\x01\x01K\x01V"
     # A maximum length of 2: the built key exceeds it, so the
     # append rolls back and reports Aborted(MemoryLimit).
     obj = make_fallback_obj(klen28=2)
@@ -303,13 +304,58 @@ def test_fallback_arg3_zero_and_rollback():
              {"data": b"V", "len8": 1}, stub_hash64)
     assert out.code == ABORTED_MEMORY_LIMIT and out.code2 == 0
     assert out.msg is None
-    assert obj["key_size"] == 0 and obj["hashes"] == []
+    assert obj["key_size"] == 12 and obj["hashes"] == []
+    assert obj["key"][8:12] == bytes(4)
     assert obj["flags"] == 0
     # A zero maximum disables the check; a large one keeps it.
     obj = make_fallback_obj(klen28=0)
     fallback(out, obj, 3, {"data": b"K", "len8": 1},
              {"data": b"V", "len8": 1}, stub_hash64)
-    assert out == Status(0, 0, None) and obj["key_size"] == 7
+    assert out == Status(0, 0, None) and obj["key_size"] == 18
+
+
+def test_fallback_counter_is_not_the_string_size():
+    # The getter 0x5fbb004/0x5fbb008 loads the dword at
+    # *(obj+0x40) + 8, while append and the +0x28 check use the
+    # string size at obj+0x48 (0x5fbee5d, 0x5fbebd3).
+    header = b"SEQUENCE" + (2).to_bytes(4, "little")
+    arg4 = {"data": b"K", "len8": 1}
+    arg5 = {"data": b"V", "len8": 1}
+
+    def make(**overrides):
+        return make_fallback_obj(
+            key=bytearray(header + b"old" + b"\xEE" * 32), key_size=15,
+            hashes=[11, 22], **overrides)
+
+    obj = make()
+    out = fallback(Status(), obj, 0, arg4, arg5, stub_hash64)
+    assert out == Status(0, 0, None)
+    assert bytes(obj["key"][:obj["key_size"]]) == (
+        b"SEQUENCE\x03\x00\x00\x00old\x01\x01K\x01V")
+    assert len(obj["hashes"]) == 3
+    # Rollback: size and counter are restored separately, and the
+    # vector is cut to the counter (0x5fbec29), not to the size.
+    obj = make(klen28=16, flags=4)
+    out = fallback(Status(), obj, 0, arg4, arg5, stub_hash64)
+    assert out.code == ABORTED_MEMORY_LIMIT
+    assert obj["key_size"] == 15 and obj["key"][:12] == header
+    assert obj["hashes"] == [11, 22] and obj["flags"] == 4
+    # A shorter vector is zero-filled up to it (0x5fbec60).
+    obj = make(klen28=16)
+    obj["hashes"] = []
+    fallback(Status(), obj, 0, arg4, arg5, stub_hash64)
+    assert len(obj["hashes"]) == 2 and obj["hashes"][1] == 0
+
+
+def test_fallback_null_hash_vector_and_dword_arg3():
+    # 0x5fbef47 test %r15,%r15 / je: a null +0x30 skips the hash.
+    obj = make_fallback_obj(hashes=None)
+    arg4 = {"data": b"K", "len8": 1}
+    arg5 = {"data": b"V", "len8": 1}
+    out = fallback(Status(), obj, 1 << 32, arg4, arg5, stub_hash64)
+    assert out == Status(0, 0, None) and obj["hashes"] is None
+    # arg3 is a dword (0x5fbedf2, test %r14d,%r14d at 0x5fbee27).
+    assert bytes(obj["key"][12:obj["key_size"]]) == b"\x01\x01K\x01V"
 
 
 # --- sibling write ------------------------------------------------------
@@ -395,6 +441,20 @@ def test_sibling_insert_paths():
     sibling_write(out, handle, 7, 0x2A, {"data": b"K", "len8": 1},
                   {"data": b"VW", "len8": 2}, None, slots)
     assert len(inserted) == 3
+    # 0x5f0f3e8 saves the key slice in %r13 and 0x5f0f5a3 passes it
+    # to the insert, not the lookup key built at 0x5f0f42b.
+    assert [a[4] for a in inserted] == [{"data": b"K", "len8": 1}] * 3
+
+
+def test_sibling_resolve_gets_the_key_slice():
+    # mov %r13,%rdx at 0x5f0f7cb and at 0x5f0f86e.
+    key = {"data": b"K", "len8": 1}
+    for arg7 in (None, [0x1234]):
+        seen = []
+        slots = _sibling_slots(resolve=lambda *a: seen.append(a))
+        sibling_write(Status(), make_handle(), 7, 0x2A, key,
+                      {"data": b"V", "len8": 1}, arg7, slots)
+        assert len(seen) == 1 and seen[0][2] is key
 
 
 def test_sibling_arg7_none_skips_fold():
@@ -457,6 +517,30 @@ def test_post_hook_limits():
     assert flushed == []  # the check fails: no flush
 
 
+def test_post_hook_total_wraps_at_64_bits():
+    # 0x5fb6b54/0x5fb6b57/0x5fb6b5f add in 64-bit registers and
+    # 0x5fb6b62 compares the wrapped sum: 2**64 + 3 is 3 < 10.
+    p = {"field_5f8": 10, "field_8f0": object(), "field_8f1": 0,
+         "state_8e8": {"f_a50": 1, "f_a58": 2, "f_a00": 1}}
+    flushed = []
+    slots = {"slot30": lambda: p, "check_fn": lambda o: True,
+             "size_fn": lambda o, t: 1,
+             "slot78": lambda o: (1 << 64) - 1 if o == 1 else 2,
+             "flush": lambda o, a: flushed.append("x")}
+    post_hook(make_owner(f20=object()), slots)
+    assert flushed == [] and p["field_8f1"] == 0
+    p["field_5f8"] = 3
+    post_hook(make_owner(f20=object()), slots)
+    assert flushed == ["x"]
+
+
+def test_status_self_move_is_a_no_op():
+    # 0x5fb71b0 cmp %rsi,%rdi / je 0x5fb7218.
+    status = Status(4, 0, "kept")
+    assert status_move(status, status) is status
+    assert status == Status(4, 0, "kept")
+
+
 # --- dispatcher ---------------------------------------------------------
 
 def _call(owner, slots, arg3=3, direct=1, arg7=None):
@@ -472,7 +556,37 @@ def test_dispatcher_closed_path():
     out = _call(owner, base_slots())
     assert out == Status(0, 0, None)
     # The delegate ran: the key string grew by the fallback.
-    assert owner["a0"]["key_size"] == 7
+    assert owner["a0"]["key_size"] == 18
+
+
+def test_dispatcher_zero_qword_pointers_are_null():
+    # owner+0xa0: test %rsi,%rsi at 0x5fc6837, 0x5fc686b, 0x5fc62c2;
+    # handle+0x40: cmpq $0x0 at 0x5fc6217.
+    for null in (0, 1 << 64):
+        handle = make_handle(slot40=null)
+        seen = []
+        slots = base_slots(
+            slot20=lambda: handle,
+            sibling_write=lambda out, *a: seen.append("sibling"),
+            record_write=lambda out, *a: seen.append("record"))
+        owner = make_owner(b1=1, a0=null)
+        assert _call(owner, slots) == Status(0, 0, None)
+        assert seen == ["sibling"] and owner["count8"] == 8
+        owner = make_owner(a0=null, f28=1)
+        assert _call(owner, base_slots(slot10=lambda: False)) == Status()
+        assert owner["count8"] == 8
+
+
+def test_dispatcher_compares_the_status_code_byte():
+    # movzbl -0x1a0(%rbp),%ebx / cmp $0xd,%bl at 0x5fc6283/0x5fc628a:
+    # a subcode at +1 does not hide code 0x0d.
+    handle = make_handle(slot40=None)
+    owner = make_owner(b0=1)
+    slots = base_slots(
+        slot20=lambda: handle,
+        sibling_write=lambda out, *a: setattr(out, "code", 0x10D))
+    assert _call(owner, slots).code == 0x10D
+    assert owner["count8"] == 8
 
 
 def test_dispatcher_closed_without_delegate_falls_to_validate():
@@ -610,6 +724,65 @@ def test_dispatcher_produce_default_code_3():
     assert out == Status(3, 0, None)
 
 
+def _produce_slots(handle, **overrides):
+    return base_slots(
+        slot20=lambda: handle,
+        record_write=lambda out, *a: setattr(out, "code", 1), **overrides)
+
+
+def test_produce_slot28_runs_before_the_default_code_3():
+    # 0x5fc64fb call *0x28 precedes the +0x40 / +0x30 tests at
+    # 0x5fc6520 and 0x5fc6525.
+    for fields in ({"f40": None}, {"f40": object(), "f30": 5}):
+        calls = []
+        slots = _produce_slots(
+            make_handle(slot40=object()), slot18=lambda: 5,
+            slot28=lambda opts: calls.append("slot28"),
+            slot3e8=lambda f40: calls.append("slot3e8"),
+            slot_e8=lambda *a: calls.append("slot_e8"))
+        assert _call(make_owner(**fields), slots) == Status(3, 0, None)
+        assert calls == ["slot28"]
+
+
+def test_produce_other_returns_do_not_insert():
+    # cmp $0x1 / je, cmp $0x2 / je at 0x5fc6baf..0x5fc6bbb, then
+    # 0x5fc6bc1: only 1 and 2 re-insert.
+    for value, inserts in ((0, 0), (1, 1), (2, 1), (3, 0), (-1, 0)):
+        inserted = []
+        slots = _produce_slots(
+            make_handle(slot40=object()),
+            slot40_fn=lambda *a, value=value: value,
+            record_insert=lambda *a: inserted.append(a))
+        assert _call(make_owner(f40=object()), slots) == Status(0, 0, None)
+        assert len(inserted) == inserts, value
+
+
+def test_produce_out_strings_are_read_after_the_calls():
+    # Slot 0xe8 fills the key-slot string (loaded at 0x5fc6b53 /
+    # 0x5fc6b5a) and the +0x40 function fills str_a (loaded at
+    # 0x5fc6d9f / 0x5fc6da6).
+    seen = {}
+
+    def slot_e8(f40, req, p, a4, key_slot):
+        key_slot += b"stored"
+        return Status(0, 0, None)
+
+    def merge(string, size, a5, str_a):
+        seen["fn"] = (bytes(string), size)
+        str_a += b"merged!"
+        return seen["ret"]
+
+    slots = _produce_slots(
+        make_handle(slot40=object()), slot_e8=slot_e8, slot40_fn=merge,
+        record_insert=lambda *a: seen.update(value=a[5]))
+    for ret, expected in ((1, {"string": b"stored", "int": 6}),
+                          (2, {"string": b"merged!", "int": 7})):
+        seen["ret"] = ret
+        _call(make_owner(f40=object()), slots)
+        assert seen["fn"] == (b"stored", 6)
+        assert seen["value"] == expected
+
+
 def test_dispatcher_produce_reinsert_type_2():
     owner = make_owner(f40=object())
     handle = make_handle(slot40=object(), slot50=object())
@@ -633,7 +806,7 @@ def test_dispatcher_produce_reinsert_type_2():
 
 
 def test_dispatcher_fresh_handle_hashmap_and_map():
-    owner = make_owner(f101=0, f102=0, f48=1, f49=0)
+    owner = make_owner(f101=1, f102=0, f48=1, f49=0)
     handle = make_handle(flag31=0)
     seen = {}
     slots = base_slots(
@@ -645,7 +818,9 @@ def test_dispatcher_fresh_handle_hashmap_and_map():
     assert out == Status(0, 0, None)
     assert owner["f102"] == 1 and owner["f49"] == 1
     assert seen["insert"][2] is not None  # the hashmap value cell
-    assert seen["insert"][1] == 0  # the new map node's value
+    # The new map node is passed (its +0x28 value address).
+    assert seen["insert"][1] is owner["map70"].entries[0x1000]
+    assert seen["insert"][0] == 1
     # A second call reuses the same hashmap cell and map node.
     out = _call(owner, slots)
     assert seen["insert"][2] is not None
@@ -653,7 +828,9 @@ def test_dispatcher_fresh_handle_hashmap_and_map():
 
 
 def test_dispatcher_fresh_handle_skips_hashmap_and_map():
-    owner = make_owner(f101=1, f48=0)
+    # cmpb $0x0,0x101(%rbx) / je 0x5fc6820: a clear byte skips the
+    # hashmap. A set +0x49 with +0x48 clear still passes flag 0.
+    owner = make_owner(f101=0, f48=0, f49=1)
     handle = make_handle(flag31=0)
     seen = {}
     slots = base_slots(
@@ -664,16 +841,26 @@ def test_dispatcher_fresh_handle_skips_hashmap_and_map():
     owner["b0"] = 1
     out = _call(owner, slots)
     assert out.code == 0x0D and owner["count8"] == 8
-    assert seen["insert"] == (0, 0x28, None)  # no map node: 0x28
+    # 0x5fc6960 xor %ebx,%ebx / jmp 0x5fc6745 skips the add $0x28 at
+    # 0x5fc6741, so the node argument is null.
+    assert seen["insert"] == (0, None, None)
+    assert owner["f102"] == 0 and owner["hashmap110"].size == 0
 
 
 def test_dispatcher_on_complete_and_digest():
-    owner = make_owner()
+    # 0x5fc65c0..0x5fc65db is reached from the produce path only and
+    # rejoins the shared tail (tag bump) at 0x5fc65f7.
     seen = []
+    owner = make_owner()
     slots = base_slots(slot20=lambda: make_handle(),
                        on_complete=lambda arg: seen.append(arg))
-    out = _call(owner, slots)
-    assert out == Status(0, 0, None) and seen == [3]
+    assert _call(owner, slots) == Status(0, 0, None) and seen == []
+    owner = make_owner(f40=object())
+    slots = _produce_slots(
+        make_handle(slot40=object()),
+        on_complete=lambda arg: seen.append((arg, owner["count8"])))
+    assert _call(owner, slots) == Status(0, 0, None)
+    assert seen == [(3, 7)] and owner["count8"] == 8
     assert DIGEST.startswith("a6e2897c")
 
 
@@ -696,6 +883,58 @@ def test_strdup_buffer_subclass_spelling_refused():
             raise AssertionError("buffer subclass spelling accepted")
         assert slot == [None]
     assert strdup_into([None], bytearray(b"hello")) == [b"hello"]
+
+
+def test_sibling_validate_receives_updated_record():
+    # 0x5f0f684/0x5f0f6e6 overwrite the record buffer in place before
+    # 0x5f0f818 calls validate(out, handle, %r15, value_end): validate
+    # must inspect new_record (with the updated varint and value bytes),
+    # not the stale pre-update record.
+    handle = make_handle(slot50=object())
+    seen = {}
+    slots = _sibling_slots(
+        validate=lambda out, h, rec, hi, val, ve: seen.update(
+            rec=rec, value_end=ve))
+    sibling_write(Status(), handle, 7, 0x2A, {"data": b"K", "len8": 1},
+                  {"data": b"W", "len8": 1}, [0x1234], slots)
+    assert seen["rec"] == handle["record"]
+    assert seen["rec"][:seen["value_end"]].endswith(b"\x01W")
+
+    # Shrinking from a 2-byte varint value length (130) to a 1-byte
+    # varint (2): validate's slice rec[:value_end] must end with the
+    # re-encoded length prefix and new value bytes, not stale bytes.
+    big_record = (bytes([11]) + b"PAY" + (0x2A).to_bytes(8, "little")
+                  + varint_encode(130) + b"A" * 130)
+    handle2 = make_handle()
+    seen2 = {}
+    slots2 = _sibling_slots(
+        product1_slot18=lambda _: big_record,
+        validate=lambda out, h, rec, hi, val, ve: seen2.update(
+            rec=rec, value_end=ve))
+    sibling_write(Status(), handle2, 7, 0x2A, {"data": b"K", "len8": 1},
+                  {"data": b"XY", "len8": 2}, [0x1234], slots2)
+    assert seen2["rec"] == handle2["record"]
+    assert seen2["rec"][:seen2["value_end"]].endswith(b"\x02XY")
+
+
+def test_sibling_rejects_truncated_record_payload():
+    # Key length < 8 (would slice payload[length - 8:length] with a
+    # negative index) or declared length extending past the record bytes
+    # must raise ValueError instead of fabricating a trailer.
+    for bad_record in (
+        bytes([5]) + b"ABCDE" + varint_encode(1) + b"V",
+        bytes([0]) + b"\x01V",
+        bytes([20]) + b"short",
+    ):
+        slots = _sibling_slots(product1_slot18=lambda _: bad_record)
+        try:
+            sibling_write(Status(), make_handle(), 7, 0x2A,
+                          {"data": b"K", "len8": 1},
+                          {"data": b"V", "len8": 1}, None, slots)
+        except ValueError as exc:
+            assert str(exc) == "truncated record payload"
+        else:
+            raise AssertionError("truncated record accepted: %r" % (bad_record,))
 
 
 if __name__ == "__main__":

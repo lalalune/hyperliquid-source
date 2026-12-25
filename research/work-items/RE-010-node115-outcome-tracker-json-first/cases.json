@@ -1,0 +1,90 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "fam_a_decode_bin",
+   "flags": [],
+   "units": 4,
+   "cargo": [
+    "--no-default-features",
+    "--features",
+    "json queue solo"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 #3919: JSON reader of OutcomeTracker, copy 0x1f0e470",
+  "issues": "#3919",
+  "notes": "Question: the node has two JSON readers of `OutcomeTracker`. The copy at 0x40de060 was rebuilt by\n[RE-009-node115-abci-exchange-misc-json](../RE-009-node115-abci-exchange-misc-json/). The same source gave 17,374 bytes\ninstead of 17,294 for the copy at 0x1f0e470. What separates them?\n\nThe function reads one record from a JSON object or a JSON array (`serde_json` string reader, `deserialize_struct` with the\nderived visitor inlined). It has 21 fields; an absent `mdod`, `mnd`, `mao`, `mnao` or `mnaq` becomes 50, 20, 100, 1000 or 1000,\nother optional fields become zero, false or empty. A repeated field and a missing `nou`, `nqu`, `mdo`, `utd`, `tto` or `ots`\nare errors. Callers: 0x1d70160 (next list element) and the `SpotMeta` reader 0x1e54850.\n\n## Observed in the node\n\n* 0x1f101b8..0x1f1024b, the exit after an error: the iterator of the token set `utd` is built in place and the loop over\n  `IntoIter::dying_next` (0x2444c50) is inlined. The template map is dropped by a call to `BTreeMap::drop` (0x247d030) at\n  0x1f102d9. In 0x40de060 it is the other way round.\n* The drop of the 160-byte buckets of `ots` (0x2328950) has no landing pad in this caller, and the vector drop 0x1da35f0\n  is 40 bytes without one. The caller knew that the element drop cannot unwind.\n\n## What made it match\n\n* The by-value consumers of the maps: the token set, the user set and the deployer map have one, the template map has none.\n* The record is read in a small crate of its own (`solo` in `harness/b/src/main.rs`), built with 4 codegen units. `Vec::drop`\n  is then compiled in the unit that also holds `RawVec::drop`, and is marked as not unwinding before the link. With the\n  record in the library crate none of the tried unit counts (1 to 8, 10, 12, 14, 16, 24) gives this. In the small crate 4 units match; 2, 3, 6, 8, 12 and\n  16 do not.\n\nThese are build devices: extra by-value consumers, a second crate and a unit count, found by comparison. They say nothing\nabout the node's own callers or crates. The harness is a copy of the MIT\n[order harness](../RE-008-fam-a-order-decoders/state/) with the edits of RE-009-node115-abci-exchange-misc-json. Field names come\nfrom the node's texts. Field types and the names of generic arguments are inferred from layout and callees.\n\n## Verifier\n\n`verify.py` is the shared template with one change. The empty hash table (32 bytes at 0x6422a30) is an unnamed constant that the\nreader loads in two halves. The template names the place of each load, so the second half looked like another object. Here an\nunnamed relocated constant, which has a section of its own, is compared by the start of that section. All seven fields lead to\n0x6422a30, and each is still checked against the one bound address."
+ },
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d75420",
+  "^_RINvNvXs9_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9MapAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9MapAccess13next_key_seed12has_next_keyNtNtBa_4read7StrReadECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1db9350",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_RINvXNvXNvNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip3sn_1__NtB8_14OutcomeTrackerNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB3_14___FieldVisitorNtB1i_7Visitor9visit_strNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x27478b0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE12ignore_valueCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d75560",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXs1m_NtB1j_5implsINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetpENtB1j_11Deserialize11deserialize10SeqVisitorNtCs[0-9A-Za-z]+_12fam_a_decode5TokenEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e2f110",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip3sl_1__NtB2t_15TemplateTrackerNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1f98d40",
+  "^_RINvXs3_NtCs[0-9A-Za-z]+_10serde_core2deINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDatadENtB6_15DeserializeSeed11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB20_4read7StrReadEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e24050",
+  "^_RINvXs8_Cs[0-9A-Za-z]+_12fam_a_decodeINtB6_5L1MapNtB6_4UserNtNtB6_11oracle_hip320OutcomeDeployerStateENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2E_4read7StrReadEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2d95a40",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer16deserialize_boolNtNtB1j_5impls11BoolVisitorECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e3e5e0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCs[0-9A-Za-z]+_12fam_a_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2t_5TokenNtB2r_7OutcomeNtNtNtCs[0-9A-Za-z]+_3std4hash6random11RandomStateEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e29360",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCs[0-9A-Za-z]+_12fam_a_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2r_8QuestionNtB2r_12QuestionSpecNtNtNtCs[0-9A-Za-z]+_3std4hash6random11RandomStateEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e30740",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtB15_8QuestionNtB15_12QuestionSpecEEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1da4920",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCs[0-9A-Za-z]+_12fam_a_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2r_7OutcomeNtB2r_8QuestionNtNtNtCs[0-9A-Za-z]+_3std4hash6random11RandomStateEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e349a0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCs[0-9A-Za-z]+_12fam_a_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2r_7OutcomeNtB2r_11OutcomeSpecNtNtNtCs[0-9A-Za-z]+_3std4hash6random11RandomStateEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1e3abf0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_u64NtNvXs17_NtB1j_5implsyNtB1j_11Deserialize11deserialize16PrimitiveVisitorECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d77620",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_u64NtNvXs1a_NtB1j_5implsjNtB1j_11Deserialize11deserialize16PrimitiveVisitorECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d77620",
+  "^_RINvNvXs7_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9SeqAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1dbe700",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5error9ErrorCodeECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1daeb80",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB6_7Display3fmtCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x24a7c50",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2e31fb0",
+  "^_RNvYNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error14invalid_lengthCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2cf1300",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvXso_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_12fam_a_decode4exch7OutcomeNtB1e_11OutcomeSpecEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2328950",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_12fam_a_decode5TokenNtNtB7_7set_val9SetValZSTE10dying_nextCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2444c50",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs[0-9A-Za-z]+_12fam_a_decode4UserNtNtB16_11oracle_hip320OutcomeDeployerStateENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x246ea90",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCs[0-9A-Za-z]+_12fam_a_decode4UserNtNtB17_11oracle_hip320OutcomeDeployerStateEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x24fd440",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_12fam_a_decode5votes10TemplateIdNtNtB18_11oracle_hip38TemplateENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x247d030",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtNtCs[0-9A-Za-z]+_12fam_a_decode5votes10TemplateIdNtNtB19_11oracle_hip38TemplateEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x24fa790",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d77b70",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip314OutcomeTrackerECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1db4b60",
+  "^_RINvMs2_NtNtCs[0-9A-Za-z]+_3std6thread5localINtB6_8LocalKeyINtNtCs[0-9A-Za-z]+_4core4cell4CellTyyEEE4withNCNvMNtNtBa_4hash6randomNtB1I_11RandomState3new0B21_ECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x29af3c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtBJ_7OutcomeNtBJ_8QuestionEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d97ea0",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs[0-9A-Za-z]+_12fam_a_decode5TokenNtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2476150",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_12fam_a_decode5L1MapNtBJ_4UserNtNtBJ_11oracle_hip320OutcomeDeployerStateEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1da32e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip315TemplateTrackerECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1db51a0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementbECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d708b0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementyECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d6e4e0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip315TemplateTrackerECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d6fef0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE17peek_invalid_typeCs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d76fd0",
+  "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x2cf8390",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtCs[0-9A-Za-z]+_12fam_a_decode5L1MapNtB24_4UserNtNtB24_11oracle_hip320OutcomeDeployerStateEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d70d50",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetNtCs[0-9A-Za-z]+_12fam_a_decode5TokenEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d71c60",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtB26_5TokenNtB24_7OutcomeEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d6fbd0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtB24_7OutcomeNtB24_8QuestionEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d6def0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtB24_7OutcomeNtB24_11OutcomeSpecEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d6e9d0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtB24_8QuestionNtB24_12QuestionSpecEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d71410",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtBJ_7OutcomeNtBJ_11OutcomeSpecEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1da0f90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip314OutcomeTrackerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1d9c370",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_12fam_a_decode4exch7OutcomeNtB1M_11OutcomeSpecEEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1da35f0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_12fam_a_decode4exch6SeqMapNtBJ_8QuestionNtBJ_12QuestionSpecEECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$": "0x1da1ac0",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.59(\\.llvm\\.\\d+)?$": "0x6420040",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.112(\\.llvm\\.\\d+)?$": "0x6422a30"
+ },
+ "cases": [
+  {
+   "address": "0x1f0e470",
+   "build": "main",
+   "symbol": "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtCs[0-9A-Za-z]+_12fam_a_decode11oracle_hip3sn_1__NtB2t_14OutcomeTrackerNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_16fam_a_decode_bin(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "JSON reader of OutcomeTracker, first band: deserialize_struct with the derived visitor inlined"
+  }
+ ]
+}

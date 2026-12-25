@@ -1,0 +1,24 @@
+[package]
+name = "state_shell"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+# The drop glue of the fee tracker is made of parts that the link phase imports.
+fees_drop_known = []
+# The drop of `std::io::Error` has a second user in the unit of the JSON readers.
+io_error_user = []
+# No other code takes the sets inside `uaR` apart element by element.
+whole_sets = []
+
+[dependencies]
+base_shell = { path = "../base" }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_core = "=1.0.228"
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more", "equivalent", "raw-entry"] }
+indexmap = { version = "=2.7.1", features = ["serde"] }

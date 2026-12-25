@@ -6,16 +6,24 @@
 
 use action_wire::Address;
 use action_wire::user::orders::OrderId;
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 pub(crate) use exchange::action_dispatch::schedule_cancel::Tracker;
 use exchange::action_dispatch::schedule_cancel::{self, Entry, Moment, Outcome};
 use node115_assets::PerpAsset;
 use node115_orderbook::Books;
+use node115_orderbook::trigger::TriggerBook;
 
 use crate::ledgers::{put, take};
 use crate::perp_ledger;
+use crate::spot_orders::{self, FIRST_SPOT_ASSET};
+use crate::spot_pairs::SpotPair;
 use crate::trades::Venue;
 
 const DAY_MS: u64 = 86_400_000;
+/// `0x46aae30`: ordinary spot assets use `10_000 + pair_index` (`pair_index < 100_000`).
+const MAX_ORDINARY_SPOT_PAIRS: usize = 100_000;
+/// Cancel reason passed by `0x2be2411` into `0x2bf9910` (`scheduleCancel`).
+const SCHEDULED_CANCEL_CODE: u8 = 15;
 
 type Row = (Address, (u64, Option<(i32, (u32, u32))>));
 
@@ -57,31 +65,113 @@ pub(crate) fn request(
 
 /// Cancel the orders of all accounts whose time has come (`0x2be22ca`). `books`
 /// has the books of markets that the main DEX does not list.
+///
+/// In #115, `0x2bf9910` sweeps every perpetual DEX (`0x22f2000` -> `0x23e33b0`
+/// in mode 1, which also selects stored trigger orders at `+0x20` via `0x23f64c0`)
+/// and then sweeps every spot book (`0x2bf9ce9` -> `0x22f2160` -> `0x23e3680` in
+/// mode 1 -> `0x23cdf70` / `Exchange::cancel_spot_order`). The last argument at
+/// `0x2be2411` is 0, keeping TWAPs (`0x2d34fc0`).
+/// Each sweep takes every order of the account in the book, so the links between
+/// them do not change the result.
+/// Evidence: `RE-010-node115-scheduled-cancel-triggers`, `RE-010-node115-exchange-spot-removal`,
+/// `RE-010-i3919-scheduled-cancel-spot-linked`.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn expire(
     tracker: &mut Tracker,
     venue: &mut Venue,
-    books: &Books<u32>,
+    books: &mut Books<u32>,
+    spot: &mut SpotClearinghouse,
+    spot_pairs: &[SpotPair],
+    triggers: &mut TriggerBook,
     previous_ms: u64,
     now_ms: u64,
 ) -> Result<(), String> {
     let now = Moment::from_unix_millis(now_ms).expect("block times are checked in `plan`");
-    for user in schedule_cancel::collect_due(tracker, now) {
-        if books.iter().any(|(_, book)| book.open_order_count(&user) != 0) {
-            return Err("a scheduled cancel of spot orders is not implemented".into());
-        }
-        // The stored trigger orders stay: the last argument at `0x2be2411` is 0.
-        let mut orders = Vec::new();
+    // Pre-check every due account before `collect_due` clears any deadline or
+    // increments `fired_count`, and before cancelling any earlier account's orders.
+    let due_users: Vec<Address> = tracker
+        .entries
+        .iter()
+        .filter(|(_, entry)| entry.deadline.is_some_and(|deadline| deadline <= now))
+        .map(|(&user, _)| user)
+        .collect();
+
+    let mut planned: Vec<(Address, Vec<(PerpAsset, u64)>, Vec<(u32, u64)>)> =
+        Vec::with_capacity(due_users.len());
+    for user in due_users {
+        let mut perp_orders = Vec::new();
         for (asset, book) in venue.perp_books.iter() {
             for order in book.open_orders().into_iter().filter(|order| order.user == user) {
-                if order.parent_oid.is_some() || order.peer_oid.is_some() || !order.child_oids.is_empty() {
-                    return Err("a scheduled cancel of linked orders is not implemented".into());
-                }
-                orders.push((*asset, order.oid));
+                perp_orders.push((*asset, order.oid));
             }
         }
-        for (PerpAsset(asset), oid) in orders {
+        let mut spot_orders = Vec::new();
+        for (&asset, book) in books.iter() {
+            if book.open_order_count(&user) == 0 {
+                continue;
+            }
+            let Some(spot_idx) = asset
+                .checked_sub(FIRST_SPOT_ASSET)
+                .map(|i| i as usize)
+                .filter(|&i| i < MAX_ORDINARY_SPOT_PAIRS)
+            else {
+                return Err("a scheduled cancel of spot orders is not implemented".into());
+            };
+            let Some(pair) = spot_pairs.get(spot_idx) else {
+                return Err("a scheduled cancel of spot orders is not implemented".into());
+            };
+            let (Some(base_spec), Some(_quote_spec)) = (spot.tokens.get(pair.base), spot.tokens.get(pair.quote))
+            else {
+                return Err("a scheduled cancel of spot orders is not implemented".into());
+            };
+            if base_spec.wei_decimals < base_spec.sz_decimals {
+                return Err("a scheduled cancel of spot orders is not implemented".into());
+            }
+            for order in book.open_orders().into_iter().filter(|order| order.user == user) {
+                spot_orders.push((asset, order.oid));
+            }
+        }
+        planned.push((user, perp_orders, spot_orders));
+    }
+
+    if planned.iter().any(|(_, _, spot_orders)| !spot_orders.is_empty()) {
+        perp_ledger::exchange_time(now_ms).ok_or("block time out of range")?;
+    }
+
+    // All due accounts passed validation; now consume their schedules and run cancels.
+    let _ = schedule_cancel::collect_due(tracker, now);
+
+    for (user, perp_orders, spot_orders) in planned {
+        for (asset, oid) in perp_orders {
+            // The cancel of a parent has already taken its children.
+            if venue.perp_books.get(&asset).is_some_and(|book| book.get_order(oid).is_none()) {
+                continue;
+            }
+            let PerpAsset(asset) = asset;
             perp_ledger::cancel(venue, &user, asset as u32, OrderId::Numeric(oid))?
                 .map_err(|error| format!("order not removed: {error:?}"))?;
+        }
+        for (asset, oid) in spot_orders {
+            if books.get(&asset).is_some_and(|book| book.get_order(oid).is_none()) {
+                continue;
+            }
+            let order = (oid, SCHEDULED_CANCEL_CODE);
+            spot_orders::cancel(&mut venue.ex, books, (&mut *spot, spot_pairs), &user, asset, order, now_ms)?;
+        }
+        // They hold no margin. Their market is not stored, so the client ID is
+        // looked for in every book. An entry that names another order stays.
+        for order in triggers.cancel_all_for_user(&user) {
+            let count = venue.ex.open_orders.counts.entry(user).or_default();
+            *count = count.saturating_sub(1);
+            let Some(cloid) = order.cloid else { continue };
+            let perps: Vec<_> = venue.perp_books.iter().map(|(asset, _)| *asset).collect();
+            for asset in perps {
+                venue.perp_books.entry_or_default(asset).untrack_cloid(user, cloid, order.oid);
+            }
+            let others: Vec<_> = books.iter().map(|(asset, _)| *asset).collect();
+            for asset in others {
+                books.entry_or_default(asset).untrack_cloid(user, cloid, order.oid);
+            }
         }
     }
     // `0x2be249d` compares the dates of the last two block times.

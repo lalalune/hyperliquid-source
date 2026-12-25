@@ -23,3 +23,14 @@ notional_cap body 545 B (target 545 B) relocation_qualified False raw_equal_byte
 $ python3 research/work-items/RE-004-node115-perp-notional-cap/census.py --verify --rebuild 2>&1 | tail -2
     Finished `release` profile [optimized] target(s) in 39.71s
 Verified 1 complete first-party assets FDE(s) (545 B, raw_equal=517 B / 94.86%)
+
+== 2026-12-22 operand-content audit (l1/src/perp_meta.rs:163:38 (asset lookup unwrap))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-perp-notional-cap/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-node115-perp-notional-cap $T/x86_64-unknown-linux-gnu/release/deps
+0x3d19870 545 node115-re004-notcap-assets-3d19870 ok _ZN8hl_pn_l12pn4Meta12notional_cap17h6fab7cb82c359108E 7
+windows 1 checked 1 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-node115-perp-notional-cap/census.py --verify --rebuild
+   Compiling hl_pn_bin v0.0.0 (research/work-items/RE-004-node115-perp-notional-cap/harness/bin)
+    Finished `release` profile [optimized] target(s) in 23.72s
+Verified 1 complete first-party assets FDE(s) (545 B, raw_equal=517 B / 94.86%)

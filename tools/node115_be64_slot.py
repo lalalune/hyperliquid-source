@@ -43,7 +43,14 @@ FORMS = [
 ]
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def decode(body, start=START):
+    _require_fields('FORMS')
     rows, pos = [], 0
     for encoded, meaning in FORMS:
         pattern = bytes.fromhex(encoded)
@@ -62,6 +69,7 @@ def decode(body, start=START):
 
 
 def check_fde(raw, start=START, end=END):
+    _require_fields('FDE', 'CIE')
     if len(raw) != 20:
         raise ValueError('truncated FDE')
     length, delta, relative, size = struct.unpack_from('<IIiI', raw)
@@ -88,6 +96,7 @@ def model(count, source, cursor=0):
 
 
 def scan(data, text):
+    _require_fields('TEXT_START', 'START')
     # Byte-wise rel32 census: candidates can be embedded in other instructions.
     found = []
     lo, hi = text['offset'], text['offset'] + text['size']
@@ -106,6 +115,8 @@ def scan(data, text):
 
 
 def collect(data):
+    _require_fields('SHA', 'sections', 'eh_frame_records', 'TEXT_START',
+                    'TEXT_END', 'START', 'END', 'FDE', 'CIE')
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 digest mismatch')
     secs = sections(data)
@@ -142,6 +153,7 @@ def collect(data):
 
 
 def render(r):
+    _require_fields('SHA', 'START')
     w = r['window']; lines = '\n'.join('- `0x%x` `%s` %s' % (i['va'], i['bytes'], i['instruction']) for i in r['instructions'])
     return f'''# RE-001: eight-byte big-endian value into a 32-byte slot
 

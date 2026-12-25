@@ -80,3 +80,48 @@ full-suite gate: full make test (584 files) is not run by design (hours +
 VM-restart risk), and that deviation is stated in the body rather than
 claimed as a pass. Next question: packet #287 decodes 0x63ec900..0x63ed06d
 (1901 bytes, 4 raw candidates), the last remaining 4-raw caller FDE.
+
+## #17906 static replay of #286
+
+On `5eb2039deafd25a1948038784fab5d9de19a7c09`, both clean replays failed
+after authenticating the 1,211 frozen records. The checker applied its own
+printable-text and integer limits to unrelated prior metadata. The live
+scan included 27 files with escaped byte literals and seven more with
+wide integers. Examples include `vtables[].texts` in
+`RE-006-i3915-orderbook-expected-vtables` and an exclusive bound of 2^64
+in `RE-001-node115-five-significant-digits`.
+
+The prior reader now accepts those metadata values while validating each
+claimed address, range and length annotation. In `RE-004-node115-i3908-pair-b`
+two `rejected_single_bit_changes.range` values count 32 changed bits each.
+The actual claims remain `0x37bf640..0x37bf82b` and
+`0x3d6edd0..0x3d6eed1`. Of 5,398 ranges in 5,642 live and frozen files at
+this base, the two intersections are #286's own window and exhibit. The
+scratch test adds a competing copy of the exact span alongside both forms
+of metadata and requires a conflict with all manifest digests intact.
+
+GNU readelf 2.42 reports the #115 FDE at `.eh_frame+0x393ad0`
+(VA `0x103a9a8`) covering `[0x63d5940, 0x63d605c)`. Its predecessor ends
+at the entry and four `cc` bytes precede the next entry at `0x63d6060`.
+GNU objdump 2.42 reproduces the complete saved disassembly. The 1,820
+ELF bytes equal the exhibit and offset 546158 in
+`RE-002-node115-jemalloc-source-link/linked-code.bin` without masks, SHA-256
+`baceccc4a4f6e7bd5b6be568eecf94fed6785f7e7c8e400f1af2a15c69cf5fae`.
+
+The existing registry owner `node115-native-w2-1650` maps this body to
+`prof_recent_free_node` in `prof_recent.pic.o`. Reading the signed rel32
+fields in the calls above and checking the same fields in the owner's
+`linked-comparison.json` resolves the historical `bin_table_init` label
+to `_rjem_je_rtree_ctx_data_init` at `0x63d9880` and the four misses to
+`_rjem_je_rtree_leaf_elm_lookup_hard` at `0x63d9700`. Their respective
+registered bodies, `node115-vendor-63d9880` and `node115-native-w2-1677`,
+also match the ELF. The four initializer sites pass the unadjusted stack
+pointer through r12, r15, r14 and r15 respectively. These findings refine
+the historical names and add no new byte coverage.
+
+Repeat from the repository root using the targeted objdump command above
+and these checks.
+
+    readelf -wf artifacts/node/115/hl-node | grep -E 'pc=0*(63d5850|63d5940|63d6060|63d9700|63d9880)\.'
+    python3 -B tools/node115_lu_bintableinit_caller_walk_rsp_locksub_rsikey_4sites.py
+    python3 -B tools/run_tests.py --only tests/test_node115_lu_bintableinit_caller_walk_rsp_locksub_rsikey_4sites*.py

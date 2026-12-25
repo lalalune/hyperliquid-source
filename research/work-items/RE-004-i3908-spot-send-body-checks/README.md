@@ -108,6 +108,9 @@ RE-010-i3929-spot-send), and 2 path-2 rows where only the fee is compared. 546 r
 with fields hl-node does not store (freeze sets, excluded or outcome-linked tokens, the switch,
 row 0's address, the EVM limit) and are counted, not compared.
 
+The counts above are from before [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md). hl-node has since stored freeze sets, outcome tokens and the switch,
+and 1,444 rows are compared.
+
 Mutation controls on hl-node (offline.log): eight one-line changes each fail the test, among them
 family 3's end 99,999 -> 100,000, family 1's end, the token-system end, ignoring the sender's mark,
 dropping the sender exemption, `<=` -> `<` in `spot_hold_fits_total`, dropping the vault check and

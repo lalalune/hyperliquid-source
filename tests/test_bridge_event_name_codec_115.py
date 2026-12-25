@@ -228,5 +228,65 @@ class BridgeEventNameCodec115(unittest.TestCase):
                             codec.recon_visitor('bytes', 'result', b'\xff'))
 
 
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(codec.u64(5), 5)
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                codec.u64(bad)
+
+
+
+class BridgeEventNameSurrogateRender1615Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1615(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'functions': [{'a': 'x'}], 'instructions': [], 'callees': [], 'length_tables': [], 'literals': [], 'variant_refs': [], 'variant_tables': [], 'visitor': [], 'paths': [], 'negatives': [], 'summary': {'a': 'x'}}
+        self.assertEqual(codec.render(exact)['summary.json'],
+                         '{\n  "a": "x"\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                codec.render(bad)
+
+
+class ExactLengthClassifyGuardTests(unittest.TestCase):
+    def test_length_row_and_recon_classify_reject_non_exact(self):
+        class Word(int):
+            pass
+
+        class Raw(bytes):
+            pass
+
+        # Native length is a qword: 2**64 + 7 must not alias row 0,
+        # and bool/int-subclass/negative lengths are not lengths.
+        self.assertEqual(codec.length_row(7), 0)
+        self.assertEqual(codec.length_row(32), 25)
+        self.assertIsNone(codec.length_row(6))
+        self.assertIsNone(codec.length_row(33))
+        for bad in (True, Word(7), -1, (1 << 64) + 7, 7.0, '7'):
+            with self.assertRaises(ValueError):
+                codec.length_row(bad)
+        # Exact bytes only: bytearray/memoryview/bytes-subclass and
+        # non-tuple or non-bytes name tables must not classify.
+        self.assertEqual(codec.recon_classify(b'Deposit'), 0)
+        self.assertIsNone(codec.recon_classify(b'Depositx'))
+        for bad_text in (bytearray(b'Deposit'), memoryview(b'Deposit'),
+                         Raw(b'Deposit'), 'Deposit'):
+            with self.assertRaises(ValueError):
+                codec.recon_classify(bad_text)
+        for bad_names in (list(codec.NAMES), (bytearray(b'Deposit'),),
+                          ('Deposit',)):
+            with self.assertRaises(ValueError):
+                codec.recon_classify(b'Deposit', bad_names)
+
+
 if __name__ == '__main__':
     unittest.main()

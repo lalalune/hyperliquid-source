@@ -1,0 +1,171 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "f0f0c239dcaedc421d787f86cb055f1b49fe2ebfda8af708f971583513465596",
+ "records": [
+  {
+   "id": "node115-p05-rmpres-300ea50",
+   "start": 50391632,
+   "end": 50391982,
+   "symbol": "_ZN4core3ptr117drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$hl_rmp_probe..Elem$GT$$C$rmp_serde..decode..Error$GT$$GT$17h4c1bfa6350ad78f6E",
+   "demangled": [
+    "core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<hl_rmp_probe::Elem>,rmp_serde::decode::Error>>"
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "ecf44512b387e587b779b6c9aa4d5c2d9121f630b7f4175b271aadf75cc809c2",
+   "target_body_sha256": "70aee8dd223bfcd5cbc5d992ebf422c52c9f40e4d3886e2ebfa06fcde34fdee8",
+   "relocations": [
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "callee_differences": [
+    "callee core::ptr::drop_in_place<std::io::error::Error>: length 209 vs 173"
+   ],
+   "resolution": [
+    {
+     "offset": 130,
+     "detail": "switch table with 7 labels",
+     "field_target": 6647616
+    },
+    {
+     "offset": 165,
+     "detail": "callee core::ptr::drop_in_place<std::io::error::Error>: length 209 vs 173",
+     "field_target": 50486912
+    },
+    {
+     "offset": 222,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 273,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 281,
+     "detail": "plt _Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 346,
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-p05-rmpres-301ab70",
+   "start": 50441072,
+   "end": 50441481,
+   "symbol": "_ZN4core3ptr138drop_in_place$LT$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$hl_rmp_probe..E$GT$$C$rmp_serde..decode..Error$GT$$GT$17h9fca0cf004864892E",
+   "demangled": [
+    "core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<hl_rmp_probe::E>,rmp_serde::decode::Error>>"
+   ],
+   "source_offset": 350,
+   "source_body_sha256": "2a4b99dc8c9ac335fb06ff4943719287fd1b6279fbb11afb2e9dd1f01d870202",
+   "target_body_sha256": "e7e2057526f08cf15d59e82a51f22c591fecb3d02b015a06e1808e9ea264b36b",
+   "relocations": [
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "callee_differences": [
+    "callee core::ptr::drop_in_place<std::io::error::Error>: length 209 vs 173"
+   ],
+   "resolution": [
+    {
+     "offset": 39,
+     "detail": "switch table with 7 labels",
+     "field_target": 6652404
+    },
+    {
+     "offset": 74,
+     "detail": "callee core::ptr::drop_in_place<std::io::error::Error>: length 209 vs 173",
+     "field_target": 50486912
+    },
+    {
+     "offset": 188,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 301,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 350,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "windows": 2,
+  "bytes": 759,
+  "equal_bytes_before_relocation": 718,
+  "relocations": 11
+ }
+}

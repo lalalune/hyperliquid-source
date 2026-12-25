@@ -22,7 +22,7 @@ pub struct SpotMeta {
 /// Target `0x3d1a200` (180 B).
 #[inline(never)]
 pub fn outcome_scale_3d1a200(meta: &SpotMeta, spot: usize) -> u64 {
-    let base = meta.spot_infos[spot].tokens[0];
+    let base = meta.spot(spot).tokens[0];
     if meta.outcomes.get(&base).is_some() {
         1000
     } else {

@@ -84,7 +84,7 @@ array unless single), `_M_destroy` `0x5fefd50` (delete 0x90),
 Map destroy `0x5ff7820` walks the node chain, calls each
 value-vector element's vtable slot 1 (FactoryEntry-node D0),
 frees the vector buffer, destroys the key string, deletes the
-0x48-byte node.
+0x48-byte node, then zeroes the bucket array in place.
 
 ## PatternEntry and the matcher
 
@@ -157,7 +157,7 @@ a follow-up work item, not part of this packet.
   `verify.py`: the scripts that produced and check the packet.
 - `tools/objectlibrary_registry_115.py` +
   `tests/test_objectlibrary_registry_115.py`: the Python model
-  (23 tests) exercising the behaviour end-to-end: Default ->
+  (27 tests) exercising the behaviour end-to-end: Default ->
   register -> default-init -> count (keys=2, total=3) ->
   find-or-insert hit/miss + rehash -> vector-insert growth ->
   matcher modes -> dispose/destroy order.
@@ -205,3 +205,17 @@ this VM; the packet's own `verify.py` (digest, manifest,
 excerpt regeneration byte-for-byte, spots, frames,
 relocations, literals, census reproduction, records and model
 tests) passes here.
+
+## Correction: map destroy
+
+- `map-destroy-5ff7820`: `5ff78d0: mov 0x8(%r14),%rax` /
+  `5ff78d9: lea 0x0(,%rax,8),%rdx` / `5ff78e1: call memset` zeroes all
+  `bucket_count` buckets in place; `5ff78e6`/`5ff78ee` then zero
+  element_count and before_begin. bucket_count and next_resize are not
+  written. `UnorderedMap.destroy()` replaced the array with one bucket
+  and reset bucket_count to 1.
+- `map-destroy-5ff7820`: `5ff785b: test %rdi,%rdi` / `5ff785e: je
+  5ff78c0` skips null vector elements.
+- `node-env-d2-5fcc700`: `5fcc731: test %rdi,%rdi` / `5fcc734: je
+  5fcc740` skips a null PatternEntry (`node-clock-d2-5fcc6b0` has the
+  same shape). The model raised on both null pointers.

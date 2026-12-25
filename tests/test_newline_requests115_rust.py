@@ -41,4 +41,34 @@ class NewlineRequestsRustTests(unittest.TestCase):
   for key in ('native','source_sha256','checker_sha256','oracle_sha256','native_collector_sha256','frozen_vectors_sha256','shared_engine_sha256','evaluations','corpus_sha256','raw_comparisons_sha256','mismatches','own_code_sha256','compiled_source_controls','native_operand_controls'):self.assertEqual(r[key],old[key],key)
   self.assertEqual((len(r['compiled_source_controls']),len(r['native_operand_controls'])),(7,6))
   for c in r['compiled_source_controls']+r['native_operand_controls']:self.assertTrue(c['rejected']);self.assertNotEqual(c['expected'],c['changed'])
+class ShortProjectionExactTests(unittest.TestCase):
+ class Image:
+  def at(self,va,n):
+   return {0x1686cd3:b'\n',0x1686c34:b'\n',0x1686dff:b'\x00',0x1686e03:(4).to_bytes(4,'little'),0x45a128:(0x20202020).to_bytes(4,'little'),0x1686e36:b'\x01'}[va][:n]
+ def test_short_projection_exact_bytes_and_u8_flag_and_actions(self):
+  class Sub(int):pass
+  for data in (bytearray(b'a'),'a',None,[97]):
+   with self.assertRaisesRegex(ValueError,'exact bytes'):t.short_projection(self.Image(),data,0,[])
+  for initial in (True,False,Sub(1),-1,256,1.0,None):
+   with self.assertRaisesRegex(ValueError,'exact u8'):t.short_projection(self.Image(),b'a',initial,[])
+  for actions in ('x',None,[(0,1)],[(0,1,256)],[(True,0,0)],[(0,1,-1)],[(0,1,Sub(2))],'abc'):
+   with self.assertRaises(ValueError):t.short_projection(self.Image(),b'a',0,actions)
+  class LyingMeta(type):
+   def __eq__(cls,other):return True
+   __hash__=type.__hash__
+  class LyingActions(list,metaclass=LyingMeta):pass
+  class LyingAction(tuple,metaclass=LyingMeta):pass
+  with self.assertRaisesRegex(ValueError,'exact list or tuple'):t.short_projection(self.Image(),b'a',0,LyingActions([(0,1,255)]))
+  with self.assertRaisesRegex(ValueError,'exact 3-item'):t.short_projection(self.Image(),b'a',0,[LyingAction((0,1,255))])
+  self.assertEqual(t.short_projection(self.Image(),b'a\n',1,[(0,1,255)]),[0,1,2,[1,0x20202020,4,1],[0,0,2,1]])
+  self.assertEqual(t.short_projection(self.Image(),b'',255,[]),[0,255,0])
+class RequireExactTests(unittest.TestCase):
+ def test_require_exact_bool_and_str(self):
+  for condition in (1,0,'false','',None,[1]):
+   with self.assertRaisesRegex(ValueError,'exact bool'):t.require(condition,'checked fact')
+  for message in (123,None,b'x'):
+   with self.assertRaisesRegex(ValueError,'exact str'):t.require(True,message)
+  t.require(True,'checked fact')
+  with self.assertRaisesRegex(ValueError,'checked fact'):t.require(False,'checked fact')
+
 if __name__=='__main__':unittest.main()

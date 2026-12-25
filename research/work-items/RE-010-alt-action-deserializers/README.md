@@ -9,22 +9,22 @@ original ELF virtual addresses. The captured node was only read, never executed.
 The node reads its `Action` enum from JSON and MessagePack. The enum is tagged by `type`, so serde
 buffers the input and decodes each payload from the buffer. Votes also occur in the state without such a tag
 and are then read directly. One independent Rust description of the
-payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,482 whole
-`.text` functions (9,230,950 bytes) outside their relocation fields.
+payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,568 whole
+`.text` functions (9,311,113 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Deserialize` of a type written here | 3,253 | 1,141,436 |
-| serde generic that refers to the name of one of these types | 1,051 | 4,110,847 |
-| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,178 | 3,978,667 |
+| `Deserialize` of a type written here | 3,296 | 1,158,007 |
+| serde generic that refers to the name of one of these types | 1,060 | 4,145,314 |
+| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,212 | 4,007,792 |
 
-Raw equality is 8,528,963 of 9,230,950 bytes. Other packets already hold many of these functions. This packet
-registers the 1,028 that no other packet holds, 1,277,057 bytes. Of these, 506 windows (305,228 B) are
+Raw equality is 8,602,406 of 9,311,113 bytes. Other packets already hold many of these functions. This packet
+registers the 1,030 that no other packet holds, 1,281,667 bytes. Of these, 505 windows (308,205 B) are
 `Deserialize` bodies of types written here. The others are library code with `dependency: vendored-crates`:
-345 (837,412 B) name an Action type or are called by such a decoder, and 177 (134,417 B) have no
+345 (837,412 B) name an Action type or are called by such a decoder, and 180 (136,050 B) have no
 established caller and are registered neutrally under foundation.
 
-9,482 records rest on 2,010 compiled bodies. Equal bodies at several addresses are separate target functions;
+9,568 records rest on 2,044 compiled bodies. Equal bodies at several addresses are separate target functions;
 windows that reuse a body say so in `source_kind`.
 
 ## What counts as a match
@@ -43,7 +43,7 @@ outside relocations and then checks what each operand refers to:
 - A decoder of this crate needs such a name, literals of two or more characters, a jump table, or an accepted
   caller that calls it at that place. A library generic without them needs 128 or more bytes of code.
 
-31,182 operands are checked this way. The other 160,671 are only recorded: calls, panic locations and vtables.
+31,334 operands are checked this way. The other 161,944 are only recorded: calls, panic locations and vtables.
 
 ### Copies that call other functions
 
@@ -51,8 +51,8 @@ One compiled body may stand for several target functions only if they call the s
 [audit](../RE-005-node115-reuse-callee-audit/README.md)). `other_callees()` compares each copy with the lowest copy of the
 same compiled function, call by call, with the audit's own comparison. It also covers library records and calls
 through the GOT, which the audit's table does not. A callee must have the same address, the same body, or the same body outside
-displacements. 1,985 of the 9,482 records fail (278 decoders of this crate, 98,886 B; 1,707 library generics,
-2,706,225 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
+displacements. 1,996 of the 9,568 records fail (287 decoders of this crate, 103,082 B; 1,709 library generics,
+2,707,507 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
 only in displacements are not followed further.
 
 ### Correction of the first record
@@ -133,6 +133,38 @@ six visitors of `Mode` match (0x286d3a0, 0x286d8d0, 0x2878aa0, 0x2878d90, 0x534e
 and withdraws none. [RE-001](../RE-001-node115-vote-mode-visitors/) reached the same type independently and holds the
 other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these six extents are replaced by these windows. `register()` now applies the five owners reviewed in
 [RE-001](../RE-001-node115-chain-decoder-owners/README.md) (`REVIEWED_OWNERS`), which were hand edits of the shard before.
+Five more copies (`0x2674e40`, `0x467fc30`, `0x467fec0`, `0x57c23c0`, `0x57c2930`) read the names of Chain and follow
+[RE-015](../RE-015-node115-chain-awsname-decoders/README.md) to constants.
+Nine more (`0x23c1930`, `0x241c5b0`, `0x269baf0`, `0x3bd70a0`, `0x3c31740`, `0x3d43700`, `0x3d43ae0`, `0x4d69e90`, `0x57c2e00`) read the names of
+ProposalCategory or BoleOperation and follow [RE-001](../RE-001-node115-unit-enum-type-ties/README.md) to staking and exchange.
+
+### Drop of `Box<Action>` (2026-12-19, fourth step)
+
+In the target, the drop of `Box<Action>` (0x21dae40, 1,582 B, 22 call sites) inlines the drop of `Action`. For variant 13,
+`NetChildVaultPositions`, it also inlines both `BTreeSet` drops as `IntoIter` loops that call `dying_next` (0x2447f90,
+0x24415c0). The earlier build called out-of-line `BTreeMap::drop` instances instead and was 1,322 B. The harness now has two
+never-inlined functions that collect a `BTreeSet<Address>` and a `BTreeSet<Asset>` (`ca` and `cs` in `harness/src/main.rs`).
+They are a build device that gives the `IntoIter` drop a second user, not a claim about the node. With them the drop of
+`Box<Action>` and the drop of `Action` (0x57a9cd0, 1,701 B) match. The record gains 46 functions and loses 5 (9,482 to 9,523).
+Against the registry it adds those two windows (3,283 B) and withdraws three drop-glue windows (306 B): 0x21d8d70 (48 B) is no
+longer equal, and 0x3b627f0 and 0x3b62920 (129 B each) are now copies with other callees of newly recorded bodies, which
+`register()` leaves to the copy job. The other four lost records (0x207bec0, 0x3967b70, 0x39690c0, 0x39ed2e0) stay
+registered by [RE-002-node115-deps-wave-content](../RE-002-node115-deps-wave-content/).
+
+### `QuorumStatus<VoteGlobalAction>` read directly (2026-12-23, fifth step)
+
+In the state, a vote quorum status holding a `VoteGlobalAction` is read without a buffer. The #115 enum readers of
+`QuorumStatus` (0x17b9fd0, 0x478ede0, 0x2f367f0; held by other packets) call a 351 B `visit_enum` (0x288a160,
+0x535af40, 0x3669b70) that reads the variant and, for `Q`, calls the MessagePack enum reader of `VoteGlobalAction`
+(0x478ea40 and its copies) with the name `VoteGlobalAction` (16 B at 0x454da0) and 114 variants. The `direct` bin now
+declares `enum QuorumStatus<V> { Q(V), N }` (the variant letters of
+[RE-008-node115-vendored-p02-decoders](../RE-008-node115-vendored-p02-decoders/harness/l/src/lib.rs)) and keeps its
+decoders for `V = VoteGlobalAction`. The record gains 45 functions and loses none (9,523 to 9,568); 34 of them are
+already registered by other packets. Against the registry it adds three windows (1,633 B): 0x288a160 and 0x535af40 (351 B
+each) and `QuorumStatus::deserialize` 0x289be20 (931 B). Eight call other bodies than their first copy and are left to
+the copy job: 0x3669b70 and 0x3678140 (they call 0x2f36630, the `VoteGlobalAction` enum reader of another packet) and
+six drop-glue copies of outcome arguments. The enum is a state
+type; its windows are registered neutrally (`foundation`, `vendored-crates`).
 
 ## Other findings
 
@@ -171,6 +203,17 @@ other copies (0x4683480, 0x4683770, 0x468d7c0); its exact-copy entries for these
   crates, merged differently. The harness is compiled with five limits, and each match comes whole from one build.
 - Cargo hashes the absolute path of path dependencies into crate names, which affects the merging. Every checkout
   therefore builds through the symlink `/tmp/node115-re010-action-deserializers`.
+
+## Source edits of 2026-12-19
+
+Four later edits to `src/node115-alt-trading-action-deserialize` (70aab5258d HexBytes odd-length hex, 9f2f97903f
+`scaled` overflow and sign checks, fa3460fab7 `cautious` zero-size guard, 7eaa0026c8 `ValidatorProfile` trailing
+segments) were merged without rerunning this packet. [source-edits-2026-12-22.log](source-edits-2026-12-22.log)
+records what they do to the build. With only the last two reverted, the rebuild differs from the stored result:
+9,487 records instead of 9,523, and 8 registered windows (2,302 B) no longer match (one 48 B window would be
+gained). With all four reverted, the rebuild reproduces comparison.json and bodies.bin byte for byte. The
+decoder crate therefore keeps the earlier readers; its tests now pin that behaviour. Which of the 8 windows each
+edit breaks was not separated.
 
 ## Build
 

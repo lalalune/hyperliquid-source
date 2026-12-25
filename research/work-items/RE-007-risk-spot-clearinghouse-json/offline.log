@@ -1,0 +1,9 @@
+$ bash build.sh c1; bash build.sh c2   (two fresh directories)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B census.py --write c1/target/release/deps
+('risk', '') 1 17755
+windows 1 bytes 17755 {'already registered': 12734}
+$ python3 -B census.py --names c1/target/release/deps
+named 1 of 1
+$ python3 -B census.py --verify --rebuild c2/target/release/deps
+verified 1 windows 17755 bytes 16485 raw-equal

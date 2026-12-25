@@ -1,0 +1,249 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 2,
+ "total_bytes": 1150,
+ "raw_equal_bytes": 1067,
+ "unique_bodies": 1,
+ "bodies_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753",
+ "callee_rows": {
+  "equal outside relocations": 4,
+  "not compared": 2
+ },
+ "records": [
+  {
+   "id": "node115-p04-vecdeque-extend-248b4b0",
+   "start": 38319280,
+   "end": 38319855,
+   "bytes": 575,
+   "target_body_sha256": "a043f4cf07238f9702c838e77ff4fd7025e8aafa606eba66c62242093ad542d1",
+   "harness_crate": "hl_p04_vecdeque_extend",
+   "source_symbol": "_ZN185_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A1$GT$$u20$as$u20$alloc..collections..vec_deque..spec_extend..SpecExtend$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$C$A2$GT$$GT$$GT$11spec_extend17h28d0fb3affb0cb55E",
+   "source_body_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753",
+   "source_offset": 0,
+   "raw_equal_bytes": 529,
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:1049"
+   ],
+   "calls": [
+    {
+     "callee": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "destination": 42087984,
+     "body": "equal outside relocations",
+     "sites": [
+      459,
+      557
+     ]
+    },
+    {
+     "callee": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "destination": 36823120,
+     "body": "equal outside relocations",
+     "sites": [
+      511
+     ]
+    },
+    {
+     "callee": "_Unwind_Resume",
+     "destination": 104794704,
+     "body": "not compared",
+     "sites": [
+      565
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 459,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 466,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 511,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 565,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-p04-vecdeque-extend-57c3090",
+   "start": 92024976,
+   "end": 92025551,
+   "bytes": 575,
+   "target_body_sha256": "eca5e3e7177038b5dfcc162d3e4ad60d4a18ee8257593987900842f967f7add5",
+   "harness_crate": "hl_p04_vecdeque_extend",
+   "source_symbol": "_ZN185_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A1$GT$$u20$as$u20$alloc..collections..vec_deque..spec_extend..SpecExtend$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$C$A2$GT$$GT$$GT$11spec_extend17h28d0fb3affb0cb55E",
+   "source_body_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753",
+   "source_offset": 0,
+   "raw_equal_bytes": 538,
+   "locations": [
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/vec_deque/mod.rs:1049"
+   ],
+   "calls": [
+    {
+     "callee": "_ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "destination": 94198272,
+     "body": "equal outside relocations",
+     "sites": [
+      459,
+      557
+     ]
+    },
+    {
+     "callee": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "destination": 93731344,
+     "body": "equal outside relocations",
+     "sites": [
+      511
+     ]
+    },
+    {
+     "callee": "_Unwind_Resume",
+     "destination": 104794704,
+     "body": "not compared",
+     "sites": [
+      565
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 354,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 459,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 466,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 484,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 511,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 565,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}

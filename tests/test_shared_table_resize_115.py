@@ -26,7 +26,23 @@ def test_sizing_loop():
     assert size_for_hw(16) == (4, 16)
     assert size_for_hw(17) == (5, 32)
     assert size_for_hw(33) == (6, 64)
-    assert size_for_hw((1 << 32) - 1) == (32, 1 << 32)
+    assert size_for_hw(1 << 30) == (30, 1 << 30)
+    # 0x5f0b447 cmp $0x8,%eax; jle 0x5f0b5a0: signed 32-bit compare treats
+    # bit-31-set %eax values (0x80000000..0xffffffff) as <= 8 -> (3, 8),
+    # and high bits above bit 31 are ignored at dword register width.
+    assert size_for_hw(0x80000000) == (3, 8)
+    assert size_for_hw((1 << 32) - 1) == (3, 8)
+    assert size_for_hw((1 << 32) + 9) == (4, 16)
+    # 0x5f0b450..0x5f0b45b: signed 32-bit `shl %cl,%esi; cmp %eax,%esi; jl`
+    # wraps to -2**31 at cl=31 and 1 at cl=32, never terminating for
+    # 0x40000001..0x7fffffff.
+    for non_term in ((1 << 30) + 1, 0x7FFFFFFF):
+        try:
+            size_for_hw(non_term)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-terminating signed dword accepted: %#x" % non_term)
 
 
 def test_allocation_bytes_and_guard():
@@ -68,15 +84,25 @@ def test_replace_installs_and_leaks_old():
 
 
 def test_replace_alloc_failure_state():
-    obj = Obj()
+    import shared_table_resize_115 as mod
+    obj = Obj(array=Table(1, [(None, None)]), log=3)
+    orig = mod.allocation_bytes
+
+    def fail_alloc(_n):
+        raise AllocationError("simulated operator new failure")
+
+    mod.allocation_bytes = fail_alloc
     try:
-        replace(obj, (1 << 60) + 1)  # k = 61, N >> 59 trips the guard
-    except AllocationError:
-        pass
-    else:
-        raise AssertionError("expected AllocationError")
+        try:
+            replace(obj, 24)
+        except AllocationError:
+            pass
+        else:
+            raise AssertionError("expected AllocationError")
+    finally:
+        mod.allocation_bytes = orig
     assert obj.array is None  # zeroed at entry, never installed
-    assert obj.log == 61  # log set before the allocation call
+    assert obj.log == 5  # log set before the allocation call
 
 
 def test_release_backward_order():
@@ -143,6 +169,35 @@ def test_dispose_helper_weak_paths():
     dispose_helper(control)
     assert control.weak == 0xFFFFFFFF  # wraps, no destroy
     assert control.dispose_calls == 1 and control.destroy_calls == 0
+
+
+def test_dispose_helper_reads_weak_after_dispose():
+    # 0x5d3507b calls _M_dispose() BEFORE loading/decrementing 0xc(%rbx)
+    # at 0x5d3508a / 0x5d350b5. A self-held weak_ptr dropped during dispose
+    # (weak 2 -> 1) must cause the post-dispose decrement to see 1 and
+    # invoke _M_destroy().
+    class SelfWeakDrop(Control):
+        def dispose(self):
+            super().dispose()
+            self.weak -= 1
+
+    c1 = SelfWeakDrop(1, 2)
+    release_entry(c1, single_threaded=True)
+    assert (c1.use, c1.weak) == (0, 0)
+    assert c1.dispose_calls == 1 and c1.destroy_calls == 1
+    assert c1.call_order == ["dispose", "destroy"]
+
+    # Conversely, if dispose() adds a weak reference (weak 1 -> 2),
+    # the post-dispose decrement lands at 1 and must NOT call destroy().
+    class SelfWeakAdd(Control):
+        def dispose(self):
+            super().dispose()
+            self.weak += 1
+
+    c2 = SelfWeakAdd(9, 1)
+    dispose_helper(c2)
+    assert (c2.use, c2.weak) == (9, 1)
+    assert c2.dispose_calls == 1 and c2.destroy_calls == 0
 
 
 def test_free_sizes():
@@ -227,6 +282,7 @@ TESTS = [
     test_release_use_one_with_weak_left,
     test_release_use_zero_wraps,
     test_dispose_helper_weak_paths,
+    test_dispose_helper_reads_weak_after_dispose,
     test_free_sizes,
     test_header_count_read_at_qword_width,
     test_hw_exact_integer_refused_before_mutation,
@@ -326,3 +382,16 @@ def test_exact_stored_counts_required():
     control = Control(2, 1)
     release_entry(control, True)
     assert control.use == 1 and control.dispose_calls == 0
+
+
+def test_zero_control_qword():
+    # 0x5f0a212: test %rbx,%rbx; je 0x5f0a204 treats 0 / 2**64 control as null.
+    c = Control(2, 1)
+    release_table(Table(3, [(0, 0), (0, 1 << 64), ("p", c)]), True)
+    assert c.use == 1 and c.dispose_calls == 0
+    try:
+        release_table(Table(1, [(0, 1)]), True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-zero int control not refused")

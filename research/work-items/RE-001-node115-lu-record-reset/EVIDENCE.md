@@ -82,13 +82,47 @@ network beyond the initial fetch, no side effects.
   metadata subtrees excluded (per #253's documented exclusion);
   0 overlaps.
 
+## #17906 static replay at `2cc1c8830`
+
+The old verifier reported three overlaps after interpreting the second
+element of each `fde` pair in
+[RE-010 pair B](../RE-010-node115-i3924-pair-b/records.json) as an end
+address. Those elements contain 84 bytes of unwind data each. Each first
+element points into `.eh_frame`. GNU `readelf -wf` on the pinned ELF and
+the PC-relative start at the record address plus eight give the following
+half-open code intervals.
+
+| FDE address | Start | End |
+| --- | --- | --- |
+| `0x1353710` | `0x54a2f90` | `0x54a39f8` |
+| `0x1353764` | `0x54a3a00` | `0x54a4468` |
+| `0x135ef9c` | `0x55faa80` | `0x55fbb49` |
+
+All three byte sequences match #115 exactly and all three intervals end
+below `0x63bf7f0`. The replay verified the pinned 1,211 records, examined
+5,600 distinct neighbouring record files including local overlays, and
+checked 2,042 distinct intervals. Tests reject a modified FDE, a conflicting
+declared bound and a second claim using the real reset FDE at `0x1037ba8`.
+The reset record occupies 40 bytes in `.eh_frame` and describes 77 code bytes.
+
+The independent [jemalloc comparison](../RE-002-node115-jemalloc-source-link/linked-comparison.json)
+already owns the same code interval. At offset 460389 of its `linked-code.bin`,
+all 77 bytes agree with #115 without masking, SHA-256
+`80ab595c659d6aad95c4b8acf8c6961694a198af0dcf2ef095ba59d64411fa87`.
+The PC-relative fields at body offsets 12, 47 and 58 resolve respectively
+to `.rodata.nstime_zero` at `0xb9e830` and two calls to
+`_rjem_je_nstime_copy` at `0x63bfbf0`. Flipping bit zero of byte 12
+reproduces the comparison's negative control digest and breaks equality.
+This checks the published linked bytes without rebuilding jemalloc or
+executing the captured node.
+
 ## Implementation and comparison
 
 Not yet implemented/measured: no Rust reconstruction is included in
 this packet (evidence only, per the light style). No Cargo graph,
 no build comparison, no execution.
 
-## Results and limitations
+## Original results and limitations
 
 - Passed: verifier exit 0, own unit tests 10/10, `make verify`
   exit 0 (559 manifests, 7167 entries), MANIFEST `sha256sum -c`

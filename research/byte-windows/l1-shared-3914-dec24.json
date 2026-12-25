@@ -1,0 +1,302 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-vote-quorums-28aa370",
+   "label": "Vote tracker: votes that reach the stake and user quorums (0x28aa370)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 42640240,
+   "end": 42643603,
+   "target_body_sha256": "43b9788f188406cde96494d433894981f01f020e46fcb772a23ec86e63fc4fae",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3363,
+    "body_sha256": "48f4ba1999aac25ef9577a39559a7cb1836d8399aced1c3bde4df51af4e88d33"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-vote-quorums/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-vote-quorums-28ab0a0",
+   "label": "Vote tracker: votes that reach the stake and user quorums (0x28ab0a0)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 42643616,
+   "end": 42646979,
+   "target_body_sha256": "7a05d62cc2f8041ac49dd32a4e827166553b3993f856fd6b7ec2d26685dece29",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/bodies.bin",
+    "encoding": "binary",
+    "offset": 3363,
+    "length": 3363,
+    "body_sha256": "48f4ba1999aac25ef9577a39559a7cb1836d8399aced1c3bde4df51af4e88d33"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-vote-quorums/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/windows.json",
+    "pointer": [
+     "windows",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-single-event-vote-finish-28abef0",
+   "label": "Single-event vote: remove the vote and return the voters of its agreed claim, second copy (0x28abef0)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 42647280,
+   "end": 42648713,
+   "target_body_sha256": "20f9060bde384ff755d3ca4f452815fdf812244631e25c497428050253516e29",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-single-event-vote-finish/bodies.bin",
+    "encoding": "binary",
+    "offset": 1433,
+    "length": 1433,
+    "body_sha256": "e349a6836eacff0dd295d783d3d04f9b0e0fe4d65981f4958003d458350c6ce2"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-single-event-vote-finish/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-single-event-vote-finish/windows.json",
+    "pointer": [
+     "windows",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-due-users-join-29587b0",
+   "label": "rayon-core 1.12.1 join_context closure for the due-user collect (0x29587b0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 43354032,
+   "end": 43355698,
+   "target_body_sha256": "d497c4134efd8d9d4032072b6ed3118bb8c240debaf86fc50309e51890ec80cf",
+   "source": {
+    "path": "research/work-items/RE-002-i3914-due-users-join/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1666,
+    "body_sha256": "d545ff34e092557a917d3254f7ca135bcf41a655ea1f3c1fe6b45280668819c4"
+   },
+   "source_kind": "vendored rayon-core 1.12.1 rebuilt with first-party types",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-002-i3914-due-users-join/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3914-due-users-join/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-due-users-collect-2a8ccc0",
+   "label": "Users due at a step: parallel filter of the row table into IndexMap<Address, ()> (0x2a8ccc0)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 44616896,
+   "end": 44618549,
+   "target_body_sha256": "f1c051a79b042471a3e7e507a806f0521db831ecc8c2d648cd3b43a01ee577dc",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-due-users-collect/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1653,
+    "body_sha256": "669d2e2f2eb7e00384d1e7a8257ed5030b118da88305fc8a3622feeb13ed9722"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-due-users-collect/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-due-users-collect/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-vote-quorums-5373e40",
+   "label": "Vote tracker: votes that reach the stake and user quorums (0x5373e40)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 87506496,
+   "end": 87509859,
+   "target_body_sha256": "d0e88b32f3c4ee18d63535882d766739c31f5844b85c4e4e5e862ee00fe45dc4",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/bodies.bin",
+    "encoding": "binary",
+    "offset": 6726,
+    "length": 3363,
+    "body_sha256": "48f4ba1999aac25ef9577a39559a7cb1836d8399aced1c3bde4df51af4e88d33"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-vote-quorums/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/windows.json",
+    "pointer": [
+     "windows",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-vote-quorums-5374b70",
+   "label": "Vote tracker: votes that reach the stake and user quorums (0x5374b70)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 87509872,
+   "end": 87513235,
+   "target_body_sha256": "1c62b644b63c6a1e4dcfaf1e6b90f6d568feb4c02552faff4f8795cada74890c",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/bodies.bin",
+    "encoding": "binary",
+    "offset": 10089,
+    "length": 3363,
+    "body_sha256": "48f4ba1999aac25ef9577a39559a7cb1836d8399aced1c3bde4df51af4e88d33"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-vote-quorums/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-vote-quorums/windows.json",
+    "pointer": [
+     "windows",
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-single-event-vote-finish-5375fa0",
+   "label": "Single-event vote: remove the vote and return the voters of its agreed claim (0x5375fa0)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 87515040,
+   "end": 87516473,
+   "target_body_sha256": "d88193a52e79b35cbcf4c760953753040eddb0f7bdef09014699858c4127c10b",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-single-event-vote-finish/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1433,
+    "body_sha256": "e349a6836eacff0dd295d783d3d04f9b0e0fe4d65981f4958003d458350c6ce2"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-single-event-vote-finish/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-single-event-vote-finish/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-deposit-vote-add-368d380",
+   "label": "Signature tracker: vote on a bridge deposit (0x368d380)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 57201536,
+   "end": 57205469,
+   "target_body_sha256": "3ef18f1e5091e202b22dc4c38fd0f44457c63aef88aee35c427ea25d78e7148f",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-deposit-vote-add-368d380/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3933,
+    "body_sha256": "f3da17479eacf0b1ca9dc5c81df8ffca6c1bd4c75f42328347e1dfc9cceba4db"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-deposit-vote-add-368d380/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-deposit-vote-add-368d380/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-hash-signature-add-537b870",
+   "label": "Signature tracker: add a signature over a hash (0x537b870)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 87537776,
+   "end": 87541367,
+   "target_body_sha256": "968a45bd52fa89ee016344773ec35d26e21755cf7a3ba1e0a99c4cb661edce5f",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-hash-signature-add-537b870/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3591,
+    "body_sha256": "1b0c5c9a53d97217d583eaad79d0809844b097bc4019cddb601fbc73938e7cec"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-hash-signature-add-537b870/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-hash-signature-add-537b870/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-hash-signature-add-537aa60",
+   "label": "Signature tracker: add a signature over a hash (0x537aa60)",
+   "component": "l1-shared",
+   "target": "node115",
+   "start": 87534176,
+   "end": 87537767,
+   "target_body_sha256": "1f0fb1930f2bbc2ad7955a0cf138b566df216141282718f17504989eff205d2d",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-hash-signature-add-537b870/bodies.bin",
+    "encoding": "binary",
+    "offset": 3591,
+    "length": 3591,
+    "body_sha256": "1b0c5c9a53d97217d583eaad79d0809844b097bc4019cddb601fbc73938e7cec"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-hash-signature-add-537b870/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-hash-signature-add-537b870/windows.json",
+    "pointer": [
+     "windows",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

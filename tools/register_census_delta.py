@@ -4,7 +4,11 @@ Usage: python3 tools/register_census_delta.py research/work-items/<packet> [...]
 
 The packet must provide census.py with build_delta(records, bodies_sha, census_sha)
 and WINDOW_PREFIX, plus census.json and bodies.bin. Existing rows carrying the
-packet prefix are replaced; any overlap with another node115 window is refused.
+packet prefix are replaced, unless a row has another id than the delta rows and
+its evidence or source lies in another packet directory. Prefix rows of another packet
+that shares the prefix are kept: RE-011-evm-state-rmp-275dbc0 and
+RE-011-evm-state-rmp-3197450 both use node115-evm-state-rmp-, and registering
+the second deleted the first one's windows. Any overlap with another node115 window is refused.
 Gates are never changed. Refresh generated files with `make catalogue` afterwards.
 
 This is a writer of the byte-windows registry, so it reads the index, every
@@ -23,6 +27,7 @@ import importlib.util
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from byte_windows_io import _load_registry_file, _shard_paths, _unique_object
@@ -47,13 +52,30 @@ def _evidence(value, what):
     # while the rewrite below reads different stored data. Plain shapes only.
     if type(value) is not dict:
         _fail("%s evidence_sha256 must map paths to digests" % what)
+    seen = {}
     for path, digest in value.items():
         parts = path.split("/") if type(path) is str else []
+        # Canonical segments only, as census_evidence._canonical_path
+        # enforces for this registry: a segment Windows strips
+        # trailing dots/spaces from, or an ADS/drive colon, spells
+        # the same file as the unstripped path while pinning a
+        # second digest for it.
         if (not parts or path.startswith("/") or "\\" in path
-                or any(part in ("", ".", "..") for part in parts)
-                or any(ord(char) < 32 for char in path)):
+                or ":" in path
+                or any(part in ("", ".", "..") or part != part.strip()
+                       or part != part.rstrip(".") for part in parts)
+                or any(ord(char) < 32 or ord(char) == 127
+                       for char in path)):
             _fail("%s evidence path is not repository-relative: %r"
                   % (what, path))
+        # Case-folded and NFC/NFD spellings are one file on a
+        # case-/normalization-insensitive host (census_evidence
+        # _path_key): two pins naming it would pin two digests.
+        folded = unicodedata.normalize("NFC", path.casefold())
+        if folded in seen:
+            _fail("%s evidence path %r duplicates %r under "
+                  "case/NFC folding" % (what, path, seen[folded]))
+        seen[folded] = path
         if type(digest) is not str or not DIGEST.match(digest):
             _fail("%s evidence digest for %s is not a SHA-256" % (what, path))
     return value
@@ -120,18 +142,38 @@ def register(packet):
             _fail("census delta window %s does not carry prefix %s"
                   % (row["id"], prefix))
         added.append({k: v for k, v in row.items() if v is not None})
+    delta_ids = {row["id"] for row in added}
+    packet_dir = "research/work-items/%s/" % packet.resolve().name
+
+    def replaced(row):
+        if not row["id"].startswith(prefix):
+            return False
+        if row["id"] in delta_ids:
+            return True
+        source = row.get("source")
+        paths = [row.get("evidence"),
+                 source.get("path") if isinstance(source, dict) else None]
+        return not any(isinstance(x, str)
+                       and x.startswith("research/work-items/")
+                       and not x.startswith(packet_dir) for x in paths)
 
     root = ROOT.resolve()
     try:
         path, registry, inline = _load_registry_file(
-            root, REGISTRY, "byte registry index", windows_required=False)
+            root, REGISTRY, "byte registry index", windows_required=False,
+            allow_shards=True)
         shard_rels = _shard_paths(registry)
     except (ValueError, OSError) as error:
         _fail(str(error))
     _evidence(registry.get("evidence_sha256", {}), "byte registry index")
+    # The merge below updates by exact spelling, so a delta pin
+    # respelled (case/NFC) against a registry pin would keep both
+    # digests for one file; validate the merged map too.
+    _evidence({**registry.get("evidence_sha256", {}), **delta_evidence},
+              "merged evidence pins")
     _data_rows(registry, "byte registry index", prefix)
     kept = [w for w in _rows(inline, "byte registry index")
-            if not w["id"].startswith(prefix)]
+            if not replaced(w)]
     # Prefix rows may have been moved into shards by shard_byte_windows.py;
     # they are replaced too, or re-registering a packet would leave the
     # sharded copies behind as duplicate ids overlapping the new rows.
@@ -155,7 +197,7 @@ def register(packet):
             _fail("byte registry shard %s lists nested shards" % shard)
         _data_rows(doc, "byte registry shard %s" % shard, prefix)
         rows = [w for w in _rows(rows, "byte registry shard %s" % shard)
-                if not w["id"].startswith(prefix)]
+                if not replaced(w)]
         shard_docs.append((shard_path, doc, rows))
         shard_rows.extend(rows)
 
@@ -207,15 +249,37 @@ def register(packet):
         if widest is None or w["end"] > widest["end"]:
             widest = w
 
-    # Everything is validated; only now write, shards first as before.
-    for shard_path, doc, rows in shard_docs:
-        if len(rows) != len(doc["windows"]):
-            doc["windows"] = rows
-            shard_path.write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    # Serialize every payload before writing any file, as
+    # byte_windows_io.replace_windows does: a delta value JSON cannot
+    # spell (a set, bytes, ...) or a non-finite float -- which the
+    # default encoder writes as the invalid JSON tokens NaN/Infinity
+    # that byte_progress.load_registry refuses -- must refuse the whole
+    # registration, not leave earlier shards rewritten while the index
+    # still describes the old registry.
     registry["windows"] = kept + added
     registry.setdefault("evidence_sha256", {}).update(delta_evidence)
-    path.write_text(json.dumps(registry, separators=(",", ":")) + "\n")
-    print("registered %d windows from %s" % (len(added), packet.relative_to(ROOT).as_posix()))
+    payloads = []
+    try:
+        for shard_path, doc, rows in shard_docs:
+            if len(rows) != len(doc["windows"]):
+                doc["windows"] = rows
+                payloads.append((shard_path, json.dumps(
+                    doc, separators=(",", ":"), allow_nan=False) + "\n"))
+        payloads.append((path, json.dumps(
+            registry, separators=(",", ":"), allow_nan=False) + "\n"))
+    except (TypeError, ValueError) as error:
+        _fail("census delta is not JSON-serializable registry data: %s"
+              % error)
+    for target, payload in payloads:
+        target.write_text(payload)
+    # The packet may be given by an absolute path outside the repository;
+    # registration has already succeeded by here, so reporting it must not
+    # fail (and block any following packets) on the display path.
+    try:
+        shown = packet.relative_to(ROOT).as_posix()
+    except ValueError:
+        shown = str(packet)
+    print("registered %d windows from %s" % (len(added), shown))
 
 
 def main():

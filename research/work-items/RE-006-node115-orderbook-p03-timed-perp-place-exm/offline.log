@@ -1,0 +1,21 @@
+# rustc 1.95.0 (59807616e 2026-04-14); capstone 5.0.7
+# target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp> python3 research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/record.py --out work/perpexm-run1
+0x2c6a640 target 1834 frame 0x268 | built 1834 frame 0x268 relocations 35 raw_equal False non-relocation differences 116 0x10f-0x27b e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e
+{"built_instructions": 342, "equal_instructions": 337, "target_instructions": 342}
+0x55f7090 target 1834 frame 0x268 | built 1834 frame 0x268 relocations 35 raw_equal False non-relocation differences 116 0x10f-0x27b e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e
+{"built_instructions": 342, "equal_instructions": 337, "target_instructions": 342}
+bodies.bin e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e
+records.json 1389e3f875e7836a4f7b55e62f7604ecf4af148f5aac2339fe228477513007bc
+$ env -i HOME=$HOME PATH=$PATH CARGO_HOME=<empty tmp> python3 research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/record.py --out work/perpexm-run2
+0x2c6a640 target 1834 frame 0x268 | built 1834 frame 0x268 relocations 35 raw_equal False non-relocation differences 116 0x10f-0x27b e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e
+{"built_instructions": 342, "equal_instructions": 337, "target_instructions": 342}
+0x55f7090 target 1834 frame 0x268 | built 1834 frame 0x268 relocations 35 raw_equal False non-relocation differences 116 0x10f-0x27b e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e
+{"built_instructions": 342, "equal_instructions": 337, "target_instructions": 342}
+bodies.bin e0b12bfa4aa83f3808c42bb4069d708d1e2a03b5f67e9404272dccbce1146c8e
+records.json 1389e3f875e7836a4f7b55e62f7604ecf4af148f5aac2339fe228477513007bc
+
+# layout control: ExL v3 body (RE-006-node115-orderbook-p03-timed-perp-place-55f7e00-v3/bodies.bin) against the ExM twins
+0x2c6a640 ExL body: raw_equal False non-relocation differences 136
+0x55f7090 ExL body: raw_equal False non-relocation differences 136
+0x55f7e00 ExL body: raw_equal False non-relocation differences 116

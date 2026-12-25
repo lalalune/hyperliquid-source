@@ -150,3 +150,65 @@ pub fn plan(
         source,
     }))
 }
+
+/// Inputs at the wide builder call after the signed quantity adjustment.
+/// The flag records the threshold branch even when truncation gives zero.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct WideOrder {
+    pub size: u64,
+    pub side: u8,
+    pub scaled: bool,
+}
+
+impl WideOrder {
+    /// `gate` supplies (row word at +0x20, mode) on the product-check path.
+    /// None bypasses that path. A missing result denotes the product trap.
+    pub fn from_quantity(quantity: i64, gate: Option<(u64, u8)>) -> Option<Self> {
+        let scaled = if let Some((word, mode)) = gate {
+            let product = quantity.unsigned_abs().checked_mul(word)?;
+            if product >= i64::MAX as u64 {
+                return None;
+            }
+            product
+                >= if mode == 2 {
+                    10_000_000_000
+                } else {
+                    100_000_000_000
+                }
+        } else {
+            false
+        };
+        // Conversion precedes the sign test. Small negative inputs can become zero.
+        let adjusted = if scaled {
+            (quantity as f64 * 0.2) as i64
+        } else {
+            quantity
+        };
+        Some(Self {
+            size: adjusted.unsigned_abs(),
+            side: u8::from(adjusted >= 0),
+            scaled,
+        })
+    }
+
+    /// Continue with supplied lookup results under the wide factor family.
+    pub fn plan(
+        self,
+        asset: u64,
+        market: Market<'_>,
+        pair: (u64, u64),
+        user: [u8; 20],
+        time: Time,
+    ) -> Result<Option<Plan>, Error> {
+        plan(
+            asset,
+            market,
+            pair,
+            self.side,
+            self.size,
+            user,
+            Family::Wide,
+            time,
+        )
+    }
+}

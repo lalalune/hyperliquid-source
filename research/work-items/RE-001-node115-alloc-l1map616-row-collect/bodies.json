@@ -1,0 +1,92 @@
+{
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "cargo build --release --locked of probe/ (bin, jemalloc, thin LTO, overflow-checks, opt-level 3, codegen-units 3), RUSTFLAGS -C save-temps -C symbol-mangling-version=v0; post-ThinLTO objects of the bin",
+ "bodies": [
+  {
+   "key": "row616_collect",
+   "symbol": "_RINvCsapHeDGP9j4S_20p05_l1map616_collect12collect_rowsyNtNtB2_8guardenv8ObserverEB2_",
+   "offset": 0,
+   "length": 639,
+   "body_sha256": "98076d2da687e645326b9f8e00a8004e50daaa534135b0884ec7edbb781a96d7",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 69,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 262,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 383,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 495,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB4_8VecDequeTyNtNtCsapHeDGP9j4S_20p05_l1map616_collect8guardenv8ObserverEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1a_"
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 598,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 608,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecTyNtNtCsapHeDGP9j4S_20p05_l1map616_collect8guardenv8ObserverEEEB1j_"
+    },
+    {
+     "offset": 621,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters3map3MapINtNtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque9into_iter8IntoIterTyNtNtCsapHeDGP9j4S_20p05_l1map616_collect8guardenv8ObserverEENCINvB2t_12collect_rowsyB2p_E0EEB2t_"
+    },
+    {
+     "offset": 629,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 635,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ]
+}

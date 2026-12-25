@@ -35,9 +35,18 @@ class InfoApiMappedInventory115Test(unittest.TestCase):
         self.assertIn("PASS: owned=", proc.stdout)
         self.assertIn("controls=7/7 rejected", proc.stdout)
         rec = json.loads((PKT / "records.json").read_text())
-        self.assertIsNone(rec["total_function_windows_for_identity"])
+        sc0 = rec["source_counts"]
+        self.assertEqual(rec["total_function_windows_for_identity"], sc0["unified_owned_fdes"] + sc0["callee_only_fdes"] + sc0["vtable_slot_fdes"])
+        self.assertEqual(rec["total_function_windows_for_identity"], sc0["identity_scope_fdes"])
+        self.assertIn("total_function_windows_for_identity=", proc.stdout)
         sc = rec["source_counts"]
-        self.assertEqual(sc["closure_location_fdes"], 131)
+        # 131 legacy closure FDEs, less the two that RE-015-node115-info-api-core-owners moved to node-runtime.
+        self.assertEqual(sc["closure_location_fdes"], 129)
+        self.assertEqual(sc["owner_moved"].get("0x2aeaef0"), "node-runtime")
+        self.assertEqual(sc["owner_moved"].get("0x2cb6500"), "node-runtime")
+        owned = {line.split("\t")[0] for line in (PKT / "inventory.tsv").read_text().splitlines()[1:]
+                 if line.split("\t")[3] == "info_api_owned"}
+        self.assertFalse(owned & set(sc["owner_moved"]))
         self.assertEqual(sc["registered_extent_mismatches"], 0)
         self.assertGreaterEqual(sc["registered_info_api_windows"], 417)
         self.assertGreaterEqual(sc["unified_owned_fdes"], 560)

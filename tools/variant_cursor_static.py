@@ -942,6 +942,10 @@ def require(condition, message):
         raise PacketError('requirement condition must be exact bool')
     if type(message) is not str:
         raise PacketError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise PacketError('requirement message must be UTF-8 text') from None
     if not condition:
         raise PacketError(message)
 
@@ -951,6 +955,10 @@ def sha(data):
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if type(value) is not int:
+        raise PacketError('hx requires exact int value')
     return f'{value:#x}'
 
 

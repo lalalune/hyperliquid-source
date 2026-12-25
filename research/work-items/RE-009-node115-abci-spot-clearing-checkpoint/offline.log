@@ -1,0 +1,46 @@
+RE-009 #3923 research/work-items/RE-009-node115-abci-spot-clearing-checkpoint
+Linux x86-64 #115, static analysis only
+$ git rev-parse HEAD
+3ec973d625a1aced38545d4d46000651ed099323
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+$ python3 -B research/work-items/RE-009-node115-abci-spot-clearing-checkpoint/verify.py
+RE-009-node115-abci-spot-clearing-checkpoint Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated 1651 -> 3513 sha256 2886e57c47f57d227e8d88d9a1ad4dc5b1e584a4566e3fe6474603eeab0a0508
+alternate 513 -> 1814 sha256 a05a3e9004ad5c754e52a79aab6037c13cd47150ab69aed413c5162ee6eb1b39
+ordering 693 -> 1652 sha256 abeed4a71927518c156ebfa3a5499faaba8c1b973099a56e620eae9681b49048
+mixed 630 -> 1965 sha256 0867b374dd23c8d40ca0d620d708856b9dc42e0c9a351fb27ba0395c13b978c0
+large 1041 -> 2333 sha256 edac578084edc3cd6e94fbdc0fce6b56ff7fd2c102cdbd79049450c707c0f1bb
+14 named members checked in each of 5 values, two writer layouts, two passes
+two wrong-type controls plus 22 rejected mutations and 10 normalizations
+Verified 9 offline outputs.
+$ sha256sum src/node115-abci/Cargo.lock src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/*.rs
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+7319942c91dc7c0ab3ae6915903f94bb4b2d867e7ab05ed298093f6b2f7a7931  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/metadata.rs
+214c332727695776c828be8b607bb851e42b0a3bee47766dd496f47a15581f90  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/mod.rs
+0c740a3b0031ebe39771b117b7542bdca4f45c9bfda315487f6a623982efab2c  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/outcomes.rs
+b3e0335d3853198ba02327ff1bcd54e3ba1a132163cea17225e89177b0050b03  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/tests.rs
+$ rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/mod.rs
+exit 0
+$ CARGO_BUILD_JOBS=1 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --manifest-path src/node115-abci/Cargo.toml --locked --offline --lib state::named_checkpoint_typed::spot_clearing -- --test-threads=1
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-abci v0.1.0 (./src/node115-abci)
+    Finished `test` profile [unoptimized] target(s) in 3.25s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-fb49cb7bf4252232)
+
+running 8 tests
+test state::named_checkpoint_typed::spot_clearing::tests::changing_the_owned_state_rewrites_data_and_refuses_duplicate_keys ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::larger_collections_keep_distinct_iteration_orders ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::nil_frozen_users_is_distinct_from_an_empty_or_populated_set ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::ordered_keys_queue_duplicates_float_bits_and_calendar_extremes ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::populated_views_distinguish_price_limits_addresses_and_volume_types ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::reject_wrong_types_truncation_trailing_bytes_and_untyped_positions ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::replay_mutations_against_reader_and_two_named_writers ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::suppressed_zero_and_absent_annotation_differ_from_empty_record ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.52s

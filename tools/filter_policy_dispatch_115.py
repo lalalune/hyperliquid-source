@@ -170,6 +170,14 @@ class ControlBlock:
                 f"object={self.object!r})")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x61367f1 / 0x6136bee / 0x6136c54 / 0x6136ca6 / 0x6136cd8 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
@@ -177,25 +185,41 @@ def _check_control_counts(control):
         if type(value) is not int or value < 0:
             raise ValueError("control %s is not a live count: %r"
                              % (name, value))
-    if control.use_count == 0:
+    use = control.use_count & 0xFFFFFFFF
+    weak = control.weak_count & 0xFFFFFFFF
+    if use == 0:
         raise ValueError("control block has no use reference to release")
-    if control.use_count == 1 and control.weak_count == 0:
+    if use == 1 and weak == 0:
         raise ValueError("control block has no weak reference to release")
 
 
 def _release_control(control):
-    """One _M_release step: drop the use count, disposing at zero.
-
-    When the last use goes, the weak count drops too (the implicit
-    weak reference held while the object is alive); the control
-    block itself is destroyed when the weak count reaches zero.
-    """
+    """One _M_release step (0x5d350c0): (1, 1) fast path, else 32-bit
+    dword decrement, dispose, and post-dispose weak_count reload."""
     _check_control_counts(control)
-    control.use_count -= 1
-    if control.use_count == 0:
+    use = control.use_count & 0xFFFFFFFF
+    weak = control.weak_count & 0xFFFFFFFF
+    # Fast path (0x5d350c0 / COUNTS_QWORD == 0x100000001): packed (1, 1)
+    # zeroes both 32-bit counts in one 64-bit store before _M_dispose.
+    if ((weak << 32) | use) == COUNTS_QWORD:
+        control.use_count = 0
+        control.weak_count = 0
         control.disposed = True
-        control.weak_count -= 1
-        if control.weak_count == 0:
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        control.destroyed = True
+        return
+    control.use_count = (use - 1) & 0xFFFFFFFF
+    if use == 1:
+        control.disposed = True
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        # Reload 32-bit weak_count (+0x0c) after _M_dispose before decrement.
+        post_weak = control.weak_count & 0xFFFFFFFF
+        control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+        if post_weak == 1:
             control.destroyed = True
 
 
@@ -215,37 +239,78 @@ class SharedSlot:
         does. The old control block is returned for inspection.
         """
         old = self.control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous policy.
             _check_control_counts(old)
         self.object = obj
         self.control = control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             _release_control(old)
         return old
 
     def release(self):
         """Empty the slot, releasing its control block."""
         old = self.control
-        if old is not None:
+        if not _is_null_qword(old):
             _check_control_counts(old)
         self.object = None
         self.control = None
-        if old is not None:
+        if not _is_null_qword(old):
             _release_control(old)
         return old
+
+
+def _numeric_part(data, mode):
+    """The byte loops for modes 3 and 4 allow a single leading minus."""
+    if data.startswith(b"-"):
+        data = data[1:]
+    if mode == 4:
+        data = data.replace(b".", b"", 1)
+    # bytes.isdigit() requires a nonempty run of ASCII digits. A second
+    # decimal point (or any other non-digit) therefore fails.
+    return data.isdigit()
+
+
+def _elem_match(pos, name, mode, elem):
+    """Match one element at/after ``pos``; return the new pos or -1.
+
+    This is the per-element rule the sibling ObjectLibrary model pins
+    for 0x61f8280: the governing mode is the previous element's mode
+    (mode 2 for the first element). Mode 2 requires the element at
+    ``pos``; modes 0/1 find it anywhere from ``pos + 1``; mode 3
+    additionally requires the gap (after an optional '-') to be all
+    digits; mode 4 allows at most one '.' in that digit gap.
+    """
+    # 0x61f82a0..0x61f82cf compares mode as a 32-bit register (%edx/%r13d).
+    mode &= 0xFFFFFFFF
+    if pos + len(elem) > len(name):
+        return -1
+    if mode == 2:
+        if name[pos:pos + len(elem)] != elem:
+            return -1
+        return pos + len(elem)
+    found = pos + 1 if not elem else name.find(elem, pos + 1)
+    if found == -1:
+        return -1
+    if mode in (3, 4) and not _numeric_part(name[pos:found], mode):
+        return -1
+    return found + len(elem)
 
 
 def pattern_matches(pattern, elements, name):
     """The FactoryEntry Matches rule (pinned by PR #3983).
 
     The query must start with the pattern. With no elements the match is
-    exact. Otherwise each element matches in sequence at the current
-    position (an element may be absent, ending the match there); the tail
-    after the last matched element is decided by that element's mode:
-    mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
-    an all-digit non-empty tail.
+    exact, and a query equal to the pattern matches when elements are
+    present. Otherwise every element must match in sequence, each
+    governed by the previous element's mode (see ``_elem_match``), and
+    the tail after the last element is decided by that element's mode:
+    mode 2 requires an empty tail, mode 3 an optionally-signed digit
+    tail, mode 4 an optionally-signed dotted-digit tail, mode 1 any
+    non-empty tail, and mode 0 any tail. This is
+    the string-matcher rule the sibling ObjectLibrary model pins for
+    0x61f8430, with the entry flag set as in this fixture.
     """
     _exact_text(pattern, "pattern")
     _exact_text(name, "name")
@@ -254,27 +319,32 @@ def pattern_matches(pattern, elements, name):
             or type(elem[0]) is not str or type(elem[1]) is not int
             for elem in elements):
         raise ValueError("elements must be exact (text, mode) pairs")
-    if not name.startswith(pattern):
-        return False
-    rest = name[len(pattern):]
+    # The native std::string lengths and offsets are UTF-8 byte counts
+    # (0x61f845c cmp %r8,%rdx compares byte sizes before the element loop).
+    pattern_b = pattern.encode("utf-8")
+    name_b = name.encode("utf-8")
     if not elements:
-        return rest == ""
-    pos = 0
-    last_mode = None
-    for elem, mode in elements:
-        if rest[pos:].startswith(elem):
-            pos += len(elem)
-            last_mode = mode
-        else:
-            break
-    tail = rest[pos:]
-    if last_mode is None:
-        return tail == ""
-    if last_mode == 2:
-        return tail == ""
-    if last_mode == 3:
-        return tail != "" and tail.isascii() and tail.isdigit()
-    return False
+        return name_b == pattern_b
+    if len(name_b) == len(pattern_b):
+        return name_b == pattern_b
+    if not name_b.startswith(pattern_b):
+        return False
+    pos = len(pattern_b)
+    mode = 2
+    for elem, elem_mode in elements:
+        pos = _elem_match(pos, name_b, mode, elem.encode("utf-8"))
+        if pos == -1:
+            return False
+        # 0x61f84f6: mov 0x20(%r12),%edx loads element mode at 32-bit width.
+        mode = elem_mode & 0xFFFFFFFF
+    if mode == 2:
+        return pos == len(name_b)
+    # 0x61f85a3..0x61f85b2 refuses overshoot even for mode 0.
+    if pos > len(name_b) or (mode != 0 and pos == len(name_b)):
+        return False
+    if mode in (3, 4):
+        return _numeric_part(name_b[pos:], mode)
+    return True
 
 
 class FactoryEntry:
@@ -356,18 +426,24 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     (+0x98); per library locks its mutex and queries its map for the type
     name through an inlined unordered_map find (hash path above 0x14
     entries, linear node walk below); the first candidate whose
-    Matches(name) holds wins. On exhaustion recurses into the parent
+    Matches(name) holds wins if its manager is non-null, else the walk
+    moves on to the next library. On exhaustion recurses into the parent
     registry (+0x60); with no parent the out record is zeroed (None).
     """
     reg = registry
-    while reg is not None:
+    while not _is_null_qword(reg):
         for lib in reversed(reg.libraries):
             candidates = lib.map_get(type_name)
             if not candidates:
                 continue
             for candidate in candidates:
                 if candidate.matches(name):
-                    return candidate.record.clone()
+                    # 0x613678f / 0x61367c5: a null manager is an empty
+                    # record, so the walk goes on to the next library
+                    # (0x61367d2), not to this library's next entry.
+                    if (candidate.record.manager & MASK64) != 0:
+                        return candidate.record.clone()
+                    break
         reg = reg.parent
     return None
 
@@ -393,20 +469,30 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    message_slot = [None]
+    message_slot = [""]
     raw = invokers[record.invoker](record, name, raw_slot, message_slot)
-    if raw is None:
-        # 0x6136e50: the factory's string arg decides the message. Empty
-        # (0x88(%rsp) == 0) -> "Could not load FilterPolicy: <name>";
-        # filled -> "<factory message>: <name>". Both are built into the
-        # 0x30(%rsp) temp and copied into *out by the shared tail.
-        if message_slot[0] is None:
+    # 0x6136c2d..0x6136c42: manager op 3 destroys the cloned std::function
+    # record on both the raw == NULL error path (via 0x6136e50) and success.
+    record.destroy()
+    if _is_null_qword(raw):
+        # 0x6136cd3..0x6136ce4: epilogue destroys any raw pointer left in
+        # the unique_ptr raw_slot (0x28(%rsp)) before returning the error.
+        if not _is_null_qword(raw_slot[0]):
+            leftover = raw_slot[0]
+            raw_slot[0] = None
+            if hasattr(leftover, "destroy") and callable(leftover.destroy):
+                leftover.destroy()
+        # 0x6136e50..0x6136e7b: the factory's string arg size (0x88(%rsp))
+        # decides the message. Empty (None or "") -> "Could not load
+        # FilterPolicy: <name>"; non-empty -> "<factory message>: <name>".
+        # Both are built into the 0x30(%rsp) temp and copied into *out by
+        # the shared tail.
+        if message_slot[0] is None or message_slot[0] == "":
             message = status_message("Could not load " + type_name, name)
         else:
             message = status_message(message_slot[0], name)
         return Status(K_INVALID_ARGUMENT, message), out_slot
-    record.destroy()  # manager op 3 (no-op for these lambdas)
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name

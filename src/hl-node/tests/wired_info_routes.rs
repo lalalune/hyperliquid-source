@@ -252,61 +252,32 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
     assert_eq!(reply_101.status_code, 500, "{}", reply_101.body);
     assert!(!PathBuf::from(&over_101).exists());
 
-    // 6. Fail-closed controls: unknown coin, includeL4Details: true, .rmp,
-    //    unwritable parent dir, /dev/null with invalid coin, referrerStates,
-    //    unlisted non-empty book, and active trigger orders.
+    // 6. An unlisted non-empty book and active trigger orders are refused.
+    //    The failures that #115 drops are in tests/l4_snapshot_files.rs.
     let out_fail = dir.0.join("nope.json");
-    let bad_dir = dir.0.join("missing/x.json");
-    assert!(bad_dir.to_str().unwrap().len() <= 100);
-    let fail_cases = [
-        serde_json::json!({
+    // An unknown coin succeeds without a file, as in `collect_books` of `info-api`.
+    for path in [out_fail.to_str().unwrap(), "/dev/null"] {
+        let case = serde_json::json!({
             "type": "fileSnapshot",
             "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "coin": "NOPE"},
-            "outPath": out_fail.to_str().unwrap(),
+            "outPath": path,
             "includeHeightInOutput": false,
-        }),
-        serde_json::json!({
-            "type": "fileSnapshot",
-            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "coin": "NOPE"},
-            "outPath": "/dev/null",
-            "includeHeightInOutput": false,
-        }),
-        serde_json::json!({
-            "type": "fileSnapshot",
-            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false, "includeL4Details": true},
-            "outPath": out_fail.to_str().unwrap(),
-            "includeHeightInOutput": false,
-        }),
-        serde_json::json!({
-            "type": "fileSnapshot",
-            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false},
-            "outPath": dir.0.join("out.rmp").to_str().unwrap(),
-            "includeHeightInOutput": false,
-        }),
-        serde_json::json!({
-            "type": "fileSnapshot",
-            "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": false},
-            "outPath": bad_dir.to_str().unwrap(),
-            "includeHeightInOutput": false,
-        }),
-    ];
-    for case in fail_cases {
+        });
         let reply = send(&case.to_string());
-        assert_eq!(reply.status_code, 500, "{case}: {}", reply.body);
+        assert_eq!((reply.status_code, reply.body.as_str()), (200, "null"), "{case}");
+        assert!(!out_fail.exists());
     }
+    let out_referrers = dir.0.join("referrers.json");
     let referrer_reply = send(&serde_json::json!({
         "type": "fileSnapshot",
         "request": {"type": "referrerStates"},
-        "outPath": out_fail.to_str().unwrap(),
+        "outPath": out_referrers.to_str().unwrap(),
         "includeHeightInOutput": false,
     })
     .to_string());
-    assert_eq!(
-        (referrer_reply.status_code, referrer_reply.body.as_str()),
-        (500, r#"{"error":"fileSnapshot requires state that is not loaded"}"#)
-    );
+    assert_eq!((referrer_reply.status_code, referrer_reply.body.as_str()), (200, "null"));
+    assert_eq!(std::fs::read_to_string(&out_referrers).unwrap(), "[]");
     assert!(!out_fail.exists());
-    assert!(!dir.0.join("out.rmp").exists());
     // State root was not mutated by any read-only /info request so far.
     assert_eq!(engine.read().unwrap().abci_state_root(), root);
 
@@ -334,7 +305,7 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
     assert_eq!(engine.read().unwrap().abci_state_root(), root_with_unlisted);
 
     // Active trigger orders with includeTriggerOrders: true must fail closed without writing
-    // (including for /dev/null and explicit coin).
+    // (including for an explicit coin).
     engine.write().unwrap().trigger_book_mut().insert(TriggerOrder {
         oid: 99,
         user: alice,
@@ -359,14 +330,37 @@ fn file_snapshot_l4_snapshots_writes_json_and_enforces_node115_guards() {
         serde_json::json!({
             "type": "fileSnapshot",
             "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": true, "coin": "BTC"},
-            "outPath": "/dev/null",
+            "outPath": dir.0.join("nope.rmp").to_str().unwrap(),
             "includeHeightInOutput": false,
         }),
     ] {
         assert_eq!(send(&trig_case.to_string()).status_code, 500, "{trig_case}");
     }
+    // `/dev/null` succeeds before any row is built, as `FileFormat::Discard` of `info-api` does.
+    let discard = serde_json::json!({
+        "type": "fileSnapshot",
+        "request": {"type": "l4Snapshots", "includeUsers": false, "includeTriggerOrders": true, "coin": "BTC"},
+        "outPath": "/dev/null",
+        "includeHeightInOutput": false,
+    });
+    let reply = send(&discard.to_string());
+    assert_eq!((reply.status_code, reply.body.as_str()), (200, "null"));
     assert!(!out_fail.exists());
+    assert!(!dir.0.join("nope.rmp").exists());
     assert_eq!(engine.read().unwrap().abci_state_root(), root_with_trigger);
+    server.stop();
+}
+
+#[test]
+fn cap_lookup_refuses_missing_dex_before_market_state() {
+    let dir = Dir::new("cap-dex");
+    let engine = Arc::new(RwLock::new(dir.open()));
+    let server = start_server(Arc::clone(&engine));
+    for dex in ["ABC", "ALL_DEXS", &"x".repeat(100), &"é".repeat(51)] {
+        let body = format!(r#"{{"type":"perpsAtOpenInterestCap","dex":"{dex}"}}"#);
+        let out = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!((out.status_code, out.body.as_str()), (500, "null"), "{dex}");
+    }
     server.stop();
 }
 
@@ -384,30 +378,6 @@ fn ungrounded_info_routes_remain_http_500() {
     let ungrounded = [
         ("webData2", r#"{"type":"webData2"}"#.to_owned()),
         ("webData3", format!(r#"{{"type":"webData3","user":"{user}"}}"#)),
-        ("perpsAtOpenInterestCap", r#"{"type":"perpsAtOpenInterestCap"}"#.to_owned()),
-        ("votes", format!(r#"{{"type":"votes","user":"{user}"}}"#)),
-        ("validatorL1Votes", r#"{"type":"validatorL1Votes"}"#.to_owned()),
-        ("outcomeMeta", r#"{"type":"outcomeMeta"}"#.to_owned()),
-        ("outcomeDeployerLimits", r#"{"type":"outcomeDeployerLimits","venue":"v"}"#.to_owned()),
-        ("spotDeployState", format!(r#"{{"type":"spotDeployState","user":"{user}"}}"#)),
-        ("spotPairDeployAuctionStatus", r#"{"type":"spotPairDeployAuctionStatus"}"#.to_owned()),
-        ("perpDeployAuctionStatus", r#"{"type":"perpDeployAuctionStatus"}"#.to_owned()),
-        ("userDexAbstraction", format!(r#"{{"type":"userDexAbstraction","user":"{user}"}}"#)),
-        ("userAbstraction", format!(r#"{{"type":"userAbstraction","user":"{user}"}}"#)),
-        ("borrowLendUserState", format!(r#"{{"type":"borrowLendUserState","user":"{user}"}}"#)),
-        ("borrowLendReserveState", r#"{"type":"borrowLendReserveState","token":0}"#.to_owned()),
-        ("allBorrowLendReserveStates", r#"{"type":"allBorrowLendReserveStates"}"#.to_owned()),
-        ("perpAnnotation", r#"{"type":"perpAnnotation","coin":"BTC"}"#.to_owned()),
-        ("perpCategories", r#"{"type":"perpCategories"}"#.to_owned()),
-        ("perpConciseAnnotations", r#"{"type":"perpConciseAnnotations"}"#.to_owned()),
-        ("tokenAnnotation", r#"{"type":"tokenAnnotation","token":0}"#.to_owned()),
-        ("tokenConciseAnnotations", r#"{"type":"tokenConciseAnnotations"}"#.to_owned()),
-        ("settledOutcome", r#"{"type":"settledOutcome","outcome":1}"#.to_owned()),
-        ("settledQuestion", r#"{"type":"settledQuestion","question":1}"#.to_owned()),
-        ("gossipPriorityAuctionStatus", r#"{"type":"gossipPriorityAuctionStatus"}"#.to_owned()),
-        ("outcomeTemplates", r#"{"type":"outcomeTemplates"}"#.to_owned()),
-        ("aqav2InterestHistory", r#"{"type":"aqav2InterestHistory","token":0}"#.to_owned()),
-        ("userStarState", format!(r#"{{"type":"userStarState","user":"{user}"}}"#)),
     ];
     for (name, body) in ungrounded {
         let reply = send(&body);

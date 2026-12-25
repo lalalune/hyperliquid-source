@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-009-node115-abci-serde-name-arrays/names.py --scan
+0x643fd68 2 of run 2 ['Q', 'N'] referenced by 0x1ded290 0x1e233c0 0x2885cf0 0x2885db0
+0x64689d8 2 of run 2 ['Q', 'N'] referenced by 0x3668d70 0x3668e30 0x3f7e110 0x3fbacb0
+0x64a7ac8 2 of run 2 ['Q', 'N'] referenced by 0x535a830 0x535a8f0
+3 name arrays referenced only by abci code windows; 1 distinct; 96 B; skipped {'a referencing function is not an untagged abci window': 972, 'no element count common to all referencing functions': 7}
+$ python3 research/work-items/RE-009-node115-abci-serde-name-arrays/names.py --build $TMPDIR/sna
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling abci_name_arrays v0.1.0 ($TMPDIR/sna)
+    Finished `release` profile [optimized] target(s) in 0.17s
+$ python3 research/work-items/RE-009-node115-abci-serde-name-arrays/names.py --objects $TMPDIR/sna
+probe name arrays 1 for 3 #115 records
+$ python3 research/work-items/RE-009-node115-abci-serde-name-arrays/names.py --verify
+0x643fd68 32 B raw_equal True ['Q', 'N']
+0x64689d8 32 B raw_equal True ['Q', 'N']
+0x64a7ac8 32 B raw_equal True ['Q', 'N']
+3 of 3 arrays raw-equal, 96 B
+$ python3 research/work-items/RE-009-node115-abci-serde-name-arrays/names.py --register
+registered 3 data windows 96 B

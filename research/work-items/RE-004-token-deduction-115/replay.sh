@@ -13,7 +13,9 @@ idx=("$d"/libindexmap-*.rlib)
 hb=("$d"/libhashbrown-*.rlib)
 test "${#idx[@]}" = 1
 test "${#hb[@]}" = 1
-flags=(--edition 2024 -Copt-level=3 -Clto=off -Coverflow-checks=yes -A dead_code
+sysroot=$(rustc +1.95.0 --print sysroot)
+commit=$(rustc +1.95.0 -Vv | sed -n "s/^commit-hash: //p")
+flags=(--remap-path-prefix "$p/l1=l1" --remap-path-prefix "$sysroot/lib/rustlib/src/rust=/rustc/$commit" --edition 2024 -Copt-level=3 -Clto=off -Coverflow-checks=yes -A dead_code
        -L "dependency=$d" --extern "indexmap=${idx[0]}" --extern "hashbrown=${hb[0]}")
 rustc +1.95.0 "${flags[@]}" --test "$p/gate.rs" -o "$o/tests"
 "$o/tests" --test-threads=1

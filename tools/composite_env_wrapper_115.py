@@ -52,6 +52,9 @@ RECORD_GLOBALS = (0x6504C60, 0x6504C20, 0x6504BE0)
 # The default holder object and its guard byte.
 HOLDER = 0x6504CC0
 HOLDER_GUARD = 0x6504CA8
+# The holder's final vtable address point (0x5fe2968/0x5fe2983).
+HOLDER_VTABLE = 0x64CEA10
+MASK32 = 0xFFFFFFFF
 # The holder's ThreadStatusUpdater object and its atexit dtor.
 TSU_OBJECT = 0x6504CE0
 TSU_DTOR = 0x5FE2C30
@@ -117,7 +120,7 @@ class ControlBlock:
     @property
     def counts(self):
         """The packed 64-bit counts word: low 32 use, high 32 weak."""
-        return (self.weak << 32) | (self.use & 0xFFFFFFFF)
+        return ((self.weak & MASK32) << 32) | (self.use & MASK32)
 
     def dispose(self):
         """Control-block slot 0x10: destroy the managed object."""
@@ -131,6 +134,15 @@ class ControlBlock:
 
     def __repr__(self):
         return "ControlBlock(use=%d, weak=%d)" % (self.use, self.weak)
+
+
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5fceb61 / 0x5fceb82 / 0x5fcf4ed / 0x5fcf4fb / 0x5fd72ea /
+    # 0x5fd7594 / 0x5fd759b / 0x5fe291c test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 class SharedPtr:
@@ -147,8 +159,8 @@ class SharedPtr:
         slot-5 copy-in: bump the use count (lock addl when the
         selector byte is 0, plain addl otherwise) and share the
         control block."""
-        if self.control is not None:
-            self.control.use += 1
+        if not _is_null_qword(self.control):
+            self.control.use = (self.control.use + 1) & MASK32
         return SharedPtr(self.obj, self.control)
 
     def release(self):
@@ -159,7 +171,7 @@ class SharedPtr:
         run the dispose tail 0x5d35070. Returns the events."""
         events = []
         ctrl = self.control
-        if ctrl is None:
+        if _is_null_qword(ctrl):
             return events
         if ctrl.counts == FRESH_COUNTS:
             ctrl.use = 0
@@ -169,13 +181,26 @@ class SharedPtr:
             ctrl.destroy()
             events.append("destroy")
         else:
-            old_use = ctrl.use
-            ctrl.use -= 1
+            old_use = ctrl.use & MASK32
+            ctrl.use = (old_use - 1) & MASK32
             if old_use == 1:
                 events.extend(dispose_tail(ctrl))
         self.obj = None
         self.control = None
         return events
+
+
+def _fill_null(slot, src):
+    """The slot-5 copy-in at 0x5fd75f8..0x5fd7636 (and its +0x38 twin):
+    take src's object, and when the controls differ bump the new one,
+    release the old one (0x5d350c0) and store the new one."""
+    old = slot.control if not _is_null_qword(slot) else None
+    if src.control is old or (_is_null_qword(src.control) and _is_null_qword(old)):
+        return SharedPtr(src.obj, old)
+    filled = src.copy()
+    if not _is_null_qword(old):
+        SharedPtr(None, old).release()
+    return filled
 
 
 def dispose_tail(control):
@@ -187,8 +212,8 @@ def dispose_tail(control):
     events = []
     control.dispose()
     events.append("dispose")
-    old_weak = control.weak
-    control.weak -= 1
+    old_weak = control.weak & MASK32
+    control.weak = (old_weak - 1) & MASK32
     events.append("weak--")
     if old_weak == 1:
         control.destroy()
@@ -201,8 +226,11 @@ def release_with_prior_decrement(control):
     0x5fe2921..0x5fe2962: fast path when counts are (1, 1) —
     dispose then destroy inline; otherwise decrement use
     (selector-gated) and, when the old use was 1, call the
-    dispose tail 0x5d35070. Returns the events."""
+    dispose tail 0x5d35070. A null control is skipped
+    (0x5fe291c). Returns the events."""
     events = []
+    if _is_null_qword(control):
+        return events
     if control.counts == FRESH_COUNTS:
         control.use = 0
         control.weak = 0
@@ -211,8 +239,8 @@ def release_with_prior_decrement(control):
         control.destroy()
         events.append("destroy")
         return events
-    old_use = control.use
-    control.use -= 1
+    old_use = control.use & MASK32
+    control.use = (old_use - 1) & MASK32
     if old_use == 1:
         events.extend(dispose_tail(control))
     return events
@@ -240,22 +268,27 @@ class OptionsVector:
         otherwise (the model keeps the heap flag)."""
         if len(self.records) == self.capacity:
             self.grow()
-        heap = len(name) > self.SSO_LIMIT
+        # 0x6099d5f: cmp $0xf,%r12 on the std::string byte length.
+        heap = len(name.encode("utf-8", "surrogateescape")) \
+            > self.SSO_LIMIT
         self.records.append({"name": name, "ptr1": ptr1, "ptr2": ptr2,
                              "heap": heap})
         return self.records[-1]
 
     def grow(self):
-        """0x6099790: double the capacity, bounded by the max
-        check; move-construct the records (SSO strings copied
-        inline, heap strings moved with the source nulled) and
-        free the old buffer."""
+        """0x6099790: throw length_error only when already at
+        MAX_CAPACITY (0x60997d6..0x60997e3 -> 0x6099c4f);
+        otherwise double the capacity and clamp to MAX_CAPACITY
+        (0x6099c00..0x6099c0d cmovbe, 0x6099950 overflow clamp),
+        move-construct the records (SSO strings copied inline,
+        heap strings moved with the source nulled) and free the
+        old buffer."""
+        if self.capacity >= self.MAX_CAPACITY:
+            raise OverflowError("options-vector capacity overflow")
         if self.capacity == 0:
             new_capacity = 1
         else:
-            new_capacity = self.capacity * 2
-        if new_capacity > self.MAX_CAPACITY:
-            raise OverflowError("options-vector capacity overflow")
+            new_capacity = min(self.capacity * 2, self.MAX_CAPACITY)
         moved = []
         for record in self.records:
             if record["heap"]:
@@ -264,8 +297,10 @@ class OptionsVector:
             else:
                 moved.append(dict(record))
         self.records = moved
+        # 0x6099a02: test %r13,%r13 / je skips a null old buffer.
+        if self.capacity != 0:
+            self.buffer_freed = True
         self.capacity = new_capacity
-        self.buffer_freed = True
         return new_capacity
 
     def destroy(self):
@@ -273,8 +308,10 @@ class OptionsVector:
         record (heap strings freed), then free the buffer."""
         disposed = len(self.records)
         self.records = []
+        # 0x5fcf54e: test %rbx,%rbx / je skips a null buffer.
+        if self.capacity != 0:
+            self.buffer_freed = True
         self.capacity = 0
-        self.buffer_freed = True
         return disposed
 
 
@@ -302,8 +339,8 @@ class CompositeEnv:
         way."""
         obj.vtable = ENV_VTABLE
         obj.options = OptionsVector()
-        obj.sp_a = sp_a.copy() if sp_a is not None else None
-        obj.sp_b = sp_b.copy() if sp_b is not None else None
+        obj.sp_a = sp_a.copy() if not _is_null_qword(sp_a) else None
+        obj.sp_b = sp_b.copy() if not _is_null_qword(sp_b) else None
         return obj
 
     def dtor_d2(self):
@@ -313,10 +350,10 @@ class CompositeEnv:
         free its buffer."""
         events = []
         self.vtable = ENV_VTABLE
-        if self.sp_b is not None:
+        if not _is_null_qword(self.sp_b):
             events.extend(self.sp_b.release())
             self.sp_b = None
-        if self.sp_a is not None:
+        if not _is_null_qword(self.sp_a):
             events.extend(self.sp_a.release())
             self.sp_a = None
         self.vtable = CONFIGURABLE_VTABLE
@@ -367,7 +404,7 @@ class CompositeEnvWrapper(CompositeEnv):
         CompositeEnv vtable, then tail-jump to the base D2."""
         events = []
         self.vtable = WRAPPER_VTABLE
-        if self.sp_c is not None:
+        if not _is_null_qword(self.sp_c):
             events.extend(self.sp_c.release())
             self.sp_c = None
         self.vtable = COMPOSITE_ENV_VTABLE
@@ -397,23 +434,33 @@ class CompositeEnvWrapper(CompositeEnv):
         object (its wrapped env); pass None to model the
         holder-init call returning the holder."""
         events = []
-        if target.sp_c is not None and target.sp_c.obj is not None:
+        if not _is_null_qword(target.sp_c) and not _is_null_qword(target.sp_c.obj):
             target.wrapped = target.sp_c.obj
             events.append("wrapped-from-sp-c")
-        elif target.wrapped is not None:
+        elif not _is_null_qword(target.wrapped):
             events.append("wrapped-kept")
         else:
-            target.wrapped = holder.wrapped if holder is not None else None
+            target.wrapped = holder.wrapped if not _is_null_qword(holder) else None
             events.append("wrapped-from-holder")
-        if target.sp_a is None and target.wrapped is not None:
+        # 0x5fd7594 / 0x5fd759b: cmpq $0x0 on the object pointers.
+        if (_is_null_qword(target.sp_a) or _is_null_qword(target.sp_a.obj)) \
+                and not _is_null_qword(target.wrapped):
             src = target.wrapped.sp_a
-            if src is not None:
-                target.sp_a = src.copy()
+            if _is_null_qword(src) and not _is_null_qword(target.sp_a):
+                # 0x5fd75fd..0x5fd7636 never test the source object: a
+                # null source is copied too, releasing the old control.
+                src = SharedPtr(None, None)
+            if not _is_null_qword(src):
+                target.sp_a = _fill_null(target.sp_a, src)
                 events.append("sp-a-copied-in")
-        if target.sp_b is None and target.wrapped is not None:
+        if (_is_null_qword(target.sp_b) or _is_null_qword(target.sp_b.obj)) \
+                and not _is_null_qword(target.wrapped):
             src = target.wrapped.sp_b
-            if src is not None:
-                target.sp_b = src.copy()
+            if _is_null_qword(src) and not _is_null_qword(target.sp_b):
+                # 0x5fd7649..0x5fd7681: the +0x38 twin.
+                src = SharedPtr(None, None)
+            if not _is_null_qword(src):
+                target.sp_b = _fill_null(target.sp_b, src)
                 events.append("sp-b-copied-in")
         events.append("base-prepare-options")
         return events
@@ -584,8 +631,10 @@ class DefaultHolder:
             return ["already-initialized"]
         events = []
         CompositeEnv.install(self.env, fs_sp, clock_wrapped)
+        self.env.vtable = COMPOSITE_ENV_VTABLE  # 0x5fe2915
         events.append("holder-installed")
         events.extend(release_with_prior_decrement(fs_sp.control))
+        self.env.vtable = HOLDER_VTABLE  # 0x5fe2983
         self.records = ["record-%d" % i for i in range(4)]
         events.append("records-built:4")
         self.tsu = ThreadStatusUpdater(TSU_OBJECT)
@@ -632,7 +681,7 @@ class FactoryControlBlock(ControlBlock):
         (D2)."""
         self.dispose_calls += 1
         self.disposed = True
-        if self.managed is not None:
+        if not _is_null_qword(self.managed):
             self.managed.dtor_d2()
 
     def destroy(self):

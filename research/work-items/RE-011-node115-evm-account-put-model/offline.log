@@ -1,0 +1,27 @@
+command RUSTC_BOOTSTRAP=1 rustc +1.95.0 --edition=2021 -O -Coverflow-checks=true -Clto=thin -Ccodegen-units=16 -Clink-arg=-Wl,--unresolved-symbols=ignore-all model.rs
+target 0x38c2a40 953 3e3838dfbc1151828d8a64eacedb09582f96fe520956c263736fc686d623ace4
+model put_account 959 6c5cb8e7ff3e6ab7507216b7cb05096604dc6ec1cd4ec22b5dfd6b1c16e49cc1
+instructions target 226 model 226
+same mnemonic and operands (numbers masked) at the same index 206
+same encoded length at the same index 214
+differs  82 target +0x167 mov qword ptr [rsp + 0x38], r15              model +0x16d mov qword ptr [rsp + 8], r15
+differs  85 target +0x175 mov qword ptr [rsp + 8], r15                 model +0x17b mov qword ptr [rsp + 0x10], r15
+differs  86 target +0x17a lea rsi, [r14 + 0x928]                       model +0x180 mov rbp, qword ptr [r14 + 0x940]
+differs  87 target +0x181 movdqu xmm0, xmmword ptr [r13]               model +0x187 lea rsi, [r14 + 0x928]
+differs  88 target +0x187 movdqu xmm1, xmmword ptr [r13 + 0x10]        model +0x18e movdqu xmm0, xmmword ptr [r13]
+differs  89 target +0x18d movdqa xmmword ptr [rsp + 0x70], xmm1        model +0x194 movdqu xmm1, xmmword ptr [r13 + 0x10]
+differs  90 target +0x193 movdqa xmmword ptr [rsp + 0x60], xmm0        model +0x19a movdqa xmmword ptr [rsp + 0x40], xmm1
+differs  91 target +0x199 mov rbp, qword ptr [r14 + 0x940]             model +0x1a0 movdqa xmmword ptr [rsp + 0x30], xmm0
+differs 112 target +0x1f3 mov rbp, qword ptr [rsp + 8]                 model +0x1f9 mov rbp, qword ptr [rsp + 0x10]
+differs 124 target +0x22e mov rax, qword ptr [rsp + 8]                 model +0x234 mov rax, qword ptr [rsp + 0x10]
+differs 127 target +0x239 lea rdi, [rsp + 8]                           model +0x23f lea rdi, [rsp + 0x10]
+differs 172 target +0x2e0 add r14, 0x1210                              model +0x2e6 mov eax, dword ptr [r12 + 0x10]
+differs 173 target +0x2e7 mov eax, dword ptr [r12 + 0x10]              model +0x2eb mov dword ptr [rsp + 0x40], eax
+differs 174 target +0x2ec mov dword ptr [rsp + 0x70], eax              model +0x2ef movdqu xmm0, xmmword ptr [r12]
+differs 175 target +0x2f0 movdqu xmm0, xmmword ptr [r12]               model +0x2f5 movdqa xmmword ptr [rsp + 0x30], xmm0
+differs 176 target +0x2f6 movdqa xmmword ptr [rsp + 0x60], xmm0        model +0x2fb add r14, 0x1210
+differs 207 target +0x370 mov rax, qword ptr [rsp + 0x38]              model +0x376 mov rax, qword ptr [rsp + 8]
+differs 214 target +0x385 lea rdi, [rsp + 0x38]                        model +0x38b lea rdi, [rsp + 8]
+differs 218 target +0x395 mov rax, qword ptr [rsp + 8]                 model +0x39b mov rax, qword ptr [rsp + 0x10]
+differs 221 target +0x3a0 lea rdi, [rsp + 8]                           model +0x3a6 lea rdi, [rsp + 0x10]
+result length differs by +6
