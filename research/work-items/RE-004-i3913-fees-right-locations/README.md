@@ -54,7 +54,8 @@ at that line and column. Blank lines fill the file. The operation, its order and
 
 - **Observed:** code, constants, Locations. **Read from #115 and arranged:** each path, line and column. Their equality is therefore no evidence for the rest of those files. What does not follow from
   the arrangement is that one place serves all these uses: in #115, for example, `impl_ntl.rs:682:1` is reached from 59 fields of these windows.
-- **0x3c17390 needs an LLVM option** (`-Cllvm-args=-import-instr-limit=40`, from `RE-004-node115-referral-volume`). It is not a match of plain rustc and counts as open by that standard. The other builds use no LLVM option.
+- No build uses an LLVM option. 0x3c17390 was first built with `-Cllvm-args=-import-instr-limit=40`, taken over from `RE-004-node115-referral-volume`. Without it, rustc gives the same 512 bytes and the same
+  relocations with 2, 4, 8 and 16 codegen units; with one unit the function has 672 bytes. `build.sh` no longer has the option. `bodies.bin` and `records.json` did not change.
 - 0x3674670 is not here. Its older body needs `-Cllvm-args=-unswitch-threshold=200` and has other Locations.
 - `cc` and `libc` are pinned to releases that were on this machine (`PINS` in `sources.py`). They give no code to these functions.
 - Some harnesses take their unit count from the older packet. Unit counts are a means to get the code, not a finding about the node.
