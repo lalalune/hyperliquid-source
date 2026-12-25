@@ -1,0 +1,249 @@
+$ git rev-parse HEAD
+e8c5977910ee0351d9b310597604259ac1a4577b
+Fri Dec 25 12:53:11 AM UTC 2026
+Linux x86_64
+Python 3.12.3
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3d1da01ed79583c3a74dfd72b7c570f541112699fd45fe516082aecf5e610638  research/work-items/RE-009-node115-abci-named-checkpoint/verify.py
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+$ python3 -B research/work-items/RE-009-node115-abci-named-checkpoint/verify.py
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated 36144 bytes b058c185d84bd9c0a877c9471dbaa21659024cf18dc474440383ea70c0ac4c03 59 dispatches, 75 field calls in each writer, no differences
+alternate 15570 bytes bcd36f5396f3152371dd426483f4c7f8dea31b35340e91dc8b904d34e93df309 59 dispatches, 75 field calls in each writer, no differences
+6 native refusals and 1 unread-tail control reproduced
+b058c185d84bd9c0a877c9471dbaa21659024cf18dc474440383ea70c0ac4c03 populated.rmp
+bcd36f5396f3152371dd426483f4c7f8dea31b35340e91dc8b904d34e93df309 alternate.rmp
+e0a1140e3bde5576c2798201e771184f770da2cd4e1f9d69428b649afa5f06df frames.tsv
+a7a39cc6e3975b280968f9745bcffb1038ada8b7d424a0fd5178864f02215008 fields.tsv
+cf13bd56c684303442a709ee59f38bfdc145b0cb10063cdaf8fcf4c8fbb02f47 execution.tsv
+9897f42e2b1e73160bbc8bd7386fe2d6dabaf2902b40afdcc8ab48faa6d25525 controls.tsv
+$ rustfmt +1.95.0 --edition 2024 --check --config skip_children=true $(grep "^src/.*\.rs$" work/all25.files)
+Named checkpoint source digests
+a333a93da0587933038e4be9dbcef54ade6b3cd2fe1037edee382c78d8d9482b  src/node115-abci/src/state/named_checkpoint_typed.rs
+ee2ee3e44e90768b164cdab565362780c6732222fb02832d07f742cd8628cdd7  src/node115-abci/src/state/named_checkpoint_typed/accounts.rs
+3ec6155eabc95be8624d333e5eb45519534111d256cb0d21a3678efc636d2dab  src/node115-abci/src/state/named_checkpoint_typed/bridge.rs
+f8bef6ba919bc44c4687ecb4329c632a4e82b9d85421da69a53981eb93b4d4f9  src/node115-abci/src/state/named_checkpoint_typed/clearing/market.rs
+7a5effe21ba2efc64a8bebe088c5e5b16e79e45160571bb6abd6241052f54f1f  src/node115-abci/src/state/named_checkpoint_typed/clearing/mod.rs
+772a4f96537cec5dc99a1b2437e1f51e894d6dae92348347d126dcb7e9be9133  src/node115-abci/src/state/named_checkpoint_typed/clearing/oracle.rs
+ce349c0533bc2e36c799e209d7972223cdd89aec25554fcc85499417f03db02e  src/node115-abci/src/state/named_checkpoint_typed/clearing/tests.rs
+43b92cb1cdead886058f7aced7da78545e3108dbcdcf793cf0cf9b1bad2b0944  src/node115-abci/src/state/named_checkpoint_typed/clearing/users.rs
+020f5efca5f87d03bbab580599e4f6210a3cf83c1aee525c93d59ab0c457393a  src/node115-abci/src/state/named_checkpoint_typed/controls.rs
+d2e74195db8bc7b046f0599a25393de94f8d611913e64d2b2afbda35253654c4  src/node115-abci/src/state/named_checkpoint_typed/fees.rs
+035ad9c6453dcff23fc5160227cde32bb8f0a7505033f02e4be5cf1f983434ba  src/node115-abci/src/state/named_checkpoint_typed/hyper/admission.rs
+2e891ef568603f77b556cfa50ea91124b84563ae2b1076547c3111831e076180  src/node115-abci/src/state/named_checkpoint_typed/hyper/mod.rs
+af3d9ebed0b1f0e92cc3b8d6da7e8b3e5da04b910feda9646cf5716b5a231287  src/node115-abci/src/state/named_checkpoint_typed/hyper/tests.rs
+89faa892a31f703314c2d94b7258e9fbd5b3236cc32a902c17bec2fa3bc93c81  src/node115-abci/src/state/named_checkpoint_typed/hyper/transaction.rs
+bfc3c1b3a37e126f4ca4d757fea24cdb1ca0a4e538b8d50a7d36f3ca11187d7a  src/node115-abci/src/state/named_checkpoint_typed/locus.rs
+02ef49df614edd3798328bdf455f57a5fb07dd3993aadfc9b689c5fe07bef8d6  src/node115-abci/src/state/named_checkpoint_typed/perp.rs
+7b34a85cb043bd83028b3f3580d4c809c88f5a4c37f6102f6f48a7b9d91b80c2  src/node115-abci/src/state/named_checkpoint_typed/spot.rs
+7319942c91dc7c0ab3ae6915903f94bb4b2d867e7ab05ed298093f6b2f7a7931  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/metadata.rs
+214c332727695776c828be8b607bb851e42b0a3bee47766dd496f47a15581f90  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/mod.rs
+0c740a3b0031ebe39771b117b7542bdca4f45c9bfda315487f6a623982efab2c  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/outcomes.rs
+b3e0335d3853198ba02327ff1bcd54e3ba1a132163cea17225e89177b0050b03  src/node115-abci/src/state/named_checkpoint_typed/spot_clearing/tests.rs
+d221b820f3e2c248a5d6c94f50fffb6b2e76fd6de592e425a9c1e71b93d8ab38  src/node115-abci/src/state/named_checkpoint_typed/stake.rs
+9fa0edd4c5169292e32d8d7bf4e497bfe773150d81b9a6bf2fb7ca18b84e0cf0  src/node115-abci/src/state/named_checkpoint_typed/timers.rs
+550c7e291e9a2eba8d95dc311a716c48ca95571d5be972bf3ad313ea495c0a32  src/node115-abci/src/state/named_checkpoint_typed/timers/action.rs
+9055a059f5014b662a95953484592b9e4f73e3122db5af7cf8f402fd2f40a5d2  src/node115-abci/src/state/named_checkpoint_typed/timers/action/trading.rs
+e0beb3b8233c58f295f95de30f25ae0708603b64ee9330c5c28fd5be19a72e5c  src/node115-abci/src/state/named_checkpoint_typed/timers/tests.rs
+70002260eb98fb46efad8a80625db94a0ddfb234cf1abcd49631fac519d16f8a  src/node115-abci/src/state/named_checkpoint_typed/vote_trackers/actions.rs
+d66d4c5e9da80e4943f558374e283c57892020e649c0adee6057d05bfaf57438  src/node115-abci/src/state/named_checkpoint_typed/vote_trackers/actions/outcomes.rs
+00deb6d78ab49a4564485923d341e662343af2b1d86f554326d98b8664e33e72  src/node115-abci/src/state/named_checkpoint_typed/vote_trackers/mod.rs
+91f72e838b521f25cf8e24e20d756b893748234c9bed5a7920489c78f21d473a  src/node115-abci/src/state/named_checkpoint_typed/vote_trackers/signatures.rs
+331fd9648bb7789512b90938f08eff5935d154ee2f32e85ece9af0f898b9b202  src/node115-abci/src/state/named_checkpoint_typed/vote_trackers/tests.rs
+ca3f44a018bf803cd9ace3ede817b9491d0fa21874c9f09f3cf21f5febdd29ec  src/node115-abci/tests/named_checkpoint_typed.rs
+Checking the thirteen field evidence manifests
+11015c85a21b6d677b205b953818ef99269730016d9677566d78cfdea0dfa0c2  RE-009-node115-abci-typed-checkpoint/MANIFEST.sha256
+d75f53205f2e29401ac25b93ef485e50089825c23fd3a8296d25cc7672f37472  RE-009-node115-abci-perp-checkpoint/MANIFEST.sha256
+ce40bfc72397ba2cc9e32b12c1d70f823f6d9ba853c1c4244de3ab43db1a763f  RE-009-node115-abci-spot-checkpoint/MANIFEST.sha256
+b53b43c20fa78963c24256db14261848b506f138b2e78f3b0130e0a53915b3c3  RE-009-node115-abci-bridge-checkpoint/MANIFEST.sha256
+a4b4ee1d2999ffa56a98c4a0907871187d05020d73db9b8a5d9c75ff15e82a24  RE-009-node115-abci-stake-checkpoint/MANIFEST.sha256
+af8b81a7954e90e70d471106bc0e7c2569d702ac052e905af80c7af60e3c5e67  RE-009-node115-abci-hyper-checkpoint/MANIFEST.sha256
+3044763c90ca3e3e7b025667ab576d7172c24b5845c04082a669361b9c18afa6  RE-009-node115-abci-vote-checkpoint/MANIFEST.sha256
+b148604bd8883876d34f684ab1463231a4a959ee05a7f1aec4768705343c12c0  RE-009-node115-abci-timers-checkpoint/MANIFEST.sha256
+41c7a1d8be76244d2f14c2846935ef97d6193c8d49ab924c70de6c2e7011d47a  RE-009-node115-abci-clearing-checkpoint/MANIFEST.sha256
+592a2326d0c6f7b35eaf97981a4688b73001fa297372ba7f656a59059f6cdacd  RE-009-node115-abci-spot-clearing-checkpoint/MANIFEST.sha256
+f80dbd3ac44f5e3eb1ae823c459c58386ee99eb832487ab503f5d41085de8a7c  RE-009-node115-abci-fees-checkpoint/MANIFEST.sha256
+8a9923898ad17728b71dbe6d536e2c89f27488a8fd3c36b91c3a1780507ee4a0  RE-009-node115-abci-accounts-checkpoint/MANIFEST.sha256
+581f722f5ffa5a946fb3df22d87616ffdcdb60c5d780bce3bad862a59e3db489  RE-009-node115-abci-controls-checkpoint/MANIFEST.sha256
+$ cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+test state::named_checkpoint_typed::accounts::tests::interpreted_boundaries_and_nested_refusals ... ok
+test state::named_checkpoint_typed::accounts::tests::interpreted_inputs_normalize_to_both_writers ... ok
+test state::named_checkpoint_typed::accounts::tests::invalid_clock_edits_fail_before_emitting_an_unreadable_checkpoint ... ok
+test state::named_checkpoint_typed::accounts::tests::ust_keeps_insertion_order_and_suppresses_only_defaults ... ok
+test state::named_checkpoint_typed::accounts::tests::vaults_sort_outer_keys_and_preserve_relationships_and_follower_bits ... ok
+test state::named_checkpoint_typed::bridge::tests::binary64_widths_sparse_stats_and_signature_bounds ... ok
+test state::named_checkpoint_typed::bridge::tests::populated_vote_maps_include_each_distinct_payload ... ok
+test state::named_checkpoint_typed::bridge::tests::refuse_malformed_or_noncanonical_named_edits ... ok
+test state::named_checkpoint_typed::bridge::tests::sorted_maps_and_queue_order_are_independent ... ok
+test state::named_checkpoint_typed::bridge::tests::typed_edits_change_only_the_selected_values ... ok
+test state::named_checkpoint_typed::clearing::tests::edits_are_typed_and_checked ... ok
+test state::named_checkpoint_typed::clearing::tests::framing_and_truncations ... ok
+test state::named_checkpoint_typed::clearing::tests::named_writers_round_trip ... ok
+test state::named_checkpoint_typed::clearing::tests::signed_values_order_and_omissions ... ok
+test state::named_checkpoint_typed::clearing::tests::target_mutations ... ok
+test state::named_checkpoint_typed::controls::tests::mutation_preserves_order_and_suppresses_defaults ... ok
+test state::named_checkpoint_typed::controls::tests::reader_words_and_two_named_writers_agree ... ok
+test state::named_checkpoint_typed::controls::tests::replay_rejects_rewritten_and_refused_inputs ... ok
+test state::named_checkpoint_typed::fees::tests::bole_reserve_backstop_and_user_rows_from_both_named_writers ... ok
+test state::named_checkpoint_typed::fees::tests::fee_schedule_and_sparse_rows_from_both_named_writers ... ok
+test state::named_checkpoint_typed::fees::tests::target_mutations_reject_normalize_or_reemit ... ok
+test state::named_checkpoint_typed::fees::tests::writer_uses_values_and_refuses_invalid_edits ... ok
+test state::named_checkpoint_typed::hyper::tests::fifteen_fields_and_two_contexts_rebuild_the_three_writers ... ok
+test state::named_checkpoint_typed::hyper::tests::five_envelopes_and_an_unprotected_legacy_create_match_the_transaction_root ... ok
+test state::named_checkpoint_typed::hyper::tests::genesis_uses_the_empty_root_and_checks_nested_blocks_too ... ok
+test state::named_checkpoint_typed::hyper::tests::stale_seal_resealed_bad_roots_and_body_changes_are_refused ... ok
+test state::named_checkpoint_typed::hyper::tests::strict_named_shape_and_canonical_integer_width ... ok
+test state::named_checkpoint_typed::hyper::tests::transaction_hashes_match_the_readers_eight_cache_entries ... ok
+test state::named_checkpoint_typed::hyper::tests::typed_edits_rebuild_the_wire_without_retaining_input_bytes ... ok
+test state::named_checkpoint_typed::perp::tests::complete_values_only ... ok
+test state::named_checkpoint_typed::perp::tests::editing_nested_data_regenerates_values_and_checks_uniqueness ... ok
+test state::named_checkpoint_typed::perp::tests::named_controls_follow_the_recorded_target_outcomes ... ok
+test state::named_checkpoint_typed::perp::tests::omission_combinations_and_nonfinite_table_values ... ok
+test state::named_checkpoint_typed::perp::tests::perp_book_domains_agree_with_the_two_native_arms ... ok
+test state::named_checkpoint_typed::perp::tests::populated_writer_preserves_ordered_tables_and_sorting ... ok
+test state::named_checkpoint_typed::perp::tests::second_dex_sparse_members_and_full_width_words ... ok
+test state::named_checkpoint_typed::spot::tests::book_ordering_and_user_projection ... ok
+test state::named_checkpoint_typed::spot::tests::both_named_writers_and_reader_controls ... ok
+test state::named_checkpoint_typed::spot::tests::edits_recompute_client_and_legacy_data ... ok
+test state::named_checkpoint_typed::spot::tests::malformed_and_noncanonical_values_fail_closed ... ok
+test state::named_checkpoint_typed::spot::tests::order_descriptions_tif_and_integer_domains ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::changing_the_owned_state_rewrites_data_and_refuses_duplicate_keys ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::larger_collections_keep_distinct_iteration_orders ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::nil_frozen_users_is_distinct_from_an_empty_or_populated_set ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::ordered_keys_queue_duplicates_float_bits_and_calendar_extremes ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::populated_views_distinguish_price_limits_addresses_and_volume_types ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::reject_wrong_types_truncation_trailing_bytes_and_untyped_positions ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::replay_mutations_against_reader_and_two_named_writers ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::suppressed_zero_and_absent_annotation_differ_from_empty_record ... ok
+test state::named_checkpoint_typed::stake::tests::bridge_epochs_and_validator_rows ... ok
+test state::named_checkpoint_typed::stake::tests::consensus_records_and_sparse_user_times ... ok
+test state::named_checkpoint_typed::stake::tests::interpreted_controls_and_independent_mutations ... ok
+test state::named_checkpoint_typed::stake::tests::mutated_values_outside_writer_domain ... ok
+test state::named_checkpoint_typed::stake::tests::wrong_types_and_all_strict_prefixes ... ok
+test state::named_checkpoint_typed::timers::tests::all_resident_action_tags_replay_from_the_two_writers ... ok
+test state::named_checkpoint_typed::timers::tests::invalid_typed_values_do_not_silently_change_shape ... ok
+test state::named_checkpoint_typed::timers::tests::refusals_normalizations_and_local_limits ... ok
+test state::named_checkpoint_typed::timers::tests::typed_timer_values_match_both_named_writers ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::all_observed_action_tags_and_named_variants ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::global_action_keys_and_two_voter_kinds ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::malformed_words_and_negative_or_nonfinite_delays ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::refused_visitor_inputs_and_noncanonical_alternatives ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::signature_words_vector_and_map_orders ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::validator_actions_and_null_quorum ... ok
+test state::named_checkpoint_typed::wire::tests::named_header_matches_both_map16_headers_in_the_replayed_envelope ... ok
+test state::named_checkpoint_typed::wire::tests::sparse_header_counts_only_present_members_on_the_fixmap_boundary ... ok
+test all_known_groups_reencoded_after_replacement ... ok
+test every_truncation_and_corrupt_nested_values_fail ... ok
+test interpreted_field_values_wrong_types_and_normalized_inputs ... ok
+test writer_frames_and_explicit_boundary ... ok
+78 summaries, 378 passed, 0 failed, 1 ignored
+$ cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml --release
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+test state::named_checkpoint_typed::accounts::tests::interpreted_boundaries_and_nested_refusals ... ok
+test state::named_checkpoint_typed::accounts::tests::interpreted_inputs_normalize_to_both_writers ... ok
+test state::named_checkpoint_typed::accounts::tests::invalid_clock_edits_fail_before_emitting_an_unreadable_checkpoint ... ok
+test state::named_checkpoint_typed::accounts::tests::ust_keeps_insertion_order_and_suppresses_only_defaults ... ok
+test state::named_checkpoint_typed::accounts::tests::vaults_sort_outer_keys_and_preserve_relationships_and_follower_bits ... ok
+test state::named_checkpoint_typed::bridge::tests::binary64_widths_sparse_stats_and_signature_bounds ... ok
+test state::named_checkpoint_typed::bridge::tests::populated_vote_maps_include_each_distinct_payload ... ok
+test state::named_checkpoint_typed::bridge::tests::refuse_malformed_or_noncanonical_named_edits ... ok
+test state::named_checkpoint_typed::bridge::tests::sorted_maps_and_queue_order_are_independent ... ok
+test state::named_checkpoint_typed::bridge::tests::typed_edits_change_only_the_selected_values ... ok
+test state::named_checkpoint_typed::clearing::tests::edits_are_typed_and_checked ... ok
+test state::named_checkpoint_typed::clearing::tests::framing_and_truncations ... ok
+test state::named_checkpoint_typed::clearing::tests::named_writers_round_trip ... ok
+test state::named_checkpoint_typed::clearing::tests::signed_values_order_and_omissions ... ok
+test state::named_checkpoint_typed::clearing::tests::target_mutations ... ok
+test state::named_checkpoint_typed::controls::tests::mutation_preserves_order_and_suppresses_defaults ... ok
+test state::named_checkpoint_typed::controls::tests::reader_words_and_two_named_writers_agree ... ok
+test state::named_checkpoint_typed::controls::tests::replay_rejects_rewritten_and_refused_inputs ... ok
+test state::named_checkpoint_typed::fees::tests::bole_reserve_backstop_and_user_rows_from_both_named_writers ... ok
+test state::named_checkpoint_typed::fees::tests::fee_schedule_and_sparse_rows_from_both_named_writers ... ok
+test state::named_checkpoint_typed::fees::tests::target_mutations_reject_normalize_or_reemit ... ok
+test state::named_checkpoint_typed::fees::tests::writer_uses_values_and_refuses_invalid_edits ... ok
+test state::named_checkpoint_typed::hyper::tests::fifteen_fields_and_two_contexts_rebuild_the_three_writers ... ok
+test state::named_checkpoint_typed::hyper::tests::five_envelopes_and_an_unprotected_legacy_create_match_the_transaction_root ... ok
+test state::named_checkpoint_typed::hyper::tests::genesis_uses_the_empty_root_and_checks_nested_blocks_too ... ok
+test state::named_checkpoint_typed::hyper::tests::stale_seal_resealed_bad_roots_and_body_changes_are_refused ... ok
+test state::named_checkpoint_typed::hyper::tests::strict_named_shape_and_canonical_integer_width ... ok
+test state::named_checkpoint_typed::hyper::tests::transaction_hashes_match_the_readers_eight_cache_entries ... ok
+test state::named_checkpoint_typed::hyper::tests::typed_edits_rebuild_the_wire_without_retaining_input_bytes ... ok
+test state::named_checkpoint_typed::perp::tests::complete_values_only ... ok
+test state::named_checkpoint_typed::perp::tests::editing_nested_data_regenerates_values_and_checks_uniqueness ... ok
+test state::named_checkpoint_typed::perp::tests::named_controls_follow_the_recorded_target_outcomes ... ok
+test state::named_checkpoint_typed::perp::tests::omission_combinations_and_nonfinite_table_values ... ok
+test state::named_checkpoint_typed::perp::tests::perp_book_domains_agree_with_the_two_native_arms ... ok
+test state::named_checkpoint_typed::perp::tests::populated_writer_preserves_ordered_tables_and_sorting ... ok
+test state::named_checkpoint_typed::perp::tests::second_dex_sparse_members_and_full_width_words ... ok
+test state::named_checkpoint_typed::spot::tests::book_ordering_and_user_projection ... ok
+test state::named_checkpoint_typed::spot::tests::both_named_writers_and_reader_controls ... ok
+test state::named_checkpoint_typed::spot::tests::edits_recompute_client_and_legacy_data ... ok
+test state::named_checkpoint_typed::spot::tests::malformed_and_noncanonical_values_fail_closed ... ok
+test state::named_checkpoint_typed::spot::tests::order_descriptions_tif_and_integer_domains ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::changing_the_owned_state_rewrites_data_and_refuses_duplicate_keys ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::larger_collections_keep_distinct_iteration_orders ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::nil_frozen_users_is_distinct_from_an_empty_or_populated_set ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::ordered_keys_queue_duplicates_float_bits_and_calendar_extremes ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::populated_views_distinguish_price_limits_addresses_and_volume_types ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::reject_wrong_types_truncation_trailing_bytes_and_untyped_positions ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::replay_mutations_against_reader_and_two_named_writers ... ok
+test state::named_checkpoint_typed::spot_clearing::tests::suppressed_zero_and_absent_annotation_differ_from_empty_record ... ok
+test state::named_checkpoint_typed::stake::tests::bridge_epochs_and_validator_rows ... ok
+test state::named_checkpoint_typed::stake::tests::consensus_records_and_sparse_user_times ... ok
+test state::named_checkpoint_typed::stake::tests::interpreted_controls_and_independent_mutations ... ok
+test state::named_checkpoint_typed::stake::tests::mutated_values_outside_writer_domain ... ok
+test state::named_checkpoint_typed::stake::tests::wrong_types_and_all_strict_prefixes ... ok
+test state::named_checkpoint_typed::timers::tests::all_resident_action_tags_replay_from_the_two_writers ... ok
+test state::named_checkpoint_typed::timers::tests::invalid_typed_values_do_not_silently_change_shape ... ok
+test state::named_checkpoint_typed::timers::tests::refusals_normalizations_and_local_limits ... ok
+test state::named_checkpoint_typed::timers::tests::typed_timer_values_match_both_named_writers ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::all_observed_action_tags_and_named_variants ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::global_action_keys_and_two_voter_kinds ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::malformed_words_and_negative_or_nonfinite_delays ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::refused_visitor_inputs_and_noncanonical_alternatives ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::signature_words_vector_and_map_orders ... ok
+test state::named_checkpoint_typed::vote_trackers::tests::validator_actions_and_null_quorum ... ok
+test state::named_checkpoint_typed::wire::tests::named_header_matches_both_map16_headers_in_the_replayed_envelope ... ok
+test state::named_checkpoint_typed::wire::tests::sparse_header_counts_only_present_members_on_the_fixmap_boundary ... ok
+test all_known_groups_reencoded_after_replacement ... ok
+test every_truncation_and_corrupt_nested_values_fail ... ok
+test interpreted_field_values_wrong_types_and_normalized_inputs ... ok
+test writer_frames_and_explicit_boundary ... ok
+78 summaries, 378 passed, 0 failed, 1 ignored
+Fri Dec 25 12:54:10 AM UTC 2026
+
+Recheck after removing one trailing blank line in compiler.log and rust.log
+dd6083595b8f3b31ca3c8691ea2fd120cda52bff9b26aaaeeb749cb017d39494  RE-009-node115-abci-perp-checkpoint/MANIFEST.sha256
+cc2c9412bea4fefc9ab6372074a393c31b82af1c60f51e46214ca0730b1df6e2  RE-009-node115-abci-fees-checkpoint/MANIFEST.sha256
+
+Separate host LZ4 runs in debug then release
+for f in '' --release; do
+ cargo +1.95.0 test --locked --offline --manifest-path src/node115-abci/Cargo.toml $f real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success -- --ignored --exact >work/test-lz4$f.log 2>&1 || { tail -14 work/test-lz4$f.log; exit 1; }
+ grep -A2 'test real_checkpoint_.* ok' work/test-lz4$f.log
+done
+*** LZ4 command line interface 64-bits v1.9.4, by Yann Collet ***
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.02s

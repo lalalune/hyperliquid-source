@@ -475,3 +475,65 @@ impl OwnerState<'_> {
         self.place(book, frame, order, context, argument, found, output)
     }
 }
+
+impl OwnerState<'_> {
+    /// Keyed tree representation at level +80. Resolve a node address to
+    /// its storage. Assumes a consistent sorted tree after level maintenance.
+    /// Only the first item is consumed, so retain an ancestor candidate
+    /// instead of materializing both ends of the temporary range.
+    pub fn place_tree<'n>(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        resolve: impl Fn(u64) -> Option<&'n [u8]>,
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if order[216..220] != 1u32.to_le_bytes() || word(&self.level, 80) != 1 << 63 {
+            return None;
+        }
+        let query = (
+            core::cmp::Reverse(word(&order, 220) as u32),
+            word(&order, 240),
+        );
+        let mut addr = word(&self.level, 88);
+        let mut found = None;
+        if addr != 0 {
+            let height = word(&self.level, 96);
+            // Even a binary tree with nonempty nodes needs more than
+            // u64::MAX keys at height 64.
+            if height >= 64 {
+                return None;
+            }
+            for depth in 0..=height {
+                let node = resolve(addr)?;
+                let count = u16::from_le_bytes(node.get(274..276)?.try_into().ok()?) as usize;
+                if count > 11 {
+                    return None;
+                }
+                let mut edge = count;
+                for i in 0..count {
+                    let key = (
+                        core::cmp::Reverse(word(node, 16 * i + 8) as u32),
+                        word(node, 16 * i),
+                    );
+                    if key > query {
+                        edge = i;
+                        found = Some(word(node, 184 + 8 * i));
+                        break;
+                    }
+                }
+                if depth != height {
+                    let at = 280 + 8 * edge;
+                    addr = u64::from_le_bytes(node.get(at..at + 8)?.try_into().ok()?);
+                    if addr == 0 {
+                        return None;
+                    }
+                }
+            }
+        }
+        self.place(book, frame, order, context, argument, found, output)
+    }
+}
