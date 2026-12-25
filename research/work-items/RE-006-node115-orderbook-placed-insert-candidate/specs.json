@@ -1,6 +1,6 @@
 [
  {
-  "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B) and pass the clone to the book insert, returning its result as an Option (drops the original's two buffers after); unmatched same-extent candidate, partial: the insert-result copy order, the error-string free test and one 16-byte copy placement differ",
+  "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B) and pass the clone to the book insert, returning its result as an Option (drops the original two buffers after); unmatched same-extent candidate, partial: only the copy of the insert success value (one 72-byte run) differs",
   "component": "orderbook",
   "symbol": [
    "wrapper"

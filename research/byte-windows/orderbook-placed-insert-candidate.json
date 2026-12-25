@@ -3,7 +3,7 @@
  "windows": [
   {
    "id": "node115-re006-placed-insert-5187640",
-   "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B) and pass the clone to the book insert, returning its result as an Option (drops the original's two buffers after); unmatched same-extent candidate, partial: the insert-result copy order, the error-string free test and one 16-byte copy placement differ (0x5187640)",
+   "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B) and pass the clone to the book insert, returning its result as an Option (drops the original two buffers after); unmatched same-extent candidate, partial: only the copy of the insert success value (one 72-byte run) differs (0x5187640)",
    "component": "orderbook",
    "target": "node115",
    "start": 85489216,
@@ -12,7 +12,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-placed-insert-candidate/bodies.bin",
     "encoding": "binary",
     "offset": 0,
-    "body_sha256": "6092b00e105d1da0d90fda072f37359498e602fad7fcc44d548fb3e2e9ef9a49"
+    "body_sha256": "f69d2f770b3153b0148b5c970afd75c10697f3b11c7d7cbd5fdaa4db4bce2066"
    },
    "source_kind": "first-party clean-room rebuild",
    "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",
@@ -29,7 +29,7 @@
   },
   {
    "id": "node115-re006-placed-insert-5187ac0",
-   "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B) and pass the clone to the book insert, returning its result as an Option (drops the original's two buffers after); unmatched same-extent candidate, partial: the insert-result copy order, the error-string free test and one 16-byte copy placement differ (0x5187ac0)",
+   "label": "orderbook: clone a placed resting order (OrderCore + user + flag + trigger, 0xe0 B) and pass the clone to the book insert, returning its result as an Option (drops the original two buffers after); unmatched same-extent candidate, partial: only the copy of the insert success value (one 72-byte run) differs (0x5187ac0)",
    "component": "orderbook",
    "target": "node115",
    "start": 85490368,
@@ -38,7 +38,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-placed-insert-candidate/bodies.bin",
     "encoding": "binary",
     "offset": 0,
-    "body_sha256": "6092b00e105d1da0d90fda072f37359498e602fad7fcc44d548fb3e2e9ef9a49"
+    "body_sha256": "f69d2f770b3153b0148b5c970afd75c10697f3b11c7d7cbd5fdaa4db4bce2066"
    },
    "source_kind": "first-party clean-room rebuild",
    "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a cargo ThinLTO build (same extent, not byte-identical)",

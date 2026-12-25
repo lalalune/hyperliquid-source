@@ -20,7 +20,7 @@ class PlacedInsertCandidate(unittest.TestCase):
         )
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(run.stdout.count("control rejected"), 7)
-        self.assertIn("2 windows, 2288 bytes, 1794 raw-equal, 382 bytes differ outside relocation fields", run.stdout)
+        self.assertIn("2 windows, 2288 bytes, 2098 raw-equal, 78 bytes differ outside relocation fields", run.stdout)
 
 
 if __name__ == "__main__":
