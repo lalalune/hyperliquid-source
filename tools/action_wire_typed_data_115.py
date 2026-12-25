@@ -391,8 +391,8 @@ class Machine:
         opsize16 = False
         if b == 0x66:
             # Operand-size prefix is modelled only for xchg rAX, reg
-            # below (66 91 swaps the low 16 bits, preserving bits 63:16);
-            # every other 66 form stays Unsupported.
+            # below (66 91 swaps the low 16 bits, preserving bits 63:16)
+            # and for CBW/CWD (66 98/66 99); other 66 forms stay Unsupported.
             opsize16 = True
             p = 1
             b = self.fetch(rip + 1, 1)[0]
@@ -402,7 +402,7 @@ class Machine:
                 p = 3
             else:
                 p = 2
-            if not 0x90 <= b <= 0x97:
+            if not (0x90 <= b <= 0x97 or b in (0x98, 0x99)):
                 raise Unsupported('operand-size prefix')
         elif 0x40 <= b <= 0x4f:
             rex = b
@@ -425,6 +425,27 @@ class Machine:
                 else:
                     m = (1 << (8 * w)) - 1
                     self.regs[0], self.regs[r] = self.regs[r] & m, self.regs[0] & m
+            return rip + p
+        # CBW/CWDE/CDQE (98) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99) sign-fill rdx from it. Operand
+        # width follows 66h/REX.W (REX.W wins), flags unchanged.
+        if b in (0x98, 0x99):
+            width = 8 if rex & 8 else (2 if opsize16 else 4)
+            if b == 0x98:
+                src = width // 2
+                val = self.regs[0] & ((1 << (8 * src)) - 1)
+                if val >> (8 * src - 1):
+                    val -= 1 << (8 * src)
+                if width == 2:
+                    self.regs[0] = (self.regs[0] & ~0xffff) | (val & 0xffff)
+                else:
+                    self.set_rm('reg', 0, width, val)
+            else:
+                sign = (self.regs[0] >> (8 * width - 1)) & 1
+                if width == 2:
+                    self.regs[2] = (self.regs[2] & ~0xffff) | (0xffff if sign else 0)
+                else:
+                    self.set_rm('reg', 2, width, -1 if sign else 0)
             return rip + p
         # push / pop
         if 0x50 <= b <= 0x57:
