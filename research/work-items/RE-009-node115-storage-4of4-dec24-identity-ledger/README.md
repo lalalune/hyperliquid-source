@@ -12,7 +12,7 @@
 | Pillar | Result |
 | --- | --- |
 | Functions | 145, 115,773 bytes; each is one complete FDE |
-| Code | 143 registered bodies equal #115 in every byte; 0x2ddea30 and 0x5828a30 are equal once placed (raw-equal wave 6) |
+| Code | 144 registered bodies equal #115 in every byte; 0x2ddea30 is equal once placed (raw-equal wave 6) |
 | Unwind | 145 records called equal by an unwind packet; each digest is recomputed here from #115 |
 | Direct branches out | 573, each to an FDE start or the PLT |
 | Data references | 423, of which 414 are inside a registered data window |
@@ -22,8 +22,9 @@
 - **The denominator is 145, not 147.** The registry, the function inventory and `research/progress.json` give the same 145
   functions ([scope reconciliation](../RE-009-node115-storage-4of4-dec24-scope-reconciliation/)). 0x3d48680 is now
   registered under `evm` and 0x5a2ee00 under `consensus`; that these two explain the difference is an inference.
-- **It is a lower bound.** 0x51eb190 (1,625 bytes) is registered nowhere and in neither inventory. If it is storage, the
-  total is 146 and one function is not matched.
+- **It is a lower bound.** 0x51eb190 (1,625 bytes) is matched and registered under storage, but as `rust-alloc`, so it is
+  not one of the 145. It is `BTreeMap::Entry::or_insert_with` with a storage closure inside, as 0x3704210, 0x3704880,
+  0x3704e80, 0x51eb7f0 and 0x51ebd90 are, which count as storage. One rule for all six would give 146 or 140.
 - **Four addresses have no data window** ([unregistered.txt](unregistered.txt)): 0x6408c50, 0x6479df0, 0x648c7d0 and
   0x64b1038. Each table holds only pointers, and `compare_data` of `tools/byte_progress.py` rejects a window without
   other bytes. They are not claimed equal here.

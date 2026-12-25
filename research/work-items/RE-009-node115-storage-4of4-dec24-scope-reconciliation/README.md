@@ -29,7 +29,8 @@ rows of [the identity ledger](../RE-009-node115-storage-4of4-dec24-identity-ledg
 bytes, and `total_function_windows` in `research/progress.json` is 145. No mapped function is unregistered any more.
 `scope.py` checks the first two against each other for every function, the test the third and the fourth.
 
-It is a lower bound, as the inventory says: 0x51eb190 (1,625 bytes) is in neither inventory and has no owner yet.
+It is a lower bound, as the inventory says. 0x51eb190 (1,625 bytes) is matched by now and registered under storage as
+`rust-alloc`, so it is not counted. Its five siblings with other closures are counted.
 
 This is a statement about the count. Whether each owner is right is decided by the packets that assigned it.
 

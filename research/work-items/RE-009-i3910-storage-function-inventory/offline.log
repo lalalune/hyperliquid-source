@@ -1,5 +1,5 @@
 $ git rev-parse HEAD  (working tree: this commit plus the packet)
-a4d69d4bae3721fc938503c125f687d55f4304cb
+0b5f178f3a7ba3b4f90f0099476e81cb0bdd766a
 $ python3 -B inventory.py --write
 {
  "by_rule": {
@@ -9,6 +9,13 @@ $ python3 -B inventory.py --write
    "compared": 145,
    "raw_equal": 143,
    "compared_bytes": 115773
+  },
+  "library only-storage-callers": {
+   "functions": 1,
+   "bytes": 1625,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
   }
  },
  "total_function_windows": {
@@ -23,7 +30,7 @@ $ python3 -B inventory.py --write
 [rc 0]
 $ python3 -B verify.py
 {
- "rows": 145,
+ "rows": 146,
  "counted": {
   "functions": 145,
   "bytes": 115773
