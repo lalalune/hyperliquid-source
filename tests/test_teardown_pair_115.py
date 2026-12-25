@@ -291,6 +291,54 @@ def test_field_offset_keys_are_exact_integers():
     assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
 
 
+def test_sequence_refusal_rolls_back_and_zero_begin_needs_no_capacity():
+    # A malformed third object refused only after the first
+    # delete was recorded and the middle object cleared,
+    # leaving a partial teardown behind the refusal.
+    first = {0x00: 0x1000, 0x10: 0x1400}
+    middle = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    third = {0x00: 0x2000, 0x10: True}
+    deletes = []
+    try:
+        cleanup_sequence(first, middle, third, deletes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("malformed third did not refuse")
+    assert deletes == [], deletes
+    assert middle == {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    # Same for the landing sequence's malformed cleared object.
+    shared = {0x00: 0x1000, 0x10: 0x1400}
+    cleared = {0x00: 0x5000, 0x190: True, 0x198: 0x2800}
+    deletes = []
+    try:
+        landing_sequence(shared, cleared, True, deletes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("malformed cleared did not refuse")
+    assert deletes == [], deletes
+    assert cleared == {0x00: 0x5000, 0x190: True, 0x198: 0x2800}
+    # The aliased third-is-middle sequence still succeeds:
+    # clearing zeroes the begin, so the third release reads
+    # the zero arm and never the capacity.
+    middle = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800, 0x10: True}
+    deletes = []
+    cleanup_sequence({0x00: 0x1000, 0x10: 0x1400},
+                     middle, middle, deletes)
+    assert deletes == [(0x1000, 0x400)], deletes
+    # Zero begin returns at once: the capacity field at
+    # +0x10 is never read, so it need not be present.
+    assert release_storage({0x00: 0}) is None
+    assert release_storage({0x00: 1 << 64}) is None
+    try:
+        release_storage({0x00: 0x1000})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("live begin without capacity accepted")
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
@@ -298,3 +346,4 @@ if __name__ == "__main__":
     test_qword_fields_are_exact_integers_not_int_subclasses()
     test_exact_obj_dicts_and_deletes()
     test_field_offset_keys_are_exact_integers()
+    test_sequence_refusal_rolls_back_and_zero_begin_needs_no_capacity()
