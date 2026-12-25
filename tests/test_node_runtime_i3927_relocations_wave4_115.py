@@ -74,6 +74,50 @@ class TestNodeRuntimeRelocationsWave4(unittest.TestCase):
                 self.assertIsInstance(rel["kind"], int)
                 self.assertEqual(rel["width"], 4)
 
+    def test_masked_digest_alone_cannot_select_a_later_placement(self):
+        from importlib.util import module_from_spec, spec_from_file_location
+        from unittest.mock import patch
+
+        binary = _find_binary()
+        if binary is None:
+            self.skipTest("hl-node-115 binary not present locally")
+        spec = spec_from_file_location("runtime_wave4", PACKET_DIR / "rebuild.py")
+        wave = module_from_spec(spec)
+        spec.loader.exec_module(wave)
+        elf = binary.read_bytes()
+        self.assertEqual(hashlib.sha256(elf).hexdigest(), TARGET_SHA256)
+        meta = wave.parse_elf_metadata(elf)
+        inputs = json.loads((PACKET_DIR / "specs.json").read_bytes())
+        target, = (t for t in inputs["targets"] if t["start"] == 0x421A740)
+        # All six fields use the same ELF import, so this replay needs no witnesses.
+        rule = "elf_got_dyn:memcmp"
+        single = {"targets": [target], "rules": {rule: inputs["rules"][rule]}}
+        registry = byte_progress.load_registry(REPO_ROOT)
+        live, = (w for w in registry["windows"] if w["id"] == target["id"])
+        chain = wave.ReplacedRows(REPO_ROOT, registry)
+        original = chain.pinned(live, lambda w: w["source"]["body_sha256"] == target["masked_source_sha256"])
+        fields = chain.record(original["relocations"])
+        first = target["predictions"][0]["offset"]
+
+        def replay(row):
+            with patch.object(byte_progress, "load_registry", return_value={**registry, "windows": [row]}):
+                return wave.run_once(elf, meta, single)
+
+        doc, placed = replay(live)
+        self.assertEqual(doc["summary"]["raw_equal_gain_bytes"], 24)
+        self.assertEqual(doc["zero_peeking"]["target_text_reads_during_prediction"], 0)
+        self.assertEqual(hashlib.sha256(placed).hexdigest(), live["target_body_sha256"])
+        # Neither a missing field nor a partial field is a valid placement input.
+        for width in (None, 2):
+            changed = [dict(r, width=width) if r["offset"] == first else r
+                       for r in fields if width is not None or r["offset"] != first]
+            with self.subTest(width=width), self.assertRaisesRegex(RuntimeError, "Could not resolve base window"):
+                replay(dict(live, prior_candidate=dict(original, relocations=changed)))
+
+        # The skipped replacement must still be verified after prediction.
+        with self.assertRaisesRegex(AssertionError, "another source body"):
+            replay(dict(live, source=dict(live["source"], body_sha256="0" * 64)))
+
     def test_live_rebuild_double_build_and_negative_controls(self) -> None:
         bp = _find_binary()
         if bp is None:
