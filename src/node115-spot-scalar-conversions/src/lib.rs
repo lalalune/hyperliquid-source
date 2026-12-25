@@ -540,6 +540,22 @@ pub fn side_two_times(stored: [u8; 12], context: [u8; 12]) -> [[u8; 12]; 3] {
     [bytes(first), context, bytes(adjusted)]
 }
 
+fn scheduled_time(first: [u8; 12], context_time: [u8; 12], adjusted: [u8; 12]) -> [u8; 12] {
+    // 0x2d31122 compares the first word signed, then two unsigned.
+    let order = |t: [u8; 12]| {
+        (
+            i32::from_le_bytes(t[..4].try_into().unwrap()),
+            u32::from_le_bytes(t[4..8].try_into().unwrap()),
+            u32::from_le_bytes(t[8..].try_into().unwrap()),
+        )
+    };
+    if order(first) < order(context_time) {
+        adjusted
+    } else {
+        first
+    }
+}
+
 /// Decoded caller inputs. The account identifies this store. The key
 /// selects a value within it. Rows are used only for tag 418.
 pub struct SideTwoEvent<'a> {
@@ -568,19 +584,7 @@ impl SideTwoStore {
             self.event_quantities(event.key, event.tag, event.word, event.rows, pairs, tokens)?;
         let action = match effect {
             QuantityEffect::Accumulated | QuantityEffect::Bypassed => {
-                // 0x2d31122 compares the first word signed, then two unsigned.
-                let order = |t: [u8; 12]| {
-                    (
-                        i32::from_le_bytes(t[..4].try_into().unwrap()),
-                        u32::from_le_bytes(t[4..8].try_into().unwrap()),
-                        u32::from_le_bytes(t[8..].try_into().unwrap()),
-                    )
-                };
-                let time = if order(first) < order(context_time) {
-                    adjusted
-                } else {
-                    first
-                };
+                let time = scheduled_time(first, context_time, adjusted);
                 self.selected(event.key)
                     .map(|value| advance_side_two(value, event.key, time, event.account))
             }
