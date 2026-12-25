@@ -40,6 +40,70 @@ fn node(dir: &Dir, chain: &str) -> Command {
 }
 
 #[test]
+fn first_batch_requires_bootstrap_and_an_independent_signed_release() {
+    let dir = Dir::new("bootstrap-first");
+    fs::write(
+        dir.0.join("node_metadata.json"),
+        include_bytes!("../../../artifacts/node/115/node_metadata.json"),
+    )
+    .unwrap();
+    for flags in [
+        &["--verify-first-batch"][..],
+        &[
+            "--verify-first-batch",
+            "--verify-first-batch",
+            "--gossip-release",
+            "115",
+        ],
+        &["--verify-first-batch=false", "--gossip-release", "115"],
+    ] {
+        let out = node(&dir, "Mainnet")
+            .args(flags)
+            .arg("--dry-run")
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2), "{out:?}");
+    }
+    let unpaired = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+        .current_dir(&dir.0)
+        .env("HOME", &dir.0)
+        .args([
+            "--chain",
+            "Mainnet",
+            "run-non-validator",
+            "--observe-gossip",
+            "status",
+            "--verify-first-batch",
+            "--gossip-release",
+            "115",
+            "--dry-run",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(unpaired.status.code(), Some(2), "{unpaired:?}");
+    for (index, code) in [("115", 0), ("116", 4)] {
+        let out = node(&dir, "Mainnet")
+            .args([
+                "--verify-first-batch",
+                "--gossip-release",
+                index,
+                "--dry-run",
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(code), "{out:?}");
+        assert!(out.stdout.is_empty());
+        if code == 0 {
+            assert!(
+                String::from_utf8_lossy(&out.stderr)
+                    .contains("signed release index=115 hardfork=109")
+            );
+        }
+        assert!(!dir.0.join("snapshot").exists());
+    }
+}
+
+#[test]
 fn startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations() {
     let dir = Dir::new("bootstrap-guard");
     let out = dir.0.join("snapshot");
@@ -101,7 +165,7 @@ fn split_roots_receive_state_default_live_and_unauthenticated_replies_never_publ
         height: 14,
         hash: Box::new(hash),
     };
-    for reply in [
+    for (check_first, reply) in [
         AbciStreamGreeting::Kind3,
         AbciStreamGreeting::Kind2,
         AbciStreamGreeting::Kind4,
@@ -118,8 +182,23 @@ fn split_roots_receive_state_default_live_and_unauthenticated_replies_never_publ
             right: vec![],
             last,
         }),
-    ] {
-        let mut child = node(&dir, "Testnet").spawn().unwrap();
+    ]
+    .into_iter()
+    .flat_map(|reply| [(false, reply.clone()), (true, reply)])
+    {
+        let mut command = if check_first {
+            fs::write(
+                dir.0.join("node_metadata.json"),
+                include_bytes!("../../../artifacts/node/115/node_metadata.json"),
+            )
+            .unwrap();
+            let mut command = node(&dir, "Mainnet");
+            command.args(["--gossip-release", "115", "--verify-first-batch"]);
+            command
+        } else {
+            node(&dir, "Testnet")
+        };
+        let mut child = command.spawn().unwrap();
         let deadline = Instant::now() + Duration::from_secs(15);
         let mut stream = loop {
             match listener.accept() {
