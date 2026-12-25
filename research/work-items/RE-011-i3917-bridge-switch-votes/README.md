@@ -63,7 +63,7 @@ and switches. 8 of 8 faults in the Rust code fail it.
 
 - `GlobalSettings` holds `dvpd` and `oaw`. The bridge crate has its own members of these names in `Bridge2State`. `hl-node`
   applies the votes to those, and its `withdraw3` looks at the switch, since RE-011-i3917-bridge-reserve-vote.
-- The value of `dvpd` in a new #115 state is still not known.
+- #115 gives a state without `dvpd` 10 seconds ([packet](../RE-011-i3917-bridge-absent-members/README.md)).
 - No progress gate changes.
 
 Next question: what do the forms `d`, `b`, `l` and `i` of word 95 do (`0x28ce538`, `0x28d4578`, `0x28d45f3`,

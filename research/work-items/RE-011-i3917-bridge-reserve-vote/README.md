@@ -6,7 +6,7 @@ Question: which governance vote writes the Bridge2 member `r`, and what do the b
 - Target release and full SHA-256: Linux x86-64 node #115 `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (checked by `x86_115.load_image`).
 - Source commit: the commit that adds this packet. The machine comes from the merged RE-011-i3917-bridge-switch-votes.
-- Claim status: the table is observed by interpreting the target bytes. The binary is never run. What `a` is for is unknown.
+- Claim status: the table is observed by interpreting the target bytes. The binary is never run. No use of `a` outside the vote was found.
 - Scope included: word 119 of a selected global vote, from the entry of each handler to its return.
 - Scope excluded: how a vote is selected (RE-010-node115-exchange-global-vote). No gate is requested.
 
@@ -60,10 +60,11 @@ Control: each of the 4 conditional jumps of the arm in `0x28cd7a0` was turned ar
 
 ## Results and limitations
 
-- The meaning of `a` is unknown. Only the vote itself compares it with `i`.
+- The meaning of `a` is unknown. Only the vote itself compares it with `i`; otherwise it is only written out
+  ([search](../RE-011-i3917-bridge-absent-members/README.md)).
 - hl-node still refuses a block with any other global vote.
 - The list of addresses that #115 needs is fixed in the binary, so the test plans the votes of a listed address without
   its signature.
 - No progress gate changes.
 
-Next question: does a function that gets a pointer to Bridge2 read `a`, and for what?
+Whether a function that gets a pointer to Bridge2 reads `a` was looked at since: only the writers of `r` do.

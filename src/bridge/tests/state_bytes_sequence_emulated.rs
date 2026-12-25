@@ -50,7 +50,8 @@ struct Run {
 impl Run {
     fn new(cells: &[&str]) -> Self {
         let mut state = Bridge2State::new(ChainName::Mainnet, BRIDGE2_MAINNET_ADDRESS);
-        state.bal = 10u64.pow(18);
+        // The interpreted runs start from zero bytes, also for `dvpd`, which #115 starts with 10.
+        (state.bal, state.dvpd) = (10u64.pow(18), 0.0);
         let mut users = ValidatorCounterMap::new();
         users.insert(address(34), 1000);
         Self { state, members: members(cells[3], ','), users, selected: cells[2].parse().unwrap() }

@@ -394,6 +394,9 @@ pub struct EpochVotes {
     pub voters: BTreeSet<ValidatorKey>,
 }
 
+/// `dvpd` of a state without the member: the reader `0x30f5f90` then puts 10 seconds (`0x4593e8`).
+pub const DEFAULT_DVPD: f64 = 10.0;
+
 /// Reconstructed node #115 `Bridge2` state machine covering deposit voting/finalization,
 /// withdrawal debit/signing/finalization, validator-set signing/finalization, and pruning.
 #[derive(Debug, Clone, PartialEq)]
@@ -416,7 +419,8 @@ pub struct Bridge2State {
     /// `dvp` (+0x60), written by `0x413b940`: the finished deposits whose votes wait for
     /// [`Bridge2State::settle_deposits`], oldest first.
     pub dvp: VecDeque<DvpRecord>,
-    /// `dvpd` (+0x1c0), written by `0x4199450`: how many seconds a record stays in `dvp`.
+    /// `dvpd` (+0x1c0), written by `0x4199450`: how many seconds a record stays in `dvp`. Starts
+    /// at [`DEFAULT_DVPD`].
     pub dvpd: f64,
     /// `dvs` (+0x180), written by `0x3c6f090`.
     pub dvs: SmallMap<[u8; 20], DvsValue>,
@@ -446,7 +450,7 @@ impl Bridge2State {
             validator_set_signatures: BTreeMap::new(),
             validator_set_finalized_votes: BTreeMap::new(),
             dvp: VecDeque::new(),
-            dvpd: 0.0,
+            dvpd: DEFAULT_DVPD,
             dvs: SmallMap::Flat(VecDeque::new()),
             lfd: None,
             r: StateR::B,

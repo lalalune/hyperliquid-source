@@ -61,8 +61,9 @@ Bridge2) are detected.
 
 - hl-node runs its begin-block work only when a period is configured. #115 always has one.
 - In a state of #115 the map entry can exist with weight 0 for users that hl-node has no row for. The step leaves both at 0.
-- The start value of `dvpd` in a new #115 state is still not known. hl-node starts with 0, or with the value that a
-  global vote sets (RE-011-i3917-bridge-switch-votes).
+- hl-node starts with the `dvpd` that #115 gives a state without one, 10 seconds ([packet](../RE-011-i3917-bridge-absent-members/README.md)). A global
+  vote can set another value (RE-011-i3917-bridge-switch-votes).
 - No progress gate changes.
 
-Next question: which function of #115, if any, makes a Bridge2 state that is not read from a file, and with which `dvpd`?
+The question which function makes a Bridge2 state without a file is answered in the same packet: none that uses the
+tracker names of the readers.

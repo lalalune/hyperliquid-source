@@ -1137,7 +1137,7 @@ mod tests {
         let mut ledgers = without_freeze();
         let (bridge, empty) = (&mut ledgers.bridge, bridge_ledger::empty(CHAIN));
         (bridge.dvp, bridge.dvs, bridge.lfd) = (empty.dvp, empty.dvs, empty.lfd);
-        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (0.0, 0.0);
+        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (empty.dvpd, 0.0);
         ledgers
     }
 
