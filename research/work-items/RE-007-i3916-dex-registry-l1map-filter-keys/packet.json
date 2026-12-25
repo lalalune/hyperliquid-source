@@ -1,0 +1,33 @@
+{
+ "task": "RE-007",
+ "component": "dex-registry",
+ "crate": "src/node115-dex-registry-l1map-filter-keys",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-dexreg-l1map-filter-keys-22b2120",
+   "function": "<Vec<u64> as SpecFromIterNested<u64, Map<Filter<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, filtered_keys::{closure}>, filtered_keys::{closure}>>>::from_iter",
+   "symbol": "_RNvXNtNtCs_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCs_4core4iter8adapters3map3MapINtNtB1z_6filter6FilterINtNtCs_24dex_registry_filter_keys5l1map4RowsINtB2I_6EitherIB1v_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2K_4keys8Value176EENCNvMs0_B2I_INtB2I_5L1MapyB4D_E4iter0EINtNtNtB3Z_5btree3map4IteryB4D_EEENCNvB4F_13filtered_keys0ENCB6d_s_0EE9from_iterB2K_",
+   "start": "0x22b2120",
+   "component": "dex-registry",
+   "role": "unmatched same-extent candidate: Vec<u64> of the keys of an L1Map<u64, 176-byte value> whose value word at +0x48 is not zero, partial",
+   "attribution": "No string or data in this body. Owner from the callers: 0x2a84e60 (and, for the copy, 0x5582180 and 0x5585290) are dex-registry functions in the RE-001 owner table. The 176-byte value type and the +0x48 word are stand-ins."
+  },
+  {
+   "id": "node115-dexreg-l1map-filter-keys-5aca0f0",
+   "function": "<Vec<u64> as SpecFromIterNested<u64, Map<Filter<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, filtered_keys::{closure}>, filtered_keys::{closure}>>>::from_iter",
+   "symbol": "_RNvXNtNtCs_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCs_4core4iter8adapters3map3MapINtNtB1z_6filter6FilterINtNtCs_24dex_registry_filter_keys5l1map4RowsINtB2I_6EitherIB1v_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2K_4keys8Value176EENCNvMs0_B2I_INtB2I_5L1MapyB4D_E4iter0EINtNtNtB3Z_5btree3map4IteryB4D_EEENCNvB4F_13filtered_keys0ENCB6d_s_0EE9from_iterB2K_",
+   "start": "0x5aca0f0",
+   "component": "dex-registry",
+   "role": "unmatched same-extent candidate: Vec<u64> of the keys of an L1Map<u64, 176-byte value> whose value word at +0x48 is not zero, partial (copy)",
+   "attribution": "No string or data in this body. Owner from the callers: 0x2a84e60 (and, for the copy, 0x5582180 and 0x5585290) are dex-registry functions in the RE-001 owner table. The 176-byte value type and the +0x48 word are stand-ins."
+  }
+ ]
+}
