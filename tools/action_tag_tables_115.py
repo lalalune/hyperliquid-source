@@ -362,6 +362,31 @@ class Emu:
             else:
                 raise Fault('group1 ext %d' % ext)
             return fin(i)
+        if op in (0xF6, 0xF7):
+            # Group 3: /0 TEST r/m, imm; /2 NOT r/m; /3 NEG r/m.  TEST
+            # clears CF; NOT leaves both flags unchanged; NEG is
+            # 0 - operand, so CF is set unless the operand is zero.
+            # Only /0 carries an immediate, after the ModRM byte, so
+            # the rip-relative displacement must skip over it.
+            size = 1 if op == 0xF6 else opsz
+            imm_size = (1 if op == 0xF6 else (2 if opsz == 2 else 4)) \
+                if (d[i] >> 3) & 7 == 0 else 0
+            reg, loc, i = self.ea(d, i, rex, imm_size)
+            ext = reg & 7
+            if op == 0xF6 and not rex and loc[0] == 'r' and loc[1] in (4, 5, 6, 7):
+                raise Fault('high-byte register not modelled')
+            if ext == 0:
+                imm = int.from_bytes(d[i:i + imm_size], 'little')
+                i += imm_size
+                self.cf = 0
+                self.zf = 1 if self.get(loc, size) & imm == 0 else 0
+            elif ext == 2:
+                self.put(loc, size, ~self.get(loc, size))
+            elif ext == 3:
+                self.put(loc, size, self.flags_sub(0, self.get(loc, size), size))
+            else:
+                raise Fault('f6/f7 ext %d' % ext)
+            return fin(i)
         if op == 0x6B:
             reg, loc, i = self.ea(d, i, rex, 1)
             imm = struct.unpack_from('<b', d, i)[0]
