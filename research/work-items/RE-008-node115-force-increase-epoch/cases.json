@@ -1,0 +1,52 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^duration_from_seconds(\\.llvm\\.\\d+)?$": "0x15ed960",
+  "^_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x162a9a0",
+  "^_ZN6chrono5naive4date9NaiveDate8add_days17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x16290d0",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_force_increase_epoch6l1_map6searchyNtB[0-9A-Za-z]*_8SnapshotEB4_(\\.llvm\\.\\d+)?$": "0x4551810",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_28node115_force_increase_epoch6StatusEBI_(\\.llvm\\.\\d+)?$": "0x36dae30",
+  "^_RNvMNtCs[0-9A-Za-z]+_28node115_force_increase_epoch9snapshotsNtB[0-9A-Za-z]*_9Snapshots14maybe_snapshot(\\.llvm\\.\\d+)?$": "0x36cab90",
+  "^\\.data\\._RNvCs[0-9A-Za-z]+_28node115_force_increase_epoch9ARGUMENTS(\\.llvm\\.\\d+)?$": [
+   "0x64f01c0",
+   "0x64f01d8"
+  ],
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB[0-9A-Za-z]*_8BTreeMapAhj20_NtNtB[0-9A-Za-z]*_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_28node115_force_increase_epoch(\\.llvm\\.\\d+)?$": "0x392ffe0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB[0-9A-Za-z]*_8IntoIterAhj20_NtCs[0-9A-Za-z]+_28node115_force_increase_epoch9SignatureE10dying_nextB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3909890",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB[0-9A-Za-z]*_11VacantEntryAhj20_NtNtB[0-9A-Za-z]*_7set_val9SetValZSTE12insert_entryCs[0-9A-Za-z]+_28node115_force_increase_epoch(\\.llvm\\.\\d+)?$": "0x370ee40",
+  "^_RNvNtCs[0-9A-Za-z]+_28node115_force_increase_epoch4sign6encode(\\.llvm\\.\\d+)?$": "0x44e6980",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cda910",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdad40",
+  "^_RNvNtCs[0-9A-Za-z]+_28node115_force_increase_epoch4sign12typed_digest(\\.llvm\\.\\d+)?$": "0x46e1cb0",
+  "^recover(\\.llvm\\.\\d+)?$": "0x1536a90",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvNtCs[0-9A-Za-z]+_28node115_force_increase_epoch6l1_map6searchAhj20_NtB[0-9A-Za-z]*_9ValidatorEB4_(\\.llvm\\.\\d+)?$": "0x4559a60",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_28node115_force_increase_epoch6l1_map8IntoIterAhj20_NtB[0-9A-Za-z]*_9SignatureEEBL_(\\.llvm\\.\\d+)?$": "0x36d0280",
+  "^_RNvMNtCs[0-9A-Za-z]+_28node115_force_increase_epoch9snapshotsNtB[0-9A-Za-z]*_9Snapshots10has_quorum(\\.llvm\\.\\d+)?$": "0x36c7f70",
+  "^_RNvXs0_NtCs[0-9A-Za-z]+_28node115_force_increase_epoch4signNtB[0-9A-Za-z]*_5FaultINtNtCs[0-9A-Za-z]+_4core7convert4FromNtB[0-9A-Za-z]*_9HashErrorE4from(\\.llvm\\.\\d+)?$": "0x4303490",
+  "^cached_arguments_call(\\.llvm\\.\\d+)?$": "0x1560a40",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]*_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_28node115_force_increase_epoch6l1_map5L1MapAhj20_NtB[0-9A-Za-z]*_9SignatureEEBL_(\\.llvm\\.\\d+)?$": "0x36cf9b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_28node115_force_increase_epoch18ForceIncreaseEpochEBI_(\\.llvm\\.\\d+)?$": "0x36d0ce0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x36c93c0",
+   "build": "main-u16",
+   "symbol": "^_RNvM.*9Snapshots20force_increase_epoch(\\.llvm\\.\\d+)?$",
+   "component": "staking",
+   "label": "staking force_increase_epoch: bounded signature map, typed signature per validator, quorum and epoch step"
+  }
+ ]
+}

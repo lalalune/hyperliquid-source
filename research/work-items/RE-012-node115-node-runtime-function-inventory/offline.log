@@ -1,18 +1,18 @@
 $ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
-f64066e84624aa14be005a9265030022b48b8ba1
-$ python3 -B inventory.py
+10aff042f75a2c24e366a69ada44e4cae45e6e16
+$ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 831,
-   "bytes": 601774,
-   "compared": 828,
+   "functions": 837,
+   "bytes": 617801,
+   "compared": 834,
    "raw_equal": 195,
-   "compared_bytes": 594077
+   "compared_bytes": 610104
   },
   "B own-location": {
-   "functions": 29,
-   "bytes": 182649,
+   "functions": 24,
+   "bytes": 167808,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -32,8 +32,8 @@ $ python3 -B inventory.py
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 8,
-   "bytes": 13375,
+   "functions": 7,
+   "bytes": 12604,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -48,26 +48,20 @@ $ python3 -B inventory.py
  },
  "total_function_windows": {
   "functions": 889,
-  "bytes": 1059897,
-  "compared": 828,
+  "bytes": 1060312,
+  "compared": 834,
   "raw_equal": 195,
-  "normalized_only": 633,
-  "compared_bytes": 594077
+  "normalized_only": 639,
+  "compared_bytes": 610104
  }
 }
-$ python3 -B checks.py
-closure FDEs 99 {'A': 47, 'B': 50, 'absent': 2}
-  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
-  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
-A windows whose owners.tsv proved owner is not node-runtime 15 1712
-  13 572 ('component:foundation', 'copy')
-  2 1140 ('sysroot:core', 'drop-slot')
+[rc 0]
 $ python3 -B verify.py
 {
  "rows": 891,
  "counted": {
   "functions": 889,
-  "bytes": 1059897
+  "bytes": 1060312
  },
  "failures": [],
  "failure_count": 0,
@@ -78,3 +72,12 @@ $ python3 -B verify.py
   "shift_C_start_rejected": true
  }
 }
+[rc 0]
+$ python3 -B checks.py
+closure FDEs 99 {'A': 52, 'B': 45, 'absent': 2}
+  closure FDE outside A/B 0x564a680 101 absent  ['node/src/hl_node.rs']
+  closure FDE outside A/B 0x5961a30 1026 absent  ['node/src/visor_time_lock.rs']
+A windows whose owners.tsv proved owner is not node-runtime 15 1712
+  13 572 ('component:foundation', 'copy')
+  2 1140 ('sysroot:core', 'drop-slot')
+[rc 0]

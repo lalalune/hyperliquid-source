@@ -1,0 +1,37 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-end-block-emulation/emulate.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sequences 25, blocks 107: stage 76, distribute 52, decay 8, history row 74
+0x3c3f780..0x3c403f7 instructions executed 439 of 644
+callees of this packet entered 36 of 36
+control stage_on_equal_bucket       0x3c3f8e6 0x97 -> 0x93: 31 rows changed
+control distribute_on_equal_bucket  0x3c3fa9c 0x97 -> 0x93: 64 rows changed
+control decay_on_equal_bucket       0x3c402e8 0x97 -> 0x93: 100 rows changed
+control history_row_strict          0x3c3fc78 0x72 -> 0x76: 88 rows changed
+control jailed_row_strict           0x420bcf5 0x82 -> 0x86: 20 rows changed
+control retired_in_epoch            0x3d6c4f9 0x77 -> 0x73: 2 rows changed
+control stage_flag_inverted         0x422c343 0x84 -> 0x85: 98 rows changed
+control decay_direction             0x422a7ad 0x72 -> 0x73: 8 rows changed
+vectors.tsv matches
+exit 0
+
+$ cargo test -q --offline --locked --manifest-path src/node115-staking/Cargo.toml --test end_block_115
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit 0
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test staking_rewards 2>&1 | grep -E '^(test|error)'
+test a_block_without_a_time_pays_nothing ... ok
+test a_refused_block_pays_nothing ... ok
+test blocks_leave_the_state_of_the_target ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.98s
+exit 0
+
+$ bash research/work-items/RE-008-i3928-staking-end-block-emulation/mutants.sh
+decay_before_row: detected
+row_before_rewards: detected
+no_supply: detected
+no_pending_withdrawals: detected
+stage_after_distribution: detected
+lockups_forgotten: detected
+exit 0

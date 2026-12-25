@@ -30,7 +30,8 @@
 //! - [`rewards`]: staking emission rate curve (`0x3c38360`: inverse-sqrt
 //!   quadratic APR), periodic bucket dispatcher (`0x3c3f780`), reserve-capped
 //!   reward staging (`0x422c320` / `0x3d66500`), commission & pro-rata delegator
-//!   distribution (`0x422abf0`), and asymmetric `0.99` staking decay (`0x422a630`).
+//!   distribution (`0x422abf0`), and asymmetric `0.99` staking decay (`0x422a630`);
+//! - [`end_block`]: those steps in the order of `0x3c3f780`, on one state.
 //!
 //! - [`register_validator`]: L1 validator-set registration (`0x36c8a10`, slot `0x64e7868`)
 //!   with allowlist check, Curve25519/Ed25519 cofactored verification, ethabi/Keccak-256/EIP-712
@@ -43,6 +44,7 @@
 
 pub mod admission;
 pub mod delegation;
+pub mod end_block;
 pub mod governance;
 pub mod jailing;
 pub mod register_validator;

@@ -1,0 +1,38 @@
+build equals rebuilt.bin, placed.bin, records.json, unwind.json and registry-proposal.json
+0x51eb190..0x51eb7e9 1625 B: as compiled 1461/1461 bytes equal outside 41 relocation fields; raw 1466
+placed from named addresses: 1625/1625 bytes raw equal
+references: 4 imports; 4 no registered window; 33 registered windows
+constant 0x649e8d0 location rocksdb/src/db_iterator.rs:109:51: line, column and crate path equal; path prefix differs
+constant 0x4585c0 text assertion failed: idx < CAPACITY: equal
+constant 0x649a4b0 location alloc/src/collections/btree/node.rs:670:9: equal
+constant 0x63fe250 vtable of the startup initialiser: equal
+constant 0x63fe278 location std/src/sync/once.rs:219:20: equal
+callee body in the probe, 10row_prefix 0x57c4620 209 B: DIFFERS
+callee body in the probe, 16insert_recursing 0x4c3b250 2691 B: equal outside fields
+callee body in the probe, 7row_key 0x57c48f0 244 B: equal outside fields
+callee body in the probe, DBRawIteratorWithThreadMode 0x51b9af0 103 B: equal outside fields
+callee body in the probe, db_options..ReadOptions 0x4e50f70 58 B: DIFFERS
+direct callers in .text: 0x5828b02; pointers in .rela.dyn: 0
+unwind: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal
+control rejected: one flipped bit at each of 1461 bytes outside fields
+control rejected: body bit (bytes outside relocation fields)
+control rejected: placed field bit (placed body)
+control rejected: callee swapped (relocation records)
+control rejected: field shifted by one (bytes outside relocation fields)
+control rejected: panic line changed (location rocksdb/src/db_iterator.rs:110:51: 0 candidates)
+control rejected: CFA program bit (0x51eb190: cfa differs)
+control rejected: CIE bit (0x51eb190: cie differs)
+control rejected: LSDA call-site bit (0x51eb190: lsda differs)
+control rejected: LSDA header bit (0x51eb190: lsda differs)
+control rejected: code bit (0x51eb190: code outside relocation fields)
+control rejected: range (0x51eb190: range)
+control rejected: personality (0x51eb190: personality)
+control rejected: four DW_CFA_nop more (0x51eb190: cfa differs)
+control rejected: branch field (0x51eb190+0x57: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x51eb190: .eh_frame_hdr entry)
+source ctl_threshold: 1625 B, 2 bytes differ, first at +0x2f4
+source ctl_little: 1609 B
+source ctl_seek: 1625 B, 158 bytes differ, first at +0xca
+source ctl_direct: 1453 B
+source ctl_one_step: 1485 B
+source ctl_order: 1625 B, same code outside fields

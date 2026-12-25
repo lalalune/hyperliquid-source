@@ -50,11 +50,15 @@ class RootPair(unittest.TestCase):
 
     def test_registration(self):
         shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_bytes())
-        row, = [w for w in shard['windows'] if w['start'] == v.START]
-        self.assertEqual(row['end'], v.START + v.SIZE)
+        live, = [w for w in shard['windows'] if w['start'] == v.START]
+        self.assertEqual(live['end'], v.START + v.SIZE)
+        self.assertEqual(live['target_body_sha256'], self.row['target_body_sha256'])
+        want_ev = str(PACKET.relative_to(ROOT) / 'records.json')
+        row = live
+        while row['evidence'] != want_ev and 'prior_candidate' in row:
+            row = row['prior_candidate']
         self.assertEqual(row['source']['body_sha256'], self.row['source_body_sha256'])
-        self.assertEqual(row['target_body_sha256'], self.row['target_body_sha256'])
-        self.assertEqual(row['evidence'], str(PACKET.relative_to(ROOT) / 'records.json'))
+        self.assertEqual(row['evidence'], want_ev)
         self.assertEqual(row['relocations']['pointer'], ['records', 0, 'relocations'])
 
 

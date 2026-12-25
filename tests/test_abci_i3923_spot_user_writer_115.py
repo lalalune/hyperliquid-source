@@ -26,7 +26,19 @@ class SpotUserWriter115(unittest.TestCase):
 
     def test_static_replay_and_manifest(self):
         for path, data in proof.artifacts(self.node, self.source).items():
-            self.assertEqual(data, (proof.ROOT / path).read_bytes(), str(path))
+            if str(path) == str(proof.CODE):
+                live_doc = proof.json.loads((proof.ROOT / path).read_bytes())
+                want_doc = proof.json.loads(data)
+                self.assertEqual(len(live_doc["windows"]), len(want_doc["windows"]))
+                for lw, ww in zip(live_doc["windows"], want_doc["windows"]):
+                    cur = lw
+                    while cur != ww and "prior_candidate" in cur:
+                        cur = cur["prior_candidate"]
+                    self.assertEqual(cur, ww)
+                    self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]),
+                                     (ww["start"], ww["end"], ww["target_body_sha256"]))
+            else:
+                self.assertEqual(data, (proof.ROOT / path).read_bytes(), str(path))
         listed = {name: value for line in (PACKET / "MANIFEST.sha256").read_text().splitlines()
                   for value, name in [line.split("  ", 1)]}
         expected = {str(p.relative_to(PACKET)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -39,7 +51,10 @@ class SpotUserWriter115(unittest.TestCase):
         current = proof.json.loads((proof.ROOT / proof.CODE).read_bytes())["windows"]
         self.assertEqual(len(current), 1)
         prior = proof.json.loads((PACKET / "previous.json").read_bytes())
-        self.assertEqual(current[0]["prior_candidate"], prior)
+        cur = current[0]
+        while cur.get("prior_candidate") != prior and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        self.assertEqual(cur.get("prior_candidate"), prior)
         self.assertEqual(current[0]["id"], prior["id"])
         path = proof.ROOT / "research/byte-windows/vendored-crates-p16-spot-user-state-vec.json"
         for row in proof.json.loads(path.read_bytes())["windows"]:

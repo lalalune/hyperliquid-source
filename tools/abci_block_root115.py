@@ -416,7 +416,7 @@ def decode_transfer(image, va, expected_kind):
         target = va + length + struct.unpack_from('<i', raw, 2)[0]
     elif raw[:3] == b'\x41\xff\x55':
         kind, length, dest_type = 'vcall', 4, 'vtable_offset'
-        target = raw[3]
+        target = struct.unpack_from('<b', raw, 3)[0]  # disp8 is sign-extended
     elif op == 0x0f and 0x80 <= raw[1] <= 0x8f:
         kind, length, dest_type = 'branch', 6, 'va'
         target = va + length + struct.unpack_from('<i', raw, 2)[0]
