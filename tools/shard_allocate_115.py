@@ -253,7 +253,13 @@ class ShardAllocator:
                 "allocated block")
             self.calls.append(("arena", 0x60, rounded, quantum, logger))
             self._refresh_snapshots()
-        except Exception:
+        except Terminate:
+            raise
+        except BaseException:
+            # The global-lock cleanup pad runs on every unwind,
+            # not only Exception subclasses: a KeyboardInterrupt
+            # or SystemExit from the arena callee left the global
+            # lock held for good. Terminate still bypasses it.
             self.global_locked = False
             raise
         self.global_locked = False
@@ -279,7 +285,12 @@ class ShardAllocator:
             raise ValueError("shard lock must be held on entry")
         try:
             return self._allocate_shard_locked(shard, size, logger)
-        except Exception:
+        except Terminate:
+            # 0x5f11b70 has no call-site entry: no cleanup runs,
+            # so both locks stay exactly as the terminate left
+            # them (pinned by the post-direct test below).
+            raise
+        except BaseException:
             shard.locked = False
             raise
 
@@ -326,7 +337,11 @@ class ShardAllocator:
                 # only the post-direct callee writes it.
                 try:
                     self.post_direct(self)
-                except Exception as error:
+                except BaseException as error:
+                    # No call-site entry at 0x5f11b70: an exception
+                    # leaving this callee terminates instead of
+                    # unwinding, BaseException included, so the
+                    # cleanup pads below never run for it.
                     raise Terminate("0x5f11b70") from error
                 self.calls.append(("post_direct",))
                 self.global_locked = False
@@ -341,7 +356,9 @@ class ShardAllocator:
             # rewrote a member field to a bad spelling refuses
             # with the shard and snapshots untouched.
             self._refresh_snapshots()
-        except Exception:
+        except Terminate:
+            raise
+        except BaseException:
             self.global_locked = False
             raise
         shard.cursor = block
