@@ -5,7 +5,7 @@ point 2 raw-equal            FAIL; equal bytes, but built with a serde_json rele
 point 3 relocation operands  pass
 point 4 code destinations    FAIL; function without a window: 2 (0x3968880 0x396d0a0)
 point 5 data destinations    FAIL; first-party panic Location compiled in its function, but at a line and column read from #115: 15 (0x63fdcf8 0x63fdd10 0x63fe5a0 0x644d780 0x647dc70 0x647dc88 0x648bd40 0x648c3d0)
-point 6 unwind records       FAIL; equal but for the padding of the record: 5 (0x155ca60 0x368a570 0x44d6680 0x44d69f0 0x44d7210); personality routine and types not compared: 7 (0x3675e90 0x3676390 0x3cecbf0 0x3f0e670 0x44d7f10 0x44d83f0 0x4526e40)
+point 6 unwind records       pass
 operands: 8923 leave their function, 8923 have a compiled relocation record; all recorded fields: 8923
 compiled names: 234 on 800 code operands; 215 reach one body each, 19 generic ones several
 support: {'placed by an older packet, not classified': 1124, 'predicted': 320, 'read': 5219, 'read, body': 11, 'read, compiled content equal': 868, 'read, compiled object equal': 645, 'read, constant': 577, 'read, constant of another release': 12, 'read, peer': 81, 'read, table': 66}

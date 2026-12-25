@@ -1,0 +1,41 @@
+"""RE-002 #11364, RE-011 #3917: the last twelve unwind records of bridge."""
+import contextlib
+import hashlib
+import io
+import json
+import runpy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-002-i11364-unwind-sweep-bridge-last-records"
+sys.path.insert(0, str(ROOT / "tools"))
+import unwind_registry  # noqa: E402
+
+
+class UnwindSweepBridgeLastRecords(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = runpy.run_path(str(PACKET / "verify.py"))
+        cls.compiled, cls.given = json.loads((PACKET / "compiled.json").read_text()), cls.tool["load"]()
+
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split("  ")
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_recomputed_result_and_controls(self):
+        self.assertEqual(self.tool["check"](self.compiled, self.given), 12)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.tool["self_test"](self.compiled, self.given)
+        self.assertIn("corrupted inputs refused", out.getvalue())
+
+    def test_the_ledger_has_the_verdicts(self):
+        merged = unwind_registry.import_ledgers(self.given[1], ROOT)
+        for start in self.tool["steps"]():
+            self.assertEqual(merged[start]["result"], "equal", hex(start))
+
+
+if __name__ == "__main__":
+    unittest.main()

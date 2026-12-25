@@ -3,7 +3,7 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x154ad50	589	callee reached-only	raw-equal	node115-agy-bridge-b1-cache-lookup-154ad50	bridge		16	16	16	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	25aee0c16848ea11	RE-011-node115-agy-bridge-batch1		
 0x154d390	5594	anchor name	raw-equal	node115-i3917-bridge-arbitrum-contract-registry-154d390	bridge		90	90	90	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	04d5bf9445eadee3	RE-001-i3917-bridge-arbitrum-contract-registry		
 0x155c8d0	386	reached-only	raw-equal	node115-i3917-bridge-cid-registry-chain-fold-155c8d0	bridge		6	6	6	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	d91654797e97a6f6	RE-001-i3917-bridge-arbitrum-contract-registry		
-0x155ca60	686	registry	raw-equal	node115-i3917-bridge-file-name-set-155ca60	bridge		14	14	14	padding: RE-011-i3917-bridge-unwind-rest	9d36f050bb4986a5	RE-011-i3917-bridge-file-name-set		
+0x155ca60	686	registry	raw-equal	node115-i3917-bridge-file-name-set-155ca60	bridge		14	14	14	RE-002-i11364-unwind-sweep-bridge-last-records	9d36f050bb4986a5	RE-011-i3917-bridge-file-name-set		
 0x155cd10	439	reached-only	raw-equal	node115-i3917-bridge-cid-registry-row-fold-155cd10	bridge		12	12	12	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	74c8a135227b7951	RE-001-i3917-bridge-arbitrum-contract-registry		
 0x1593130	1605	reached-only	raw-equal	node115-address-overlay-json-1593130	bridge		35	35	35	RE-002-i11364-elf-layout-data-w6-buildsh-unwinds	85fa72b30512da0c	RE-002-node115-contract-address-overlay-json		serde_json 1.0.152
 0x1603620	253	reached-only	raw-equal	node115-i3917-bridge-evm-chain-display-1603620	bridge		23	23	23	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	e00fa5e62551d8a3	RE-001-i3917-bridge-arbitrum-contract-registry		
@@ -141,8 +141,8 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x34affe0	19	registry	raw-equal	node115-i3917-bridge-quorum-check-34affe0	bridge		2	2	2	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	f4c92915cdd6c517	RE-011-node115-bridge-identity-batch-22		
 0x35be450	272	callee	raw-equal	node115-i3917-bridge-key-tree-lookup-35be450	bridge		1	1	1	RE-002-node115-unwind-comparison	1a82b6db4db69364	RE-011-node115-bridge-identity-batch-16	flag: -import-instr-limit=40	
 0x364cc80	614	callee	raw-equal	node115-i3917-bridge-b24-364cc80	bridge		4	4	4	RE-002-i11364-unwind-sweep-bridge-storage	efe3e1c4f9a70317	RE-011-node115-bridge-identity-batch-24		
-0x3675e90	1273	callee reached-only	raw-equal	node115-agy-bridge-b1-validator-set-update-3675e90	bridge		12	12	12	in part: RE-011-i3917-bridge-unwind-objects	11020974b05cef24	RE-011-node115-agy-bridge-batch1		
-0x3676390	151	callee caller reached-only	raw-equal	node115-i3917-bridge-adapter-3676390	bridge		7	7	7	in part: RE-011-i3917-bridge-unwind-objects	3b7ffe1e0ed2cbfa	RE-011-node115-bridge-identity-batch-7	flag: -no-stack-coloring	
+0x3675e90	1273	callee reached-only	raw-equal	node115-agy-bridge-b1-validator-set-update-3675e90	bridge		12	12	12	RE-002-i11364-unwind-sweep-bridge-last-records	11020974b05cef24	RE-011-node115-agy-bridge-batch1		
+0x3676390	151	callee caller reached-only	raw-equal	node115-i3917-bridge-adapter-3676390	bridge		7	7	7	RE-002-i11364-unwind-sweep-bridge-last-records	3b7ffe1e0ed2cbfa	RE-011-node115-bridge-identity-batch-7	flag: -no-stack-coloring	
 0x367d400	1162	reached-only	raw-equal	node115-i3917-bridge-vote-key-state-buf-ser-367d400	bridge		12	12	12	RE-002-node115-unwind-comparison	29b7aa291a24bf93	RE-001-i3917-bridge-vote-tracker-serializers		
 0x367d890	630	twin	raw-equal	node115-dcopy-367d890	bridge		12	12	12	RE-002-node115-unwind-comparison	44d5e6ad025df3c7	RE-001-node115-exact-copy-registration		
 0x367db10	1062	twin	raw-equal	node115-dcopy-367db10	bridge		13	13	13	RE-002-node115-unwind-comparison	ff349247d8f1404b	RE-011-i3917-bridge-compiled-instances		
@@ -165,7 +165,7 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x3688520	2668	registry	raw-equal	node115-i3917-bridge-ready-votes-3688520	bridge		31	31	31	RE-002-i11364-unwind-sweep-bridge-storage	39ef9faad3c82990	RE-011-i3917-bridge-ready-votes	flag: -import-instr-limit=60	
 0x36898b0	1813	callee reached-only	raw-equal	node115-i3917-bridge-remove-votes-36898b0	bridge		19	19	19	RE-011-i3917-bridge-json-release	503f4ba23dd527d3	RE-011-node115-bridge-identity-batch-20	flag: -import-instr-limit=71	
 0x3689fd0	1440	callee reached-only	raw-equal	node115-i3917-bridge-remove-signatures-3689fd0	bridge		19	19	19	RE-011-i3917-bridge-json-release	d7d6f557f8dfbc82	RE-011-node115-bridge-identity-batch-20	flag: -import-instr-limit=71	
-0x368a570	1884	callee reached-only	raw-equal	node115-i3917-bridge-prune-epoch-votes-368a570	bridge		27	27	27	padding: RE-011-i3917-bridge-unwind-rest	d00473d029db4b26	RE-011-i3917-bridge-prune-epoch-votes		
+0x368a570	1884	callee reached-only	raw-equal	node115-i3917-bridge-prune-epoch-votes-368a570	bridge		27	27	27	RE-002-i11364-unwind-sweep-bridge-last-records	d00473d029db4b26	RE-011-i3917-bridge-prune-epoch-votes		
 0x36cd0d0	25	type	raw-equal	node115-fp-w3-exp-029-struct-bridgevalidatorset-36cd0d0	bridge		1	1	1	RE-002-node115-unwind-comparison	8486b952c4d74ca7	RE-001-node115-first-party-byte-census		
 0x36d42f0	202	registry	raw-equal	node115-i3917-bridge-release-vote-entry-36d42f0	bridge		5	5	5	RE-002-node115-unwind-comparison	489fc48c4aa7f7f2	RE-011-node115-bridge-identity-batch-20	flag: -import-instr-limit=71	
 0x36d4a60	204	registry	raw-equal	node115-dcopy-36d4a60	bridge		5	5	5	RE-002-node115-unwind-comparison	cf9f4ecbd5d3dc25	RE-011-i3917-bridge-compiled-instances	flag: -import-instr-limit=71	
@@ -194,7 +194,7 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x3ce8580	1189	reached-only	raw-equal	node115-i3917-bridge-w6-3ce8580	bridge		9	9	9	RE-002-node115-unwind-comparison	0f177f488eb641e6	RE-011-i3917-bridge-fde-wave6		
 0x3cea1d0	874	registry	raw-equal	node115-i3917-bridge-b24-3cea1d0	bridge		8	8	8	RE-002-node115-unwind-comparison	56b126332bec4975	RE-011-node115-bridge-identity-batch-24		
 0x3cea540	954	registry	raw-equal	node115-i3917-bridge-b24-3cea540	bridge		8	8	8	RE-002-node115-unwind-comparison	d3648eed00839ea3	RE-011-node115-bridge-identity-batch-24		
-0x3cecbf0	1276	reached-only	raw-equal	node115-i3917-bridge-w7-3cecbf0	bridge		20	20	20	in part: RE-011-i3917-bridge-unwind-objects	26a0583329a5ab36	RE-011-i3917-bridge-fde-wave7	flag: -inlinehint-threshold=500	
+0x3cecbf0	1276	reached-only	raw-equal	node115-i3917-bridge-w7-3cecbf0	bridge		20	20	20	RE-002-i11364-unwind-sweep-bridge-last-records	26a0583329a5ab36	RE-011-i3917-bridge-fde-wave7	flag: -inlinehint-threshold=500	
 0x3cfb7c0	202	registry	raw-equal	node115-upper-twin-3cfb7c0	bridge		5	5	5	RE-002-node115-unwind-comparison	489fc48c4aa7f7f2	RE-001-node115-upper-twins-6		
 0x3cfff90	204	registry	raw-equal	node115-upper-twin-3cfff90	bridge		5	5	5	RE-002-node115-unwind-comparison	cf9f4ecbd5d3dc25	RE-001-node115-upper-twins-6		
 0x3d00060	218	reached-only	raw-equal	node115-i3917-bridge-w2-3d00060	bridge		5	5	5	RE-002-node115-unwind-comparison	7832cf2ece0496b8	RE-011-i3917-bridge-fde-wave2		
@@ -209,7 +209,7 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x3d8aeb0	202	twin	raw-equal	node115-xcopy-3d8aeb0	bridge		5	5	5	RE-002-node115-unwind-comparison	d4de8af36bf8389a	RE-011-node115-agy-bridge-relocation-fields	flag: -inline-threshold=225 -import-instr-limit=72	
 0x3d8bc80	204	twin	raw-equal	node115-i3917-bridge-map-entry-3d8bc80	bridge		5	5	5	RE-002-node115-unwind-comparison	cf9f4ecbd5d3dc25	RE-011-node115-bridge-identity-batch-23		
 0x3f0e280	247	registry	raw-equal	node115-i3917-bridge-deposit-report-3f0e280	bridge		4	4	4	RE-011-i3917-bridge-unwind-objects	add7750c088149c6	RE-011-i3917-bridge-deposit-report	flag: -import-instr-limit=40	
-0x3f0e670	682	registry	raw-equal	node115-i3917-bridge-deposit-decision-3f0e670	bridge		8	8	8	in part: RE-011-i3917-bridge-unwind-objects	da47d6cecd0f576b	RE-011-i3917-bridge-deposit-decision		
+0x3f0e670	682	registry	raw-equal	node115-i3917-bridge-deposit-decision-3f0e670	bridge		8	8	8	RE-002-i11364-unwind-sweep-bridge-last-records	da47d6cecd0f576b	RE-011-i3917-bridge-deposit-decision		
 0x3f0e920	488	callee reached-only	raw-equal	node115-i3917-bridge-epoch-vote-decision-3f0e920	bridge		7	7	7	RE-002-node115-unwind-comparison	dcf9cfc01fbb6999	RE-011-node115-bridge-identity-batch-18		
 0x3f0eb10	618	callee reached-only	raw-equal	node115-i3917-bridge-withdrawal-vote-decision-3f0eb10	bridge		7	7	7	RE-002-node115-unwind-comparison	19a73b27dd07c9e9	RE-011-node115-bridge-identity-batch-18		
 0x3f312a0	202	registry	raw-equal	node115-upper-twin-3f312a0	bridge		5	5	5	RE-002-node115-unwind-comparison	489fc48c4aa7f7f2	RE-001-node115-upper-twins-6		
@@ -271,13 +271,13 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x44d5f70	707	reached-only unit	raw-equal	node115-i3917-bridge-withdrawal-json-44d5f70	bridge		18	18	18	RE-011-i3917-bridge-json-release	2ad282dcb78f5176	RE-011-i3917-bridge-withdrawal-json		serde_json 1.0.152
 0x44d6240	306	reached-only unit	raw-equal	node115-i3917-bridge-withdrawal-vote-ser-44d6240	bridge		9	9	9	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	9e2fa5407952cbba	RE-001-i3917-bridge-vote-tracker-serializers		
 0x44d6400	636	unit	raw-equal	node115-i3917-bridge-deposit-step-44d6400	bridge		5	5	5	RE-002-i11364-unwind-sweep-bridge-storage	8894e06d886b811e	RE-011-i3917-bridge-deposit-step	flag: -import-instr-limit=40	
-0x44d6680	871	unit	raw-equal	node115-i3917-bridge-deposit-finish-44d6680	bridge		18	18	18	padding: RE-011-i3917-bridge-unwind-rest	3556cef2068b909e	RE-011-i3917-bridge-deposit-finish	flag: -import-instr-limit=40	
-0x44d69f0	2080	caller unit	raw-equal	node115-i3917-bridge-validator-set-sign-44d69f0	bridge		35	35	35	padding: RE-011-i3917-bridge-unwind-rest	1ef6157e661ae333	RE-011-i3917-bridge-validator-set-sign	flag: -import-instr-limit=60	
-0x44d7210	1616	caller unit	raw-equal	node115-i3917-bridge-withdrawal-sign-44d7210	bridge		24	24	24	padding: RE-011-i3917-bridge-unwind-rest	986143755db912f3	RE-011-i3917-bridge-withdrawal-sign	flag: -import-instr-limit=40	
+0x44d6680	871	unit	raw-equal	node115-i3917-bridge-deposit-finish-44d6680	bridge		18	18	18	RE-002-i11364-unwind-sweep-bridge-last-records	3556cef2068b909e	RE-011-i3917-bridge-deposit-finish	flag: -import-instr-limit=40	
+0x44d69f0	2080	caller unit	raw-equal	node115-i3917-bridge-validator-set-sign-44d69f0	bridge		35	35	35	RE-002-i11364-unwind-sweep-bridge-last-records	1ef6157e661ae333	RE-011-i3917-bridge-validator-set-sign	flag: -import-instr-limit=60	
+0x44d7210	1616	caller unit	raw-equal	node115-i3917-bridge-withdrawal-sign-44d7210	bridge		24	24	24	RE-002-i11364-unwind-sweep-bridge-last-records	986143755db912f3	RE-011-i3917-bridge-withdrawal-sign	flag: -import-instr-limit=40	
 0x44d7860	688	unit	raw-equal	node115-i3917-bridge-b24-44d7860	bridge		3	3	3	RE-002-node115-unwind-comparison	9dbd95530fcc8fbf	RE-011-node115-bridge-identity-batch-24		
 0x44d7b10	1015	location	raw-equal	node115-i3917-bridge-finalized-withdrawal-vote-step-44d7b10	bridge		13	13	13	RE-011-i3917-bridge-unwind-objects	1188fb179929c155	RE-011-node115-bridge-identity-batch-16	flag: -import-instr-limit=40	
-0x44d7f10	1234	location	raw-equal	node115-i3917-bridge-finalized-validator-set-vote-step-44d7f10	bridge		25	25	25	in part: RE-011-i3917-bridge-unwind-objects	700a0799547bf66d	RE-011-node115-bridge-identity-batch-17	flag: -import-instr-limit=70	
-0x44d83f0	403	location	raw-equal	node115-i3917-bridge-withdraw-44d83f0	bridge		17	17	17	in part: RE-011-i3917-bridge-unwind-objects	7d1af78e1ddeb24f	RE-011-node115-bridge-identity-batch-1		
+0x44d7f10	1234	location	raw-equal	node115-i3917-bridge-finalized-validator-set-vote-step-44d7f10	bridge		25	25	25	RE-002-i11364-unwind-sweep-bridge-last-records	700a0799547bf66d	RE-011-node115-bridge-identity-batch-17	flag: -import-instr-limit=70	
+0x44d83f0	403	location	raw-equal	node115-i3917-bridge-withdraw-44d83f0	bridge		17	17	17	RE-002-i11364-unwind-sweep-bridge-last-records	7d1af78e1ddeb24f	RE-011-node115-bridge-identity-batch-1		
 0x44dbfd0	25	type	raw-equal	node115-fp-dbg-w1-bridge-44dbfd0	bridge		1	1	1	RE-002-node115-unwind-comparison	8486b952c4d74ca7	RE-001-node115-first-party-debug-wave1-census		
 0x44dc2b0	25	type	raw-equal	node115-fp-dbg-w1-bridge-44dc2b0	bridge		1	1	1	RE-002-node115-unwind-comparison	8486b952c4d74ca7	RE-001-node115-first-party-debug-wave1-census		
 0x44dc2d0	25	type	raw-equal	node115-fp-dbg-w1-bridge-44dc2d0	bridge		1	1	1	RE-002-node115-unwind-comparison	8486b952c4d74ca7	RE-001-node115-first-party-debug-wave1-census		
@@ -308,7 +308,7 @@ start	bytes	basis	code	window	owner	tag	fields	recorded	compiled_fields	unwind	r
 0x451d640	423	registry	raw-equal	node115-i3917-bridge-map-entry-451d640	bridge		9	9	9	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	c4f5b8d0fb34b682	RE-011-node115-bridge-identity-batch-23		
 0x451e6e0	423	registry	raw-equal	node115-i3917-bridge-map-entry-451e6e0	bridge		9	9	9	RE-002-i11364-elf-layout-data-w3-unwind-rebuilds	c4f5b8d0fb34b682	RE-011-node115-bridge-identity-batch-23		
 0x4526230	3088	anchor	raw-equal	node115-i3917-bridge-request-dispatcher-4526230	bridge		59	59	59	RE-011-i3917-bridge-json-release	8b984e57ade15196	RE-001-i3917-bridge-request-dispatcher		
-0x4526e40	696	location	raw-equal	node115-i3917-bridge-agent-4526e40	bridge		18	18	18	in part: RE-011-i3917-bridge-unwind-objects	09792206896f1094	RE-011-node115-bridge-identity-batch-3		
+0x4526e40	696	location	raw-equal	node115-i3917-bridge-agent-4526e40	bridge		18	18	18	RE-002-i11364-unwind-sweep-bridge-last-records	09792206896f1094	RE-011-node115-bridge-identity-batch-3		
 0x45303d0	202	twin	raw-equal	node115-dcopy-45303d0	bridge		5	5	5	RE-002-node115-unwind-comparison	d4de8af36bf8389a	RE-011-i3917-bridge-compiled-instances	flag: -inline-threshold=225 -import-instr-limit=72	
 0x4530f10	204	twin	raw-equal	node115-i3917-bridge-map-entry-4530f10	bridge		5	5	5	RE-002-node115-unwind-comparison	cf9f4ecbd5d3dc25	RE-011-node115-bridge-identity-batch-23		
 0x4530fe0	276	registry	raw-equal	node115-dcopy-4530fe0	bridge		7	7	7	RE-002-node115-unwind-comparison	e202358e17116668	RE-011-i3917-bridge-compiled-instances	flag: -inlinehint-threshold=500	
