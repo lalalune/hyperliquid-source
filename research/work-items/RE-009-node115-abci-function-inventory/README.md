@@ -36,22 +36,25 @@ the right owner in 78 of 195 checked cases, so it is not used as a seed.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 2,407 | 1,117,103 | 2,399 (533 raw-equal), 1,107,855 B |
+| A registered | 2,405 | 1,117,704 | 2,404 (533 raw-equal), 1,116,671 B |
 | B own-location | 0 | 0 | 0 |
 | B own-location-majority | 3 | 20,602 | 0 |
 | B lead-decision | 1 | 8,099 | 0 |
 | M owners-proved | 0 | 0 | 0 |
 | C private callee | 1 | 5 | 0 |
-| **Counted** | **2,412** | **1,145,809** | **2,399** |
+| **Counted** | **2,410** | **1,146,410** | **2,404** |
 | library, only abci callers | 12 | 24,963 | not counted |
-| open, only abci callers | 4 | 15,662 | not counted |
+| open, only abci callers | 3 | 14,367 | not counted |
 | open, abci Location minority | 2 | 21,799 | not counted |
 
-`total_function_windows` for abci is 2,412 (in `research/progress.json`), rerun on main 0b5f178f3a (2026-12-25): 35 A rows join and
-`0x282e4e0` leaves. 14 of the 35 were counted before (the B row `0x38c40f0` and 13 C rows), 5 were library or open rows and 16 are new.
-8 A rows are registered but not yet compared in the committed catalogue.
+`total_function_windows` for abci is 2,410 (in `research/progress.json`), rerun on main f64066e846. Owner fix of 2026-12-25 ([copy registration](../RE-001-node115-exact-copy-registration/README.md)): the copies
+`0x4210800` (evm), `0x43cb780` and `0x43cc970` (vendored rmp-serde code) leave, because the hourly copy job had undone their recorded moves.
+`0x457cf60` was an open row and is now registered. One A row, `0x452aab0`, has no compared body: its rebuild has another extent.
 
-Previous count: 2,392 (in `research/progress.json`), rerun on main HEAD ff11645bf7 (offline.log).
+Previous count: 2,412, rerun on main 0b5f178f3a (2026-12-25): 35 A rows joined and `0x282e4e0` left. 14 of the 35 were counted before
+(the B row `0x38c40f0` and 13 C rows), 5 were library or open rows and 16 were new.
+
+Before that: 2,392 (in `research/progress.json`), rerun on main HEAD ff11645bf7 (offline.log).
 Since the d1535e8c40 run (2,388): the history records `0x5a03fa0`, `0x5a046f0` moved from C to A
 (RE-009-node115-abci-end-block-history), 4 open only-abci-caller rows are now registered abci windows (A, +4), and 4 library
 rows were registered with a dependency tag. The change from the a8b56be278 run (2,387 functions, 1,105,329 B) is the lead decision for `0x2d25620` (8,099 B,

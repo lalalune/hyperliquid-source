@@ -70,3 +70,34 @@ $ python3 tools/byte_window_overlaps.py
 Raw-equal of the same records with the compiled bodies:
 strict compiled raw-equal on the same records 606694 filled 637662 raw windows compiled 27
 differing compiled raw-equal on the same records 948609 filled 985774 raw windows compiled 0
+
+Reviewed moves that reruns had undone (rule recorded-move), base origin/main f64066e846:
+$ python3 search.py --place strict
+strict {'dependency': 848, 'inherited': 391, 'callers': 190, 'own-type': 4, 'vtable': 17, 'own-name': 13, 'recorded-move': 3, 'owner-audit': 3}
+0x5b691e0 foundation vendored-crates | without it: evm/- by callers
+0x2abfc90 node-runtime rust-core | without it: node-runtime/- by callers
+0x2ca3ab0 node-runtime rust-core | without it: node-runtime/- by callers
+$ python3 search.py --place differing
+differing {'inherited': 633, 'dependency': 733, 'own-type': 11, 'callers': 295, 'recorded-move': 11, 'vtable': 4, 'own-name': 30, 'reviewed': 9, 'enum-names': 24}
+0x277eab0 action-wire - | without it: action-dispatch/- by callers
+0x26a4e10 foundation - | without it: evm/- by inherited
+0x50dd6e0 foundation - | without it: evm/- by inherited
+0x50df110 foundation - | without it: evm/- by inherited
+0x4210800 evm - | without it: abci/- by inherited
+0x44fc880 foundation vendored-crates | without it: evm/- by callers
+0x154f790 foundation - | without it: transport/- by inherited
+0x43cb780 foundation vendored-crates | without it: abci/- by inherited
+0x43cc2d0 foundation vendored-crates | without it: evm/- by callers
+0x43cc970 foundation vendored-crates | without it: abci/- by inherited
+0x44fa5c0 foundation vendored-crates | without it: evm/- by callers
+The checks of these records, without the unrelated record 0x1768680, and two controls (wrong owner, no recorded move):
+strict records 59 replaced 0 bytes 26760 raw-equal bytes 26010 controls rejected 171
+strict ((59, 171), 3)
+strict wrong owner rejected 0x5b691e0
+strict no recorded move rejected 0x5b691e0
+differing records 25 replaced 0 bytes 17936 raw-equal bytes 17221 controls rejected 63
+differing ((25, 63), 11)
+differing wrong owner rejected 0x277eab0
+differing no recorded move rejected 0x277eab0
+--check strict as a whole stops at 0x1768680, as it does on the base: RE-009-i3910-storage-relocations-wave5 re-sourced that
+window with a body that is not equal to the target in every byte.
