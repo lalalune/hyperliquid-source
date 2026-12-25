@@ -8,6 +8,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]/'tests'))
+from replaced_rows import packet_rows  # noqa: E402
+
 ITEM = 'research/work-items/RE-001-node115-p08-l1map-drops'
 SHARD = 'research/byte-windows/dep-rust-core-l1map-row-drops.json'
 LABEL = ('core (rustc 1.95.0 sysroot) drop_in_place for (Vec<row>, L1Map<20-byte key, Vec<u64>>), dropped by '
@@ -39,7 +42,9 @@ def main():
     # Later packets keep rows for neighbouring functions in this shard; only this packet's rows are checked or rewritten.
     stored = json.loads(Path(SHARD).read_text())['windows'] if Path(SHARD).exists() else []
     others = [w for w in stored if w['evidence'] != ITEM+'/records.json']
-    mine = [w for w in stored if w['evidence'] == ITEM+'/records.json']
+    ids = {w['id'] for w in windows()}
+    # A later packet may have replaced a row; it keeps this packet's row as prior_candidate.
+    mine = packet_rows('.', [w for w in stored if w['id'] in ids], Path(ITEM).name)
     digests = {ITEM+'/records.json': hashlib.sha256(Path(ITEM, 'records.json').read_bytes()).hexdigest(),
                ITEM+'/bodies.bin': hashlib.sha256(Path(ITEM, 'bodies.bin').read_bytes()).hexdigest()}
     if '--write' in sys.argv:
