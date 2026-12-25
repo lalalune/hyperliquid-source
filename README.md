@@ -5,39 +5,39 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 03:28 UTC on [`bac6c0f9b6`](https://github.com/lalalune/hyperliquid-source/commit/bac6c0f9b6ae6aac437861baa27c407bdb557bba). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 04:28 UTC on [`a73c664033`](https://github.com/lalalune/hyperliquid-source/commit/a73c6640330308c996bd2030637ec6eff9e32e4d). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 71/92 (77.17%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 73,790,871/83,719,936 bytes raw-equal (88.140%)**, +0 bytes since the previous update. Compared bytes: 77,156,379 (92.160%).
-- Unwind starts with a comparison window: 133,451/135,313 (98.62%). Commits on `main` in the last hour: 263.
+- **Byte identity of #115 `.text`: 73,878,462/83,719,936 bytes raw-equal (88.245%)**, +87,591 bytes since the previous update. Compared bytes: 77,210,950 (92.225%).
+- Unwind starts with a comparison window: 133,489/135,313 (98.65%). Commits on `main` in the last hour: 205.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,805,506 | 4,514,619 | 93.95% | 260/6,500 |
+| foundation | 3/4 | 75% | 4,807,545 | 4,542,103 | 94.48% | 272/6,503 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
 | storage | 3/4 | 75% | 114,479 | 114,473 | 99.99% | 144/145 |
-| transport | 3/4 | 75% | 144,763 | 136,505 | 94.30% | 85/243 |
-| consensus | 3/4 | 75% | 355,711 | 327,134 | 91.97% | 180/752 |
-| node-runtime | 3/4 | 75% | 585,657 | 543,080 | 92.73% | 194/819 |
+| transport | 3/4 | 75% | 147,523 | 138,995 | 94.22% | 85/244 |
+| consensus | 3/4 | 75% | 359,380 | 330,552 | 91.98% | 180/753 |
+| node-runtime | 3/4 | 75% | 586,970 | 544,379 | 92.74% | 194/820 |
 | abci | 3/4 | 75% | 1,092,529 | 1,031,527 | 94.42% | 533/2,390 |
-| action-wire | 3/4 | 75% | 4,725,085 | 4,368,645 | 92.46% | 999/4,626 |
+| action-wire | 3/4 | 75% | 4,728,118 | 4,371,199 | 92.45% | 999/4,623 |
 | action-dispatch | 3/4 | 75% | 715,256 | 694,900 | 97.15% | 37/720 |
 | exchange | 3/4 | 75% | 2,224,028 | 2,113,480 | 95.03% | 282/1,168 |
-| orderbook | 3/4 | 75% | 2,079,837 | 2,005,192 | 96.41% | 727/1,655 |
-| risk | 3/4 | 75% | 772,843 | 725,634 | 93.89% | 357/982 |
-| assets | 3/4 | 75% | 1,028,207 | 961,347 | 93.50% | 132/998 |
+| orderbook | 3/4 | 75% | 2,082,125 | 2,007,290 | 96.41% | 727/1,657 |
+| risk | 3/4 | 75% | 781,525 | 733,912 | 93.91% | 358/989 |
+| assets | 3/4 | 75% | 1,031,336 | 964,231 | 93.49% | 132/1,002 |
 | fees | 3/4 | 75% | 452,935 | 423,217 | 93.44% | 77/425 |
 | vaults | 3/4 | 75% | 349,618 | 344,123 | 98.43% | 187/233 |
 | bridge | 3/4 | 75% | 402,971 | 383,532 | 95.18% | 135/371 |
 | evm | 3/4 | 75% | 1,034,976 | 975,220 | 94.23% | 167/614 |
 | staking | 3/4 | 75% | 1,094,057 | 1,045,781 | 95.59% | 257/716 |
 | dex-registry | 3/4 | 75% | 700,317 | 659,734 | 94.21% | 146/583 |
-| l1-shared | 3/4 | 75% | 864,010 | 822,344 | 95.18% | 51/588 |
+| l1-shared | 3/4 | 75% | 871,192 | 829,280 | 95.19% | 51/590 |
 | info-api | 3/4 | 75% | 339,458 | 319,000 | 93.97% | 113/627 |
-| evm-rpc | 3/4 | 75% | 223,509 | 205,021 | 91.73% | 13/180 |
-| constants | 4/4 | 100% | 38,732 | 38,326 | 98.95% | 38/48 |
+| evm-rpc | 3/4 | 75% | 227,190 | 208,344 | 91.70% | 13/182 |
+| constants | 4/4 | 100% | 45,923 | 45,199 | 98.42% | 38/56 |
 
 <!-- END SWARM TRACKER -->
 
