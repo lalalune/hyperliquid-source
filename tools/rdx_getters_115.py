@@ -59,6 +59,17 @@ def _exact_dict(value, name, allowed):
     return value
 
 
+def _field(record, name, owner):
+    # A missing documented field is a malformed record like any
+    # other spelling the guards refuse: it leaked a raw KeyError
+    # (in leaf560 only after refresh had already run) instead of
+    # the ValueError every other shape refusal raises. Fields on
+    # unread arms are never demanded through here.
+    if not any(type(key) is str and key == name for key in record):
+        raise ValueError("%s is missing field %s" % (owner, name))
+    return record[name]
+
+
 def _exact_out(out):
     # ``out`` is the documented one-element list: a dict would
     # silently take the store at key 0. Checked before any leaf
@@ -80,8 +91,9 @@ def leaf550(obj):
     returned value is read at qword width.
     """
     _exact_dict(obj, "obj", {"slot68"})
-    return _exact(_exact_dict(obj["slot68"], "slot68",
-                              {"field_e0"})["field_e0"],
+    slot = _exact_dict(_field(obj, "slot68", "obj"), "slot68",
+                       {"field_e0"})
+    return _exact(_field(slot, "field_e0", "slot68"),
                   "field_e0") & MASK64
 
 
@@ -93,12 +105,15 @@ def leaf560(obj, refresh):
     for the empty list or the first node's payload otherwise.
     """
     _exact_dict(obj, "obj", {"head_first"})
-    # The pre-refresh head is validated (existence and shape)
-    # before refresh runs, so a malformed record cannot run
-    # the callee and only then refuse.
-    first = obj["head_first"]
+    # The pre-refresh head is validated (existence, shape and
+    # the payload qword itself) before refresh runs, so a
+    # malformed record cannot run the callee and only then
+    # refuse: a missing or non-integer payload previously ran
+    # refresh first and leaked KeyError / refused afterwards.
+    first = _field(obj, "head_first", "obj")
     if first is not None:
         _exact_dict(first, "head_first", {"payload"})
+        _exact(_field(first, "payload", "head_first"), "payload")
     if not callable(refresh):
         raise ValueError("refresh must be callable")
     refresh(obj)
@@ -106,12 +121,13 @@ def leaf560(obj, refresh):
     # it, so the head is re-read here: a refresh that
     # installs, clears or replaces the first node decides
     # the result, not the stale pre-refresh reference.
-    first = obj["head_first"]
+    first = _field(obj, "head_first", "obj")
     if first is None:
         return MASK64
     _exact_dict(first, "head_first", {"payload"})
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
-    return _exact(first["payload"], "payload") & MASK64
+    return _exact(_field(first, "payload", "head_first"),
+                  "payload") & MASK64
 
 
 def leaf610_raw(value32):
@@ -136,7 +152,14 @@ def getter_c(outer, out, obj):
 def getter_d(outer, out, obj, refresh):
     """Getter 0x5eeb6e0: *out = leaf560(obj); return 1. Outer ignored."""
     _exact_out(out)
-    out[0] = leaf560(obj, refresh)
+    result = leaf560(obj, refresh)
+    # The refresh callee ran between the store-target check and
+    # the store: a refresh that cleared or extended ``out``
+    # crashed raw with IndexError or took the store into a
+    # longer list the caller never spelled. Recheck the exact
+    # one-element shape before storing.
+    _exact_out(out)
+    out[0] = result
     return 1
 
 
@@ -144,10 +167,12 @@ def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
     _exact_out(out)
     _exact_dict(obj, "obj", {"count", "ptr"})
-    count = _to_signed32(obj["count"])
+    count = _to_signed32(_field(obj, "count", "obj"))
     # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
-    # ptr is only read on the positive arm.
-    out[0] = (_exact(obj["ptr"], "ptr") & MASK64) if count > 0 else 0
+    # ptr is only read on the positive arm, so a missing ptr
+    # stays unread (and unrefused) when count <= 0.
+    out[0] = (_exact(_field(obj, "ptr", "obj"), "ptr") & MASK64) \
+        if count > 0 else 0
     return 1
 
 
