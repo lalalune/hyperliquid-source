@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-fa-dec24-profiled-map-read-4fbcb40",
+   "label": "Profiled lock read: clone of a 0x40-byte state with an address map (0x4fbcb40)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83610432,
+   "end": 83612682,
+   "target_body_sha256": "d759f0cae49d1cbc67184e80fb1b96dc46487d32d9074b714060f8b83a1a2d23",
+   "source": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-profiled-map-reads/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2250,
+    "body_sha256": "f25a18a820459de98d0a65b2f524deeeabf7e9d751f52ccdd6a238111f9677ed"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+   "evidence": "research/work-items/RE-001-node115-alt-dec24-profiled-map-reads/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-profiled-map-reads/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-fa-dec24-profiled-map-read-4fbe360",
+   "label": "Profiled lock read: four-byte field of every 20-byte key as a new map (0x4fbe360)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 83616608,
+   "end": 83618778,
+   "target_body_sha256": "c0f62844df5f0e9a496ae53361cdc00282818880810acc22616d1826e0ab502b",
+   "source": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-profiled-map-reads/bodies.bin",
+    "encoding": "binary",
+    "offset": 2250,
+    "length": 2170,
+    "body_sha256": "5b7d8f8866c08672223998f66852a5f6b48ca6d7a14967ec3f7d230b81120036"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+   "evidence": "research/work-items/RE-001-node115-alt-dec24-profiled-map-reads/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-profiled-map-reads/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

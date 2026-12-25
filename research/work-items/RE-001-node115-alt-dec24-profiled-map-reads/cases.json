@@ -1,0 +1,53 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawMutex9lock_slow": "0x5bb59d0",
+  "RawMutex11unlock_slow": "0x5bb5650",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^memcmp$": "memcmp",
+  "^memcpy$": "memcpy"
+ },
+ "cases": [
+  {
+   "address": "0x4fbcb40",
+   "symbol": "r_4fbcb40$",
+   "component": "foundation",
+   "label": "clone of a 0x40-byte state with an address map",
+   "bindings": {
+    "BTreeMap.*13clone_subtree": "0x522c0f0",
+    "9vec_deque.*5Clone5clone": "0x584b8e0",
+    "^anon\\.[0-9a-f]+\\.8\\.llvm": "0x64a3eb8",
+    "6option13unwrap_failed$": "0x1680c10",
+    "13drop_in_place.*8Measured": "0x4f32140",
+    "13drop_in_placeNtNt.*8Snapshot": "0x4f304b0",
+    "13drop_in_placeTNtNt.*8Snapshot": "0x4f31950"
+   }
+  },
+  {
+   "address": "0x4fbe360",
+   "symbol": "r_4fbe360$",
+   "component": "foundation",
+   "label": "four-byte field of every 20-byte key as a new map",
+   "bindings": {
+    "12SpecFromIter.*9from_iter": "0x5b9e0c0",
+    "5model5build": "0x4dbfa80",
+    "13drop_in_place.*8Measured": "0x4f31b90",
+    "13drop_in_placeINtNt[^.]*6l1_map5L1MapAhj14_Ahj4_EEB": "0x4f2d7d0",
+    "13drop_in_placeTINtNt.*5L1Map": "0x4f30540"
+   }
+  }
+ ]
+}
