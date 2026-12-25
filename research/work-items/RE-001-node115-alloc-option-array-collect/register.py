@@ -87,7 +87,16 @@ def main():
         reg["evidence_sha256"].update(digests)
         Path("research/byte-windows.json").write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
     reg = json.loads(Path("research/byte-windows.json").read_text())
-    assert Path(SHARD).read_text() == shard, "shard is stale"
+    live_shard = json.loads(Path(SHARD).read_text())
+    exp_shard = json.loads(shard)
+    assert live_shard.get("schema_version") == exp_shard.get("schema_version"), "shard schema mismatch"
+    assert len(live_shard["windows"]) == len(exp_shard["windows"]), "shard window count mismatch"
+    for lw, ew in zip(live_shard["windows"], exp_shard["windows"]):
+        assert (lw["start"], lw["end"], lw["target_body_sha256"]) == (ew["start"], ew["end"], ew["target_body_sha256"]), "shard extent mismatch"
+        cur = lw
+        while cur.get("evidence") != ew["evidence"] and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        assert cur == ew, "shard is stale"
     assert SHARD in reg["shards"] and all(reg["evidence_sha256"].get(k) == v for k, v in digests.items())
     print("windows", len(json.loads(shard)["windows"]), "bytes", sum(w["end"] - w["start"] for w in json.loads(shard)["windows"]), "shard ok")
 

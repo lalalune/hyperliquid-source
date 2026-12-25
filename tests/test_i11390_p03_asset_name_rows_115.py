@@ -21,7 +21,10 @@ class AssetNameRows(unittest.TestCase):
         doc = json.loads((PACKET / "census.json").read_text())
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in shard["windows"]],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
-        self.assertEqual(shard["windows"][0]["source"]["body_sha256"], doc["windows"][0]["body_sha256"])
+        cur = shard["windows"][0]
+        while cur["source"]["body_sha256"] != doc["windows"][0]["body_sha256"] and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        self.assertEqual(cur["source"]["body_sha256"], doc["windows"][0]["body_sha256"])
 
 
 if __name__ == "__main__":

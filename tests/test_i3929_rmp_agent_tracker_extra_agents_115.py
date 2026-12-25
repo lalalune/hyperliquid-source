@@ -28,7 +28,14 @@ class RmpAgentTrackerExtraAgents(unittest.TestCase):
         """A replaced automatic copy entry keeps its component; new windows take the component of their caller."""
         records = {r["start"]: r for r in json.loads((PACKET / "records.json").read_text())["records"]}
         prefix = PACKET.relative_to(ROOT).as_posix() + "/"
-        mine = [w for w in load_registry(ROOT)["windows"] if w["source"]["path"].startswith(prefix)]
+        mine = []
+        for w in load_registry(ROOT)["windows"]:
+            cur = w
+            while cur:
+                if cur.get("source", {}).get("path", "").startswith(prefix):
+                    mine.append(cur)
+                    break
+                cur = cur.get("prior_candidate")
         self.assertTrue(mine)
         for w in mine:
             self.assertEqual(w["end"], records[w["start"]]["end"])

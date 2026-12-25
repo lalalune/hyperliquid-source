@@ -29,8 +29,13 @@ class OrderbookLink4(unittest.TestCase):
         cls.doc = json.loads((PACKET / "windows.json").read_text())
         cls.bodies = (PACKET / "bodies.bin").read_bytes()
         rows = cls.census.registry_rows()
-        cls.matched = [r for r in rows if r["evidence"] == MATCHED_BY]
-        cls.census.registry_rows = lambda: [r["prior_candidate"] if r["evidence"] == MATCHED_BY else r for r in rows]
+        def _unwrap_to_matched(r):
+            cur = r
+            while cur and cur.get("evidence") != MATCHED_BY:
+                cur = cur.get("prior_candidate")
+            return cur
+        cls.matched = [m for r in rows if (m := _unwrap_to_matched(r)) is not None]
+        cls.census.registry_rows = lambda: [m["prior_candidate"] if (m := _unwrap_to_matched(r)) is not None else r for r in rows]
 
     def fails(self, doc=None, bodies=None):
         with self.assertRaises(ValueError):

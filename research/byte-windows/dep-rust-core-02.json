@@ -261643,22 +261643,50 @@
       "end": 95482705,
       "target_body_sha256": "7e8fd0946ef9f88811a1e6d9b9f52840f16ac752af022d0ed4ee62d9587c5360",
       "source": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 4893,
+        "offset": 567586,
         "length": 417,
-        "body_sha256": "e06b3c0113d529bc8e559b3ece9103a5fc8379ad6d5a43e1ba32f100a579e0ed"
+        "body_sha256": "c2153ba916d18c33e2e640e2280216e5ed3c64a6c8339cc7f7eefa5215401d8d"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          16,
+          "records",
+          312,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-seven-cleanup-5b0f1b0",
+        "label": "core::ptr::drop_in_place::<[p05_json::book::Half<p05_json::book::PerpMarket>; 2: usize]> (0x5b0f1b0)",
+        "component": "dex-registry",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95482288,
+        "end": 95482705,
+        "target_body_sha256": "7e8fd0946ef9f88811a1e6d9b9f52840f16ac752af022d0ed4ee62d9587c5360",
+        "source": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 4893,
+          "length": 417,
+          "body_sha256": "e06b3c0113d529bc8e559b3ece9103a5fc8379ad6d5a43e1ba32f100a579e0ed"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-seven-cleanup/census.json",
+          "pointer": [
+            "windows",
+            16,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -262202,21 +262230,49 @@
       "label": "core Result drop_in_place, User and FeeUserState model (0x4856fc0)",
       "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 ThinLTO STT_FUNC",
       "source_kind": "rustc 1.95.0 rust-core monomorphization",
-      "evidence": "research/work-items/RE-001-node115-l1-fee-insert/census.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-l1-fee-insert/bodies.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 4454,
+        "offset": 420867,
         "length": 72,
-        "body_sha256": "1bc95cc0c4202b2f5f8f2bd08fa5313935087a36668c506fbfa3722d84c102c2"
+        "body_sha256": "6607cc3e98d3aaad321484926f576d9ff8132bf86946689e37127f18d172c89b"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-l1-fee-insert/census.json",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          185,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-l1-fee-insert-4856fc0",
+        "component": "fees",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 75853760,
+        "end": 75853832,
+        "target_body_sha256": "70c9519717e8c2cfc22309b5bf3f95b981786fdbac27cb2d4c17fea62a0e0fb7",
+        "label": "core Result drop_in_place, User and FeeUserState model (0x4856fc0)",
+        "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+        "source_kind": "rustc 1.95.0 rust-core monomorphization",
+        "evidence": "research/work-items/RE-001-node115-l1-fee-insert/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-l1-fee-insert/bodies.bin",
+          "encoding": "binary",
+          "offset": 4454,
+          "length": 72,
+          "body_sha256": "1bc95cc0c4202b2f5f8f2bd08fa5313935087a36668c506fbfa3722d84c102c2"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-l1-fee-insert/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -263348,21 +263404,49 @@
       "label": "core::ptr::drop_in_place::<FeeTracker> (0x4875820)",
       "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 ThinLTO STT_FUNC",
       "source_kind": "rustc 1.95.0 rust-core monomorphization",
-      "evidence": "research/work-items/RE-001-node115-l1-tracker-drop/census.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-l1-tracker-drop/bodies.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 420939,
         "length": 1409,
-        "body_sha256": "0279d46ba671c3538221a3c65ecd49ddf15a7af6b9bfbd1ae80d17cd8c55a6e2"
+        "body_sha256": "96137ecc2993426c20563ac290369cc2618dd733d7c3f913a7dc0a0b7a61cd75"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-l1-tracker-drop/census.json",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          186,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-l1-tracker-drop-4875820",
+        "component": "fees",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 75978784,
+        "end": 75980193,
+        "target_body_sha256": "d0bdbe1d91047be38770a5f8d6642810b5fdf854ea5fba2ebcba8837373451c4",
+        "label": "core::ptr::drop_in_place::<FeeTracker> (0x4875820)",
+        "boundary_basis": "Complete #115 .text FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+        "source_kind": "rustc 1.95.0 rust-core monomorphization",
+        "evidence": "research/work-items/RE-001-node115-l1-tracker-drop/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-l1-tracker-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1409,
+          "body_sha256": "0279d46ba671c3538221a3c65ecd49ddf15a7af6b9bfbd1ae80d17cd8c55a6e2"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-l1-tracker-drop/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

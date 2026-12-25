@@ -1,0 +1,15 @@
+[package]
+name = "node"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+tokio = { version = "=1.53.1", features = ["full"] }
+net = { path = "../net" }
+base = { path = "../base" }
