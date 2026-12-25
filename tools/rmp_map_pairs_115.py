@@ -869,6 +869,14 @@ class Machine:
             # sign-extended result (Intel SDM); SF/ZF/PF are undefined.
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
+            # 0F6F is movdqa (66) / movdqu (F3); plain is the 64-bit
+            # MMX movq and F2 is #UD. PCMPEQB/PAND xmm need lone 66;
+            # plain 0F74/0FDB are the 64-bit MMX forms.
+            if op == 0x0f6f:
+                if f["f2"] or f["p66"] == f["rep"]:
+                    fail(f"unsupported 0f6f form at {va:#x}")
+            elif not f["p66"] or f["rep"] or f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 other = self.xmm[rm[1]]
@@ -886,6 +894,8 @@ class Machine:
                 self.xmm[f["reg"]] = sum((0xff << (8 * i)) for i in range(16)
                                          if (a >> (8 * i)) & 0xff == (other >> (8 * i)) & 0xff)
         elif op == 0x0f7f:
+            if f["f2"] or f["p66"] == f["rep"]:
+                fail(f"unsupported 0f7f form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
@@ -895,6 +905,8 @@ class Machine:
                     fail(f"movdqa to unaligned {at:#x} at {va:#x}")
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0x0fd7:
+            if not f["p66"] or f["rep"] or f["f2"]:
+                fail(f"pmovmskb without lone 66 mandatory prefix at {va:#x}")
             if f["rm"][0] != "r":
                 fail("pmovmskb with a memory operand")
             v = self.xmm[f["rm"][1]]
@@ -944,6 +956,8 @@ class Machine:
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
         elif op == 0x0fef:
+            if not f["p66"] or f["rep"] or f["f2"]:
+                fail(f"pxor without lone 66 mandatory prefix at {va:#x}")
             rm = f["rm"]
             if rm[0] != "r":
                 fail("pxor with a memory operand")
