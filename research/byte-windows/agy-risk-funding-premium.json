@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "windows": [
+    {
+      "id": "node115-re007-agy-funding-premium-44d9060",
+      "target": "node115",
+      "component": "risk",
+      "section": ".text",
+      "start": 72192096,
+      "end": 72193284,
+      "target_body_sha256": "df3da260272dfb0cbad1b8132cc5b8b8b2d9acebdb60007508a754f57971ba4f",
+      "label": "FundingTracker::funding_premium [clean-room rustc 1.95.0 reconstruction]",
+      "source_kind": "first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-007-node115-agy-risk-funding-premium); zero non-relocation bytes modified",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-funding-premium/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-funding-premium/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1188,
+        "body_sha256": "df3da260272dfb0cbad1b8132cc5b8b8b2d9acebdb60007508a754f57971ba4f"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re007-agy-funding-premium-44d9060",
+        "target": "node115",
+        "component": "risk",
+        "section": ".text",
+        "start": 72192096,
+        "end": 72193284,
+        "target_body_sha256": "df3da260272dfb0cbad1b8132cc5b8b8b2d9acebdb60007508a754f57971ba4f",
+        "label": "FundingTracker::funding_premium [clean-room rustc 1.95.0 reconstruction]",
+        "source_kind": "first-party clean-room rustc 1.95.0 rebuild",
+        "evidence": "research/work-items/RE-007-node115-agy-risk-funding-premium/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-agy-risk-funding-premium/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1188,
+          "body_sha256": "6850c6877f513039110f602c9e27cd49ae822d78bca65cd3c676a0c94998f082"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-agy-risk-funding-premium/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}
