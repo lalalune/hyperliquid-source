@@ -66,10 +66,24 @@ def _require_fields(obj, *names):
             raise ValueError("state is missing field %r" % name)
 
 
-def _mandatory_prefix(insn):
-    """The mandatory SSE prefix. F2/F3 wins over 66 in either order,
-    so f2 66 0f 58 and 66 f2 0f 58 are both addsd."""
-    return insn.rep or (0x66 if insn.wide16 else 0)
+def _mandatory_prefix(data, insn):
+    """Last of 66/F2/F3 before the opcode, plus any F0/67 prefix.
+
+    The last mandatory prefix wins: f2 66 0f 58 is addpd (not the
+    addsd that 66 f2 0f 58 is), and f3 66 0f 28 is movapd while
+    66 f3 0f 28 is #UD.  The shared decoder keeps only wide16/rep,
+    so re-read the prefix bytes.  F0 (lock) is #UD on these SSE
+    forms and 67 truncates the effective address to 32 bits,
+    which the shared operand() does not model.
+    """
+    mand, bad, i = 0, False, insn.off
+    while data[i] in cpu.PREFIXES:
+        if data[i] in (0x66, 0xF2, 0xF3):
+            mand = data[i]
+        elif data[i] in (0xF0, 0x67):
+            bad = True
+        i += 1
+    return mand, bad
 
 
 class Machine(cpu.Machine):
@@ -99,7 +113,10 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
-        mand = _mandatory_prefix(insn)
+        mand, bad_prefix = _mandatory_prefix(data, insn)
+        if two in (0x58, 0x59, 0x5c, 0x5d, 0x5f, 0x10, 0x62, 0x15, 0x54,
+                   0x56, 0x6e, 0x7e, 0x2e, 0x2c, 0x57, 0x28) and bad_prefix:
+            cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
         # Forms below are selected by the mandatory prefix, not by
         # whichever of 66/F2/F3 merely appears: 66 0f 58 is addpd (not
         # modelled here), 66 f3 0f 28 is #UD, and so on.  Refuse
@@ -202,6 +219,10 @@ class Machine(cpu.Machine):
                 return
             if self.address(operand) % 16:
                 cpu.fail(f"unaligned movapd source at {here:#x}")
+        if two == 0x28 and mand == 0:
+            operand = self.operand(insn)
+            if operand[0] != "r" and self.address(operand) % 16:
+                cpu.fail(f"unaligned movaps source at {here:#x}")
         super().two_byte(insn, key, bits, rexr, here)
 
 
