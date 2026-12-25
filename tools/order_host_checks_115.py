@@ -277,6 +277,8 @@ class Machine(cpu.Machine):
             fail(f"sse op {two:#x} on an unknown register at {here:#x}")
         if two == 0x60:                                                    # punpcklbw
             self.xmm[reg] = bytes(b for i in range(8) for b in (dst[i], src[i]))
+        elif two == 0xdc:                                                  # paddusb: saturating unsigned byte add
+            self.xmm[reg] = bytes(min(255, a + b) for a, b in zip(dst, src))
         elif two == 0x74:                                                  # pcmpeqb
             self.xmm[reg] = bytes(255 if a == b else 0 for a, b in zip(dst, src))
         elif two == 0x76:                                                  # pcmpeqd
@@ -318,7 +320,7 @@ class Machine(cpu.Machine):
                     fail(f"cwde of an unknown value at {here:#x}")
                 self.put(RAX, 32, (low | 0xffff0000) if low >> 15 else low)
             return
-        if isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and key[1] in (0x6e, 0x60, 0x70, 0x74, 0x76, 0xd7):
+        if isinstance(key, tuple) and key[0] == 0x0f and len(key) == 2 and key[1] in (0x6e, 0x60, 0x70, 0x74, 0x76, 0xd7, 0xdc):
             self.sse(insn, key[1], here)
             return
         super().step()

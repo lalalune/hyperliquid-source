@@ -163,7 +163,7 @@ class Machine(cpu.Machine):
                 fail(f"call through an unknown register at {here:#x}")
             self.call(target, here)
             return
-        if isinstance(key, tuple) and key[0] == 0x0f and insn.wide16 and key[1] in (0x6e, 0x74, 0xdb, 0xd7):
+        if isinstance(key, tuple) and key[0] == 0x0f and insn.wide16 and not insn.rep and key[1] in (0x6e, 0x74, 0xdb, 0xd7, 0xdc):
             self.seen.add(here)
             self.pc = here + insn.size
             self.sse(insn, key[1])
@@ -253,6 +253,8 @@ class Machine(cpu.Machine):
             fail("vector operation on an unknown value")
         if op == 0x74:
             self.xmm[reg] = bytes(0xff if a == b else 0 for a, b in zip(left, right))
+        elif op == 0xdc:  # paddusb: saturating unsigned byte add
+            self.xmm[reg] = bytes(min(255, a + b) for a, b in zip(left, right))
         else:
             self.xmm[reg] = bytes(a & b for a, b in zip(left, right))
 
