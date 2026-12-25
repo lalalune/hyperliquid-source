@@ -322,3 +322,111 @@ fn frame_rejects_bad_neighbor_without_emitting() {
     assert_eq!(out, [8; 696]);
     assert_eq!(header.length, 0);
 }
+
+/// Post-maintenance projection of the two insert owners. The caller supplies
+/// the lookup result and a tracking helper that leaves this state unchanged
+/// is assumed. The ring and the journal must have spare capacity when used.
+pub struct OwnerState<'a> {
+    pub header: SlabHeader,
+    pub slots: &'a mut [Slot],
+    pub level: Level,
+    pub total: u64,
+    pub ring: &'a mut [[u8; 32]],
+}
+
+impl OwnerState<'_> {
+    /// Owner VAs 0x5911890 and 0x5911b30. The ring pointer in level is
+    /// opaque. The supplied slice represents the pointed-to allocation.
+    pub fn place(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        found: Option<u64>,
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if word(&order, 176) > i64::MAX as u64 {
+            return None;
+        }
+        let keyed = order[216..220] == 1u32.to_le_bytes();
+        let mut carry = (0, 0);
+        let pending = if keyed {
+            carry = match found {
+                Some(i) => (1, i),
+                None => (word(&self.level, 32), word(&self.level, 40)),
+            };
+            let cap = word(&self.level, 48);
+            let head = word(&self.level, 64);
+            let len = word(&self.level, 72);
+            if cap > self.ring.len() as u64 || head >= cap || len >= cap {
+                return None;
+            }
+            Some((((head + len) % cap) as usize, len + 1))
+        } else {
+            None
+        };
+        let index = frame.push(
+            book,
+            self.slots,
+            &mut self.header,
+            &mut self.level,
+            order,
+            carry,
+            context,
+            &mut self.total,
+            output,
+        )?;
+        if let Some((at, length)) = pending {
+            let entry = &mut self.ring[at];
+            entry[..8].copy_from_slice(&order[240..248]);
+            entry[8..12].copy_from_slice(&order[220..224]);
+            // Insert rewrote the owner's temporary order before the ring copy.
+            entry[12..16].copy_from_slice(&self.slots[index as usize][..4]);
+            entry[16..28].copy_from_slice(&argument);
+            store(&mut self.level, 72, length);
+        } else if self.level[32] == 0 {
+            link(&mut self.level, 32, index);
+        }
+        Some(index)
+    }
+}
+
+#[test]
+fn keyed_ring_full_rejects_before_splice() {
+    let mut state = OwnerState {
+        header: SlabHeader {
+            capacity: 1,
+            length: 0,
+            counter: 0,
+            head: 0,
+        },
+        slots: &mut [[0; 272]],
+        level: [0; 128],
+        total: 0,
+        ring: &mut [[0; 32]],
+    };
+    store(&mut state.level, 48, 1);
+    store(&mut state.level, 72, 1);
+    let mut frame = InsertFrame {
+        scratch_next: 0,
+        record: &mut [0; 696],
+    };
+    let mut order = [0; 272];
+    order[216] = 1;
+    assert_eq!(
+        state.place(
+            crate::journal::Book::A,
+            &mut frame,
+            order,
+            7,
+            [1; 12],
+            None,
+            &mut [0; 696]
+        ),
+        None
+    );
+    assert_eq!(state.header.length, 0);
+    assert_eq!(state.level[32], 0);
+}
