@@ -300,14 +300,20 @@ class Emu:
         if op == 0xC3:
             self.done = True
             return None
-        if op in (0x89, 0x8B, 0x85, 0x31, 0x01):
+        if op in (0x89, 0x8B, 0x84, 0x85, 0x31, 0x01):
             reg, loc, i = self.ea(d, i, rex)
+            if op == 0x84 and not rex and ((reg & 7) in (4, 5, 6, 7)
+                                           or (loc[0] == 'r' and loc[1] in (4, 5, 6, 7))):
+                raise Fault('high-byte register not modelled')
             if op == 0x89:
                 self.put(loc, opsz, r[reg])
             elif op == 0x8B:
                 self.put(('r', reg), opsz, self.get(loc, opsz))
-            elif op == 0x85:
-                v = self.get(loc, opsz) & r[reg] & ((1 << (8 * opsz)) - 1)
+            elif op in (0x84, 0x85):
+                # TEST r/m, reg: 84h is the byte form, 85h follows
+                # 66h/REX.W; the AND result is discarded, CF clears.
+                size = 1 if op == 0x84 else opsz
+                v = self.get(loc, size) & r[reg] & ((1 << (8 * size)) - 1)
                 self.zf = 1 if v == 0 else 0
                 self.cf = 0
             elif op == 0x01:
