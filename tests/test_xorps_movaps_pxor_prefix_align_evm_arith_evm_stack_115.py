@@ -5,9 +5,9 @@ Intel SDM: 0F 54/55/56/57 are ANDPS/ANDNPS/ORPS/XORPS and 66 0F
 54/55/56/57 the PD forms; 0F 28/29 are MOVAPS and 66 0F 28/29
 MOVAPD.  F2/F3 as the mandatory prefix (closest to the opcode) is
 #UD for all of them, and the m128 forms fault on a misaligned
-operand.  66 0F 6C is PUNPCKHQDQ xmm and 66 0F EF is PXOR xmm; the
+operand.  66 0F 6C is PUNPCKLQDQ xmm and 66 0F EF is PXOR xmm; the
 plain encodings are the 64-bit MMX forms.  Both tools previously
-evaluated the F2/F3 forms, the plain MMX forms (arith: punpckhqdq
+evaluated the F2/F3 forms, the plain MMX forms (arith: punpcklqdq
 and pxor; stack: pxor register form via the base evaluator) as
 128-bit xmm operations, and loaded xorps/movaps m128 unaligned.
 """
@@ -87,7 +87,7 @@ class PrefixGuardTest(unittest.TestCase):
             form = module.decode(bytes.fromhex("f3660fefc1") + b"\x90" * 8, 0x1000)
             self.assertEqual(form["op"], 0x0fef)
 
-    def test_arith_andps_family_and_punpckhqdq_prefixes(self):
+    def test_arith_andps_family_and_punpcklqdq_prefixes(self):
         for code in ("f30f54c1", "f20f55c1", "66f30f56c1",
                      "0f6cc1", "f30f6cc1", "66f20f6cc1"):
             with self.assertRaises(arith.ToolError, msg=code):
@@ -125,7 +125,7 @@ class AlignAndControlTest(unittest.TestCase):
                         mem_at=BASE, mem=MEM)
 
     def test_arith_aligned_m128_loads_misaligned(self):
-        # andps/andnps/orps, punpckhqdq and pxor m128 loads fault too.
+        # andps/andnps/orps, punpcklqdq and pxor m128 loads fault too.
         for code in ("0f5400", "0f5500", "0f5600", "660f6c00", "660fef00"):
             with self.assertRaises(arith.ToolError, msg=code):
                 arith_run(bytes.fromhex(code), xmm0=1, regs={0: BASE + 1},
@@ -142,10 +142,10 @@ class AlignAndControlTest(unittest.TestCase):
             m = run(bytes.fromhex("660f28c1"), xmm0=1, xmm1=0x1234)
             self.assertEqual(m.xmm[0], 0x1234)
 
-    def test_arith_andps_punpckhqdq_controls(self):
+    def test_arith_andps_punpcklqdq_controls(self):
         m = arith_run(bytes.fromhex("0f54c1"), xmm0=0x0ff0, xmm1=0x0f0f)
         self.assertEqual(m.xmm[0], 0x0f00)
-        # 66 0f 6c c1 punpckhqdq xmm0, xmm1: high qwords interleave.
+        # 66 0f 6c c1 punpcklqdq xmm0, xmm1: high qwords interleave.
         m = arith_run(bytes.fromhex("660f6cc1"),
                       xmm0=(0xaaaa << 64) | 1, xmm1=(0xbbbb << 64) | 2)
         self.assertEqual(m.xmm[0], (0xbbbb << 64) | 0xaaaa)

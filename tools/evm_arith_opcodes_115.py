@@ -80,7 +80,7 @@ def decode(code, va):
         # only the 128-bit SSE2 form with 66 (plain 0F EB is the
         # 64-bit MMX form, which this evaluator does not model).
         # Likewise andps/andnps/orps/xorps and movaps (none) and
-        # their pd forms (66) reject F2/F3, while punpckhqdq and
+        # their pd forms (66) reject F2/F3, while punpcklqdq and
         # pxor are only the 128-bit SSE2 forms with 66 (the plain
         # encodings are the 64-bit MMX forms).
         mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
@@ -92,7 +92,7 @@ def decode(code, va):
                 and mandatory in (0xf2, 0xf3):
             fail(f"sse logical/movaps with F2/F3 mandatory prefix at {va:#x}")
         if real in (0x0f6c, 0x0fef) and mandatory != 0x66:
-            fail(f"punpckhqdq/pxor without 66 mandatory prefix at {va:#x}")
+            fail(f"punpcklqdq/pxor without 66 mandatory prefix at {va:#x}")
     if real in SWAP:
         c = bytearray(code)
         if real > 0xff:
@@ -169,7 +169,7 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] = {0x0f56: dst | src, 0x0f54: dst & src, 0x0f55: ~dst & src & ((1 << 128) - 1)}[op]
         elif op == 0x0f6c:
             src = self.xmm_operand(f, va)
-            self.xmm[f["reg"]] = (self.xmm[f["reg"]] >> 64) | (src >> 64) << 64
+            self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (src & M64) << 64
         elif op == 0x0feb:
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
         elif op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
