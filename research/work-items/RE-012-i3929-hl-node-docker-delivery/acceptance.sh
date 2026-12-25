@@ -61,13 +61,23 @@ u=0x1111111111111111111111111111111111111111
 for t in extraAgents openOrders clearinghouseState; do show "POST /info $t" POST /info "{\"type\":\"$t\",\"user\":\"$u\"}"; done
 show "POST /evm eth_chainId" POST /evm '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
 show "POST /evm batch" POST /evm '[{"jsonrpc":"2.0","id":10,"method":"eth_chainId","params":[]},{"jsonrpc":"2.0","id":11,"method":"eth_blockNumber","params":[]}]'
-show "POST /evm larger than 1 MiB" POST /evm "" 1048577
+show "POST /evm larger than 2 MiB" POST /evm "" 2097153
 first=$(root)
+mapfile -t probe < <(docker image inspect -f '{{range .Config.Healthcheck.Test}}{{println .}}{{end}}' "$two")
+[[ ${probe[0]} == CMD ]] || fail "healthcheck probe: ${probe[*]}"
+docker exec $p "${probe[@]:1}" || fail "healthcheck probe failed on running container"
+echo "healthcheck_probe=OK"
+for _ in $(seq 60); do docker exec $p test -s /home/hluser/hl/data/hyperliquid_data/visor_abci_state.json 2>/dev/null && break; sleep 0.1; done
 show "POST /shutdown" POST /shutdown ""
 expect "Container exit code after /shutdown" 0
 docker logs $p
 echo "=== 4. Boot #2: restart from the volume ==="
-docker run --rm --network none -v $p-data:/d --entrypoint bash "$two" -c 'cd /d; ls checkpoint/*/ | xargs; ls EvmState | grep -v "^LOG" | xargs; test -s EvmState/CURRENT'
+docker run --rm --network none -v $p-data:/d --entrypoint bash "$two" -c 'cd /d; ls checkpoint/*/ | xargs
+    for shard in EvmState Exchange Rpc; do
+        test -s "$shard/CURRENT" || { echo "MISSING ROCKSDB SHARD: $shard/CURRENT"; exit 1; }
+        echo "rocksdb_shard=$shard files=$(ls "$shard" | grep -v "^LOG" | xargs)"
+    done
+    test -s hyperliquid_data/visor_abci_state.json && echo "visor_abci_state=OK" || { echo "MISSING visor_abci_state.json"; exit 1; }'
 docker start $p >/dev/null; ready; [[ $(root) == "$first" ]] || fail "another state root"
 http POST /shutdown "" >/dev/null; expect "Boot #2 restart exit code after /shutdown" 0
 echo "=== 5. Boot #3: SIGKILL, then recovery ==="

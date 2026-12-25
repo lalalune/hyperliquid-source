@@ -56,6 +56,13 @@ pub(in crate::checkpoint_root) enum Collection {
     ReserveAccumulators,
     MscTags,
     MscOwners,
+    BridgeTrackerFirstOuter,
+    BridgeTrackerFourthOuter,
+    BridgeEntries,
+    BridgeTimes,
+    CStakingAddr40,
+    CStakingHashes,
+    CStakingEvents,
 }
 
 impl Collection {
@@ -134,6 +141,14 @@ impl Collection {
             Self::LevelPairs => (24, 16, 16, (0xb0, 0, 0xb8, 8, 0x112, 0x118)), // 0x513e5d0, 0x37c4eb0
             Self::Accounts => (112, 24, 20, (0, 0x3d0, 8, 88, 0x4ae, 0x4b0)), // 0x5135280, 0x37c8560
             Self::AccountOrders => (224, 8, 8, (0, 8, 0x60, 216, 0x9aa, 0x9b0)), // 0x513dd30, 0x37c8e10
+            // Slots 8 and 10 tree-backed maps (RE-009-i11359-compact-tree-maps-batch3).
+            Self::BridgeTrackerFirstOuter => (136, 64, 64, (0x2c0, 0, 0x2c8, 72, 0x5e2, 0x5e8)), // 0x37c7af0
+            Self::BridgeTrackerFourthOuter => (48, 8, 8, (0, 8, 0x60, 40, 0x21a, 0x220)), // 0x37ca060
+            Self::BridgeEntries => (104, 64, 64, (0x2c0, 0, 0x2c8, 40, 0x482, 0x488)), // 0x37cb820
+            Self::BridgeTimes => (48, 32, 32, (0x160, 0, 0x168, 12, 0x1ee, 0x1f0)),    // 0x37cbe90
+            Self::CStakingAddr40 => (64, 24, 20, (0, 0x1c0, 8, 40, 0x29e, 0x2a0)),     // 0x37c6bf0
+            Self::CStakingHashes => (160, 32, 32, (0x6e0, 0x580, 0, 128, 0x6ea, 0x6f0)), // 0x37c2cc0
+            Self::CStakingEvents => (48, 20, 20, (0, 8, 0xe4, 28, 0x21a, 0x220)), // 0x37cab00
         };
         let tree = if stride == 0 {
             field.get(..24)?

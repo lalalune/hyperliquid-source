@@ -1,0 +1,1770 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Cllvm-args=-threads=1",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Ccodegen-units=16",
+  "|",
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Cllvm-args=-threads=1",
+  "--crate-type=cdylib",
+  "--crate-name=fin",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clinker=true"
+ ],
+ "codegen_units": {
+  "distribute.rs": 16
+ },
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "distribute_staged_rewards",
+   "source": "distribute.rs",
+   "start": 69381104,
+   "end": 69387040,
+   "source_offset": 0,
+   "source_body_sha256": "3bccbc2215f86fcc700ee0fb0a0c2490a7c0df315fba5019ff8276d56851bc2e",
+   "target_body_sha256": "8940e25cb46588e1a92303205480cfcbd6302a566cf6cf3036f46af58e5fe9c5",
+   "relocations": [
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 147,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 782,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1016,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1217,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1228,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1252,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1260,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1329,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1339,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1349,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1379,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1416,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1482,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1492,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1512,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1518,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1626,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1877,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2006,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2555,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2567,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2822,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2879,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2887,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2926,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2958,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2968,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2978,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3020,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3056,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3130,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3143,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3165,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3171,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3320,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3449,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3700,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3774,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3787,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3826,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3832,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3887,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3893,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3933,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3939,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3970,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3976,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4089,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4095,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4123,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4207,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4247,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4294,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4389,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4399,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4476,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4482,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 4567,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4638,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4712,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 4737,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4746,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4782,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4790,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4810,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4822,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 4837,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4894,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4922,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4949,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5056,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5219,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5333,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5340,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5360,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5469,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5509,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5516,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5532,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5544,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5555,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5567,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5575,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5587,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5615,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 5622,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5629,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5645,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5657,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5680,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 5687,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5694,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 5713,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5743,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5808,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5826,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5859,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5867,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5873,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5901,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5909,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 5916,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5924,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5932,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 62,
+     "target": "0x5c842e0",
+     "role": "clock"
+    },
+    {
+     "offset": 104,
+     "target": "0x3be6f50",
+     "role": "newest history row at or before the lagged round"
+    },
+    {
+     "offset": 147,
+     "target": "0x64f01d8",
+     "role": "state of the forced static"
+    },
+    {
+     "offset": 165,
+     "target": "0x5c842e0",
+     "role": "clock"
+    },
+    {
+     "offset": 460,
+     "target": "0x64df4a0",
+     "role": "release the old staged ring"
+    },
+    {
+     "offset": 782,
+     "target": "0x3905690",
+     "role": "drain a staged tree"
+    },
+    {
+     "offset": 1016,
+     "target": "0x64dfb50",
+     "role": "tree search"
+    },
+    {
+     "offset": 1145,
+     "target": "0x4554cb0",
+     "role": "ring search, profiles"
+    },
+    {
+     "offset": 1217,
+     "target": "0x451210",
+     "role": "integer to double, exponents"
+    },
+    {
+     "offset": 1228,
+     "target": "0x450170",
+     "role": "integer to double, offsets"
+    },
+    {
+     "offset": 1252,
+     "target": "0x459b50",
+     "role": "0.0001"
+    },
+    {
+     "offset": 1260,
+     "target": "0x4590b8",
+     "role": "1.01"
+    },
+    {
+     "offset": 1329,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 1339,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 1349,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 1379,
+     "target": "0x459360",
+     "role": "2^63"
+    },
+    {
+     "offset": 1416,
+     "target": "0x458d58",
+     "role": "largest double below 2^64"
+    },
+    {
+     "offset": 1482,
+     "target": "0x3cd7640",
+     "role": "balance entry"
+    },
+    {
+     "offset": 1492,
+     "target": "0x3f166d0",
+     "role": "value of the entry, zero if new"
+    },
+    {
+     "offset": 1512,
+     "target": "0x6487478",
+     "role": "code line of the subtraction report"
+    },
+    {
+     "offset": 1518,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 1626,
+     "target": "0x64ea6b8",
+     "role": "grow the reward rows"
+    },
+    {
+     "offset": 1877,
+     "target": "0x64dfb50",
+     "role": "tree search"
+    },
+    {
+     "offset": 2006,
+     "target": "0x4554e80",
+     "role": "ring search, stakes"
+    },
+    {
+     "offset": 2311,
+     "target": "0x434f290",
+     "role": "checked sum of the stakes"
+    },
+    {
+     "offset": 2555,
+     "target": "0x451210",
+     "role": "integer to double, exponents"
+    },
+    {
+     "offset": 2567,
+     "target": "0x450170",
+     "role": "integer to double, offsets"
+    },
+    {
+     "offset": 2822,
+     "target": "0x37c3960",
+     "role": "stake tree step"
+    },
+    {
+     "offset": 2879,
+     "target": "0x451210",
+     "role": "integer to double, exponents"
+    },
+    {
+     "offset": 2887,
+     "target": "0x450170",
+     "role": "integer to double, offsets"
+    },
+    {
+     "offset": 2926,
+     "target": "0x4590b8",
+     "role": "1.01"
+    },
+    {
+     "offset": 2958,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 2968,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 2978,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 3020,
+     "target": "0x459360",
+     "role": "2^63"
+    },
+    {
+     "offset": 3056,
+     "target": "0x458d58",
+     "role": "largest double below 2^64"
+    },
+    {
+     "offset": 3130,
+     "target": "0x3cd7640",
+     "role": "balance entry"
+    },
+    {
+     "offset": 3143,
+     "target": "0x3f166d0",
+     "role": "value of the entry, zero if new"
+    },
+    {
+     "offset": 3165,
+     "target": "0x6487478",
+     "role": "code line of the subtraction report"
+    },
+    {
+     "offset": 3171,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 3320,
+     "target": "0x64dfb50",
+     "role": "tree search"
+    },
+    {
+     "offset": 3449,
+     "target": "0x4556850",
+     "role": "ring search, balances"
+    },
+    {
+     "offset": 3700,
+     "target": "0x64ea6b8",
+     "role": "grow the reward rows"
+    },
+    {
+     "offset": 3774,
+     "target": "0x3cd7640",
+     "role": "balance entry"
+    },
+    {
+     "offset": 3787,
+     "target": "0x3f166d0",
+     "role": "value of the entry, zero if new"
+    },
+    {
+     "offset": 3826,
+     "target": "0x6487478",
+     "role": "code line of the subtraction report"
+    },
+    {
+     "offset": 3832,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 3887,
+     "target": "0x6487460",
+     "role": "code line of the addition report"
+    },
+    {
+     "offset": 3893,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 3933,
+     "target": "0x6487460",
+     "role": "code line of the addition report"
+    },
+    {
+     "offset": 3939,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 3970,
+     "target": "0x6487460",
+     "role": "code line of the addition report"
+    },
+    {
+     "offset": 3976,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 4089,
+     "target": "0x6487460",
+     "role": "code line of the addition report"
+    },
+    {
+     "offset": 4095,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 4123,
+     "target": "0x6487460",
+     "role": "code line of the addition report"
+    },
+    {
+     "offset": 4129,
+     "target": "0x64e4ea8",
+     "role": "report an amount overflow or underflow"
+    },
+    {
+     "offset": 4207,
+     "target": "0x64df4a0",
+     "role": "release the drained ring"
+    },
+    {
+     "offset": 4247,
+     "target": "0x3905690",
+     "role": "drain a staged tree"
+    },
+    {
+     "offset": 4294,
+     "target": "0x42320d0",
+     "role": "drop the reserve error"
+    },
+    {
+     "offset": 4389,
+     "target": "0x3c37ae0",
+     "role": "delegate every reward row"
+    },
+    {
+     "offset": 4399,
+     "target": "0x5c842e0",
+     "role": "clock"
+    },
+    {
+     "offset": 4476,
+     "target": "0x5c84210",
+     "role": "elapsed time"
+    },
+    {
+     "offset": 4482,
+     "target": "0x64f01d8",
+     "role": "state of the forced static"
+    },
+    {
+     "offset": 4567,
+     "target": "0x3905690",
+     "role": "drain a staged tree"
+    },
+    {
+     "offset": 4638,
+     "target": "0x5c842e0",
+     "role": "clock"
+    },
+    {
+     "offset": 4712,
+     "target": "0x5c84210",
+     "role": "elapsed time"
+    },
+    {
+     "offset": 4737,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 4746,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 4782,
+     "target": "0x451210",
+     "role": "integer to double, exponents"
+    },
+    {
+     "offset": 4790,
+     "target": "0x450170",
+     "role": "integer to double, offsets"
+    },
+    {
+     "offset": 4810,
+     "target": "0x458d50",
+     "role": "nanoseconds per second"
+    },
+    {
+     "offset": 4822,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 4837,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 4894,
+     "target": "0x64df498",
+     "role": "name allocation failure"
+    },
+    {
+     "offset": 4922,
+     "target": "0x64df480",
+     "role": "allocate the name"
+    },
+    {
+     "offset": 4949,
+     "target": "0x64df508",
+     "role": "copy the name"
+    },
+    {
+     "offset": 5056,
+     "target": "0x64dfb50",
+     "role": "tree search"
+    },
+    {
+     "offset": 5148,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 5219,
+     "target": "0x64df4a0",
+     "role": "release the name"
+    },
+    {
+     "offset": 5333,
+     "target": "0x3704070",
+     "role": "observer entry, made if new"
+    },
+    {
+     "offset": 5340,
+     "target": "0x64840b8",
+     "role": "code line of the record call"
+    },
+    {
+     "offset": 5360,
+     "target": "0x64e1010",
+     "role": "record the elapsed time"
+    },
+    {
+     "offset": 5469,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 5509,
+     "target": "0x6484010",
+     "role": "registry initializer vtable"
+    },
+    {
+     "offset": 5516,
+     "target": "0x6484038",
+     "role": "registry initializer location"
+    },
+    {
+     "offset": 5532,
+     "target": "0x64df9f0",
+     "role": "run a lazy initializer"
+    },
+    {
+     "offset": 5544,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 5555,
+     "target": "0x64e01f8",
+     "role": "contended lock"
+    },
+    {
+     "offset": 5567,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 5575,
+     "target": "0x64e0f38",
+     "role": "contended unlock"
+    },
+    {
+     "offset": 5587,
+     "target": "0x64f01c0",
+     "role": "the forced static"
+    },
+    {
+     "offset": 5615,
+     "target": "0x64f01d8",
+     "role": "state of the forced static"
+    },
+    {
+     "offset": 5622,
+     "target": "0x63fe250",
+     "role": "static initializer vtable"
+    },
+    {
+     "offset": 5629,
+     "target": "0x63fe278",
+     "role": "static initializer location"
+    },
+    {
+     "offset": 5645,
+     "target": "0x64df9f0",
+     "role": "run a lazy initializer"
+    },
+    {
+     "offset": 5657,
+     "target": "0x64f01c0",
+     "role": "the forced static"
+    },
+    {
+     "offset": 5680,
+     "target": "0x64f01d8",
+     "role": "state of the forced static"
+    },
+    {
+     "offset": 5687,
+     "target": "0x63fe250",
+     "role": "static initializer vtable"
+    },
+    {
+     "offset": 5694,
+     "target": "0x63fe278",
+     "role": "static initializer location"
+    },
+    {
+     "offset": 5713,
+     "target": "0x64df9f0",
+     "role": "run a lazy initializer"
+    },
+    {
+     "offset": 5743,
+     "target": "0x4231990",
+     "role": "drop the totals, unwinding"
+    },
+    {
+     "offset": 5808,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 5826,
+     "target": "0x4231230",
+     "role": "drop the staged rows, unwinding"
+    },
+    {
+     "offset": 5859,
+     "target": "0x64df4a0",
+     "role": "release the reward rows, unwinding"
+    },
+    {
+     "offset": 5867,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 5873,
+     "target": "0x64df4c0",
+     "role": "panic during cleanup"
+    },
+    {
+     "offset": 5901,
+     "target": "0x4231dd0",
+     "role": "drop the result, unwinding"
+    },
+    {
+     "offset": 5909,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 5916,
+     "target": "0x64e0168",
+     "role": "the observer registry"
+    },
+    {
+     "offset": 5924,
+     "target": "0x64e0f38",
+     "role": "contended unlock"
+    },
+    {
+     "offset": 5932,
+     "target": "0x64df4c0",
+     "role": "panic during cleanup"
+    }
+   ],
+   "unwind": {
+    "cfi": "410e10420e18420e20420e28420e30410e38470e800583078c068d058e048f038602031c150e38410e30420e28420e20420e18420e10410e08410e8005",
+    "lsda": "ff9b8c01018601008006000080068b0cb42d0080168c09b62d00f41f31b42d0090210b802d00c0210ae42c00ca215f0000a92257e62c00d0230b852d00982454f82c00992609f52d00a226a5030000c7292df52d00fd2a4ef82c00cb2b620000ad2c28e62c00e92c0aef2d01f32c460000b92d0def2d01c62d3e0000842e0daa2e01912e080000992e0faa2e017f000000000000"
+   },
+   "callees": [
+    {
+     "address": "0x5c842e0",
+     "bytes": 201,
+     "body_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00",
+     "outside_relocations": 137
+    },
+    {
+     "address": "0x4554cb0",
+     "bytes": 455,
+     "body_sha256": "eb81e5b7c32a3d2e079c633d981358379f7ae04c9185ecb113d5543563473257",
+     "outside_relocations": 435
+    },
+    {
+     "address": "0x3cd7640",
+     "bytes": 1119,
+     "body_sha256": "6613a1ff7c8933d6c2e16524a6c3bbf95e36d33984f541c5935606c753fe316b",
+     "outside_relocations": 1083
+    },
+    {
+     "address": "0x4554e80",
+     "bytes": 459,
+     "body_sha256": "ffd500abf0b05b6b14c825d870e31a6f83621b62fab364efb3bbdc20e3394197",
+     "outside_relocations": 439
+    },
+    {
+     "address": "0x4556850",
+     "bytes": 509,
+     "body_sha256": "c10079d73c84e5b42b86312d2cc2350696a618c1dbcaa3179e0cdddd877e2e1b",
+     "outside_relocations": 489
+    },
+    {
+     "address": "0x5c84210",
+     "bytes": 198,
+     "body_sha256": "d26daa1fc3979e5d0e7c5bfecd1be4e44665d57385591c38bab897cccf960198",
+     "outside_relocations": 178
+    },
+    {
+     "address": "0x4231230",
+     "bytes": 90,
+     "body_sha256": "c3c7677e90b396d4c56f8bed76c89e528ba90185b90c5b93d665b4bc2aaa3a9c",
+     "outside_relocations": 82
+    }
+   ],
+   "comparison": {
+    "bytes": 5936,
+    "raw_equal_bytes": 5500,
+    "relocation_bytes": 448,
+    "non_relocation_bytes": 5488,
+    "equal_non_relocation_bytes": 5488,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     62,
+     63,
+     64,
+     65,
+     104,
+     105,
+     106,
+     107,
+     147,
+     148,
+     149,
+     150,
+     165,
+     166,
+     167,
+     168,
+     460,
+     461,
+     462,
+     463,
+     782,
+     783,
+     784,
+     785,
+     1016,
+     1017,
+     1018,
+     1019,
+     1145,
+     1146,
+     1147,
+     1217,
+     1218,
+     1219,
+     1220,
+     1228,
+     1229,
+     1230,
+     1231,
+     1252,
+     1253,
+     1254,
+     1255,
+     1260,
+     1261,
+     1262,
+     1263,
+     1329,
+     1330,
+     1331,
+     1332,
+     1339,
+     1340,
+     1341,
+     1342,
+     1349,
+     1350,
+     1351,
+     1352,
+     1379,
+     1380,
+     1381,
+     1382,
+     1416,
+     1417,
+     1418,
+     1419,
+     1482,
+     1483,
+     1484,
+     1485,
+     1492,
+     1493,
+     1494,
+     1495,
+     1512,
+     1513,
+     1514,
+     1515,
+     1518,
+     1519,
+     1520,
+     1521,
+     1626,
+     1627,
+     1628,
+     1629,
+     1877,
+     1878,
+     1879,
+     1880,
+     2006,
+     2007,
+     2008,
+     2311,
+     2312,
+     2313,
+     2555,
+     2556,
+     2557,
+     2558,
+     2567,
+     2568,
+     2569,
+     2570,
+     2822,
+     2823,
+     2824,
+     2825,
+     2879,
+     2880,
+     2881,
+     2882,
+     2887,
+     2888,
+     2889,
+     2890,
+     2926,
+     2927,
+     2928,
+     2929,
+     2958,
+     2959,
+     2960,
+     2961,
+     2968,
+     2969,
+     2970,
+     2971,
+     2978,
+     2979,
+     2980,
+     2981,
+     3020,
+     3021,
+     3022,
+     3023,
+     3056,
+     3057,
+     3058,
+     3059,
+     3130,
+     3131,
+     3132,
+     3133,
+     3143,
+     3144,
+     3145,
+     3146,
+     3165,
+     3166,
+     3167,
+     3168,
+     3171,
+     3172,
+     3173,
+     3174,
+     3320,
+     3321,
+     3322,
+     3323,
+     3449,
+     3450,
+     3451,
+     3700,
+     3701,
+     3702,
+     3703,
+     3774,
+     3775,
+     3776,
+     3777,
+     3787,
+     3788,
+     3789,
+     3790,
+     3826,
+     3827,
+     3828,
+     3829,
+     3832,
+     3833,
+     3834,
+     3835,
+     3887,
+     3888,
+     3889,
+     3890,
+     3893,
+     3894,
+     3895,
+     3896,
+     3933,
+     3934,
+     3935,
+     3936,
+     3939,
+     3940,
+     3941,
+     3942,
+     3970,
+     3971,
+     3972,
+     3973,
+     3976,
+     3977,
+     3978,
+     3979,
+     4089,
+     4090,
+     4091,
+     4092,
+     4095,
+     4096,
+     4097,
+     4098,
+     4123,
+     4124,
+     4125,
+     4126,
+     4129,
+     4130,
+     4131,
+     4132,
+     4207,
+     4208,
+     4209,
+     4210,
+     4247,
+     4248,
+     4249,
+     4250,
+     4294,
+     4295,
+     4389,
+     4390,
+     4391,
+     4392,
+     4399,
+     4400,
+     4401,
+     4402,
+     4476,
+     4477,
+     4478,
+     4479,
+     4482,
+     4483,
+     4484,
+     4485,
+     4567,
+     4568,
+     4569,
+     4570,
+     4638,
+     4639,
+     4640,
+     4641,
+     4712,
+     4713,
+     4714,
+     4715,
+     4737,
+     4738,
+     4739,
+     4740,
+     4746,
+     4747,
+     4748,
+     4749,
+     4782,
+     4783,
+     4784,
+     4785,
+     4790,
+     4791,
+     4792,
+     4793,
+     4810,
+     4811,
+     4812,
+     4813,
+     4822,
+     4823,
+     4824,
+     4825,
+     4837,
+     4838,
+     4839,
+     4840,
+     4894,
+     4895,
+     4896,
+     4897,
+     4922,
+     4923,
+     4924,
+     4925,
+     4949,
+     4950,
+     4951,
+     4952,
+     5056,
+     5057,
+     5058,
+     5059,
+     5148,
+     5149,
+     5150,
+     5151,
+     5219,
+     5220,
+     5221,
+     5222,
+     5333,
+     5334,
+     5335,
+     5336,
+     5340,
+     5341,
+     5342,
+     5343,
+     5360,
+     5361,
+     5362,
+     5363,
+     5469,
+     5470,
+     5471,
+     5472,
+     5509,
+     5510,
+     5511,
+     5512,
+     5516,
+     5517,
+     5518,
+     5519,
+     5532,
+     5533,
+     5534,
+     5535,
+     5544,
+     5545,
+     5546,
+     5547,
+     5555,
+     5556,
+     5557,
+     5558,
+     5567,
+     5568,
+     5569,
+     5570,
+     5575,
+     5576,
+     5577,
+     5578,
+     5587,
+     5588,
+     5589,
+     5590,
+     5615,
+     5616,
+     5617,
+     5618,
+     5622,
+     5623,
+     5624,
+     5625,
+     5629,
+     5630,
+     5631,
+     5632,
+     5645,
+     5646,
+     5647,
+     5648,
+     5657,
+     5658,
+     5659,
+     5660,
+     5680,
+     5681,
+     5682,
+     5683,
+     5687,
+     5688,
+     5689,
+     5690,
+     5694,
+     5695,
+     5696,
+     5697,
+     5713,
+     5714,
+     5715,
+     5716,
+     5743,
+     5744,
+     5808,
+     5809,
+     5810,
+     5811,
+     5826,
+     5827,
+     5859,
+     5860,
+     5861,
+     5862,
+     5867,
+     5868,
+     5869,
+     5870,
+     5873,
+     5874,
+     5875,
+     5876,
+     5901,
+     5902,
+     5909,
+     5910,
+     5911,
+     5912,
+     5916,
+     5917,
+     5918,
+     5919,
+     5924,
+     5925,
+     5926,
+     5927,
+     5932,
+     5933,
+     5934,
+     5935
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
