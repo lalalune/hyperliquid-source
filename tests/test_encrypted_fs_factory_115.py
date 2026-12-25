@@ -418,5 +418,13 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertTrue(cb.destroyed)
 
 
+    def test_zero_qword_wrapped_and_cipher_as_null(self):
+        for np in (0, 1 << 64):
+            impl = EncryptedFileSystemImpl(np, np)
+            self.assertIsNone(impl.wrapped_fs.control)
+            self.assertIsNone(impl.cipher.control)
+            impl.destroy()
+
+
 if __name__ == "__main__":
     unittest.main()

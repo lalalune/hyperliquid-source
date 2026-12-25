@@ -50,8 +50,8 @@ when it is taken off the blacklist. An empty blacklist list alone creates an emp
 ## Not established
 
 - What reads the staged genesis besides the `genesis` arm.
-- hl-node's blocks do not decode `userGenesis`; nothing calls `DeployGate::user_genesis` outside the test yet,
-  and `token_to_genesis` is not in the stored ledgers.
+- Signed blocks of hl-node reach `DeployGate::user_genesis` since
+  [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md).
 
 ```
 python3 research/work-items/RE-004-i3908-spot-user-genesis/verify.py
