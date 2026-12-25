@@ -17,31 +17,31 @@ reaches? And for rows that carry the compiled body of another window: does anyth
 
 ## Result
 
-7,022 windows, 75,566 data operands, registry of commit 1ba73ec2c4. Fields per component and class:
+7,024 windows, 75,755 data operands, registry of commit 1007013110. Fields per component and class:
 
 | Class: fields (windows) | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| equal | 956 (167) | 1,496 (157) | 1,957 (261) | 32,922 (3,584) |
-| differs | 13 (6) | 0 (0) | 4 (1) | 3 (3) |
+| equal | 956 (167) | 1,697 (169) | 2,862 (329) | 50,973 (4,552) |
+| differs | 13 (6) | 0 (0) | 34 (9) | 332 (181) |
 | never compiled | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
-| not recorded in the evidence | 0 (0) | 953 (155) | 1,961 (239) | 33,138 (2,780) |
-| only a path or line difference | 302 (54) | 18 (16) | 256 (52) | 1,587 (257) |
-| all fields | 1,271 | 2,467 | 4,178 | 67,650 |
+| not recorded in the evidence | 0 (0) | 726 (145) | 913 (182) | 14,160 (1,683) |
+| only a path or line difference | 302 (54) | 51 (20) | 369 (73) | 2,367 (733) |
+| all fields | 1,271 | 2,474 | 4,178 | 67,832 |
 
-The first run (commit 40f9ee9d03) left 16,655 fields without recorded content. Since then 11 more builds of the packets that the rows cite were compiled and
+The first run (commit 40f9ee9d03) left 16,655 fields without recorded content. Since then 20 more builds of the packets that the rows cite were compiled and
 their operands followed; each is in [builds.tsv](builds.tsv).
-36,052 fields are open now, of the windows that are registered now.
+15,799 fields are open now, of the windows that are registered now.
 
-Owner moves (commit bc4b651261 and others) brought 1,180 windows into the four components that the first runs did not have. They hold 22,693 of the open
-fields; 13,359 are in the windows that were audited before. Fields of the windows that joined:
+Owner moves (commit bc4b651261 and others) brought 1,182 windows into the four components that the first runs did not have. They hold 6,156 of the open
+fields; 9,643 are in the windows that were audited before. Fields of the windows that joined:
 
 | Class: fields of windows that joined | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| equal | 4 | 369 | 279 | 4,476 |
-| differs | 0 | 0 | 0 | 0 |
+| equal | 4 | 491 | 965 | 19,583 |
+| differs | 0 | 0 | 0 | 74 |
 | never compiled | 0 | 0 | 0 | 0 |
-| not recorded in the evidence | 0 | 188 | 1,202 | 21,303 |
-| only a path or line difference | 4 | 6 | 6 | 4 |
+| not recorded in the evidence | 0 | 46 | 395 | 5,715 |
+| only a path or line difference | 4 | 33 | 127 | 593 |
 
 Classes, as asked for: *equal*; *differs*; *never compiled* (a placeholder that only has the right length); *not recorded in the
 evidence* (no packet kept the compiled content and no captured build shows it: **open, not a pass**); *only a path or line difference*
@@ -52,11 +52,11 @@ are neither equal nor open are in [notable.tsv](notable.tsv).
 
 | Basis of "equal" | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| rebuilt | 509 | 128 | 619 | 6,111 |
-| record | 444 | 948 | 1,166 | 24,165 |
-| rebuilt elsewhere | 3 | 374 | 80 | 1,241 |
-| placed | 0 | 46 | 92 | 1,405 |
-| of `record`: only the verdict kept | 0 | 54 | 343 | 38 |
+| rebuilt | 509 | 308 | 1,148 | 19,524 |
+| record | 444 | 948 | 1,315 | 24,165 |
+| rebuilt elsewhere | 3 | 395 | 322 | 6,523 |
+| placed | 0 | 46 | 77 | 761 |
+| of `record`: only the verdict kept | 0 | 54 | 254 | 38 |
 
 - `rebuilt`: a build of a packet the row cites was compiled again and its operand followed in the object ([builds.tsv](builds.tsv)).
 - `record`: a packet the row cites had written the compiled content down. Where it kept only the verdict, the note says "as the packet states".
@@ -83,7 +83,7 @@ the operand in #115**: there the text has several copies, and which copy is mean
 The type names come from the labels of the rows, which earlier packets had read from the node; all 310 agree with the text in #115.
 The table counts these rows by their repaired source, so the class is empty now.
 
-### Differs: 20 fields
+### Differs: 379 fields
 
 - **0x2871710, 0x4686df0, 0x534f7a0 +1258 (action-wire), a real error in the source.** `SetUsdcEvmContract` in
   `RE-008-alt-global-votes/harness/l/src/votes.rs` names its variants d, b, l, L, i, o. #115 lists l, L, i, d, b, o, and Serde writes that
@@ -98,7 +98,7 @@ The table counts these rows by their repaired source, so the class is empty now.
 - The first run also had seven fields that name the build-mode cell 0x64f01c0 (0x26fe940, 0x26ff210, 0x2700010, 0x27005e0 and three in 0x477dea0). The cell compiled by
   [its own packet](../RE-006-node115-transport-4of4-dec24-build-mode-initializer/README.md) equals #115; they count as equal with that packet as their basis.
 
-### Only another path, line or column: 2,163 fields at 170 addresses
+### Only another path, line or column: 3,089 fields at 173 addresses
 
 A data window on main reproduces the 24 bytes of each of these Locations, but most of those windows are probes that call `Location::caller()` at a path, line and column
 read from #115. That says nothing about the source. [locations.py](locations.py) therefore asks what stands at the place; [locations.tsv](locations.tsv) has one
@@ -106,9 +106,9 @@ row per address with the text of the source line:
 
 | State | transport | bridge | fees | action-wire |
 | --- | ---: | ---: | ---: | ---: |
-| the harness compiled this library source: same file, line and column | 76 | 0 | 182 | 1,478 |
-| probe only: open | 191 | 2 | 38 | 4 |
-| the unmodified library source has the panic there | 4 | 16 | 36 | 105 |
+| the harness compiled this library source: same file, line and column | 76 | 31 | 281 | 2,172 |
+| probe only: open | 191 | 2 | 33 | 84 |
+| the unmodified library source has the panic there | 4 | 18 | 55 | 111 |
 | compiled from bincode 2.0.1 with one line split to reach line 171: open | 25 | 0 | 0 | 0 |
 | compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open | 6 | 0 | 0 | 0 |
 
@@ -176,15 +176,15 @@ pointed-to text is refused in every equal field it can be applied to; the four k
 
 ## Limits
 
-- **36,052 of 75,566 fields are not recorded and stay open.** `counts.json` lists them by packet. The largest are
-  RE-002-node115-deps-wave-content (10,155),
-  RE-002-node115-deps-wave-operations (4,454),
-  RE-002-node115-deps-wave-requests (3,794),
-  RE-010-alt-action-deserializers (2,274),
+- **15,799 of 75,755 fields are not recorded and stay open.** `counts.json` lists them by packet. The largest are
+  RE-010-alt-action-deserializers (1,521),
   RE-002-node115-deps-wave-deployments (1,356),
   RE-001-node115-vote-global-rmp-pair (1,120),
+  RE-002-node115-deps-wave-requests (784),
   RE-005-i3912-spot-deploy-readers (682),
-  RE-010-alt-trading-state-json-decoders (610).
+  RE-008-i3926-global-vote-53b2db0 (566),
+  RE-008-alt-state-type-decoders (468),
+  RE-010-alt-action-serializers (425).
 - Calls and GOT operands are not part of this audit, and neither are operands inside the window's own code.
 - A row's evidence is taken as it was when the registry was read.
 - A recorded content is only as good as the packet that wrote it down; it was not compiled again here.

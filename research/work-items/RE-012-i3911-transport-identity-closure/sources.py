@@ -97,9 +97,10 @@ def statics(world):
              for w in json.loads(closure.CONTENTS.read_text())['windows'] for x in w['fields']]
     counted, out = {hex(a) for a, _, _ in world.counted}, []
     for r in [*csv.DictReader(text, delimiter='\t', quoting=csv.QUOTE_NONE), *later]:
-        if r['window'] not in counted or r['class'] != 'differs' or 'function body' not in r['note']:
+        borrowed = r.get('basis') == closure.BORROWED
+        if r['window'] not in counted or not borrowed and (r['class'] != 'differs' or 'function body' not in r['note']):
             continue
-        place = int(r['note'].split(':')[0])
+        place = 0 if borrowed else int(r['note'].split(':')[0])
         start, offset = int(r['window'], 16), int(r['field'])
         static = closure.destination(world, operand(world, start, offset)[0])[0]
         function = world.image.relative(static + place)
@@ -110,7 +111,8 @@ def statics(world):
         if state not in ('raw-equal', 'equal outside fields'):
             state = 'not matched'
         out.append([r['window'], offset, hex(static), place, hex(function), state, evidence])
-    return sorted(out, key=lambda r: (int(r[0], 16), r[1]))
+    unique = {tuple(r) for r in out}      # both tables may have the same operand
+    return sorted(unique, key=lambda r: (int(r[0], 16), r[1]))
 
 
 def bodies(world, blob=None):

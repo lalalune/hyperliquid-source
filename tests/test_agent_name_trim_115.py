@@ -22,7 +22,15 @@ class AgentNameTrim(unittest.TestCase):
     def test_registered_window_is_the_packet_window(self):
         shard = json.loads((ROOT / "research/byte-windows/action-dispatch-agent-name-trim.json").read_text())
         doc = json.loads((PACKET / "census.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        prefix = PACKET.relative_to(ROOT).as_posix() + "/"
+        def matches_packet(w):
+            cur = w
+            while cur is not None:
+                if str(cur.get("evidence", "")).startswith(prefix):
+                    return True
+                cur = cur.get("prior_candidate")
+            return False
+        mine = [w for w in shard["windows"] if matches_packet(w)]
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
 

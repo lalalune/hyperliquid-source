@@ -59,7 +59,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 68 of 102 | **67%** |
 | Node code matched | 29.8 of 32.4 MB | **92%** |
-| All code matched, including libraries | 78.4 of 83.7 MB | 94% |
+| All code matched, including libraries | 78.5 of 83.7 MB | 94% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 4 of 23 | 17% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -79,7 +79,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **98%** | 485 of 488 | 736 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **98%** | 5,914 of 5,932 | 9,243 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 387 of 388 | 498 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,557 of 6,606 | 4,995 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **96%** | 6,558 of 6,606 | 4,995 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 249 of 253 | 425 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,020 of 1,040 | 1,195 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **91%** | 582 of 592 | 1,005 KB |
@@ -90,7 +90,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **87%** | 191 of 195 | 303 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 943 of 986 | 1,132 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 606 of 636 | 1,234 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,681 of 1,756 | 2,677 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,681 of 1,755 | 2,674 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **81%** | 619 of 675 | 967 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,189 of 1,363 | 3,432 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **58%** | 768 of 804 | 644 KB |

@@ -10,22 +10,41 @@
       "end": 46120474,
       "target_body_sha256": "2ebd20a20be37eef9a21fccf1767de03632df456d2b9fa8c45722c8a649bcfeb",
       "source": {
-        "path": "research/work-items/RE-010-i3924-claim-rewards-central-w1/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 700656,
         "length": 1514,
-        "body_sha256": "387d778f5777980a0394ff2057fbb91a7254ab62577cc655f28d9514976fd848"
+        "body_sha256": "2ebd20a20be37eef9a21fccf1767de03632df456d2b9fa8c45722c8a649bcfeb"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; 28 ELF relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-claim-rewards-central-w1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-claim-rewards-central-w1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-claim-rewards-central-w1-2bfb830",
+        "target": "node115",
+        "component": "action-dispatch",
+        "label": "action-dispatch central claim_rewards router entry (0x2bfb830, 1,514 B)",
+        "start": 46118960,
+        "end": 46120474,
+        "target_body_sha256": "2ebd20a20be37eef9a21fccf1767de03632df456d2b9fa8c45722c8a649bcfeb",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-claim-rewards-central-w1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1514,
+          "body_sha256": "387d778f5777980a0394ff2057fbb91a7254ab62577cc655f28d9514976fd848"
+        },
+        "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; 28 ELF relocations bound (0 non-relocation diffs)",
+        "evidence": "research/work-items/RE-010-i3924-claim-rewards-central-w1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-claim-rewards-central-w1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +56,41 @@
       "end": 46528079,
       "target_body_sha256": "fbe405b8121d00b203459fee8aba114ceccf1136a10bd3e5d3779ac8c4b2213f",
       "source": {
-        "path": "research/work-items/RE-010-i3924-outcome-deployer-central-w1/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 702170,
         "length": 735,
-        "body_sha256": "91d1fd8379b78e8dd29b4847823f068540bda72cbf61eef0c62fab762216932f"
+        "body_sha256": "fbe405b8121d00b203459fee8aba114ceccf1136a10bd3e5d3779ac8c4b2213f"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "boundary_basis": "Complete #115 .eh_frame FDE; 8/13 relocations placed + 5 surviving ELF relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3924-outcome-deployer-central-w1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3924-outcome-deployer-central-w1/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3924-outcome-deployer-central-w1-2c5f370",
+        "target": "node115",
+        "component": "action-dispatch",
+        "label": "action-dispatch central Exchange<SimAux>::register_outcome_deployer (0x2c5f370, 735 B)",
+        "start": 46527344,
+        "end": 46528079,
+        "target_body_sha256": "fbe405b8121d00b203459fee8aba114ceccf1136a10bd3e5d3779ac8c4b2213f",
+        "source": {
+          "path": "research/work-items/RE-010-i3924-outcome-deployer-central-w1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 735,
+          "body_sha256": "91d1fd8379b78e8dd29b4847823f068540bda72cbf61eef0c62fab762216932f"
+        },
+        "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
+        "boundary_basis": "Complete #115 .eh_frame FDE; 8/13 relocations placed + 5 surviving ELF relocations bound (0 non-relocation diffs)",
+        "evidence": "research/work-items/RE-010-i3924-outcome-deployer-central-w1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-outcome-deployer-central-w1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

@@ -1,0 +1,11 @@
+[package]
+name = "l1"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[lib]
+path = "src/lib.rs"
+[dependencies]
+indexmap = "=2.10.0"
+ext = { path = "../ext" }
