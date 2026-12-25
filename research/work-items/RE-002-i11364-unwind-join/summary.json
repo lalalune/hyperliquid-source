@@ -1,0 +1,886 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "catalogue_sha256": "ef3c52ec5139848bf3c2180f32590f887b64126a17d2d1f2f4635551b510bc21",
+ "all": {
+  "equal-bytes": {
+   "functions": 127497,
+   "fde_bytes": 7166284,
+   "tables": 47188,
+   "table_bytes": 2183760
+  },
+  "equal-record": {
+   "functions": 1217,
+   "fde_bytes": 87672,
+   "tables": 707,
+   "table_bytes": 53010
+  },
+  "padding": {
+   "functions": 268,
+   "fde_bytes": 19772,
+   "tables": 194,
+   "table_bytes": 7961
+  },
+  "table-differs": {
+   "functions": 9,
+   "fde_bytes": 700,
+   "tables": 9,
+   "table_bytes": 393
+  },
+  "frame-differs": {
+   "functions": 4,
+   "fde_bytes": 312,
+   "tables": 4,
+   "table_bytes": 110
+  },
+  "no-result": {
+   "functions": 4805,
+   "fde_bytes": 385316,
+   "tables": 3299,
+   "table_bytes": 235479
+  },
+  "not-compared": {
+   "functions": 1513,
+   "fde_bytes": 143624,
+   "tables": 1281,
+   "table_bytes": 186625
+  }
+ },
+ "not_compared_by_code": {
+  "no-window": 1472,
+  "not-qualified": 41
+ },
+ "by_owner": {
+  "component:abci": {
+   "equal-bytes": 2269,
+   "equal-record": 15,
+   "padding": 13,
+   "no-result": 202,
+   "not-compared": 22
+  },
+  "component:action-dispatch": {
+   "equal-bytes": 476,
+   "equal-record": 113,
+   "padding": 29,
+   "table-differs": 4,
+   "frame-differs": 2,
+   "no-result": 89,
+   "not-compared": 23
+  },
+  "component:action-wire": {
+   "equal-bytes": 5113,
+   "equal-record": 8,
+   "padding": 5,
+   "no-result": 445,
+   "not-compared": 15
+  },
+  "component:assets": {
+   "equal-bytes": 761,
+   "equal-record": 77,
+   "padding": 34,
+   "no-result": 119,
+   "not-compared": 241
+  },
+  "component:bridge": {
+   "equal-bytes": 367,
+   "equal-record": 30,
+   "no-result": 18
+  },
+  "component:consensus": {
+   "equal-bytes": 510,
+   "equal-record": 37,
+   "padding": 5,
+   "no-result": 213,
+   "not-compared": 42
+  },
+  "component:constants": {
+   "equal-bytes": 45
+  },
+  "component:dex-registry": {
+   "equal-bytes": 710,
+   "equal-record": 7,
+   "padding": 6,
+   "no-result": 124,
+   "not-compared": 156
+  },
+  "component:evm": {
+   "equal-bytes": 609,
+   "equal-record": 3,
+   "padding": 2,
+   "no-result": 46,
+   "not-compared": 27
+  },
+  "component:evm-rpc": {
+   "equal-bytes": 163,
+   "equal-record": 9,
+   "padding": 3,
+   "no-result": 62,
+   "not-compared": 3
+  },
+  "component:exchange": {
+   "equal-bytes": 860,
+   "equal-record": 13,
+   "padding": 6,
+   "no-result": 138,
+   "not-compared": 107
+  },
+  "component:fees": {
+   "equal-bytes": 391,
+   "equal-record": 18,
+   "padding": 1,
+   "no-result": 18
+  },
+  "component:foundation": {
+   "equal-bytes": 6275,
+   "equal-record": 21,
+   "padding": 10,
+   "no-result": 617,
+   "not-compared": 90
+  },
+  "component:info-api": {
+   "equal-bytes": 494,
+   "equal-record": 2,
+   "padding": 1,
+   "no-result": 100,
+   "not-compared": 37
+  },
+  "component:l1-shared": {
+   "equal-bytes": 599,
+   "equal-record": 10,
+   "padding": 2,
+   "no-result": 47,
+   "not-compared": 9
+  },
+  "component:node-runtime": {
+   "equal-bytes": 670,
+   "equal-record": 36,
+   "padding": 24,
+   "table-differs": 2,
+   "no-result": 116,
+   "not-compared": 73
+  },
+  "component:orderbook": {
+   "equal-bytes": 1170,
+   "equal-record": 5,
+   "padding": 4,
+   "no-result": 94,
+   "not-compared": 37
+  },
+  "component:risk": {
+   "equal-bytes": 929,
+   "equal-record": 79,
+   "padding": 3,
+   "frame-differs": 1,
+   "no-result": 66,
+   "not-compared": 41
+  },
+  "component:serialization": {
+   "equal-bytes": 95,
+   "equal-record": 130,
+   "no-result": 4
+  },
+  "component:staking": {
+   "equal-bytes": 651,
+   "equal-record": 57,
+   "padding": 21,
+   "no-result": 29,
+   "not-compared": 1
+  },
+  "component:storage": {
+   "equal-bytes": 63,
+   "equal-record": 68,
+   "padding": 1,
+   "no-result": 4
+  },
+  "component:transport": {
+   "equal-bytes": 173,
+   "equal-record": 93,
+   "no-result": 9,
+   "not-compared": 1
+  },
+  "component:vaults": {
+   "equal-bytes": 249,
+   "equal-record": 6,
+   "padding": 5,
+   "no-result": 11
+  },
+  "crate:adler2": {
+   "equal-bytes": 1
+  },
+  "crate:alloy_consensus": {
+   "equal-bytes": 75,
+   "padding": 2,
+   "no-result": 6
+  },
+  "crate:alloy_eip2930": {
+   "equal-bytes": 21,
+   "no-result": 2
+  },
+  "crate:alloy_eip7702": {
+   "equal-bytes": 6
+  },
+  "crate:alloy_eips": {
+   "equal-bytes": 28,
+   "equal-record": 2,
+   "no-result": 3
+  },
+  "crate:alloy_evm": {
+   "equal-bytes": 13,
+   "no-result": 1,
+   "not-compared": 1
+  },
+  "crate:alloy_primitives": {
+   "equal-bytes": 157,
+   "no-result": 3,
+   "not-compared": 3
+  },
+  "crate:alloy_rlp": {
+   "equal-bytes": 15
+  },
+  "crate:alloy_rpc_types_eth": {
+   "equal-bytes": 8,
+   "no-result": 2
+  },
+  "crate:alloy_serde": {
+   "equal-bytes": 13
+  },
+  "crate:alloy_sol_types": {
+   "equal-bytes": 33,
+   "no-result": 4
+  },
+  "crate:alloy_trie": {
+   "equal-bytes": 45,
+   "padding": 3,
+   "no-result": 5
+  },
+  "crate:anyhow": {
+   "equal-bytes": 280,
+   "equal-record": 3
+  },
+  "crate:arc_swap": {
+   "equal-bytes": 7
+  },
+  "crate:ark_bn254": {
+   "equal-bytes": 3
+  },
+  "crate:ark_ec": {
+   "equal-bytes": 11
+  },
+  "crate:ark_ff": {
+   "equal-bytes": 39
+  },
+  "crate:ark_serialize": {
+   "equal-bytes": 1
+  },
+  "crate:arrayvec": {
+   "equal-bytes": 3
+  },
+  "crate:aurora_engine_modexp": {
+   "equal-bytes": 11
+  },
+  "crate:axum": {
+   "equal-bytes": 30,
+   "no-result": 5,
+   "not-compared": 7
+  },
+  "crate:axum_core": {
+   "equal-bytes": 9,
+   "equal-record": 1
+  },
+  "crate:axum_extra": {
+   "equal-bytes": 1
+  },
+  "crate:base64": {
+   "equal-bytes": 3
+  },
+  "crate:bitvec": {
+   "equal-bytes": 8,
+   "no-result": 2
+  },
+  "crate:blake3": {
+   "equal-bytes": 15,
+   "padding": 2
+  },
+  "crate:block_buffer": {
+   "equal-bytes": 1
+  },
+  "crate:blst": {
+   "equal-bytes": 6
+  },
+  "crate:bs58": {
+   "equal-record": 1,
+   "no-result": 1
+  },
+  "crate:btree": {
+   "equal-bytes": 4
+  },
+  "crate:bytes": {
+   "equal-bytes": 575,
+   "equal-record": 3
+  },
+  "crate:chrono": {
+   "equal-bytes": 121,
+   "no-result": 3,
+   "not-compared": 1
+  },
+  "crate:clap": {
+   "equal-bytes": 299,
+   "no-result": 4
+  },
+  "crate:clap_builder": {
+   "equal-bytes": 2
+  },
+  "crate:codec": {
+   "equal-bytes": 3
+  },
+  "crate:collect_seq": {
+   "equal-bytes": 81
+  },
+  "crate:const_hex": {
+   "equal-bytes": 30,
+   "padding": 2
+  },
+  "crate:const_oid": {
+   "equal-bytes": 3
+  },
+  "crate:crossbeam_deque": {
+   "equal-bytes": 23
+  },
+  "crate:crossbeam_epoch": {
+   "equal-bytes": 29
+  },
+  "crate:crypto_bigint": {
+   "equal-bytes": 2
+  },
+  "crate:curve25519_dalek_ng": {
+   "equal-bytes": 23
+  },
+  "crate:der": {
+   "equal-bytes": 3
+  },
+  "crate:digest": {
+   "equal-bytes": 1
+  },
+  "crate:ecdsa": {
+   "equal-bytes": 4,
+   "padding": 1
+  },
+  "crate:eip4895": {
+   "equal-bytes": 2
+  },
+  "crate:elliptic_curve": {
+   "equal-bytes": 1
+  },
+  "crate:encode": {
+   "equal-bytes": 3
+  },
+  "crate:ethabi": {
+   "equal-bytes": 16
+  },
+  "crate:ethers_core": {
+   "equal-bytes": 27,
+   "no-result": 2
+  },
+  "crate:family_b": {
+   "equal-bytes": 6
+  },
+  "crate:foldhash": {
+   "equal-bytes": 4
+  },
+  "crate:form_urlencoded": {
+   "equal-bytes": 1
+  },
+  "crate:futures_channel": {
+   "equal-bytes": 86,
+   "no-result": 1,
+   "not-compared": 1
+  },
+  "crate:futures_core": {
+   "not-compared": 2
+  },
+  "crate:futures_util": {
+   "equal-bytes": 95,
+   "padding": 1,
+   "no-result": 10,
+   "not-compared": 4
+  },
+  "crate:getrandom": {
+   "equal-bytes": 3
+  },
+  "crate:h2": {
+   "equal-bytes": 535,
+   "no-result": 18,
+   "not-compared": 2
+  },
+  "crate:hashbrown": {
+   "equal-bytes": 512,
+   "equal-record": 5,
+   "padding": 2,
+   "no-result": 55,
+   "not-compared": 8
+  },
+  "crate:hex": {
+   "equal-bytes": 1,
+   "no-result": 1
+  },
+  "crate:hmac": {
+   "equal-bytes": 2
+  },
+  "crate:http": {
+   "equal-bytes": 257,
+   "no-result": 8,
+   "not-compared": 7
+  },
+  "crate:http_body": {
+   "equal-bytes": 16
+  },
+  "crate:http_body_util": {
+   "equal-bytes": 1
+  },
+  "crate:httparse": {
+   "equal-bytes": 11
+  },
+  "crate:httpdate": {
+   "equal-bytes": 2
+  },
+  "crate:hyper": {
+   "equal-bytes": 394,
+   "padding": 1,
+   "no-result": 41,
+   "not-compared": 10
+  },
+  "crate:hyper_tls": {
+   "equal-bytes": 28
+  },
+  "crate:hyper_util": {
+   "equal-bytes": 1
+  },
+  "crate:iana_time_zone": {
+   "equal-bytes": 3
+  },
+  "crate:icu_collections": {
+   "equal-bytes": 6,
+   "no-result": 1
+  },
+  "crate:icu_normalizer": {
+   "equal-bytes": 10
+  },
+  "crate:idna": {
+   "equal-bytes": 5
+  },
+  "crate:impl_serde": {
+   "equal-bytes": 37
+  },
+  "crate:indexmap": {
+   "equal-bytes": 285,
+   "equal-record": 6,
+   "padding": 1,
+   "no-result": 29,
+   "not-compared": 17
+  },
+  "crate:itoa": {
+   "equal-bytes": 43,
+   "not-compared": 1
+  },
+  "crate:jsonrpsee_core": {
+   "equal-bytes": 76,
+   "no-result": 20
+  },
+  "crate:jsonrpsee_types": {
+   "equal-bytes": 24,
+   "equal-record": 1,
+   "no-result": 1
+  },
+  "crate:k256": {
+   "equal-bytes": 25
+  },
+  "crate:keccak_asm": {
+   "equal-bytes": 9,
+   "no-result": 6,
+   "not-compared": 1
+  },
+  "crate:log": {
+   "equal-bytes": 6
+  },
+  "crate:log4rs": {
+   "equal-bytes": 79,
+   "padding": 1,
+   "not-compared": 1
+  },
+  "crate:lru": {
+   "equal-bytes": 2
+  },
+  "crate:lz4_flex": {
+   "equal-bytes": 9,
+   "equal-record": 1
+  },
+  "crate:matchit": {
+   "equal-bytes": 15,
+   "no-result": 2
+  },
+  "crate:memchr": {
+   "equal-bytes": 15
+  },
+  "crate:mime": {
+   "equal-bytes": 6
+  },
+  "crate:mio": {
+   "equal-bytes": 5
+  },
+  "crate:native_tls": {
+   "equal-bytes": 15,
+   "no-result": 1
+  },
+  "crate:num_cpus": {
+   "equal-bytes": 3
+  },
+  "crate:nybbles": {
+   "equal-bytes": 8
+  },
+  "crate:object": {
+   "equal-bytes": 1
+  },
+  "crate:once_cell": {
+   "equal-bytes": 16,
+   "no-result": 3
+  },
+  "crate:openssl": {
+   "equal-bytes": 57,
+   "no-result": 3
+  },
+  "crate:openssl_probe": {
+   "equal-bytes": 2
+  },
+  "crate:p256": {
+   "equal-bytes": 7
+  },
+  "crate:parking_lot": {
+   "equal-bytes": 6
+  },
+  "crate:parking_lot_core": {
+   "equal-bytes": 8
+  },
+  "crate:percent_encoding": {
+   "equal-bytes": 2
+  },
+  "crate:pin_project_lite": {
+   "equal-bytes": 4
+  },
+  "crate:primeorder": {
+   "equal-bytes": 6
+  },
+  "crate:primitive_types": {
+   "equal-bytes": 48
+  },
+  "crate:proto": {
+   "equal-bytes": 2
+  },
+  "crate:rand": {
+   "equal-bytes": 6,
+   "no-result": 1
+  },
+  "crate:rand_chacha": {
+   "equal-bytes": 6
+  },
+  "crate:rand_core": {
+   "equal-bytes": 3,
+   "no-result": 1
+  },
+  "crate:rayon": {
+   "equal-bytes": 66,
+   "no-result": 44,
+   "not-compared": 15
+  },
+  "crate:rayon_core": {
+   "equal-bytes": 682,
+   "equal-record": 7,
+   "padding": 1,
+   "no-result": 48,
+   "not-compared": 9
+  },
+  "crate:reth_ethereum_primitives": {
+   "no-result": 1
+  },
+  "crate:reth_rpc_eth_types": {
+   "no-result": 2,
+   "not-compared": 2
+  },
+  "crate:revm": {
+   "equal-bytes": 8
+  },
+  "crate:revm_bytecode": {
+   "equal-bytes": 6,
+   "no-result": 1,
+   "not-compared": 1
+  },
+  "crate:revm_context": {
+   "equal-bytes": 20,
+   "no-result": 5
+  },
+  "crate:revm_context_interface": {
+   "equal-bytes": 23,
+   "no-result": 6,
+   "not-compared": 5
+  },
+  "crate:revm_handler": {
+   "equal-bytes": 6,
+   "no-result": 1
+  },
+  "crate:revm_inspector": {
+   "equal-bytes": 3
+  },
+  "crate:revm_interpreter": {
+   "equal-bytes": 400,
+   "no-result": 14,
+   "not-compared": 1
+  },
+  "crate:revm_precompile": {
+   "equal-bytes": 75,
+   "no-result": 2
+  },
+  "crate:revm_state": {
+   "equal-bytes": 7,
+   "no-result": 1
+  },
+  "crate:rfc6979": {
+   "equal-bytes": 3
+  },
+  "crate:ripemd": {
+   "equal-bytes": 1
+  },
+  "crate:rmp": {
+   "equal-bytes": 84,
+   "no-result": 1
+  },
+  "crate:rmp_serde": {
+   "equal-bytes": 7024,
+   "equal-record": 59,
+   "padding": 3,
+   "no-result": 275,
+   "not-compared": 53
+  },
+  "crate:rocksdb": {
+   "equal-bytes": 14,
+   "equal-record": 17,
+   "not-compared": 1
+  },
+  "crate:ruint": {
+   "equal-bytes": 149,
+   "equal-record": 5,
+   "no-result": 6,
+   "not-compared": 1
+  },
+  "crate:rust_decimal": {
+   "equal-bytes": 62
+  },
+  "crate:rustc_hex": {
+   "equal-bytes": 3
+  },
+  "crate:sec1": {
+   "equal-bytes": 2
+  },
+  "crate:secp256k1": {
+   "equal-bytes": 11,
+   "no-result": 1
+  },
+  "crate:serde": {
+   "equal-bytes": 2974,
+   "equal-record": 1,
+   "no-result": 35,
+   "not-compared": 11
+  },
+  "crate:serde_bytes": {
+   "equal-bytes": 2
+  },
+  "crate:serde_core": {
+   "equal-bytes": 34507,
+   "equal-record": 9,
+   "no-result": 75,
+   "not-compared": 9
+  },
+  "crate:serde_json": {
+   "equal-bytes": 3962,
+   "equal-record": 42,
+   "padding": 9,
+   "no-result": 281,
+   "not-compared": 52
+  },
+  "crate:serde_path_to_error": {
+   "equal-bytes": 10
+  },
+  "crate:serde_yaml": {
+   "equal-bytes": 1
+  },
+  "crate:sha2": {
+   "equal-bytes": 7,
+   "no-result": 2
+  },
+  "crate:shlex": {
+   "equal-bytes": 1
+  },
+  "crate:signal_hook_registry": {
+   "equal-bytes": 2
+  },
+  "crate:slab": {
+   "equal-bytes": 9
+  },
+  "crate:smallvec": {
+   "equal-bytes": 18
+  },
+  "crate:stable": {
+   "equal-bytes": 6
+  },
+  "crate:subtle": {
+   "equal-bytes": 1,
+   "no-result": 1
+  },
+  "crate:subtle_ng": {
+   "equal-bytes": 1
+  },
+  "crate:sys": {
+   "equal-bytes": 2
+  },
+  "crate:sysinfo": {
+   "equal-bytes": 43
+  },
+  "crate:textwrap": {
+   "equal-bytes": 2
+  },
+  "crate:threadpool": {
+   "equal-bytes": 5
+  },
+  "crate:tiny_keccak": {
+   "equal-bytes": 3
+  },
+  "crate:tokio": {
+   "equal-bytes": 1504,
+   "equal-record": 53,
+   "no-result": 72,
+   "not-compared": 8
+  },
+  "crate:tokio_metrics": {
+   "equal-bytes": 1
+  },
+  "crate:tokio_native_tls": {
+   "equal-bytes": 16
+  },
+  "crate:tokio_util": {
+   "equal-bytes": 14
+  },
+  "crate:tower": {
+   "equal-bytes": 4
+  },
+  "crate:tracing": {
+   "equal-bytes": 5
+  },
+  "crate:tracing_core": {
+   "equal-bytes": 98
+  },
+  "crate:unicode_width": {
+   "equal-bytes": 1
+  },
+  "crate:url": {
+   "equal-bytes": 37,
+   "no-result": 1
+  },
+  "crate:uses": {
+   "no-result": 1
+  },
+  "crate:utf8_iter": {
+   "no-result": 1
+  },
+  "crate:want": {
+   "equal-bytes": 1
+  },
+  "crate:zmij": {
+   "equal-bytes": 4
+  },
+  "native:blst": {
+   "equal-bytes": 268
+  },
+  "native:bzip2": {
+   "equal-bytes": 21,
+   "equal-record": 1
+  },
+  "native:glibc": {
+   "equal-record": 3
+  },
+  "native:jemalloc": {
+   "equal-bytes": 1165
+  },
+  "native:keccak": {
+   "equal-bytes": 4
+  },
+  "native:libz": {
+   "equal-bytes": 35
+  },
+  "native:lz4": {
+   "equal-bytes": 26
+  },
+  "native:rocksdb": {
+   "equal-bytes": 10218,
+   "equal-record": 3
+  },
+  "native:secp256k1": {
+   "equal-bytes": 109
+  },
+  "native:zstd": {
+   "equal-bytes": 483,
+   "equal-record": 2
+  },
+  "sysroot:addr2line": {
+   "equal-bytes": 10
+  },
+  "sysroot:alloc": {
+   "equal-bytes": 10004,
+   "equal-record": 50,
+   "padding": 14,
+   "table-differs": 3,
+   "no-result": 291,
+   "not-compared": 85
+  },
+  "sysroot:compiler_builtins": {
+   "equal-bytes": 17
+  },
+  "sysroot:core": {
+   "equal-bytes": 21959,
+   "equal-record": 35,
+   "padding": 15,
+   "no-result": 221,
+   "not-compared": 31
+  },
+  "sysroot:gimli": {
+   "equal-bytes": 25
+  },
+  "sysroot:hashbrown": {
+   "equal-bytes": 7,
+   "no-result": 15
+  },
+  "sysroot:miniz_oxide": {
+   "equal-bytes": 5
+  },
+  "sysroot:panic_unwind": {
+   "equal-bytes": 1
+  },
+  "sysroot:rustc_demangle": {
+   "equal-bytes": 35
+  },
+  "sysroot:std": {
+   "equal-bytes": 1116,
+   "equal-record": 12,
+   "padding": 8,
+   "no-result": 71,
+   "not-compared": 34
+  },
+  "sysroot:std_detect": {
+   "equal-bytes": 1
+  },
+  "unknown": {
+   "equal-bytes": 1546,
+   "equal-record": 58,
+   "padding": 27,
+   "frame-differs": 1,
+   "no-result": 514,
+   "not-compared": 204
+  }
+ }
+}

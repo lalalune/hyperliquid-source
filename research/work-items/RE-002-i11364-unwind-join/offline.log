@@ -1,0 +1,16 @@
+$ python3 research/work-items/RE-002-i11364-unwind-join/join.py 
+equal-bytes: 127497 functions, 7166284 FDE bytes, 47188 tables, 2183760 table bytes
+equal-record: 1217 functions, 87672 FDE bytes, 707 tables, 53010 table bytes
+padding: 268 functions, 19772 FDE bytes, 194 tables, 7961 table bytes
+table-differs: 9 functions, 700 FDE bytes, 9 tables, 393 table bytes
+frame-differs: 4 functions, 312 FDE bytes, 4 tables, 110 table bytes
+no-result: 4805 functions, 385316 FDE bytes, 3299 tables, 235479 table bytes
+not-compared: 1513 functions, 143624 FDE bytes, 1281 tables, 186625 table bytes
+open.tsv and summary.json reproduce
+$ python3 research/work-items/RE-002-i11364-unwind-join/join.py --self-test
+no code window: rejected as equal
+window one byte short: rejected as compared
+window with other differences: rejected as compared
+no registered bytes and no equal verdict: rejected as equal
+data window one byte short: rejected as registered
+function start one byte off: rejected as equal
