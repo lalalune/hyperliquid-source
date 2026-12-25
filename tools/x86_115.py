@@ -655,12 +655,33 @@ def decode(read, va):
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
-        if two == 0x16 and not opsize:
+        if two == 0x16 and not rep and not repne:
             reg, rm = modrm(True)
+            if opsize:
+                # 66 0F 16 MOVHPD xmm, m64 is memory-only (the plain
+                # register form is MOVLHPS); the low qword is kept,
+                # exactly as in the MOVHPS load step.
+                if rm[0] == "x":
+                    raise EvidenceError("movhpd register operand at %#x" % va)
+                return finish("movhps", ("x", reg), rm, 8)
             return finish("movlhps" if rm[0] == "x" else "movhps", ("x", reg), rm, 8)
-        if two == 0x12 and not opsize and not rep and not repne:
+        if two == 0x12 and not rep and not repne:
             reg, rm = modrm(True)
+            if opsize:
+                # 66 0F 12 MOVLPD xmm, m64 is memory-only (the plain
+                # register form is MOVHLPS); the high qword is kept,
+                # exactly as in the MOVLPS load step.
+                if rm[0] == "x":
+                    raise EvidenceError("movlpd register operand at %#x" % va)
+                return finish("movlps", ("x", reg), rm, 8)
             return finish("movhlps" if rm[0] == "x" else "movlps", ("x", reg), rm, 8)
+        if two == 0x17 and not rep and not repne:
+            # 0F 17 MOVHPS / 66 0F 17 MOVHPD m64, xmm store the high
+            # qword; both are memory-only, like the 0F 13 low store.
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movhps register operand at %#x" % va)
+            return finish("movhpsout", rm, ("x", reg), 8)
         if two == 0x7E and opsize and not wide:
             reg, rm = modrm()
             return finish("movdout", rm, ("x", reg), 4)
@@ -1610,6 +1631,8 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] >> 64 << 64 | self.xmm[row.b[1]] >> 64
         elif op == "movdout":
             self.put(row.a, 4, self.xmm[row.b[1]] & MASK[4])
+        elif op == "movhpsout":
+            self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         elif op == "punpcklqdq":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
         elif op == "psrld":
