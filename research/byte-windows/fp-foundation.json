@@ -155126,15 +155126,15 @@
       "end": 86432275,
       "target_body_sha256": "cf8e453758964956a139bbd883ca83073af06f0788d8ac2bb02eb0c636d0ab7a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-json-release/placed.bin",
         "encoding": "binary",
-        "offset": 68784,
+        "offset": 0,
         "length": 1475,
         "body_sha256": "cf8e453758964956a139bbd883ca83073af06f0788d8ac2bb02eb0c636d0ab7a"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "rustc 1.95.0 build of an independently written harness with the published serde_json 1.0.152; relocation fields filled with the destinations of #115",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-012-i3911-transport-json-release/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-526d450",
         "label": "JSON struct reader of AlertConfig (0x526d450)",
@@ -155144,22 +155144,41 @@
         "end": 86432275,
         "target_body_sha256": "cf8e453758964956a139bbd883ca83073af06f0788d8ac2bb02eb0c636d0ab7a",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 275685,
+          "offset": 68784,
           "length": 1475,
-          "body_sha256": "2f66116b8b64386815c455ae2d17f7232f4266a13a1f0061f66ce518f7c7a4da"
+          "body_sha256": "cf8e453758964956a139bbd883ca83073af06f0788d8ac2bb02eb0c636d0ab7a"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            275,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-526d450",
+          "label": "JSON struct reader of AlertConfig (0x526d450)",
+          "component": "transport",
+          "target": "node115",
+          "start": 86430800,
+          "end": 86432275,
+          "target_body_sha256": "cf8e453758964956a139bbd883ca83073af06f0788d8ac2bb02eb0c636d0ab7a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 275685,
+            "length": 1475,
+            "body_sha256": "2f66116b8b64386815c455ae2d17f7232f4266a13a1f0061f66ce518f7c7a4da"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              275,
+              "fields"
+            ]
+          }
         }
       }
     },
