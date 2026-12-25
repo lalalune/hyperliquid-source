@@ -67,11 +67,19 @@ def main():
         return fail("work binary digest mismatch")
     print("digest ok")
     manifest = (PACKET_DIR / "MANIFEST.sha256").read_text().splitlines()
+    seen = set()
     for line in manifest:
         digest, name = line.split("  ", 1)
+        if name in seen:
+            return fail("manifest duplicate entry for %s" % name)
+        seen.add(name)
         blob = (PACKET_DIR / name).read_bytes()
         if hashlib.sha256(blob).hexdigest() != digest:
             return fail("manifest mismatch for %s" % name)
+    actual = {p.name for p in PACKET_DIR.iterdir()
+              if p.is_file() and p.name != "MANIFEST.sha256"}
+    if seen != actual:
+        return fail("manifest file set mismatch: %s" % sorted(seen ^ actual))
     print("manifest ok")
     for start, stop, name in WINDOWS:
         proc = subprocess.run(
