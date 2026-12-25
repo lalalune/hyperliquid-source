@@ -16,7 +16,8 @@ use hl_node::{
     gossip::NativeEvmCheckpointStore,
 };
 use net_utils::{
-    AbciStreamGreeting, EvmKvsMsg, FramedTcpStream, TcpError, tcp::read_bincode_frame,
+    AbciStreamGreeting, EvmKvsMsg, TcpError,
+    tcp::{read_bincode_frame, write_bincode_frame},
 };
 use node_runtime::{
     Chain, EvmCheckpointHome, GossipConfigInner, NodeError, StateQuorum,
@@ -32,7 +33,7 @@ use serde_json::json;
 use std::{
     fs,
     hash::{BuildHasher, Hasher, RandomState},
-    io::{self, Write},
+    io::{self, Read, Write},
     net::{Ipv4Addr, TcpStream},
     num::NonZeroU64,
     os::unix::fs::DirBuilderExt,
@@ -42,7 +43,12 @@ use std::{
 
 // The greeting remains memory-resident. EVM receipt and recheck
 // stream pages and rows independently of that allocation.
-const GREETING_LIMIT: u64 = 256 << 20;
+pub(super) const DEFAULT_STATE_BYTES: u64 = 256 << 20;
+pub(super) const MAX_STATE_BYTES: u64 = EvmCheckpointHome::STATE_GREETING_LIMIT;
+pub(super) struct Limits {
+    pub state: u64,
+    pub evm: u64,
+}
 // INFERRED #115 RE-012-peer-ingress. Keep the old disk budget unless
 // explicitly changed. 0x2adb117..0x2adb121 requires total < 100 GB.
 pub(super) const DEFAULT_EVM_BYTES: u64 = 256 << 20;
@@ -52,28 +58,54 @@ struct Continuation {
     _callbacks: Option<tokio::runtime::Runtime>,
 }
 
+// INFERRED #115 RE-012-peer-ingress. The state (0x2ad7d5f -> 0x2b68770)
+// and EVM (0x2ad9416) readers both enable the 40 s five-byte header.
+// 0x2b799fc / 0x2b79a72 start a new 20 s timer per 4,000,000 bytes.
+// Short reads consume the current timer. The decoder owns frame boundaries.
+struct StartupFrame<'a> {
+    chunk: Timed<'a>,
+    remaining: usize,
+    deadline: Instant,
+}
+
+impl<'a> StartupFrame<'a> {
+    fn new(socket: &'a TcpStream, deadline: Instant) -> Self {
+        Self {
+            chunk: Timed(
+                socket,
+                deadline.min(Instant::now() + Duration::from_secs(40)),
+            ),
+            remaining: 5,
+            deadline,
+        }
+    }
+}
+
+impl Read for StartupFrame<'_> {
+    fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+        if bytes.is_empty() {
+            return Ok(0);
+        }
+        if self.remaining == 0 {
+            self.chunk.1 = self.deadline.min(Instant::now() + Duration::from_secs(20));
+            self.remaining = 4_000_000;
+        }
+        let size = self.remaining.min(bytes.len());
+        let n = self.chunk.read(&mut bytes[..size])?;
+        self.remaining -= n;
+        Ok(n)
+    }
+}
+
 impl Continuation {
     fn page(&self, limit: u64, deadline: Instant) -> Result<EvmKvsMsg, String> {
-        use std::io::Read;
-        // INFERRED #115 RE-012-peer-ingress. 0x2ad9416 enables the
-        // 40 s header timer. The 4,000,000-byte ceiling fits exactly
-        // one body chunk, with its own 20 s timer at 0x2b79a72.
-        let mut header = [0; 5];
-        let until = deadline.min(Instant::now() + Duration::from_secs(40));
-        Timed(&self.socket, until)
-            .read_exact(&mut header)
-            .map_err(|e| TcpError::Read(e).to_string())?;
-        let until = deadline.min(Instant::now() + Duration::from_secs(20));
-        // Give the existing decoder the entire frame, including the
-        // original prefix. Only the body still needs a socket read.
-        let mut frame = header.as_slice().chain(Timed(&self.socket, until));
+        let mut frame = StartupFrame::new(&self.socket, deadline);
         read_bincode_frame(&mut frame, limit, limit, Some(limit)).map_err(|e| e.to_string())
     }
 }
 
 // INFERRED #115 RE-012-peer-ingress. The caller owns one return listener
-// pair and deadline per selected root. A failed attempt drops both socket
-// handles before the retry delay. Only a decoded reply keeps a continuation.
+// pair and deadline per selected root. Only a decoded reply keeps the socket.
 fn state_attempt(
     req: CatchUpRequest,
     bind: Option<Ipv4Addr>,
@@ -82,10 +114,13 @@ fn state_attempt(
 ) -> Result<(AbciStreamGreeting, TcpStream), TcpError> {
     let socket = dial(req.peer, bind, left).map_err(TcpError::Connect)?;
     eprintln!("{} TCP connected, awaiting state greeting", req.peer);
-    let limit = req.reply_limit.min(GREETING_LIMIT);
-    let mut stream = FramedTcpStream::new(socket.try_clone().map_err(TcpError::Io)?, limit, limit)
-        .map_err(TcpError::Connect)?;
-    let greeting = stream.exchange_until(req.greeting, limit, deadline)?;
+    let limit = req.reply_limit.min(MAX_STATE_BYTES);
+    socket.set_nodelay(true).map_err(TcpError::Io)?;
+    // 0x2b6847a supplies an inactive override, selecting 20 s at 0x2b7b291.
+    let until = deadline.min(Instant::now() + Duration::from_secs(20));
+    write_bincode_frame(&mut Timed(&socket, until), req.greeting, req.peer.port())?;
+    let mut frame = StartupFrame::new(&socket, deadline);
+    let greeting = read_bincode_frame(&mut frame, limit, limit, Some(limit))?;
     Ok((greeting, socket))
 }
 
@@ -161,8 +196,12 @@ pub(super) fn run(
     dry: bool,
     selection: Option<&str>,
     verify_first: Option<ChainName>,
-    evm_limit: u64,
+    limits: Limits,
 ) -> Result<(), NodeError> {
+    let Limits {
+        state: state_limit,
+        evm: evm_limit,
+    } = limits;
     let chain = config.chain;
     if !matches!(chain, Chain::Testnet | Chain::Mainnet) {
         return Err(gossip_error(
@@ -202,7 +241,7 @@ pub(super) fn run(
         );
     }
     eprintln!(
-        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry} evm_limit={evm_limit}",
+        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry} state_limit={state_limit} evm_limit={evm_limit}",
         chain.as_str(),
         maps.is_some()
     );
@@ -215,7 +254,10 @@ pub(super) fn run(
         out,
         release.as_ref(),
         evm_limit,
-        |req| exchange(req, bind),
+        |mut req| {
+            req.reply_limit = req.reply_limit.min(state_limit);
+            exchange(req, bind)
+        },
         quorum(chain, curve, maps.as_ref()),
         std::thread::sleep,
     )?;
@@ -544,6 +586,49 @@ mod tests {
     }
 
     #[test]
+    fn state_frame_refreshes_only_after_a_header_or_complete_chunk() {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let mut writer = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let socket = listener.accept().unwrap().0;
+        let start = Instant::now();
+        let outer = start + Duration::from_secs(60);
+        let mut frame = StartupFrame::new(&socket, outer);
+        let header = frame.chunk.1;
+        assert!((header - start).as_secs() == 40);
+        let send = std::thread::spawn(move || {
+            writer.write_all(&[0; 5]).unwrap();
+            writer.write_all(&vec![7; 4_000_000]).unwrap();
+            writer.write_all(&[8]).unwrap();
+        });
+        frame.read_exact(&mut [0; 2]).unwrap();
+        frame.read_exact(&mut [0; 3]).unwrap();
+        assert_eq!(frame.chunk.1, header);
+        frame.read_exact(&mut [0; 1]).unwrap();
+        let first = frame.chunk.1;
+        assert!(first < header);
+        assert!(first >= start + Duration::from_secs(20));
+        let mut rest = vec![0; 3_999_999];
+        frame.read_exact(&mut rest).unwrap();
+        assert_eq!(rest[rest.len() - 1], 7);
+        assert_eq!(frame.chunk.1, first);
+        let mut last = [0];
+        frame.read_exact(&mut last).unwrap();
+        assert_eq!(last, [8]);
+        assert!(frame.chunk.1 > first && frame.chunk.1 <= outer);
+        send.join().unwrap();
+        // Even a fresh header or write cannot extend an expired root.
+        let mut expired = StartupFrame::new(&socket, start);
+        assert_eq!(
+            expired.read(&mut last).unwrap_err().kind(),
+            io::ErrorKind::TimedOut
+        );
+        assert_eq!(
+            Timed(&socket, start).write(&last).unwrap_err().kind(),
+            io::ErrorKind::TimedOut
+        );
+    }
+
+    #[test]
     fn evm_page_socket_uses_separate_header_and_body_deadlines() {
         use std::net::{Ipv4Addr, TcpListener};
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
@@ -775,7 +860,7 @@ mod tests {
         // checks both lists and the original vote independent of receipt.json.
         let check = || {
             EvmCheckpointHome::admit_state_reply(
-                receipt::greeting(&verified).unwrap(),
+                receipt::greeting(&verified, DEFAULT_STATE_BYTES).unwrap(),
                 |vote, evidence| {
                     vote.height == 14
                         && vote.l1_hash == linked

@@ -107,6 +107,153 @@ fn first_batch_requires_bootstrap_and_an_independent_signed_release() {
 }
 
 #[test]
+fn state_budget_is_local_to_bootstrap_and_signed_directory_verification() {
+    let dir = Dir::new("state-budget");
+    for (args, expected) in [
+        (vec![], "268435456"),
+        (vec!["--gossip-state-bytes", "1"], "1"),
+        (vec!["--gossip-state-bytes=4000000000"], "4000000000"),
+    ] {
+        let out = node(&dir, "Testnet")
+            .args(args)
+            .arg("--dry-run")
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr)
+                .contains(&format!("state_limit={expected} evm_limit=268435456"))
+        );
+    }
+    for args in [
+        vec!["--gossip-state-bytes"],
+        vec!["--gossip-state-bytes=0"],
+        vec!["--gossip-state-bytes=-1"],
+        vec!["--gossip-state-bytes=4000000001"],
+        vec!["--gossip-state-bytes=18446744073709551616"],
+        vec!["--gossip-state-bytes=1", "--gossip-state-bytes", "2"],
+    ] {
+        let out = node(&dir, "Testnet")
+            .args(args)
+            .arg("--dry-run")
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2), "{out:?}");
+    }
+    let saved = dir.0.join("saved");
+    fs::create_dir(&saved).unwrap();
+    let proof = encode_to_vec(empty_votes(), standard()).unwrap();
+    let blob = include_bytes!(
+        "../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp"
+    );
+    fs::write(saved.join("greeting_hash.bin"), &proof).unwrap();
+    fs::write(saved.join("state.rmp"), blob).unwrap();
+    fs::write(saved.join("receipt.json"), br#"{"state_limit":4000000000}"#).unwrap();
+    let total = proof.len() + blob.len();
+    for (mode, source, budget, exit, reason) in [
+        ("--observe-gossip", "status", total, 2, ""),
+        ("--verify-gossip", "saved/state.rmp", total, 2, ""),
+        (
+            "--verify-gossip",
+            "saved",
+            proof.len() - 1,
+            4,
+            "oversize saved",
+        ),
+        ("--verify-gossip", "saved", total - 1, 4, "oversize saved"),
+        ("--verify-gossip", "saved", total, 4, "L1 hash no quorum"),
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+            .current_dir(&dir.0)
+            .env("HOME", &dir.0)
+            .args([
+                "--chain",
+                "Testnet",
+                "run-non-validator",
+                mode,
+                source,
+                "--gossip-state-bytes",
+                &budget.to_string(),
+                "--dry-run",
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(exit), "{out:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains(reason),
+            "{out:?}"
+        );
+    }
+    assert!(!dir.0.join("snapshot").exists());
+}
+
+fn empty_votes() -> GreetingHash {
+    GreetingHash::Signatures {
+        first: [0; 32],
+        left: vec![],
+        right: vec![],
+        last: [0; 32],
+    }
+}
+
+#[test]
+#[ignore = "transmits 256 MiB and holds both frame and decoded blob"]
+fn large_state_requires_opt_in_and_still_requires_quorum() {
+    let _port = STATE_PORT.lock().unwrap();
+    let dir = Dir::new("large-state");
+    let listener = TcpListener::bind((IP, 4001)).unwrap();
+    listener.set_nonblocking(true).unwrap();
+    // Stream the Kind0 tag, ByteVec length, blob, height and empty votes.
+    let n: u64 = 256 << 20;
+    let mut prefix = vec![0];
+    prefix.extend(encode_to_vec(n, standard()).unwrap());
+    let mut suffix = vec![14];
+    suffix.extend(encode_to_vec(empty_votes(), standard()).unwrap());
+    let size = n as u32 + (prefix.len() + suffix.len()) as u32;
+    for raised in [false, true] {
+        let mut command = node(&dir, "Testnet");
+        if raised {
+            command.arg("--gossip-state-bytes=300000000");
+        }
+        let mut child = command.spawn().unwrap();
+        let mut stream = state_socket(
+            &listener,
+            &mut child,
+            Instant::now() + Duration::from_secs(20),
+        );
+        stream
+            .set_write_timeout(Some(Duration::from_secs(20)))
+            .unwrap();
+        stream.write_all(&size.to_be_bytes()).unwrap();
+        stream.write_all(&[0]).unwrap();
+        if raised {
+            stream.write_all(&prefix).unwrap();
+            let block = vec![0x42; 1 << 20];
+            for _ in 0..256 {
+                stream.write_all(&block).unwrap();
+            }
+            stream.write_all(&suffix).unwrap();
+        }
+        drop(stream);
+        let out = child.wait_with_output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        println!("state frame bytes={size} raised={raised}\n{err}");
+        assert_eq!(out.status.code(), Some(4));
+        assert!(
+            err.contains(if raised {
+                "L1 hash no quorum"
+            } else {
+                "over limit"
+            }),
+            "{err}"
+        );
+        assert!(!err.contains("state greeting exchange failed"));
+        assert!(out.stdout.is_empty());
+        assert!(!dir.0.join("snapshot").exists());
+    }
+}
+
+#[test]
 fn startup_evm_budget_requires_explicit_bootstrap_and_respects_the_native_ceiling() {
     let dir = Dir::new("evm-budget");
     for (args, limit) in [

@@ -160,9 +160,18 @@ After signature, linked digest, chain, height and complete paired-root
 checks, the node publishes `new-checkpoint/verified/` with `state.rmp`,
 `lt_hashes.json`, the EVM database, `greeting_hash.bin` and `receipt.json`.
 Only that final directory denotes success. A crash can leave an unpublished
-`.incoming` tree. The CLI accepts canonical named snapshots. It limits the
-in-memory greeting to 256 MiB. Real snapshots may exceed this limit.
-The command stops before execution.
+`.incoming` tree. The CLI accepts canonical named snapshots and stops
+before execution.
+
+The [inferred state reader](../../research/work-items/RE-012-peer-ingress/state-wire.md)
+defaults to 256 MiB per greeting. Use `--gossip-state-bytes N` with
+`--bootstrap-gossip` to select 1 through 4,000,000,000 bytes. This bounds
+the wire body, decompressed payload and decoder separately. Allow memory
+for multiple copies and the parsed state. The header gets 40 seconds
+and each 4,000,000-byte body chunk gets 20 seconds, within the same
+60-second root deadline. When reopening a larger signed directory with
+`--verify-gossip`, supply enough bytes again for the saved proof and
+state together. The receipt cannot increase the limit.
 
 EVM rows stream to disk with a separate 256 MiB default budget per
 snapshot. With `--bootstrap-gossip`, the [inferred EVM budget](../../research/work-items/RE-012-peer-ingress/evm-budget.md)
