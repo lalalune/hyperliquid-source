@@ -303,10 +303,6 @@ def decode(read, va):
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
-    if byte in (0x9C, 0x9D):
-        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
-        # there is no 32-bit form and REX.W is redundant.
-        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -530,10 +526,10 @@ def decode(read, va):
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, width)
+            return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
         if two == 0xC4 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
@@ -887,32 +883,6 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
-        elif op == "pushf":
-            # Modelled status bits plus the reserved 1 and IF, the
-            # ordinary CPL3 image; AF/DF are not modelled in this copy
-            # and read as 0.
-            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
-                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
-                     | int(self.of) << 11)
-            if width == 2:
-                self.regs[RSP] -= 2
-                self.memory.write(self.regs[RSP], 2, value)
-            else:
-                self.push(value)
-        elif op == "popf":
-            value = self.memory.read(self.regs[RSP], width)
-            if value & 0x100:
-                # TF would single-step the next instruction; that trap
-                # is not modelled, so refuse instead of dropping it.
-                raise Halt("unmodeled POPF trap flag at %#x" % row.va)
-            self.regs[RSP] += width
-            # Only the modelled status flags load; IF/IOPL/NT/VM
-            # cannot load at CPL3 and AF/DF are not modelled here.
-            self.cf = bool(value & 0x001)
-            self.pf = bool(value & 0x004)
-            self.zf = bool(value & 0x040)
-            self.sf = bool(value & 0x080)
-            self.of = bool(value & 0x800)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -945,18 +915,6 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op in ("bt", "btsr", "btr") and row.a[0] == "m" and row.b[0] == "r":
-            # A register index into memory is a signed bit offset from the base
-            # address; it is not masked to the operand width.
-            index = self.get(row.b, width)
-            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
-            self.cf = bool(byte & mask)
-            if op == "btsr":
-                self.memory.write(addr, 1, byte | mask)
-            elif op == "btr":
-                self.memory.write(addr, 1, byte & ~mask)
         elif op == "btsr":
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
@@ -1231,7 +1189,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
