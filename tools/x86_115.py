@@ -491,6 +491,8 @@ def decode(read, va):
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x50 and not opsize and not rep and not repne:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
             return finish("movmskps", ("r", reg), rm, 4)
         if two == 0x71 and opsize:
             reg, rm = modrm(True)
@@ -1508,7 +1510,10 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                # F3 0F 7E source may be an XMM register; get() only
+                # reads general registers, immediates and memory.
+                self.xmm[row.a[1]] = (self.xmm[row.b[1]] & MASK[8]
+                                       if row.b[0] == "x" else self.get(row.b, 8))
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):

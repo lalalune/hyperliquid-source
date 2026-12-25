@@ -76,7 +76,7 @@ class PrunePathTests(unittest.TestCase):
 
 
     def test_file_backing_and_ambiguous_mappings(self):
-        sec = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
                'offset': 0, 'size': 4}
         self.assertEqual(subject.file_offset(b'abcd', [sec], 0x1001, 2, True), 1)
         cases = [([dict(sec, type=8)], 0x1000, 1),
@@ -101,7 +101,7 @@ class PrunePathTests(unittest.TestCase):
 
     def test_fde_bad_extent_hash_index_and_overlap(self):
         data = b'\x90\xc3\xcc\xcc'
-        sec = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
                'offset': 0, 'size': len(data)}
         fde = {'start': 0x1000, 'end': 0x1002, 'fde': 0x2000,
                'cie': 0x2100, 'lsda': None}
@@ -180,7 +180,7 @@ class PrunePathTests(unittest.TestCase):
         with mock.patch.object(subject, 'read_va', side_effect=damaged):
             with self.assertRaisesRegex(ValueError, 'target'):
                 subject.selected_edges(self.data, self.secs, [spec])
-        fake = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0, 'size': 5}
+        fake = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0, 'size': 5}
         with self.assertRaises(ValueError):
             subject.decode_edge(b'\x90\x00\x00\x00\x00', [fake], 0x1000, 'call')
 

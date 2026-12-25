@@ -293,17 +293,17 @@ class ArtifactEvidence(unittest.TestCase):
 
 class ByteDecoderControls(unittest.TestCase):
     def test_nobits_is_never_a_file_mapping(self):
-        sec = {'type': 8, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 4}
+        sec = {'type': 8, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 6}
         with self.assertRaises(ValueError):
             subject.file_offset([sec], 0x1010, 1, True)
 
     def test_ambiguous_sections_are_rejected(self):
-        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 4}
+        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 6}
         with self.assertRaises(ValueError):
             subject.file_offset([sec, dict(sec)], 0x1010, 1, True)
 
     def test_section_boundaries(self):
-        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200, 'flags': 4}
+        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200, 'flags': 6}
         self.assertEqual(subject.file_offset([sec], 0x10ff, 1, True), 0x2ff)
         with self.assertRaises(ValueError):
             subject.file_offset([sec], 0x10ff, 2, True)
@@ -573,7 +573,7 @@ class DeletedFieldControls(unittest.TestCase):
     def _image(self):
         img = subject.Image.__new__(subject.Image)
         img.data = b"12345678" * 4
-        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
                      "address": 0x1000, "size": 32, "offset": 0}]
         img.relocations = {0x2000: (8, 0x3000, 0)}
         return img
