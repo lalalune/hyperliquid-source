@@ -405,8 +405,8 @@ def decode(read, va):
         if kind == 0:
             value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
-        if kind in (2, 3, 4, 6):
-            return finish({2: "not", 3: "neg", 4: "mul", 6: "div"}[kind], rm, w=w)
+        if kind in (2, 3, 4, 5, 6, 7):
+            return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div", 7: "idiv"}[kind], rm, w=w)
         raise EvidenceError("unsupported group 3 opcode at %#x" % va)
     if byte in (0xFE, 0xFF):
         reg, rm = modrm()
@@ -929,6 +929,20 @@ class Machine:
                 self.put(("r", RAX), width, product)
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
+        elif op == "imul1":
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "imul3":
             bits = 8 * width
             left = self.get(row.b, width)
@@ -1098,6 +1112,29 @@ class Machine:
                 raise Halt("division overflow at %#x" % row.va)
             if width == 1:
                 self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
+        elif op == "idiv":
+            divisor = self.get(row.a, width)
+            divisor -= (divisor >> (8 * width - 1)) << (8 * width)
+            if divisor == 0:
+                raise Halt("division by zero at %#x" % row.va)
+            if width == 1:
+                # Byte idiv is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+                dividend -= (dividend >> 15) << 16
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+                dividend -= (dividend >> (16 * width - 1)) << (16 * width)
+            quotient = abs(dividend) // abs(divisor)
+            if (dividend < 0) != (divisor < 0):
+                quotient = -quotient
+            remainder = dividend - quotient * divisor
+            if not -SIGN[width] <= quotient < SIGN[width]:
+                raise Halt("division overflow at %#x" % row.va)
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((remainder & MASK[1]) << 8) | (quotient & MASK[1])
             else:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
