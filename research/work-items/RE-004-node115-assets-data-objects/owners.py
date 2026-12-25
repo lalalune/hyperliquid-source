@@ -11,6 +11,13 @@ sys.path.insert(0, str(H.parent / 'RE-001-node115-assets-binary-inventory'))
 import features, inventory, windows  # noqa: E402
 
 
+def choose(votes):
+    """The component with the most naming functions; assets keeps only ties it takes part in."""
+    best = max(votes.values(), default=0)
+    top = [k for k in sorted(votes) if votes[k] == best]
+    return 'assets' if not top or 'assets' in top else top[0]
+
+
 def main():
     b, reg = features.Binary(), windows.Registry()
     ours = {int(r['start'], 16) for r in inventory.read('inventory.tsv') if inventory.counted(r)}
@@ -28,9 +35,7 @@ def main():
         for k, n in c.items():
             first[k.split('/')[0]] += n
         votes = {k: n for k, n in first.items() if k != 'foundation'} or dict(first)
-        best = max(votes.values(), default=0)
-        top = [k for k in sorted(votes) if votes[k] == best]
-        who = top[0] if len(top) == 1 else 'assets'
+        who = choose(votes)
         if who != 'assets':
             owners[hex(r['va'])] = {'component': who}
         rows.append(f"{r['va']:#x}\t{r['size']}\t{r['kind']}\t{who}\t" + ' '.join(f'{k}:{v}' for k, v in sorted(collections.Counter(named[r['va']].values()).items())))

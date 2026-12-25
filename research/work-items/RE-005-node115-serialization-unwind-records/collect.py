@@ -10,6 +10,7 @@ repository root, and every .o file under work/ written during the run is copied.
 other. Prints the exit status, run time and object count of each. A packet's own pass or fail does not matter
 here: unwind.py re-identifies each codec by its code.
 """
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -32,12 +33,33 @@ def run_python(script, dump):
     return r
 
 
+def _snapshot(root):
+    """{path: (mtime_ns, size)} for every .o under root, before a run."""
+    if not root.is_dir():
+        return {}
+    snap = {}
+    for p in root.rglob('*.o'):
+        try:
+            st = p.stat()
+        except OSError:
+            continue
+        snap[p] = (st.st_mtime_ns, st.st_size)
+    return snap
+
 def run_shell(script, dump):
-    start = time.time()
+    work = ROOT / 'work'
+    before = _snapshot(work)
     r = subprocess.run(['bash', str(script)], cwd=ROOT, capture_output=True, text=True, timeout=1800)
-    for p in (ROOT / 'work').rglob('*.o'):
-        if p.stat().st_mtime >= start - 1:
-            shutil.copy(p, dump / (p.parent.name + '-' + p.name))
+    for p in sorted(work.rglob('*.o')):
+        st = p.stat()
+        if before.get(p) == (st.st_mtime_ns, st.st_size):
+            continue  # not written by this run (the old start-1 window also
+            # captured the previous packet's last-second objects)
+        # Parent-name + filename collided: work/a/deps/x.o and
+        # work/b/deps/x.o both landed as deps-x.o, one overwriting the other.
+        rel = str(p.relative_to(work))
+        dest = dump / (hashlib.sha256(rel.encode()).hexdigest()[:12] + '-' + p.name)
+        shutil.copy(p, dest)
     return r
 
 
