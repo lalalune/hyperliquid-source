@@ -919,16 +919,35 @@ class Machine:
             elif op == "btc":
                 self.memory.write(addr, 1, byte ^ mask)
         elif op in ("bt", "btsr", "btr", "btc"):
-            bit = (row.b[1] if row.b[0] == "i"
-                   else self.get(row.b, width)) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            if op == "btsr":
-                self.put(row.a, width, value | 1 << bit)
-            elif op == "btr":
-                self.put(row.a, width, value & ~(1 << bit))
-            elif op == "btc":
-                self.put(row.a, width, value ^ 1 << bit)
+            if row.b[0] != "i" and row.a[0] == "m":
+                # Memory destination with a register index: the index
+                # is a signed bit offset from the base address, not
+                # masked to the operand width (the immediate form
+                # stays masked, as does a register destination).
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+                if op == "btsr":
+                    byte |= 1 << (signed & 7)
+                elif op == "btr":
+                    byte &= ~(1 << (signed & 7))
+                elif op == "btc":
+                    byte ^= 1 << (signed & 7)
+                if op != "bt":
+                    self.memory.write(addr, 1, byte)
+            else:
+                bit = (row.b[1] if row.b[0] == "i"
+                       else self.get(row.b, width)) & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                if op == "btsr":
+                    self.put(row.a, width, value | 1 << bit)
+                elif op == "btr":
+                    self.put(row.a, width, value & ~(1 << bit))
+                elif op == "btc":
+                    self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
