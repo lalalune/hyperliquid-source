@@ -654,12 +654,13 @@ impl Ledgers {
             L1ToEvm::encode(self.l1_to_evm.as_ref()),
             self.perps.prices.encode(),
             Started::encode(self.started.as_ref()),
-            // Whether rows are recorded has two bytes, so that a file cut by one is refused.
-            u16::from(self.coverage.rows).to_le_bytes().into(),
         ];
         if !sections.iter().chain(&last).all(zeros) {
             sections.push(self.coverage.encode());
             sections.extend(last);
+            // Whether rows are recorded has two bytes, so that a file cut by one is refused. It is set in
+            // the state before the first block, so it is no reason to write a file.
+            sections.push(u16::from(self.coverage.rows).to_le_bytes().into());
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
