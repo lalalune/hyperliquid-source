@@ -227,6 +227,15 @@ def decode(image, va):
         i += n
         return v
 
+    def reject_high_byte_rm(rm):
+        # Without any REX byte, a mod=3 r/m field of 4..7 in a byte form
+        # names AH/CH/DH/BH, not SPL/BPL/SIL/DIL.  This decoder already
+        # refuses legacy high-byte registers in the reg field and in
+        # B4..B7; the r/m field must refuse them too instead of silently
+        # evaluating the low byte of rsp/rbp/rsi/rdi.
+        if rm[0] == 'reg' and not rex and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
+
     kw = dict(va=va, w=w, size=size)
     if rep and not (two and op == 0x0f6f):
         raise Reject('unsupported f3 form at 0x%x' % va)
@@ -239,6 +248,7 @@ def decode(image, va):
             kw['size'] = 1
             if not rex and (reg & 7) >= 4:
                 raise Reject('legacy high-byte register at 0x%x' % va)
+            reject_high_byte_rm(rm)
         if op == 0x63 and not w:
             raise Reject('movsxd without REX.W at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
@@ -249,6 +259,7 @@ def decode(image, va):
             raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
             kw['size'] = 1
+            reject_high_byte_rm(rm)
             v = imm(1)
         elif op == 0x83:
             v = sx(imm(1), 8)
@@ -263,6 +274,7 @@ def decode(image, va):
         reg, rm, sub = modrm()
         if sub != 4:
             raise Reject('unsupported c0 form at 0x%x' % va)
+        reject_high_byte_rm(rm)
         kw.update(op='shl', rm=rm, imm=imm(1), size=1, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
@@ -277,6 +289,7 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            reject_high_byte_rm(rm)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
             n = 2 if (opsize16 and not w) else 4
@@ -286,6 +299,8 @@ def decode(image, va):
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op in (0x0fb6, 0x0fb7):
         reg, rm, _ = modrm()
+        if op == 0x0fb6:
+            reject_high_byte_rm(rm)
         kw.update(op='movzx8' if op == 0x0fb6 else 'movzx16', reg=reg, rm=rm)
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
