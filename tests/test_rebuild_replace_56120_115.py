@@ -156,6 +156,38 @@ def test_cleanup_refuses_bad_ref_before_releasing():
     assert a.owners == 2 and events == []
 
 
+def test_cleanup_refuses_unreleasable_ref_before_releasing():
+    # A zero-owner ref late in the sequence used to stop the
+    # cleanup halfway: earlier refs already released/destroyed
+    # and events recorded, delete/resume never reached. The same
+    # ref in two slots needs two owners, not one.
+    a, b = Ref("A", owners=2), Ref("B", owners=1)
+    dest = Dest(a1=a, b1=b, owner=Ref("O", owners=0))
+    new = NewObject()
+    new.sub.a1 = a
+    new.b1 = b
+    events = []
+    _assert_raises(ValueError, lambda: cleanup_full(new, dest, events))
+    assert a.owners == 2 and b.owners == 1 and events == []
+    assert new.sub.table is None
+    # One owner shared by new.b1 and dest.b1 cannot cover both
+    # releases of the full cleanup.
+    shared = Ref("S", owners=1)
+    dest = Dest(a1=None, b1=shared, owner=None)
+    new = NewObject()
+    new.b1 = shared
+    events = []
+    _assert_raises(ValueError, lambda: cleanup_full(new, dest, events))
+    assert shared.owners == 1 and shared.destroyed is False
+    assert events == []
+    # cleanup_delete must not record delete_new before a resume
+    # release it cannot complete.
+    dest = Dest(a1=Ref("A", owners=0), b1=None, owner=None)
+    events = []
+    _assert_raises(ValueError, lambda: cleanup_delete(NewObject(), dest, events))
+    assert events == []
+
+
 def test_release_refuses_zero_owner_ref():
     # A second release after the destroying one (owners already
     # 0) decremented to -1 and recorded a release without ever
