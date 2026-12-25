@@ -237,6 +237,15 @@ def test_exact_documented_key_sets():
 
 
 
+
+
+def test_leaf_sum_stops_at_zero_pointer_qword():
+    # 0x5da4e11: test %rdx,%rdx stops at zero 64-bit pointer qwords (0, 1<<64).
+    for null_ptr in (0, 1 << 64):
+        assert leaf_sum({"pointers": [{"size_field": 4}, null_ptr, {"size_field": 100}]}) == 4
+        assert leaf_sum({"pointers": [null_ptr, {"size_field": 100}]}) == 0
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
