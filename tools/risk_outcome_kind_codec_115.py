@@ -103,7 +103,7 @@ def sx(value, bits):
 class Image:
     def __init__(self, data):
         self.data = data
-        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
+        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and (s['flags'] & 2) and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
         if len(rela) != 1:
             raise Reject('expected one .rela.dyn')
