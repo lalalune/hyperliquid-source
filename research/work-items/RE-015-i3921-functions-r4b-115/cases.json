@@ -1,0 +1,27 @@
+{
+ "builds": {
+  "positions": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_18info_positions_r4b(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterjNtNtCs[0-9A-Za-z]+_18info_positions_r4b9positions8PositionENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4next.*$": "0x238ddb0",
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5impls.*18info_positions_r4b9positions4kept0.*8call_mut.*$": "0x2c7fd80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_18info_positions_r4b9positions3RowE.*$": "0x2315380"
+ },
+ "cases": [
+  {
+   "address": "0x2370ff0",
+   "symbol": "9positions3Row.*SpecFromIterNested",
+   "build": "positions",
+   "component": "info-api",
+   "label": "collects the kept position rows (0x90 bytes) of one account into a vector"
+  }
+ ]
+}
