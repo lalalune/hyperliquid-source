@@ -57,6 +57,44 @@ class BitTestTests(unittest.TestCase):
                 row, m = run(mod, raw, {0: value})
                 self.assertEqual((m.regs[0], m.cf), (expected, cf), (name, raw))
 
+    def test_memory_forms(self):
+        # Expected values were measured on an x86-64 CPU. The base is
+        # HEAP_BASE + 16; byte -1 is 0x80, bytes 0..8 are 0x02 and zeros.
+        minus = (1 << 64) - 1
+        cases = [  # code, rcx, CF, changed byte (offset from the base), value
+            ("480fa30b", 65, False, None, None),   # bt [rbx], rcx: byte 8
+            ("480fa30b", minus, True, None, None),  # byte -1, bit 7
+            ("480fab0b", 65, False, 8, 0x02),      # bts
+            ("480fb30b", minus, True, -1, 0x00),   # btr
+            ("480fbb0b", 65, False, 8, 0x02),      # btc
+            ("480fba2341", 0, True, None, None),   # bt [rbx], 65 is masked
+            ("480fba2b42", 0, False, 0, 0x06),     # bts [rbx], 66
+            ("480fba3341", 0, True, 0, 0x00),      # btr [rbx], 65
+            ("480fba3b41", 0, True, 0, 0x00),      # btc [rbx], 65
+        ]
+        for name in MODULES:
+            mod = load(name)
+            for code, index, carry, at, value in cases:
+                memory = mod.Memory.__new__(mod.Memory)
+                memory.image = memory.overlay = None
+                memory.stack = bytearray(mod.STACK_SIZE)
+                memory.heap = bytearray(mod.HEAP_SIZE)
+                memory.stack_base = mod.STACK_TOP - mod.STACK_SIZE
+                memory.statics = {}
+                memory.fresh = (b"", b"")
+                memory.heap[15:17] = b"\x80\x02"
+                expected = bytearray(memory.heap)
+                if at is not None:
+                    expected[16 + at] = value
+                machine = mod.Machine.__new__(mod.Machine)
+                machine.regs = [0] * 16
+                machine.regs[1], machine.regs[3] = index, mod.HEAP_BASE + 16
+                machine.cf = machine.zf = machine.sf = machine.of = machine.pf = False
+                machine.memory = memory
+                data = bytes.fromhex(code).ljust(16, b"\x90")
+                machine.step(mod.decode(lambda va, n: data[va:va + n], 0))
+                self.assertEqual((machine.cf, memory.heap == expected), (carry, True), (name, code, index))
+
 
 if __name__ == "__main__":
     unittest.main()
