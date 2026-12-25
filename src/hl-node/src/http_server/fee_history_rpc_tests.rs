@@ -39,7 +39,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         ),
         (
             r#"[0,"latest",["no"]]"#,
-            r#""error":{"code":-32602,"message":"Invalid params"}"#,
+            r#""error":{"code":-32602,"message":"Invalid params","data":"invalid type: string \"no\", expected f64 at line 1 column 5"}"#,
         ),
         (
             r#"[5,"latest",[]]"#,

@@ -123,12 +123,15 @@ class XMachine(base.TraceMachine):
             self.set_reg(f["reg"], size, res, f)
         elif op == 0x0fbd:
             a = self.get(f["rm"], size, f, va)
-            self.zf = a == 0
-            if f["rep"]:
+            if f["rep"]:  # lzcnt: CF = source is zero, ZF = result is zero
+                res = size - a.bit_length()
                 self.cf = a == 0
-                self.set_reg(f["reg"], size, size - a.bit_length(), f)
-            elif a:
-                self.set_reg(f["reg"], size, a.bit_length() - 1, f)
+                self.zf = res == 0
+                self.set_reg(f["reg"], size, res, f)
+            else:  # bsr: ZF = source is zero
+                self.zf = a == 0
+                if a:
+                    self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0f50:
             v = self.xmm[f["rm"][1]]
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)

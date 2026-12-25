@@ -79,13 +79,14 @@ use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::{DelegationState, StakingChain};
+use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
 };
-use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
+use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError, WithdrawalQueueState};
 
 use crate::quote_tokens::{QuoteCandidate, QuoteRefusal, QuoteTokenState};
 use crate::block_actions::{self, ActionResult};
@@ -105,6 +106,7 @@ use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
+use crate::staking_rewards;
 
 #[cfg(test)]
 mod deployment_tests;
@@ -587,14 +589,14 @@ fn lt_hash_from_parts(bytes: &[u8], n_elements: u64, n_bytes: u64) -> Result<LtH
     })
 }
 
+/// The hardfork version that this release runs on a chain without a signed
+/// `node_metadata.json` (`hardfork::binary_version`).
+pub const BINARY_HARDFORK_VERSION: u64 = 1;
+
 /// Deterministic offline node execution engine wiring storage (`node115-db`),
 /// ABCI BLAKE3 state-root hashing & `LtHashes` (`node115-abci` + `node115-abci-blake3`),
 /// serialization (`bincode-fork` + `net-utils` LZ4), books/TWAP/triggers, staking withdrawal queue,
 /// bridge contracts, clearinghouse liquidation, exchange lifecycle, fee solvency, and EVM KVS/CoreWriter.
-/// The hardfork version that this release runs. It starts on no state with
-/// another one (`hardfork::check_version`).
-pub const BINARY_HARDFORK_VERSION: u64 = 1;
-
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
@@ -1264,6 +1266,10 @@ impl NodeEngine {
         crate::sub_accounts::info_reply(&self.ledgers, owner, dex, self.exchange_time_ms())
     }
 
+    pub(crate) fn sub_accounts_on_empty_dex_json(&self, owner: &[u8; 20]) -> Result<String, String> {
+        crate::sub_accounts::info_reply_on_empty_dex(&self.ledgers, owner, self.exchange_time_ms())
+    }
+
     pub(crate) fn sub_accounts2_json(&self, owner: &[u8; 20]) -> Result<String, String> {
         crate::sub_accounts::info2_reply(&self.ledgers, owner, self.exchange_time_ms())
     }
@@ -1277,6 +1283,13 @@ impl NodeEngine {
         user: &[u8; 20],
     ) -> Result<Vec<info_api::response::extended::UserVaultEquityEntry>, &'static str> {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
+    }
+
+    pub(crate) fn web_data_vaults(
+        &self,
+        user: &[u8; 20],
+    ) -> Result<(Vec<info_api::response::extended::LeadingVaultEntry>, f64), &'static str> {
+        self.ledgers.vaults.web_data(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
     /// Cents of `cumLedger`, or `None` if a move of this user may be missing.
@@ -1980,6 +1993,24 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.outcomes, get_mut: |l| &mut l.outcomes }
     }
 
+    /// Rewards of stakers. Blocks pay none while the periods are 0.
+    pub fn staking_rewards_mut(&mut self) -> LedgerMut<'_, RewardCycle> {
+        LedgerMut { engine: self, get: |l| &l.rewards, get_mut: |l| &mut l.rewards }
+    }
+
+    pub fn staking_rewards(&self) -> &RewardCycle {
+        &self.ledgers.rewards
+    }
+
+    /// Free stake of users, what they withdraw, and until when they are locked.
+    pub fn staking_balances_mut(&mut self) -> LedgerMut<'_, WithdrawalQueueState> {
+        LedgerMut { engine: self, get: |l| &l.withdrawals, get_mut: |l| &mut l.withdrawals }
+    }
+
+    pub fn staking_balances(&self) -> &WithdrawalQueueState {
+        &self.ledgers.withdrawals
+    }
+
     pub fn disabled_nodes(&self) -> &DisabledNodes {
         &self.ledgers.disabled_nodes
     }
@@ -2607,7 +2638,10 @@ impl NodeEngine {
                 let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
                     .map_err(EngineError::BlockActions)?;
                 self.ledgers.epochs.begin_block(block.round);
-                let results = match plan.run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims) {
+                let results = plan
+                    .run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims)
+                    .and_then(|results| staking_rewards::end_block(&mut self.ledgers, self.chain).map(|()| results));
+                let results = match results {
                     Ok(results) => results,
                     Err(err) => {
                         // Actions do not reach the adapter, and a copy lacks its warm slots.
@@ -2616,9 +2650,6 @@ impl NodeEngine {
                         return Err(EngineError::BlockActions(err));
                     }
                 };
-                // Other staking work at the end of a block, such as rewards, is missing.
-                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
-                epochs.end_block(validators, delegations);
                 if let Err(err) = self.upsert_evm_kv_batch(&kv_writes) {
                     std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
                     self.ledgers = before;
@@ -2629,7 +2660,7 @@ impl NodeEngine {
             None => {
                 self.upsert_evm_kv_batch(&kv_writes)?;
                 self.ledgers.epochs.begin_block(block.round);
-                // Other staking work at the end of a block, such as rewards, is missing.
+                // The payload has no time, so no reward gets due.
                 let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
                 epochs.end_block(validators, delegations);
                 Vec::new()
