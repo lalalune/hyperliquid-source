@@ -291,5 +291,38 @@ class SectionsHxExactTests(_ut.TestCase):
         self.assertEqual(ns["fde_of"]([(0, 10)], 1), (0, 10))
 
 
+class ImulScanImmOffsetTests(unittest.TestCase):
+    """imul_scan must read the imm8 where the ModRM puts it."""
+
+    def scan(self, blob):
+        secs = {'.text': {'addr': 0x1000, 'offset': 0,
+                          'size': len(blob)}}
+        return TOOL_MOD.imul_scan(blob, secs)
+
+    def test_register_form_found(self):
+        # imul rcx, rax, 28 / imul eax, ecx, 28: imm8 at +2.
+        self.assertEqual(self.scan(bytes.fromhex('486bc81c90')),
+                         ['0x1001'])
+        self.assertEqual(self.scan(bytes.fromhex('6bc81c90')),
+                         ['0x1000'])
+
+    def test_memory_forms_found(self):
+        # imul rax, [rbx+8], 28 (disp8) and imul rax,
+        # [rax+rcx], 28 (SIB): imm8 at +3 from the opcode.
+        self.assertEqual(self.scan(bytes.fromhex('486b43081c')),
+                         ['0x1001'])
+        self.assertEqual(self.scan(bytes.fromhex('486b04081c')),
+                         ['0x1001'])
+        # imul rax, [rip+0x11223344], 28: disp32, imm8 at +6.
+        self.assertEqual(
+            self.scan(bytes.fromhex('486b05443322111c')),
+            ['0x1001'])
+
+    def test_other_imm8_not_matched(self):
+        # imul eax, ecx, 5 followed by a stray 0x1c byte is
+        # not an x28 imul.
+        self.assertEqual(self.scan(bytes.fromhex('6bc8051c')), [])
+
+
 if __name__ == '__main__':
     unittest.main()
