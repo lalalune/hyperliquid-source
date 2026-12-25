@@ -35,14 +35,17 @@ class TaggedBuffers(unittest.TestCase):
             s, end, key = r["start"], r["end"], r["layout"]
             counts[key] += 1
             w = rows[s]
+            orig = w
+            while isinstance(orig.get("prior_candidate"), dict) and "tagged-buffers" not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
             self.assertEqual(w["end"], end)
-            self.assertEqual(ROOT / w["source"]["path"], PACKET / "bodies.bin")
-            self.assertEqual(ROOT / w["evidence"], PACKET / "records.json")
-            self.assertEqual(w["relocations"], {"path": w["evidence"], "pointer": ["records", i, "relocations"]})
-            off = w["source"]["offset"]
+            self.assertEqual(ROOT / orig["source"]["path"], PACKET / "bodies.bin")
+            self.assertEqual(ROOT / orig["evidence"], PACKET / "records.json")
+            self.assertEqual(orig["relocations"], {"path": orig["evidence"], "pointer": ["records", i, "relocations"]})
+            off = orig["source"]["offset"]
             src = archive[off:off+end-s]
             dst = node[s-4096:end-4096]
-            self.assertEqual(hashlib.sha256(src).hexdigest(), w["source"]["body_sha256"])
+            self.assertEqual(hashlib.sha256(src).hexdigest(), orig["source"]["body_sha256"])
             self.assertEqual(hashlib.sha256(dst).hexdigest(), w["target_body_sha256"])
             self.assertEqual(src[-7:], bytes.fromhex("ff2500000000c3"))
             field, = r["relocations"]

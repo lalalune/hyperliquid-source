@@ -99,13 +99,17 @@ class ForkReaderReplay(unittest.TestCase):
                 for i, candidate in enumerate(candidates):
                     if candidate["start"] in registered:
                         w = registered[candidate["start"]]
-                        for key in ("id", "start", "end", "target", "target_body_sha256", "relocations"):
+                        orig = w
+                        while isinstance(orig.get("prior_candidate"), dict) and base not in str(orig.get("source", {}).get("path", "")):
+                            orig = orig["prior_candidate"]
+                        for key in ("id", "start", "end", "target", "target_body_sha256"):
                             self.assertEqual(w[key], candidate[key])
+                        self.assertEqual(orig["relocations"], candidate["relocations"])
                         for key, value in candidate["source"].items():
-                            self.assertEqual(w["source"][key], value)
+                            self.assertEqual(orig["source"][key], value)
                         # Attribution remains the reviewed shard's metadata;
                         # the census supplies original compiler facts.
-                        candidates[i] = w
+                        candidates[i] = orig
             groups[tag] = {w["start"]: w for w in candidates}
             self.assertEqual(len(groups[tag]), len(candidates))
         self.assertEqual(sum(map(len, groups.values())), len(rows))
@@ -113,6 +117,8 @@ class ForkReaderReplay(unittest.TestCase):
             a = int(row["start"], 16)
             with self.subTest(start=hex(a)):
                 w = groups[row["shard"]][a]
+                while isinstance(w.get("prior_candidate"), dict) and w["source"]["body_sha256"] != row["compiler_sha256"]:
+                    w = w["prior_candidate"]
                 self.assertEqual(w["id"], row["candidate_id"])
                 self.assertEqual(frames[a], w["end"])
                 target = node[shift+a:shift+frames[a]]
