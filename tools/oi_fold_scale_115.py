@@ -650,7 +650,7 @@ class Machine:
         self.slots = {}
         self.regs = [0] * 16
         self.xmm = [POISON | POISON << 64] * 16
-        self.cf = self.zf = self.sf = self.of = self.pf = False
+        self.cf = self.zf = self.sf = self.of = self.pf = self.af = False
         self.seen = set()
         self.steps = 0
         self.keep_rdx = False
@@ -722,6 +722,7 @@ class Machine:
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
+        self.af = bool((left ^ right ^ result) & 0x10)  # carry/borrow out of bit 3
         return result
 
     def push(self, value, width=8):
@@ -990,16 +991,16 @@ class Machine:
             if row.a != row.b:
                 self.put(row.b, width, first)
         elif op == "lahf":
-            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
-            # copy and reads as 0, like the other unmodelled flag bits.
-            ah = (int(self.sf) << 7 | int(self.zf) << 6
+            # AH = SF:ZF:0:AF:0:PF:1:CF.
+            ah = (int(self.sf) << 7 | int(self.zf) << 6 | int(self.af) << 4
                   | int(self.pf) << 2 | 1 << 1 | int(self.cf))
             self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
         elif op == "sahf":
-            # SF/ZF/PF/CF load from AH; OF is not affected.
+            # SF/ZF/AF/PF/CF load from AH; OF is not affected.
             ah = self.regs[RAX] >> 8 & 0xFF
             self.sf = bool(ah & 0x80)
             self.zf = bool(ah & 0x40)
+            self.af = bool(ah & 0x10)
             self.pf = bool(ah & 0x04)
             self.cf = bool(ah & 0x01)
         elif op == "bsf":  # a zero source sets ZF and keeps the destination
