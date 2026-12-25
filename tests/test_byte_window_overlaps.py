@@ -34,6 +34,15 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertIn('unknown revision', proc.stderr)
 
+    def test_empty_revision_is_not_a_worktree_report(self):
+        # "" is an explicit revision argument, not the
+        # no-argument worktree read: folding it into the
+        # worktree produced that report (here the clean exit 0)
+        # for a revision that does not exist.
+        proc = self.run_tool('')
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('unknown revision', proc.stderr)
+
     def test_valid_revision_and_worktree_still_report_clean(self):
         self.assertEqual(self.run_tool('HEAD').returncode, 0)
         self.assertEqual(self.run_tool().returncode, 0)
