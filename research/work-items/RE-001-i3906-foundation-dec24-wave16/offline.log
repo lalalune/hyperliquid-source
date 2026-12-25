@@ -1,0 +1,49 @@
+two builds agree with bodies.bin and records.json
+0x23f6680..0x23f6a2b 939 bytes, 875 raw-equal, 0 differences outside 72 operand bytes
+  +47 kind 4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash -> 0x2b6e540: NOT PROVEN: compiled callee has [355] bytes, destination 363 (indexmap (2.5.0) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h01cd9dd91fb53f41E)
+  +113 kind 4 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find -> 0x26fe6d0: compiled callee equals the 316-byte destination outside its operands
+  +187 kind 4 _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default -> 0x26f6bd0: NOT PROVEN: compiled callee has [519] bytes, destination 1054 (<indexmap::map::core::entry::Entry<[u8; 20], base::Fours>>::or_default [stand-in type argu)
+  +277 kind 4 _ZN4base6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x2db5950: compiled callee equals the 1103-byte destination outside its operands
+  +393 kind 4 _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..c -> 0x1d64c10: compiled callee equals the 689-byte destination outside its operands
+  +472 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +631 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap -> 0x24de0d0: compiled callee equals the 627-byte destination outside its operands
+  +665 kind 4 _ZN4base6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x2db7db0: NOT PROVEN: compiled callee has [905] bytes, destination 1096 (foundation L1Map entry (0x2db7db0))
+  +673 kind 4 _ZN4base6l1_map5entry18Entry$LT$K$C$V$GT$10or_default -> 0x2423be0: NOT PROVEN: compiled callee has [342] bytes, destination 327 (foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17he2aca46da511176bE (RE-)
+  +854 kind 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V -> 0x26d4e50: compiled callee equals the 260-byte destination outside its operands
+  +879 kind 2 const:4f7574206f6620626f756e647320616363657373 -> 0x5ee15f: the node has the same constant b'Out of bounds access' there
+  +886 kind 2 location:base/src/l1_map/entry.rs:60:13 -> 0x642fad8: the node has the same panic location there
+  +897 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +904 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x64376d0: the node has the same panic location there
+  +910 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +917 kind 2 const:617373657274696f6e206661696c65643a2073656c662e68656967 -> 0x5cd788: the node has the same constant b'assertion failed: self.height > 0' there
+  +924 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x641fb30: the node has the same panic location there
+  +935 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60: compiled callee equals the 18-byte destination outside its operands
+0x23f6a30..0x23f6dfe 974 bytes, 911 raw-equal, 0 differences outside 72 operand bytes
+  +47 kind 4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash -> 0x2b6e540: NOT PROVEN: compiled callee has [355] bytes, destination 363 (indexmap (2.5.0) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h01cd9dd91fb53f41E)
+  +113 kind 4 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find -> 0x26fe6d0: compiled callee equals the 316-byte destination outside its operands
+  +187 kind 4 _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default -> 0x26f6bd0: NOT PROVEN: compiled callee has [519] bytes, destination 1054 (<indexmap::map::core::entry::Entry<[u8; 20], base::Fours>>::or_default [stand-in type argu)
+  +277 kind 4 _ZN4base6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x2db5950: compiled callee equals the 1103-byte destination outside its operands
+  +393 kind 4 _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..c -> 0x1d64c10: compiled callee equals the 689-byte destination outside its operands
+  +472 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +631 kind 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap -> 0x24de0d0: compiled callee equals the 627-byte destination outside its operands
+  +665 kind 4 _ZN4base6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x2db7db0: NOT PROVEN: compiled callee has [905] bytes, destination 1096 (foundation L1Map entry (0x2db7db0))
+  +673 kind 4 _ZN4base6l1_map5entry18Entry$LT$K$C$V$GT$10or_default -> 0x2423be0: NOT PROVEN: compiled callee has [342] bytes, destination 327 (foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17he2aca46da511176bE (RE-)
+  +889 kind 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V -> 0x26d4e50: compiled callee equals the 260-byte destination outside its operands
+  +914 kind 2 const:4f7574206f6620626f756e647320616363657373 -> 0x5ee15f: the node has the same constant b'Out of bounds access' there
+  +921 kind 2 location:base/src/l1_map/entry.rs:60:13 -> 0x642fad8: the node has the same panic location there
+  +932 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x1680bd0: compiled callee equals the 52-byte destination outside its operands
+  +939 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x64376d0: the node has the same panic location there
+  +945 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +952 kind 2 const:617373657274696f6e206661696c65643a2073656c662e68656967 -> 0x5cd788: the node has the same constant b'assertion failed: self.height > 0' there
+  +959 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x641fb30: the node has the same panic location there
+  +970 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60: compiled callee equals the 18-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (28)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (36)
+rejected: one-bit code changes (1769)
+rejected: starts inside an FDE (2)
+rejected: truncated bodies (2)
