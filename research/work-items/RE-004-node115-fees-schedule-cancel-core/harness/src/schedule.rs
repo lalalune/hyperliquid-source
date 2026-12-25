@@ -147,7 +147,7 @@ fn scaled_volume(state: &State, user: &Address) -> u64 {
 }
 
 /// Set, replace or clear the time at which all orders of a user are cancelled (`0x2c2cb40`).
-/// The time must be more than five seconds ahead, and at most ten earlier ones may have fired.
+/// The time must be more than five seconds ahead, and at most nine earlier ones may have fired.
 pub fn schedule_cancel(state: &mut State, user: &Address, at: Option<u64>) -> Result<(), Failure> {
     let scaled = scaled_volume(state, user);
     if scaled < 100_000_000 {
