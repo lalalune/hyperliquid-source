@@ -1,36 +1,40 @@
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/audit.py --check
-audit: 7024 windows, 75755 data operands, {"judged again": 59956, "nothing stored": 15740, "stored content without a verdict": 59}
+audit: 7024 windows, 75755 data operands, {"judged again": 65284, "nothing stored": 10423, "stored content without a verdict": 48}
 {
  "action-wire": {
   "differs": {
-   "fields": 332,
-   "windows": 181
+   "fields": 349,
+   "windows": 190
   },
   "equal": {
-   "fields": 50973,
-   "windows": 4552
+   "fields": 54878,
+   "windows": 4637
   },
   "not recorded in the evidence": {
-   "fields": 14160,
-   "windows": 1683
+   "fields": 9146,
+   "windows": 1125
   },
   "only a path or line difference": {
-   "fields": 2367,
-   "windows": 733
+   "fields": 3459,
+   "windows": 1156
   }
  },
  "bridge": {
+  "differs": {
+   "fields": 4,
+   "windows": 2
+  },
   "equal": {
-   "fields": 1697,
-   "windows": 169
+   "fields": 1749,
+   "windows": 176
   },
   "not recorded in the evidence": {
-   "fields": 726,
-   "windows": 145
+   "fields": 663,
+   "windows": 134
   },
   "only a path or line difference": {
-   "fields": 51,
-   "windows": 20
+   "fields": 58,
+   "windows": 23
   }
  },
  "fees": {
@@ -39,16 +43,16 @@ audit: 7024 windows, 75755 data operands, {"judged again": 59956, "nothing store
    "windows": 9
   },
   "equal": {
-   "fields": 2862,
-   "windows": 329
+   "fields": 3066,
+   "windows": 348
   },
   "not recorded in the evidence": {
-   "fields": 913,
-   "windows": 182
+   "fields": 662,
+   "windows": 151
   },
   "only a path or line difference": {
-   "fields": 369,
-   "windows": 73
+   "fields": 416,
+   "windows": 82
   }
  },
  "transport": {
@@ -57,24 +61,24 @@ audit: 7024 windows, 75755 data operands, {"judged again": 59956, "nothing store
    "windows": 6
   },
   "equal": {
-   "fields": 956,
+   "fields": 957,
    "windows": 167
   },
   "only a path or line difference": {
-   "fields": 302,
-   "windows": 54
+   "fields": 301,
+   "windows": 53
   }
  }
 }
-controls refused: {"Location line changed": 1119, "address moved by one": 20858, "flipped byte": 34611, "jump table entry moved": 3920, "run of one letter": 20979, "text behind a pointer changed": 10016, "word of an object changed (lengths, lines, sizes)": 13703}
+controls refused: {"Location line changed": 1126, "address moved by one": 22019, "flipped byte": 37045, "jump table entry moved": 4118, "run of one letter": 22152, "text behind a pointer changed": 13856, "word of an object changed (lengths, lines, sizes)": 16962}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/locations.py --check
-locations: 173 addresses, 3089 fields
-   2560  the harness compiled this library source: same file, line and column  {'action-wire': 2172, 'bridge': 31, 'fees': 281, 'transport': 76}
-    310  probe only: open  {'action-wire': 84, 'bridge': 2, 'fees': 33, 'transport': 191}
-    188  the unmodified library source has the panic there  {'action-wire': 111, 'bridge': 18, 'fees': 55, 'transport': 4}
+locations: 194 addresses, 4234 fields
+   3485  the harness compiled this library source: same file, line and column  {'action-wire': 3057, 'bridge': 36, 'fees': 316, 'transport': 76}
+    496  the unmodified library source has the panic there  {'action-wire': 400, 'bridge': 20, 'fees': 67, 'transport': 9}
+    117  a matched function gives it, laid out at the line and column of #115 (RE-006-node115-transport-4of4-dec24-source-positions)  {'transport': 117}
+    111  probe only: open  {'action-wire': 2, 'bridge': 2, 'fees': 33, 'transport': 74}
      25  compiled from bincode 2.0.1 with one line split to reach line 171: open  {'transport': 25}
-      6  compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open  {'transport': 6}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/reuse.py
 reuse: 1379 rows that carry the body of another window
