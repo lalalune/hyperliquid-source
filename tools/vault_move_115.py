@@ -1045,6 +1045,8 @@ class Machine:
                 self.regs[0] = sext(self.regs[0] & M32, 32) & M64
             elif size == 32:
                 self.regs[0] = sext(self.regs[0] & 0xffff, 16) & M32
+            elif size == 16:  # cbw: ax = sign-extended al, upper bits of rax preserved
+                self.regs[0] = (self.regs[0] & ~0xffff) | (sext(self.regs[0] & 0xff, 8) & 0xffff)
             else:
                 fail(f"unsupported cwde form at {va:#x}")
         elif op == 0x0f10 and f["f2"]:  # movsd xmm, xmm/m64
