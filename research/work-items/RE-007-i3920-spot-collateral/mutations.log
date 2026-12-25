@@ -1,0 +1,286 @@
+sha256 5e379a6fb4d6b7ff8eb74f3e59a294c932460081ad59f59644daeed35a0f6a77
+
+1 classes: [(signer, class)].into() -> classes: [(signer, 0)].into()
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::authority_precedes_class
+running 1 test
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... FAILED
+
+failures:
+
+---- spot_deployment::tests::authority_precedes_class_then_outcome_then_stake stdout ----
+
+thread 'spot_deployment::tests::authority_precedes_class_then_outcome_then_stake' (1480419) panicked at src/spot_deployment.rs:666:13:
+assertion `left == right` failed
+  left: Ok(Err(401))
+ right: Ok(Err(389))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::authority_precedes_class_then_outcome_then_stake
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+2 validator: validators.is_active_validator(&signer).is_ok() -> validator: false
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::authority_precedes_class
+running 1 test
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... FAILED
+
+failures:
+
+---- spot_deployment::tests::authority_precedes_class_then_outcome_then_stake stdout ----
+
+thread 'spot_deployment::tests::authority_precedes_class_then_outcome_then_stake' (1481160) panicked at src/spot_deployment.rs:677:13:
+assertion `left == right` failed
+  left: Ok(Err(239))
+ right: Ok(Err(282))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::authority_precedes_class_then_outcome_then_stake
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+3 stake(additional, &rows) -> stake(None, &rows)
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+
+failures:
+
+---- spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor stdout ----
+
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (1481676) panicked at src/spot_deployment.rs:687:9:
+assertion `left == right` failed
+  left: Ok(Ok(()))
+ right: Ok(Err(282))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+4 enable_arm(token, &input, false, check -> enable_arm(token, &input, true, check
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+
+failures:
+
+---- spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor stdout ----
+
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (1482072) panicked at src/spot_deployment.rs:714:9:
+assertion `left == right` failed
+  left: Ok(Ok(()))
+ right: Ok(Err(238))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+5 status != 0 -> status == 0
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+
+failures:
+
+---- spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor stdout ----
+
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (1482553) panicked at src/spot_deployment.rs:709:9:
+assertion `left == right` failed
+  left: [SpotQuoteTokenStakeEntry { is_disabled: false, disabled_at_secs: None }]
+ right: [SpotQuoteTokenStakeEntry { is_disabled: true, disabled_at_secs: Some(ExchangeTime { date: 16588825, seconds: 8, nanos: 9000007 }) }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+6 if has_twaps { -> if false && has_twaps {
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::unsupported_cancellation
+running 1 test
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... FAILED
+
+failures:
+
+---- spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update stdout ----
+
+thread 'spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update' (1483051) panicked at src/spot_deployment.rs:900:27:
+called `Result::unwrap_err()` on an `Ok` value: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+7 self.reserves.remove(&(index as u64)) -> self.reserves.remove(&(index as u64 + 1))
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::stake_selection_and_disable
+running 1 test
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... FAILED
+
+failures:
+
+---- spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys stdout ----
+
+thread 'spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys' (1483826) panicked at src/spot_deployment.rs:833:9:
+assertion `left == right` failed
+  left: [1, 2]
+ right: [1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+8 *live = cleared; -> drop(cleared);
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::stake_selection_and_disable
+running 1 test
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... FAILED
+
+failures:
+
+---- spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys stdout ----
+
+thread 'spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys' (1484460) panicked at src/spot_deployment.rs:830:9:
+assertion failed: !cleared.has_owner(&OWNER)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+9 Moment::new(day.num_days_from_ce(), seconds, nanos) -> Moment::new(day.num_days_from_ce(), seconds, nanos / 1_000_000 * 1_000_000)
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+
+failures:
+
+---- spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor stdout ----
+
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (1484586) panicked at src/spot_deployment.rs:696:9:
+assertion `left == right` failed
+  left: (2, 1, Moment { days: 739252, seconds: 8, nanos: 9000000 })
+ right: (2, 1, Moment { days: 739252, seconds: 8, nanos: 9000007 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+10 (base as u64, quote as u64) -> (quote as u64, base as u64)
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::first_pair_requires_its_deployer
+running 1 test
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... FAILED
+
+failures:
+
+---- spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks stdout ----
+
+thread 'spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks' (1486861) panicked at src/spot_deployment.rs:730:9:
+assertion `left == right` failed
+  left: Ok(Err(400))
+ right: Ok(Err(238))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+11 Register(base, quote) => [base, quote] -> Register(base, quote) => [base, base]
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::first_pair_requires_its_deployer
+running 1 test
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... FAILED
+
+failures:
+
+---- spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks stdout ----
+
+thread 'spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks' (1488620) panicked at src/spot_deployment.rs:735:9:
+assertion `left == right` failed
+  left: Ok(Ok(()))
+ right: Ok(Err(401))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+
+12                 spot, ->                 &mut spot.clone(),
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::another_listing_charges_the_auction
+running 1 test
+test spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve ... FAILED
+
+failures:
+
+---- spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve stdout ----
+
+thread 'spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve' (1489881) panicked at src/spot_deployment.rs:783:9:
+assertion `left == right` failed
+  left: SpotBalance { total: 130, hold: 30, entry_ntl: 7 }
+ right: SpotBalance { total: 30, hold: 30, entry_ntl: 7 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 258 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+
+sha256 restored 5e379a6fb4d6b7ff8eb74f3e59a294c932460081ad59f59644daeed35a0f6a77
