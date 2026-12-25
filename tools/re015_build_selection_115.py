@@ -302,7 +302,7 @@ def authenticate(data, expected=SHA115):
 def file_offset(secs, va, size):
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or span')
-    found = [s for s in secs if s['type'] != 8 and s['flags'] & 2
+    found = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2
              and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(found) != 1:
         raise ValueError('address does not have one file-backed allocated section')

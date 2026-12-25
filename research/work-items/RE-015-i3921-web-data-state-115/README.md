@@ -21,6 +21,7 @@ what comes before them.
     python3 -B research/work-items/RE-015-i3921-web-data-state-115/web_data2.py
     python3 -B research/work-items/RE-015-i3921-web-data-state-115/holdings.py
     python3 -B research/work-items/RE-015-i3921-web-data-state-115/vaults.py
+    python3 -B research/work-items/RE-015-i3921-web-data-state-115/replaced_user.py
     cargo test --offline --locked --manifest-path src/info-api/Cargo.toml --test web_data_state_115
     cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib web_data
 
@@ -45,10 +46,27 @@ There is no other direct call.
   the user of the lazy cell `0x64fda20`, but the reply names the user of the request. The
   constructor of the cell, `0x4230ba0`, draws 20 bytes one by one
   ([RE-001-node115-primitive-hash-sample](../RE-001-node115-primitive-hash-sample/README.md)).
-  Inference: the address is random, so these users have no rows.
+  Run without a filled cell, it reaches the system call 318 (`getrandom`) at `0x17719a4`. Inference: the
+  address is random and nobody holds it, so these users have no rows.
+  `0x2b7d0a0` and `0x2b80e80` replace the same two users: see *Replaced users*.
 
 `vectors.tsv` has 64 runs. In two of them the closure `0x2a391b0` runs whole, with one and three DEXes
 that have no vaults and no markets: one `perpDexStates` row per DEX.
+
+## Replaced users
+
+`replaced_user.tsv` has 12 replies of the whole functions `0x2b7d0a0` and `0x2a391b0`. One user holds
+cash, a position, a spot balance, an open order, a vault with a deposit, an agent and a ledger value.
+
+- If the zero user or the user at `0x7c93a9` holds all this and asks, the reply is that of a user without
+  rows. If the user of the lazy cell holds it, the same two get it. Only `user` names the user of the request.
+- `webData2` replaces the user at `0x2b7d0ec`..`0x2b7d154` for every lookup, the limit of orders included.
+  With the two jumps there disabled, the zero user sees its own position (control).
+- Five functions read the cell: `0x2b7d0a0`, `0x2b807f0`, `0x2b80e80`, and `0x2b7ca30` and `0x2ed5b30` of
+  `activeAssetData`. The binary has one copy of the address `0x7c93a9`. So no other request replaces a user
+  this way.
+
+`hl-node` does the same for `webData2` and `webData3`, with a random user per process.
 
 ## webData2 (`0x2b7d0a0`)
 
@@ -69,8 +87,9 @@ the lookup `0x4716be0` returns the account, and `0x2b91f90` (called at `0x2b7e25
 
 ## Positions and spot balances (`holdings.py`)
 
-`holdings.jsonl` has 62 states with 133 positions and 87 spot balances, and the whole `webData2` body of
-#115 for each: 14 written by hand and 48 drawn with a fixed seed.
+`holdings.jsonl` has 64 states with 135 positions and 89 spot balances, and the whole `webData2` body of
+#115 for each: 14 written by hand, 48 drawn with a fixed seed, and one of each
+replaced user, whose holdings do not show.
 
 - `0x2b91f90` makes `clearinghouseState`. It is the function of the request of that name. It calls
   `0x3beb980` three times (with and without isolated positions, and for maintenance), `0x446bdd0` for
@@ -84,13 +103,13 @@ the lookup `0x4716be0` returns the account, and `0x2b91f90` (called at `0x2b7e25
 - `0x2b7daf3` calls `0x2c6f300`, the collector of `openOrders` and `frontendOpenOrders`, without a limit.
   It sorts the latest order first, and `0x231d880` then keeps the first N. For the all-ones user it
   stops at 100 orders before it sorts them (`0x2c6f37e`), so their choice depends on the books.
-- The function reads the first DEX only. All 62 replies are the same with two more DEX rows that are
+- The function reads the first DEX only. All 64 replies are the same with two more DEX rows that are
   filled with `0xe7` bytes.
 
 ## Vaults (`vaults.py`)
 
-`0x2b80e80` makes `leadingVaults` and `totalVaultEquity` for both replies. `vaults.jsonl` has 41 states
-with 125 vaults, and both bodies of #115 for each. The two lookups by address `0x4716be0` and
+`0x2b80e80` makes `leadingVaults` and `totalVaultEquity` for both replies. `vaults.jsonl` has 43 states
+with 129 vaults, two of them of the replaced users, and both bodies of #115 for each. The two lookups by address `0x4716be0` and
 `0x4716cc0` are replaced; their table and key are checked.
 
 - `leadingVaults` has the vaults of this leader that are not closed, by address.

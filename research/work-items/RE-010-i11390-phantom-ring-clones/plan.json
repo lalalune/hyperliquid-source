@@ -1,0 +1,17 @@
+{
+ "prefix": "node115-i11390-r13-",
+ "shard": "research/byte-windows/i11390-phantom-ring-clones.json",
+ "windows": [
+  {"start": "0x2515520", "symbol": "fold", "component": "foundation", "dependency": "rust-core", "label": "ring clone fold, margin tier rows (40 bytes), copy 1"},
+  {"start": "0x4509520", "symbol": "fold", "component": "foundation", "dependency": "rust-core", "label": "ring clone fold, margin tier rows (40 bytes), copy 2"},
+  {"start": "0x4fd3ba0", "symbol": "fold", "component": "foundation", "dependency": "rust-core", "label": "ring clone fold, margin tier rows (40 bytes), copy 3"},
+  {"start": "0x5b455a0", "symbol": "Vec.*Clone.*clone", "component": "foundation", "dependency": "rust-alloc", "label": "Vec::clone, 72-byte order rows of the wire, with the capacity check"},
+  {"start": "0x23222c0", "symbol": "Vec.*Clone.*clone", "component": "foundation", "dependency": "rust-alloc", "label": "Vec::clone, 72-byte order rows of the wire, without the capacity check"},
+  {"start": "0x561ad60", "symbol": ".", "component": "foundation", "dependency": "rust-core", "label": "row closure of a ring clone, (order id, untriggered order)"},
+  {"start": "0x50f2fd0", "symbol": "try_fold", "component": "foundation", "dependency": "rust-core", "label": "ring clone try_fold, (order id, untriggered order)"},
+  {"start": "0x561e9f0", "symbol": ".", "component": "foundation", "dependency": "rust-core", "label": "row closure of a ring clone, (validator L1 vote action, action tracker)"},
+  {"start": "0x50f6480", "symbol": "try_fold", "component": "foundation", "dependency": "rust-core", "label": "ring clone try_fold, (validator L1 vote action, action tracker)"},
+  {"start": "0x50f42e0", "symbol": "try_fold", "component": "foundation", "dependency": "rust-core", "label": "ring clone try_fold, state of the global vote action (optional quorum value, map of votes)"},
+  {"start": "0x583f080", "symbol": "VecDeque.*Clone.*clone", "component": "foundation", "dependency": "rust-alloc", "label": "VecDeque::clone, rows of 0xd0 bytes (row type is a stand-in)"}
+ ]
+}

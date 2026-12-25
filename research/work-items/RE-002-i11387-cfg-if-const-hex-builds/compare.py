@@ -10,7 +10,7 @@ RE-002-i11391-object-order). It counts when a function of #115 of 32 bytes or mo
 import collections
 import hashlib
 import json
-from multiprocessing import Pool
+from multiprocessing import get_context
 from pathlib import Path
 import re
 import subprocess
@@ -34,7 +34,7 @@ def digest(item):
 def bodies(data):
     global DATA, TEXT
     DATA, TEXT = data, O.C.sections(data)['.text'][1:3]
-    with Pool(4) as pool:
+    with get_context('fork').Pool(4) as pool:   # the workers read the globals; Python 3.14 no longer forks by default
         return pool.map(digest, [f for f in O.functions(data) if f[1] >= MIN], chunksize=500)
 
 

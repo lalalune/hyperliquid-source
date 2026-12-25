@@ -124,6 +124,12 @@ class Run(W.Run):
         st[USER_CELL] = int.from_bytes(address[:16], "little")
         st[USER_CELL + 0x10] = int.from_bytes(address[16:], "little")
 
+    def fill_cell(self, asked):
+        """`substitute` for a run whose memory already has the page of the cell."""
+        if asked in (ZERO, W.SPECIAL_USER):
+            cell, at = self.m.memory.locate(USER_CELL, 0x20)
+            cell[at:at + 0x1C] = OTHER + bytes(8)
+
     def state(self, c):
         mem = self.m.memory
         mem.put_bytes(EXCH, b"\0" * 0x4D00)

@@ -1,0 +1,177 @@
+{
+ "work_item": "RE-012-i3927-fx-key-map",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "5fc2b1ea23382e5d680e4ef41d62a81d4ef1353abad78889fb25eb354738e2b7",
+ "records": [
+  {
+   "id": "node115-fx-key-map-4ef8240",
+   "key": "insert",
+   "label": "HashMap::insert, 32-byte key, u64 value, rustc-hash 2.1.0 (0x4ef8240)",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "start": 82805312,
+   "end": 82805821,
+   "compiled_symbol": "_ZN3map3putE",
+   "source_offset": 0,
+   "length": 509,
+   "source_body_sha256": "f798d33c1547fb9ac3a978a2e26497e77c87e10c8bf785853619d8c0c828b22f",
+   "target_body_sha256": "b0704608ecaf85de481bef93f6338f7ceb6c561b0436453a0dd0f0b862830195",
+   "raw_equal_bytes": 501,
+   "relocation_bytes": 8,
+   "relocations": [
+    {
+     "offset": 394,
+     "kind": 2,
+     "addend": -5,
+     "width": 4
+    },
+    {
+     "offset": 470,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 394,
+     "symbol": ".LCPI2_0",
+     "destination": "450790"
+    },
+    {
+     "offset": 470,
+     "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehashE",
+     "destination": "4efb270"
+    }
+   ]
+  },
+  {
+   "id": "node115-fx-key-map-4ef8e20",
+   "key": "remove",
+   "label": "HashMap::remove, 32-byte key, u64 value, rustc-hash 2.1.0 (0x4ef8e20)",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "start": 82808352,
+   "end": 82808766,
+   "compiled_symbol": "_ZN3map4takeE",
+   "source_offset": 509,
+   "length": 414,
+   "source_body_sha256": "b12e739549506eb5e5aeb78a912172f1ee6366497156b1fca74a0c2555998784",
+   "target_body_sha256": "b12e739549506eb5e5aeb78a912172f1ee6366497156b1fca74a0c2555998784",
+   "raw_equal_bytes": 414,
+   "relocation_bytes": 0,
+   "relocations": [],
+   "sites": []
+  },
+  {
+   "id": "node115-fx-key-map-4efb270",
+   "key": "reserve",
+   "label": "RawTable::reserve_rehash, 32-byte key, u64 value, rustc-hash 2.1.0 (0x4efb270)",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "start": 82817648,
+   "end": 82819098,
+   "compiled_symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehashE",
+   "source_offset": 923,
+   "length": 1450,
+   "source_body_sha256": "7d040b8c0bfc79b8461bec53885042fef9182752440634dab8375d158eff9b83",
+   "target_body_sha256": "4f098b934afce273b8e84f63e8c8b6363a52cde2816787a394fd52cae3fb8c37",
+   "raw_equal_bytes": 1418,
+   "relocation_bytes": 32,
+   "relocations": [
+    {
+     "offset": 105,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 609,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 694,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 750,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1398,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1418,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1425,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1436,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 105,
+     "symbol": "_ZN9hashbrown3raw13RawTableInner22fallible_with_capacityE",
+     "destination": "4ef94a0"
+    },
+    {
+     "offset": 609,
+     "symbol": ".LCPI3_0",
+     "destination": "454f80"
+    },
+    {
+     "offset": 694,
+     "symbol": ".LCPI3_0",
+     "destination": "454f80"
+    },
+    {
+     "offset": 750,
+     "symbol": "memmove",
+     "destination": "64df568"
+    },
+    {
+     "offset": 1398,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1418,
+     "symbol": "anon.0",
+     "destination": "49bd80"
+    },
+    {
+     "offset": 1425,
+     "symbol": "anon.2",
+     "destination": "641cc98"
+    },
+    {
+     "offset": 1436,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+     "destination": "1680e80"
+    }
+   ]
+  }
+ ]
+}

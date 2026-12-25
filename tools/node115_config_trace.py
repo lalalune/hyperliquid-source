@@ -83,7 +83,7 @@ class Image:
 
     def offset(self, address, size):
         require(type(address) is int and type(size) is int and address >= 0 and size > 0 and address + size <= 1 << 64, 'invalid byte range')
-        matches = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2 and
+        matches = [s for s in self.sections if s['type'] != 8 and s.get('flags', 2) & 2 and
                    s['address'] <= address and address + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'byte range has no unique file-backed section')
         return matches[0]['offset'] + address - matches[0]['address']

@@ -1,0 +1,11 @@
+[package]
+name = "server"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[lib]
+path = "lib.rs"
+[dependencies]
+parking_lot = "=0.12.3"
+tiny-keccak = { version = "=2.0.2", features = ["keccak"] }

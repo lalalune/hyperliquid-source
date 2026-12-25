@@ -24,7 +24,7 @@ PACKET = (Path(__file__).resolve().parents[1]
 
 
 def section(name='.text', address=0x1000, size=0x100, offset=0x200, typ=1):
-    return {'name': name, 'type': typ, 'flags': 0, 'address': address,
+    return {'name': name, 'type': typ, 'flags': 2, 'address': address,
             'offset': offset, 'size': size}
 
 

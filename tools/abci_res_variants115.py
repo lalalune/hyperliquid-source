@@ -253,7 +253,7 @@ class Image:
         _require_fields(self, "data", "sections")
         require(type(va) is int and type(size) is int and va >= 0 and size > 0,
                 'invalid virtual address or size')
-        matches = [s for s in self.sections if s['type'] != 8 and s['flags'] & 2
+        matches = [s for s in self.sections if s['type'] != 8 and s.get('flags', 2) & 2
                    and s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'range is not uniquely file-backed and allocated')
         s = matches[0]

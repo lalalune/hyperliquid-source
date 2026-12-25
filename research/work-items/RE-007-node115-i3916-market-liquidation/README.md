@@ -75,5 +75,4 @@ Controls (`offline.log`):
 - 794 of the 921 instructions of the loop and 321 of the 473 of `0x2bf8d70` are reached. The rest is mostly lazy cells, tracing and unwinding.
 - The fill at the mark and the cash from a check are stand-ins. A real one has the book's prices, fees, and linked orders (`RE-010-i3919-linked-cancel`).
 - The accounts' positions are in the small form of the map; the B-tree form is not run here.
-- Nothing in `src/exchange` calls the function yet: the crate's `Exchange` does not hold a `PerpClearinghouseState`. Next step: an
-  adapter between the `PerpDexClearinghouse` row and that type.
+- `Exchange::risk_step` calls the function (`RE-007-node115-i3916-risk-step-whole`).

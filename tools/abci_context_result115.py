@@ -304,7 +304,7 @@ def file_mapping(sec_rows, va, size, executable=False):
                 or _exact_field(s, key) < 0
                 for key in ('type', 'flags', 'address', 'size')):
             raise ValueError('invalid address or length')
-    matches = [s for s in sec_rows if s['type'] != 8 and s['flags'] & 2
+    matches = [s for s in sec_rows if s['type'] != 8 and s.get('flags', 2) & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:

@@ -7,11 +7,13 @@
 //! position, child vaults or loans has no value here, and then both refuse.
 
 use std::collections::BTreeMap;
+use std::hash::{BuildHasher, RandomState};
+use std::sync::LazyLock;
 
 use info_api::response::extended::LeadingVaultEntry;
 use info_api::response::web_data::{
     WebData2Nested, WebData2Reply, WebData3PerpDexState, WebData3Reply, WebData3UserState, WebUserRow,
-    WebUserTables, web_data2_open_order_limit,
+    WebUserTables, is_replaced_user, web_data2_open_order_limit,
 };
 
 use super::deployed_dexs::at_open_interest_cap;
@@ -19,21 +21,31 @@ use crate::engine::NodeEngine;
 use crate::perp_deploy::Deployment;
 use crate::perp_ledger::PerpLedger;
 
+/// The user whose state the replies show. `0x4230ba0` draws 20 random bytes once per process, and
+/// that user, who holds nothing, is read in place of the two replaced ones (`replaced_user.tsv`).
+fn state_user(user: &[u8; 20]) -> [u8; 20] {
+    static STAND_IN: LazyLock<[u8; 20]> = LazyLock::new(|| {
+        let random = RandomState::new();
+        std::array::from_fn(|i| random.hash_one(i) as u8)
+    });
+    if is_replaced_user(user) { *STAND_IN } else { *user }
+}
+
+/// `user` is that of the request, which the reply names.
 fn user_state(eng: &NodeEngine, user: &[u8; 20]) -> Result<WebData3UserState, &'static str> {
-    let ledger_cents = eng.cum_ledger_cents(user).ok_or("moves of this user from before the ledger was kept")?;
+    let key = &state_user(user);
+    let ledger_cents = eng.cum_ledger_cents(key).ok_or("moves of this user from before the ledger was kept")?;
     // Accounts have no class here, and no vote can set the two switches.
     let row = WebUserRow { ledger_cents, account_class: 0 };
     let tables = WebUserTables {
         time_ms: eng.exchange_time_ms().try_into().map_err(|_| "block time out of range")?,
-        agents: eng.main_agent(user).map(|agent| (*user, agent)).into_iter().collect(),
-        spot_dusting_opt_outs: eng.opted_out_of_spot_dusting(user).then_some(*user).into_iter().collect(),
-        users: BTreeMap::from([(*user, row)]),
-        vaults: eng.is_vault(user).then_some(*user).into_iter().collect(),
-        // Anyone else, who has no rows in these tables.
-        placeholder_user: user.map(|byte| !byte),
+        agents: eng.main_agent(key).map(|agent| (*key, agent)).into_iter().collect(),
+        spot_dusting_opt_outs: eng.opted_out_of_spot_dusting(key).then_some(*key).into_iter().collect(),
+        users: BTreeMap::from([(*key, row)]),
+        vaults: eng.is_vault(key).then_some(*key).into_iter().collect(),
         ..WebUserTables::default()
     };
-    Ok(tables.user_state(*user))
+    Ok(WebData3UserState { user: *user, ..tables.user_state(*key) })
 }
 
 /// One row per DEX. Main uses the set from `GlobalVote::l` (RE-010-i3919-cap-markets-vote).
@@ -41,7 +53,7 @@ fn user_state(eng: &NodeEngine, user: &[u8; 20]) -> Result<WebData3UserState, &'
 /// its assets are tested without open interest (RE-012-i11361-capped-perps).
 pub(super) fn web_data3(eng: &NodeEngine, user: &[u8; 20]) -> Result<String, &'static str> {
     // `0x2b80e80` gives vaults to the first DEX only.
-    let (leading_vaults, total_vault_equity) = eng.web_data_vaults(user)?;
+    let (leading_vaults, total_vault_equity) = eng.web_data_vaults(&state_user(user))?;
     let perps_at_open_interest_cap = super::main_capped_perps(eng.perps()).ok_or("unknown capped market")?;
     let mut perp_dex_states =
         vec![WebData3PerpDexState { total_vault_equity, perps_at_open_interest_cap, leading_vaults }];
@@ -56,6 +68,7 @@ pub(super) fn web_data3(eng: &NodeEngine, user: &[u8; 20]) -> Result<String, &'s
 /// `0x2b7d0a0` reads the first DEX only: created ones do not change the reply.
 pub(super) fn web_data2(eng: &NodeEngine, user: &[u8; 20]) -> Result<String, String> {
     let state = user_state(eng, user)?;
+    let user = &state_user(user);
     if eng.has_twaps() {
         return Err("a user with TWAP orders is not answered".into());
     }
@@ -183,7 +196,7 @@ mod tests {
             perps
         }
 
-        fn spot(&self) -> String {
+        fn spot(&self, user: [u8; 20]) -> String {
             let tokens: Vec<_> = self
                 .tokens
                 .iter()
@@ -196,7 +209,9 @@ mod tests {
             let balances = self.balances.iter().map(|&(token, total, hold, entry_ntl)| {
                 (token, SpotBalance { total, hold, entry_ntl })
             });
-            crate::spot_state::json(&tokens, balances).unwrap()
+            let mut spot = SpotClearinghouse::new();
+            spot.user_states.insert(user, balances.collect());
+            crate::spot_state::json(&tokens, spot.user_balances(&state_user(&user))).unwrap()
         }
     }
 
@@ -210,9 +225,9 @@ mod tests {
                 continue;
             }
             let user = bytes(&vector.user);
-            let (perps, spot) = (vector.perps(user), vector.spot());
+            let (perps, spot, key) = (vector.perps(user), vector.spot(user), state_user(&user));
             let state = WebUserTables { time_ms: TIME as i64, ..Default::default() }.user_state(user);
-            let nested = crate::clearinghouse_state::json(&perps, &user, "", TIME).expect(&vector.name);
+            let nested = crate::clearinghouse_state::json(&perps, &key, "", TIME).expect(&vector.name);
             let (head, rest) = vector.body.split_once(r#","leadingVaults""#).unwrap();
             assert_eq!(format!(r#"{{"clearinghouseState":{nested}"#), head, "{}", vector.name);
             match rest.split_once(r#","spotState":"#) {
@@ -220,7 +235,7 @@ mod tests {
                 None => assert_eq!(spot, NO_SPOT_STATE, "{}", vector.name),
             }
             if vector.tables.is_empty() {
-                assert_eq!(json(&perps, &user, &state, "[]", &spot, Default::default(), TIME).unwrap(), vector.body, "{}", vector.name);
+                assert_eq!(json(&perps, &key, &state, "[]", &spot, Default::default(), TIME).unwrap(), vector.body, "{}", vector.name);
                 whole += 1;
             }
             positions += vector.positions.len();
@@ -301,7 +316,8 @@ mod tests {
                     ..Default::default()
                 });
             }
-            let (leads, total) = vaults.web_data(&user, &perps, &spot).expect(&vector.name);
+            let key = state_user(&user);
+            let (leads, total) = vaults.web_data(&key, &perps, &spot).expect(&vector.name);
             leading += leads.len();
             deposits += usize::from(total != 0.0);
 
@@ -312,7 +328,7 @@ mod tests {
             };
             let user_state = tables.user_state(user);
             perps.markets.clear();
-            let reply = json(&perps, &user, &user_state, "[]", NO_SPOT_STATE, (leads.clone(), total), TIME);
+            let reply = json(&perps, &key, &user_state, "[]", NO_SPOT_STATE, (leads.clone(), total), TIME);
             assert_eq!(reply.unwrap(), vector.web_data2, "{}", vector.name);
             let first =
                 WebData3PerpDexState { leading_vaults: leads, total_vault_equity: total, ..Default::default() };

@@ -251,6 +251,10 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x63 and not w:
             raise Reject('movsxd without REX.W at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            # LEA r64, m has no register form: mod == 3 is #UD
+            # (48 8d c0), and ea() cannot take a register operand.
+            raise Reject('lea with register source at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -507,6 +511,10 @@ class Machine:
             elif op == 'movd':
                 self.xmm[ins.reg] = self.get(ins.rm, ins.size)
             elif op == 'pcmpeqb':
+                # 66 0f 74 PCMPEQB xmm, xmm/m128: a legacy-SSE
+                # m128 source must be 16-byte aligned or #GP.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned pcmpeqb m128 source at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
                 for k in range(16):
@@ -514,6 +522,10 @@ class Machine:
                         r |= 0xff << (8 * k)
                 self.xmm[ins.reg] = r
             elif op == 'pand':
+                # 66 0f db PAND xmm, xmm/m128: same m128
+                # 16-byte alignment requirement as PCMPEQB.
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned pand m128 source at 0x%x' % pc)
                 self.xmm[ins.reg] &= self.xget(ins.rm)
             elif op == 'pmovmskb':
                 v = self.xmm[ins.rm[1]]

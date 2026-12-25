@@ -1,0 +1,13 @@
+[package]
+name = "cons"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "../base" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+
+[features]
+model = []

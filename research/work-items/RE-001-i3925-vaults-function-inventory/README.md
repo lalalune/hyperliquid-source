@@ -35,14 +35,24 @@ Result
 | Universe | 307 | |
 | **vaults** | **235** | **355,038** |
 | raw-equal window | 187 | 268,056 |
-| equal outside relocation fields only | 45 | 74,545 |
+| equal outside relocation fields only | 48 | 86,982 |
 | registered with different extents | 0 | 0 |
-| not compared | 3 | 12,437 |
+| not compared | 0 | 0 |
 
 The rule selected 207 ledger rows, 20 registrations and eight explicit decisions.
 The remaining 72 rows break down into 60 action-wire, five dependency, three
 sysroot:core, two orderbook, one exchange and one dex-registry. Some raw-equal
 windows include fields placed from values decoded out of #115.
+
+Revision 5 (after main 846c0591d7)
+----------------------------------
+
+The last three uncompared functions have windows: `0x44a97b0`
+([distribute](../RE-001-i3925-vaults-distribute-match/README.md)), `0x44ad9e0`
+([add_deposit](../RE-001-node115-vaults-add-deposit/README.md)) and `0x44af2f0`
+([settlement](../RE-001-i3925-vaults-share-split-match/README.md)). All 235 functions are compared. With the
+exclusions of revision 4 the progress counts are 187 raw plus 46 relocation-only. The
+[closing audit](../RE-001-i3925-vaults-closing-audit/README.md) lists the evidence beyond code. The identity gate stays open.
 
 Revision 4 (RE-007 #3920, base e3edefce1c)
 ------------------------------------------
@@ -129,7 +139,7 @@ Limits
   it is registered.
 - 0x3694920, 0x44fa140 and 0x44fa1f0 enter through the owners table only (one caller / one mapped inventory): leads.
 - ChildVaults serializers 0x27690d0 0x53cde80 keep their registered vaults owner; the ledger leaves them `action-wire?`.
-- Revision 2 listed 11 uncompared (seven core bodies, 0x3feb630 and three owners-table leads); after revision 3 three remain, 0x44a97b0 0x44ad9e0 0x44af2f0.
+- Revision 2 listed 11 uncompared (seven core bodies, 0x3feb630 and three owners-table leads); after revision 3 three remained, 0x44a97b0 0x44ad9e0 0x44af2f0; revision 5 has none.
 
 Reproduce
 ---------

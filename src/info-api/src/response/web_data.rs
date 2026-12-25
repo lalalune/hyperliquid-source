@@ -195,6 +195,12 @@ const REPLACED_USER: [u8; 20] = [
     0x94, 0xe5, 0x90, 0xee,
 ];
 
+/// The users that `0x2b7d0a0`, `0x2b807f0` and `0x2b80e80` replace by the user of the lazy cell
+/// `0x64fda20` before they look anything up. The reply still names the user of the request.
+pub fn is_replaced_user(user: &[u8; 20]) -> bool {
+    *user == [0; 20] || *user == REPLACED_USER
+}
+
 /// One row of the user table (exchange `+0x14d8`), as far as the web replies read it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct WebUserRow {
@@ -229,7 +235,7 @@ impl WebUserTables {
     /// The nine user fields of both replies. The reply names `user` even when another user is
     /// looked up (`0x2b80dea`).
     pub fn user_state(&self, user: [u8; 20]) -> WebData3UserState {
-        let key = if user == [0; 20] || user == REPLACED_USER {
+        let key = if is_replaced_user(&user) {
             self.placeholder_user
         } else {
             user

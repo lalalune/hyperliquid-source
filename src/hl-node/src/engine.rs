@@ -25,6 +25,7 @@ use clearinghouse::margin_user_state::MarginStateError;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouseError, SpotTokenSpec, TokenGenesis,
 };
+use evm::system_transactions::AlignedToken;
 use evm::system::{
     CoreWriterFrame, CoreWriterFrameError, EvmBlockKind, parse_core_writer_frame,
 };
@@ -81,7 +82,7 @@ use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::{DelegationState, StakingChain};
 use node115_staking::end_block::RewardCycle;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
-use node115_staking::validator_lifecycle::ValidatorLifecycleState;
+use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorLifecycleState};
 use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, category_required_stake,
     unit_stake_requirement,
@@ -107,7 +108,7 @@ use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
-use crate::staking_rewards;
+use crate::{staking_rewards, usd, usdc_check};
 
 #[cfg(test)]
 mod deployment_tests;
@@ -124,10 +125,13 @@ pub use evm_l1_effects::{
 };
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
+#[derive(Debug, PartialEq)]
 pub(crate) enum UserRole {
     Agent { user: [u8; 20] },
     Vault,
     SubAccount { master: [u8; 20] },
+    User,
+    Missing,
 }
 
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
@@ -1241,8 +1245,8 @@ impl NodeEngine {
     }
 
     /// Lookup order at 0x2b7cdb0. A vault match checks only its address.
-    /// None means that distinguishing user from missing still needs the
-    /// account map at +0x14d8, which this engine does not store.
+    /// The table of users at +0x14d8 comes last. See RE-012-i11361-user-table-role.
+    /// None if this engine cannot tell whether #115 has a row for the address.
     pub(crate) fn user_role(&self, address: &[u8; 20]) -> Option<UserRole> {
         if let Some(user) = self.agent_owner(address) {
             return Some(UserRole::Agent { user });
@@ -1250,7 +1254,37 @@ impl NodeEngine {
         if self.ledgers.vaults.get(address).is_some() {
             return Some(UserRole::Vault);
         }
-        self.ledgers.sub_accounts.owner(address).map(|master| UserRole::SubAccount { master })
+        if let Some(master) = self.ledgers.sub_accounts.owner(address) {
+            return Some(UserRole::SubAccount { master });
+        }
+        // The mark of an unpaid account is a byte of its row.
+        if self.ledgers.l1_validators.unpaid.contains(address) {
+            return Some(UserRole::User);
+        }
+        match self.ledgers.coverage.has_row(&self.ledgers.claims, &self.ledgers.replay, address)? {
+            true => Some(UserRole::User),
+            false => (!self.ledgers.perps.markets.is_empty() && !self.is_mentioned(address)).then_some(UserRole::Missing),
+        }
+    }
+
+    /// Whether this node knows `address` from something that it can have got without a recorded row: a
+    /// genesis payout, a fee share, stake, the work of a validator, or a credit from the EVM.
+    fn is_mentioned(&self, address: &[u8; 20]) -> bool {
+        let Ledgers { perps, spot, validators, .. } = &self.ledgers;
+        let signs = |(owner, row): (&[u8; 20], &RegisteredValidator)| owner == address || row.profile.signer == *address;
+        perps.balances.contains_key(address)
+            || spot.user_states.contains_key(address)
+            || perps.leverages.range((*address, 0)..=(*address, u64::MAX)).next().is_some()
+            || perps.reserved_margin(address) != 0
+            || self.delegator_wei(address) != [0; 4]
+            || self.ledgers.l1_validators.mentions(address)
+            || validators.validators.iter().any(signs)
+            || self.ledgers.collected_builder_fees.contains_key(address)
+            || self.ledgers.evm.account(address).is_some()
+            || *address == [0x22; 20]
+            || *address == [0xff; 20]
+            || crate::usd::is_token_system(address)
+            || crate::usd::exempt(address)
     }
 
     pub fn named_agents(&self, owner: &[u8; 20]) -> Vec<crate::agents::NamedAgent> {
@@ -2488,6 +2522,11 @@ impl NodeEngine {
         if let Some(state) = &self.ledgers.l1_to_evm {
             system.native.extend_from_slice(&state.native);
             system.erc20.extend_from_slice(&state.erc20);
+            for (&token, row) in &state.aligned {
+                let evm_contract = state.contracts.get(&(token as usize)).map(|contract| contract.address);
+                let row = AlignedToken { reserve: row.reserve, erc20: row.erc20, evm_contract };
+                system.aligned.entry(token).or_insert(row);
+            }
         }
         let (output, ran) = evm::build_evm_block_from_pools(
             &mut self.ledgers.evm,
@@ -2521,13 +2560,6 @@ impl NodeEngine {
             if !state.is_due(kind == EvmBlockKind::Big, time_ms) {
                 continue;
             }
-            // `0x2c70160` compares the USDC of both sides after each block. The check fails at once
-            // if the contract has other decimals, which stops USDC.
-            match state.contracts.get(&0).map(|contract| contract.extra_decimals) {
-                None => {}
-                Some(-2) => return Err(refused("the check of USDC after a block of the EVM is not implemented".into())),
-                Some(_) => state.usdc_stopped = true,
-            }
             let cfg = evm::ExecutorConfig { chain_id: 996 + self.chain as u64, ..Default::default() };
             self.build_evm_block_from_pools(
                 kind,
@@ -2539,9 +2571,38 @@ impl NodeEngine {
                 &|_, _| false,
                 &mut Vec::new(),
             )
-            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?;
+            .and_then(|(output, _)| self.settle_evm_block(output.l1_effects))
+            .map_err(|err| refused(format!("a block of the EVM failed: {err:?}")))?
+            .map_err(refused)?;
         }
         Ok(())
+    }
+
+    /// `0x2c71250`: compare the USDC of both sides after a block of the EVM, and take what the block
+    /// sends to the L1.
+    fn settle_evm_block(&mut self, effects: Vec<evm::L1Effect>) -> Result<Result<(), String>, evm::ExecError> {
+        let Ledgers { l1_to_evm: Some(state), spot, evm, .. } = &mut self.ledgers else {
+            return Ok(Ok(()));
+        };
+        let native = block_actions::native_token(spot) == Some(0);
+        let system = if native { usd::NATIVE_SYSTEM } else { usd::prefixed(0x20, 0) };
+        let held = spot.user_states.get(&system).and_then(|user| user.get(&0)).map_or(0, |balance| balance.total);
+        let mut actions = false;
+        let mut sends = Vec::new();
+        for effect in effects {
+            match effect {
+                evm::L1Effect::Deposit { record, .. } => sends.push(record),
+                evm::L1Effect::CoreWriterAction { .. } => actions = true,
+            }
+        }
+        // hl-node has no `action_delayer`, whose sends #115 takes off as well.
+        let comparison = state.compare_usdc(evm, self.chain as u8, held, usdc_check::sent_usdc(&sends), 0)?;
+        state.settle_usdc(comparison, &mut sends);
+        // Only transactions from the pools can do this, and hl-node has none.
+        if actions || !sends.is_empty() {
+            return Ok(Err("what a block of the EVM does on the L1 is not implemented".into()));
+        }
+        Ok(Ok(()))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -3640,6 +3701,9 @@ impl ConsensusHook for StrictConsensusHook {
 
 #[cfg(test)]
 mod leading_vaults_tests;
+
+#[cfg(test)]
+mod replaced_user_tests;
 
 #[cfg(test)]
 mod user_vault_equities_tests;

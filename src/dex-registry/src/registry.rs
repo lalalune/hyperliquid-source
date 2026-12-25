@@ -1171,6 +1171,26 @@ impl<C> DexRegistry<C> {
         construct: impl FnOnce(Pdi, u64, &Hip3Schema) -> (Pdi, NewPair<C>),
         asset: &mut A,
     ) -> Result<Pdi, RegistrationError<A::Error>> {
+        self.register_with_assets(
+            registration,
+            name,
+            creation,
+            construct,
+            std::slice::from_mut(asset),
+        )
+    }
+
+    /// The same with several assets for one new pair, as `0x2c44c50` does for
+    /// raw 16 (`migrateDexQuoteToken`): the pair is private until the last
+    /// asset step has succeeded. An existing pair takes one asset.
+    pub fn register_with_assets<'a, A: RegistrationAssetStep<C>>(
+        &mut self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>, Option<Address>),
+        construct: impl FnOnce(Pdi, u64, &Hip3Schema) -> (Pdi, NewPair<C>),
+        assets: &mut [A],
+    ) -> Result<Pdi, RegistrationError<A::Error>> {
         use RegistrationError::{Asset, Registry, StalePdi};
 
         let prepared = self
@@ -1191,9 +1211,13 @@ impl<C> DexRegistry<C> {
         };
         let mut staged = match prepared {
             PreparedRegistration::Existing(pdi) => {
-                let selected = self.get(pdi).map_err(Registry)?;
-                let checked = asset.check_slot(selected, main).map_err(Asset)?;
-                apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;
+                debug_assert_eq!(assets.len(), 1);
+                for asset in assets {
+                    let main = &self.get(Pdi::MAIN).map_err(Registry)?.clearinghouse;
+                    let selected = self.get(pdi).map_err(Registry)?;
+                    let checked = asset.check_slot(selected, main).map_err(Asset)?;
+                    apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;
+                }
                 return Ok(pdi);
             }
             PreparedRegistration::New {
@@ -1217,8 +1241,10 @@ impl<C> DexRegistry<C> {
                 }
             }
         };
-        let checked = asset.check_slot(&staged, main).map_err(Asset)?;
-        apply(asset, &mut staged, checked)?;
+        for asset in assets {
+            let checked = asset.check_slot(&staged, main).map_err(Asset)?;
+            apply(asset, &mut staged, checked)?;
+        }
         let pdi = staged.pdi;
         if pdi.0 != self.len() {
             return Err(StalePdi);

@@ -394,7 +394,7 @@ def mapping(secs, address, size):
     _exact_section_rows(secs)
     if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
         raise ValueError('invalid file-backed address range')
-    matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['size'] > 0
+    matches = [s for s in secs if s['type'] != 8 and s.get('flags', 2) & 2 and s['size'] > 0
                and s['address'] <= address and address + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('address range lacks a unique file-backed allocated section')

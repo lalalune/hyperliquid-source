@@ -276,7 +276,7 @@ def read(data, va, n):
     if type(data) is not bytes or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
     for s in sections(data):
-        if (s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va
+        if (s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                 and va + n <= s['address'] + s['size']):
             return data[s['offset'] + va - s['address']:
                         s['offset'] + va - s['address'] + n]
@@ -584,7 +584,7 @@ def reference_census(data, rel, fdes):
 
     raw_hits = []
     for s in sections(data):
-        if s['type'] == 8 or not (s['flags'] & 0x2):
+        if s['type'] == 8 or not (s.get('flags', 2) & 2):
             continue
         if s['name'] == '.text' or s['name'].startswith('.rela'):
             continue

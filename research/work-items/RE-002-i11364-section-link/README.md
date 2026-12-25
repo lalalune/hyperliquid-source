@@ -29,11 +29,11 @@ the node's own bytes. By origin, at the time of writing ([summary.json](summary.
 | --- | ---: |
 | Written by the linker: header and search table | 1,082,516 |
 | Written by the linker: CIE pointers, function starts, table addresses, personalities, type entries | 1,293,260 |
-| Compiler output registered in data windows: FDEs and tables | 7,900,010 |
+| Compiler output registered in data windows: FDEs and tables | 8,147,269 |
 | Compiler output: common records without their personality pointers, zero bytes after Rust tables | 115,749 |
 | Zero word at the end, and zero bytes between C++ tables | 421 |
-| **Placeholder from the node, not evidence:** FDEs | 705,860 |
-| **Placeholder:** tables of functions | 571,908 |
+| **Placeholder from the node, not evidence:** FDEs | 551,056 |
+| **Placeholder:** tables of functions | 479,453 |
 | **Placeholder:** tables that no FDE names | 116,840 |
 
 ## What the input takes from the node
@@ -89,6 +89,6 @@ python3 -m unittest tests.test_unwind_section_link_11364
 
 ## Remaining
 
-- 1.39 MB of placeholders: compiler output for these records is the open work of #11364.
+- 1.15 MB of placeholders: compiler output for these records is the open work of #11364.
 - RE-002-i11364-elf-layout-data-w1-lsda and new imports through RE-002-node115-unwind-data-windows take the zero bytes of rule 1
   with the table. Table windows of other packets still end at the last table byte.

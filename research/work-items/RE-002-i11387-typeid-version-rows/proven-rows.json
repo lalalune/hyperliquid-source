@@ -13,6 +13,17 @@
    "function": "0x14c5900"
   }
  },
+ "axum-core": {
+  "version": "0.3.4",
+  "features": [],
+  "metadata": "c202e2340915aada",
+  "constants": 1,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
+  }
+ },
  "bytes": {
   "version": "1.11.1",
   "features": [
@@ -21,7 +32,7 @@
    "std"
   ],
   "metadata": "fa47fcd8d0f8bca3",
-  "constants": 12,
+  "constants": 21,
   "example": {
    "type": "anyhow::error::ErrorImpl<http::error::Error>",
    "typeid": "61ceb25c1a170d2faa3ca558f5bd1358",
@@ -54,6 +65,34 @@
    "function": "0x14c5900"
   }
  },
+ "crossbeam-deque": {
+  "version": "0.8.5",
+  "features": [
+   "default",
+   "std"
+  ],
+  "metadata": "d21232aad9753d60",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "crossbeam-epoch": {
+  "version": "0.9.20",
+  "features": [
+   "alloc",
+   "std"
+  ],
+  "metadata": "ab605a79ce72a7a7",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
  "form_urlencoded": {
   "version": "1.2.1",
   "features": [
@@ -69,15 +108,145 @@
    "function": "0x14c5920"
   }
  },
+ "futures-channel": {
+  "version": "0.3.31",
+  "features": [
+   "alloc",
+   "default",
+   "futures-sink",
+   "sink",
+   "std"
+  ],
+  "metadata": "295e4e323176880b",
+  "constants": 8,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
+  }
+ },
+ "futures-core": {
+  "version": "0.3.31",
+  "features": [
+   "alloc",
+   "default",
+   "std"
+  ],
+  "metadata": "7be331fb1f39cf9a",
+  "constants": 8,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
+  }
+ },
+ "futures-util": {
+  "version": "0.3.31",
+  "features": [
+   "alloc",
+   "async-await",
+   "async-await-macro",
+   "channel",
+   "default",
+   "futures-channel",
+   "futures-io",
+   "futures-macro",
+   "futures-sink",
+   "io",
+   "memchr",
+   "sink",
+   "slab",
+   "std"
+  ],
+  "metadata": "9003ffaf36594312",
+  "constants": 8,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
+  }
+ },
+ "h2": {
+  "version": "0.3.26",
+  "features": [],
+  "metadata": "82ad4759a093441a",
+  "constants": 6,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "hashbrown-0.15.2": {
+  "version": "0.15.2",
+  "features": [
+   "allocator-api2",
+   "inline-more"
+  ],
+  "metadata": "abe35cd66004805d",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
  "http-0.2.12": {
   "version": "0.2.12",
   "features": [],
   "metadata": "635df6f9d13670e4",
-  "constants": 10,
+  "constants": 17,
   "example": {
    "type": "anyhow::error::ErrorImpl<http::error::Error>",
    "typeid": "61ceb25c1a170d2faa3ca558f5bd1358",
    "function": "0x16cff30"
+  }
+ },
+ "httparse": {
+  "version": "1.9.4",
+  "features": [
+   "default",
+   "std"
+  ],
+  "metadata": "6f233c665c7832a8",
+  "constants": 4,
+  "example": {
+   "type": "hyper::error::Error",
+   "typeid": "fbc2db212ef3eb393d065d97fe6b7321",
+   "function": "0x2cac720"
+  }
+ },
+ "httpdate": {
+  "version": "1.0.3",
+  "features": [],
+  "metadata": "eec96208ae63c6f7",
+  "constants": 4,
+  "example": {
+   "type": "hyper::error::Error",
+   "typeid": "fbc2db212ef3eb393d065d97fe6b7321",
+   "function": "0x2cac720"
+  }
+ },
+ "hyper": {
+  "version": "0.14.29",
+  "features": [
+   "client",
+   "default",
+   "h2",
+   "http1",
+   "http2",
+   "runtime",
+   "server",
+   "socket2",
+   "stream",
+   "tcp"
+  ],
+  "metadata": "3e2ce94a3159ca53",
+  "constants": 3,
+  "example": {
+   "type": "hyper::error::Error",
+   "typeid": "fbc2db212ef3eb393d065d97fe6b7321",
+   "function": "0x2cac720"
   }
  },
  "iana-time-zone": {
@@ -146,15 +315,42 @@
    "function": "0x14c5920"
   }
  },
+ "indexmap": {
+  "version": "2.10.0",
+  "features": [
+   "default",
+   "rayon",
+   "serde",
+   "std"
+  ],
+  "metadata": "f9e0a6a35e4639d6",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
  "itoa": {
   "version": "1.0.11",
   "features": [],
   "metadata": "66c2f48bb41463b0",
-  "constants": 10,
+  "constants": 20,
   "example": {
    "type": "anyhow::error::ErrorImpl<http::error::Error>",
    "typeid": "61ceb25c1a170d2faa3ca558f5bd1358",
    "function": "0x16cff30"
+  }
+ },
+ "jsonrpsee-types": {
+  "version": "0.26.0",
+  "features": [],
+  "metadata": "820af0f99e5da5b0",
+  "constants": 1,
+  "example": {
+   "type": "jsonrpsee_types::error::ErrorObject",
+   "typeid": "67ca9ee6b1fdc2c5df25dc7b1896b99d",
+   "function": "0x16bb5d0"
   }
  },
  "lz4_flex": {
@@ -175,6 +371,32 @@
    "function": "0x4775350"
   }
  },
+ "memchr": {
+  "version": "2.7.4",
+  "features": [
+   "alloc",
+   "default",
+   "std"
+  ],
+  "metadata": "8202484af4fe6a33",
+  "constants": 11,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
+  }
+ },
+ "mime": {
+  "version": "0.3.17",
+  "features": [],
+  "metadata": "b940a2835760537d",
+  "constants": 1,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
+  }
+ },
  "mio": {
   "version": "1.2.2",
   "features": [
@@ -183,11 +405,22 @@
    "os-poll"
   ],
   "metadata": "a82e09dfa034912c",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "native-tls": {
+  "version": "0.2.12",
+  "features": [],
+  "metadata": "c1ab9c6d8f0679c3",
   "constants": 2,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+   "typeid": "95a727f1d3d72f57e8275279f5bf1507",
+   "function": "0x15e0e50"
   }
  },
  "once_cell": {
@@ -201,11 +434,11 @@
    "std"
   ],
   "metadata": "2cfc4ccaadc8a52a",
-  "constants": 3,
+  "constants": 10,
   "example": {
-   "type": "openssl::error::ErrorStack",
-   "typeid": "755129b01e352aeab469aa9702d6dfe8",
-   "function": "0x14c5a30"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "openssl": {
@@ -214,22 +447,22 @@
    "default"
   ],
   "metadata": "b1e8e88583ccfadc",
-  "constants": 2,
+  "constants": 4,
   "example": {
-   "type": "openssl::error::ErrorStack",
-   "typeid": "755129b01e352aeab469aa9702d6dfe8",
-   "function": "0x14c5a30"
+   "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+   "typeid": "95a727f1d3d72f57e8275279f5bf1507",
+   "function": "0x15e0e50"
   }
  },
  "openssl-sys": {
   "version": "0.9.107",
   "features": [],
   "metadata": "d9a575ea720c708e",
-  "constants": 2,
+  "constants": 4,
   "example": {
-   "type": "openssl::error::ErrorStack",
-   "typeid": "755129b01e352aeab469aa9702d6dfe8",
-   "function": "0x14c5a30"
+   "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+   "typeid": "95a727f1d3d72f57e8275279f5bf1507",
+   "function": "0x15e0e50"
   }
  },
  "parking_lot": {
@@ -238,22 +471,22 @@
    "default"
   ],
   "metadata": "6beec0d8988738c1",
-  "constants": 2,
+  "constants": 9,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "parking_lot_core": {
   "version": "0.9.12",
   "features": [],
   "metadata": "fd7ccf88e1d6c43c",
-  "constants": 2,
+  "constants": 9,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "percent-encoding": {
@@ -269,6 +502,28 @@
    "type": "url::parser::ParseError",
    "typeid": "be949b4a9337bc77c8407c1844573a69",
    "function": "0x14c5920"
+  }
+ },
+ "rayon": {
+  "version": "1.10.0",
+  "features": [],
+  "metadata": "171f3bbcfed4c2c6",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "rayon-core": {
+  "version": "1.12.1",
+  "features": [],
+  "metadata": "c3f9f1cf832b75bf",
+  "constants": 9,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "rustc-hex": {
@@ -326,7 +581,7 @@
    "std"
   ],
   "metadata": "05d7a6094bcf8631",
-  "constants": 16,
+  "constants": 27,
   "example": {
    "type": "anyhow::error::ErrorImpl<chrono::format::ParseError>",
    "typeid": "5d26267ad82a650acd2f40c2fc7722d3",
@@ -342,11 +597,41 @@
    "std"
   ],
   "metadata": "7fa1a4361508c9be",
-  "constants": 18,
+  "constants": 30,
   "example": {
    "type": "anyhow::error::ErrorImpl<chrono::format::ParseError>",
    "typeid": "5d26267ad82a650acd2f40c2fc7722d3",
    "function": "0x14c5900"
+  }
+ },
+ "serde_json": {
+  "version": "1.0.151",
+  "features": [
+   "alloc",
+   "default",
+   "indexmap",
+   "preserve_order",
+   "raw_value",
+   "std",
+   "unbounded_depth"
+  ],
+  "metadata": "4564f208c6a7d1ac",
+  "constants": 3,
+  "example": {
+   "type": "jsonrpsee_types::error::ErrorObject",
+   "typeid": "67ca9ee6b1fdc2c5df25dc7b1896b99d",
+   "function": "0x16bb5d0"
+  }
+ },
+ "serde_path_to_error": {
+  "version": "0.1.16",
+  "features": [],
+  "metadata": "be6905caaf159db6",
+  "constants": 1,
+  "example": {
+   "type": "serde_path_to_error::Error<serde_json::error::Error>",
+   "typeid": "3375c13e8cedeebe0f6cabf1faefce81",
+   "function": "0x2cac740"
   }
  },
  "shlex-1.3.0": {
@@ -367,11 +652,25 @@
   "version": "1.4.2",
   "features": [],
   "metadata": "ee72455332eedd61",
-  "constants": 2,
+  "constants": 9,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "slab": {
+  "version": "0.4.9",
+  "features": [
+   "default",
+   "std"
+  ],
+  "metadata": "fcc855e8a3f31695",
+  "constants": 8,
+  "example": {
+   "type": "axum_core::error::Error",
+   "typeid": "a90891846a296a86e8235bb4a1ae857d",
+   "function": "0x2cac760"
   }
  },
  "smallvec": {
@@ -383,11 +682,11 @@
    "union"
   ],
   "metadata": "49c984d36476c838",
-  "constants": 3,
+  "constants": 10,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "socket2": {
@@ -396,11 +695,35 @@
    "all"
   ],
   "metadata": "0e80d0b6a2a2f7b2",
-  "constants": 2,
+  "constants": 9,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "socket2-0.4.10": {
+  "version": "0.4.10",
+  "features": [],
+  "metadata": "fcdf6e7456498f13",
+  "constants": 1,
+  "example": {
+   "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+   "typeid": "95a727f1d3d72f57e8275279f5bf1507",
+   "function": "0x15e0e50"
+  }
+ },
+ "socket2-0.5.7": {
+  "version": "0.5.7",
+  "features": [
+   "all"
+  ],
+  "metadata": "1097d10f09c4d73e",
+  "constants": 3,
+  "example": {
+   "type": "hyper::error::Error",
+   "typeid": "fbc2db212ef3eb393d065d97fe6b7321",
+   "function": "0x2cac720"
   }
  },
  "tokio": {
@@ -428,11 +751,40 @@
    "tokio-macros"
   ],
   "metadata": "5ee94ad16a6ba172",
-  "constants": 2,
+  "constants": 9,
   "example": {
-   "type": "tokio::runtime::task::error::JoinError",
-   "typeid": "c7ff6decdfe2cc78d15d3b43ab008231",
-   "function": "0x2e85720"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
+  }
+ },
+ "tokio-native-tls": {
+  "version": "0.3.1",
+  "features": [],
+  "metadata": "a048b92bc42da576",
+  "constants": 1,
+  "example": {
+   "type": "hyper_tls::client::ForceHttpsButUriNotHttps",
+   "typeid": "95a727f1d3d72f57e8275279f5bf1507",
+   "function": "0x15e0e50"
+  }
+ },
+ "tokio-util": {
+  "version": "0.7.11",
+  "features": [
+   "codec",
+   "default",
+   "futures-util",
+   "hashbrown",
+   "io",
+   "rt"
+  ],
+  "metadata": "421cf2b97e415b7c",
+  "constants": 7,
+  "example": {
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "tracing-core": {
@@ -442,11 +794,11 @@
    "std"
   ],
   "metadata": "af32733853156f17",
-  "constants": 1,
+  "constants": 7,
   "example": {
-   "type": "tracing_core::callsite::DefaultCallsite",
-   "typeid": "ebf4b2e9725e7cdd7fbf57da0630677f",
-   "function": "0x1454c20"
+   "type": "h2::error::Error",
+   "typeid": "fccaef4d219b50c2c30662e35728e033",
+   "function": "0x14c5a50"
   }
  },
  "url": {
@@ -461,6 +813,28 @@
    "type": "url::parser::ParseError",
    "typeid": "be949b4a9337bc77c8407c1844573a69",
    "function": "0x14c5920"
+  }
+ },
+ "want": {
+  "version": "0.3.1",
+  "features": [],
+  "metadata": "b7ec5320d2370c36",
+  "constants": 4,
+  "example": {
+   "type": "hyper::error::Error",
+   "typeid": "fbc2db212ef3eb393d065d97fe6b7321",
+   "function": "0x2cac720"
+  }
+ },
+ "zmij": {
+  "version": "1.0.23",
+  "features": [],
+  "metadata": "163fa7c5a90cf966",
+  "constants": 3,
+  "example": {
+   "type": "jsonrpsee_types::error::ErrorObject",
+   "typeid": "67ca9ee6b1fdc2c5df25dc7b1896b99d",
+   "function": "0x16bb5d0"
   }
  }
 }

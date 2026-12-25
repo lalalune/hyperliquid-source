@@ -176,11 +176,20 @@ class Machine(cpu.Machine):
             self.set_reg(cpu.RSP, sp)
             self.store(sp, 8, v)
             return
-        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 2 and data[insn.modrm] >> 6 == 3:
-            self.pc = here + insn.size                   # call reg
-            target = self.get((data[insn.modrm] & 7) | ((insn.rex & 1) << 3), 64)
-            if target is None:
-                cpu.fail(f"call through unknown register at {here:#x}")
+        if key == 0xFF and (data[insn.modrm] >> 3) & 7 == 2:
+            # FF /2 is CALL r/m64: memory forms (FF 10 call [rax],
+            # FF 50 08 call [rax+8]) are valid too; the shared
+            # evaluator only resolves the rip-relative slot form.
+            operand = self.operand(insn)
+            if operand[0] == "m" and operand[1] is None and operand[2] is None:
+                target = self.image.slots.get(operand[4])
+                if target is None:
+                    cpu.fail(f"call through unknown slot {operand[4]:#x} at {here:#x}")
+            else:
+                target = self.read(operand, 64)
+                if target is None:
+                    cpu.fail(f"indirect call through unknown target at {here:#x}")
+            self.pc = here + insn.size
             self.call(target, here)
             return
         if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and insn.wide16:
@@ -188,6 +197,11 @@ class Machine(cpu.Machine):
             reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
             operand = self.operand(insn)
             if key[1] == 0xD7:
+                # 66 0F D7 PMOVMSKB r32, xmm is register-only: a
+                # memory ModRM (mod != 3) is #UD, and operand[1]
+                # there is a base register, not an xmm index.
+                if operand[0] != "r":
+                    cpu.fail(f"pmovmskb memory form at {here:#x}")
                 src = self.xmm[operand[1]]
                 self.put(reg, 32, None if src is None else sum(((b >> 7) & 1) << i for i, b in enumerate(src)))
                 return
@@ -195,6 +209,10 @@ class Machine(cpu.Machine):
                 other = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
+                # Legacy SSE m128 sources (66 0F 74 PCMPEQB,
+                # 66 0F DB PAND) must be 16-byte aligned or #GP.
+                if at % 16:
+                    cpu.fail(f"unaligned m128 source at {here:#x}")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 other = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             mine = self.xmm[reg]
