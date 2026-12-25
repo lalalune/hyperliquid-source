@@ -1529,22 +1529,41 @@
       "end": 29227738,
       "target_body_sha256": "ad0f3d0417791562d0f6b3b77c635d35db53748313808c9ec55bd34fe5820b5e",
       "source": {
-        "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 87768,
+        "offset": 126801,
         "length": 10714,
-        "body_sha256": "eef72c28894792f31df05470fed270a8529f47c44ecbc54faaf35149ff99262a"
+        "body_sha256": "ad0f3d0417791562d0f6b3b77c635d35db53748313808c9ec55bd34fe5820b5e"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
-        "pointer": [
-          "windows",
-          35,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-i-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "serde-family-b-1bdd100",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::misc::ActionDelayer as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1bdd100)",
+        "component": "abci",
+        "target": "node115",
+        "start": 29217024,
+        "end": 29227738,
+        "target_body_sha256": "ad0f3d0417791562d0f6b3b77c635d35db53748313808c9ec55bd34fe5820b5e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+          "encoding": "binary",
+          "offset": 87768,
+          "length": 10714,
+          "body_sha256": "eef72c28894792f31df05470fed270a8529f47c44ecbc54faaf35149ff99262a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "pointer": [
+            "windows",
+            35,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -1,0 +1,54 @@
+$ python3 research/work-items/RE-010-i3912-action-wire-i-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 243,
+ "bytes": 1077804,
+ "raw_equal_windows": 243,
+ "raw_equal_bytes": 1077804,
+ "fields": 22251,
+ "placed": 22251,
+ "predicted_independently": 199,
+ "read_from_115": 22052,
+ "left_open": {},
+ "by_rule": {
+  "jump-table": 182,
+  "read": 22052,
+  "unique-constant": 17
+ },
+ "read_fields_also_checked_by": {
+  "constant": 95,
+  "constant of another release": 2,
+  "nothing else": 17115,
+  "peer": 4547,
+  "table": 293
+ },
+ "by_type": {
+  "GOTPCREL": 4153,
+  "PC32": 9039,
+  "PLT32": 9059
+ },
+ "by_destination": {
+  ".data.rel.ro": 3555,
+  ".rodata": 3621,
+  "function": 10162,
+  "got function": 3866,
+  "got import": 287,
+  "jump table": 475,
+  "plt": 285
+ },
+ "fields_with_addend_other_than_-4": 566
+}
+$ python3 research/work-items/RE-010-i3912-action-wire-i-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 243,
+ "flipped code byte refused": 243,
+ "moved destination refused (function)": 50,
+ "moved destination refused (plt)": 50,
+ "moved destination refused (.data.rel.ro)": 25,
+ "moved destination refused (jump table)": 24,
+ "moved jump table NOT noticed": 1,
+ "moved destination refused (predicted)": 49,
+ "moved destination refused (.rodata)": 20,
+ "refuted window left unfilled": 18,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 29
+}
