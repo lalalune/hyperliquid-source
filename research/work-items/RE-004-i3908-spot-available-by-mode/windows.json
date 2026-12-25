@@ -1,0 +1,392 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-spot-available-by-mode",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "a3806b9e25d6fc6274dade69cc5200e9da9f904d816c13bb8389ab41805a136f",
+ "windows": [
+  {
+   "id": "node115-i3908-spot-available-by-mode-57cbe30",
+   "label": "A user's spot balance less hold for modes 1 and 2, no amount for modes 0 and 3 (0x57cbe30)",
+   "component": "assets",
+   "target": "node115",
+   "start": 92061232,
+   "end": 92062074,
+   "target_body_sha256": "b413dac6c4a42464d689d4aee4801af8dd388a421aa41432fe76eff86910d406",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-available-by-mode/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 842,
+    "body_sha256": "2041c72d43edcd90f10cf6504385379e08f507f02986e07b47bb5f221549d4e9"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-available-by-mode/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-available-by-mode/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-spot-available-by-mode-269b140",
+   "label": "A user's spot balance less hold for modes 1 and 2, no amount for modes 0 and 3 (0x269b140)",
+   "component": "assets",
+   "target": "node115",
+   "start": 40481088,
+   "end": 40481930,
+   "target_body_sha256": "07a2361c9e97684e038e14edeebda7e5d14c4ae261ec71e7d74fbbe03d1cad4d",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-available-by-mode/bodies.bin",
+    "encoding": "binary",
+    "offset": 842,
+    "length": 842,
+    "body_sha256": "2041c72d43edcd90f10cf6504385379e08f507f02986e07b47bb5f221549d4e9"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-available-by-mode/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-available-by-mode/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 14,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata._ZN2l14spot17available_by_mode"
+   },
+   {
+    "offset": 61,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get"
+   },
+   {
+    "offset": 67,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 85,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 264,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get"
+   },
+   {
+    "offset": 270,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 288,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 455,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN2l14spot11ring_search"
+   },
+   {
+    "offset": 521,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN2l14spot11ring_search"
+   },
+   {
+    "offset": 614,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..1"
+   },
+   {
+    "offset": 624,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN2l14qtys14quantity_alert"
+   },
+   {
+    "offset": 667,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..1"
+   },
+   {
+    "offset": 677,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN2l14qtys14quantity_alert"
+   },
+   {
+    "offset": 705,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 727,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 734,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..2"
+   },
+   {
+    "offset": 741,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..4"
+   },
+   {
+    "offset": 760,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+   },
+   {
+    "offset": 775,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 797,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 804,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..2"
+   },
+   {
+    "offset": 811,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..4"
+   },
+   {
+    "offset": 830,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+   }
+  ],
+  [
+   {
+    "offset": 14,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".rodata._ZN2l14spot17available_by_mode"
+   },
+   {
+    "offset": 61,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get"
+   },
+   {
+    "offset": 67,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 85,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 264,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get"
+   },
+   {
+    "offset": 270,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 288,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 455,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN2l14spot11ring_search"
+   },
+   {
+    "offset": 521,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN2l14spot11ring_search"
+   },
+   {
+    "offset": 614,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..1"
+   },
+   {
+    "offset": 624,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN2l14qtys14quantity_alert"
+   },
+   {
+    "offset": 667,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..1"
+   },
+   {
+    "offset": 677,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN2l14qtys14quantity_alert"
+   },
+   {
+    "offset": 705,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 727,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 734,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..2"
+   },
+   {
+    "offset": 741,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..4"
+   },
+   {
+    "offset": 760,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+   },
+   {
+    "offset": 775,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 797,
+    "kind": 2,
+    "addend": 76,
+    "width": 4,
+    "symbol": ".data._ZN2l14spot10EMPTY_USER"
+   },
+   {
+    "offset": 804,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..2"
+   },
+   {
+    "offset": 811,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon..4"
+   },
+   {
+    "offset": 830,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  768,
+  750
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-i3915-twap-add-perp-5a10870",
+      "target": "node115",
+      "component": "orderbook",
+      "start": 94439536,
+      "end": 94440197,
+      "target_body_sha256": "c3463d4babf0657bcb6bf7979f804c16c62cac48ba183482bdb357e4213de086",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "orderbook TwapTracker::add_twap (perp, 0x5a10870, 661 B)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-006-i3915-twap-add-twins-5a10870/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-twap-add-twins-5a10870/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-006-i3915-twap-add-twins-5a10870/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 661,
+        "body_sha256": "12337c06e7a7bd8ece6dfc51936cf880c923fb2f9981b26ed5670192f0a37c23"
+      }
+    },
+    {
+      "id": "node115-fp-i3915-twap-add-spot-5a10b10",
+      "target": "node115",
+      "component": "orderbook",
+      "start": 94440208,
+      "end": 94440869,
+      "target_body_sha256": "68ffc46870fe70490e9df8f8f38e301fbe5aea50683f6df84fbccba112026a89",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "orderbook TwapTracker::add_twap (spot, 0x5a10b10, 661 B)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-006-i3915-twap-add-twins-5a10870/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-twap-add-twins-5a10870/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-006-i3915-twap-add-twins-5a10870/bodies.bin",
+        "encoding": "binary",
+        "offset": 661,
+        "length": 661,
+        "body_sha256": "29fd0513f9763aea720d382e51ec7eb001e3e86642bcaafa8cdd8126b5361b3f"
+      }
+    }
+  ]
+}

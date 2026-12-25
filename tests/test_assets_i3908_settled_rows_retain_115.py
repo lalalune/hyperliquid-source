@@ -59,7 +59,14 @@ class SettledRowsRetainTest(unittest.TestCase):
 
     def test_registered_window(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
-        self.assertEqual([w for w in shard['windows'] if w['id'] in WINDOWS], self.doc['windows'])
+        matches = [w for w in shard['windows'] if w['id'] in WINDOWS]
+        self.assertEqual(len(matches), len(self.doc['windows']))
+        for live, exp in zip(matches, self.doc['windows']):
+            self.assertEqual((live['start'], live['end'], live['target_body_sha256']), (exp['start'], exp['end'], exp['target_body_sha256']))
+            cur = live
+            while cur.get('evidence') != exp['evidence'] and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
+            self.assertEqual(cur, exp)
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
         for name in ('bodies.bin', 'windows.json'):
             path = PACKET / name

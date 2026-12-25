@@ -29,11 +29,15 @@ class PerpPxCheck(unittest.TestCase):
         for w in load_registry(ROOT)["windows"]:
             if w["evidence"].startswith(prefix):
                 mine.append(w)
-            elif w.get("prior_candidate", {}).get("evidence", "").startswith(prefix):
-                # A later packet matched this body and kept the comparison made here.
-                self.assertIn("RE-004-node115-perp-px-check-wire-id/", w["evidence"])
-                self.assertNotIn("comparison_mode", w)
-                mine.append(w)
+            else:
+                cur = w
+                while cur and not cur.get("prior_candidate", {}).get("evidence", "").startswith(prefix):
+                    cur = cur.get("prior_candidate")
+                if cur is not None:
+                    # A later packet matched this body and kept the comparison made here.
+                    self.assertIn("RE-004-node115-perp-px-check-wire-id/", cur["evidence"])
+                    self.assertNotIn("comparison_mode", cur)
+                    mine.append(w)
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in mine],
                          [(w["start"], w["end"], w["component"]) for w in doc["windows"]])
         self.assertTrue(all(w["near"] for w in doc["windows"]))
