@@ -26,7 +26,7 @@ sys.path[:0] = [str(ITEMS / 'RE-001-node115-relocation-engine'), str(ROOT / 'too
 import engine  # noqa: E402
 
 LIST = ITEMS / 'RE-011-i3917-bridge-binary-inventory/inventory.tsv'
-FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
+FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-settle-expired-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
           *('RE-010-i3912-action-wire-%s-relocations-final' % x for x in ('b', 'c', 'd', 'e', 'f', 'h', 'named-copies')))
 OBJECTS = ITEMS / 'RE-011-i3917-bridge-relocation-destinations/destinations.tsv'
 CONTENT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
@@ -43,6 +43,7 @@ NAMES_OF_SEVERAL = {
     TREE + '6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker'
     '..LeafOrInternal$GT$$GT$11search_tree': 'key and value',
     DEQUE + '16binary_search_by': 'item and comparison',
+    '_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop': 'item',
     '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one': 'item',
     '_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone': 'item',
     '_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree': 'key and value',

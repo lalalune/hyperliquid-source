@@ -56,6 +56,7 @@ COMPONENT_TSV_LEDGERS = (
     ("research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/unwind/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-009-node115-storage-unwind-closure-dec24/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv", "start", "result", "record"),
+    ("research/work-items/RE-011-i3917-bridge-settle-expired/unwind.tsv", "start", "result", "record"),
 )
 UNWIND_DATA_WINDOW_LEDGERS = (
     "research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv",
