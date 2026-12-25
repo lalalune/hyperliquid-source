@@ -35,6 +35,53 @@ fn accept(listener: &TcpListener) -> TcpStream {
 }
 
 #[test]
+fn state_retry_expires_inside_the_delay_and_keeps_local_limits_terminal() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let req = CatchUpRequest {
+        peer: std::net::SocketAddrV4::new(
+            Ipv4Addr::LOCALHOST,
+            listener.local_addr().unwrap().port(),
+        ),
+        greeting: TcpGreeting {
+            send_abci: true,
+            broadcast_group: BroadcastGroup::Default,
+            id: TcpId::Live,
+        },
+        timeout: Duration::from_millis(750),
+        reply_limit: 128,
+    };
+    for oversize in [false, true] {
+        let start = Instant::now();
+        let result = thread::scope(|scope| {
+            scope.spawn(|| {
+                let mut socket = accept(&listener);
+                let hello: TcpGreeting =
+                    read_bincode_frame(&mut socket, 1000, 1000, Some(1000)).unwrap();
+                assert_eq!(hello, req.greeting);
+                if oversize {
+                    socket.write_all(&[0, 0, 0, 129, 0]).unwrap();
+                }
+            });
+            exchange(req, None)
+        });
+        let elapsed = start.elapsed();
+        let error = result.err().expect("missing state reply");
+        println!("oversize={oversize} elapsed={elapsed:?} error={error}");
+        if oversize {
+            assert!(error.to_string().contains("over limit"));
+        } else {
+            assert!(matches!(error, NodeError::PeerTimeout));
+            assert!(elapsed >= req.timeout);
+            assert!(elapsed < Duration::from_secs(2));
+        }
+        assert_eq!(
+            listener.accept().unwrap_err().kind(),
+            io::ErrorKind::WouldBlock
+        );
+    }
+}
+
+#[test]
 fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
     #[cfg(target_os = "linux")]
     let (ip, bind) = (
@@ -71,6 +118,20 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
         let mut output = Vec::new();
         let result = thread::scope(|scope| {
             scope.spawn(|| {
+                if fault == "valid" {
+                    let mut lost = accept(&stream);
+                    let hello: TcpGreeting =
+                        read_bincode_frame(&mut lost, 1000, 1000, Some(1000)).unwrap();
+                    assert!(hello.send_abci);
+                    lost.write_all(&[0, 0, 0, 8, 0, 0]).unwrap();
+                    drop(lost);
+                    if let Some(local) = bind {
+                        // The same selected peer can still perform the return
+                        // check while the outgoing connection is replaced.
+                        let reply = crate::observe::rpc(local, Some(ip), net_utils::GossipRpcRequest::Peers).unwrap();
+                        assert!(matches!(reply, net_utils::GossipRpcResponse::Peers(rows) if rows.is_empty()));
+                    }
+                }
                 let mut initial = accept(&stream);
                 let greeting: TcpGreeting =
                     read_bincode_frame(&mut initial, 1000, 1000, Some(1000)).unwrap();

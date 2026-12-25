@@ -11,6 +11,7 @@
 //! The payload framing is local. The batch inside it is the #115 record form.
 
 pub mod account_class;
+pub mod move_token;
 mod claim_rewards;
 pub use claim_rewards::{ClaimEvent, RewardPrices};
 pub(crate) use claim_rewards::Claims;
