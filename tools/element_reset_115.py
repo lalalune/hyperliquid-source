@@ -44,6 +44,8 @@ end := begin store. Returns {"deletes": [(target, size), ...],
 "node_calls": [callee_arg, ...]} in execution order.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 
 
@@ -65,6 +67,13 @@ def _is_null_ptr(ptr):
     # integer 0 (or 2**64 wrapping to it) is the null buffer
     # the allocator ignores, exactly like None. Opaque heap tokens
     # stay live.
+    # A bool/float/Decimal/Fraction/complex/int-subclass spelling
+    # is not an opaque heap token: 0.0/False hash and compare
+    # equal to the null qword and 1.0/True to pointer 1, so the
+    # dispose below would free (or spare) an allocation under a
+    # spelling the field never held. Refuse it like _qword does.
+    if isinstance(ptr, numbers.Number) and type(ptr) is not int:
+        raise ValueError("buffer pointer is not a qword")
     return ptr is None or (type(ptr) is int and ptr & MASK64 == 0)
 
 
@@ -113,6 +122,9 @@ def _live(array, keys, what):
             field = element[key] if key else element["field"]
             _exact_dict(field, what + " string field")
             if field["ptr"] is not EMBEDDED:
+                # Preflight the pointer spelling too, so a numeric
+                # alias refuses before the first store/delete.
+                _is_null_ptr(field["ptr"])
                 _qword("other", field["other"])
     return live
 

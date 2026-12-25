@@ -62,6 +62,8 @@ Only established semantics are implemented; the predicate's own
 decision is an oracle input, not a claim of this item.
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 MAX_RECORDS = 0x7FFFFFFFFFFFFFF
 INLINE_SCAN_CAPACITY = 8
@@ -221,9 +223,48 @@ def filter_pass(obj, predicate):
             limit = _wrap64(limit)
             if r12 >= limit:
                 break
+            # The element base is a qword pointer: a bool/float/
+            # Decimal/Fraction/complex/int-subclass spelling hashes
+            # and compares equal to the integer base it aliases
+            # (True/1.0 spell base 1), so the mapping lookup below
+            # would load an element filed under a base this slot
+            # never held. Opaque non-numeric tokens stay live.
+            if isinstance(base, numbers.Number) and type(base) is not int:
+                raise ValueError("element base is not a qword pointer")
             if type(base) is int:
                 base = base & MASK64
-            element = obj.elements.get((base, r12))
+            # The same aliasing from the mapping side: a reached
+            # key spelled (True, 0) or (1.0, 0) must not answer a
+            # lookup for base 1. Unreached keys stay unread.
+            element = None
+            for key, candidate in obj.elements.items():
+                if type(key) is not tuple or len(key) != 2:
+                    continue
+                key_base, key_index = key
+                if type(key_index) is not int or key_index != r12:
+                    continue
+                if isinstance(key_base, numbers.Number) and type(key_base) is not int:
+                    try:
+                        aliases = key_base == base
+                    except Exception:
+                        aliases = False
+                    if aliases:
+                        raise ValueError(
+                            "element key base is not a qword pointer")
+                    continue
+                if type(key_base) is int:
+                    key_base &= MASK64
+                if type(base) is int:
+                    matched = type(key_base) is int and key_base == base
+                elif key_base is base:
+                    matched = True
+                elif type(key_base) is type(base) and type(base) in (str, bytes):
+                    matched = key_base == base
+                else:
+                    matched = False
+                if matched:
+                    element = candidate
+                    break
             if element is not None and type(element) is not Element:
                 # A duck/subclass element spells the raw qwords
                 # through attribute access the model never loaded.
