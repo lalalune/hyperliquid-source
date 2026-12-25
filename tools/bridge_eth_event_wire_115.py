@@ -560,13 +560,19 @@ def decode(read, va):
         if two == 0xBD:
             reg, rm = modrm()
             return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
-        if two == 0xA4:
+        if two in (0xA4, 0xAC):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
-            return finish("shld", rm, ("r", reg), width, target=value)
-        if two == 0xAD:
+            return finish("shld" if two == 0xA4 else "shrd",
+                          rm, ("r", reg), width, target=value)
+        if two in (0xA5, 0xAD):
             reg, rm = modrm()
-            return finish("shrd", rm, ("r", reg), width)
+            return finish("shld" if two == 0xA5 else "shrd",
+                          rm, ("r", reg), width)
+        if two in (0xB0, 0xB1):
+            reg, rm = modrm()
+            return finish("cmpxchg", rm, ("r", reg),
+                          1 if two == 0xB0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1010,6 +1016,14 @@ class Machine:
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
+        elif op == "cmpxchg":
+            current = self.get(row.a, width)
+            wanted = self.regs[RAX] & MASK[width]
+            self.add_sub(wanted, current, 0, width, True)
+            if wanted == current:
+                self.put(row.a, width, self.get(row.b, width))
+            else:
+                self.put(("r", RAX), width, current)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
