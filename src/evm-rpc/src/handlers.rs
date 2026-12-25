@@ -1475,7 +1475,7 @@ impl EvmRpcServer {
     /// - Required fields: `chainId` (ruint U256, `0x1fd2600 -> 0x29fe3b0`),
     ///   `address` (exact 20B hex or 20B array, `0x1fd60f0`), `nonce` (ruint u64,
     ///   `0x1fe7720`), `r` & `s` (ruint U256, `0x1e254e6`/`0x1e2554f -> 0x29ff420`),
-    ///   and at least one non-null `yParity` or `v` (ruint u64, `0x22a7090 ->
+    ///   and at least one non-null `yParity` or `v` (ruint U8, `0x22a7090 ->
     ///   0x29fee40`; `0x268769c..0x26876ad` prefers `yParity` and errors
     ///   `"missing yParity or v"` at `0x26877e7` if both are absent/null).
     /// - Duplicate known fields are rejected (`0x2e31fb0` / `0x26fb6d8`);
@@ -1535,13 +1535,13 @@ impl EvmRpcServer {
                     }
                     "yParity" => {
                         if !matches!(value, JsonVal::Null) {
-                            Self::validate_quantity(value, 64)?;
+                            Self::validate_quantity(value, 8)?;
                             has_y_parity = true;
                         }
                     }
                     "v" => {
                         if !matches!(value, JsonVal::Null) {
-                            Self::validate_quantity(value, 64)?;
+                            Self::validate_quantity(value, 8)?;
                             has_v = true;
                         }
                     }
