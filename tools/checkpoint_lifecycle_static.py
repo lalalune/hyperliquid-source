@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -144,7 +145,36 @@ def analyze(data):
     return result
 
 
+def _refuse_output_alias(target, output, names):
+    """Refuse an output report name that is the pinned target.
+
+    A report name hardlinked to the target resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the target itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    write_text/write_bytes would truncate the pinned binary
+    this report attests. Judge every name before mkdir or
+    any write creates/truncates anything.
+    """
+    target = Path(target)
+    output = Path(output)
+    for name in names:
+        report = output / name
+        if report.resolve() == target.resolve():
+            raise ValueError(
+                'output would overwrite the pinned target: %s' % report)
+        try:
+            same = os.path.samefile(report, target)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned target: %s' % report)
+
+
 def generate(target, output):
+    _refuse_output_alias(target, output, ('records.json', 'native-tools.txt') + tuple(
+        '%x.objdump.txt' % start for start, _end in BOUNDS))
     data = Path(target).read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node115 identity mismatch')
