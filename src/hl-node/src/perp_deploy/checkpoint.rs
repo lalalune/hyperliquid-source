@@ -34,7 +34,8 @@ const NO_ROWS: u8 = 1;
 const ROWS: u8 = 2;
 type AuctionRow = (u32, [u64; 2], [u64; 4]);
 
-type AnnotationRow = ((String, String), (Option<String>, Vec<String>), [u32; 3]);
+/// Texts and time of a token annotation; the perp row above starts with its asset.
+type TokenAnnotationRow = (AnnotationText, [u32; 3]);
 
 impl TokenRecords {
     fn write(&self, out: &mut Vec<u8>) {
@@ -42,7 +43,7 @@ impl TokenRecords {
             let texts = (a.category.clone(), a.description.clone());
             (token, (texts, (a.display_name.clone(), a.keywords.clone()), a.updated_at.words()))
         });
-        put(out, annotations.collect::<BTreeMap<usize, AnnotationRow>>());
+        put(out, annotations.collect::<BTreeMap<usize, TokenAnnotationRow>>());
         put(out, &self.evm_contracts);
         let requests = self.evm_requests.iter().map(|(&token, &(address, extra))| (token, (address, extra as u8)));
         put(out, requests.collect::<BTreeMap<_, _>>());
@@ -52,7 +53,7 @@ impl TokenRecords {
     fn read(input: &mut &[u8]) -> Result<Self, String> {
         let mut out = Self::default();
         for (token, ((category, description), (display_name, keywords), words)) in
-            take::<BTreeMap<usize, AnnotationRow>>(input)?
+            take::<BTreeMap<usize, TokenAnnotationRow>>(input)?
         {
             let updated_at = ExchangeTime::from_words(words).ok_or("invalid token annotation time")?;
             let row = Annotation { category, description, display_name, keywords, updated_at };
