@@ -3,7 +3,7 @@
 - Component ID: `evm` ([#3918](https://github.com/lalalune/hyperliquid-source/issues/3918)).
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-- Source commit / reference commit: based on `origin/main` `@BASE@`. No external code is used.
+- Source commit / reference commit: based on `origin/main` `b2feeec38f`. No external code is used.
 - Claim status: observation for `observations.txt` and `chains.txt`; inference where labelled.
 - Scope included: `0x434bda0..0x434cfe6`, called by the builder `0x29a6b90` at `0x29a6bf3`: the reserve of an aligned quote
   token, the native and the ERC-20 queue, the failed list, and the block around them.

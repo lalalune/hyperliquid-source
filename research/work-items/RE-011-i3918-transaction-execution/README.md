@@ -3,7 +3,7 @@
 - Component ID: `evm` ([#3918](https://github.com/lalalune/hyperliquid-source/issues/3918)).
 - Target release and full SHA-256: Linux x86-64 node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
-- Source commit / reference commit: based on `origin/main` `09bf261800`. The enum order of revm's errors
+- Source commit / reference commit: based on `origin/main` `b2feeec38f`. The enum order of revm's errors
   and halt reasons was read in the cached crate `revm-context-interface` 41.0.0
   ([revm version](../RE-011-i3918-revm-version/README.md)). No code is copied.
 - Claim status: observation for `observations.txt` and `cases.txt`; inference where labelled.
@@ -67,7 +67,6 @@ already did all of this.
 | signed chain ID must be the block's (tag 12) | not checked |
 | a creation returns the deployed code as output | empty output |
 | STATICCALL touches its target, so an empty account is deleted | not touched |
-| an emptied account loses its record and keeps its slots (`0x38c2d1b`) | slots deleted too |
 | the loop takes the [static price](../RE-011-node115-dispatch-static-gas/README.md) first, so out of gas comes before stack and activation errors | reported the later error |
 | CALL family pays 100 before the memory | after it |
 | DUP without its operand halts as `StackOverflow` | `StackUnderflow` |
@@ -98,9 +97,9 @@ cold read precompiles.
 ## Limitations
 
 - Inference: the names Cancun, Prague and those of errors and halts come from revm's enum order.
-- The commit is a hook. It keeps touched accounts, deletes empty and destroyed ones and writes changed
-  slots, as [the commit packet](../RE-009-i3910-storage-dec24-evm-state-commit/README.md) and
-  `0x38c2a40` say.
+- The commit is a hook. It keeps touched accounts, deletes empty and destroyed ones with their slots and writes changed
+  slots. [The commit packet](../RE-011-i3918-state-commit/README.md) runs the real one. It also corrects an earlier
+  statement here, that an emptied account keeps its slots; no case has such an account.
 - `cpuid` reports no optional feature, so the portable code paths ran.
 - `src/evm` does not separate the 2,300 gas rule of SSTORE from plain out of gas, nor an unknown opcode from one
   of a later fork. #115 prints the same text for the first pair; the replay accepts both.

@@ -31,3 +31,36 @@ fifth is the one that its README lists as not detected).
 $ make verify catalogue-check
 Both fail, with the same messages as unmodified origin/main in the same clone: artifacts/visor/captured/hl-visor is a Git LFS pointer
 there, and catalogue-check stops with "Overlapping target windows would double count bytes".
+
+==== MODEXP cases and the corrected commit hook ====
+Based on origin/main 782ff2e654. Rust 1.95.0, cargo --offline --locked, capstone 5.0.7. The target is never executed.
+
+$ python3 -B verify.py | diff - observations.txt
+(no output, cases.txt equal: 2,237 cases, 7 of 7 controls detected)
+
+The commit hook now deletes the slots of an emptied account (RE-011-i3918-state-commit). No line of cases.txt changed.
+
+Rust tests on that base (passed, failed), then the repository checks:
+evm: 255 passed 0 failed
+evm-rpc: 214 passed 0 failed
+hl-node: 461 passed 0 failed
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+make: *** [Makefile:17: verify] Error 1
+  File "/home/user/cl/i3918/tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Overlapping target windows would double count bytes
+make: *** [Makefile:37: catalogue-check] Error 1
+
+Before the last rebase, with the same code, all of src/hl-node (--no-fail-fast): 146 targets ok, 1,081 passed, 0 failed.
+
+Rebased on origin/main b2feeec38f, whose tools/x86_115.py decodes more instructions. All again:
+whole-blocks rc=0 same
+evm: 255 passed 0 failed
+evm-rpc: 216 passed 0 failed
+hl: 490 passed 0 failed
+system-transactions rc=0 same
+system-contract-gas rc=0 same
+state-commit rc=0 same
+transaction-execution rc=0 same

@@ -296,6 +296,12 @@ class Tx(X.Machine):
         out = fn(cs.operands)
         return row.next if out is None else out
 
+    def x_push(self, ops):                  # an immediate, sign-extended, or memory
+        self.push(ops[0].imm & MASK[8] if ops[0].type == capstone.x86.X86_OP_IMM else self.rd(ops[0]))
+
+    def x_prefetcht0(self, ops):
+        pass
+
     # flags left by these forms are set where the ISA defines them and marked undefined otherwise
     def undef(self, *names):
         self.unsupported_flags.update(names)

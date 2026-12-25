@@ -105,7 +105,7 @@ pub(crate) struct Ledgers {
     /// Liquidation orders built so far. Their local oids count up from one.
     pub bole_orders: u64,
     pub bridge: Bridge2State,
-    /// Its `lt_hashes` is not maintained by the adapter and is not stored.
+    /// Its hashes are not stored; decoding computes them again.
     pub evm: EvmStateAdapter,
     pub replay: ReplayLedger,
     pub perps: PerpLedger,
