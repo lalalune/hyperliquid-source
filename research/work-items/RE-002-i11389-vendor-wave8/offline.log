@@ -1,0 +1,15 @@
+packet=RE-002-i11389-vendor-wave8
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc=rustc 1.95.0 (59807616e 2026-04-14)
+empty_cargo_home=true
+deterministic_double_build=True
+bodies_sha256=a977c82472120fcc64f4ed4176ff1aa61f815067517a6b94cd8d0db7b5c3e5af
+total_windows=3 total_bytes=2889 total_raw_equal=2765 total_relocations=32
+rust_unit_tests_passed=3
+byte_flip_controls_rejected=3
+  window node115-i11389-w8-measured-traced-poll-14fc040 0x14fc040..0x14fc51f len=1247 raw_eq=1195 relocs=13 nrd=0 qual=True
+  window node115-i11389-w8-measured-plain-poll-14fc520 0x14fc520..0x14fc956 len=1078 raw_eq=1034 relocs=11 nrd=0 qual=True
+  window node115-i11389-w8-serde-core-btreeset-u32-visit-seq-1847cb0 0x1847cb0..0x1847ee4 len=564 raw_eq=536 relocs=8 nrd=0 qual=True
+  source_control measured_traced_remove_phantom_pinned_14fc040 target=node115-i11389-w8-measured-traced-poll-14fc040 rejected=True reason=length_or_symbol_changed min_diffs=1247
+  source_control measured_plain_swap_slow_before_nanos_14fc520 target=node115-i11389-w8-measured-plain-poll-14fc520 rejected=True reason=non_reloc_diffs min_diffs=28
+  source_control btreeset_u32_to_u64_key_1847cb0 target=node115-i11389-w8-serde-core-btreeset-u32-visit-seq-1847cb0 rejected=True reason=non_reloc_diffs min_diffs=218

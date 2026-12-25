@@ -1,0 +1,25 @@
+# RE-012-i11358-abstraction-pass-unified offline log (2026-12-25T10:24:34Z)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-012-i11358-abstraction-pass-unified/verify.py | diff -u research/work-items/RE-012-i11358-abstraction-pass-unified/observations.txt - && echo identical
+identical
+$ CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- account_class abstraction
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-2a9c4f54994e3753)
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... ok
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... ok
+test block_actions::account_class::tests::every_interpreted_dex_pass_of_node_115 ... ok
+test block_actions::tests::abstraction_transitions_and_unknown_deployers_refuse_the_block ... ok
+test block_actions::account_class::tests::every_interpreted_transition_of_node_115 ... ok
+test block_actions::tests::the_abstraction_actions_reach_the_class_setter ... ok
+test block_actions::tests::abstraction_actions_read_the_token_deployers ... ok
+test block_actions::tests::abstraction_actions_end_where_node_115_changes_nothing ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 453 filtered out; finished in 0.02s
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+# source mutants of dex_pass (each run of every_interpreted_dex_pass_of_node_115):
+position instead of the index field: exit 101 1 panic line(s)
+mode 4 also moves: exit 101 1 panic line(s)
+mode 3 selects nothing: exit 101 1 panic line(s)
+out-of-range index skipped: exit 101 1 panic line(s)

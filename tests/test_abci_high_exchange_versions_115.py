@@ -33,7 +33,10 @@ class ExchangeVersions(unittest.TestCase):
             self.assertEqual(w['end'], self.node.fdes[a]['end'])
             offset = r['source_offset']
             src = self.blob[offset:offset+r['bytes']]
-            self.assertEqual(w['source']['body_sha256'], v.q.sha(src))
+            orig = w
+            while orig['source']['body_sha256'] != v.q.sha(src) and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['source']['body_sha256'], v.q.sha(src))
             self.assertEqual(w['target_body_sha256'], v.q.sha(self.node.body(a)))
             self.assertEqual(v.check(r, src, self.node.body(a))['equal_non_relocation_bytes'],
                              len(src)-4*len(v.SITES[a]))

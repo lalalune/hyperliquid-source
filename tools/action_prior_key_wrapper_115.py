@@ -293,7 +293,7 @@ class Machine:
                 self.rip = (self.rip + d) & M64
             return
         if 0xb8 <= b <= 0xbf:
-            self.setr(b - 0xb8 | (rex & 1) << 3, size, self.imm(8 if w else 4, False))
+            self.setr(b - 0xb8 | (rex & 1) << 3, size, self.imm(size, False))
             return
         if b == 0x3c:
             self.arith('cmp', self.getr(0, 1), self.imm(1, False), 1)

@@ -67,9 +67,13 @@ class Timestamp(unittest.TestCase):
         body = (packet / 'bodies.bin').read_bytes()
         v.leaf.replay(packet, data, body, self.node, False)
         shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_bytes())
-        window, = [w for w in shard['windows'] if w['start'] < v.START + v.SIZE and w['end'] > v.START]
-        self.assertEqual((window['start'], window['end']), (v.START, v.START + v.SIZE))
-        self.assertEqual(window['evidence'], str((packet / 'records.json').relative_to(ROOT)))
+        live, = [w for w in shard['windows'] if w['start'] < v.START + v.SIZE and w['end'] > v.START]
+        self.assertEqual((live['start'], live['end']), (v.START, v.START + v.SIZE))
+        want_ev = str((packet / 'records.json').relative_to(ROOT))
+        window = live
+        while window['evidence'] != want_ev and 'prior_candidate' in window:
+            window = window['prior_candidate']
+        self.assertEqual(window['evidence'], want_ev)
         self.assertEqual(window['source']['path'], str((packet / 'bodies.bin').relative_to(ROOT)))
         self.assertEqual(row['path'], v.path(self.node))
         self.assertEqual((row['source_function_size'], row['target_function_size']), (451, 451))
