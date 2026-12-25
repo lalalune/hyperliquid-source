@@ -4,10 +4,10 @@
 use global_constants::ChainName;
 use hl_node::info_request::{InfoRequest, Rejection, User, read};
 use info_api::handler::{InfoApiServer, InfoStateSnapshot};
-use info_api::router::{InfoHttpRouter, InfoRequestRateLimiter};
+use info_api::router::InfoHttpRouter;
 
 fn check(text: &str, expected: Option<[u8; 20]>) {
-    for (name, weight) in [("webData2", 20), ("webData3", 60)] {
+    for name in ["webData2", "webData3"] {
         let body = serde_json::to_vec(&serde_json::json!({"type": name, "user": text})).unwrap();
         let decoded = read(Some("application/json"), &body);
         let request = expected.map(|bytes| {
@@ -22,21 +22,12 @@ fn check(text: &str, expected: Option<[u8; 20]>) {
         assert_eq!(decoded, request.ok_or(Rejection::Data), "{name} {text:?}");
 
         let server = InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0));
-        let mut router = InfoHttpRouter::new(server, InfoRequestRateLimiter::new(60, 60_000));
+        let mut router = InfoHttpRouter::new(server);
         let peer = "192.0.2.10".parse().unwrap();
-        let reply = router.route("POST", "/info", peer, &body, 1_000, 0.0);
+        let reply = router.route("POST", "/info", peer, &body, 0.0);
         // Decoded requests reach the local snapshot's missing-state response.
-        let (status, charge) = if expected.is_some() {
-            (500, weight)
-        } else {
-            (422, 0)
-        };
+        let status = if expected.is_some() { 500 } else { 422 };
         assert_eq!(reply.status, status, "{name} {text:?}");
-        assert_eq!(
-            router.rate_limiter.used_weight(peer, 1_000),
-            charge,
-            "{name} {text:?}"
-        );
     }
 }
 

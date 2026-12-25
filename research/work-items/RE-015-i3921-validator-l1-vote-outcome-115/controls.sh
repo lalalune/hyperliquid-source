@@ -37,5 +37,17 @@ check $E settlement-order
 # details written before settleFraction.
 fault $E '        let _ = write!(out, r#"{{"outcome":{},"settleFraction":"#, self.outcome);\n        write_json_str(out, &self.settle_fraction);\n        out.push_str(r#","details":"#);\n        write_json_str(out, &self.details);' '        let _ = write!(out, r#"{{"outcome":{},"details":"#, self.outcome);\n        write_json_str(out, &self.details);\n        out.push_str(r#","settleFraction":"#);\n        write_json_str(out, &self.settle_fraction);'
 check $E details-first
+# Template role written after the text pair.
+fault $E '        out.push_str(r#","role":"#);\n        self.role.write_json(out);\n        out.push_str(r#","nameAndDescription":"#);\n        write_str_pair(out, &self.name_and_description);\n        out.push_str(r#","keywordToHint":"#);' '        out.push_str(r#","nameAndDescription":"#);\n        write_str_pair(out, &self.name_and_description);\n        out.push_str(r#","role":"#);\n        self.role.write_json(out);\n        out.push_str(r#","keywordToHint":"#);'
+check $E template-role-order
+# Keyword hints written without their type.
+fault $E '            let _ = write!(out, r#","{}"]"#, hint.as_str());' '            let _ = hint;\n            out.push(\x27]\x27);'
+check $E template-hint-dropped
+# The fee scale of a priced instance written as a bare number.
+fault $E '        out.push_str(r#","deployerFeeScale":"#);\n        write_json_str(out, scale);' '        out.push_str(r#","deployerFeeScale":"#);\n        out.push_str(scale);'
+check $E fee-scale-unquoted
+# Values sorted by keyword instead of kept in the map order.
+fault $E '    write_items(out, values, write_str_pair);' '    let mut values = values.to_vec();\n    values.sort();\n    write_items(out, &values, write_str_pair);'
+check $E instance-values-sorted
 git diff --stat -- $E
 echo controls done

@@ -5,7 +5,7 @@ use global_constants::ChainName;
 use hl_node::info_request::{InfoRequest, Rejection, read};
 use info_api::handler::{InfoApiServer, InfoStateSnapshot};
 use info_api::request::ALL_INFO_REQUEST_KINDS;
-use info_api::router::{InfoHttpRouter, InfoRequestRateLimiter, request_weight};
+use info_api::router::InfoHttpRouter;
 use serde_json::{Value, json};
 
 const ADDRESS: &str = "0xAbCd000000000000000000000000000000000000";
@@ -46,29 +46,22 @@ fn decode(body: &[u8]) -> Result<InfoRequest, Rejection> {
     read(Some("application/json"), body)
 }
 
-fn route(body: &[u8]) -> (u16, String, u64) {
+fn route(body: &[u8]) -> (u16, String) {
     let mut snapshot = InfoStateSnapshot::new(ChainName::Mainnet, 0, 0);
     let mut address = [0; 20];
     address[..2].copy_from_slice(&[0xab, 0xcd]);
     snapshot.max_builder_fees.insert((address, [0x55; 20]), 73);
     snapshot.max_builder_fees.insert(([0x55; 20], address), 91);
     let peer = "192.0.2.20".parse().unwrap();
-    let mut router = InfoHttpRouter::new(
-        InfoApiServer::new(snapshot),
-        InfoRequestRateLimiter::new(10_000, 60_000),
-    );
-    let reply = router.route("POST", "/info", peer, body, 1_000, 0.0);
-    (
-        reply.status,
-        reply.body,
-        router.rate_limiter.used_weight(peer, 1_000),
-    )
+    let mut router = InfoHttpRouter::new(InfoApiServer::new(snapshot));
+    let reply = router.route("POST", "/info", peer, body, 0.0);
+    (reply.status, reply.body)
 }
 
 fn refused(body: &[u8]) {
     let context = String::from_utf8_lossy(body);
     assert_eq!(decode(body), Err(Rejection::Data), "{context}");
-    assert_eq!(route(body), (422, REFUSAL.into(), 0), "{context}");
+    assert_eq!(route(body), (422, REFUSAL.into()), "{context}");
 }
 
 #[test]
@@ -78,7 +71,7 @@ fn address_spellings_select_the_same_account_for_every_field() {
         let canonical = body(name, key, Some(json!(ADDRESS)));
         let expected = decode(&canonical).unwrap();
         let response = route(&canonical);
-        assert_eq!(response.2, request_weight(expected.kind()), "{name}.{key}");
+        assert_ne!(response.0, 422, "{name}.{key}");
         if name == "maxBuilderFee" {
             assert_eq!(response.1, if key == "user" { "73" } else { "91" });
         }
@@ -101,8 +94,8 @@ fn absent_and_null_preserve_the_two_optional_fields() {
         let null = body(name, key, Some(Value::Null));
         if matches!(name, "webData2" | "vaultSummaries") {
             let request = decode(&missing).unwrap();
-            assert_eq!(decode(&null), Ok(request.clone()));
-            assert_eq!(route(&missing).2, request_weight(request.kind()));
+            assert_eq!(decode(&null), Ok(request));
+            assert_ne!(route(&missing).0, 422);
             assert_eq!(route(&missing), route(&null));
         } else {
             refused(&missing);
@@ -112,7 +105,7 @@ fn absent_and_null_preserve_the_two_optional_fields() {
 }
 
 #[test]
-fn bad_values_are_rejected_before_charging_any_variant() {
+fn bad_values_are_rejected_by_every_variant() {
     for (name, key) in fields() {
         for bad in [
             json!(false),

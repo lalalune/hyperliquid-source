@@ -631,32 +631,16 @@ impl InfoApiServer {
         body: &[u8],
         elapsed_secs: f64,
     ) -> InfoHttpResponse {
-        self.handle_read_post(peer_ip, read_info_body(body), elapsed_secs)
-    }
-
-    /// The router has already read the request to determine its weight.
-    pub(crate) fn handle_read_post(
-        &mut self,
-        peer_ip: IpAddr,
-        request: Result<(InfoRequestKind, &[u8]), InfoHttpResponse>,
-        elapsed_secs: f64,
-    ) -> InfoHttpResponse {
         self.total_requests = self.total_requests.saturating_add(1);
-        let (kind, body) = match request {
+        let (kind, body) = match read_info_body(body) {
             Ok(request) => request,
             Err(response) => return response,
         };
 
-        // These variants can return before reading any state. Decode them
-        // before the localhost gate or the missing-state reply, just as the
-        // router does before charging the peer.
-        if matches!(
-            kind,
-            InfoRequestKind::FileSnapshot | InfoRequestKind::WebData2 | InfoRequestKind::WebData3
-        ) {
-            if let Err(resp) = validate_request_fields(kind, body) {
-                return resp;
-            }
+        // #115 decodes the whole request before its handler runs, so a bad field is
+        // refused before the localhost gate and the missing-state replies.
+        if let Err(resp) = validate_request_fields(kind, body) {
+            return resp;
         }
 
         // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
@@ -1618,7 +1602,7 @@ fn perp_meta_with_tables_json(
 
 /// #115 reads one JSON value (0x2e45d58). The HTTP reply carries
 /// only the rejection text, never the scanner's local diagnostics.
-pub(crate) fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
+fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
     if let Ok(kind) = parse_info_request_kind(body) {
         return Ok((kind, body));
     }
@@ -1669,14 +1653,9 @@ where
 
 /// Validate every declared payload field of `kind` the way
 /// deserialization would, without answering the request. Dispatch
-/// re-checks the same fields arm by arm; this is the pre-handler
-/// pass the router needs so a body the node refuses at
-/// deserialization is not charged to the rate limiter first (the
-/// limiter sits inside the handler, which a deserialize failure
-/// never reaches -- the same reason a syntax error or an unknown
-/// `type` is not charged). Keep the arms in dispatch order so the
-/// first failure is the one dispatch would report.
-pub(crate) fn validate_request_fields(
+/// re-checks the same fields arm by arm. Keep the arms in dispatch
+/// order so the first failure is the one dispatch would report.
+fn validate_request_fields(
     kind: InfoRequestKind,
     body: &[u8],
 ) -> Result<(), InfoHttpResponse> {
