@@ -46,7 +46,7 @@ use crate::global_votes::{DisabledNodes, Freeze};
 use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
 use crate::l1_votes::L1Votes;
-use crate::perp_ledger::PerpLedger;
+use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
@@ -624,6 +624,7 @@ impl Ledgers {
                 out
             },
             self.hardfork.encode(),
+            self.perps.oi_caps.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -854,6 +855,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.hardfork = HardforkStart::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.oi_caps = OiCaps::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -1137,12 +1141,19 @@ mod tests {
 
     /// The state before the start of a hardfork was stored.
     fn without_hardforks() -> Ledgers {
-        Ledgers { hardfork: HardforkStart::default(), ..full() }
+        Ledgers { hardfork: HardforkStart::default(), ..without_oi_caps() }
     }
 
     /// The state before votes of the L1 were stored.
     fn without_l1_votes() -> Ledgers {
         Ledgers { l1_votes: None, ..without_withdrawal_votes() }
+    }
+
+    /// The state before markets at their open interest cap were stored.
+    fn without_oi_caps() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.perps.oi_caps = OiCaps::default();
+        ledgers
     }
 
     /// The state before disabled nodes were stored.
@@ -1417,6 +1428,7 @@ mod tests {
             without_l1_votes(),
             without_withdrawal_votes(),
             without_hardforks(),
+            without_oi_caps(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

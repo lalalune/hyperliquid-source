@@ -612,6 +612,17 @@ fn has_builtin_main_meta(perps: &crate::perp_ledger::PerpLedger) -> bool {
             .all(|market| market.margin_table > 0 && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT)
 }
 
+// Main Clearinghouse +0x3d0 holds the local market indices chosen by GlobalVote::l.
+// Arm 32 emits their names in BTreeSet order. An unknown market cannot be answered.
+fn main_capped_perps(perps: &crate::perp_ledger::PerpLedger) -> Option<BTreeSet<String>> {
+    perps
+        .oi_caps
+        .markets
+        .iter()
+        .map(|&asset| Some(perps.markets.get(usize::try_from(asset).ok()?)?.name.clone()))
+        .collect()
+}
+
 fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSnapshot {
     let universe = perps
         .markets
@@ -921,14 +932,14 @@ pub(crate) fn handle_info_request(
                 None => return unanswered(wire_name, "a price of this DEX is not usable"),
             }
         }
-        // Main Clearinghouse +0x3d0 (`assets_at_oi_cap`) is zeroed in `0x447edf0`
-        // and only replaced by VoteGlobalAction word 30 (`GlobalVote::l`, refused here).
-        // `0x2eed380 -> 0x2eec960 -> 0x44883f0 -> 0x2ef4640` emits `[]`.
-        // See RE-012-i11361-oi-cap-and-auction-replies.
+        // RE-012-i11361-oi-cap-and-auction-replies and RE-010-i3919-cap-markets-vote.
         InfoRequest::PerpsAtOpenInterestCap { dex }
             if dex.is_empty() && !eng.perps().markets.is_empty() =>
         {
-            perps_at_open_interest_cap_json(&BTreeSet::new())
+            match main_capped_perps(eng.perps()) {
+                Some(coins) => perps_at_open_interest_cap_json(&coins),
+                None => return unanswered(wire_name, "unknown capped market"),
+            }
         }
         // All three deploy gas auctions (+0x4570, +0x45b0, +0x45f0) are only created by
         // `rel[0x64e6b68] = 0x3be5a00` from the refused `VoteGlobalAction` handlers. Fail closed
