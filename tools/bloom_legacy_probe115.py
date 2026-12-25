@@ -147,6 +147,14 @@ class Machine(base.Machine):
                 fail(f"unsupported shift-by-cl form at {va:#x}")
             if count:
                 self.flags_logic(res, size)
+                if kind == 4:
+                    self.cf = bool(a >> (size - count) & 1) if count <= size else False
+                else:
+                    self.cf = bool(a >> (count - 1) & 1) if count <= size else False
+                if count == 1:
+                    self.of = bool(res >> (size - 1)) != self.cf if kind == 4 else bool(a >> (size - 1))
+                else:
+                    self.of = None
             self.put(f["rm"], size, res, f, va)
             return nxt
         if op == 0x69:
