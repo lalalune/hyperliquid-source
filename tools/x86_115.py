@@ -522,10 +522,10 @@ def decode(read, va):
             reg, rm = modrm()  # pinsrw xmm, r32/m16, imm8: rm is a general register or memory
             value = immediate(1) & 0xFF
             return finish("pinsrw", ("x", reg), rm, 2, target=value)
-        if two == 0x70 and (opsize or repne):
+        if two == 0x70 and (opsize or rep or repne):
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
-            return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
+            return finish("pshufd" if opsize else "pshufhw" if rep else "pshuflw", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
             return finish("pmovmskb", ("r", reg), rm, 4)
@@ -1200,6 +1200,11 @@ class Machine:
             words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
             low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
             self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufhw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4, 8)]
+            high = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = high << 64 | source & MASK[8]
         elif op == "pshufd":
             source = self.vector(row.b)
             words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
