@@ -1,0 +1,1015 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "local_rule_on_other_functions": [
+  274,
+  276
+ ],
+ "windows": [
+  {
+   "start": "0x2d4e520",
+   "bytes": 521,
+   "harness": "report-writers",
+   "fields": [
+    {
+     "offset": 38,
+     "kind": 9,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 114,
+     "kind": 9,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner13select_bucket",
+     "rule": "content",
+     "value": 105779068,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 158,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 231,
+     "kind": 9,
+     "symbol": "_ZN6stream13record_writer12RecordWriter4open",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 239,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr56drop_in_place$LT$stream..record_writer..RecordWriter$GT$",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 358,
+     "kind": 4,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner15write_text_line11write_frame",
+     "rule": "sole",
+     "value": 39766092,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 395,
+     "kind": 9,
+     "symbol": "_ZN6stream11daily_liner11EXTRA_FLUSH",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 415,
+     "kind": 4,
+     "symbol": "_ZN6stream5liner5Liner6writer",
+     "rule": "content",
+     "value": 21772620,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 423,
+     "kind": 4,
+     "symbol": "_ZN3std2io8buffered9bufwriter18BufWriter$LT$W$GT$9flush_buf",
+     "rule": "witness",
+     "value": 22232700,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 440,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+     "rule": "sibling",
+     "value": 22454060,
+     "copies": [],
+     "equal": false
+    },
+    {
+     "offset": 517,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "rule": "content",
+     "value": 104794700,
+     "copies": [],
+     "equal": true
+    }
+   ]
+  },
+  {
+   "start": "0x476f4a0",
+   "bytes": 621,
+   "harness": "report-writers",
+   "fields": [
+    {
+     "offset": 28,
+     "kind": 9,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 98,
+     "kind": 9,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner13select_bucket",
+     "rule": "content",
+     "value": 105779068,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 158,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "kind": 9,
+     "symbol": "_ZN6stream13record_writer12RecordWriter4open",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 262,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr56drop_in_place$LT$stream..record_writer..RecordWriter$GT$",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 375,
+     "kind": 4,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner15write_text_line11write_frame",
+     "rule": "sole",
+     "value": 74924156,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 412,
+     "kind": 9,
+     "symbol": "_ZN6stream11daily_liner11EXTRA_FLUSH",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 432,
+     "kind": 4,
+     "symbol": "_ZN6stream5liner5Liner6writer",
+     "rule": "content",
+     "value": 21772620,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 440,
+     "kind": 4,
+     "symbol": "_ZN3std2io8buffered9bufwriter18BufWriter$LT$W$GT$9flush_buf",
+     "rule": "witness",
+     "value": 22232700,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 460,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+     "rule": "sibling",
+     "value": 21777660,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 487,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 609,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 617,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "rule": "content",
+     "value": 104794700,
+     "copies": [],
+     "equal": true
+    }
+   ]
+  },
+  {
+   "start": "0x476f710",
+   "bytes": 521,
+   "harness": "report-writers",
+   "fields": [
+    {
+     "offset": 239,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr56drop_in_place$LT$stream..record_writer..RecordWriter$GT$",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 358,
+     "kind": 4,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner15write_text_line11write_frame",
+     "rule": "sole",
+     "value": 74926076,
+     "copies": [],
+     "equal": true
+    }
+   ]
+  },
+  {
+   "start": "0x476f920",
+   "bytes": 621,
+   "harness": "report-writers",
+   "fields": [
+    {
+     "offset": 28,
+     "kind": 9,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 98,
+     "kind": 9,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner13select_bucket",
+     "rule": "content",
+     "value": 105779068,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 158,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "kind": 9,
+     "symbol": "_ZN6stream13record_writer12RecordWriter4open",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 262,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr56drop_in_place$LT$stream..record_writer..RecordWriter$GT$",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 375,
+     "kind": 4,
+     "symbol": "_ZN6stream11daily_liner10DailyLiner15write_text_line11write_frame",
+     "rule": "sole",
+     "value": 74924716,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 412,
+     "kind": 9,
+     "symbol": "_ZN6stream11daily_liner11EXTRA_FLUSH",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 432,
+     "kind": 4,
+     "symbol": "_ZN6stream5liner5Liner6writer",
+     "rule": "content",
+     "value": 21772620,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 440,
+     "kind": 4,
+     "symbol": "_ZN3std2io8buffered9bufwriter18BufWriter$LT$W$GT$9flush_buf",
+     "rule": "witness",
+     "value": 22232700,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 460,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+     "rule": "sibling",
+     "value": 21777660,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 487,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 609,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 617,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "rule": "content",
+     "value": 104794700,
+     "copies": [],
+     "equal": true
+    }
+   ]
+  },
+  {
+   "start": "0x4774800",
+   "bytes": 1103,
+   "harness": "report-writers",
+   "fields": [
+    {
+     "offset": 32,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "rule": "content",
+     "value": 105772156,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 90,
+     "kind": 4,
+     "symbol": "_ZN6chrono5naive8datetime5serde95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$chrono..naive..datetime..NaiveDateTime$GT$9serialize",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 125,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 228,
+     "kind": 4,
+     "symbol": ".text._ZN90_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element",
+     "rule": "content",
+     "value": 74932220,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 242,
+     "kind": 4,
+     "symbol": ".text._ZN90_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element",
+     "rule": "content",
+     "value": 74932220,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 405,
+     "kind": 9,
+     "symbol": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer",
+     "rule": "library",
+     "value": 105780172,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 456,
+     "kind": 9,
+     "symbol": "memcpy",
+     "rule": "content",
+     "value": 105772292,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 582,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 594,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+     "rule": "local",
+     "value": 74945100,
+     "copies": [
+      21080832,
+      21661872,
+      21843808,
+      22586352,
+      22926736,
+      23176528,
+      23223616,
+      23244560,
+      23506736,
+      23548672,
+      23913008,
+      23974800,
+      24064960,
+      24134496,
+      24436576,
+      24476720,
+      24610672,
+      24680496,
+      24781392,
+      25813312,
+      37974080,
+      39820272,
+      40559904,
+      41412480,
+      43196784,
+      48672960,
+      48699920,
+      48741840,
+      48814128,
+      48821072,
+      48842352,
+      48874032,
+      49311520,
+      57521120,
+      59731088,
+      64003088,
+      64544512,
+      66292512,
+      72225152,
+      74678992,
+      74692112,
+      74753296,
+      74761840,
+      74821504,
+      74822160,
+      74847600,
+      74945104,
+      74950624,
+      74976208,
+      75965088,
+      83045024,
+      84870528,
+      85727168,
+      87930368,
+      92150128,
+      93657632,
+      95535280,
+      96115488,
+      96118304,
+      96136048,
+      96212320,
+      96214464,
+      96794800,
+      97187968,
+      97205536,
+      97234720,
+      97252368,
+      97289888,
+      97306720,
+      97310624,
+      97327664,
+      97357648,
+      97384208,
+      97414832,
+      97458720,
+      97465264,
+      97515568,
+      97519744
+     ],
+     "equal": false
+    },
+    {
+     "offset": 610,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 702,
+     "kind": 4,
+     "symbol": ".text._ZN4line13record_writer12RecordWriter12write_record",
+     "rule": "content",
+     "value": 21772268,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 738,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 772,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 789,
+     "kind": 2,
+     "symbol": ".rodata..Lanon.4",
+     "rule": "range",
+     "value": 8263058,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 796,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.13",
+     "rule": "range",
+     "value": 105475092,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 833,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 866,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 899,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 932,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 967,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": false
+    },
+    {
+     "offset": 1007,
+     "kind": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+     "rule": "sibling",
+     "value": 75005580,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 1091,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "rule": "content",
+     "value": 105772188,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 1099,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "rule": "content",
+     "value": 104794700,
+     "copies": [],
+     "equal": true
+    }
+   ]
+  },
+  {
+   "start": "0x4e465a0",
+   "bytes": 1447,
+   "harness": "blocking",
+   "fields": [
+    {
+     "offset": 67,
+     "kind": 4,
+     "symbol": "_ZN5tokio7runtime7context14with_scheduler",
+     "rule": "sole",
+     "value": 95051452,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 228,
+     "kind": 4,
+     "symbol": "_ZN56_$LT$blocking..Enum5Drop$u20$as$u20$blocking..Decode$GT$6decode",
+     "rule": "sole",
+     "value": 95078332,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 447,
+     "kind": 4,
+     "symbol": "_ZN56_$LT$blocking..Enum5Drop$u20$as$u20$blocking..Decode$GT$6decode",
+     "rule": "sole",
+     "value": 95078332,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 874,
+     "kind": 4,
+     "symbol": "_ZN56_$LT$blocking..Enum5Drop$u20$as$u20$blocking..Decode$GT$6decode",
+     "rule": "sole",
+     "value": 95078332,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 1271,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.9f908c35f3baa398ef9a6c7c98efaf7d.25",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1286,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.9f908c35f3baa398ef9a6c7c98efaf7d.25",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1313,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.9f908c35f3baa398ef9a6c7c98efaf7d.25",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1337,
+     "kind": 4,
+     "symbol": "_ZN61_$LT$blocking..Enum5Drop$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1383,
+     "kind": 4,
+     "symbol": "_ZN61_$LT$blocking..Enum5Drop$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1407,
+     "kind": 4,
+     "symbol": "_ZN61_$LT$blocking..Enum5Drop$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    }
+   ]
+  },
+  {
+   "start": "0x4e49490",
+   "bytes": 1232,
+   "harness": "blocking",
+   "fields": [
+    {
+     "offset": 67,
+     "kind": 4,
+     "symbol": "_ZN5tokio7runtime7context14with_scheduler",
+     "rule": "sole",
+     "value": 95036060,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "symbol": "_ZN54_$LT$blocking..T16Drop$u20$as$u20$blocking..Decode$GT$6decode",
+     "rule": "sole",
+     "value": 82834924,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 361,
+     "kind": 4,
+     "symbol": "_ZN54_$LT$blocking..T16Drop$u20$as$u20$blocking..Decode$GT$6decode",
+     "rule": "sole",
+     "value": 82834924,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 728,
+     "kind": 4,
+     "symbol": "_ZN54_$LT$blocking..T16Drop$u20$as$u20$blocking..Decode$GT$6decode",
+     "rule": "sole",
+     "value": 82834924,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 1065,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.14db390520a57fea833236e12a9f8c49.25",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1080,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.14db390520a57fea833236e12a9f8c49.25",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1107,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.14db390520a57fea833236e12a9f8c49.25",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1128,
+     "kind": 4,
+     "symbol": "_ZN59_$LT$blocking..T16Drop$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1171,
+     "kind": 4,
+     "symbol": "_ZN59_$LT$blocking..T16Drop$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 1192,
+     "kind": 4,
+     "symbol": "_ZN59_$LT$blocking..T16Drop$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    }
+   ]
+  },
+  {
+   "start": "0x59db3a0",
+   "bytes": 852,
+   "harness": "rate-charge",
+   "fields": [
+    {
+     "offset": 97,
+     "kind": 4,
+     "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry",
+     "rule": "content",
+     "value": 82802396,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 332,
+     "kind": 2,
+     "symbol": ".LCPI4_0",
+     "rule": "content",
+     "value": 4526604,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 344,
+     "kind": 2,
+     "symbol": ".LCPI4_1",
+     "rule": "content",
+     "value": 4522348,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 432,
+     "kind": 4,
+     "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert",
+     "rule": "content",
+     "value": 82804652,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 519,
+     "kind": 2,
+     "symbol": ".text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 531,
+     "kind": 2,
+     "symbol": ".Lanon.0",
+     "rule": "content",
+     "value": 4471907,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 563,
+     "kind": 2,
+     "symbol": "_ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+     "rule": "local",
+     "value": 92447260,
+     "copies": [
+      21817184,
+      24002960,
+      39847440,
+      68987136,
+      74882928,
+      92447264
+     ],
+     "equal": true
+    },
+    {
+     "offset": 575,
+     "kind": 2,
+     "symbol": ".Lanon.1",
+     "rule": "content",
+     "value": 4438099,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 582,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.3",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 596,
+     "kind": 9,
+     "symbol": "_ZN6report3log",
+     "rule": "",
+     "value": null,
+     "copies": [],
+     "equal": null
+    },
+    {
+     "offset": 645,
+     "kind": 4,
+     "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert",
+     "rule": "content",
+     "value": 82804652,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 683,
+     "kind": 4,
+     "symbol": "_ZN9hashbrown3map28HashMap$LT$K$C$V$C$S$C$A$GT$6insert",
+     "rule": "content",
+     "value": 82807724,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 733,
+     "kind": 9,
+     "symbol": "_ZN12node115_base12bucket_guard11BucketGuard22last_bucket_start_time",
+     "rule": "content",
+     "value": 105775076,
+     "copies": [],
+     "equal": true
+    },
+    {
+     "offset": 767,
+     "kind": 4,
+     "symbol": ".text._ZN11rate_charge6Output5write",
+     "rule": "sole",
+     "value": 82046140,
+     "copies": [],
+     "equal": true
+    }
+   ]
+  }
+ ]
+}

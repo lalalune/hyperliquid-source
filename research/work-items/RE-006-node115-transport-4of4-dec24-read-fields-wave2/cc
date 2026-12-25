@@ -1,0 +1,6 @@
+#!/bin/sh
+# Final programs are not linked, only their objects are kept. Build scripts and proc macros link normally.
+prev=; out=
+for a in "$@"; do [ "$prev" = -o ] && out=$a; prev=$a; done
+case "$(basename "$out")" in line|json_reports-*) : > "$out"; exit 0;; esac
+exec /usr/bin/cc "$@"
