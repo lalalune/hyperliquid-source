@@ -266,10 +266,17 @@ def decode(image, va):
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
         kw['target'] = va + i + rel
     elif two and op in (0x0f84, 0x0f85, 0x0f82, 0x0f83, 0x0f86, 0x0f87):
+        if opsize16 and not w:
+            # 66h near Jcc takes a rel16 operand, not rel32; reading
+            # 4 bytes would misstate both length and target.
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op={0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe', 0x0f87: 'ja'}[op])
         kw['target'] = va + i + rel
     elif not two and op in (0xe8, 0xe9):
+        if opsize16 and not w:
+            # 66h CALL/JMP near takes a rel16 operand, not rel32.
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
@@ -277,18 +284,22 @@ def decode(image, va):
         reg, rm, sub = modrm()
         if sub == 0:
             kw.update(op='inc', rm=rm)
-        elif sub == 2 and rm[0] == 'mem' and rm[5]:
+        elif sub == 2 and rm[0] == 'mem' and rm[5] and not (opsize16 and not w):
             kw.update(op='call_ind', rm=rm)
-        elif sub == 4 and rm[0] == 'reg':
+        elif sub == 4 and rm[0] == 'reg' and not (opsize16 and not w):
+            # 66h FF /4 is JMP r/m16; the full-register target used
+            # for FF /4 r/m64 would be wrong for the 16-bit form.
             kw.update(op='jmp_reg', rm=rm)
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
     elif not two and 0x50 <= op <= 0x57:
+        # REX.W overrides the 66h operand-size prefix: 66 48 50 is
+        # PUSH RAX (8-byte slot), not PUSH AX.
         kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
-                      size=2 if opsize16 else 8)
+                      size=2 if opsize16 and not w else 8)
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
-                      size=2 if opsize16 else 8)
+                      size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
         kw.update(op='ret')
     else:
