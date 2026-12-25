@@ -540,7 +540,10 @@ class Machine:
         elif op == 'xload':
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op == 'xstore':
-            self.store(self.addr(ins.a, nxt), self.x[ins.b])
+            if ins.a[0] == 'r':  # movups xmm, xmm (mod=3)
+                self.x[ins.a[1]] = self.x[ins.b]
+            else:
+                self.store(self.addr(ins.a, nxt), self.x[ins.b])
         else:
             raise Fault(f'no semantics for {op}')
         return None
