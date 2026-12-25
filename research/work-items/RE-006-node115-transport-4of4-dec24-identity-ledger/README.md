@@ -20,10 +20,15 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 
 ## What stays open
 
-- **Code.** 0x1505980 and 0x17409d0 have the code of 0x4773ef0 and the wrong source: the `savep` closure that places
-  0x4773ef0 fits them too, but no rule finds their copy of the `&str` formatter without reading it. 0x4784130 has one
+- **Code.** 0x1505980 and 0x17409d0 are registered with the closure of a reader, which is the wrong source. The `savep`
+  closure of [wave 9](../RE-006-node115-transport-4of4-dec24-raw-equal-wave9/README.md) is the right one: in both windows each of the
+  12 fields reaches the address that it reaches in 0x4773ef0, or a function with the same code. Which copy of the four
+  library functions is meant can only be read from #115, so they are not placed here. 0x4784130 has one
   field whose value its registered source does not give, the caller Location at +528. The source in
   [rate-buckets-call-once](../RE-006-node115-transport-4of4-dec24-rate-buckets-call-once/README.md) gives it.
+- **For the shard owners.** All five windows that are not `raw` have a source now: wave 9 for 0x4773ef0, 0x1505980 and
+  0x17409d0, wave 7 for 0x50df4c0, rate-buckets-call-once for 0x4784130. With these the engine of transport-relocations-final
+  should have no refuted or contradicted field left to skip; it has not been run on them.
 - **How the code is equal.** Of the 240 bodies most were filled by
   [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md), which read 1,633 fields from #115 and
   predicted 93. "Equal in every byte" is therefore not the same as "placed without reading" here. The raw-equal waves of
