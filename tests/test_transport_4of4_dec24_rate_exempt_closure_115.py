@@ -38,8 +38,13 @@ class RateExemptClosure(unittest.TestCase):
     def test_storage_row_uses_the_blind_placement(self):
         w = window('exact-copies-differing-callees.json', 0x2ddea30)
         wanted = json.loads((WI / 'RE-009-i3910-storage-dec24-route-release/proposed-window.json').read_text())['window']
-        self.assertEqual({k: w[k] for k in wanted if k != 'id'}, {k: v for k, v in wanted.items() if k != 'id'})
-        self.assertEqual((w['id'], w['prior_candidate']['id']), ('node115-dcopy-2ddea30',) * 2)
+        # Its owner may cite a newer build; extent and body stay those of the blind placement.
+        same = ('start', 'end', 'target_body_sha256')
+        self.assertEqual([w[k] for k in same], [wanted[k] for k in same])
+        source = w['source']
+        body = (ROOT / source['path']).read_bytes()[source['offset']:source['offset'] + source['length']]
+        self.assertEqual({hashlib.sha256(body).hexdigest()}, {source['body_sha256'], wanted['source']['body_sha256']})
+        self.assertEqual(w['id'], 'node115-dcopy-2ddea30')
 
     @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').exists(), 'node #115 binary required')
     def test_record_equals_the_node_and_controls_are_rejected(self):
