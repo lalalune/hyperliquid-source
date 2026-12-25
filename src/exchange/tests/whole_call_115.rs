@@ -9,9 +9,11 @@ use exchange::{
     action_wire::user::orders::{Builder, BuilderShare},
     action_dispatch::{accounts::AccountState, vault::FeeRoutes},
     assets::{NoopOverflowSink, Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Px, Side, Sz},
-    clearinghouse::margin_user_state::MarginTier,
+    clearinghouse::{leverage_aggregate, margin_user_state::MarginTier},
     clock::ExchangeTime,
     dex_registry::{registry, schema::DexMetadata},
+    funding_settlement_user::Position as FundedPosition,
+    margin_acceptance::PositionTerms,
     fees::PRIVILEGED_OPEN_ORDER_ADDRESSES,
     orchestrator::{Exchange, PerpDexClearinghouse},
     orderbook::{
@@ -71,7 +73,12 @@ const BUILDER_VECTORS: &str = include_str!("data/builder_orders_115.tsv");
 /// Activations around the $10 minimum (0x5902858 in the engine), a copy of
 /// `research/work-items/RE-006-i3915-activation-minimum/vectors.tsv`.
 const MINIMUM_VECTORS: &str = include_str!("data/activation_minimum_115.tsv");
+/// Orders on an isolated position, with a cross position in a second market, a
+/// copy of `research/work-items/RE-006-i3915-isolated-orders/vectors.tsv`.
+const ISOLATED_VECTORS: &str = include_str!("data/isolated_orders_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
+/// The second market of `ISOLATED_VECTORS`. No order names it.
+const OTHER: PerpAsset = PerpAsset(1);
 const EPOCH_DAY: u32 = 0xf6401a;
 
 fn user(name: &str) -> Address {
@@ -283,6 +290,8 @@ struct Replay {
     trailing: bool,
     /// The builder of the following `place` operations.
     builder: Option<Builder>,
+    /// Byte +0x1c of the market row: isolated margin only.
+    only: u8,
 }
 
 impl Replay {
@@ -373,6 +382,7 @@ impl Replay {
             users: users.chars().map(|c| user(&c.to_string())).collect(),
             trailing: false,
             builder: None,
+            only: 0,
         };
         replay.set_clock(now);
         replay
@@ -386,6 +396,110 @@ impl Replay {
             .unwrap()
             .clearinghouse;
         house.funding.accounts.get_mut(&who).unwrap().cross_balance = cash;
+    }
+
+    /// `markets=<n>` of a scenario line: the second market, with the margin
+    /// table and price of the first, and `n` as clearinghouse byte +0x509.
+    fn second_market(&mut self, cap: u8) {
+        let house = self.house();
+        let first = house.perp_meta.universe[0].clone();
+        house.perp_meta = PerpMeta::new(Pdi(0), vec![first.clone(), PerpAssetMeta { name: "DEF".into(), ..first }]);
+        house.oracle_prices.push(50_000);
+        house.margin.table_ids.push(50);
+        house.margin.max_cross_leverage = cap;
+    }
+
+    fn house(&mut self) -> &mut PerpDexClearinghouse {
+        &mut self.ex.dex_registry.get_mut(registry::Pdi(0)).unwrap().clearinghouse
+    }
+
+    /// The row writer 0x4203000: mode, leverage and table. A cross row that
+    /// becomes isolated starts with balance 0.
+    fn write_leverage(&mut self, who: Address, asset: PerpAsset, isolated: bool, leverage: u32) {
+        let house = self.house();
+        house.funding.touched.insert(who);
+        let account = house.funding.accounts.entry(who).or_default();
+        let row = account.positions.entry(asset.0).or_insert(FundedPosition {
+            margin_mode: 0,
+            isolated_balance: 0,
+            size: 0,
+            funding_accumulators: [0; 3],
+        });
+        if isolated && row.margin_mode == 0 {
+            row.isolated_balance = 0;
+        }
+        row.margin_mode = isolated.into();
+        house.margin.terms.insert((who, asset), PositionTerms { leverage, table_id: 50 });
+        for index in [&mut house.margin.leverage_index, &mut house.funding.leverage_users] {
+            leverage_aggregate::update(index, &who, asset.0, leverage).unwrap();
+        }
+    }
+
+    /// What `leverage` (0x447c7d0) and `margin` (0x447d1d0) do in these
+    /// sequences. Both gates belong to RE-010-i3929-update-leverage and
+    /// RE-010-i3929-update-isolated-margin. A lower leverage of an open cross
+    /// position and the withdrawable balance (0x4e) are not modelled.
+    fn leverage(&mut self, who: Address, isolated: bool, leverage: u32) -> u16 {
+        let house = self.house();
+        if !isolated && house.match_bands[&ASSET].flagged {
+            return 0x47;
+        }
+        if leverage > 25 {
+            return 0x46;
+        }
+        let mark = house.oracle_prices[0];
+        let row = house.funding.accounts.get(&who).and_then(|a| a.positions.get(&ASSET.0));
+        if let Some(row) = row.filter(|row| row.size != 0) {
+            if (row.margin_mode == 1) != isolated {
+                return 0x48;
+            }
+            if leverage < house.margin.terms[&(who, ASSET)].leverage {
+                assert!(isolated, "a lower leverage of an open cross position");
+                let worth = row.isolated_balance + row.size * mark;
+                if worth < (row.size * mark).abs() / i64::from(leverage) {
+                    return 0x4a;
+                }
+            }
+        }
+        self.write_leverage(who, ASSET, isolated, leverage);
+        0x1a2
+    }
+
+    fn margin(&mut self, who: Address, amount: i64, only: u8) -> u16 {
+        let house = self.house();
+        let cap = house.margin.max_cross_leverage;
+        let mark = house.oracle_prices[0];
+        let Some(account) = house.funding.accounts.get(&who) else {
+            return 0x4b;
+        };
+        match (amount, only) {
+            (0, _) => return 0x4c,
+            (..0, 2) => return 0x51,
+            _ if amount > account.cross_balance => return 0x4e,
+            _ => (),
+        }
+        if !account.positions.contains_key(&ASSET.0) {
+            // 0x420adb0 makes a cross row.
+            self.write_leverage(who, ASSET, false, 20);
+        }
+        let house = self.house();
+        house.funding.touched.insert(who);
+        let leverage = house.margin.terms[&(who, ASSET)].leverage.min(cap.into());
+        let account = house.funding.accounts.get_mut(&who).unwrap();
+        let row = account.positions.get_mut(&ASSET.0).unwrap();
+        if row.size == 0 {
+            return 0x4d;
+        }
+        if row.margin_mode == 0 {
+            return 0x50;
+        }
+        let worth = row.isolated_balance + amount + row.size * mark;
+        if amount < 0 && worth < (row.size * mark).abs() / i64::from(leverage) {
+            return 0x4f;
+        }
+        row.isolated_balance += amount;
+        account.cross_balance -= amount;
+        0x1a2
     }
 
     fn set_clock(&mut self, now: ExchangeTime) {
@@ -415,6 +529,53 @@ impl Replay {
                     .clearinghouse
                     .oracle_prices[0] = int(1) as i64;
                 return vec![];
+            }
+            // Row word +0: the price the band of an order is taken from.
+            "seen" => {
+                let px = int(1);
+                let house = self.house();
+                house.order_caps.reference_prices.insert(ASSET, px);
+                let bands = house.match_bands.get_mut(&ASSET).unwrap();
+                bands.timed_price = bands.timed_price.map(|(_, at)| (Px(px), at));
+                return vec![];
+            }
+            // Bound, leverage and deduction of a second tier, and the limit of both.
+            "tiers" => {
+                let cap = (int(4) != 0).then(|| int(4));
+                let tier = |lower_bound, max_leverage, maintenance_deduction| TradeTier {
+                    margin: MarginTier { lower_bound, max_leverage, maintenance_deduction },
+                    cap,
+                };
+                let rows = vec![tier(0, 25, 0), tier(int(1), int(2) as u8, int(3))];
+                self.house().margin.trade_tiers.insert(50, rows);
+                return vec![];
+            }
+            "cash" => {
+                self.set_cash(user(f[1]), f[2].parse().unwrap());
+                return vec![];
+            }
+            "only" => {
+                self.only = int(1) as u8;
+                self.house().match_bands.get_mut(&ASSET).unwrap().flagged = self.only != 0;
+                return vec![];
+            }
+            "hold" => {
+                let who = user(f[1]);
+                self.write_leverage(who, OTHER, false, int(3) as u32);
+                self.set_cash(who, f[4].parse().unwrap());
+                let funding = &mut self.house().funding;
+                funding.active_users.as_mut().unwrap().insert(who);
+                let account = funding.accounts.get_mut(&who).unwrap();
+                account.positions.get_mut(&OTHER.0).unwrap().size = f[2].parse().unwrap();
+                vec![]
+            }
+            "leverage" => {
+                let tag = self.leverage(user(f[1]), f[2] == "i", int(3) as u32);
+                vec![format!("reply leverage {tag:#x}")]
+            }
+            "margin" => {
+                let tag = self.margin(user(f[1]), f[2].parse().unwrap(), self.only);
+                vec![format!("reply margin {tag:#x}")]
             }
             // The activations of a sweep follow as their own operations.
             "scan" | "sweep" => self.scan(),
@@ -1093,6 +1254,12 @@ impl Replay {
                 out.push(format!("fee {oid} {}", builder_text(&b.recipient, b.fee, shares)));
             }
         }
+        for (who, account) in &house.funding.accounts {
+            if let Some(p) = account.positions.get(&OTHER.0) {
+                let leverage = house.margin.terms[&(*who, OTHER)].leverage;
+                out.push(format!("held {} {} {leverage}", name(who), p.size));
+            }
+        }
         out
     }
 }
@@ -1146,6 +1313,10 @@ fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>
                 let mut next = Replay::new(f[2], f[3].parse().unwrap(), f[4] == "1");
                 for extra in &f[5..] {
                     let (who, cash) = extra.split_once('=').unwrap();
+                    if who == "markets" {
+                        next.second_market(cash.parse().unwrap());
+                        continue;
+                    }
                     next.set_cash(user(who), cash.parse().unwrap());
                 }
                 if trailing {
@@ -1310,6 +1481,18 @@ fn rust_builder_orders_match_target_call_for_call() {
 }
 
 #[test]
+fn rust_isolated_orders_match_target_call_for_call() {
+    let (operations, failed) = run_vectors(ISOLATED_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
 fn rust_activation_minimum_matches_target_call_for_call() {
     let (operations, failed) = run_vectors(MINIMUM_VECTORS, "", true);
     assert!(operations > 0);
@@ -1324,7 +1507,13 @@ fn rust_activation_minimum_matches_target_call_for_call() {
 /// Each edit of a committed line must make exactly its operation differ.
 #[test]
 fn edited_builder_and_trailing_modify_vectors_are_detected() {
-    let edits: [(&str, &str, &str, &str); 8] = [
+    let edits: [(&str, &str, &str, &str); 12] = [
+        // The fee in an isolated balance, the status of an activation short of
+        // margin, the losing close and a fill limited by the other market.
+        (ISOLATED_VECTORS, "user A 94000000 1 1 0 600 1 5 -24013500 50", "-24013500", "-24000000"),
+        (ISOLATED_VECTORS, "status A ABC Stop Market 102 25000 16138266/25/0 4013cccccccccccd 4034000000000000 4034000000000000 1 0 0 - 5 5", " 5 5 ", " 5 19 "),
+        (ISOLATED_VECTORS, "reply error 4", " 4", " 3"),
+        (ISOLATED_VECTORS, "fill A 101 0 495000 B 100 0 165000 50000 22000", " 22000 ", " 24000 "),
         (MINIMUM_VECTORS, "reply activate error 1", " 1 ", " 2 "),
         (TRAILING_MODIFY_VECTORS, "reply modify 0x3c", "0x3c", "0x3b"),
         // The amount paid, the shares, and a protected user's missing record.
