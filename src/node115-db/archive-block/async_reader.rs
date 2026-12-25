@@ -35,7 +35,7 @@ impl fmt::Display for ReaderError {
             Self::DailyLimit(limit) => {
                 write!(f, "More than {limit} archived blocks queried in one day")
             }
-            Self::Join(error) => write!(f, "Tokio spawn_blocking join: {error}"),
+            Self::Join(error) => write!(f, "Tokio spawn_blocking join: {error:?}"),
             Self::RocksDb(error) => write!(f, "rocks db error: {error}"),
             Self::Decode(error) => write!(f, "could not deserialize db value: {error}"),
         }
