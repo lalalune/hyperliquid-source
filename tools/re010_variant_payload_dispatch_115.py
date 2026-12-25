@@ -618,6 +618,8 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
+        if f['o'] is None and cc in (0, 1, 12, 13, 14, 15):
+            raise Fault('overflow flag not modelled')
         v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
