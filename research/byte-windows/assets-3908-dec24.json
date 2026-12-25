@@ -52,32 +52,6 @@
    }
   },
   {
-   "id": "node115-i3908-spot-product-units-369f730",
-   "label": "Price units from the product of two floats at a token's first pair quoted in token 0: Decimal from f64, quote wei minus base size decimals, mode-2 scale, 0 on any refusal (0x369f730)",
-   "component": "assets",
-   "target": "node115",
-   "start": 57276208,
-   "end": 57276752,
-   "target_body_sha256": "f499eca1a94b06570d044696ff884252ca51ac140932dfadf4a5fd2917f97f8e",
-   "source": {
-    "path": "research/work-items/RE-004-i3908-spot-product-units/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 544,
-    "body_sha256": "2c2b93ddd0ccee749867b6741dc5a16766406056ceae14145410d34a1cb9ae90"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
-   "evidence": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
-   "relocations": {
-    "path": "research/work-items/RE-004-i3908-spot-product-units/windows.json",
-    "pointer": [
-     "relocations",
-     0
-    ]
-   }
-  },
-  {
    "id": "node115-i3908-spot-slipped-price-3695f00",
    "label": "Spot price moved by a fraction and rounded to the tick: mid price row by token, first pair quoted in token 0, rounded float, tick size 0x3be2a50, refusals 9 and 10 (0x3695f00)",
    "component": "assets",
@@ -123,32 +97,6 @@
    "evidence": "research/work-items/RE-004-i3908-token-row-entry/windows.json",
    "relocations": {
     "path": "research/work-items/RE-004-i3908-token-row-entry/windows.json",
-    "pointer": [
-     "relocations",
-     0
-    ]
-   }
-  },
-  {
-   "id": "node115-i3908-user-spot-total-3bf4cb0",
-   "label": "Total value of a user's spot balances: amount / 100 for token 0, else price times amount, capped at 1e16 unless token 1 or HYPE; saturating sum with an overflow alert (0x3bf4cb0)",
-   "component": "assets",
-   "target": "node115",
-   "start": 62868656,
-   "end": 62869407,
-   "target_body_sha256": "1454c3f6ba2656698193ed17c1294914d719ec225572952d1d050e1a264e2779",
-   "source": {
-    "path": "research/work-items/RE-004-i3908-user-spot-total/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 751,
-    "body_sha256": "b8a9526b405fbf229ec58b3e84fb1dadd442e2f24bc04134658a5cbc2f58ce09"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
-   "evidence": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
-   "relocations": {
-    "path": "research/work-items/RE-004-i3908-user-spot-total/windows.json",
     "pointer": [
      "relocations",
      0
