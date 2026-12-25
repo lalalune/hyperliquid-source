@@ -154,7 +154,7 @@ def read_va(data, va, size):
     if not (0 <= va < 1 << 64 and 0 <= size < 1 << 64 and va + size <= 1 << 64):
         raise ValueError('read span outside u64 address space')
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+               if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
