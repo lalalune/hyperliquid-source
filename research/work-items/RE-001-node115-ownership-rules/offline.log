@@ -1,16 +1,24 @@
 $ python3 research/work-items/RE-001-node115-ownership-rules/check.py --target
-rows 13561, travelling lines 179
-  scope five  claim        73 functions    252113 B
-  scope five  keep       8034 functions   7725467 B
-  scope five  move       1104 functions   1359088 B
+rows 13561, travelling lines 179, answers 1024
+  round 1 agree probable   65
+  round 1 agree strong    147
+  round 1 no    probable   58
+  round 1 no    strong    198
+  round 2 agree probable  185
+  round 2 agree strong    366
+  round 2 no    probable    5
+  scope five  claim        63 functions    234377 B
+  scope five  keep       8074 functions   7792326 B
+  scope five  move       1102 functions   1334432 B
   scope five  retag      1028 functions    334041 B
-  scope other claim       155 functions   1129608 B
-  scope other keep        230 functions    203338 B
-  scope other move       1198 functions    279911 B
-  scope other undecided  1060 functions   2991812 B
+  scope other claim       140 functions   1049753 B
+  scope other keep        454 functions    683538 B
+  scope other move       1199 functions    280427 B
+  scope other retag         1 functions      2427 B
+  scope other undecided   933 functions   2744346 B
   scope peer  claim         4 functions    139576 B
-  scope peer  move        675 functions    671779 B
+  scope peer  move        563 functions    491490 B
 first-party Location records: 1359, lines: 825
-checked: 13561 bodies, 1991 drop glue, 260 own lines, 766 one-key writers
+checked: 14585 bodies, 2549 drop glue, 260 own lines, 835 one-key writers
 errors 0
 exit 0
