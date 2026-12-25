@@ -404,6 +404,21 @@ def main():
     check("bar_f >= 2**64 renders 0 '#' via cvttsd2si+btc without OOM",
           rendered_indef.splitlines()[-1].endswith(" "), True)
 
+    # merge_entry.txt 0x606be85 compares Name() via strcmp@plt (C-string NUL).
+    class NulNameFake:
+        def name(self):
+            return "HistogramImpl\x00extra"
+
+    h_nul = Histogram()
+    try:
+        h_nul.merge(NulNameFake())
+    except ValueError:
+        check("merge treats NUL-terminated HistogramImpl name as matching via strcmp",
+              True, True)
+    else:
+        check("merge treats NUL-terminated HistogramImpl name as matching via strcmp",
+              False, True)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)

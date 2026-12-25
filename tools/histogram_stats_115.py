@@ -361,10 +361,18 @@ class Histogram:
             # duck-typed/subclass spelling that merely answers
             # "HistogramImpl" must not feed its own min/max/
             # count/sum/buckets into the merge unchecked.
+            # merge_entry.txt 0x606be85 compares Name() results with
+            # strcmp@plt (C-string equality up to the first NUL byte).
             name = getattr(other, "name", None)
             if not callable(name):
                 raise ValueError("other must be an exact Histogram")
-            if name() != self.name():
+            other_name = name()
+            self_name = self.name()
+            if isinstance(other_name, str):
+                other_name = other_name.split("\x00", 1)[0]
+            if isinstance(self_name, str):
+                self_name = self_name.split("\x00", 1)[0]
+            if other_name != self_name:
                 return False
             raise ValueError("other must be an exact Histogram")
         # Validate both sides' qwords before any field moves.
