@@ -475,14 +475,30 @@ def _relocations(secs, data):
 
 
 def _dynsym_names(secs, data):
-    dynsym, dynstr = secs['.dynsym'], secs['.dynstr']
+    all_secs = sections(data)
+    ds_idx = next((i for i, s in enumerate(all_secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    dynsym = all_secs[ds_idx]
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize = struct.unpack_from('<H', data, 58)[0]
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(all_secs) or all_secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    dynstr = all_secs[sh_link]
+    str_end = dynstr['offset'] + dynstr['size']
     names = []
     for index in range(dynsym['size'] // 24):
         st_name, _info, _other, _shndx, _value, _size = \
             struct.unpack_from('<IBBHQQ', data,
                                dynsym['offset'] + index * 24)
-        end = data.index(b'\0', dynstr['offset'] + st_name)
-        names.append(data[dynstr['offset'] + st_name:end].decode())
+        if st_name >= dynstr['size']:
+            raise ValueError(f'dynsym name offset {st_name} outside string table')
+        base = dynstr['offset'] + st_name
+        end = data.find(b'\0', base, str_end)
+        if end < 0:
+            raise ValueError('unterminated dynsym name in string table')
+        names.append(data[base:end].decode())
     return names
 
 
