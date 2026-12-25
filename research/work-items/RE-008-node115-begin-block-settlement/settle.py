@@ -47,7 +47,7 @@ class Settle(d.Distribute):
         self.words(t,self.WORKER); self.words(self.WORKER+0x110,t+0x300); self.words(t+0x508,self.threads)
         self.QUEUE=self.zero(0x200); self.SLOTS=self.zero(16*32)
         self.words(self.WORKER+0x118,self.QUEUE,self.SLOTS,32)
-        self.path=[]; self.pops=[]
+        self.path=[]; self.pops=[]; self.event_records=[]
 
     def step(self,row):
         va=row.va
@@ -69,6 +69,11 @@ class Settle(d.Distribute):
                 self.words(self.QUEUE+0x108,n-1)
                 self.regs[x.RAX],self.regs[x.RDX]=job; self.pops.append((j,n))
             return self.pop()
+        if va==d.AFTER:
+            # The record vector lives in begin_block's frame (rsp+0x470) and
+            # is reused by the next dex's settlement: read it at the call.
+            vec=self.regs[x.RDX]; ptr,n=self.q(vec+8),self.q(vec+16)
+            self.event_records.append((self.regs[x.RCX],[self.b(ptr+72*i,72) for i in range(n)]))
         if va==d.SETTLE:
             self.settled.append(("settle",self.regs[x.RSI],self.regs[x.RDX]&255,self.regs[x.R8]))
             return super(d.Distribute,self).step(row)
@@ -139,41 +144,79 @@ def snapshot(w):
     return accts,totals,touched
 
 
+LEVERAGE_GATE=0x447c7d0  # updateLeverage gate and commit (0x4203000), RE-007-node115-update-leverage-margin-gate
+OK=0x1a2
+
+
+def add_assets(w,prices,CH=None,dex=0):
+    """Universe rows, oracle rows and books for assets 1.. (copies of the
+    asset 0 world rows with the price replaced)."""
+    CH=CH or w.CH; count=len(prices)
+    row0=w.b(w.q(CH+8),32); META=w.new(32*count,row0*count); w.words(CH,count,META,count)
+    pr=w.b(w.q(CH+0x150),96); PR=w.new(96*count,pr*count); w.words(CH+0x148,count,PR,count)
+    for i,px in enumerate(prices): w.words(PR+96*i,px); w.words(PR+96*i+32,px)
+    if not dex: w.books={0:w.B}
+    for a in range(0 if dex else 1,count):
+        B=w.zero(0x120); w.index_map(B,False); w.index_map(B+0x38); w.words(B+0x80,0,8,0,0,0)
+        for off in (0xa8,0xc8,0xe8): w.ring(B+off)
+        w.words(B+0x110,10000*dex+a); w.books[10000*dex+a]=B
+
+
+def build_clearinghouse(w,CH,dex,users,cash,px):
+    """A further dex's clearinghouse, built as replay.World.build builds
+    dex 0 (one asset; add_assets adds more)."""
+    LIMIT=g.r.LIMIT; m=w.memory; put=w.words
+    name=w.new(16,b"XYZ"+bytes(13))
+    META=w.zero(32); put(META,3,name,3); m.write(META+0x18,4,50); m.write(META+0x1d,1,2)
+    put(CH,1,META,1)
+    TABLES=w.zero(0x400); TIERS=w.zero(40)
+    put(CH+0x30,LIMIT,TABLES,0,1); m.write(TABLES+0x2f6,2,1); m.write(TABLES+0x2c8,4,50)
+    put(TABLES+0x18,1,TIERS,0,1); put(TIERS,0,0,0,0,25)
+    put(CH+0x50,dex)
+    AC=w.zero(0x98*len(users)); keys=[]
+    for i,u in enumerate(users):
+        a=AC+0x98*i
+        w.ring(a); put(a+0x48,cash); m.put_bytes(a+0x80,u); keys.append(a+0x80); w.ring(a+0x28)
+    w.live[AC]=0x98*len(users)
+    w.fill_index(CH+0x60,AC,0x98,keys,0x4717440)
+    w.index_map(CH+0xa8); w.ring(CH+0xf0)
+    put(CH+0x110,0,0,0); put(CH+0x128,0,0,0)
+    PR=w.zero(96); put(CH+0x148,1,PR,1); put(PR,px,0,0,0,px); put(PR+80,0xf6401a|(20<<32),0)
+    for i in range(3): w.ring(CH+0x318+32*i)
+    put(CH+0x378,LIMIT); w.ring(CH+0x380); w.ring(CH+0x3a0); put(CH+0x3c0,1000)
+    put(CH+0x4e0,x.to_bits(1.)); m.write(CH+0x509,1,50)
+
+
+def act(w,op):
+    """("lev", user, asset, is_cross, leverage): the target's updateLeverage
+    gate; ("place", user, side, price, lots, asset): a placement through
+    the copy entry 0x5900070 on that asset's book. Returns the reply."""
+    if op[0]=="lev":
+        _,u,asset,cross,lev=op
+        CH=w.dexes[asset//10000] if hasattr(w,"dexes") else w.CH
+        R=w.zero(16); U=w.new(20,g.r.USERS[u]); w.call(LEVERAGE_GATE,(R,CH,U,asset,cross,lev))
+        return "lev %x"%w.u(R,2)
+    _,u,side,px,lots,asset=op
+    w.B=w.books[asset]
+    R,EV=w.place(g.r.USERS[u],side,px,lots)
+    return "ok" if w.q(R)!=MIN else "error %x"%(w.q(R+8)^MIN)
+
+
 def scenario(image,spec,threads=1,order="lifo",patches=None):
-    """spec: name, users, fill ops (RE-006 vector format), extra rows
-    {user: [(asset, mode, isolated, size)]}, mode changes {user: (asset,
-    isolated)}, prices per asset, samples per asset, select_all."""
-    name,users,ops,extra,iso,prices,samples,select_all=spec
+    """spec: name, users, actions (see act), oracle prices per asset,
+    funding samples per asset, select_all. Every position, mode, balance,
+    set and total comes from the target's own actions."""
+    name,users,ops,prices,samples,select_all=spec
     w=world(image,users,threads,order,select_all,patches)
-    for op in ops: w.transact(op)
-    CH=w.CH; S=w.S; count=len(prices); acc=accounts(w)
-    for c,(asset,balance) in iso.items():
-        for p in w.ring_rows(acc[g.r.USERS[c]],72):
-            if w.q(p)==asset: w.memory.write(p+8,4,1); w.words(p+16,balance&(2**64-1))
-    template=None
-    for a in acc.values():
-        for p in w.ring_rows(a,72): template=w.b(p,72)
-    require(template is not None,f"{name}: no fill-written position")
-    for c,rows in extra.items():
-        a=acc[g.r.USERS[c]]; have={w.q(p):w.b(p,72) for p in w.ring_rows(a,72)}
-        for asset,mode,isolated,size in rows:
-            row=bytearray(template); row[0:8]=asset.to_bytes(8,"little"); row[8:12]=mode.to_bytes(4,"little")
-            row[16:24]=(isolated&(2**64-1)).to_bytes(8,"little"); row[24:32]=(size&(2**64-1)).to_bytes(8,"little")
-            row[32:56]=bytes(24); have[asset]=bytes(row)
-        put_ring(w,a,[have[k] for k in sorted(have)],72)
-        w.words(a+0x20,sum(1 for r in have.values() if int.from_bytes(r[24:32],"little")))
-    # Absolute size totals per asset (the fill-written asset 0 entry kept).
-    totals={w.q(r):w.q(r+8) for r in w.ring_rows(CH+0xf0,16)}
-    for c,rows in extra.items():
-        for asset,_,_,size in rows:
-            if asset: totals[asset]=totals.get(asset,0)+abs(size)
-    put_ring(w,CH+0xf0,[k.to_bytes(8,"little")+v.to_bytes(8,"little") for k,v in sorted(totals.items())],16)
-    # Oracle rows of 96 bytes: price at +0 and +0x20, as built for asset 0.
-    first=w.b(w.q(CH+0x150),96)
-    rows=[]
-    for px in prices:
-        row=bytearray(first); row[0:8]=px.to_bytes(8,"little"); row[32:40]=px.to_bytes(8,"little"); rows.append(bytes(row))
-    buf=w.new(96*count,b"".join(rows)); w.words(CH+0x148,count,buf,count)
+    CH=w.CH; S=w.S; count=len(prices)
+    # Largest cross leverage of the dex (clearinghouse byte +0x509, read at
+    # 0x44802e5): the cross-margin fold divides by min(leverage, byte).
+    w.memory.write(CH+0x509,1,50)
+    add_assets(w,prices)
+    replies=[act(w,op) for op in ops]
+    # Named scenarios must be accepted throughout; random ones may contain
+    # rejected actions (the target's replies are kept in the line).
+    require(name.startswith("random_") or all(r in ("ok","lev 1a2") for r in replies),f"{name}: {replies}")
     w.words(S+0x60,d.DATE|(d.SEC<<32)); w.memory.write(S+0x68,4,0)
     for f,_,_,_ in g.PHASES.values(): w.words(S+f,g.NEVER,0)
     w.words(S+0x4cc8,1000,0); w.words(CH+0x10,count); w.words(CH+0x50,0)
@@ -192,52 +235,130 @@ def scenario(image,spec,threads=1,order="lifo",patches=None):
     except d.Stop: pass
     else: raise AssertionError("phase end not reached")
     after=snapshot(w)
-    ev=[c for c in w.settled if c[0]=="after"]; require(len(ev)==1,"one event call")
-    vec=ev[0][2]; ptr,n=w.q(vec+8),w.q(vec+16); recs=[]
-    for i in range(n):
-        r=ptr+72*i
-        require(w.b(r+60,12)==time,"record time")
-        recs.append(f"{w.q(r)}:{signed(w.q(r+8))}:{signed(w.q(r+16))}:{w.q(r+24):016x}:{signed(w.q(r+32))}:{w.b(r+40,20).hex()}")
+    require(len(w.event_records)==1,"one event call")
+    recs=[record_text(r,time) for r in w.event_records[0][1]]
     rates=",".join(f"{k}:{v:016x}" for k,v in w.inserts) or "-"
+    w.replies=replies
     head=" ".join([name,rates,",".join(map(str,prices)),time.hex(),active,*before])
     tail=" ".join([",".join(recs) or "-",*after])
     return head,tail,collections.Counter(w.path),w.pops
 
 
 U={c:f"{c}" for c in "ABCDEF"}
-def p(u,side,px,lots): return f"place {u} {side} {px} {lots} 2 0 - 0"
+def p(u,side,px,lots,asset=0): return ("place",u,side,px,lots,asset)
+def lev(u,asset,cross,leverage): return ("lev",u,asset,cross,leverage)
 BASIC=[p("A",1,50000,1000),p("B",0,50000,600),p("C",0,50001,400)]
+PRICES3=[50000,12345,98765]
+THREE=[lev("A",1,0,5),p("A",1,50000,1000),p("B",0,50000,600),p("C",0,50001,400),
+       p("A",1,12345,4000,1),p("B",0,12345,3000,1),p("D",0,12346,1000,1),
+       p("B",1,98765,300,2),p("D",0,98765,200,2),p("C",0,98766,150,2)]
 
 
 def specs():
-    yield ("cross_positive","ABCD",BASIC,{},{},[50000],{0:[0.001]},False)
-    yield ("cross_negative","ABCD",BASIC,{},{},[50000],{0:[-0.0007,-0.0011]},False)
-    yield ("no_rate","ABCD",BASIC,{},{},[50000],{},False)
-    yield ("select_all","ABCD",BASIC,{},{},[50000],{0:[0.0003]},True)
-    yield ("isolated","ABCD",BASIC,{},{"A":(0,5_000_000),"C":(0,-7)},[50000],{0:[0.0009]},False)
-    yield ("three_assets","ABCD",BASIC,{"A":[(1,0,0,-333),(2,0,0,7)],"B":[(1,1,1_000_000,333)],"C":[(2,0,0,-7)]},
-           {},[50000,12345,987654],{0:[0.0004],1:[-0.0013],2:[0.0021,0.0002]},False)
-    yield ("three_assets_all","ABCD",BASIC,{"A":[(1,0,0,-333),(2,1,77,7)],"B":[(1,1,1_000_000,333)],"D":[(2,0,0,-7)]},
-           {"B":(0,3)},[50000,12345,987654],{0:[-0.0004],1:[0.0013],2:[-0.0021]},True)
+    yield ("cross_positive","ABCD",BASIC,[50000],{0:[0.001]},False)
+    yield ("cross_negative","ABCD",BASIC,[50000],{0:[-0.0007,-0.0011]},False)
+    yield ("no_rate","ABCD",BASIC,[50000],{},False)
+    yield ("select_all","ABCD",BASIC,[50000],{0:[0.0003]},True)
+    yield ("isolated","ABCD",[lev("A",0,0,10),lev("C",0,0,7)]+BASIC,[50000],{0:[0.0009]},False)
+    yield ("three_assets","ABCD",THREE,PRICES3,{0:[0.0004],1:[-0.0013],2:[0.0021,0.0002]},False)
+    yield ("three_assets_all","ABCD",[lev("B",0,0,3),lev("D",2,0,10)]+THREE,PRICES3,{0:[-0.0004],1:[0.0013],2:[-0.0021]},True)
     yield ("six_users","ABCDEF",[p("A",1,50000,500),p("B",1,50001,500),p("C",0,50001,700),p("D",0,50002,250),
-           p("E",1,49990,40),p("F",0,50005,40)],{"E":[(1,0,0,11)],"F":[(1,0,0,-11)]},{"D":(0,123456)},
-           [50000,3],{0:[0.00051],1:[-0.0009]},False)
+           p("E",1,12345,1000,1),p("F",0,12345,1000,1),lev("D",1,0,4),p("D",1,12340,900,1),p("A",0,12350,900,1)],
+           [50000,12345],{0:[0.00051],1:[-0.0009]},False)
     rng=random.Random(0x44770f0)
     for i in range(10):
-        users="ABCDEF"[:rng.randrange(3,7)]
-        maker,taker=rng.sample(users,2)
-        ops=[p(maker,1,50000,rng.randrange(200,1200)),p(taker,0,50000,rng.randrange(200,1200))]
+        users="ABCDEF"[:rng.randrange(3,7)]; count=rng.randrange(1,4); prices=PRICES3[:count]
+        ops=[lev(c,rng.randrange(count),rng.randrange(2),rng.choice((3,5,10,20))) for c in rng.sample(users,rng.randrange(0,3))]
+        for asset in range(count):
+            maker,taker=rng.sample(users,2); px=prices[asset]
+            ops+=[p(maker,1,px,rng.randrange(1000,5000)*50000//px),p(taker,0,px,rng.randrange(1000,5000)*50000//px,asset)]
+            ops[-2]=ops[-2][:5]+(asset,)
         for _ in range(rng.randrange(0,5)):
-            ops.append(p(rng.choice(users),rng.randrange(2),50000+rng.randrange(-3,4),rng.randrange(200,1200)))
-        count=rng.randrange(1,4); prices=[50000]+[rng.choice((7,1234,99991,250000)) for _ in range(count-1)]
-        extra={}
-        for c in rng.sample(users,rng.randrange(0,len(users))):
-            rows=[(k,rng.choice((0,0,1)),rng.randrange(-10**6,10**6),rng.choice((-1,1))*rng.randrange(1,5000))
-                  for k in range(1,count) if rng.random()<0.6]
-            if rows: extra[c]=rows
+            asset=rng.randrange(count); px=prices[asset]+rng.randrange(-3,4)
+            ops.append(p(rng.choice(users),rng.randrange(2),px,rng.randrange(1000,5000)*50000//px,asset))
         samples={k:[rng.choice((-1,1))*rng.random()*rng.choice((1e-4,1e-3,3e-3)) for _ in range(rng.randrange(0,3))]
                  for k in range(count) if rng.random()<0.85}
-        yield (f"random_{i}",users,ops,extra,{},prices,samples,rng.random()<0.4)
+        yield (f"random_{i}",users,ops,prices,samples,rng.random()<0.4)
+
+
+VECTORS2=d.ROOT/"src/exchange/tests/data/begin_block_settlement_dexes_115.tsv"
+
+
+def record_text(r,time):
+    """A 72-byte payment record: asset, payment, size, rate bits, notional,
+    user; the time at +60 must be the exchange time."""
+    q=lambda o: int.from_bytes(r[o:o+8],"little")
+    require(r[60:72]==time,"record time")
+    return f"{q(0)}:{signed(q(8))}:{signed(q(16))}:{q(24):016x}:{signed(q(32))}:{r[40:60].hex()}"
+
+
+def snapshot_at(w,CH):
+    saved=w.CH; w.CH=CH
+    try: return snapshot(w)
+    finally: w.CH=saved
+
+
+def scenario_dexes(image,spec,threads=1,order="lifo",patches=None):
+    """Two dexes: spec name, users, actions (asset ids 10000*dex+i),
+    prices per dex, samples by asset id, select_all per dex."""
+    name,users,ops,prices,samples,select=spec
+    w=world(image,users,threads,order,False,patches)
+    S=w.S; n=len(prices)
+    CHS=w.zero(0x510*n); w.memory.put_bytes(CHS,w.b(w.CH,0x510))
+    w.dexes=[CHS+0x510*i for i in range(n)]
+    everyone=[g.r.USERS[c] for c in users]+[bytes([254])*20]
+    for i in range(1,n): build_clearinghouse(w,w.dexes[i],i,everyone,50_000_000,prices[i][0])
+    w.words(S+0x1330,n,CHS,n); w.CH=CHS
+    w.memory.write(CHS+0x509,1,50)
+    for i in range(n):
+        add_assets(w,prices[i],w.dexes[i],i)
+        if select[i]: w.memory.write(w.dexes[i]+0x140,1,1)
+    replies=[act(w,op) for op in ops]
+    require(all(r in ("ok","lev 1a2") for r in replies),f"{name}: {replies}")
+    w.words(S+0x60,d.DATE|(d.SEC<<32)); w.memory.write(S+0x68,4,0)
+    for f,_,_,_ in g.PHASES.values(): w.words(S+f,g.NEVER,0)
+    w.words(S+0x4cc8,1000,0)
+    ROWS=w.zero(0x200*n); w.words(S+0x4630,n,ROWS,n)
+    for i in range(n):
+        CH=w.dexes[i]; w.words(CH+0x10,len(prices[i])); w.words(CH+0x50,i)
+        o=ROWS+0x200*i+0x18
+        for off in (0x48,0x90,0xd8): w.words(o+off,0,8,0); w.words(o+off+0x38,1,2)
+        mine={k:v for k,v in samples.items() if k//10000==i}
+        cap=max(1,len(mine)); RING=w.zero(32*cap)
+        for j,(k,vals) in enumerate(sorted(mine.items())):
+            V=w.new(8*max(1,len(vals)),b"".join(d.struct.pack("<d",v) for v in vals) or bytes(8))
+            w.words(RING+32*j,k,max(1,len(vals)),V,len(vals))
+        w.words(o+0x120,cap,RING,0,len(mine)); w.words(o+0x140,d.bits(0.0005))
+    before=[snapshot_at(w,CH) for CH in w.dexes]
+    active=["*" if select[i] else (",".join(u.hex() for u in w.address_set(CH+0x110)) or "-") for i,CH in enumerate(w.dexes)]
+    time=w.b(S+0x60,12)
+    ctx=w.zero(8); w.words(ctx,S)
+    try: w.call(g.BEGIN,(ctx,))
+    except d.Stop: pass
+    else: raise AssertionError("phase end not reached")
+    after=[snapshot_at(w,CH) for CH in w.dexes]
+    settles=[(c[1]-CHS)//0x510 for c in w.settled if c[0]=="settle"]
+    require(settles==list(range(n)),f"settle order {settles}")
+    require(len(w.event_records)==n,"one event call per dex")
+    recs=[]
+    for CH,rows in w.event_records:
+        require(CH==w.dexes[len(recs)],"event clearinghouse")
+        recs.append(",".join(record_text(r,time) for r in rows) or "-")
+    rates=",".join(f"{k}:{v:016x}" for k,v in w.inserts) or "-"
+    head=" | ".join([" ".join([name,rates,time.hex(),str(n)])]+
+                    [" ".join([",".join(map(str,prices[i])),active[i],*before[i]]) for i in range(n)])
+    tail=" | ".join(" ".join([recs[i],*after[i]]) for i in range(n))
+    return head,tail,collections.Counter(w.path),w.pops
+
+
+def specs_dexes():
+    both=[p("A",1,50000,1000),p("B",0,50000,600),p("C",0,50001,400),
+          lev("A",10000,0,5),p("A",1,20000,2000,10000),p("C",0,20000,1400,10000),p("D",0,20001,600,10000)]
+    yield ("two_dexes","ABCD",both,[[50000],[20000]],{0:[0.0008],10000:[-0.0012]},(False,False))
+    yield ("two_dexes_all","ABCD",both,[[50000],[20000]],{0:[-0.0006],10000:[0.0017,0.0003]},(True,True))
+    three=both+[p("B",1,12345,4000,10001),p("A",0,12345,4000,10001)]
+    yield ("two_dexes_two_assets","ABCD",three,[[50000],[20000,12345]],{0:[0.0002],10000:[0.0009],10001:[-0.0021]},(False,True))
+    yield ("second_dex_only","ABCD",both[3:],[[50000],[20000]],{0:[0.001],10000:[0.0011]},(False,False))
 
 
 CONFIGS=((1,"lifo"),(2,"lifo"),(4,"lifo"),(4,"fifo"))
@@ -272,6 +393,19 @@ def main():
                 except Exception as e: got=type(e).__name__
                 changed+=got!=want[sp[0]]
             print(f"control {at:#x} {what}: {changed}/{len(picked)} cases change (4 threads); joins {joins} (unpatched {base})")
+        return
+    if "--dexes" in sys.argv:
+        lines=[]
+        for spec in specs_dexes():
+            print("scenario",spec[0],file=sys.stderr,flush=True)
+            outs=[scenario_dexes(image,spec,t,o) for t,o in CONFIGS]
+            for (t,o),out in zip(CONFIGS,outs): require(out[:2]==outs[0][:2],f"{spec[0]}: threads {t} {o} differ")
+            lines.append(outs[0][0]+" => "+outs[0][1])
+        text="\n".join(lines)+"\n"
+        if "--save" in sys.argv: VECTORS2.write_text(text)
+        elif "--check" in sys.argv: require(VECTORS2.read_text()==text,"dex vectors drift")
+        print(f"dex scenarios {len(lines)} equal across "+" ".join(f"{t}/{o}" for t,o in CONFIGS))
+        print("dex vectors sha256",hashlib.sha256(text.encode()).hexdigest())
         return
     lines=[];same=0;records=0;joins=collections.Counter();reordered=0
     for spec in specs():

@@ -199,6 +199,68 @@ pub fn run_discarding(command: Command) -> io::Result<()> {
         return execute(command);
     };
     let wrapped = discard_wrapped(&text).map_err(io::Error::other)?;
+    spawn_and_wait(&wrapped)
+}
+
+/// Output tags of the runner 0x1535fd0 (byte at input `+0x18`, read at
+/// 0x1535fe9). Tag 0 discards output (template 0x44e478). Tags 1 and 2 keep
+/// it in the runner's `shell_rs_out` file until the command succeeds
+/// (template 0x466ac0). Tag 2 also forces the base `build_mode` LazyLock
+/// (Once 0x64f01d8, cell 0x64f01c0, initializer 0x1568de0) at
+/// 0x1536208..0x15364f0, after the argument list is allocated and before
+/// `Command::new("/bin/sh")`. The value is not read. The directory copy
+/// 0x15028f0 passes tag 2 at 0x1502a75. The LZ4 preflight stores 2 at
+/// 0x1506280 and replaces it with 0 when its flag byte (`rsp+0x5c`) is set
+/// (0x15062a8..0x15062af) before calling the runner at 0x15062bf.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OutputTag {
+    Discard = 0,
+    Capture = 1,
+    CaptureForcingBuildMode = 2,
+}
+
+/// The shell text 0x1535fd0 builds for tags 1 and 2. The `2>&1` search and
+/// the `invalid cmd` checks precede the tag test, exactly as for tag 0.
+/// Otherwise template 0x466ac0 (`(` {0} `) > ` {1} ` 2>&1 && rm ` {1})
+/// names the output path twice. The path goes through str Display
+/// (0x1531e10), so it is not shell-quoted.
+pub fn capture_wrapped(text: &str, output: &str) -> Result<String, String> {
+    if text.contains("2>&1") {
+        return Ok(text.to_owned());
+    }
+    if text.starts_with('(') || text.ends_with(')') {
+        return Err(format!("invalid cmd: {text}"));
+    }
+    Ok(format!("({text}) > {output} 2>&1 && rm {output}"))
+}
+
+/// 0x1535fd0 for a prepared output path. `output` is the
+/// `shell_rs_out/{name}` path the runner made with 0x1502f90 and checked
+/// with 0x15020f0 (see [`Staging::run_tagged`]). For tag 2 `build_mode`
+/// is called once the text is wrapped and before the shell is spawned.
+/// Errors name the wrapped text, as in [`run_discarding`]. A failing
+/// command skips the `rm`, so its output stays in `output`.
+pub fn run_with_output(
+    command: Command,
+    output: &str,
+    tag: OutputTag,
+    build_mode: impl FnOnce(),
+) -> io::Result<()> {
+    let Some(text) = rendered_text(&command) else {
+        return execute(command);
+    };
+    let wrapped = match tag {
+        OutputTag::Discard => discard_wrapped(&text),
+        OutputTag::Capture | OutputTag::CaptureForcingBuildMode => capture_wrapped(&text, output),
+    }
+    .map_err(io::Error::other)?;
+    if tag == OutputTag::CaptureForcingBuildMode {
+        build_mode();
+    }
+    spawn_and_wait(&wrapped)
+}
+
+fn spawn_and_wait(wrapped: &str) -> io::Result<()> {
     let mut child = Command::new("/bin/sh")
         .arg("-c")
         .arg(&wrapped)
@@ -278,6 +340,22 @@ impl<N: FnMut() -> String> Staging<N> {
         let output = staging_path(&self.base, &format!("shell_rs_out/{}", (self.name)()));
         ensure_dirs(Path::new(&output))?;
         run(command)
+    }
+
+    /// 0x1535fd0 as a whole: draw a name (0x64e0978 at 0x1535ff8), choose
+    /// `{base}/tmp/shell_rs_out/{name}` or its `/tmp/` fallback (0x1502f90
+    /// at 0x153604c), check its parent again (0x15020f0 at 0x1536072, whose
+    /// `ensure_dirs` error is returned as is) and run `command` with `tag`.
+    /// The output path is drawn and prepared for tag 0 as well.
+    pub fn run_tagged(&mut self, command: Command, tag: OutputTag) -> io::Result<()> {
+        let output = staging_path(&self.base, &format!("shell_rs_out/{}", (self.name)()));
+        ensure_dirs(Path::new(&output))?;
+        run_with_output(
+            command,
+            &output,
+            tag,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )
     }
 
     /// 0x1505a50. A regular file is left alone and yields `None`.

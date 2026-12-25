@@ -319,9 +319,12 @@ class GuardObject:
     @classmethod
     def alloc(cls, epoch_counter):
         """guard_alloc 0x5c9d1f0: malloc(0x30), epoch from the global
-        counter, key::enable, guard+0x10 stored at %fs:-0x428."""
-        epoch_counter[0] = (_exact(epoch_counter[0], "epoch counter")
-                            + 1) & ((1 << 64) - 1)
+        counter (0x5c9d230/0x5c9d234 panics at UINT64_MAX instead of
+        wrapping to 0), key::enable, guard+0x10 stored at %fs:-0x428."""
+        cur = _exact(epoch_counter[0], "epoch counter")
+        if cur == (1 << 64) - 1:
+            raise RegistrationPanic("guard epoch counter overflow at UINT64_MAX")
+        epoch_counter[0] = (cur + 1) & ((1 << 64) - 1)
         return cls(epoch_counter[0])
 
     def use(self):
