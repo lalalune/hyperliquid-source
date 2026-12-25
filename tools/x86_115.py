@@ -1130,18 +1130,40 @@ class Machine:
             self.unsupported_flags.update(("of", "sf", "pf"))
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
-            if width not in (4, 8):
+            if width not in (2, 4, 8):
                 raise Halt("unmodeled double-shift width")
             bits = 8 * width
-            count = (row.target if row.target is not None else self.regs[RCX]) & (bits - 1)
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             high, low = self.get(row.a, width), self.get(row.b, width)
-            if op == "shld":
-                value = (high << count | low >> (bits - count)) if count else high
-            else:
-                value = (high >> count | low << (bits - count)) if count else high
-            self.put(row.a, width, value)
             if count:
-                self.unsupported_flags.update(("cf", "of", "sf", "zf", "pf"))
+                if op == "shld":
+                    if count <= bits:
+                        value = ((high << count) | (low >> (bits - count))) & MASK[width]
+                        self.cf = bool((high >> (bits - count)) & 1)
+                    else:
+                        shift = count - bits
+                        value = ((low << shift) | (high >> (bits - shift))) & MASK[width]
+                        self.cf = bool((low >> (bits - shift)) & 1)
+                else:
+                    if count <= bits:
+                        value = ((high >> count) | (low << (bits - count))) & MASK[width]
+                        self.cf = bool((high >> (count - 1)) & 1)
+                    else:
+                        shift = count - bits
+                        value = ((low >> shift) | (high << (bits - shift))) & MASK[width]
+                        self.cf = bool((low >> (shift - 1)) & 1)
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                self.pf = bin(value & 0xFF).count("1") % 2 == 0
+                self.unsupported_flags.difference_update(("cf", "sf", "zf", "pf"))
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+                    self.unsupported_flags.discard("of")
+                else:
+                    self.unsupported_flags.add("of")
+            elif width == 4 and row.a[0] == "r":
+                self.put(row.a, 4, high)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
