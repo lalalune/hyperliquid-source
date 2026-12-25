@@ -1,0 +1,14 @@
+$ python3 verify.py --rebuild --controls
+rebuilt 4 bodies equal to bodies.bin
+0x26994a0 683 bytes 679 raw equal 1 fields 0 lsda
+0x235ed60 1049 bytes 1009 raw equal 11 fields 28 lsda
+0x23703e0 1168 bytes 1106 raw equal 16 fields 52 lsda
+0x2343d20 1214 bytes 1144 raw equal 18 fields 28 lsda
+verified 4 functions 4114 bytes
+controls rejected: 23 not applicable: 13
+exit 0
+
+$ python3 near.py
+0x2360db0 node 1776 bytes 390 instructions; built 1606 bytes 362 instructions; similarity 0.798; 34 differing runs, 90 node and 62 built instructions in them; unwind different ; exception table different
+  first difference at +0x14: node "mov r13,rdi", built "mov r12,rdi"
+exit 0

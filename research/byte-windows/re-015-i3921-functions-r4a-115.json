@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-info-api-i3921-r4-297b8c0",
+   "component": "info-api",
+   "target": "node115",
+   "start": 43497664,
+   "end": 43498317,
+   "label": "perpDexLimits reader of the info API (0x297b8c0)",
+   "target_body_sha256": "007589988b6b907ae6b101ffbac0b5e4ebdd6b660a0bdca97d79a54bbefa51ef",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-functions-r4a-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 653,
+    "body_sha256": "c74d14187c5239fe8f7090930f2ef8b895cff9015f30f27e03d6766be323ac3f"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-015-i3921-functions-r4a-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-015-i3921-functions-r4a-115/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-r4-297bfa0",
+   "component": "info-api",
+   "target": "node115",
+   "start": 43499424,
+   "end": 43500584,
+   "label": "perpAnnotation reader of the info API (0x297bfa0)",
+   "target_body_sha256": "40585e5439debdb1a770ef04e24372a3182b0a677dbb16a66515d05adc92f6ab",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-functions-r4a-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 653,
+    "length": 1160,
+    "body_sha256": "c1cfcbcace5a33bd64b39b4c9125ef1b39a3b048cbd1581fe9ea1597c0adc292"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-015-i3921-functions-r4a-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-015-i3921-functions-r4a-115/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  }
+ ]
+}
