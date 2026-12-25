@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "step-samplers"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+node = { path = "node" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release.package.node]
+codegen-units = 8
