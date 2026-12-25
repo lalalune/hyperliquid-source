@@ -328,7 +328,7 @@ def read_va(data, secs, va, size, *, executable=False):
         raise ValueError('invalid address or size')
     if va + size > (1 << 64):
         raise ValueError('address overflow')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                (not executable or s['flags'] & 4) and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
