@@ -12,13 +12,17 @@ HEAD = 'address\tpath of #115\tline\tcolumn\tfields by component\tstate\tsource 
 SAME, EMITTED, SITE, PROBE = ('the harness compiled this library source: same file, line and column', 'emitted by another compiled build of the audit',
                               'the unmodified library source has the panic there', 'probe only: open')
 # Data packets that compiled the panicking operation of a library, not a call at chosen coordinates.
-OPERATION = {'RE-012-node115-transport-named-data': 'compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open',
-             'RE-006-node115-transport-4of4-dec24-data-wave8': 'compiled from bincode 2.0.1 with one line split to reach line 171: open',
+OPERATION = {'RE-006-node115-transport-4of4-dec24-data-wave8': 'compiled from bincode 2.0.1 with one line split to reach line 171: open',
              'RE-005-i3907-serialization-diagnostic-objects': 'compiled from bincode 2.0.1 with one line split to reach line 171: open'}
+# A packet that lays matched functions out so that the panicking text stands at the line and column of #115; its table names the Locations that come out.
+LAID = 'RE-006-node115-transport-4of4-dec24-source-positions'; MATCHED = 'a matched function gives it, laid out at the line and column of #115 (%s)' % LAID
+_f = lib.ROOT / 'research/work-items' / LAID / 'locations.tsv'; LAID_OUT = {tuple(l.split('\t')[:4]) for l in _f.read_text().splitlines()[1:]} if _f.exists() else set()
 # Releases whose unmodified source is in this repository and has the panic sites that #115 names; the harnesses of these fields use others.
 RELEASES = {'serde_json': 'src/global-constants/vendor/serde_json-1.0.152', 'indexmap': 'src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0',
-            'tokio': 'src/net-utils/vendor/tokio-1.53.1', 'rmp-serde': 'src/node-runtime/vendor/rmp-serde-1.3.0', 'serde_core': 'src/node-runtime/vendor/serde_core-1.0.229'}
-PANICS = re.compile(r'assert!|unreachable!|unwrap\(|context::defer\(|self\.(index|current_indent|count) [-+]= 1|self\.as_entries\(\)\[i\]|depth_count!')
+            'tokio': 'src/net-utils/vendor/tokio-1.53.1', 'rmp-serde': 'src/node-runtime/vendor/rmp-serde-1.3.0', 'serde_core': 'src/node-runtime/vendor/serde_core-1.0.229',
+            'lz4_flex': 'research/work-items/RE-006-node115-transport-4of4-dec24-data-wave2/harness/vendor/lz4_flex-0.11.6',
+            'primitive-types': 'src/node115-risk-outcome-rmp/vendor/primitive-types-0.12.2'}
+PANICS = re.compile(r'assert!|unreachable!|unwrap\(|context::defer\(|self\.(index|current_indent|count) [-+]= 1|self\.as_entries\(\)\[i\]|depth_count!|input_len \* 110|prepend_size_num_bytes \+ compressed_len|impl_uint_serde!\(U256')
 BODY = re.compile(r'pub async fn .*\{$')     # an async fn that is polled after its end names its opening brace
 
 
@@ -50,7 +54,7 @@ def facts(nd, va, agree, seen, source, offset):
     path, line, col = nd.loc(va); raw = (lib.ROOT / source).read_bytes()[offset:offset + 24]
     if raw != nd.i.read(va, 24) or raw[8:] != struct.pack('<QII', len(path.encode()), line, col): raise SystemExit('locations: %#x: the cited bytes differ' % va)
     text = site(path, line, col)
-    return path, line, col, SAME if agree else EMITTED if '%s:%d:%d' % (path, line, col) in seen else SITE if text else OPERATION.get(source.split('/')[2], PROBE), text
+    return path, line, col, SAME if agree else EMITTED if '%s:%d:%d' % (path, line, col) in seen else SITE if text else MATCHED if (hex(va), path, str(line), str(col)) in LAID_OUT else OPERATION.get(source.split('/')[2], PROBE), text
 
 
 def collect():
