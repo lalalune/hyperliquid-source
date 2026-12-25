@@ -504,7 +504,15 @@ class Machine:
             carry = bool((signed >> (count - 1)) & 1)
         else:
             fail(f"rotate kind {kind} at {self.pc:#x} is not modelled")
-        self.flags = [carry, res == 0, bool(res >> (bits - 1)), None]
+        of = None
+        if count == 1:
+            if kind == 4:
+                of = bool(res >> (bits - 1)) != carry
+            elif kind == 5:
+                of = bool(value >> (bits - 1))
+            else:
+                of = False
+        self.flags = [carry, res == 0, bool(res >> (bits - 1)), of]
         return res
 
     def condition(self, code):

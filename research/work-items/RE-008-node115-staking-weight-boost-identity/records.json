@@ -1,0 +1,655 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Cllvm-args=-threads=1",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Ccodegen-units=4",
+  "|",
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Cllvm-args=-threads=1",
+  "--crate-type=cdylib",
+  "--crate-name=fin",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clinker=true"
+ ],
+ "codegen_units": {
+  "weights.rs": 4
+ },
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "validator_weights",
+   "source": "weights.rs",
+   "start": 69356336,
+   "end": 69359816,
+   "source_offset": 0,
+   "source_body_sha256": "a1c58d4ed0ee7bd2db4387bd06161a98a1b8521e449d53ba98f34b7470e98860",
+   "target_body_sha256": "23fd87f8efa573be32a64eefcd3c7488eafe0729ef7d4775f8beb24061364f5d",
+   "relocations": [
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 85,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 115,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 364,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 399,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 587,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 850,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 947,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1444,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1881,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2035,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2427,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3044,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3052,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3248,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3279,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 3286,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3293,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3324,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3330,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3339,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 3345,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3364,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3409,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3417,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3436,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3444,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3460,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3468,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3474,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 46,
+     "target": "0x64fdba8",
+     "role": "state of the lazy set, first use"
+    },
+    {
+     "offset": 53,
+     "target": "0x64fdb90",
+     "role": "the lazy set, first use"
+    },
+    {
+     "offset": 85,
+     "target": "0x64fdba8",
+     "role": "initialize the lazy set, first use"
+    },
+    {
+     "offset": 92,
+     "target": "0x6493680",
+     "role": "initializer vtable"
+    },
+    {
+     "offset": 99,
+     "target": "0x64936a8",
+     "role": "initializer location"
+    },
+    {
+     "offset": 115,
+     "target": "0x64df9f0",
+     "role": "initialize the lazy set"
+    },
+    {
+     "offset": 127,
+     "target": "0x64e5be8",
+     "role": "protected set of the other chains"
+    },
+    {
+     "offset": 364,
+     "target": "0x3d70a50",
+     "role": "collect address and stake rows"
+    },
+    {
+     "offset": 384,
+     "target": "0x64fdba8",
+     "role": "state of the lazy set, second use"
+    },
+    {
+     "offset": 399,
+     "target": "0x64fdb90",
+     "role": "the lazy set, second use"
+    },
+    {
+     "offset": 411,
+     "target": "0x64e5be8",
+     "role": "protected set of the other chains"
+    },
+    {
+     "offset": 587,
+     "target": "0x3bcc5b0",
+     "role": "filter, limit and collect the map"
+    },
+    {
+     "offset": 850,
+     "target": "0x4505590",
+     "role": "mutable row step, raise zero stakes"
+    },
+    {
+     "offset": 947,
+     "target": "0x64dfb50",
+     "role": "protected set search"
+    },
+    {
+     "offset": 1444,
+     "target": "0x37c4430",
+     "role": "tree step of the total"
+    },
+    {
+     "offset": 1881,
+     "target": "0x4505590",
+     "role": "mutable row step, scale"
+    },
+    {
+     "offset": 2035,
+     "target": "0x64dfb50",
+     "role": "protected set search"
+    },
+    {
+     "offset": 2427,
+     "target": "0x3bcb9a0",
+     "role": "collect the map keyed by signer"
+    },
+    {
+     "offset": 3044,
+     "target": "0x3ccd670",
+     "role": "map entry of a protected address"
+    },
+    {
+     "offset": 3052,
+     "target": "0x3f18ba0",
+     "role": "value of the entry, zero if new"
+    },
+    {
+     "offset": 3182,
+     "target": "0x4362d10",
+     "role": "insertion sort step"
+    },
+    {
+     "offset": 3206,
+     "target": "0x4505590",
+     "role": "mutable row step, zero total"
+    },
+    {
+     "offset": 3248,
+     "target": "0x64fdb90",
+     "role": "the lazy set, second use"
+    },
+    {
+     "offset": 3279,
+     "target": "0x64fdba8",
+     "role": "initialize the lazy set, second use"
+    },
+    {
+     "offset": 3286,
+     "target": "0x6493680",
+     "role": "initializer vtable"
+    },
+    {
+     "offset": 3293,
+     "target": "0x64936a8",
+     "role": "initializer location"
+    },
+    {
+     "offset": 3309,
+     "target": "0x64df9f0",
+     "role": "initialize the lazy set"
+    },
+    {
+     "offset": 3324,
+     "target": "0x646ebd8",
+     "role": "location of the first unwrap"
+    },
+    {
+     "offset": 3330,
+     "target": "0x64df830",
+     "role": "unwrap of None"
+    },
+    {
+     "offset": 3339,
+     "target": "0x646aa60",
+     "role": "location of the second unwrap"
+    },
+    {
+     "offset": 3345,
+     "target": "0x64df830",
+     "role": "unwrap of None"
+    },
+    {
+     "offset": 3364,
+     "target": "0x64e9100",
+     "role": "sort more than 20 rows"
+    },
+    {
+     "offset": 3409,
+     "target": "0x64df4a0",
+     "role": "release the rows, unwinding"
+    },
+    {
+     "offset": 3417,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 3436,
+     "target": "0x4230bc0",
+     "role": "drop the map, unwinding"
+    },
+    {
+     "offset": 3444,
+     "target": "0x64df4c0",
+     "role": "panic during cleanup"
+    },
+    {
+     "offset": 3460,
+     "target": "0x4230bc0",
+     "role": "drop the map, unwinding"
+    },
+    {
+     "offset": 3468,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 3474,
+     "target": "0x64df4c0",
+     "role": "panic during cleanup"
+    }
+   ],
+   "unwind": {
+    "cfi": "410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f0386020378090e38410e30420e28420e20420e18420e10410e08410e8003",
+    "lsda": "ff9b6d0169009503000095030ab11a009f03ad030000cc060af81a00a00b08df1a00d30e0ae31a00dd0ef6080000d3171de11a00e7180baf1a0080190aad1a00cc1925b11a00f9190d961b00881a0ddd1a00971a11b11a00a81a3e0000e61a0af21a01fb1a0d901b01881b1000007f0000000000"
+   },
+   "callees": [
+    {
+     "address": "0x37c4430",
+     "bytes": 532,
+     "body_sha256": "583e12a6a9bcaa89f43eb68297513d6aaa48aca6de077226747a2df2ef131402",
+     "outside_relocations": 516
+    },
+    {
+     "address": "0x4230bc0",
+     "bytes": 155,
+     "body_sha256": "0286b552bde57ec9923ab7071896a0b9c52e34e3a26582fdbff6d7377b9a2506",
+     "outside_relocations": 147
+    },
+    {
+     "address": "0x4230bc0",
+     "bytes": 155,
+     "body_sha256": "0286b552bde57ec9923ab7071896a0b9c52e34e3a26582fdbff6d7377b9a2506",
+     "outside_relocations": 147
+    }
+   ],
+   "comparison": {
+    "bytes": 3480,
+    "raw_equal_bytes": 3332,
+    "relocation_bytes": 156,
+    "non_relocation_bytes": 3324,
+    "equal_non_relocation_bytes": 3324,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     46,
+     47,
+     48,
+     49,
+     53,
+     54,
+     55,
+     56,
+     85,
+     86,
+     87,
+     88,
+     92,
+     93,
+     94,
+     95,
+     99,
+     100,
+     101,
+     102,
+     115,
+     116,
+     117,
+     118,
+     127,
+     128,
+     129,
+     130,
+     364,
+     365,
+     366,
+     367,
+     384,
+     385,
+     386,
+     387,
+     399,
+     400,
+     401,
+     402,
+     411,
+     412,
+     413,
+     414,
+     587,
+     588,
+     589,
+     590,
+     850,
+     851,
+     852,
+     947,
+     948,
+     949,
+     950,
+     1444,
+     1445,
+     1446,
+     1447,
+     1881,
+     1882,
+     1883,
+     2035,
+     2036,
+     2037,
+     2038,
+     2427,
+     2428,
+     2429,
+     2430,
+     3044,
+     3045,
+     3046,
+     3047,
+     3052,
+     3053,
+     3054,
+     3055,
+     3182,
+     3183,
+     3184,
+     3206,
+     3207,
+     3208,
+     3248,
+     3249,
+     3250,
+     3251,
+     3279,
+     3280,
+     3281,
+     3282,
+     3286,
+     3287,
+     3288,
+     3289,
+     3293,
+     3294,
+     3295,
+     3296,
+     3309,
+     3310,
+     3311,
+     3312,
+     3324,
+     3325,
+     3326,
+     3327,
+     3330,
+     3331,
+     3332,
+     3333,
+     3339,
+     3340,
+     3341,
+     3342,
+     3345,
+     3346,
+     3347,
+     3348,
+     3364,
+     3365,
+     3366,
+     3367,
+     3409,
+     3410,
+     3411,
+     3412,
+     3417,
+     3418,
+     3419,
+     3420,
+     3436,
+     3437,
+     3444,
+     3445,
+     3446,
+     3447,
+     3460,
+     3461,
+     3468,
+     3469,
+     3470,
+     3471,
+     3474,
+     3475,
+     3476,
+     3477
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

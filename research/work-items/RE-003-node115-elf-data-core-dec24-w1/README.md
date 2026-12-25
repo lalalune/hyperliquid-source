@@ -11,14 +11,14 @@
 
 ## Result
 
-8,488 records in 8,312 windows, 504,739 bytes; 236,589 bytes belong to first-party functions.
+8,723 records in 8,546 windows, 509,912 bytes; 240,086 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 4,192 | 275,812 | as compiled |
+| Exception tables (`.gcc_except_table`) | 4,251 | 278,644 | as compiled |
 | Jump tables (`.rodata`) | 540 | 157,508 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 315 | 4,747 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,441 | 66,672 | as compiled; 6,464 B are pointer slots recorded as relocations |
+| Entries of mergeable sections (`.rodata`) | 355 | 5,351 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,577 | 68,409 | as compiled; 6,608 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -193,6 +193,36 @@
 | `RE-002-node115-vendored-p16-indexmap-retain/harness` | - | 228 | 2,309 | 3 | 106 |
 | `RE-001-node115-l1map-rmp-visitors-evm/harness` | - | 234 | 41,769 | 3 | 131 |
 | `RE-002-node115-render-children-fold/harness` | - | 224 | 2,096 | 4 | 130 |
+| `RE-002-i3920-p01-half-row-fold-plain` | - | 222 | 2,024 | 2 | 54 |
+| `RE-001-node115-foundation-tracker-load-paths/harness` | - | 320 | 29,732 | 16 | 515 |
+| `RE-011-i3921-info-api-json-serializers-wave2-115` | - | 280 | 2,261 | 48 | 564 |
+| `RE-004-i3908-p02l-journal-writer/harness` | - | 316 | 2,564 | 4 | 164 |
+| `RE-005-node115-wave20-serde-core-census/harness` | - | 223 | 30,892 | 3 | 147 |
+| `RE-005-i3907-serialization-drops-and-decoders-wave2` | - | 210 | 1,975 | 0 | 0 |
+| `RE-001-node115-foundation-remove-dir-if-dir` | - | 227 | 2,330 | 3 | 110 |
+| `RE-001-node115-lu-boxed-spawn/probe` | - | 218 | 1,979 | 5 | 205 |
+| `RE-002-node115-l1map-wrap-collect` | - | 232 | 2,163 | 4 | 452 |
+| `RE-006-i3915-orderbook-vecdeque-btree-wave6` | - | 250 | 2,135 | 4 | 180 |
+| `RE-001-i3906-foundation-core-logic-wave2/harness` | - | 210 | 2,061 | 8 | 217 |
+| `RE-001-node115-foundation-boxed-file-reader/probe` | - | 322 | 27,636 | 6 | 90 |
+| `RE-009-node115-orderbook-user-order-filter/probe` | - | 227 | 2,062 | 4 | 80 |
+| `RE-009-node115-abci-checkpoint-fields/probe` | - | 345 | 3,042 | 26 | 105 |
+| `RE-001-i3917-bridge-request-dispatcher/probe` | - | 221 | 1,944 | 7 | 307 |
+| `RE-004-node115-address-ntl-totals/harness` | - | 239 | 2,133 | 0 | 0 |
+| `RE-010-i3924-action-dispatch-perp-dex-limits-wave3` | - | 223 | 1,979 | 3 | 48 |
+| `RE-001-i3925-p01-deposit-shares-narrow2/harness` | - | 213 | 2,606 | 3 | 127 |
+| `RE-001-bridge-vote-finish-53758a0/harness` | - | 215 | 2,434 | 4 | 212 |
+| `RE-011-i3922-permit-wait/harness` | - | 265 | 3,098 | 4 | 256 |
+| `RE-002-node115-l1map-row208-collect` | - | 232 | 2,140 | 3 | 81 |
+| `RE-010-node115-nonce-admit-wrapper-identity/probe` | - | 35 | 712 | 6 | 96 |
+| `RE-001-node115-exchange-l1map-retain-reset/probe` | - | 54 | 2,082 | 5 | 149 |
+| `RE-001-node115-l1map-json-readers/harness` | - | 283 | 3,786 | 2 | 86 |
+| `RE-001-i3917-bridge2-rmp-state-serialize/harness` | - | 228 | 2,764 | 15 | 162 |
+| `RE-004-fees-referrer-stage/harness` | - | 227 | 2,112 | 8 | 139 |
+| `RE-010-i3919-approve-agent/probe` | - | 246 | 2,091 | 4 | 124 |
+| `RE-004-i3908-p02n-history-window/harness` | - | 305 | 2,115 | 3 | 117 |
+| `RE-001-i3925-vaults-deposit-core-narrow/harness` | - | 225 | 2,089 | 12 | 157 |
+| `RE-001-node115-first-party-ws-thinlto-wave1-census/harness` | - | 246 | 29,220 | 23 | 229 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
