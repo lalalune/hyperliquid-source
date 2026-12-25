@@ -94,6 +94,16 @@ def _exact(name, value, mask):
     return value & mask
 
 
+def _ptr(value):
+    # Links, siblings, children and roots are tested as whole
+    # qwords (test %rdi,%rdi at 0x5d4cba0 and 0x5d4e184, test
+    # %rax,%rax at 0x5d4e1c3 and 0x5d4de4d), so an exact int
+    # wrapping to zero is the same null pointer as None.
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
+
+
 def _exact_string(node):
     # The +0x20 string is modelled as exact str: a bytes/list/
     # dict spelling has a length too, and would spell the
@@ -110,7 +120,7 @@ def _validate_source(root):
     seen = set()
     stack = [root]
     while stack:
-        node = stack.pop()
+        node = _ptr(stack.pop())
         if node is None:
             continue
         if id(node) in seen:
@@ -175,12 +185,12 @@ def _pop(pool):
     """Take one node from the pool, or return None when empty."""
     if type(pool) is not list or len(pool) != 2:
         raise ValueError("pool must be an exact [root, head] list")
-    head = pool[1]
+    head = _ptr(pool[1])
     if head is None:
         return None
     if type(head) is not Node:
         raise ValueError("pool head is not an exact Node")
-    nxt = head.link
+    nxt = _ptr(head.link)
     if nxt is not None and type(nxt) is not Node:
         raise ValueError("pool link is not an exact Node")
     pool[1] = nxt
@@ -188,20 +198,20 @@ def _pop(pool):
         pool[0] = None
         return head
     if nxt.child is head:
-        rdx = nxt.next
+        rdx = _ptr(nxt.next)
         nxt.child = None
         if rdx is None:
             return head
-        rax = rdx.child
+        rax = _ptr(rdx.child)
         pool[1] = rdx
         if rax is not None:
             while True:
                 rdx = rax
-                rax = rax.child
+                rax = _ptr(rax.child)
                 if rax is None:
                     break
             pool[1] = rdx
-        rax = rdx.next
+        rax = _ptr(rdx.next)
         if rax is None:
             return head
         pool[1] = rax
@@ -227,6 +237,7 @@ def _teardown(node, events, seen):
             _dispose(current, events)
             events.append(("delete", current.label, 0x48))
             continue
+        current = _ptr(current)
         if current is None:
             continue
         if type(current) is not Node:
@@ -279,10 +290,12 @@ def rebuilder(src, link, pool, events, counter):
             previous.next = node
         if root is None:
             root = node
-        if source.next is not None:
-            stack.append((source.next, node, None, node))
-        if source.child is not None:
-            stack.append((source.child, node, node, None))
+        next_source = _ptr(source.next)
+        if next_source is not None:
+            stack.append((next_source, node, None, node))
+        child_source = _ptr(source.child)
+        if child_source is not None:
+            stack.append((child_source, node, node, None))
     return root
 
 def assign(dst, src, events):
@@ -292,31 +305,33 @@ def assign(dst, src, events):
     if type(dst) is not Container or type(src) is not Container \
             or type(events) is not list:
         raise ValueError("assign needs exact Containers and events list")
-    if dst.root is not None and type(dst.root) is not Node:
+    old_root = _ptr(dst.root)
+    old_last = _ptr(dst.slot20)
+    src_root = _ptr(src.root)
+    if old_root is not None and type(old_root) is not Node:
         raise ValueError("destination root is not an exact Node")
-    if dst.slot20 is not None and dst.slot20 != HEADER \
-            and type(dst.slot20) is not Node:
+    if old_last is not None and old_last != HEADER \
+            and type(old_last) is not Node:
         raise ValueError("destination +0x20 slot is not a Node/header")
     # Self-assign above reads nothing. Otherwise validate the source
     # fields (and the count, only when a root exists to install it
     # from) before detaching the old tree.
     count = None
-    if src.root is not None:
-        _validate_source(src.root)
+    if src_root is not None:
+        _validate_source(src_root)
         count = _exact("count", src.count, MASK64)
-    old_root = dst.root
-    old_last = dst.slot20
     pool = [old_root, None]
     if old_root is not None:
         if isinstance(old_last, Node):
-            pool[1] = old_last.next if old_last.next is not None else old_last
+            old_next = _ptr(old_last.next)
+            pool[1] = old_next if old_next is not None else old_last
         old_root.link = None
     dst.root = None
     dst.slot18 = HEADER
     dst.slot20 = HEADER
     dst.count = 0
-    if src.root is not None:
-        rebuilt = rebuilder(src.root, HEADER, pool, events, [0])
+    if src_root is not None:
+        rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
         last10 = rebuilt
         while last10.next is not None:
             last10 = last10.next
