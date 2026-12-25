@@ -9290,23 +9290,15 @@
       "end": 91095462,
       "target_body_sha256": "98a6c0c8f03d9711f99120b7ec38958efa0ab4b8850f9cc0033188f1c69c9e47",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 2454999,
+        "offset": 108738,
         "length": 3782,
-        "body_sha256": "964f3e0f45b09678045da7c473bf54f3198d6ec6d3914569238a2f9fde9ce38a"
+        "body_sha256": "98a6c0c8f03d9711f99120b7ec38958efa0ab4b8850f9cc0033188f1c69c9e47"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1308,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "serde-family-b-56df2e0",
         "label": "<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::votes::GasAuctionChangeParams as serde (0x56df2e0)",
@@ -9316,22 +9308,49 @@
         "end": 91095462,
         "target_body_sha256": "98a6c0c8f03d9711f99120b7ec38958efa0ab4b8850f9cc0033188f1c69c9e47",
         "source": {
-          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 141003,
+          "offset": 2454999,
           "length": 3782,
-          "body_sha256": "6c488e5c0066b9e57da096f00d9d8f02bc66985b2a80bfb702239888db1681fc"
+          "body_sha256": "964f3e0f45b09678045da7c473bf54f3198d6ec6d3914569238a2f9fde9ce38a"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            216,
+            "records",
+            1308,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "serde-family-b-56df2e0",
+          "label": "<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::votes::GasAuctionChangeParams as serde (0x56df2e0)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 91091680,
+          "end": 91095462,
+          "target_body_sha256": "98a6c0c8f03d9711f99120b7ec38958efa0ab4b8850f9cc0033188f1c69c9e47",
+          "source": {
+            "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+            "encoding": "binary",
+            "offset": 141003,
+            "length": 3782,
+            "body_sha256": "6c488e5c0066b9e57da096f00d9d8f02bc66985b2a80bfb702239888db1681fc"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+            "pointer": [
+              "windows",
+              216,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -9344,23 +9363,15 @@
       "end": 91295263,
       "target_body_sha256": "27b573c2490497856366a40cca4a61129eed6bbf95d32453fea219ce07b02fc8",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 2468020,
+        "offset": 129190,
         "length": 9919,
-        "body_sha256": "bf52987a842edf8f907888e3945f9285d4614952345a2c342f415f5cb6e26f55"
+        "body_sha256": "27b573c2490497856366a40cca4a61129eed6bbf95d32453fea219ce07b02fc8"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1311,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "serde-family-b-570e760",
         "label": "<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::votes::NewPriorityRateDelayParams as s (0x570e760)",
@@ -9370,22 +9381,49 @@
         "end": 91295263,
         "target_body_sha256": "27b573c2490497856366a40cca4a61129eed6bbf95d32453fea219ce07b02fc8",
         "source": {
-          "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 131084,
+          "offset": 2468020,
           "length": 9919,
-          "body_sha256": "c715ff3c0116666fba43d4816a917523d0e8a59555033c40f36f71cc458b7747"
+          "body_sha256": "bf52987a842edf8f907888e3945f9285d4614952345a2c342f415f5cb6e26f55"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            217,
+            "records",
+            1311,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "serde-family-b-570e760",
+          "label": "<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::votes::NewPriorityRateDelayParams as s (0x570e760)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 91285344,
+          "end": 91295263,
+          "target_body_sha256": "27b573c2490497856366a40cca4a61129eed6bbf95d32453fea219ce07b02fc8",
+          "source": {
+            "path": "research/work-items/RE-002-node115-serde-family-b/bodies.bin",
+            "encoding": "binary",
+            "offset": 131084,
+            "length": 9919,
+            "body_sha256": "c715ff3c0116666fba43d4816a917523d0e8a59555033c40f36f71cc458b7747"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-002-node115-serde-family-b/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-serde-family-b/census.json",
+            "pointer": [
+              "windows",
+              217,
+              "relocations"
+            ]
+          }
         }
       }
     },

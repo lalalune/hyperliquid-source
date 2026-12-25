@@ -2546,21 +2546,40 @@
       "end": 88529343,
       "target_body_sha256": "5d103855f8654bb435e2ef0ad77005a7c16082e60a58135eb9288b1465315692",
       "source": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 7706,
-        "body_sha256": "1a473ff6963ccfdfecdb7cbbae254d2f62ee4e26dc164a1594cf603e0c68d333"
+        "offset": 56683,
+        "length": 495,
+        "body_sha256": "5d103855f8654bb435e2ef0ad77005a7c16082e60a58135eb9288b1465315692"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-        "pointer": [
-          "sources",
-          21,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-direct-de-w2-546d7d0",
+        "label": "Direct Action payload decoder (Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 88528848,
+        "end": 88529343,
+        "target_body_sha256": "5d103855f8654bb435e2ef0ad77005a7c16082e60a58135eb9288b1465315692",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 7706,
+          "body_sha256": "1a473ff6963ccfdfecdb7cbbae254d2f62ee4e26dc164a1594cf603e0c68d333"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "pointer": [
+            "sources",
+            21,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2654,23 +2673,15 @@
       "end": 91873846,
       "target_body_sha256": "f94db741d75688144c4b467c429b97ade243218fbce3c1a2e5cc92701cb930fe",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 2548699,
+        "offset": 178517,
         "length": 1158,
-        "body_sha256": "ec993574e4fe80e55ddc6ebbb3abd4c52ac449ac86550b657a837114207406b1"
+        "body_sha256": "f94db741d75688144c4b467c429b97ade243218fbce3c1a2e5cc92701cb930fe"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1331,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3912-direct-de-w2-579ddb0",
         "label": "Direct Action payload decoder (0$as$u20$serde_core..de..Visitor$GT$20visit_newtype_struct)",
@@ -2680,21 +2691,48 @@
         "end": 91873846,
         "target_body_sha256": "f94db741d75688144c4b467c429b97ade243218fbce3c1a2e5cc92701cb930fe",
         "source": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 12803,
-          "body_sha256": "985c8fa9f08ffa9f02f003bc32152810d1aa182f4a0a205e623e6c626a89d894"
+          "offset": 2548699,
+          "length": 1158,
+          "body_sha256": "ec993574e4fe80e55ddc6ebbb3abd4c52ac449ac86550b657a837114207406b1"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
-            "sources",
-            37,
+            "records",
+            1331,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-direct-de-w2-579ddb0",
+          "label": "Direct Action payload decoder (0$as$u20$serde_core..de..Visitor$GT$20visit_newtype_struct)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 91872688,
+          "end": 91873846,
+          "target_body_sha256": "f94db741d75688144c4b467c429b97ade243218fbce3c1a2e5cc92701cb930fe",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 12803,
+            "body_sha256": "985c8fa9f08ffa9f02f003bc32152810d1aa182f4a0a205e623e6c626a89d894"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+          "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+            "pointer": [
+              "sources",
+              37,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -2949,21 +2987,40 @@
       "end": 93165333,
       "target_body_sha256": "0dbb33b2711e58847e433d9b0a262c06c85645e9ae3aeddfa41ceb44e18afcc6",
       "source": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 3965,
-        "body_sha256": "7ba32b753b37274eaa1f19e308623124d4d5d453b7e320a1ca38c96beb6da0ed"
+        "offset": 238764,
+        "length": 341,
+        "body_sha256": "0dbb33b2711e58847e433d9b0a262c06c85645e9ae3aeddfa41ceb44e18afcc6"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-        "pointer": [
-          "sources",
-          10,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-direct-de-w2-58d95c0",
+        "label": "Direct Action payload decoder (Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 93164992,
+        "end": 93165333,
+        "target_body_sha256": "0dbb33b2711e58847e433d9b0a262c06c85645e9ae3aeddfa41ceb44e18afcc6",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 3965,
+          "body_sha256": "7ba32b753b37274eaa1f19e308623124d4d5d453b7e320a1ca38c96beb6da0ed"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "pointer": [
+            "sources",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3297,21 +3354,40 @@
       "end": 94356127,
       "target_body_sha256": "78ac41ac34f2d74487cb53af5220bcf8c950fc90987e03edfbe4e536d8029396",
       "source": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 5478,
-        "body_sha256": "1a473ff6963ccfdfecdb7cbbae254d2f62ee4e26dc164a1594cf603e0c68d333"
+        "offset": 333385,
+        "length": 495,
+        "body_sha256": "78ac41ac34f2d74487cb53af5220bcf8c950fc90987e03edfbe4e536d8029396"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-        "pointer": [
-          "sources",
-          15,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-direct-de-w2-59fc0b0",
+        "label": "Direct Action payload decoder (Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 94355632,
+        "end": 94356127,
+        "target_body_sha256": "78ac41ac34f2d74487cb53af5220bcf8c950fc90987e03edfbe4e536d8029396",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 5478,
+          "body_sha256": "1a473ff6963ccfdfecdb7cbbae254d2f62ee4e26dc164a1594cf603e0c68d333"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "pointer": [
+            "sources",
+            15,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3323,21 +3399,40 @@
       "end": 94357045,
       "target_body_sha256": "3ec2c420507fc23d152f31ebdb0d7002d02f1dfdbbc4ca6369ac59ac3b206829",
       "source": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 3379,
-        "body_sha256": "7ba32b753b37274eaa1f19e308623124d4d5d453b7e320a1ca38c96beb6da0ed"
+        "offset": 333880,
+        "length": 341,
+        "body_sha256": "3ec2c420507fc23d152f31ebdb0d7002d02f1dfdbbc4ca6369ac59ac3b206829"
       },
       "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
       "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
-      "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
-        "pointer": [
-          "sources",
-          8,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-i3912-direct-de-w2-59fc4e0",
+        "label": "Direct Action payload decoder (Visitor$u20$as$u20$serde_core..de..Visitor$GT$10visit_enum)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 94356704,
+        "end": 94357045,
+        "target_body_sha256": "3ec2c420507fc23d152f31ebdb0d7002d02f1dfdbbc4ca6369ac59ac3b206829",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 3379,
+          "body_sha256": "7ba32b753b37274eaa1f19e308623124d4d5d453b7e320a1ca38c96beb6da0ed"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete #115 .text FDE; verified code and compiled PLT32 callee FDE sizes agree",
+        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "pointer": [
+            "sources",
+            8,
+            "relocations"
+          ]
+        }
       }
     }
   ]

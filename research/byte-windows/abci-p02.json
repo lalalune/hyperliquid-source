@@ -5637,23 +5637,15 @@
       "end": 95227954,
       "target_body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1",
       "source": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 2583436,
+        "offset": 345118,
         "length": 674,
-        "body_sha256": "5e984fc8d4d3dc46e527a11c5c2c3d5d41cd964bec5021cccf940fd36a2d51b2"
+        "body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          1379,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-i3923-oracle-update-clone-5ad0d90",
         "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x5ad0d90)",
@@ -5663,21 +5655,48 @@
         "end": 95227954,
         "target_body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1",
         "source": {
-          "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+          "offset": 2583436,
+          "length": 674,
+          "body_sha256": "5e984fc8d4d3dc46e527a11c5c2c3d5d41cd964bec5021cccf940fd36a2d51b2"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-        "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+        "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+          "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            2,
+            1379,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3923-oracle-update-clone-5ad0d90",
+          "label": "action-wire <ValidatorL1UpdateReferenceOracleAction as Clone>::clone (derived; two L1Map<String, String> fields, ring form VecDeque clone, tree form BTreeMap clone_subtree, then ScalarUpdates two Option<DecimalString>) (0x5ad0d90)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95227280,
+          "end": 95227954,
+          "target_body_sha256": "066f3d69c86ebae22c6e4ca36503ffcaab41144fc99144e45fc9f93b9fdf9da1",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "6570c3d8bfb5b46b1dc36c5153e4e20960406df507fa94ffab04b9a938420d4b"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+          "evidence": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/README.md",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-action-wire-oracle-update-clone-115/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },

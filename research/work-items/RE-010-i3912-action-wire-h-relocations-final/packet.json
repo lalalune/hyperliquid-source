@@ -1,0 +1,201 @@
+{
+ "id": "RE-010-i3912-action-wire-h-relocations-final",
+ "component": "action-wire",
+ "issue": 3912,
+ "from": "0x53ca100",
+ "to": null,
+ "shard": null,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "excluded": [
+  [
+   "node115-dcopy-54a9a40",
+   "0x54a9a40",
+   "wrong instance: the reused body of 0x28bb280 has another text or table at +40, +76"
+  ],
+  [
+   "node115-deps-wave-operations-5745a80",
+   "0x5745a80",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::DeployGasAuctionChange with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-57462b0",
+   "0x57462b0",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::QuarantineUser with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-57466c0",
+   "0x57466c0",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::DisableCValidator with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5747450",
+   "0x5747450",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::UserCanLiquidate with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5747d00",
+   "0x5747d00",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::ModifyBroadcaster with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5748110",
+   "0x5748110",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::DisableNodeIp with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-57484d0",
+   "0x57484d0",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::CancelUserOrders with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-57488e0",
+   "0x57488e0",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::UserIsUnrewarded with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5748cf0",
+   "0x5748cf0",
+   "the source that compiled this body has another name than #115 for tuple variant VoteGlobalAction::SetMaxOiPerSecond with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5753490",
+   "0x5753490",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetHardPolicy with 3 elements"
+  ],
+  [
+   "node115-deps-wave-operations-57691e0",
+   "0x57691e0",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetCoreWriterActionEnabled with 3 elements"
+  ],
+  [
+   "node115-deps-wave-operations-576d360",
+   "0x576d360",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::ModifyNonCirculatingSupply with 3 elements"
+  ],
+  [
+   "node115-deps-wave-operations-576f320",
+   "0x576f320",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::ModifyCStakingChangeSignerDelays with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5775200",
+   "0x5775200",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetPerpDexMaxNUsersWithPositions with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-57776d0",
+   "0x57776d0",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::ModifyReferrer with 3 elements"
+  ],
+  [
+   "node115-deps-wave-operations-577a470",
+   "0x577a470",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::HaltPerpTrading with 2 elements"
+  ],
+  [
+   "node115-deps-wave-requests-577d640",
+   "0x577d640",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetEvmBlockDuration with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-577e340",
+   "0x577e340",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetPerpDexOpenInterestCap with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-577fc70",
+   "0x577fc70",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetPerpDexTransferLimits with 3 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5783f30",
+   "0x5783f30",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetHip3BackstopLiquidatorParams with 4 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5786930",
+   "0x5786930",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetPerpDexOpenInterestSzCapPerPerp with 2 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5791d30",
+   "0x5791d30",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetOutcomeConstants with 8 elements"
+  ],
+  [
+   "node115-deps-wave-operations-5798f30",
+   "0x5798f30",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetReserveAccumulator with 3 elements"
+  ],
+  [
+   "node115-deps-wave-requests-579a3b0",
+   "0x579a3b0",
+   "the source that compiled this body has another name than #115 for struct variant VoteGlobalAction::SetPerpDexDailyPxRange with 2 elements"
+  ],
+  [
+   "node115-alt-action-deserialize-57a3650",
+   "0x57a3650",
+   "wrong instance: the compiled body belongs to 0x21d4830, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-alt-action-deserialize-57a3870",
+   "0x57a3870",
+   "wrong instance: the compiled body belongs to 0x21d4830, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-user-outcome-settle-57a4430",
+   "0x57a4430",
+   "wrong instance: the compiled body belongs to 0x28fbb90, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-user-outcome-settle-57a44a0",
+   "0x57a44a0",
+   "wrong instance: the compiled body belongs to 0x28fbb90, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-dcopy-57aaa60",
+   "0x57aaa60",
+   "wrong instance: the compiled body belongs to 0x3b62880, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-alt-action-deserialize-57acb60",
+   "0x57acb60",
+   "wrong instance: the compiled body belongs to 0x18a66f0, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-i3912-ser-rmp0814-592f850",
+   "0x592f850",
+   "wrong instance: the compiled body belongs to 0x29ad750, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-alt-action-serialize-59331a0",
+   "0x59331a0",
+   "wrong instance: the compiled body belongs to 0x53afc70, and #115 has another text or object here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-alt-action-serialize-5933950",
+   "0x5933950",
+   "wrong instance: the compiled body belongs to 0x2920cd0, and #115 has another text or object here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-alt-action-serialize-5934a60",
+   "0x5934a60",
+   "wrong instance: the compiled body belongs to 0x2d43ed0, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-dcopy-59d83a0",
+   "0x59d83a0",
+   "wrong instance: the reused body of 0x3d322a0 has another text or table at +41"
+  ],
+  [
+   "node115-dcopy-5a2fe40",
+   "0x5a2fe40",
+   "wrong instance: the compiled body belongs to 0x26a7700, and #115 has another function behind a call here (RE-001-node115-operand-content-audit, reuse.tsv)"
+  ],
+  [
+   "node115-dcopy-5c3edf0",
+   "0x5c3edf0",
+   "wrong instance: the reused body of 0x53d6710 has another text at +14"
+  ]
+ ]
+}

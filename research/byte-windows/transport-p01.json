@@ -688,22 +688,41 @@
    "end": 88775778,
    "target_body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584",
    "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+    "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
     "encoding": "binary",
-    "offset": 0,
+    "offset": 73204,
     "length": 322,
-    "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+    "body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584"
    },
    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     27,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+   "prior_candidate": {
+    "id": "node115-transport-p01-enc-54a9b20",
+    "label": "Serialize for an unnamed unit enum with the names s and v (0x54a9b20)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 88775456,
+    "end": 88775778,
+    "target_body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584",
+    "source": {
+     "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 322,
+     "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+    },
+    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+    "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+     "pointer": [
+      "records",
+      27,
+      "relocations"
+     ]
+    }
    }
   },
   {
