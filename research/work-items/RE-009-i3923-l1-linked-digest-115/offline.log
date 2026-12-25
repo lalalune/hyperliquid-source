@@ -1,0 +1,15 @@
+$ python3 -B verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x457cf60 1295 bytes 1148 raw equal 37 fields 20 lsda
+verified 1 functions 1295 bytes
+controls rejected: 8 not applicable: 1
+$ python3 -B source_controls.py
+unchanged: [1295] bytes, equal
+list hashed in the function itself: [1295] bytes, equal
+app hash first: [1298] bytes, not equal
+state bytes not hashed on their own: [1244] bytes, not equal
+clock stopped after the log line: [1268] bytes, not equal
+digest not copied before the update: [1226] bytes, not equal
+BLAKE3 keyed derivation: [1111] bytes, not equal
+height without the length limit: [1226] bytes, not equal
+one codegen unit: [1214] bytes, not equal
