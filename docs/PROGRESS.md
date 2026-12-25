@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16663 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16664 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 77,863,290/83,719,936 | 93.00448% |
-| Target .text bytes raw-equal | 74,788,913/83,719,936 | 89.33226% |
-| Target .text bytes relocation-qualified | 77,789,991/83,719,936 | 92.91693% |
+| Target .text bytes compared | 77,867,222/83,719,936 | 93.00918% |
+| Target .text bytes raw-equal | 74,792,565/83,719,936 | 89.33662% |
+| Target .text bytes relocation-qualified | 77,793,923/83,719,936 | 92.92162% |
 | Non-.text file-backed bytes compared | 19,051,444/22,176,096 | 85.90982% |
 | Non-.text file-backed bytes raw-equal | 19,051,444/22,176,096 | 85.90982% |
-| Whole-ELF bytes compared | 96,914,734/105,896,032 | 91.51876% |
-| Whole-ELF bytes raw-equal | 93,840,357/105,896,032 | 88.61556% |
+| Whole-ELF bytes compared | 96,918,666/105,896,032 | 91.52247% |
+| Whole-ELF bytes raw-equal | 93,844,009/105,896,032 | 88.61900% |
 | First-party .text bytes compared | 24,783,276/83,719,936 | 29.60260% |
-| Indexed unwind starts with a comparison window at the same address | 133,866/135,313 | 98.93063% |
+| Indexed unwind starts with a comparison window at the same address | 133,868/135,313 | 98.93211% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,558/16,663 | 99.37% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,559/16,664 | 99.37% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 7,737,374/7,927,084 (97.61%) | 10,712/21,256 (50.40%) | 21,255/21,256 (100.00%) |
 | node115 | rust-std | 512,397/531,617 (96.38%) | 572/1,256 (45.54%) | 1,256/1,256 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 28,641,071/30,033,785 (95.36%) | 36,983/62,069 (59.58%) | 62,053/62,069 (99.97%) |
+| node115 | vendored-crates | 28,644,723/30,037,717 (95.36%) | 36,983/62,071 (59.58%) | 62,055/62,071 (99.97%) |
 
 ### Unmatched candidates with different extents
 
@@ -141,11 +141,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 77,863,290/83,719,936 bytes (93.00448%). Raw-equal positions: 74,788,913/83,719,936 (89.33226%). Whole ELF reproduced: no.
+Compared .text: 77,867,222/83,719,936 bytes (93.00918%). Raw-equal positions: 74,792,565/83,719,936 (89.33662%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 19,051,444/22,176,096 bytes (85.90982%). Raw-equal positions: 19,051,444/22,176,096 (85.90982%).
 
-Of 135,313 node #115 unwind-index entries, 133,866 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 133,868 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -128807,6 +128807,8 @@ Of 135,313 node #115 unwind-index entries, 133,866 start at the address of a com
 | [fees_stake_gate::gate::gate_compact [probe names] (0x55cf5d0)](../research/work-items/RE-004-node115-fees-stake-gate/records.json) | `0x55cf5d0..0x55cfa2b` | Independent Rust 1.95.0 probe | 1,060/1,115 (95.07%) |
 | [fees_stake_gate::gate::gate_extended [probe names] (0x55cfa30)](../research/work-items/RE-004-node115-fees-stake-gate/records.json) | `0x55cfa30..0x55cfe8b` | Independent Rust 1.95.0 probe | 1,060/1,115 (95.07%) |
 | [Hyperliquidity seed (l1/src/hyperliquidity.rs 360) (0x38bc000)](../research/work-items/RE-001-node115-hyperliquidity-seed-38bc000/census.json) | `0x38bc000..0x38bca91` | first-party clean-room rebuild | 2,442/2,705 (90.28%) |
+| [<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTupl (0x26095c0)](../research/work-items/RE-002-node115-json-price-key-element/records.json) | `0x26095c0..0x2609d6e` | Independent Rust 1.95.0 probe | 1,817/1,966 (92.42%) |
+| [<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeTupl (0x5114130)](../research/work-items/RE-002-node115-json-price-key-element/records.json) | `0x5114130..0x51148de` | Independent Rust 1.95.0 probe | 1,835/1,966 (93.34%) |
 | [Change the sub-deployers of one outcome deployer; nothing is stored when a change fails (0x3c06ca0)](../research/work-items/RE-001-node115-sub-deployer-list-change/records.json) | `0x3c06ca0..0x3c07523` | Independent Rust 1.95.0 probe | 2,073/2,179 (95.14%) |
 | [Apply a list of sub-deployer changes to a copy of the outcome table: repeat and limit checks (0x469eb80)](../research/work-items/RE-001-node115-sub-deployer-list-change/records.json) | `0x469eb80..0x469f425` | Independent Rust 1.95.0 probe | 2,109/2,213 (95.30%) |
 | [staking force_increase_epoch: bounded signature map, typed signature per validator, quorum and epoch step (0x36c93c0)](../research/work-items/RE-008-node115-force-increase-epoch/records.json) | `0x36c93c0..0x36ca5a8` | Independent Rust 1.95.0 probe | 4,359/4,584 (95.09%) |
