@@ -1,23 +1,52 @@
-tests test result: ok. 6 passed
-1 builds, each made twice: 12 identical objects
+$ python3 -B research/work-items/RE-004-node115-token-amount-collects/verify.py
+tests listed_amounts test result: ok. 6 passed
+tests side_amounts test result: ok. 6 passed
+2 builds, each made twice: 21 identical objects
 0x235e200 listed_amounts: 1095 bytes, raw-equal 1021, outside fields 1019/1019, 19 operands, exception table 32 bytes equal, 1019 bit flips rejected
   +0x074 -> 0x2388170 callee 496/528 bytes, different
   +0x144 -> 0x64e4ec8 GOT slot, RELATIVE 0x3c07600
-  +0x165 -> 0x7cab68 data operand, not compared
+  +0x165 -> 0x7cab68 constant, 2048 bytes equal
   +0x17b -> 0x64df480 GOT slot, RELATIVE 0x6355830
-  +0x194 -> 0x451210 data operand, not compared
-  +0x19c -> 0x450170 data operand, not compared
+  +0x194 -> 0x451210 constant, 16 bytes equal
+  +0x19c -> 0x450170 constant, 16 bytes equal
   +0x21a -> 0x64e4ec8 GOT slot, RELATIVE 0x3c07600
   +0x296 -> 0x2388170 callee 496/528 bytes, different
-  +0x368 -> 0x451210 data operand, not compared
-  +0x370 -> 0x450170 data operand, not compared
-  +0x383 -> 0x7cab68 data operand, not compared
+  +0x368 -> 0x451210 constant, 16 bytes equal
+  +0x370 -> 0x450170 constant, 16 bytes equal
+  +0x383 -> 0x7cab68 constant, 2048 bytes equal
   +0x3b3 -> 0x231e050 callee 142/142 bytes, equal outside fields
-  +0x3f5 -> 0x64768d8 data operand, not compared
+  +0x3f5 -> 0x64768d8 panic location, not compared
   +0x3fb -> 0x64df830 GOT slot, RELATIVE 0x1680c10
-  +0x404 -> 0x64768d8 data operand, not compared
+  +0x404 -> 0x64768d8 panic location, not compared
   +0x40a -> 0x64df830 GOT slot, RELATIVE 0x1680c10
   +0x41a -> 0x64df498 GOT slot, RELATIVE 0x141e264
   +0x43b -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
   +0x443 -> 0x63f0a50 external callee, not compared
+0x5b753b0 side_amounts: 1516 bytes, raw-equal 1425, outside fields 1412/1412, 26 operands, exception table 84 bytes equal, 1412 bit flips rejected
+  +0x08e -> 0x51e8020 callee 958/938 bytes, different
+  +0x107 -> 0x51e8020 callee 958/938 bytes, different
+  +0x14c -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x197 -> 0x451210 constant, 16 bytes equal
+  +0x19f -> 0x450170 constant, 16 bytes equal
+  +0x1b2 -> 0x7cab68 constant, 2048 bytes equal
+  +0x230 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x247 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x3a7 -> 0x51e8020 callee 958/938 bytes, different
+  +0x448 -> 0x451210 constant, 16 bytes equal
+  +0x450 -> 0x450170 constant, 16 bytes equal
+  +0x463 -> 0x7cab68 constant, 2048 bytes equal
+  +0x4dd -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x517 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x537 -> 0x51e8020 callee 958/938 bytes, different
+  +0x56d -> 0x64768d8 panic location, not compared
+  +0x573 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x57c -> 0x64768d8 panic location, not compared
+  +0x582 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x5a6 -> 0x5b1b1f0 callee 90/90 bytes, equal outside fields
+  +0x5c1 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x5c9 -> 0x63f0a50 external callee, not compared
+  +0x5cf -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+  +0x5da -> 0x5b1b1f0 callee 90/90 bytes, equal outside fields
+  +0x5e2 -> 0x63f0a50 external callee, not compared
+  +0x5e8 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
 packet reproduced

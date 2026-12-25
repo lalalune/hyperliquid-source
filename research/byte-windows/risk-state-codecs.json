@@ -418,24 +418,44 @@
       "start": 42566560,
       "end": 42566946,
       "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type (0x28983a0)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "b45f15b703bf394794a34cf975dec4b22c014ce0c8fd7a2b00714b679e000b46",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4942,
+        "offset": 281937,
         "length": 386,
-        "body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f"
+        "body_sha256": "b45f15b703bf394794a34cf975dec4b22c014ce0c8fd7a2b00714b679e000b46"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          10,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-codecs-28983a0",
+        "component": "risk",
+        "target": "node115",
+        "start": 42566560,
+        "end": 42566946,
+        "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type (0x28983a0)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "b45f15b703bf394794a34cf975dec4b22c014ce0c8fd7a2b00714b679e000b46",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 4942,
+          "length": 386,
+          "body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -445,24 +465,44 @@
       "start": 42567936,
       "end": 42568355,
       "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type (0x2898900)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "3281b025d9b0055d7b7149e8cb3f338bcf6fb88a04073c6fc010b371f2234e01",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5328,
+        "offset": 283284,
         "length": 419,
-        "body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840"
+        "body_sha256": "3281b025d9b0055d7b7149e8cb3f338bcf6fb88a04073c6fc010b371f2234e01"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-codecs-2898900",
+        "component": "risk",
+        "target": "node115",
+        "start": 42567936,
+        "end": 42568355,
+        "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type (0x2898900)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "3281b025d9b0055d7b7149e8cb3f338bcf6fb88a04073c6fc010b371f2234e01",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 5328,
+          "length": 419,
+          "body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -526,24 +566,44 @@
       "start": 47284992,
       "end": 47285510,
       "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x2d18300)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "47b132d16d000439f0ec9442279e037c0c885c1d8e2c85ec210e42f9d7f830e4",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5888,
+        "offset": 296445,
         "length": 518,
-        "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+        "body_sha256": "47b132d16d000439f0ec9442279e037c0c885c1d8e2c85ec210e42f9d7f830e4"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          13,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-codecs-2d18300",
+        "component": "risk",
+        "target": "node115",
+        "start": 47284992,
+        "end": 47285510,
+        "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x2d18300)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "47b132d16d000439f0ec9442279e037c0c885c1d8e2c85ec210e42f9d7f830e4",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 5888,
+          "length": 518,
+          "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -607,25 +667,18 @@
       "start": 59476368,
       "end": 59476886,
       "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x38b8990)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "38988cb395d0bfa4225623d01ecfefb8ef3ce4893020e2daa8388bc6ee57783c",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 199060,
+        "offset": 477731,
         "length": 518,
-        "body_sha256": "501b16d9edaf9d1205fb5fff2da78eacbf90daca9f4e35f1940d4fbf42371ab2"
+        "body_sha256": "38988cb395d0bfa4225623d01ecfefb8ef3ce4893020e2daa8388bc6ee57783c"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          74,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-risk-codecs-38b8990",
         "component": "risk",
@@ -636,21 +689,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "38988cb395d0bfa4225623d01ecfefb8ef3ce4893020e2daa8388bc6ee57783c",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 6547,
+          "offset": 199060,
           "length": 518,
-          "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+          "body_sha256": "501b16d9edaf9d1205fb5fff2da78eacbf90daca9f4e35f1940d4fbf42371ab2"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            15,
+            74,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-risk-codecs-38b8990",
+          "component": "risk",
+          "target": "node115",
+          "start": 59476368,
+          "end": 59476886,
+          "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x38b8990)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "38988cb395d0bfa4225623d01ecfefb8ef3ce4893020e2daa8388bc6ee57783c",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+            "encoding": "binary",
+            "offset": 6547,
+            "length": 518,
+            "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+            "pointer": [
+              "records",
+              15,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -715,24 +795,44 @@
       "start": 64282368,
       "end": 64283454,
       "label": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x3d4df00)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "83d8282c6f872d39babb23f90664846c8f0f7733df5d569d225e4ca04cdb6c50",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 7206,
+        "offset": 525245,
         "length": 1086,
-        "body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325"
+        "body_sha256": "83d8282c6f872d39babb23f90664846c8f0f7733df5d569d225e4ca04cdb6c50"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          17,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-codecs-3d4df00",
+        "component": "risk",
+        "target": "node115",
+        "start": 64282368,
+        "end": 64283454,
+        "label": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x3d4df00)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "83d8282c6f872d39babb23f90664846c8f0f7733df5d569d225e4ca04cdb6c50",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 7206,
+          "length": 1086,
+          "body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            17,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1290,24 +1390,44 @@
       "start": 74040576,
       "end": 74041078,
       "label": "<margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x469c500)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "cb4503fcc9f411015f9a17d5f1435602aa59237ea269e415e5d8d1a953aff936",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 13375,
+        "offset": 657873,
         "length": 502,
-        "body_sha256": "bc15501aead5ebc93c838810b546e8182208f4b98e463e517508688d3cbdb3e4"
+        "body_sha256": "cb4503fcc9f411015f9a17d5f1435602aa59237ea269e415e5d8d1a953aff936"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          29,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-codecs-469c500",
+        "component": "risk",
+        "target": "node115",
+        "start": 74040576,
+        "end": 74041078,
+        "label": "<margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x469c500)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "cb4503fcc9f411015f9a17d5f1435602aa59237ea269e415e5d8d1a953aff936",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <margin::RawMarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 13375,
+          "length": 502,
+          "body_sha256": "bc15501aead5ebc93c838810b546e8182208f4b98e463e517508688d3cbdb3e4"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1587,24 +1707,44 @@
       "start": 85458944,
       "end": 85459462,
       "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x5180000)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "cdca186fc73b00a2494473b36e1c5b6843b5f965d98776f75d8b8600f33baa6a",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 14582,
+        "offset": 835371,
         "length": 518,
-        "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+        "body_sha256": "cdca186fc73b00a2494473b36e1c5b6843b5f965d98776f75d8b8600f33baa6a"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
-        "pointer": [
-          "records",
-          35,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-codecs-5180000",
+        "component": "risk",
+        "target": "node115",
+        "start": 85458944,
+        "end": 85459462,
+        "label": "<oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x5180000)",
+        "source_kind": "first-party clean-room rebuild",
+        "target_body_sha256": "cdca186fc73b00a2494473b36e1c5b6843b5f965d98776f75d8b8600f33baa6a",
+        "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OraclePxs as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "source": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "encoding": "binary",
+          "offset": 14582,
+          "length": 518,
+          "body_sha256": "e4121b5a36e677f66f7c01ed67daec14c19393b89f6e998dfc40176485d3a18c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "pointer": [
+            "records",
+            35,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1778,25 +1918,18 @@
       "start": 87425488,
       "end": 87425907,
       "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type (0x53601d0)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "21e649b969341969e670949b39d11a3edfbaf742cec09d90cdbfb7344f9b2c27",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 324730,
+        "offset": 846647,
         "length": 419,
-        "body_sha256": "6278af7725f55847e1bd6e0083cff7b59f2162159e348ab5c391f8a008c6ed55"
+        "body_sha256": "21e649b969341969e670949b39d11a3edfbaf742cec09d90cdbfb7344f9b2c27"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          159,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-risk-codecs-53601d0",
         "component": "risk",
@@ -1807,21 +1940,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "21e649b969341969e670949b39d11a3edfbaf742cec09d90cdbfb7344f9b2c27",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
-        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 16694,
+          "offset": 324730,
           "length": 419,
-          "body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840"
+          "body_sha256": "6278af7725f55847e1bd6e0083cff7b59f2162159e348ab5c391f8a008c6ed55"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            40,
+            159,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-risk-codecs-53601d0",
+          "component": "risk",
+          "target": "node115",
+          "start": 87425488,
+          "end": 87425907,
+          "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the rmp-serde error type (0x53601d0)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "21e649b969341969e670949b39d11a3edfbaf742cec09d90cdbfb7344f9b2c27",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+          "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+            "encoding": "binary",
+            "offset": 16694,
+            "length": 419,
+            "body_sha256": "7866c6ab42e90a753be25dfbcba1e6ae3cff51559547719e63164319beddd840"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+            "pointer": [
+              "records",
+              40,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1832,25 +1992,18 @@
       "start": 87426240,
       "end": 87426626,
       "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type (0x53604c0)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "f47f857a676bdb2079f94a5ada104b35f74ae136f3b4718bdfef36bd418cd3aa",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 325149,
+        "offset": 847066,
         "length": 386,
-        "body_sha256": "f27679025dab2258405a4fdb7136d92f24aef3acbfc2a61a9d6b93682de7f355"
+        "body_sha256": "f47f857a676bdb2079f94a5ada104b35f74ae136f3b4718bdfef36bd418cd3aa"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          160,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-risk-codecs-53604c0",
         "component": "risk",
@@ -1861,21 +2014,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "f47f857a676bdb2079f94a5ada104b35f74ae136f3b4718bdfef36bd418cd3aa",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
-        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 17113,
+          "offset": 325149,
           "length": 386,
-          "body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f"
+          "body_sha256": "f27679025dab2258405a4fdb7136d92f24aef3acbfc2a61a9d6b93682de7f355"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            41,
+            160,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-risk-codecs-53604c0",
+          "component": "risk",
+          "target": "node115",
+          "start": 87426240,
+          "end": 87426626,
+          "label": "RawMarginTable::serialize into serde Content, as a field of a tagged enum variant, with the serde_json error type (0x53604c0)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "f47f857a676bdb2079f94a5ada104b35f74ae136f3b4718bdfef36bd418cd3aa",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of Serialize::serialize",
+          "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+            "encoding": "binary",
+            "offset": 17113,
+            "length": 386,
+            "body_sha256": "313cafd40ccaf23e151b07ab50f73916afb4eaf0f12a037473bbb7dd61ceae3f"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+            "pointer": [
+              "records",
+              41,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1886,25 +2066,18 @@
       "start": 87429920,
       "end": 87431006,
       "label": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x5361320)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "477830ac2aa548579d8d14318781ce40d3cebe7b69fc395afdc630563a2e2d68",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 325535,
+        "offset": 848724,
         "length": 1086,
-        "body_sha256": "fdadbb66e539316d718e1d3e130277c4eddae09aba21189e85d2a220f564ef16"
+        "body_sha256": "477830ac2aa548579d8d14318781ce40d3cebe7b69fc395afdc630563a2e2d68"
       },
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          161,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-risk-codecs-5361320",
         "component": "risk",
@@ -1915,21 +2088,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "477830ac2aa548579d8d14318781ce40d3cebe7b69fc395afdc630563a2e2d68",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
-        "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 17499,
+          "offset": 325535,
           "length": 1086,
-          "body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325"
+          "body_sha256": "fdadbb66e539316d718e1d3e130277c4eddae09aba21189e85d2a220f564ef16"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            42,
+            161,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-risk-codecs-5361320",
+          "component": "risk",
+          "target": "node115",
+          "start": 87429920,
+          "end": 87431006,
+          "label": "<oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (0x5361320)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "477830ac2aa548579d8d14318781ce40d3cebe7b69fc395afdc630563a2e2d68",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <oracle::OracleKindMap<alloc::vec::Vec<(oracle::Perp, qty::Px)>> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+          "evidence": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/bodies.bin",
+            "encoding": "binary",
+            "offset": 17499,
+            "length": 1086,
+            "body_sha256": "5a2bde64db6c43299387bb6d589d52a3a48cfa8ece84749cdc050461ac2ae325"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-risk-state-codecs/records.json",
+            "pointer": [
+              "records",
+              42,
+              "relocations"
+            ]
+          }
         }
       }
     }

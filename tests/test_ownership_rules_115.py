@@ -21,6 +21,7 @@ class OwnershipRules(unittest.TestCase):
         cls.by = {r['address']: r for r in cls.rows}
         cls.travel = {(r['file'], int(r['line'])): r for r in check.table('travelling-lines.tsv')}
         cls.types = check.table('types.tsv')
+        cls.answers = check.table('answers.tsv')
         cls.ruled = check.table('type-owners.tsv', PACKET.parent / 'RE-001-node115-function-owners')
 
     def errors(self, change=None, address=None):
@@ -28,7 +29,7 @@ class OwnershipRules(unittest.TestCase):
         if address:
             rows = [copy.copy(r) if r['address'] == address else r for r in rows]
             next(r for r in rows if r['address'] == address).update(change)
-        return check.check_tables(rows, self.travel, self.types, self.ruled)
+        return check.check_tables(rows, self.travel, self.types, self.ruled, self.answers)
 
     def test_manifest(self):
         listed = dict(reversed(x.split('  ')) for x in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
@@ -51,7 +52,21 @@ class OwnershipRules(unittest.TestCase):
         peer = next(r['address'] for r in self.rows if r['scope'] == 'peer')
         self.assertIn(f'{peer}: scope is wrong', self.errors({'scope': 'five'}, peer))
         types = [dict(t, owner='evm') if t['type'] == 'EvmContract' else t for t in self.types]
-        self.assertEqual(len(check.check_tables(self.rows, self.travel, types, self.ruled)), 1)
+        self.assertIn('EvmContract: type-owners.tsv says component:assets (reviewed)', check.check_tables(self.rows, self.travel, types, self.ruled))
+
+    def test_answers_and_decided_types(self):
+        self.assertEqual(len(self.answers), 1024)
+        owners = {r['address']: r['owner_under_rules'] for r in self.rows}
+        for address, owner in {'0x25eb8a0': 'orderbook', '0x44dca90': 'orderbook', '0x51adb90': 'orderbook', '0x2420800': 'action-wire', '0x46ddef0': 'action-wire',
+                               '0x50d9040': 'action-wire', '0x180f630': 'action-wire', '0x53a7350': 'action-wire', '0x28bb280': 'vaults', '0x2773c30': 'fees'}.items():
+            self.assertEqual(owners[address], owner, address)
+        self.assertIn('0x25eb8a0: Relationships belongs to orderbook', self.errors({'owner_under_rules': 'vaults', 'change': 'keep'}, '0x25eb8a0'))
+        self.assertIn('0x2773c30: effects.tsv says something else', self.errors({'strength': 'strong'}, '0x2773c30'))
+        for change, text in (({'answer': 'no'}, 'the answer is not no'), ({'strength': 'weak'}, 'R1, weak is no answer')):
+            row = dict(next(r for r in self.answers if r['address'] == '0x1811cb0'), **change)
+            self.assertEqual(check.check_tables([], {}, [], [], [row]), ['0x1811cb0: ' + text])
+        types = [dict(t, published='no') if t['type'] == 'VoteGlobalVaultModification' else t for t in self.types]
+        self.assertEqual(check.check_tables([], {}, types, self.ruled), ['VoteGlobalVaultModification: published is not no'])
 
     def test_answers_to_the_review(self):
         def owner(*addresses):
@@ -121,7 +136,7 @@ class OwnershipRules(unittest.TestCase):
     @unittest.skipUnless(check.TARGET.exists(), 'node #115 is not here')
     def test_target(self):
         some = [r for i, r in enumerate(self.rows) if i % 40 == 0 or r['rule'] == 'R5a']
-        self.assertEqual(check.check_target(some, self.travel), [])
+        self.assertEqual(check.check_target(some, self.travel, self.answers[::10]), [])
         wrong = [dict(self.by['0x2db3010'], rule='R2', owner_under_rules=check.CORE, evidence='drop glue by the body'),
                  dict(self.by['0x2bb7270'], evidence='l1/src/oracle.rs:1'), dict(self.by['0x529bdc0'], body='0' * 12)]
         self.assertEqual(len(check.check_target(wrong, {})), 3)

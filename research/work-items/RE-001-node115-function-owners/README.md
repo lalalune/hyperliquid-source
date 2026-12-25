@@ -39,7 +39,7 @@ differ (2,576 from the *Sysroot impls* correction and 34 out-of-scope rows remov
 | `owners-patch.tsv` | the rows of `owners.tsv.gz` that the *Sysroot impls* correction changed, in full |
 | `blind.tsv`, `blind-promoted.tsv` | each rule scored on functions registered after the table was built, and the functions that correction moved to proved |
 | `type-owners.tsv` | 533 types named by serde strings, their owner and its basis |
-| `type-rulings.tsv` | six later corrections of `type-owners.tsv`, with the old answer |
+| `type-rulings.tsv` | seven later corrections of `type-owners.tsv`, with the old answer |
 | `per-owner.tsv` | functions, bytes and compared share per component, crate, sysroot and native library |
 | `dex-registry-inventory.tsv` | the missing inventory, with class and rule per row |
 | `double-claims.tsv` | functions that two or more inventories list |
@@ -105,9 +105,9 @@ only; it is not an `Action` variant, so it stays `split`.
 
 ### Rows corrected on 2026-12-25
 
-The rules of [RE-001-node115-ownership-rules](../RE-001-node115-ownership-rules/README.md) contradict some rows of `type-owners.tsv`. Six are corrected. `type-rulings.tsv` gives the old and the
-new answer and the evidence: `EvmContract`, `MarginMode` and `GrowthMode` are assets, `UniqueKeyState` l1-shared, `Share` exchange, `NodeMetadata` foundation. `EvmContract`, `MarginMode` and
-`NodeMetadata` have two independent signs and the basis `reviewed`; the other three have one sign and the basis `split`, a lead. More types are decided in `types.tsv` of that packet but keep
+The rules of [RE-001-node115-ownership-rules](../RE-001-node115-ownership-rules/README.md) contradict some rows of `type-owners.tsv`. Seven are corrected. `type-rulings.tsv` gives the old and the
+new answer and the evidence: `EvmContract`, `MarginMode` and `GrowthMode` are assets, `UniqueKeyState` l1-shared, `Share` exchange, `NodeMetadata` foundation, `Relationships` orderbook. `EvmContract`, `MarginMode`, `Relationships` and
+`NodeMetadata` have two signs and the basis `reviewed`; the other three have one sign and the basis `split`, a lead. More types are decided in `types.tsv` of that packet but keep
 the old row here, because the other side is transport, bridge, fees or action-wire, or because a landed packet rebuilds its table from the old row. The other tables of this packet (`owners.tsv.gz` and what is counted
 from it) are from before the correction. `owners.py`
 takes it back before it rebuilds them, so its input is the old table, row for row. `owners.py --check` still stopped on 2026-12-25 with "owners.tsv: the rebuilt table differs"; with the same input

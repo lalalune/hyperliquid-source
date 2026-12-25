@@ -41,6 +41,12 @@ memcmp and stores one byte on a hit, with no integer fallback, and the
 serialize case 0x60bb1c0 looks the stored byte up in reverse.
 """
 
+import math
+import re
+
+_DOUBLE_RE = re.compile(
+    r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?')
+
 if __package__:
     from . import enum_registries_115 as enum_registries
     from . import find_family_merge_115 as parsers, serializer_115
@@ -292,7 +298,15 @@ def _parse_scalar(type_, value):
     if type_ == 9:  # string
         return value
     if type_ == 10:  # double
-        return float(value)
+        # float() also accepts 'nan', 'inf', '1_0', unicode digits
+        # and overflow-to-inf ('1e999'): none is a finite option
+        # double, matching the cfoptions type-10 parse guard.
+        if type(value) is not str or not _DOUBLE_RE.fullmatch(value):
+            raise ValueError(f"bad type 10 value: {value!r}")
+        parsed = float(value)
+        if not math.isfinite(parsed):
+            raise ValueError(f"bad type 10 value: {value!r}")
+        return parsed
     raise ValueError(f"type {type_} has no built-in scalar parse")
 
 
@@ -385,7 +399,20 @@ def serialize(options, name):
                 for ch in value)
         return value
     if type_ == 10:
-        return repr(value)
+        # Kind 10 of 0x60ba600 is "%f" via vsnprintf (modelled in
+        # serializer_115 format_double), not Python repr: repr
+        # emitted '0.1', '1e+20' and sign-dropped 'nan' where
+        # glibc prints '0.100000', the full %f digits and '-nan'
+        # for a negative NaN.
+        if type(value) not in (int, float):
+            raise ValueError(f"bad type 10 value: {value!r}")
+        try:
+            value = float(value)
+        except OverflowError:
+            raise ValueError(f"bad type 10 value: {value!r}") from None
+        if math.isnan(value):
+            return "-nan" if math.copysign(1.0, value) < 0 else "nan"
+        return "%f" % value
     if type_ == 13:
         # 0x60bb1c7 loads the stored byte (movzbl) and 0x60bb1ec
         # scans the registry for it; no match returns false at
