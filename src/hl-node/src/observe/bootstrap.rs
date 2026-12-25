@@ -260,25 +260,7 @@ impl PageBudget {
         if key <= self.last.as_slice() {
             return Err("unordered EVM key".into());
         }
-        let (element, lane) = match key {
-            [b'E', b'a', suffix @ ..] => (
-                evm::encode_account_row(suffix, value),
-                hashes.map(|h| &mut h.accounts_hash),
-            ),
-            [b'E', b'c', suffix @ ..] => (
-                evm::encode_contract_row(suffix, value),
-                hashes.map(|h| &mut h.contracts_hash),
-            ),
-            [b'E', b's', suffix @ ..] => (
-                evm::encode_storage_row(suffix, value),
-                hashes.map(|h| &mut h.storage_hash),
-            ),
-            _ => (None, None),
-        };
-        let element = element.ok_or("unsupported EVM checkpoint row")?;
-        if let Some(hash) = lane {
-            hash.mix_in(&element);
-        }
+        hl_node::abci_state_file::check_evm_row(key, value, hashes)?;
         self.last.clear();
         self.last.extend_from_slice(key);
         Ok(())

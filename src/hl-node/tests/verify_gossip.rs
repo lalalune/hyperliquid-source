@@ -267,6 +267,90 @@ fn paired_root_requires_the_exact_state_and_three_external_evm_records() {
     assert_eq!(fs::read_to_string(cache).unwrap(), original);
     assert_eq!(fs::read_dir(dir.0.join("trusted")).unwrap().count(), 3);
 }
+
+#[test]
+fn paired_native_shard_verifies_without_a_cache_and_rejects_stale_inputs() {
+    use hl_node::checkpoint_root::evm_db_lt_hashes as evm;
+    use node115_db::rocks_db::RocksDbShard::EvmState;
+    use node115_rocksdb_checkpoint::NativeShardKvStore;
+    use std::os::unix::fs::symlink;
+
+    let (dir, state, _, _) = setup("named-native-shard");
+    let home = dir.0.join("trusted");
+    let db_dir = home.join(EvmState.dir_name());
+    let cache = home.join("lt_hashes.json");
+    fs::write(home.join("state.rmp"), state.encode().unwrap()).unwrap();
+    let mut db = NativeShardKvStore::open(&home, EvmState).unwrap();
+    db.put_page([
+        ([b"Ea".as_slice(), &[1; 20]].concat(), vec![0x80]),
+        ([b"Ec".as_slice(), &[2; 32]].concat(), vec![0xc4, 1, 0x60]),
+        (
+            [b"Es".as_slice(), &[3; 52]].concat(),
+            [&[0xc4, 32][..], &[4; 32]].concat(),
+        ),
+    ])
+    .unwrap();
+    let hashes = evm::rebuild_evm_lt_hashes_from_kv(&db).unwrap();
+    drop(db);
+    let files = || {
+        fs::read_dir(&db_dir)
+            .unwrap()
+            .map(|entry| {
+                let path = entry.unwrap().path();
+                let modified = path.metadata().unwrap().modified().unwrap();
+                let bytes = fs::read(&path).unwrap();
+                (path, (modified, bytes))
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    let before = files();
+    let root = inspect_root(&dir, ChainName::Mainnet);
+    let check = |pin: &str| {
+        cmd(&dir)
+            .args(["--checkpoint-root", pin, "--dry-run"])
+            .output()
+            .unwrap()
+    };
+    let valid = check(&root);
+    assert!(valid.status.success(), "{valid:?}");
+    assert!(String::from_utf8_lossy(&valid.stderr).contains("checkpoint_root_checked=true"));
+    fails(check(&"01".repeat(32)), 4, "checkpoint root mismatch");
+    assert!(!cache.exists());
+    assert!(files() == before, "native inspection changed RocksDB");
+
+    let cached = evm::encode_lt_hashes_sidecar(&hashes).unwrap();
+    fs::write(&cache, &cached).unwrap();
+    assert!(check(&root).status.success());
+    assert_eq!(root, inspect_root(&dir, ChainName::Mainnet));
+    let current = db_dir.join("CURRENT");
+    let saved = home.join("saved-current");
+    fs::rename(&current, &saved).unwrap();
+    fails(check(&root), 4, "paired EvmState");
+    assert!(!current.exists());
+    symlink(&saved, &current).unwrap();
+    fails(check(&root), 4, "paired EvmState");
+    fs::remove_file(&current).unwrap();
+    fs::rename(&saved, &current).unwrap();
+
+    let mut db = NativeShardKvStore::open(&home, EvmState).unwrap();
+    db.put_page([([b"Ea".as_slice(), &[5; 20]].concat(), vec![0x80])])
+        .unwrap();
+    drop(db);
+    // #115 selects a well-formed cache during offline inspection.
+    // The additional consistency check belongs to gossip admission only.
+    assert_eq!(root, inspect_root(&dir, ChainName::Mainnet));
+    fails(check(&root), 4, "lt_hashes.json disagrees");
+    assert_eq!(fs::read(&cache).unwrap(), cached);
+    fs::remove_file(&cache).unwrap();
+    fails(check(&root), 4, "checkpoint root mismatch");
+    assert!(!cache.exists());
+    let mut db = NativeShardKvStore::open(&home, EvmState).unwrap();
+    db.put_page([(b"Ex".to_vec(), vec![0x80])]).unwrap();
+    drop(db);
+    fails(check(&root), 4, "unsupported EVM checkpoint row");
+    assert!(!dir.0.join("data").exists());
+}
+
 #[test]
 fn canonical_checkpoint_admission_is_read_only_and_fail_closed() {
     let (dir, base, _, _) = setup("named-admit");

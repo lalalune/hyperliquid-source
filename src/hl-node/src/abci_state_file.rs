@@ -137,8 +137,25 @@ pub(crate) fn paired_report(
     dir: &Path,
     state: &StateFile<'_>,
     height: u64,
+    signed_receipt: bool,
 ) -> Result<(Node115RootReport, LtHashes), String> {
-    let hashes = evm_db_lt_hashes::read_lt_hashes_sidecar(dir)?;
+    let hashes = if signed_receipt {
+        // The signed directory has its own mandatory sidecar and a
+        // separate, height-specific shard checked by receipt::resume.
+        evm_db_lt_hashes::read_lt_hashes_sidecar(dir)?
+    } else {
+        let (hashes, source) =
+            paired_evm(dir)?.ok_or("missing lt_hashes.json or paired EvmState")?;
+        // Only the inferred gossip admission adds a consistency check.
+        // Preserve the #115 cache-first choice for offline inspection.
+        if source == EvmLtHashesSource::SidecarJson
+            && present(&dir.join(RocksDbShard::EvmState.dir_name()))?
+            && read_native_evm(dir)? != hashes
+        {
+            return Err("lt_hashes.json disagrees with paired EvmState".to_owned());
+        }
+        hashes
+    };
     let report =
         Node115RootReport::from_state_file_extended_with_evm_lt_hashes(state, Some(&hashes))
             .map_err(|e| format!("checkpoint projection failed: {e:?}"))?;
@@ -157,19 +174,83 @@ fn discover_evm_lt_hashes(
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
+    paired_evm(parent)
+}
+
+/// INFERRED #115 RE-012-peer-ingress. Reuse the native row encoders for
+/// both network pages and offline files. Every visible row must decode.
+pub fn check_evm_row(
+    key: &[u8],
+    value: &[u8],
+    hashes: Option<&mut LtHashes>,
+) -> Result<(), String> {
+    let (element, lane) = match key {
+        [b'E', b'a', suffix @ ..] => (
+            evm_db_lt_hashes::encode_account_row(suffix, value),
+            hashes.map(|h| &mut h.accounts_hash),
+        ),
+        [b'E', b'c', suffix @ ..] => (
+            evm_db_lt_hashes::encode_contract_row(suffix, value),
+            hashes.map(|h| &mut h.contracts_hash),
+        ),
+        [b'E', b's', suffix @ ..] => (
+            evm_db_lt_hashes::encode_storage_row(suffix, value),
+            hashes.map(|h| &mut h.storage_hash),
+        ),
+        _ => (None, None),
+    };
+    let element = element.ok_or("unsupported EVM checkpoint row")?;
+    if let Some(hash) = lane {
+        hash.mix_in(&element);
+    }
+    Ok(())
+}
+
+// INFERRED #115 RE-012-peer-ingress. Fail on links and inspection errors.
+fn present(path: &Path) -> Result<bool, String> {
+    match path.symlink_metadata() {
+        Ok(meta) if meta.is_symlink() => {
+            Err(format!("linked checkpoint input: {}", path.display()))
+        }
+        Ok(_) => Ok(true),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+// INFERRED #115 RE-012-peer-ingress. Preserve the cache-first selection
+// at 0x38c2756. The local reader rejects an invalid supplied cache.
+fn paired_evm(parent: &Path) -> Result<Option<(LtHashes, EvmLtHashesSource)>, String> {
     let sidecar = parent.join("lt_hashes.json");
-    if sidecar.exists() {
+    if present(&sidecar)? {
+        if !sidecar.is_file() {
+            return Err("invalid lt_hashes.json file".to_owned());
+        }
         let hashes = evm_db_lt_hashes::read_lt_hashes_sidecar(parent)?;
         return Ok(Some((hashes, EvmLtHashesSource::SidecarJson)));
     }
-    if parent.join(RocksDbShard::EvmState.dir_name()).join("CURRENT").is_file() {
-        let store = NativeShardKvStore::open(parent, RocksDbShard::EvmState)
-            .map_err(|e| format!("failed opening paired EvmState RocksDB in {}: {e}", parent.display()))?;
-        let hashes = evm_db_lt_hashes::rebuild_evm_lt_hashes_from_kv(&store)
-            .map_err(|e| format!("failed rebuilding EVM LtHashes from {}: {e}", parent.display()))?;
-        return Ok(Some((hashes, EvmLtHashesSource::RocksDbEvmState)));
+    if present(&parent.join(RocksDbShard::EvmState.dir_name()))? {
+        return Ok(Some((
+            read_native_evm(parent)?,
+            EvmLtHashesSource::RocksDbEvmState,
+        )));
     }
     Ok(None)
+}
+
+// INFERRED #115 RE-012-peer-ingress. Do not open an offline shard for writing.
+fn read_native_evm(parent: &Path) -> Result<LtHashes, String> {
+    let mut hashes = LtHashes::default();
+    NativeShardKvStore::visit_evm_state(parent, |key, value| {
+        check_evm_row(key, value, Some(&mut hashes)).map_err(std::io::Error::other)
+    })
+    .map_err(|e| {
+        format!(
+            "failed reading paired EvmState in {}: {e}",
+            parent.display()
+        )
+    })?;
+    Ok(hashes)
 }
 
 fn format_hex_32(bytes: &[u8; 32]) -> String {
