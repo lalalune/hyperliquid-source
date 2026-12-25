@@ -515,9 +515,33 @@ def report(data, fde_summary, classes, islands, refs, version):
             'islands': rows, 'captured_binary_executed': False, 'limitations': LIMITATIONS}
 
 
-def write(prefix, summary, classes, refs):
+def write(prefix, summary, classes, refs, binary=None):
+    outputs = [prefix.with_name(prefix.name + suffix) for suffix in
+               ('-gap-classes.tsv', '-gap-xrefs.tsv', '-gap-classes.json')]
+    # The three outputs share one reused output directory, as in
+    # elf_index/fde_extents: a hardlink or symlink aliasing two output
+    # names (or an output name to the binary) let a later write silently
+    # overwrite an earlier output or the captured binary itself, with a
+    # zero exit. resolve() catches symlink spellings, including dangling
+    # ones; (st_dev, st_ino) catches hardlinks resolve() cannot see.
+    def _same_file(left, right):
+        try:
+            a, b = left.stat(), right.stat()
+        except OSError:
+            return False
+        return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+    if binary is not None and (Path(binary).resolve() in
+                               [output.resolve() for output in outputs]
+                               or any(_same_file(Path(binary), output)
+                                      for output in outputs)):
+        raise ValueError('Gap-class output would overwrite the binary')
+    if (len({output.resolve() for output in outputs}) != len(outputs)
+            or any(_same_file(left, right)
+                   for index, left in enumerate(outputs)
+                   for right in outputs[index + 1:])):
+        raise ValueError('Gap-class outputs alias each other')
     prefix.parent.mkdir(parents=True, exist_ok=True)
-    with prefix.with_name(prefix.name + '-gap-classes.tsv').open('w', newline='') as handle:
+    with outputs[0].open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['gap_start_va', 'gap_end_va', 'size', 'class', 'islands', 'leading_fill_bytes',
                          'fill_instruction_bytes', 'byte_matcher_agrees', 'decode_ends_at_gap_end'])
@@ -525,7 +549,7 @@ def write(prefix, summary, classes, refs):
             writer.writerow([hex(c['start']), hex(c['end']), c['end'] - c['start'], c['class'], c['islands'],
                              c['leading_fill_bytes'], c['fill_instruction_bytes'],
                              str(c['byte_matcher_agrees']).lower(), str(c['decode_ends_at_gap_end']).lower()])
-    with prefix.with_name(prefix.name + '-gap-xrefs.tsv').open('w', newline='') as handle:
+    with outputs[1].open('w', newline='') as handle:
         writer = csv.writer(handle, delimiter='\t', lineterminator='\n')
         writer.writerow(['target_va', 'island_va', 'kind', 'role', 'source_va', 'source_container', 'validated',
                          'target_is_instruction_start', 'target_is_endbr64', 'source_instruction'])
@@ -537,7 +561,7 @@ def write(prefix, summary, classes, refs):
                              r['container'], *(str(r[k]).lower() for k in
                                                ('validated', 'target_is_instruction_start', 'target_is_endbr64')),
                              text])
-    prefix.with_name(prefix.name + '-gap-classes.json').write_text(json.dumps(summary, indent=2) + '\n')
+    outputs[2].write_text(json.dumps(summary, indent=2) + '\n')
 
 
 def main():
@@ -554,7 +578,8 @@ def main():
     if len(classes) != fde_summary['same_section_gaps']['other_bytes_gaps']:
         raise ValueError('Classified gap count differs from the FDE decoder')
     summary = report(data, fde_summary, classes, islands, refs, objdump_version(args.objdump))
-    write(args.output_dir / f'node-{args.release}', summary, classes, refs)
+    write(args.output_dir / f'node-{args.release}', summary, classes, refs,
+          binary=ROOT / rel)
     print(json.dumps({k: v for k, v in summary.items() if k != 'islands'}, indent=2))
 
 
