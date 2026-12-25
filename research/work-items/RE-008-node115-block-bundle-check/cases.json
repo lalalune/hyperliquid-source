@@ -1,0 +1,42 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "bundle_check"
+  }
+ },
+ "auto_readme": {
+  "title": "Consensus block bundles: the check of a received one and the lookup of the last committed one",
+  "issues": "#3926",
+  "notes": "Two functions over one value, `Bundle { Arc<Certified>, Arc<Batches> }`: a block with an optional child, and the batches it names. All names are descriptive.\n\n**0x4fadcc0, the check.** It takes the expected round (+0), the validator set (+8), an optional expected parent hash (+0x10) and a flag that says whether a child is expected (+0x31), and stops at the first failure. In order:\n\n1. a child without the flag gives error 0x1a;\n2. the round of the parent certificate must be the expected one, else error 0x16 with both rounds. For a timeout parent the certificate is the extra one if present, else the high certificate;\n3. the certified hash must equal the parent hash if one is given, else error 0x17 with both hashes;\n4. the signed-block check 0x57e8970;\n5. the Keccak-256 of every batch must be the hash stored beside it, else error 0x18 with that hash;\n6. those hashes must be the block's own batch list, same length and order, else error 0x19;\n7. without the flag the bundle is good here. With it, a missing child gives error 0x1b, and 0x4fae100 checks the child against the digest of the block (0x57e8d40) and the block's round, which is the parent round plus one, saturating.\n\n**0x5a5d950, the lookup.** It locks the store at +0x30, walks the map at +0x38 of the locked value from the last key down, and returns a clone of the first bundle whose block has a child (`Option` niche at +0x188 of the `Arc` allocation), or `None`.\n\nWhat the code showed about the source: the comparison of the parent hash is in a function that is generic over the compared type (a non-generic one keeps a copy of the hash on the stack); the batch check is a `find`, not a loop with a `return`; the iterator of the hybrid map is a struct around the enum of its two forms (with a bare enum one instruction is missing, `mov cl, dil` at 0x5a5d997); the lock guard is a temporary of the returned expression.\n\nHarness devices: `weights!` gives three modules units of their own, so that the tree iterator's `next_back` stays a call. Callees that are not modelled are stand-ins with the right arguments and results; they are bound by address, not compared here. The types carry sizes, offsets, niches and ownership only."
+ },
+ "bindings": {
+  "^_ZN6server6bundle12check_signed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e8970",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cda910",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdad40",
+  "^_ZN6server6bundle9digest_of17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e8d40",
+  "^_ZN6server6bundle11check_child17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4fae100",
+  "^_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb59d0",
+  "^_ZN123_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.Iter\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.double_ended\\.\\.DoubleEndedIterator\\$GT\\$9next_back17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x514dee0",
+  "^_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb5650",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x4fadcc0",
+   "build": "main",
+   "symbol": "^_ZN6server6bundle6Bundle6verify17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "consensus block bundle check: child presence, certified round and parent hash, signed block, batch hashes and order, child certificate"
+  },
+  {
+   "address": "0x5a5d950",
+   "build": "main",
+   "symbol": "^_ZN6server6bundle6Served14last_committed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "consensus last kept block bundle that has a child, cloned under its lock"
+  }
+ ]
+}

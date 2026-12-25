@@ -1,0 +1,44 @@
+command: python3 -B ledger.py --write
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": 816,
+ "bytes": 580190,
+ "with_window": 772,
+ "direct_call_targets": {
+  "counted": 370,
+  "import stub": 1,
+  "no window": 20,
+  "registered": 1260
+ },
+ "relocation_fields": {
+  ".data open": 50,
+  ".data.rel.ro open": 107,
+  ".data.rel.ro compared": 635,
+  ".got open": 20,
+  ".got compared": 2624,
+  ".plt compared": 436,
+  ".rodata open": 506,
+  ".rodata compared": 1089,
+  ".text open": 51,
+  ".text compared": 2859,
+  "thread-local compared": 11
+ },
+ "referenced_objects": {
+  ".data open": 6,
+  ".data.rel.ro open": 75,
+  ".data.rel.ro compared": 259,
+  ".got open": 16,
+  ".got compared": 244,
+  ".rodata open": 593,
+  ".rodata compared": 325,
+  ".text open": 1,
+  ".text compared": 56
+ },
+ "unwind_records": {
+  "bulk comparison": 343,
+  "no verdict": 409,
+  "no window": 44,
+  "own packet": 20
+ }
+}
+stored function set and data destinations match
