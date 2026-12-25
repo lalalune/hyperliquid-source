@@ -37,23 +37,51 @@
       "end": 95619107,
       "target_body_sha256": "2e6973b03eb8b54184830792a76dc7c925de89abdca9ed89e79bab191bd8f57a",
       "source": {
-        "path": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 7647,
-        "body_sha256": "61d3926e05f1500e04cb5558292dc67c23863447df4c81c0b0da0299d0799bb5"
+        "offset": 5658505,
+        "length": 515,
+        "body_sha256": "8ab4062ff4dba1f617f79f3fdb60ba9dd5f63c22a4e2df565e65c0ccfb80d8dc"
       },
       "source_kind": "Rust sysroot monomorphization",
       "boundary_basis": "Exact node #115 .text FDE matched outside relocation fields by an independent single-crate Rust rebuild (rustc 1.95.0 cargo release, codegen-units 16, ThinLTO); callee and data fields are relocations and are not credited",
-      "evidence": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          10,
+          4927,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-fp-alloc-in-place-collect-vec-u64-5b30620",
+        "label": "alloc (rustc 1.95.0) vec in_place_collect SpecFromIter::from_iter building the Vec<u64> inside BTreeSet<u64>::from_iter over the GenericShunt of asset keys (0x5b30620)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 95618592,
+        "end": 95619107,
+        "target_body_sha256": "2e6973b03eb8b54184830792a76dc7c925de89abdca9ed89e79bab191bd8f57a",
+        "source": {
+          "path": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/bodies.bin",
+          "encoding": "binary",
+          "offset": 7647,
+          "body_sha256": "61d3926e05f1500e04cb5558292dc67c23863447df4c81c0b0da0299d0799bb5"
+        },
+        "source_kind": "Rust sysroot monomorphization",
+        "boundary_basis": "Exact node #115 .text FDE matched outside relocation fields by an independent single-crate Rust rebuild (rustc 1.95.0 cargo release, codegen-units 16, ThinLTO); callee and data fields are relocations and are not credited",
+        "evidence": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-dex-registry-st1-cancel-twins/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     }
   ]
 }

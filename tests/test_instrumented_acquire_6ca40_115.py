@@ -197,6 +197,37 @@ class NativeWidthExactnessTests(unittest.TestCase):
         self.assertIn("observe", out["events"])
         self.assertEqual(out["counter"], 15)
 
+class CounterMemoryAddTests(unittest.TestCase):
+    def test_counter_add_keeps_updates_made_by_callees(self):
+        # 0x606cc50 add %rbx,0x1b8(%rax) reads the TLS qword after
+        # the lock call, so a lock that adds 100 is not overwritten.
+        hooks, _ = make_hooks(tls_byte=5, timer_values=(10, 25))
+
+        def lock():
+            hooks["counter"][0] += 100
+
+        hooks["lock"] = lock
+        out = mod.acquire(obj(ctx_byte=9), hooks)
+        self.assertEqual(hooks["counter"], [115])
+        self.assertEqual(out["counter"], 115)
+
+    def test_counter_without_add_reports_live_value(self):
+        hooks, _ = make_hooks(tls_byte=0)
+
+        def lock():
+            hooks["counter"][0] += 100
+
+        hooks["lock"] = lock
+        out = mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(out["counter"], 100)
+
+    def test_counter_add_still_wraps(self):
+        hooks, _ = make_hooks(tls_byte=5, timer_values=(10, 25))
+        hooks["counter"][0] = (1 << 64) - 5
+        out = mod.acquire(obj(ctx_byte=9), hooks)
+        self.assertEqual((out["counter"], hooks["counter"]), (10, [10]))
+
+
 class ExactShapeTests(unittest.TestCase):
     def test_non_callable_hook_refused_not_silently_skipped(self):
         hooks, calls = make_hooks(tls_byte=0)
