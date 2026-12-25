@@ -385,6 +385,15 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
+    elif two and op == 0x0f1f:
+        # Multi-byte NOP Ev (0F 1F /0): ModRM/SIB/displacement are
+        # consumed for length only; the operand is never accessed and
+        # no register, memory or flag state changes.  Other /n forms
+        # of 0F 1F are not NOP and stay refused.
+        reg, rm, sub = modrm()
+        if sub != 0:
+            raise Reject('unsupported 0f 1f form at 0x%x' % va)
+        kw.update(op='nop', rm=rm)
     elif not two and op == 0xc3:
         if opsize16:
             # 66 c3 is retw (16-bit pop), not the 64-bit ret modelled here.
@@ -611,6 +620,8 @@ class Machine:
                         raise Reject('unbalanced stack at return 0x%x' % pc)
                     return
                 raise Reject('return to unexpected address at 0x%x' % pc)
+            elif op == 'nop':
+                pass
             else:
                 raise Reject('no semantics for %s' % op)
             pc = nxt
