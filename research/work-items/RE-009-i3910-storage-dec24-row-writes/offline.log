@@ -1,3 +1,4 @@
+$ python3 -B verify.py --self-test --rebuild
 OK 0x57c49f0 1840 B, 1684 non-relocation bytes equal, 1723 raw-equal, 39 relocations
     offset=29 destination=0x5c842e0 registered=node115-std-5c842e0
     offset=35 destination=0x64e7390 got=0x5d34a00 registered=node115-vendor-5d34a00
@@ -98,8 +99,8 @@ NEGATIVE 0x57c5120 bit 4 at +0x4c0 rejected: FAIL: 0x57c5120: non-relocation dif
 NEGATIVE 0x57c5120 bit 6 at +0x6f0 rejected: FAIL: 0x57c5120: non-relocation differences at [1776]
 NEGATIVE relocation shifted by one byte rejected: FAIL: 0x57c49f0: non-relocation differences at [29]
 SELF-TEST OK: 16 bit controls, 24 E8/E9 destinations at FDE starts
-NEGATIVE source control (fallback placements exchanged) 0x57c49f0 rejected: FAIL: 0x57c49f0: non-relocation differences at [1010, 1015, 1068, 1075, 1078, 1091, 1100, 1105, 1108]
-NEGATIVE source control (fallback placements exchanged) 0x57c5120 rejected: FAIL: 0x57c5120: compiled 1970 B, FDE 1967 B
+NEGATIVE source control (empty value from unwrap_or_else after the join) 0x57c49f0 rejected: FAIL: 0x57c49f0: non-relocation differences at [1010, 1015, 1068, 1075, 1078, 1091, 1100, 1105, 1108]
+NEGATIVE source control (empty value from unwrap_or_else in each branch) 0x57c5120 rejected: FAIL: 0x57c5120: compiled 1970 B, FDE 1967 B
 NEGATIVE source control (no max(0) before the saturating add) 0x57c49f0 rejected: FAIL: 0x57c49f0: non-relocation differences at [257, 258, 260, 526, 586, 920, 1174, 1192, 1205, 1206, 1207, 12
 NEGATIVE source control (no max(0) before the saturating add) 0x57c5120 rejected: FAIL: 0x57c5120: compiled 1961 B, FDE 1967 B
 NEGATIVE source control (loop continues when there is no row) 0x57c49f0 rejected: FAIL: 0x57c49f0: non-relocation differences at [257, 258, 260, 526, 586, 920, 1174, 1192, 1205, 1206, 1207, 12
