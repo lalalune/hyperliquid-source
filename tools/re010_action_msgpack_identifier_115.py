@@ -467,7 +467,7 @@ class Machine:
         self.x = [bytes(16)] * 16
         self.r[7], self.r[6], self.r[2] = OUT_BASE, DES_BASE, flag
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.calls, self.trace, self.knob = [], [], knob
         self.result = None
         pc = self.c.start
@@ -554,6 +554,7 @@ class Machine:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -566,7 +567,7 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
