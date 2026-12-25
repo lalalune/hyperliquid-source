@@ -605,7 +605,10 @@ class Statistics:
         self._lock("locked_ticker_read")
         try:
             value = self.ticker_getter(index)
-        except Exception:
+        except BaseException:
+            # Pad 0x607047e unlocks on every unwind, not only
+            # Exception subclasses: a KeyboardInterrupt/SystemExit
+            # from the getter left the mutex locked for good.
             self._unlock("locked_ticker_read")
             raise
         self._unlock("locked_ticker_read")
@@ -660,7 +663,9 @@ class Statistics:
         try:
             temp = self.build_histogram(hist_id)
             out = temp.percentile_struct()
-        except Exception:
+        except BaseException:
+            # Pads 0x60705e7/0x60705d8 delete+unlock on every
+            # unwind, BaseException included.
             if temp is not None:
                 self._destroy_temp(temp)
             self._unlock("locked_percentiles")
@@ -684,7 +689,9 @@ class Statistics:
         try:
             temp = self.build_histogram(hist_id)
             out = temp.render()
-        except Exception:
+        except BaseException:
+            # Pads 0x60706d9/0x60706ca delete+unlock on every
+            # unwind, BaseException included.
             if temp is not None:
                 self._destroy_temp(temp)
             self._unlock("locked_histogram_text")
