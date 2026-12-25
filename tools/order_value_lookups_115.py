@@ -207,12 +207,12 @@ class Machine(cpu.Machine):
     def sse(self, insn, op):
         data = self.image.data
         modrm = data[insn.modrm]
-        reg, rm = (modrm >> 3) & 7, modrm & 7
+        reg, rm = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1), (modrm & 7) | ((insn.rex & 1) << 3)
         if op == 0xd7:                                          # pmovmskb r32, xmm
             src = self.xmm[rm]
             if src is None:
                 fail("pmovmskb of an unknown vector")
-            self.put(reg | ((insn.rex & 4) << 1), 32, sum(1 << i for i, b in enumerate(src) if b & 0x80))
+            self.put(reg, 32, sum(1 << i for i, b in enumerate(src) if b & 0x80))
             return
         if op == 0x6e:                                          # movd xmm, m32
             operand = self.operand(insn)

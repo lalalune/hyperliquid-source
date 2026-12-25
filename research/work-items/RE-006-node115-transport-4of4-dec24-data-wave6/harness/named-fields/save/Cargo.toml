@@ -1,0 +1,11 @@
+[package]
+name = "save"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+[lib]
+path = "lib.rs"
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { path = "../../../../../../src/node-runtime/vendor/serde_json-1.0.154", features = ["raw_value"] }

@@ -43107,22 +43107,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "66ce569277ab991035047bdf73508df2c41a3b9e8a310192373af4aaaff6bd55",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for row_thread_local",
-      "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 2095,
+        "offset": 246290,
         "length": 442,
-        "body_sha256": "abac39b462968ad8e6deaadf0c28a967db148d2969881092dfe6b1737038f831"
+        "body_sha256": "61e53b40a9bbc16c9c6f349b7e48fd1ff036ba0f1957f89aa646f3ec5abe9710"
       },
       "dependency": "rust-std",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          12,
+          274,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-owned-row-thread-local-4f0a550",
+        "component": "abci",
+        "target": "node115",
+        "start": 82879824,
+        "end": 82880266,
+        "label": "Rust 1.95.0 ABCI owned group row thread local (0x4f0a550)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "66ce569277ab991035047bdf73508df2c41a3b9e8a310192373af4aaaff6bd55",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for row_thread_local",
+        "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+          "encoding": "binary",
+          "offset": 2095,
+          "length": 442,
+          "body_sha256": "abac39b462968ad8e6deaadf0c28a967db148d2969881092dfe6b1737038f831"
+        },
+        "dependency": "rust-std",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -43135,22 +43163,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "f75cb6ceed9d5bdf0fa76d784762cd24bd264f86877ab80d0ea33625d5d64394",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for row_thread_local",
-      "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 2095,
+        "offset": 247726,
         "length": 442,
-        "body_sha256": "abac39b462968ad8e6deaadf0c28a967db148d2969881092dfe6b1737038f831"
+        "body_sha256": "c942bf392e22342872d7cd58506a6e653d1454d0489d6d95277e098e9912f110"
       },
       "dependency": "rust-std",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          13,
+          277,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-owned-row-thread-local-4f0cec0",
+        "component": "abci",
+        "target": "node115",
+        "start": 82890432,
+        "end": 82890874,
+        "label": "Rust 1.95.0 ABCI owned group row thread local (0x4f0cec0)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "f75cb6ceed9d5bdf0fa76d784762cd24bd264f86877ab80d0ea33625d5d64394",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for row_thread_local",
+        "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+          "encoding": "binary",
+          "offset": 2095,
+          "length": 442,
+          "body_sha256": "abac39b462968ad8e6deaadf0c28a967db148d2969881092dfe6b1737038f831"
+        },
+        "dependency": "rust-std",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -43163,22 +43219,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "ed71175eb9e549f5b2576bce1748a06d0ac3e1839a14efdcf86a1561ce1c30a7",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for thread_local",
-      "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 2537,
+        "offset": 246732,
         "length": 497,
-        "body_sha256": "c6c8fb1c5f57fd4deb63e774f426c42897c25707ee6e9bf9bc19035fd74e6cdc"
+        "body_sha256": "3b123a2d6307b43a66db3d977c554f66830276664fed8e294a92e4d877d42e2f"
       },
       "dependency": "rust-std",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          14,
+          275,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-owned-thread-local-4f0aae0",
+        "component": "abci",
+        "target": "node115",
+        "start": 82881248,
+        "end": 82881745,
+        "label": "Rust 1.95.0 ABCI owned group thread local (0x4f0aae0)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "ed71175eb9e549f5b2576bce1748a06d0ac3e1839a14efdcf86a1561ce1c30a7",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for thread_local",
+        "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+          "encoding": "binary",
+          "offset": 2537,
+          "length": 497,
+          "body_sha256": "c6c8fb1c5f57fd4deb63e774f426c42897c25707ee6e9bf9bc19035fd74e6cdc"
+        },
+        "dependency": "rust-std",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -43191,22 +43275,50 @@
       "source_kind": "published-artifact",
       "target_body_sha256": "364122b1ab78889a9a94d2616b3d9437766f72ec3440ffc9661c5effd12c6436",
       "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for thread_local",
-      "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 2537,
+        "offset": 247229,
         "length": 497,
-        "body_sha256": "c6c8fb1c5f57fd4deb63e774f426c42897c25707ee6e9bf9bc19035fd74e6cdc"
+        "body_sha256": "fe598e4cdfc6d816e32066099e7b28add0c5e14001d58554a605bf21bca16375"
       },
       "dependency": "rust-std",
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          15,
+          276,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-abci-owned-thread-local-4f0ccc0",
+        "component": "abci",
+        "target": "node115",
+        "start": 82889920,
+        "end": 82890417,
+        "label": "Rust 1.95.0 ABCI owned group thread local (0x4f0ccc0)",
+        "source_kind": "published-artifact",
+        "target_body_sha256": "364122b1ab78889a9a94d2616b3d9437766f72ec3440ffc9661c5effd12c6436",
+        "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for thread_local",
+        "evidence": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+          "encoding": "binary",
+          "offset": 2537,
+          "length": 497,
+          "body_sha256": "c6c8fb1c5f57fd4deb63e774f426c42897c25707ee6e9bf9bc19035fd74e6cdc"
+        },
+        "dependency": "rust-std",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-group-identity/compiled.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        }
       }
     },
     {

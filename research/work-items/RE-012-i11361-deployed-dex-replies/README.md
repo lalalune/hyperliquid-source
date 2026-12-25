@@ -30,6 +30,7 @@ funding rows (0x200 bytes) and interprets the collector `0x294b8d0` with the pro
 - The three funding members come from the maps of the funding row (state +0x4638) at +0x60 (multiplier), +0xa8 (interest
   rate) and +0xf0 (clamp). They list only what an action wrote, not the defaults. In a new DEX they are empty: that is the
   row the interpreted constructor made in [RE-007-i3920-dex-creation-success](../RE-007-i3920-dex-creation-success/README.md).
+  In `hl-node` the actions of [RE-007-i3920-set-funding-values](../RE-007-i3920-set-funding-values/README.md) fill them.
 - `perpDexLimits` takes the words +0x478, +0x480 and +0x488. **Cap and transfer are divided by 10^6, `oiSzCapPerPerp` is
   not** (`0x297ba69`).
 
@@ -37,7 +38,8 @@ funding rows (0x200 bytes) and interprets the collector `0x294b8d0` with the pro
 
 [deployed_dexs.rs](../../../src/hl-node/src/http_server/deployed_dexs.rs) projects the rows of the deployment ledger and
 gives their names and coins to the refusals. For a created DEX `openOrders` and `frontendOpenOrders` are `[]`, since
-`hl-node` runs no trades there, and `perpAnnotation` is `null` for its coins.
+`hl-node` runs no trades there. `perpAnnotation` is `null` for a coin that has no annotation
+([RE-007-i3920-set-perp-annotation](../RE-007-i3920-set-perp-annotation/README.md)).
 
 `perpsAtOpenInterestCap` is in [its own packet](../RE-012-i11361-capped-perps/README.md). `meta`, `clearinghouseState`,
 `subAccounts`, `perpDexStatus`, `marginTable` and `activeAssetData` for such a DEX, and `allPerpMetas` when there is
@@ -47,7 +49,7 @@ an error text, not the `null` of #115 and not a reply about Main.
 ## Checks
 
 `python3 -B verify.py` prints `observations.txt`, compares `vectors.json` and rejects five one-byte changes to the target.
-`src/hl-node/src/engine/deployment_tests/info.rs` compares the text of nine cases (all but the one with funding maps), and
+`src/hl-node/src/engine/deployment_tests/info.rs` compares the text of the ten cases, and
 sends requests after five signed deployments, before and after a restart. `controls.sh` puts seven faults into the Rust
 code; the tests reject each (`offline.log`).
 
@@ -58,5 +60,4 @@ code; the tests reject each (`offline.log`).
   trades; it was not interpreted here. That a disabled or halted DEX is not skipped is read from the instructions.
 - The collector is called with an array of rows; the closure around it is in the older packets.
 - A cap above 2^53 is rounded to a double, as in #115.
-- `hl-node` refuses the actions that write the funding maps and the fee recipient, so those members stay empty there.
 - No byte window and no progress gate.

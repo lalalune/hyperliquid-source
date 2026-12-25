@@ -766,10 +766,16 @@ class Machine:
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
             self.of = None  # flags of imul are not modelled; reading them fails
-        elif op == 0x0faf:  # imul r, r/m (two-operand, low half)
+        elif op == 0x0faf:  # imul r, r/m: CF=OF set iff the signed product overflows the width
             mask = (1 << size) - 1
-            self.set_reg(f["reg"], size, (self.get(("r", f["reg"]), size, f, va) * self.get(f["rm"], size, f, va)) & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            a = self.get(("r", f["reg"]), size, f, va)
+            b = self.get(f["rm"], size, f, va)
+            sa = a - (1 << size) if a >> (size - 1) else a
+            sb = b - (1 << size) if b >> (size - 1) else b
+            prod = sa * sb
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":

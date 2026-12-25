@@ -1,0 +1,15 @@
+[package]
+name = "code_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["std", "serde"] }
+bytes = "=1.11.1"
+const-hex = "=1.14.0"
+revm-bytecode = { version = "=41.0.0", default-features = false, features = ["std"] }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+serde = "=1.0.229"
+tikv-jemallocator = "=0.6.0"

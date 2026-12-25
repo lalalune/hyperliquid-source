@@ -101,7 +101,12 @@ def place(funcs, owners, use):
     return a + off + disp - addend - inner, a + fields[off] + disp
 
 
-def content(obj, raw, funcs):
+def table(obj, bases, at):
+    """Offset of the table that holds cell `at`: a section can hold several, each named by its own instruction."""
+    return max(b for b in bases if b <= at)
+
+
+def content(obj, raw, funcs, bases):
     """Compiled bytes with the jump-table cells linked: label address minus table address."""
     b = bytearray(raw)
     if obj["cells"]:
@@ -109,9 +114,9 @@ def content(obj, raw, funcs):
         require(len({u[0] for u in obj["users"]}) == 1, "table with several owners")
         for at, value, addend in obj["cells"]:
             require(b[at:at + 4] == bytes(4), "cell is not empty in the object file")
-            label = value + addend - at
+            label = value + addend - (at - table(obj, bases, at))
             require(label in funcs[a][2], f"cell {at} of {obj['start']} leads inside an instruction")
-            b[at:at + 4] = struct.pack("<i", a + label - int(obj["start"], 16))
+            b[at:at + 4] = struct.pack("<i", a + value + addend - int(obj["start"], 16) - at)
     return bytes(b)
 
 
@@ -132,11 +137,13 @@ def check(node, doc, raw, windows):
     rows, last, at, cells = [], 0, 0, 0
     for obj in doc["objects"]:
         a, n = int(obj["start"], 16), obj["size"]
+        obj["bases"] = [0] if not obj["cells"] else []
         for use in obj["users"]:
             start, operand = place(funcs, owners, use)
             require(start == a and a <= operand < a + n, f"{use[0]}+{use[1]} does not name {obj['start']}")
+            obj["bases"].append(operand - a)
         require(obj["users"], "object without a relocation")
-        b = content(obj, raw[at:at + n], funcs)
+        b = content(obj, raw[at:at + n], funcs, obj["bases"])
         at += n
         shape(node, obj, b)
         require(b == node.read(".rodata", a, n), f"{obj['start']} bytes differ")
@@ -190,9 +197,9 @@ def controls(node, doc, raw, rows, funcs):
     for obj in doc["objects"]:
         base = int(obj["start"], 16)
         for x, y in zip(obj["cells"], obj["cells"][1:]):
-            if x[1] + x[2] - x[0] != y[1] + y[2] - y[0]:
+            if x[1] + x[2] - x[0] != y[1] + y[2] - y[0] and table(obj, obj["bases"], x[0]) == table(obj, obj["bases"], y[0]):
                 changed = [[x[0], y[1], y[2] - y[0] + x[0]] if c is x else c for c in obj["cells"]]
-                b = content(dict(obj, cells=changed), bytes(obj["size"]), funcs) if len(obj["cells"]) * 4 == obj["size"] else None
+                b = content(dict(obj, cells=changed), bytes(obj["size"]), funcs, obj["bases"]) if len(obj["cells"]) * 4 == obj["size"] else None
                 require(b is None or b != node.read(".rodata", base, obj["size"]), "swapped cell accepted")
                 swaps += b is not None
     return flips, shifts, same, swaps

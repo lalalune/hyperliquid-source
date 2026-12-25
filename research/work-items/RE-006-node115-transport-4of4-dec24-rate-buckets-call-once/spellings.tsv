@@ -1,0 +1,9 @@
+spelling	bytes	code	caller Location
+chosen	1559	equal	core/src/ops/function.rs:250:5
+direct call (source packet)	1559	equal	src/main.rs
+chosen, without #[inline]	1536	different	core/src/ops/function.rs:250:5
+helper called directly	1559	equal	src/main.rs
+Option::map(open_tracker)	1568	different	core/src/ops/function.rs:250:5
+apply(open_tracker, spec)	1568	different	core/src/ops/function.rs:250:5
+with_spec(open_tracker), #[inline]	1536	different	core/src/ops/function.rs:250:5
+with_spec(open_tracker), #[inline(always)]	1559	equal	core/src/ops/function.rs:250:5

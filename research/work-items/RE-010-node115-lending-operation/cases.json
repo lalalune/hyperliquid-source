@@ -1,0 +1,40 @@
+{
+ "builds": {
+  "main-u13": {
+   "manifest": "harness/Cargo.toml",
+   "units": 13
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange: checks of a lending operation and its run through the account wrapper (0x2c74e40)",
+  "issues": "#3919, #3929",
+  "notes": "Three action handlers (0x29491d0, 0x2c0ba40, 0x2c74a70; registered as `*_system_bole` and `name_request`) call this function with the state, a user and a 32-byte operation: 16 bytes of amount at +0, a token at +0x10, a kind from 0 to 3 at +0x18. It checks the operation and runs it through the same account wrapper as 0x2c3a010, 0x2c3b470 and 0x2c39080 (packets RE-010-node115-abstraction-*), which is inlined here.\n\nWhat the node code does, in this order (offsets are those of the state):\n\n1. The row of the user (0x2a8a770): class 4 at +0x3c while bit 0 of +0x7b8 is clear -> error 0x189.\n2. A period counter of the user in the map at +0x6f8 (entry 0x3cd49f0, `or_default` 0x3f18080, counter at +0x20 of the row, limit at +0x758), then one for all users at +0x768 (limit at +0x748), both through 0x420bdc0 with a copy of the time at +0x60. If either refuses -> error 0xf1 with byte 9.\n3. The token is not a key of the map at +0x6c8 -> error 0xf1 with byte 0.\n4. The user has a row in the map at +0xa18: kinds 0 and 2 -> error 0x15; kinds 1 and 3 -> error 0x15 unless the token is 0 and the byte +0xb7 of the row's value is set.\n5. The wrapper: the class is read again. The operation (0x2c3e8b0) runs alone if class 4 has +0x7b8 set, or another class has bit 0 of +0x7b9 set or is below 3. Otherwise the rate check 0x239e390 comes first and returns its error, then 0x2a88af0, the operation, and 0x2a88380 for class 4 or 0x2a882a0 for the others. The place is the spot place (tag 0), because the action names a token and not a DEX.\n\nThe result is the error of the operation (112 bytes) or the tag 0x1a2.\n\nObserved in the machine code and needed for the match: 0x2a88af0 and 0x2a882a0 get the caller's pointer to the user, 0x2a88380 gets a copy that is made at the start of the wrapper; so the wrapper takes the user by reference and makes one copy. The second test of +0x7b8 is a comparison with 1, the first one tests bit 0.\n\nBuild devices, not claims about the node:\n\n- 13 codegen units (9 give the same bytes; 6, 10 and 16 do not), `weight` functions and the module `tables`, which keep units apart.\n- `std::hint::cold_path()` in the branch `token != 0`. The node's block order needs a branch weight there or an equivalent change of the block frequencies. Editing the weights in the build's own IR showed this: several other pairs of weights give the same code, and where the weight comes from in the original is not known.\n- `Exchange::discard`, a second user of the drop glue of the error, so that 0x2c94f00 stays a call.\n- The bodies of all callees are stand-ins with the right signature; the closure 0x2c3e8b0 only uses its four captures (user, token, kind, amount).\n\nInferred: all names, the meaning of the class numbers, that +0x6c8 holds lending reserves, and that the two counters are rate limits.\n"
+ },
+ "bindings": {
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_11abstraction5locusNtB5_5Locus3row(\\.llvm\\.\\d+)?$": "0x2a8a770",
+  "^_RNvMNtCs[0-9A-Za-z]+_7base_l16l1_mapINtB2_5L1MapNtB4_4UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5RatesE5entryBX_(\\.llvm\\.\\d+)?$": "0x3cd49f0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_7base_l16l1_mapINtB4_5EntryNtB6_4UserNtNtCs[0-9A-Za-z]+_11abstraction5locus5RatesE10or_defaultBZ_(\\.llvm\\.\\d+)?$": "0x3f18080",
+  "^_RNvMNtCs[0-9A-Za-z]+_7base_l16periodNtB2_13PeriodCounter6record(\\.llvm\\.\\d+)?$": "0x420bdc0",
+  "^_RINvMs_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutyNtNtCs[0-9A-Za-z]+_11abstraction8reserves7ReserveNtB1i_14LeafOrInternalE11search_treeyEB1F_(\\.llvm\\.\\d+)?$": "0x35bf460",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTyNtNtCs[0-9A-Za-z]+_11abstraction8reserves7ReserveEE16binary_search_byNCNvMNtCs[0-9A-Za-z]+_7base_l16l1_mapINtB2j_5L1MapyB18_E12contains_key0EB1c_(\\.llvm\\.\\d+)?$": "0x4556410",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs[0-9A-Za-z]+_7base_l14UserNtNtCs[0-9A-Za-z]+_11abstraction5locus11SpotAccountEE16binary_search_byNCNvMNtB19_6l1_mapINtB2N_5L1MapB17_B1A_E3get0EB1E_(\\.llvm\\.\\d+)?$": "0x24cd450",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction6limits10check_rate(\\.llvm\\.\\d+)?$": "0x239e390",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_11abstraction5locusNtB5_5Locus7prepare(\\.llvm\\.\\d+)?$": "0x2a88af0",
+  "^_RNCNvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB6_5state8Exchange11system_bole0B6_(\\.llvm\\.\\d+)?$": "0x2c3e8b0",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_11abstraction5locusNtB5_5Locus7refresh(\\.llvm\\.\\d+)?$": "0x2a88380",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_11abstraction5locusNtB5_5Locus5moved(\\.llvm\\.\\d+)?$": "0x2a882a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": "0x2c94f00",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x2c74e40",
+   "build": "main-u13",
+   "symbol": "^_RNvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB4_5state8Exchange11system_bole(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange lending operation of an account: portfolio-margin gate, two period counters, reserve and spot-account checks, then the inlined account wrapper around 0x2c3e8b0"
+  }
+ ]
+}

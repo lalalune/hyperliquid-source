@@ -13,8 +13,10 @@ import importlib.util
 import json
 import multiprocessing
 from pathlib import Path
+import re
 import sys
 import tempfile
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 ROOT, WI = HERE.parents[2], HERE.parent
@@ -59,7 +61,7 @@ def uc_target():
     return TARGET[0]
 
 
-own.WINDOWS, own.packet, own.layout.PREFIX = WINDOWS, packet, ''
+own.WINDOWS, own.packet, own.layout = WINDOWS, packet, SimpleNamespace(PREFIX='')
 
 
 def built(name, folder):
@@ -70,6 +72,8 @@ def built(name, folder):
 def placed_window(args):
     start, name, paths = args
     (body, fields), = place.windows({name: [p.read_bytes() for p in paths]}, {start: name}).values()
+    for f in fields:  # the number of an unnamed constant depends on the path of the build
+        f['symbol'] = re.sub(r'(anon)\.\d+', r'\1', f['symbol'])
     return body, own.record(start, body, fields, uc_target())
 
 
