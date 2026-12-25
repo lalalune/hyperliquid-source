@@ -925,14 +925,24 @@ class Machine:
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op == "ror":
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            masked = self.get(row.b, 1) & (63 if width == 8 else 31)
+            count = masked % bits
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
+            result = (value >> count | value << (bits - count)) & MASK[width]
+            self.put(row.a, width, result)
+            if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+                self.cf = bool(result & SIGN[width])
+                self.of = self.cf != bool(result >> (bits - 2) & 1)
         elif op == "rol":
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            masked = self.get(row.b, 1) & (63 if width == 8 else 31)
+            count = masked % bits
             value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            result = (value << count | value >> (bits - count)) & MASK[width]
+            self.put(row.a, width, result)
+            if masked:  # CF is the last bit rotated; OF is defined for a count of 1
+                self.cf = bool(result & 1)
+                self.of = bool(result & SIGN[width]) != self.cf
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -1058,6 +1068,7 @@ class Machine:
             source = self.get(row.b, width)
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
+            self.zf = False
             self.put(row.a, width, source.bit_length() - 1)
         elif op == "lzcnt":
             source = self.get(row.b, width)

@@ -24,6 +24,7 @@ pub(super) fn connect(
     addr: SocketAddrV4,
     bind: Option<Ipv4Addr>,
     deadline: Instant,
+    request: &GossipRpcRequest,
 ) -> io::Result<TcpStream> {
     loop {
         let left = deadline.saturating_duration_since(Instant::now());
@@ -33,7 +34,7 @@ pub(super) fn connect(
         match super::dial(addr, bind, left) {
             Ok(stream) => return Ok(stream),
             Err(error) => {
-                eprintln!("{addr} Peers dial failed: {error}");
+                eprintln!("{addr} {request:?} dial failed: {error}");
                 let left = deadline.saturating_duration_since(Instant::now());
                 thread::sleep(left.min(Duration::from_secs(2)));
             }
@@ -129,13 +130,15 @@ mod tests {
         drop(reserved);
         let start = Instant::now();
         let deadline = start + Duration::from_millis(125);
-        let error = connect(addr, None, deadline).unwrap_err();
+        let error = connect(addr, None, deadline, &GossipRpcRequest::Peers).unwrap_err();
         let elapsed = start.elapsed();
         println!("Peers deadline elapsed={elapsed:?} kind={:?}", error.kind());
         assert_eq!(error.kind(), io::ErrorKind::TimedOut);
         assert!(Instant::now() >= deadline && elapsed < Duration::from_secs(2));
         assert_eq!(
-            connect(addr, None, start).unwrap_err().kind(),
+            connect(addr, None, start, &GossipRpcRequest::Status)
+                .unwrap_err()
+                .kind(),
             io::ErrorKind::TimedOut
         );
     }

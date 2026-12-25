@@ -191,8 +191,10 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d)
         if op == 0x88:
             kw['size'] = 1
-            if not rex and 4 <= reg <= 7:
+            if not rex and (4 <= reg <= 7 or (rm[0] == 'reg' and 4 <= rm[1] <= 7)):
                 raise Reject('legacy high-byte register at 0x%x' % va)
+        if op == 0x8d and rm[0] == 'reg':
+            raise Reject('lea register operand at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -222,6 +224,8 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
             n = 4 if w else 2 if opsize16 else 4
@@ -234,6 +238,8 @@ def decode(image, va):
         kw.update(op='movsxd', reg=reg, rm=rm)
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0f95:
         reg, rm, _ = modrm()
@@ -260,6 +266,8 @@ def decode(image, va):
         reg, rm, sub_ = modrm()
         if sub_ != 0:
             raise Reject('unsupported f6 form at 0x%x' % va)
+        if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='test', rm=rm, imm=imm(1), size=1, ext='imm')
     elif not two and op in (0x74, 0x75, 0x72, 0x73, 0x76, 0x77, 0xeb):
         rel = sx(imm(1), 8)
@@ -449,7 +457,13 @@ class Machine:
             elif op == 'movsd_store':
                 self.store(self.ea(ins.rm), self.xmm[ins.reg] & MASK, 8)
             elif op == 'movups_load':
-                self.xmm[ins.reg] = self.get(ins.rm, 16) if ins.rm[0] == 'mem' else self.xmm[ins.rm[1]]
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if ins.ext == 'aligned' and addr % 16:
+                        raise Reject('misaligned movaps at 0x%x' % pc)
+                    self.xmm[ins.reg] = self.load(addr, 16)
+                else:
+                    self.xmm[ins.reg] = self.xmm[ins.rm[1]]
             elif op == 'movups_store':
                 if ins.rm[0] != 'mem':
                     raise Reject('register movups store at 0x%x' % pc)

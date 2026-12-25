@@ -92,6 +92,16 @@ def decode(code, va):
         p += 1
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
+        if real in (0x0f50, 0x0feb):
+            # The mandatory prefix is the one closest to the opcode:
+            # movmskps (none) / movmskpd (66) reject F2/F3, and por
+            # is only the 128-bit SSE2 form with 66 (plain 0F EB is
+            # the 64-bit MMX form, not modelled here).
+            mandatory = next((b for b in reversed(code[:p]) if b in (0x66, 0xf2, 0xf3)), None)
+            if real == 0x0f50 and mandatory in (0xf2, 0xf3):
+                fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
+            if real == 0x0feb and mandatory != 0x66:
+                fail(f"por without 66 mandatory prefix at {va:#x}")
         alt = bytearray(code)
         alt[p + 1] = _EXTRA[real] & 0xff
         form = _decode(bytes(alt), va)
@@ -130,11 +140,23 @@ class Machine(base.Machine):
             return nxt
         if op == 0x0feb:
             rm = f["rm"]
-            other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned por m128 operand {at:#x} at {va:#x}")
+                other = self.load(at, 16)
             self.xmm[f["reg"]] |= other
             return nxt
         if op == 0x0f50:
-            bits = sum(((self.xmm[f["rm"][1]] >> (32 * i + 31)) & 1) << i for i in range(4))
+            if f["rm"][0] != "r":
+                fail(f"movmskps/pd memory source at {va:#x}")
+            v = self.xmm[f["rm"][1]]
+            if f["p66"]:  # movmskpd: sign bits of the two doubles
+                bits = ((v >> 63) & 1) | (((v >> 127) & 1) << 1)
+            else:  # movmskps: sign bits of the four floats
+                bits = sum(((v >> (32 * i + 31)) & 1) << i for i in range(4))
             self.set_reg(f["reg"], 32, bits, f)
             return nxt
         return super().step(va)

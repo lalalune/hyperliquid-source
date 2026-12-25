@@ -268,13 +268,39 @@ fn signed_release_checks_only_the_version_and_never_authenticates_the_status() {
 
 #[test]
 fn status_rejects_empty_and_other_variants() {
+    use std::io::{BufRead, BufReader};
     let dir = Dir::new("observe-status");
     #[cfg(target_os = "linux")]
     let ip = node_processes::ip(5);
     #[cfg(not(target_os = "linux"))]
     let ip = Ipv4Addr::LOCALHOST;
-    let listener = TcpListener::bind((ip, 4002)).unwrap();
     configure(&dir, ip, false);
+    // INFERRED #115 RE-012-peer-ingress. Make 4002 available only after
+    // the first refusal. One successful connect gets exactly one request.
+    let start = Instant::now();
+    let mut child = node(&dir).arg("status").spawn().unwrap();
+    let mut log = BufReader::new(child.stderr.take().unwrap());
+    let mut trace = String::new();
+    while !trace.contains("Status dial failed") {
+        if log.read_line(&mut trace).unwrap() == 0 {
+            let code = child.wait().unwrap();
+            panic!("no status retry ({code}): {trace}");
+        }
+    }
+    let listener = TcpListener::bind((ip, 4002)).unwrap();
+    let mut peer = accept(&listener);
+    assert_eq!(read_frame(&mut peer), wire("sync/status", "dialer"));
+    println!("Status request after {:?}", start.elapsed());
+    assert!(start.elapsed() >= Duration::from_millis(1900));
+    drop(peer);
+    let result = child.wait_with_output().unwrap();
+    assert_eq!(result.status.code(), Some(4));
+    assert!(result.stdout.is_empty());
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+
     for (response, valid) in [
         (frame(&[2, 0]), false),
         (frame(&[1, 0]), false),
@@ -415,6 +441,15 @@ fn split_and_default_greetings_fragmentation_lz4_and_corruption() {
     let child = node(&dir).arg("2").spawn().unwrap();
     let mut peer = accept(&listener);
     assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    // INFERRED #115 RE-012-peer-ingress. A decode error drops this
+    // connection at 0x5a66fb1 before the two-second wait at 0x5a66fbe.
+    let start = Instant::now();
+    peer.write_all(&frame(&[6])).unwrap();
+    assert_eq!(peer.read(&mut [0]).unwrap(), 0);
+    let closed = start.elapsed();
+    let mut peer = accept(&listener);
+    let redial = start.elapsed();
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
     peer.write_all(&wire("live/greeting", "listener")).unwrap();
     for name in ["live/stream-split-tx-two", "live/stream-split-4"] {
         for part in wire(name, "listener").chunks(3) {
@@ -422,6 +457,9 @@ fn split_and_default_greetings_fragmentation_lz4_and_corruption() {
         }
     }
     let data = rows(child.wait_with_output().unwrap());
+    eprintln!("failed greeting EOF at {closed:?}, redial at {redial:?}");
+    assert!(closed < Duration::from_millis(1500));
+    assert!(redial >= Duration::from_millis(1900));
     assert_eq!(data.len(), 2);
     assert_eq!(data[0]["tx_bytes"], 3);
     assert_eq!(data[1]["round"], 4);
