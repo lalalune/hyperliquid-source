@@ -391,6 +391,46 @@ def test_descriptor_count_beyond_items_refused():
     assert calls == []
 
 
+def test_getter_out_survives_callee_resize():
+    # out is validated before group_sum, but the callee runs
+    # before the store: clearing out crashed raw with
+    # IndexError and extending it took the store into a longer
+    # list. The store target is rechecked after the callee.
+    obj = _obj([(1, [{"field28": 1}])], [], 1)
+
+    out = [None]
+
+    def clear(*args):
+        out.clear()
+        return 7
+
+    try:
+        m.getter("ignored", out, obj, clear)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cleared out accepted")
+    assert out == []
+
+    out = [None]
+
+    def extend(*args):
+        out.append("extra")
+        return 7
+
+    try:
+        m.getter("ignored", out, obj, extend)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("extended out accepted")
+    assert out == [None, "extra"]
+    # An untouched out still stores and returns 1.
+    out = [None]
+    assert m.getter("ignored", out, obj, lambda *a: 7) == 1
+    assert out == [7]
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
