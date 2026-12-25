@@ -57,11 +57,35 @@ def read_binary():
 
 
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+# The only non-instruction lines an objdump exhibit may contain: the
+# file-format header, the section banner, a symbol label, and byte
+# continuation lines for instructions too long for one row.
+HEADER_RE = re.compile(
+    r"^(?:\S.*:\s+file format elf64-x86-64"
+    r"|Disassembly of section \.[A-Za-z0-9_.-]+:"
+    r"|[0-9a-f]+ <[^>\n]+>:)$")
+CONTINUATION_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+$")
 
 
 def strict_lines(path):
+    # Count instruction lines, but refuse any other line that is not a
+    # known objdump header/label/continuation instead of silently
+    # dropping it: a malformed exhibit line must fail verification,
+    # not vanish from the strict-instruction count.
+    count = 0
     with open(path) as f:
-        return sum(1 for line in f if STRICT_RE.match(line))
+        for lineno, raw in enumerate(f, 1):
+            line = raw.rstrip("\n")
+            if STRICT_RE.match(line):
+                count += 1
+            elif (line == "" or HEADER_RE.match(line)
+                    or CONTINUATION_RE.match(line)):
+                continue
+            else:
+                raise ValueError(
+                    "%s:%d: malformed objdump exhibit line: %r"
+                    % (path, lineno, line))
+    return count
 
 
 def objdump_lines(start, end):
