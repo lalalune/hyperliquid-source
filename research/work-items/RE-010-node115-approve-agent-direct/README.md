@@ -2,7 +2,7 @@
 
 - Component: action-dispatch; dependencies: none. Issues: #3924, #3914.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `2cffa5839c`.
+- Base: `origin/main` `a76b48d421`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -25,8 +25,9 @@ What it does, with offsets from `0x2c75620`:
 - A user with a row in the pending table is refused (error enum of the harness, `V371`).
 - Without a name the main agent is set (`0x3be8990`). With a name and the zero address the named agent is erased
   (`0x3be79a0`), otherwise it is set (`0x3be7200`).
-- The number of extra agents allowed: 10 for a member of the chain's set of addresses (`0x46f3fc0`); else 0 below a
-  volume of 10,000,000, and 10 + min(volume / 10,000,000,000, 70) from there on.
+- The bonus passed in `r9` to `0x3be7200`: 10 for a member of the chain's set of addresses (`0x46f3fc0`); else 0 below a
+  volume of 10,000,000, and 10 + min(volume / 10,000,000,000, 70) from there on. `0x3be7200` allows 2 * bonus + 3 named
+  agents (saturating, `+0x3ee..+0x41a`) and puts that limit into its error 0x5a (`+0x6c2`).
 - The volume is that of the user plus that of its sub-accounts (`+0x8c6..+0x934`): first the closure `0x29dfea0` for the
   user, then the fold `0x294bcd0` over the optional list of 0x40-byte rows. The sum reports an overflow and saturates.
 - At the end the open vaults that the user leads are collected and dropped.
@@ -54,7 +55,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<indexmap::map::IndexMap<ag::Address, alloc::collections::btree::set::BTreeSet<(ag::Addres` | `0x2b6e540` | indexmap (2.5.0) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h01cd9dd91fb5 (RE-002-node115-indexmap-hash-calls-link) | different body: 355 bytes built, 363 in the node |
 | `<indexmap::map::IndexMap<ag::Address, ag::SpotState>>::hash::<ag::Address>` | `0x4717440` | action-dispatch RandomState / DefaultHasher address hash (RE-002-node115-indexmap-hash-calls-link) | different body: 355 bytes built, 363 in the node |
 | `<indexmap::map::IndexMap<ag::Address, ag::UserState>>::hash::<ag::Address>` | `0x4717440` | action-dispatch RandomState / DefaultHasher address hash (RE-002-node115-indexmap-hash-calls-link) | different body: 355 bytes built, 363 in the node |
-| `<alloc::vec::Vec<(alloc::string::String, ag::Address)> as alloc::vec::spec_from_iter_neste` | `0x23703e0` | bound to symbol /^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4 (RE-010-node115-approve-agent-direct) | different body: 1723 bytes built, 1168 in the node |
+| `<alloc::vec::Vec<(alloc::string::String, ag::Address)> as alloc::vec::spec_from_iter_neste` | `0x23703e0` | bound to symbol /^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB[ (RE-010-node115-approve-agent-direct) | different body: 1723 bytes built, 1168 in the node |
 
 ## Limits
 
