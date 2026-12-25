@@ -99,7 +99,7 @@ class Image:
         return out
 
 
-JCC_CC = {'jb': 2, 'jae': 3, 'je': 4, 'jne': 5, 'jbe': 6, 'ja': 7, 'js': 8, 'jns': 9, 'jle': 14, 'jg': 15}
+JCC_CC = {'jb': 2, 'jae': 3, 'je': 4, 'jne': 5, 'jbe': 6, 'ja': 7, 'js': 8, 'jns': 9, 'jp': 10, 'jnp': 11, 'jle': 14, 'jg': 15}
 
 
 class Insn:
@@ -111,9 +111,9 @@ class Insn:
 
 
 JCC8 = {0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x7e: 'jle', 0x7f: 'jg',
-        0xeb: 'jmp', 0x78: 'js', 0x79: 'jns'}
+        0xeb: 'jmp', 0x78: 'js', 0x79: 'jns', 0x7a: 'jp', 0x7b: 'jnp'}
 JCC32 = {0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe', 0x0f87: 'ja', 0x0f8e: 'jle',
-         0x0f8f: 'jg', 0x0f88: 'js', 0x0f89: 'jns'}
+         0x0f8f: 'jg', 0x0f88: 'js', 0x0f89: 'jns', 0x0f8a: 'jp', 0x0f8b: 'jnp'}
 
 
 def decode(image, va):
@@ -231,13 +231,9 @@ def decode(image, va):
     elif two and 0x0fc8 <= op <= 0x0fcf:
         kw.update(op='bswap', reg=(op - 0x0fc8) | (rex_b << 3))
     elif two and 0x0f40 <= op <= 0x0f4f:
-        if (op & 15) in (10, 11):
-            raise Reject('parity condition not modelled at 0x%x' % va)
         reg, rm, _ = modrm()
         kw.update(op='cmov', reg=reg, rm=rm, imm=op & 15)
     elif two and 0x0f90 <= op <= 0x0f9f:
-        if (op & 15) in (10, 11):
-            raise Reject('parity condition not modelled at 0x%x' % va)
         reg, rm, _ = modrm()
         if not rex and rm[0] == 'reg' and rm[1] >= 4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -337,7 +333,7 @@ def decode(image, va):
 
 
 class Machine:
-    """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
+    """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF, OF and PF."""
 
     def __init__(self, image, stubs):
         self.image = image
@@ -345,7 +341,7 @@ class Machine:
         self.regs = {n: 0 for n in range(16)}
         self.xmm = {n: 0 for n in range(16)}
         self.mem = {}
-        self.zf = self.cf = self.sf = self.of = False
+        self.zf = self.cf = self.sf = self.of = self.pf = False
         self.calls = []
         self.trace = []
         self.stack_top = STACK_TOP
@@ -407,12 +403,13 @@ class Machine:
         self.sf = bool((result >> (8 * size - 1)) & 1)
         self.cf = cf
         self.of = of
+        self.pf = bin(result & 0xFF).count('1') % 2 == 0  # PF: even parity of low byte
 
     def cc(self, code):
         le = self.zf or (self.sf != self.of)
         return {0: self.of, 1: not self.of, 2: self.cf, 3: not self.cf, 4: self.zf,
                 5: not self.zf, 6: self.cf or self.zf, 7: not (self.cf or self.zf),
-                8: self.sf, 9: not self.sf, 12: self.sf != self.of,
+                8: self.sf, 9: not self.sf, 10: self.pf, 11: not self.pf, 12: self.sf != self.of,
                 13: self.sf == self.of, 14: le, 15: not le}[code]
 
     def run(self, entry, limit=900):
@@ -531,6 +528,7 @@ class Machine:
                 self.of = a == (top - 1 if op == 'inc' else top)
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                self.pf = bin(r & 0xFF).count('1') % 2 == 0
                 self.put(ins.rm, r, size)
             elif op in JCC_CC:
                 if self.cc(JCC_CC[op]):
