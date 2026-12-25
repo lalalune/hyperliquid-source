@@ -9,6 +9,13 @@
   has the same weakness.
 - No function was matched and no registry row was changed.
 
+## After the owner moves
+
+[RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
+The tables and the offline log of this packet are recomputed after it: **5,919 functions**, 5,674 raw-equal, 239 equal outside relocation fields
+(compare states of that day). Types that belong to action-wire by the holder rule (`NewPriorityRateDelayParams` and others) came in, 22 rows that share a type with a five-component owner wait in [rulings.tsv](rulings.tsv), and `ActionDelayer` went to exchange.
+The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
+
 ## Result
 
 | | Functions | Bytes |

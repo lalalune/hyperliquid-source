@@ -132,7 +132,10 @@ def get_ctx(sb_mask: bytes, ro: int, pn: int, qn: int):
 
 
 def run_once(elf: bytes, text_va: int, text_off: int, plt_set: set[int], glob_dat: set[int], got_rel_target: dict[int, int], specs: dict) -> tuple[dict, bytes]:
+    sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before  # the owners of the day these records were made
     reg = byte_progress.load_registry(REPO_ROOT)
+    reg["windows"] = before(reg["windows"])
     replaced_rows = ReplacedRows(REPO_ROOT, reg)
     reg_by_span: dict[tuple[int, int], dict] = {}
     non_s5_by_start: dict[int, dict] = {}

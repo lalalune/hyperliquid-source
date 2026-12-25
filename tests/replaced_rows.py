@@ -2,18 +2,33 @@
 
 A better body may replace a packet's row. The replacement counts only when it
 keeps the replaced row as prior_candidate, over the same complete extent, target
-body and owner, and its own stored body passes the registry comparison: every
+body and owner (or the owner from which
+RE-001-node115-four-list-owner-moves moved this window), and its own stored body passes the registry comparison: every
 byte without a relocation mask, every byte outside it with one.
 """
 import hashlib
 import json
 import re
+import runpy
 import sys
 from pathlib import Path
 
 NODE = "artifacts/node/115/hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SAME = ("id", "target", "start", "end", "target_body_sha256", "component", "dependency")
+
+
+OWNER = ("component", "dependency")
+MOVES = Path(__file__).absolute().parents[1] / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"
+_before = []
+
+
+def owner_moved(prior, row):
+    """Whether that packet moved this window, from the owner of `prior` to the owner of `row`."""
+    if not _before:
+        _before.append(runpy.run_path(str(MOVES))["before"])
+    old, = _before[0]([row])
+    return old is not row and all(prior.get(key) == old.get(key) for key in OWNER)
 
 
 def require(ok, message):
@@ -54,9 +69,13 @@ class ReplacedRows:
             if set(prior) == {"path", "pointer"}:
                 prior = self.record(prior)
             # Some packets keep only the fields that changed.
-            prior = {**{k: v for k, v in row.items() if k != "prior_candidate"}, **prior}
+            kept = {k: v for k, v in row.items() if k != "prior_candidate"}
+            if prior.get("component", row["component"]) != row["component"]:
+                kept.pop("dependency", None)  # the tag belongs to the new owner
+            prior = {**kept, **prior}
+            moved = owner_moved(prior, row)
             for key in same:
-                require(prior.get(key) == row.get(key), f"{row['id']}: replaced row has another {key}")
+                require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
             row = prior
 
     def compare(self, row):
@@ -109,7 +128,8 @@ def unfilled(row):
     """
     while re.search(r"-relocations-(final|wave\d+)/comparison\.json$", row.get("evidence", "")) and "prior_candidate" in row:
         prior = row["prior_candidate"]
+        moved = owner_moved(prior, row)
         for key in SAME:
-            require(prior.get(key) == row.get(key), f"{row['id']}: replaced row has another {key}")
+            require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
         row = prior
     return row

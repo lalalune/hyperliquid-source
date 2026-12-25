@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-reader-caller-owners"
 
 
@@ -25,7 +26,7 @@ def registry():
 class ReaderCallerOwnersTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.reg = registry()
+        cls.reg = {w["id"]: w for w in before(registry().values())}
         cls.review = list(csv.DictReader((PACKET / "review.tsv").open(), delimiter="\t"))
 
     def test_replay_matches_committed_review(self):

@@ -7,6 +7,7 @@ import runpy
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py'))['before']  # owners of that packet's rows before it moved them
 PACKET = ROOT / 'research/work-items/RE-010-p15-trailing-stop-content-partial'
 
 
@@ -56,7 +57,7 @@ class TrailingStopContentTests(unittest.TestCase):
 
     def test_registered_window_preserves_partial_comparison(self):
         shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-p15.json').read_text())
-        rows = [w for w in shard['windows'] if w['id'] == 'node115-vc15-content-3a8cb60']
+        rows = before([w for w in shard['windows'] if w['id'] == 'node115-vc15-content-3a8cb60'])
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['dependency'], 'vendored-crates')
         packet = ROOT / 'research/work-items/RE-002-trailing-stop-size'

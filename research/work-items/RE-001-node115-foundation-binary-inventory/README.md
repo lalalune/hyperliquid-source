@@ -25,9 +25,9 @@
 | owned, registered under another component | 51 | 62,756 | `moves.tsv` |
 | owned, registered under foundation with a dependency tag | 20 | 18,093 | `moves.tsv` |
 | registered under foundation without a tag | 6,562 | 4,877,728 | |
-| of these: another component | 362 | 467,171 | `moves.tsv` |
+| of these: another component | 360 | 465,889 | `moves.tsv` |
 | of these: library | 870 | 163,533 | `inventory.tsv` |
-| of these: undecided | 192 | 140,168 | `inventory.tsv` |
+| of these: undecided | 194 | 141,450 | `inventory.tsv` |
 
 Nine of the 38 functions without a window are map visitors that no earlier list has: `0x4700820 0x4701c90 0x470f750 0x596c600 0x5970900 0x5973d20 0x5981140 0x59835f0 0x5987bc0`. `0x2cfddf0` and `0x15d86b0` are new too. `0x1568de0` (build_mode.rs) had a window that did not match; main has none now.
 

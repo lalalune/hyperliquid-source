@@ -11,8 +11,8 @@ start	decision	reason	checks
 0x1ef6e90	fees	JSON reader of the user state in FeeTracker.user_states, with the derived visitor inlined	callers:0x1de5450 only-from-fees expected:UserState
 0x21df6e0	library	variant names of information requests (referrerStates, l4Snapshots); not a field of fees	name:l4Snapshots
 0x22a74f0	fees	reader of Option<UserFeeState>; same size and callee pattern as 0x4515be0, which passes only that fees name	name:UserFeeState callers:0x1ef6e90
-0x23ca820	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {maxFeeRate, builder}, reached only from the reader of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
-0x23ca930	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {maxFeeRate, builder}, reached only from the reader of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
+0x23ca820	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names maxFeeRate builder; its nearest type-naming callers are only the decoders of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
+0x23ca930	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names maxFeeRate builder; its nearest type-naming callers are only the decoders of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
 0x23e88a0	other:exchange	listed as owned in RE-010-i3919-exchange-owned-inventory; it only calls down into fees	
 0x241a3c0	undecided	drives one spot fill: calls the risk steps and the fee writer 0x3c10000, holds no Location. The Rust module of its callers in the matching engine would decide it	calls:0x3c10000 calls:0x3c0e500 calls:0x3c0f670
 0x267b950	fees	reads a list of StakeDiscount and passes the type name (the string table cuts it short); the readers of lists of VipFees are counted for the same reason	name:StakeDis only-from-fees
@@ -21,14 +21,20 @@ start	decision	reason	checks
 0x2743ed0	fees	derived field-name match of ReferrerState	name:n_per_bu name:l_states callers:0x1a0b760
 0x2744010	fees	derived field-name match of ReferrerState	name:n_per_bu name:l_states callers:0x1f12db0
 0x274cf60	other:risk	pretty JSON writer of the perpetual user record {u, p, D, l, S, r}; the MessagePack writer 0x4d705e0 of the same record is registered under risk	calls:0x23caef0 calls:0x27586c0 name:p name:l
+0x282cdd0	library	serde_json SerializeStruct::serialize_field with a constant key (stake_discount_tiers): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x282d2f0	library	serde_json SerializeStruct::serialize_field with a constant key (extra_destination_fractions): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x282d620	library	serde_json SerializeStruct::serialize_field with a constant key (tokenToState): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x285c7e0	other:action-dispatch	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume	
 0x286a1b0	fees	derived field-name match of FeeTracker; the copy 0x5470fa0 is counted	callers:0x1ed4320 name:fee_sche name:trials_d
-0x288d410	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {weight, destination}, reached only from the reader of ReserveRequestWeightAction	name:weight name:destination
-0x288d530	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {weight, destination}, reached only from the reader of ReserveRequestWeightAction	name:weight name:destination
-0x28c1840	fees	stays counted because main has it under fees; undecided: writer of {scale, growthMode}, and #115 names no type for it. The type that decodes the same two keys would decide it	name:growthMode
-0x28c1d30	fees	stays counted because main has it under fees; undecided: writer of {scale, growthMode}, and #115 names no type for it. The type that decodes the same two keys would decide it	name:growthMode
+0x288d410	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names weight destination; its nearest type-naming callers are only the decoders of ReserveRequestWeightAction	name:weight name:destination
+0x288d530	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names weight destination; its nearest type-naming callers are only the decoders of ReserveRequestWeightAction	name:weight name:destination
+0x28c1840	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire	name:growthMode
+0x28c1d30	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire	name:growthMode
 0x2923ef0	fees	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	
-0x292d2d0	fees	stays counted because main has it under fees, but #115 points to action-wire: the text is "struct TestnetReassessFeesAction", an action payload	
+0x292d2d0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: names TestnetReassessFeesAction; step 2: read only inside enum Action	
+0x293ad90	library	serde_json SerializeStruct::serialize_field with a constant key (collected_builder_fees): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x293b0b0	library	serde_json SerializeStruct::serialize_field with a constant key (code_to_referrer): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x293b310	library	serde_json SerializeStruct::serialize_field with a constant key (total_fees_collected): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x29467e0	other:action-dispatch	handler of hip3_deploy, listed in RE-010-node115-action-dispatch-mapped-inventory	calls:0x2a8a770
 0x297b000	other:info-api	writes the answer to a userFees request; listed as state_reader in RE-015-node115-info-api-mapped-inventory. It asks the FeeTracker and keeps no fee state	callers:0x2a41e60 calls:0x3c17390 calls:0x3c18260
 0x2a3bf20	other:info-api	answers the rate limit request; listed as query_chain in RE-015-node115-info-api-mapped-inventory	callers:0x29b39f0 calls:0x2b91990
@@ -38,9 +44,14 @@ start	decision	reason	checks
 0x2bed270	other:action-dispatch	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume	
 0x2c22790	other:exchange	listed as owned in RE-010-i3919-exchange-owned-inventory; it only calls down into fees	
 0x2cfa800	other:foundation	entry insertion of the generic L1Map	location:base/src/l1_map/entry.rs
-0x2d42b30	other:action-wire	writer of SubBuilder. The owner of that type is disputed: RE-001 type-owners.tsv says fees, but #115 reads it only inside OrderBuilderInfo. The owner on main stays	name:SubBuilder
-0x2d42ce0	other:action-wire	writer of SubBuilder. The owner of that type is disputed: RE-001 type-owners.tsv says fees, but #115 reads it only inside OrderBuilderInfo. The owner on main stays	name:SubBuilder
-0x2d48450	fees	stays counted because main has it under fees, but #115 points to orderbook: Debug text of OrderBuilderInfo; its copy 0x5940be0 is registered under orderbook	name:OrderBuilderInfo
+0x2d42b30	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
+0x2d42ce0	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
+0x2d48450	other:orderbook	moved to orderbook by RE-001-node115-four-list-owner-moves: Debug text of OrderBuilderInfo; its copy 0x5940be0 is registered under orderbook [tested: name:OrderBuilderInfo]	name:OrderBuilderInfo
+0x2ed8ec0	library	serde_json SerializeStruct::serialize_field with a constant key (tiers): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x2ed8f00	library	serde_json SerializeStruct::serialize_field with a constant key (activeStakingDiscount): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x2ed8f40	library	serde_json SerializeStruct::serialize_field with a constant key (stakingLink): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x2ed9000	library	serde_json SerializeStruct::serialize_field with a constant key (stakingDiscountTiers): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x2ed9080	library	serde_json SerializeStruct::serialize_field with a constant key (trial): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x2f10640	undecided	its only decided callee is the token volume total 0x3c1ec40; reached from two generic collectors. The type of the collected element would decide it	calls:0x3c1ec40 callers:0x24e59e0,0x24e63c0
 0x2f994d0	fees	visit_seq of ReferralState: called only by the reader of that type; main has it under foundation	callers:0x308d720 visitor:Time
 0x2fbb640	fees	visit_seq of AddCrossScaledVlm: called only by the reader of that type and reads two ScaledVlm; main has it under foundation	callers:0x3242730 visitor:ScaledVlm
@@ -51,31 +62,36 @@ start	decision	reason	checks
 0x329f6a0	fees	MessagePack reader of the user state in FeeTracker.user_states, with the derived visitor inlined	callers:0x31375b0 only-from-fees visitor:UserState
 0x3309630	other:exchange	reader of BolePool, listed as owned type in RE-010-i3919-exchange-owned-inventory; the fee state is one field	name:BucketGuard name:uobc
 0x3659590	fees	derived field-name match of FeeSchedule; the copies 0x546e920 and 0x546fda0 are counted	callers:0x40a2420 name:rer_keep
-0x36a6f50	fees	stays counted because main has it under fees; undecided: writer of {scale, growthMode}, and #115 names no type for it. The type that decodes the same two keys would decide it	name:growthMode
-0x36acb10	other:action-wire	writer of SubBuilder. The owner of that type is disputed: RE-001 type-owners.tsv says fees, but #115 reads it only inside OrderBuilderInfo. The owner on main stays	name:SubBuilder
-0x36ad2b0	other:action-wire	writer of SubBuilder. The owner of that type is disputed: RE-001 type-owners.tsv says fees, but #115 reads it only inside OrderBuilderInfo. The owner on main stays	name:SubBuilder
+0x36a6f50	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire	name:growthMode
+0x36acb10	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
+0x36ad2b0	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
+0x37ba460	library	serde_json SerializeStruct::serialize_field with a constant key (stake_discount_tiers): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x37ba860	library	serde_json SerializeStruct::serialize_field with a constant key (extra_destination_fractions): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x38a4d10	fees	reads a list of StakeDiscount and passes the type name (the string table cuts it short); the readers of lists of VipFees are counted for the same reason	name:StakeDis only-from-fees
 0x38aaac0	fees	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason	name:MmFees name:maker_fraction_cutoff only-from-fees
 0x3bd1b10	fees	derived field-name match of FeeTracker; the copy 0x5470fa0 is counted	callers:0x40ebcb0 name:fee_sche name:trials_d
 0x3bd3420	fees	derived field-name match of ReferrerState	name:n_per_bu name:l_states callers:0x4053e80
 0x3bd3560	fees	derived field-name match of ReferrerState	name:n_per_bu name:l_states callers:0x3092010
-0x3bddc00	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {weight, destination}, reached only from the reader of ReserveRequestWeightAction	name:weight name:destination
-0x3bddd20	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {weight, destination}, reached only from the reader of ReserveRequestWeightAction	name:weight name:destination
+0x3bddc00	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names weight destination; its nearest type-naming callers are only the decoders of ReserveRequestWeightAction	name:weight name:destination
+0x3bddd20	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names weight destination; its nearest type-naming callers are only the decoders of ReserveRequestWeightAction	name:weight name:destination
 0x3c0c8b0	other:risk	fee pass or order step of a spot fill, but its code is a method in spot_clearinghouse/cl_trait.rs; settled for risk in RE-001-node115-function-owners and listed in RE-007-node115-risk-function-inventory. Not registered: it must still be matched, under risk	location:l1/src/spot_clearinghouse/cl_trait.rs
 0x3c0e500	other:risk	fee pass or order step of a spot fill, but its code is a method in spot_clearinghouse/cl_trait.rs; settled for risk in RE-001-node115-function-owners and listed in RE-007-node115-risk-function-inventory. Not registered: it must still be matched, under risk	location:l1/src/spot_clearinghouse/cl_trait.rs
 0x3c10000	fees	settles a spot fill: adds the fill to the volumes and the fee to the fee ledger (RE-004-i3913-spot-fill-writer, fees-credit-caller-115). Issue 3913 names settlement and volume as fees; its only other Location is the token decimals of spot_meta.rs	calls:0x3c1ae50 location:l1/src/spot_meta.rs
 0x3c1ba40	fees	JSON writer of the day rates {b, n, e} in the compact FeeTracker; the other two copies 0x5497eb0 and 0x28b6160 are counted	callers:0x465f420 name:b name:n name:e only-from-fees calls:0x4667920
+0x3d2c190	library	serde_json SerializeStruct::serialize_field with a constant key (code_to_referrer): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x3d2ccb0	library	serde_json SerializeStruct::serialize_field with a constant key (total_spot_fees_collected): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x3d2d4e0	library	serde_json SerializeStruct::serialize_field with a constant key (collected_builder_fees): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x3f19270	other:foundation	entry insertion of the generic L1Map, which clones a perpetual account on a miss	location:base/src/l1_map/entry.rs calls:0x3f47190
 0x3f198e0	other:foundation	entry insertion of the generic L1Map, which clones a perpetual account on a miss	location:base/src/l1_map/entry.rs calls:0x3f47190
 0x405b0e0	other:foundation	JSON reader of UserTokenState, the user bucket in FeeTracker; RE-004-node115-fee-owner-corrections-2 left that type with assets	expected:UserTokenState only-from-fees
 0x4087d80	fees	JSON reader of the user state in FeeTracker.user_states, with the derived visitor inlined	callers:0x3f79910 only-from-fees expected:UserState
 0x40bcb50	other:risk	JSON reader of the perpetual user state {u, p, D, l, S, r}: its Expected vtable names UserState and it is not reached from a FeeTracker reader	expected:UserState name:D name:S
 0x4227fe0	fees	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	
-0x44660a0	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {maxFeeRate, builder}, reached only from the reader of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
-0x44661b0	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {maxFeeRate, builder}, reached only from the reader of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
+0x44660a0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names maxFeeRate builder; its nearest type-naming callers are only the decoders of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
+0x44661b0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names maxFeeRate builder; its nearest type-naming callers are only the decoders of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
 0x44859a0	other:risk	fee pass of a perpetual fill, but its code is a method in clearinghouse/cl_trait.rs; settled for risk in RE-001-node115-function-owners and listed in RE-007-node115-risk-function-inventory. Not registered: it must still be matched, under risk	location:l1/src/clearinghouse/cl_trait.rs calls:0x3c15ba0
 0x44896f0	fees	settles a perpetual fill: adds the fill to the daily volume lanes and the fee to the fee ledger (RE-004-node115-volume-maker-lane-115, RE-004-node115-fill-fee-scaling). Issue 3913 names settlement and volume as fees; every first-party Location is a quantity type	calls:0x3c1ae50 calls:0x3c1a3f0 calls:0x46a6860 no-foreign-location
-0x46969f0	fees	stays counted because main has it under fees, but #115 points to action-wire: the text is "struct TestnetReassessFeesAction", an action payload	
+0x46969f0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: names TestnetReassessFeesAction; step 2: read only inside enum Action	
 0x47ebd20	fees	visit_seq of ReferralState: called only by the reader of that type; main has it under foundation	callers:0x4896cc0 visitor:Time
 0x47f34d0	library	serde tuple reader (date, volume): only a serde default method of the volume visitor is inlined, no derived code	
 0x47f3ad0	library	serde tuple reader (date, volume): only a serde default method of the volume visitor is inlined, no derived code	
@@ -90,26 +106,30 @@ start	decision	reason	checks
 0x4e11020	library	serde content reader called only by the action-wire function 0x47eafa0; the fee names are fields of the actions it lists (RE-010-node115-action-wire-function-inventory)	callers:0x47eafa0
 0x4f152a0	other:foundation	lock code in base/src/lock_id.rs	location:base/src/lock_id.rs
 0x5173660	fees	derived field-name match of ReferrerState	name:n_per_bu name:l_states callers:0x4b1f3f0
-0x5199ec0	fees	stays counted because main has it under fees; undecided: writer of {scale, growthMode}, and #115 names no type for it. The type that decodes the same two keys would decide it	name:growthMode
-0x519a2b0	fees	stays counted because main has it under fees; undecided: writer of {scale, growthMode}, and #115 names no type for it. The type that decodes the same two keys would decide it	name:growthMode
+0x5199ec0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire	name:growthMode
+0x519a2b0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire	name:growthMode
 0x5342e30	other:action-dispatch	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume	
 0x5343700	other:action-dispatch	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume	
-0x535cef0	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {maxFeeRate, builder}, reached only from the reader of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
-0x53d6390	fees	stays counted because main has it under fees, but #115 points to action-wire: the text is "struct TestnetReassessFeesAction", an action payload	
-0x54c6a10	fees	stays counted because main has it under fees; undecided: calls order placement and the spot writers, and no fees Location, type or key. The meaning of the bucket guard and of the 0xfe..fe address would decide it	
-0x54c6c90	fees	stays counted because main has it under fees; undecided: calls order placement and the spot writers, and no fees Location, type or key. The meaning of the bucket guard and of the 0xfe..fe address would decide it	
+0x535cef0	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names maxFeeRate builder; its nearest type-naming callers are only the decoders of SystemApproveBuilderFeeAction	name:maxFeeRate name:builder
+0x53d6390	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: names TestnetReassessFeesAction; step 2: read only inside enum Action	
+0x54c6a10	other:exchange	moved to exchange by RE-001-node115-four-list-owner-moves: calls order placement and the spot writers, and no fees Location, type or key. The meaning of the bucket guard and of the 0xfe..fe address would decide it	
+0x54c6c90	other:exchange	moved to exchange by RE-001-node115-four-list-owner-moves: calls order placement and the spot writers, and no fees Location, type or key. The meaning of the bucket guard and of the 0xfe..fe address would decide it	
 0x5601e50	other:exchange	listed as owned in RE-010-i3919-exchange-owned-inventory; it only calls down into fees	
 0x5605ee0	other:exchange	listed as owned in RE-010-i3919-exchange-owned-inventory; it only calls down into fees	
+0x5671070	library	serde_json SerializeStruct::serialize_field with a constant key (extra_destination_fractions): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x5671810	library	serde_json SerializeStruct::serialize_field with a constant key (code_to_referrer): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x5672980	library	serde_json SerializeStruct::serialize_field with a constant key (stake_discount_tiers): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
+0x5672b20	library	serde_json SerializeStruct::serialize_field with a constant key (collected_builder_fees): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x5866cb0	other:action-dispatch	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume	
 0x58cc2e0	fees	reads a list of StakeDiscount and passes the type name (the string table cuts it short); the readers of lists of VipFees are counted for the same reason	name:StakeDis only-from-fees
 0x58cca80	fees	reads a list of MmFees and passes the type name; the readers of lists of VipFees are counted for the same reason	name:MmFees name:maker_fraction_cutoff only-from-fees
-0x58dba80	fees	stays counted because main has it under fees, but #115 points to action-wire: field-name match {weight, destination}, reached only from the reader of ReserveRequestWeightAction	name:weight name:destination
+0x58dba80	other:action-wire	moved to action-wire by RE-001-node115-four-list-owner-moves: compares the field names weight destination; its nearest type-naming callers are only the decoders of ReserveRequestWeightAction	name:weight name:destination
 0x58dd1e0	other:orderbook	spot book code: its Locations are in books.rs and spot_meta.rs (RE-006-i3915-orderbook-ownership-inventory)	location:l1/src/books.rs callers:0x54c6a10
 0x58ddbc0	other:orderbook	spot book code: its Locations are in books.rs and spot_meta.rs (RE-006-i3915-orderbook-ownership-inventory)	location:l1/src/books.rs callers:0x54c6c90
 0x58fabd0	other:exchange	order insertion for the timed and recording states: calls the open-order cap like 0x23e88a0, the central one that RE-010-i3919-exchange-owned-inventory owns	
 0x58fe4d0	other:exchange	order insertion for the timed and recording states: calls the open-order cap like 0x23e88a0, the central one that RE-010-i3919-exchange-owned-inventory owns	
-0x5933010	other:action-wire	writer of SubBuilder. The owner of that type is disputed: RE-001 type-owners.tsv says fees, but #115 reads it only inside OrderBuilderInfo. The owner on main stays	name:SubBuilder
-0x59332c0	other:action-wire	writer of SubBuilder. The owner of that type is disputed: RE-001 type-owners.tsv says fees, but #115 reads it only inside OrderBuilderInfo. The owner on main stays	name:SubBuilder
+0x5933010	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
+0x59332c0	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
 0x593be40	undecided	drives one spot fill: calls the risk steps and the fee writer 0x3c10000, holds no Location. The Rust module of its callers in the matching engine would decide it	calls:0x3c10000 calls:0x3c0e500 calls:0x3c0f670
 0x593cad0	undecided	drives one spot fill: calls the risk steps and the fee writer 0x3c10000, holds no Location. The Rust module of its callers in the matching engine would decide it	calls:0x3c10000 calls:0x3c0e500 calls:0x3c0f670
 0x5b07dc0	fees	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	

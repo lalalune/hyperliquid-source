@@ -8,6 +8,13 @@
   component that a count derived from the registry could not see. The older transport total had the same weakness.
 - No function was matched, no registry row was changed.
 
+## After the owner moves
+
+[RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
+The tables and the offline log of this packet are recomputed after it: **238 functions**, 238 raw-equal, 0 equal outside relocation fields
+(compare states of that day). Ten closures went to foundation by ruling, and `0x2b698f0` and `0x480c6f0` are registered under transport.
+The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
+
 ## Result
 
 | | Functions | Bytes |

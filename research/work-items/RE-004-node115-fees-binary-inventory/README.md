@@ -8,6 +8,13 @@
   derived from the registry could not see.
 - No function was matched and no registry row was changed.
 
+## After the owner moves
+
+[RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
+The tables and the offline log of this packet are recomputed after it: **487 functions**, 440 raw-equal, 46 equal outside relocation fields
+(compare states of that day). `SubBuilder` went to orderbook, `UnvalidatedHip3DeployerFee` and the field visitors of actions to action-wire, and 20 constant-key field writers are library code by ruling.
+The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
+
 ## Result
 
 | | Functions | Bytes |

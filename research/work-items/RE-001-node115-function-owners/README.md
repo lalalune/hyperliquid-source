@@ -705,3 +705,8 @@ the abci visitor placement and the node-runtime expecting placements. The stakin
   (rule `recorded-move` in RE-001-node115-exact-copy-registration), so a move of a `node115-xcopy-*` or `node115-dcopy-*` window needs a
   row here to last. Added the missing row of 0x154f790 (transport to foundation): its direct callers are the foundation latency
   observer constructor 0x1548bb0 and the drop glue 0x154f4c0 of `timing::Timing`.
+
+## Holder rule (2026-12-25)
+
+- Fifteen types that two components claimed follow the one first-party type that holds them in #115 (basis `holder` in type-owners.tsv, `HOLDERS` in
+  type_table.py); [RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) has the evidence and the moved rows.

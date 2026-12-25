@@ -178,7 +178,9 @@ class FunctionOwners(unittest.TestCase):
                          {'nothing in the code names a type': 268, 'name table of the type': 6})
         verdicts = table('move-review-2.tsv')
         self.assertEqual(collections.Counter(r['verdict'] for r in verdicts), {'moved': 189, 'kept': 6})
-        moved = {r['window_id']: r for r in table('moved-windows.tsv')}
+        moved = {}
+        for r in table('moved-windows.tsv'):
+            moved.setdefault(r['window_id'], r)  # the first move is the reviewed one; a later one is appended
         for r in verdicts:
             if r['verdict'] == 'moved':
                 self.assertEqual('component:' + moved[r['window_id']]['new_component'], r['owner'])

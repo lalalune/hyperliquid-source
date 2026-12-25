@@ -46,10 +46,11 @@ def run(inv, b, reg, landed, types):
     broken.types = {a: () if a == 0x20f00b0 else v for a, v in b.types.items()}
     need(inv.Decide(broken, reg, landed, types).run()[0x20f00b0][2] != 'type', 'control: without its derive text 0x20f00b0 is not counted by type')
     moved = {**types, 'SetBole': ('risk', 'reviewed')}
-    bad = inv.Decide(b, reg, landed, moved).run()
-    mine = [a for a in out if out[a][2] == 'type' and d.types[a] == {'SetBole'} and reg.get(a, inv.NONE)[:2] != (inv.ME, '')]
-    need(mine and all(bad[a][0] == 'other:risk' and not bad[a][1] for a in mine), 'control: with SetBole given to risk its %d functions registered elsewhere leave the count' % len(mine))
-    visit = min(a for a, r in out.items() if r[2] == 'visitor' and not r[3].startswith('compares the variant'))
+    mine = [a for a in out if out[a][2] == 'type' and d.types[a] == {'SetBole'} and a in reg]
+    before = {**reg, **{a: reg[a]._replace(component='foundation', dependency='vendored-crates') for a in mine}}  # their owner before RE-001-node115-four-list-owner-moves
+    good, bad = inv.Decide(b, before, landed, types).run(), inv.Decide(b, before, landed, moved).run()
+    need(mine and all(good[a][1] and bad[a][0] == 'other:risk' and not bad[a][1] for a in mine), 'control: with SetBole given to risk its %d functions, registered as library code, leave the count' % len(mine))
+    visit = min(a for a in out if out[a][1] and not d.types.get(a) and (d.visitor(a) or '').startswith('compares the field'))
     foreign = min(a for a, t in d.types.items() if t == {'Bridge2'})
     broken = copy.copy(b)
     broken.callers = type(b.callers)(set, dict(b.callers))

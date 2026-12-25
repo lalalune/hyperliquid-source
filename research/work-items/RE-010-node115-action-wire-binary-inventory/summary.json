@@ -2,13 +2,13 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "component": "action-wire",
  "issue": 3912,
- "rows": 21714,
+ "rows": 21683,
  "total_function_windows": {
-  "functions": 5885,
-  "bytes": 9097883
+  "functions": 5919,
+  "bytes": 9167688
  },
- "raw_equal_bodies": 1339,
- "normalized_only_bodies": 4540,
+ "raw_equal_bodies": 5674,
+ "normalized_only_bodies": 239,
  "not_matched": {
   "functions": 6,
   "bytes": 151337
@@ -19,112 +19,52 @@
    "bytes": 70735
   },
   "kept: binary": {
-   "functions": 2110,
-   "bytes": 1661867
+   "functions": 2284,
+   "bytes": 1504655
   },
   "kept: landed match": {
-   "functions": 373,
-   "bytes": 397146
+   "functions": 393,
+   "bytes": 403661
   },
   "kept: neighbour": {
-   "functions": 364,
-   "bytes": 196155
+   "functions": 355,
+   "bytes": 192839
   },
   "kept: open": {
-   "functions": 214,
-   "bytes": 102429
+   "functions": 198,
+   "bytes": 95889
   },
   "kept: points elsewhere": {
-   "functions": 55,
-   "bytes": 23988
+   "functions": 46,
+   "bytes": 27264
   },
   "location": {
    "functions": 15,
    "bytes": 147163
   },
   "type": {
-   "functions": 1872,
-   "bytes": 5472533
+   "functions": 1968,
+   "bytes": 5767080
   },
   "type-name": {
-   "functions": 644,
-   "bytes": 954858
-  },
-  "visitor": {
-   "functions": 229,
-   "bytes": 71009
+   "functions": 651,
+   "bytes": 958402
   }
  },
  "counted_by_registry_owner": {
-  "abci": {
-   "functions": 11,
-   "bytes": 50149
-  },
   "action-wire": {
-   "functions": 4651,
-   "bytes": 4790960
-  },
-  "action-wire/vendored-crates": {
-   "functions": 258,
-   "bytes": 1091189
-  },
-  "assets": {
-   "functions": 21,
-   "bytes": 5314
-  },
-  "bridge": {
-   "functions": 20,
-   "bytes": 6794
-  },
-  "consensus": {
-   "functions": 12,
-   "bytes": 21994
-  },
-  "dex-registry": {
-   "functions": 10,
-   "bytes": 2415
-  },
-  "evm": {
-   "functions": 15,
-   "bytes": 4638
-  },
-  "exchange": {
-   "functions": 9,
-   "bytes": 16377
-  },
-  "fees": {
-   "functions": 10,
-   "bytes": 2784
-  },
-  "foundation": {
-   "functions": 14,
-   "bytes": 57754
-  },
-  "foundation/vendored-crates": {
-   "functions": 712,
-   "bytes": 2853153
+   "functions": 5913,
+   "bytes": 9016351
   },
   "no window": {
    "functions": 6,
    "bytes": 151337
-  },
-  "orderbook": {
-   "functions": 42,
-   "bytes": 10513
-  },
-  "risk": {
-   "functions": 69,
-   "bytes": 19490
-  },
-  "staking": {
-   "functions": 25,
-   "bytes": 13022
   }
  },
  "not_counted_by_decision": {
   "library": {
-   "functions": 13391,
-   "bytes": 5262497
+   "functions": 13398,
+   "bytes": 5319055
   },
   "other:abci": {
    "functions": 161,
@@ -139,8 +79,8 @@
    "bytes": 130236
   },
   "other:bridge": {
-   "functions": 17,
-   "bytes": 24429
+   "functions": 19,
+   "bytes": 24279
   },
   "other:consensus": {
    "functions": 10,
@@ -151,24 +91,24 @@
    "bytes": 8677
   },
   "other:dex-registry": {
-   "functions": 98,
-   "bytes": 88610
+   "functions": 90,
+   "bytes": 86152
   },
   "other:evm": {
-   "functions": 47,
-   "bytes": 169953
+   "functions": 48,
+   "bytes": 172144
   },
   "other:exchange": {
-   "functions": 142,
-   "bytes": 351997
+   "functions": 149,
+   "bytes": 387063
   },
   "other:fees": {
-   "functions": 26,
-   "bytes": 24975
+   "functions": 18,
+   "bytes": 13100
   },
   "other:foundation": {
-   "functions": 816,
-   "bytes": 619222
+   "functions": 826,
+   "bytes": 625361
   },
   "other:info-api": {
    "functions": 8,
@@ -179,16 +119,16 @@
    "bytes": 6607
   },
   "other:node-runtime": {
-   "functions": 36,
-   "bytes": 75130
+   "functions": 33,
+   "bytes": 75055
   },
   "other:orderbook": {
-   "functions": 191,
-   "bytes": 238610
+   "functions": 202,
+   "bytes": 244395
   },
   "other:risk": {
-   "functions": 185,
-   "bytes": 155286
+   "functions": 169,
+   "bytes": 152344
   },
   "other:staking": {
    "functions": 48,
@@ -199,26 +139,26 @@
    "bytes": 14857
   },
   "other:transport": {
-   "functions": 15,
-   "bytes": 25099
+   "functions": 8,
+   "bytes": 3995
   },
   "other:unowned": {
-   "functions": 42,
-   "bytes": 448099
+   "functions": 41,
+   "bytes": 446263
   },
   "other:vaults": {
    "functions": 10,
    "bytes": 8443
   },
   "undecided": {
-   "functions": 411,
-   "bytes": 693942
+   "functions": 351,
+   "bytes": 515941
   }
  },
  "undecided_by_registry_owner": {
   "action-wire/vendored-crates": {
-   "functions": 32,
-   "bytes": 95315
+   "functions": 18,
+   "bytes": 17490
   },
   "assets": {
    "functions": 18,
@@ -229,24 +169,24 @@
    "bytes": 3523
   },
   "dex-registry": {
-   "functions": 14,
-   "bytes": 21902
+   "functions": 16,
+   "bytes": 24210
   },
   "exchange": {
-   "functions": 51,
-   "bytes": 44159
+   "functions": 32,
+   "bytes": 13792
   },
   "foundation": {
-   "functions": 26,
-   "bytes": 12124
+   "functions": 21,
+   "bytes": 12242
   },
   "foundation/vendored-crates": {
-   "functions": 31,
-   "bytes": 63536
+   "functions": 18,
+   "bytes": 21037
   },
   "no window": {
-   "functions": 132,
-   "bytes": 411634
+   "functions": 115,
+   "bytes": 381145
   },
   "node-runtime": {
    "functions": 6,
@@ -257,8 +197,8 @@
    "bytes": 5224
   },
   "risk": {
-   "functions": 41,
-   "bytes": 11859
+   "functions": 47,
+   "bytes": 12612
   },
   "staking": {
    "functions": 28,
@@ -266,47 +206,47 @@
   }
  },
  "registered_here_first_party": {
-  "functions": 4651,
-  "bytes": 4790960
+  "functions": 5913,
+  "bytes": 9016351
  },
  "registered_here_and_belongs_elsewhere": {
-  "functions": 3,
-  "bytes": 75
+  "functions": 0,
+  "bytes": 0
  },
  "registered_here_without_a_candidate_rule": {
   "kept: binary": {
-   "functions": 10,
-   "bytes": 36543
+   "functions": 3,
+   "bytes": 11768
   },
   "kept: landed match": {
-   "functions": 310,
-   "bytes": 309827
+   "functions": 326,
+   "bytes": 314083
   },
   "kept: neighbour": {
-   "functions": 288,
-   "bytes": 123054
+   "functions": 278,
+   "bytes": 118873
   },
   "kept: open": {
-   "functions": 149,
-   "bytes": 65606
+   "functions": 135,
+   "bytes": 58807
   },
   "kept: points elsewhere": {
-   "functions": 36,
-   "bytes": 19847
+   "functions": 31,
+   "bytes": 23625
   },
   "type": {
-   "functions": 9,
-   "bytes": 225
+   "functions": 6,
+   "bytes": 150
   }
  },
  "undecided_without_a_window": {
   "all": {
-   "functions": 132,
-   "bytes": 411634
+   "functions": 115,
+   "bytes": 381145
   },
   "called_only_by_counted_functions": {
-   "functions": 32,
-   "bytes": 49205
+   "functions": 25,
+   "bytes": 34374
   }
  },
  "types_by_containment": [

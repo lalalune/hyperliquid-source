@@ -16,6 +16,9 @@ layer      `expecting` says consensus, node-runtime, info-api or evm-rpc, but th
            decoders of l1 types (file or path basis). The node crate uses l1, so l1 state cannot hold a node type.
            The owner is the component of that l1 container if there is one, else empty. A lead, never proof.
 pattern    an action payload: every observed source file of an action type is in l1/src/action/, so action-wire is likely
+holder     two components claimed the type and no Location or landed packet shows its file; #115 reads and writes it only inside one
+           first-party type, whose owner it follows (HOLDERS below, checked in RE-001-node115-four-list-owner-moves).
+           Set last, so it replaces every other basis.
 ambiguous  two types or two source files share the name
 none       nothing found
 
@@ -57,6 +60,11 @@ PAYLOADS = set('SetGossipPriority SetUsdcEvmContract SetUsdcRouting LiquidateReq
 # `UserState` has 2 or 4 fields, and l1/src has bole/user_state.rs and clearinghouse/user_state.rs.
 AMBIGUOUS = {'Range', 'Point', 'UserState', 'UserStates', 'UserStateSerde'}
 
+HOLDERS = dict(x.split('=') for x in '''
+SubBuilder=orderbook UnvalidatedHip3DeployerFee=action-wire UnvalidatedTemplateRole=action-wire UnvalidatedTemplateInstance=action-wire
+SetSubDeployerInput=action-wire NewPriorityRateDelayParams=action-wire VoteGlobalVaultModification=action-wire
+GossipPriorityGasAuctionChange=action-wire UsdcRouting=bridge UserAndNonce=bridge TotalWithdrawal=staking PendingWithdrawals=staking
+ActionTracker=staking DestinationChainId=evm ActionDelayer=exchange'''.split())
 
 UPPER = {'consensus', 'node-runtime', 'info-api', 'evm-rpc'}
 LOWER = UPPER | {'transport', 'storage', 'serialization', 'foundation', 'constants'}
@@ -194,6 +202,7 @@ def main(commit):
         rows.append((t, owner, basis, source, show(votes), show(others)))
     rows = layer(x, rows)
     rows = payload(x, rows)
+    rows = [(r[0], 'component:' + HOLDERS[r[0]], 'holder') + r[3:] if r[0] in HOLDERS else r for r in rows]
     rows = ruled(rows, before=False)
     (PACKET / 'type-owners.tsv').write_text('type\towner\tbasis\tsource\texpecting_windows\tdecoder_windows\n' + ''.join('\t'.join(r) + '\n' for r in rows))
     print(collections.Counter(r[2] for r in rows))

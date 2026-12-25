@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-four-list-owner-moves/owner_moves.py"))["before"]  # owners of that packet"s rows before it moved them
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-reviewed-type-owners"
 # Later packets that settled an owner from callers in the ELF; their own tests check that evidence.
 TRANSPORT = ROOT / "research/work-items/RE-012-node115-transport-owner-corrections"
@@ -38,7 +39,7 @@ class ReviewedTypeOwnersTests(unittest.TestCase):
         self.assertEqual(len(moved), 3)
         restore = runpy.run_path(str(TRANSPORT / "corrections.py"))["restore"]
         for r in moved:
-            w, = restore([reg[r["window_id"]]])
+            w, = restore(before([reg[r["window_id"]]]))
             self.assertEqual(w["component"], "transport")
             self.assertFalse(w.get("dependency"))
             self.assertIn("GossipPriorityGasAuctionChange", w["label"])
@@ -55,7 +56,7 @@ class ReviewedTypeOwnersTests(unittest.TestCase):
             if r["start_va"] in settled:
                 self.assertEqual(r["type"], "PendingWithdrawals")
                 owner = "staking"
-            self.assertEqual(reg[r["window_id"]]["component"], owner, r["window_id"])
+            self.assertEqual(before([reg[r["window_id"]]])[0]["component"], owner, r["window_id"])
 
 
 if __name__ == "__main__":

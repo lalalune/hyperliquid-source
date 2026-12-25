@@ -60,7 +60,8 @@ class TransportBinaryInventory(unittest.TestCase):
             bad[first].update(change)
             self.assertTrue(problems(bad, self.summary, self.match), change)
         self.assertTrue(problems(self.table[:first] + self.table[first + 1:], self.summary, self.match))
-        self.assertTrue(problems(self.table, self.summary, self.match[1:]))
+        # Drop a row of the list to match; when every body is raw-equal the list is empty, so add one that does not belong there.
+        self.assertTrue(problems(self.table, self.summary, self.match[1:] if self.match else [self.table[first]]))
 
     def test_progress_uses_this_list(self):
         row = json.loads((ROOT / 'research/progress.json').read_text())['components']['transport']
@@ -71,10 +72,12 @@ class TransportBinaryInventory(unittest.TestCase):
     def test_functions_the_registry_count_missed(self):
         table = {r['start']: r for r in self.table}
         missed = self.summary['counted_but_not_registered_first_party_here']
-        self.assertEqual(missed, ['0x2b698f0', '0x4783530', '0x480c6f0'])
+        # The registry missed three; RE-001-node115-four-list-owner-moves put them under transport.
+        self.assertEqual(missed, [])
+        for a in ('0x2b698f0', '0x4783530', '0x480c6f0'):
+            self.assertEqual((table[a]['counted'], table[a]['owner'], table[a]['dependency']), ('yes', 'transport', ''), a)
         self.assertIn('net_utils/src/tcp/tcp_stream.rs:45', table['0x2b698f0']['evidence'])
         self.assertIn('AlertConfig', table['0x480c6f0']['evidence'])
-        self.assertEqual(table['0x4783530']['owner'], '')
 
     def test_review_lines_are_used(self):
         table = {r['start']: r for r in self.table}

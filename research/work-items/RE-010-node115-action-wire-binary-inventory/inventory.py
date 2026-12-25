@@ -21,15 +21,16 @@ import catalogue  # noqa: E402
 
 ME = 'action-wire'
 TYPE_TABLE = 'research/work-items/RE-001-node115-function-owners/type-owners.tsv'
-SETTLED = ('reviewed', 'file', 'path', 'payload')            # bases of the landed type table that name an owner
+SETTLED = ('reviewed', 'file', 'path', 'payload', 'holder')  # bases of the landed type table that name an owner
 CONTAINERS = {'UniqueKeyState', 'ValidatorL1VoteTracker', 'ActionTracker', 'UnvalidatedCollection'}  # hold an action as a key or element
-FILES = ('l1/src/action/', 'l1/src/action_delayer.rs')
+FILES = ('l1/src/action/',)
 VOTE_VARIANTS = set('DQCPGOE')                               # ValidatorL1VoteAction, RE-010-node115-action-wire-function-inventory
 SHARED = re.compile(r'(?i)L1Map|l1_map|SmallMap|small map|64-entry pair map|Unvalidated(?:Vec|Set|Map|Collection)?\b')
 COLUMNS = ('start end bytes decision counted basis evidence would_decide registered_owner registered_dependency registered_id window').split()
 COUNTED = re.compile(rb'(?:struct|struct variant|tuple struct) ([A-Z]\w*?) with (\d+) elements?')
 Reg = collections.namedtuple('Reg', 'component dependency id window')
 NONE = Reg('', '', '', 'none')
+RULINGS = HERE / 'rulings.tsv'                               # owner rulings that no rule below can see
 hexes = lambda s, n=4: ' '.join('%#x' % x for x in sorted(s)[:n]) + (' and %d more' % (len(s) - n) if len(s) > n else '')  # noqa: E731
 
 
@@ -38,12 +39,18 @@ def type_table():
         return {r['type']: (r['owner'].replace('component:', ''), r['basis']) for r in csv.DictReader(f, delimiter='\t')}
 
 
+def rulings():
+    with RULINGS.open() as f:
+        return {int(r['start'], 16): (r['decision'], False, 'ruling', r['evidence'], r['would_decide']) for r in csv.DictReader(f, delimiter='\t')}
+
+
 class Decide:
     """reg: start -> Reg. landed: start -> action-wire type that the label of the registered (landed) match names, or ''."""
 
     def __init__(self, b, reg, landed, table):
         self.b, self.reg, self.landed, self.table = b, reg, landed, table
         self.tool = rules.run(b, ME)
+        self.ruled = rulings()
         self.types = {a: {t.split('::')[0] for t in v} for a, v in b.types.items() if v}
         self.everything = set().union(*self.types.values()) if self.types else set()
         self.known = self.everything | set(table)
@@ -72,8 +79,7 @@ class Decide:
             if not new:
                 break
             self.part |= new
-        # ActionDelayer is the type of l1/src/action_delayer.rs; Exchange holds it.
-        self.mine = self.settled | self.part | ({'ActionDelayer'} & self.everything)
+        self.mine = self.settled | self.part
 
     def type_owner(self, t):
         owner, basis = self.table.get(t, ('', ''))
@@ -209,6 +215,8 @@ class Decide:
 
     def one(self, a):
         """(decision, counted, basis, evidence, what would decide it)"""
+        if a in self.ruled:
+            return self.ruled[a]
         r, types = self.reg.get(a, NONE), self.types.get(a, set())
         kept = r.component == ME and not r.dependency
         home = self.home.get(a, set())
@@ -216,7 +224,7 @@ class Decide:
             return ME, True, 'location', self.home_text[a], ''
         if types & self.mine:
             own = sorted(types & self.mine)
-            how = '; '.join('%s (%s)' % (t, 'settled in the type table' if t in self.settled else 'file name' if t == 'ActionDelayer' else 'decoded only inside '
+            how = '; '.join('%s (%s)' % (t, 'settled in the type table' if t in self.settled else 'decoded only inside '
                                          + ' '.join(sorted(self.held[t])[:4])) for t in own[:3])
             return ME, True, 'type', 'derive text names ' + how, ''
         if a in rules.anchors(ME):

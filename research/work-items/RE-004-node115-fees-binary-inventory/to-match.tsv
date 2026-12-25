@@ -1,4 +1,2 @@
 start	end	bytes	registry_owner	evidence
 0x3c10000	0x3c1128e	4750		settles a spot fill: adds the fill to the volumes and the fee to the fee ledger (RE-004-i3913-spot-fill-writer, fees-credit-caller-115). Issue 3913 names settlement and volume as fees; its only other Location is the token decimals of spot_meta.rs [tested: calls:0x3c1ae50 location:l1/src/spot_meta.rs]
-0x44896f0	0x448a362	3186		settles a perpetual fill: adds the fill to the daily volume lanes and the fee to the fee ledger (RE-004-node115-volume-maker-lane-115, RE-004-node115-fill-fee-scaling). Issue 3913 names settlement and volume as fees; every first-party Location is a quantity type [tested: calls:0x3c1ae50 calls:0x3c1a3f0 calls:0x46a6860 no-foreign-location]
-0x3c1ba40	0x3c1bd55	789		JSON writer of the day rates {b, n, e} in the compact FeeTracker; the other two copies 0x5497eb0 and 0x28b6160 are counted [tested: callers:0x465f420 name:b name:n name:e only-from-fees calls:0x4667920]

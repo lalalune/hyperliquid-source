@@ -168,7 +168,10 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
     if not witness_vas.isdisjoint(target_vas):
         raise RuntimeError("Zero-peeking violation: witness_vas overlaps target_vas!")
 
+    sys.path.insert(0, str(REPO_ROOT / "research/work-items/RE-001-node115-four-list-owner-moves"))
+    from owner_moves import before  # the owners of the day these records were made
     reg = byte_progress.load_registry(REPO_ROOT)
+    reg["windows"] = before(reg["windows"])
     replaced_rows = ReplacedRows(REPO_ROOT, reg)
     reg_by_span: dict[tuple[int, int], dict] = {}
     for w in reg.get("windows", []):

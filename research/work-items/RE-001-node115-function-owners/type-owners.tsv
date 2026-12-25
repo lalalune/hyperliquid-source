@@ -7,8 +7,8 @@ AbstractionReturns	component:exchange	reviewed		exchange:3
 AccessList	crate:alloy_eip2930	dependency			
 AccessListItem	crate:alloy_eip2930	dependency			
 AccountOverride	crate:alloy_rpc_types_eth	dependency			
-ActionDelayer	component:action-wire	split		action-wire:3	abci:3
-ActionTracker	component:action-wire	split		action-wire:3	staking:6
+ActionDelayer	component:exchange	holder		action-wire:3	abci:3
+ActionTracker	component:staking	holder		action-wire:3	staking:6
 ActivateOutcomeDeployerAction	component:action-wire	payload			
 AddCrossScaledVlm	component:fees	reviewed		fees:3	
 Address	component:foundation	reviewed		foundation:3	
@@ -98,7 +98,7 @@ DeployerSendToEvmForFrozenUserAction	component:action-wire	payload		action-wire:
 DeployerState	component:dex-registry	split		dex-registry:3	foundation:6 assets:1
 DepositVoteStats	component:bridge	reviewed		bridge:3	
 DestinationAndUsd	component:bridge	reviewed		bridge:3	bridge:8
-DestinationChainId	component:bridge	reviewed		bridge:3	
+DestinationChainId	component:evm	holder		bridge:3	
 DeterministicEma	component:foundation	reviewed		foundation:3	foundation:8
 DexDisabledState	component:dex-registry	reviewed		dex-registry:3	
 Discount	component:fees	reviewed		fees:3	
@@ -145,7 +145,7 @@ GasAuctionName	component:action-wire	reviewed		action-wire:3
 GossipConfigInner	component:node-runtime	file	node/src/gossip_config.rs	node-runtime:1	node-runtime:1
 GossipPriorityBidAction	component:action-wire	payload		action-wire:3	
 GossipPriorityGasAuction	component:transport	split		transport:3	consensus:6
-GossipPriorityGasAuctionChange	component:transport	reviewed		transport:3	foundation:3 transport:3
+GossipPriorityGasAuctionChange	component:action-wire	holder		transport:3	foundation:3 transport:3
 GossipPriorityParams	component:exchange	layer		node-runtime:3	node-runtime:5
 GovProposeAction	component:action-wire	payload		action-wire:3	
 GovVoteAction	component:action-wire	payload		action-wire:3	
@@ -233,7 +233,7 @@ MultiSigVecData	component:l1-shared	split		l1-shared:1	action-wire:1
 NRounds	component:l1-shared	reviewed		consensus:3	
 NetChildVaultPositionsAction	component:action-wire	payload		action-wire:3	
 NewFeeSchedule	component:fees	reviewed		fees:2	
-NewPriorityRateDelayParams	component:node-runtime	split		node-runtime:3	action-wire:13
+NewPriorityRateDelayParams	component:action-wire	holder		node-runtime:3	action-wire:13
 NoVoter	component:l1-shared	path	l1::hard_quorum_policy::NoVoter	l1-shared:3	
 NodeArtifact	component:foundation	split		foundation:2	node-runtime:1
 NodeGossipPriorityConfig	component:transport	reviewed		transport:2	
@@ -273,7 +273,7 @@ Ownership	component:vaults	reviewed		vaults:3	vaults:5
 ParamsObject	component:evm-rpc	reviewed		evm-rpc:2	evm-rpc:9
 ParentVaultState	component:vaults	reviewed		vaults:3	vaults:5
 Pdi	component:assets	file	l1/src/asset/pdi.rs	assets:3	
-PendingWithdrawals	component:bridge	split		bridge:3	staking:4 foundation:2
+PendingWithdrawals	component:staking	holder		bridge:3	staking:4 foundation:2
 Perp	component:assets	reviewed		assets:3	
 PerpAssetInfo	component:assets	reviewed		assets:3	assets:7
 PerpCoin	component:assets	split		assets:3	action-wire:3
@@ -357,7 +357,7 @@ SetDisplayNameAction	component:action-wire	payload		action-wire:3
 SetGlobalAction	component:action-wire	payload		action-wire:3	
 SetGossipPriority	component:action-wire	pattern		transport:3	action-wire:1
 SetReferrerAction	component:action-wire	payload		action-wire:3	
-SetSubDeployerInput	component:dex-registry	split		dex-registry:6	action-wire:5
+SetSubDeployerInput	component:action-wire	holder		dex-registry:6	action-wire:5
 SetUsdcEvmContract	component:action-wire	pattern		action-wire:3	action-wire:4
 SetUsdcRouting	component:action-wire	pattern		action-wire:3	foundation:5
 SettleOutcomeArgs	component:action-wire	reviewed		action-wire:3	action-wire:2
@@ -397,7 +397,7 @@ SubAccountModifyAction	component:action-wire	payload		action-wire:3
 SubAccountSpotTransferAction	component:action-wire	payload		action-wire:3	
 SubAccountTracker	component:vaults	reviewed		vaults:3	vaults:3
 SubAccountTransferAction	component:action-wire	payload		action-wire:3	
-SubBuilder	component:fees	reviewed		fees:3	fees:7
+SubBuilder	component:orderbook	holder		fees:3	fees:7
 SubDeployers	component:dex-registry	reviewed		dex-registry:3	
 SystemApproveBuilderFeeAction	component:action-wire	payload		action-wire:3	
 SystemBoleAction	component:action-wire	payload		action-wire:3	
@@ -423,7 +423,7 @@ TokenInfos	component:assets	reviewed		assets:3
 TokenName	component:assets	reviewed		assets:3	
 TokenSpec	component:assets	reviewed		assets:3	assets:7
 TopUpStrictIsolatedMarginAction	component:action-wire	payload		action-wire:3	
-TotalWithdrawal	component:bridge	reviewed		bridge:3	bridge:2
+TotalWithdrawal	component:staking	holder		bridge:3	bridge:2
 Tpsl	component:orderbook	reviewed		orderbook:3	
 TrailingStopOrder	component:orderbook	reviewed		orderbook:3	orderbook:16
 TrailingStopOrderAction	component:action-wire	payload		action-wire:3	
@@ -455,7 +455,7 @@ UntriggeredOrder	component:orderbook	reviewed		orderbook:3
 Unvalidated	component:foundation	reviewed		foundation:3	
 UnvalidatedAnnotation	component:exchange	reviewed		exchange:3	
 UnvalidatedCollection	component:foundation	reviewed		foundation:3	
-UnvalidatedHip3DeployerFee	component:fees	reviewed		fees:3	
+UnvalidatedHip3DeployerFee	component:action-wire	holder		fees:3	
 UnvalidatedKeyword	component:exchange	reviewed		exchange:3	
 UnvalidatedKeywordToHint	component:exchange	reviewed		exchange:2	
 UnvalidatedKeywordToValue	component:exchange	reviewed		exchange:3	
@@ -465,8 +465,8 @@ UnvalidatedOutcomeNameAndDescription	component:exchange	split		exchange:3	exchan
 UnvalidatedReferenceOracleConfigChange	component:action-wire	payload-part		risk:3	action-wire:3
 UnvalidatedSet	component:foundation	reviewed		foundation:3	
 UnvalidatedString	component:foundation	reviewed		foundation:3	
-UnvalidatedTemplateInstance	component:exchange	split		exchange:3	action-wire:6
-UnvalidatedTemplateRole	component:exchange	split		exchange:9	action-wire:9
+UnvalidatedTemplateInstance	component:action-wire	holder		exchange:3	action-wire:6
+UnvalidatedTemplateRole	component:action-wire	holder		exchange:9	action-wire:9
 UnvalidatedVec	component:foundation	reviewed		foundation:3	
 UpdateIsolatedMarginAction	component:action-wire	payload		action-wire:3	
 UpdateUserLeverageAction	component:action-wire	payload		action-wire:3	
@@ -478,10 +478,10 @@ UsdcNtlScaleSerde	component:assets	reviewed		assets:3
 UsdcNtli	component:assets	reviewed		assets:3	
 UsdcPx	component:assets	reviewed		assets:3	
 UsdcRoughNtli	component:assets	reviewed		assets:3	
-UsdcRouting	component:exchange	reviewed		exchange:6	exchange:8
+UsdcRouting	component:bridge	holder		exchange:6	exchange:8
 User	component:foundation	reviewed		foundation:3	
 UserAbstraction	component:exchange	reviewed		exchange:3	
-UserAndNonce	component:l1-shared	reviewed		l1-shared:3	l1-shared:8
+UserAndNonce	component:bridge	holder		l1-shared:3	l1-shared:8
 UserAndUsd	component:bridge	reviewed		bridge:3	bridge:8
 UserBalance	component:risk	reviewed		risk:3	
 UserCloidTracker	component:orderbook	split		orderbook:3	exchange:6
@@ -524,7 +524,7 @@ VoteEthDepositAction	component:action-wire	payload-part		bridge:3
 VoteEthFinalizedValidatorSetUpdateAction	component:action-wire	payload		action-wire:3	
 VoteEthFinalizedWithdrawalAction	component:action-wire	payload		action-wire:3	
 VoteGlobalAction	component:action-wire	file	l1/src/action/vote_global.rs	action-wire:105	action-wire:253
-VoteGlobalVaultModification	component:vaults	split		vaults:3	action-wire:3
+VoteGlobalVaultModification	component:action-wire	holder		vaults:3	action-wire:3
 VoteL1HashAction	component:action-wire	payload		action-wire:3	
 VoteTracker	component:staking	reviewed		staking:3	
 VoteWeight	component:staking	reviewed		staking:3	

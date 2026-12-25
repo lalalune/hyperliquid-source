@@ -1,8 +1,8 @@
 start	decision	basis	evidence
-0x15041b0		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
-0x1504280		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
-0x1505980		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
-0x17409d0		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
+0x15041b0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x1504280	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x1505980	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x17409d0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
 0x232b9b0		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open
 0x232d9e0		kept	bincode encoder of signatures inside the ABCI greeting; its other encoders are registered to serialization
 0x24240b0	other:consensus	reviewed	registers a request with its log line; users are node/src/consensus/mempool.rs functions
@@ -12,9 +12,9 @@ start	decision	basis	evidence
 0x2674690		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x26a0fe0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x26a18b0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
-0x26a4020		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
-0x26a40c0		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
-0x26a4140		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
+0x26a4020	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x26a40c0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x26a4140	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
 0x26a71c0		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x26a7660		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x26a97a0		linked	drop of the message that 0x27005e0 decodes; no other user
@@ -41,8 +41,8 @@ start	decision	basis	evidence
 0x41fd080		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x41fd130		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x4229080		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
-0x422eac0		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
-0x422ecc0		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
+0x422eac0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
+0x422ecc0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
 0x422fe40		kept	formatting, reading or writing of NodeIp; the net_utils run holds no NodeIp code, so the crate of the type is open
 0x47613c0	library:vendored-crates	reviewed	serde Error::invalid_length with the AlertConfig text folded in; both callers are counted
 0x4783530	transport		returns 0; its address is stored only by the RateBuckets constructor 0x4784130 at +843, so it is a function value written in that constructor
@@ -56,7 +56,7 @@ start	decision	basis	evidence
 0x50dd4f0		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
 0x50dd570		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
 0x50dd610		kept	failure closure of the generic file reader of base; 1 of 11 callers is a transport function
-0x50df4c0		doubtful	foundation: failure closure of the generic file reader or writer of base; no caller is a transport function
+0x50df4c0	other:foundation	reviewed	failure closure of the generic file reader or writer of base; no caller is a transport function; moved to foundation by RE-001-node115-four-list-owner-moves
 0x53caf10		doubtful	consensus: writes signed_actions, broadcaster, broadcaster_nonce; the only path up is 0x5075db0 (signed_action_bundles), then 0x4d6d5c0 (consensus block)
 0x5641e30	library:rust-core	reviewed	drop of a rayon job result: both users are rayon-core job functions and the only other callee is the allocator and one drop
 0x57d1010		kept	Debug or encoding of TcpGreeting or of a type inside it; the net_utils run holds no TcpGreeting code, so the crate of the type is open

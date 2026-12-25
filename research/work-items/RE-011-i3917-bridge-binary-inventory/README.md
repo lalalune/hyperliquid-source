@@ -8,6 +8,13 @@
 - Replaces the count of [RE-011 bridge function inventory](../RE-011-i3917-bridge-function-inventory/README.md), which
   counted registered windows and so could not show a gap.
 
+## After the owner moves
+
+[RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
+The tables and the offline log of this packet are recomputed after it: **424 functions**, 417 raw-equal, 6 equal outside relocation fields
+(compare states of that day). Rows that main registers under bridge without an agreed new owner are now counted here as `undecided`; 21 constant-key field writers are library code, and `0x4da96b0` stays with foundation by ruling.
+The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
+
 ## Result
 
 | | Functions | Bytes |

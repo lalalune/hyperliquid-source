@@ -90,7 +90,9 @@ def text_windows():
     rows = list(index.get('windows', []))
     for shard in index.get('shards', []):
         rows += read_json(shard)['windows']
-    return {w['start']: (w['end'], w['component'], w.get('dependency')) for w in rows
+    sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'))
+    from owner_moves import before  # the owners of the day these records were made
+    return {w['start']: (w['end'], w['component'], w.get('dependency')) for w in before(rows)
             if w['target'] == 'node115' and w['id'] in good}
 
 

@@ -10,27 +10,13 @@ start	owner	dependency
 0x14c3b30	foundation	
 0x14c4d00	foundation	rust-core
 0x14cac50	foundation	rust-alloc
-0x14fcb40	foundation	rust-alloc
 0x1500c10	foundation	
 0x1500d20	foundation	
-0x15016f0	foundation	
-0x1501b80	foundation	
 0x15020f0	foundation	
 0x15024a0	storage	
 0x15027d0	foundation	
-0x1503330	foundation	
-0x1503670	foundation	
-0x15039e0	foundation	
-0x1503d50	foundation	
-0x1504330	foundation	
-0x15047a0	foundation	
-0x1504c10	foundation	
-0x15053f0	foundation	
 0x1508b00	foundation	
 0x150b310	foundation	
-0x150c590	foundation	rust-core
-0x150c670	foundation	vendored-crates
-0x150d950	foundation	vendored-crates
 0x1533e80	foundation	rust-std
 0x1546000	foundation	
 0x1546570	foundation	
@@ -42,7 +28,6 @@ start	owner	dependency
 0x1563d10	foundation	
 0x1570bf0	foundation	
 0x159fca0	foundation	vendored-crates
-0x15ebba0	storage	rust-core
 0x15ed960	foundation	
 0x1609a70	serialization	
 0x1629690	foundation	vendored-crates
@@ -66,19 +51,15 @@ start	owner	dependency
 0x16882a0	foundation	rust-core
 0x1689370	foundation	rust-core
 0x1689420	foundation	rust-core
-0x16c7ba0	foundation	rust-core
 0x16e4b80	foundation	rust-alloc
 0x16eeaa0	evm-rpc	
-0x1740650	foundation	
-0x1740fe0	foundation	rust-core
-0x1742570	foundation	vendored-crates
 0x17b27e0	foundation	vendored-crates
 0x17fbba0	foundation	vendored-crates
 0x18253a0	foundation	vendored-crates
 0x1848ef0	foundation	vendored-crates
 0x1863120	staking	
 0x1871730	action-wire	
-0x1920740	action-wire	vendored-crates
+0x1920740	action-wire	
 0x19b8540	foundation	vendored-crates
 0x19b9640	foundation	vendored-crates
 0x1a6c5e0	staking	
@@ -94,7 +75,7 @@ start	owner	dependency
 0x1ff1fc0	foundation	vendored-crates
 0x200b710	foundation	vendored-crates
 0x20ac350	staking	vendored-crates
-0x212d850	foundation	vendored-crates
+0x212d850	action-wire	
 0x22f3a10	foundation	rust-core
 0x22f4960	foundation	rust-core
 0x230eae0	foundation	rust-core
@@ -141,21 +122,13 @@ start	owner	dependency
 0x2600990	foundation	
 0x262c860	foundation	vendored-crates
 0x262ce10	foundation	vendored-crates
-0x262da70	storage	rust-core
-0x26a3270	foundation	
-0x26a3610	foundation	
-0x26a3930	foundation	
-0x26a3cb0	foundation	
 0x26a7800	foundation	vendored-crates
 0x26ae520	foundation	rust-core
-0x26ae850	storage	rust-core
 0x26b08f0	foundation	rust-core
 0x26def20	foundation	rust-alloc
-0x26e2a40	foundation	vendored-crates
 0x26ead80	foundation	vendored-crates
 0x2781e60	foundation	rust-core
 0x2825260	foundation	rust-core
-0x2872b10	action-wire	
 0x28e7450	action-wire	
 0x2935e30	foundation	vendored-crates
 0x2a02000	foundation	vendored-crates
@@ -174,6 +147,7 @@ start	owner	dependency
 0x2a3f080	info-api	
 0x2a42560	info-api	
 0x2a42a60	info-api	
+0x2a430d0	info-api	
 0x2a436e0	info-api	
 0x2a44610	info-api	
 0x2a46780	info-api	
@@ -192,6 +166,7 @@ start	owner	dependency
 0x2a4ea20	info-api	
 0x2a4f580	info-api	
 0x2a4fc50	consensus	
+0x2a50320	info-api	
 0x2a50930	node-runtime	
 0x2a51460	node-runtime	
 0x2a51d10	info-api	
@@ -199,6 +174,7 @@ start	owner	dependency
 0x2a53630	evm-rpc	
 0x2a53be0	info-api	
 0x2a54310	info-api	
+0x2a55500	info-api	
 0x2a55b20	info-api	
 0x2a56420	info-api	
 0x2a56b40	info-api	
@@ -293,18 +269,11 @@ start	owner	dependency
 0x3979500	foundation	vendored-crates
 0x3989f70	foundation	vendored-crates
 0x39cf110	staking	vendored-crates
-0x3aac140	foundation	vendored-crates
+0x3aac140	action-wire	
 0x3d4f6d0	foundation	vendored-crates
 0x41c6110	foundation	vendored-crates
-0x41d5360	foundation	rust-alloc
-0x422e410	foundation	
-0x422e730	evm	
 0x422ffe0	foundation	vendored-crates
-0x4232440	foundation	rust-core
-0x4232720	foundation	vendored-crates
-0x43034f0	foundation	vendored-crates
 0x466f3b0	foundation	vendored-crates
-0x4689590	action-wire	
 0x46c1870	action-wire	
 0x4753c10	foundation	vendored-crates
 0x4763a50	foundation	vendored-crates
@@ -413,13 +382,6 @@ start	owner	dependency
 0x50dc740	foundation	
 0x50dcaa0	node-runtime	
 0x50dce20	foundation	
-0x50dd6e0	foundation	
-0x50dd9d0	abci	
-0x50ddcc0	foundation	
-0x50de010	abci	
-0x50deb30	abci	
-0x50dee20	node-runtime	
-0x50df110	foundation	
 0x50ed9e0	foundation	rust-core
 0x50f0580	foundation	rust-core
 0x50f0650	foundation	vendored-crates
@@ -433,8 +395,7 @@ start	owner	dependency
 0x525c660	foundation	vendored-crates
 0x525ca70	foundation	vendored-crates
 0x5260b00	node-runtime	
-0x534ee50	action-wire	
-0x53b2db0	consensus	
+0x53b2db0	action-wire	
 0x53d56f0	foundation	rust-core
 0x54283f0	consensus	
 0x54284b0	consensus	
@@ -449,9 +410,7 @@ start	owner	dependency
 0x56a1390	foundation	vendored-crates
 0x56a4940	foundation	vendored-crates
 0x56d4d90	staking	vendored-crates
-0x5740a30	foundation	vendored-crates
-0x5748110	foundation	vendored-crates
-0x575cab0	foundation	vendored-crates
+0x5748110	action-wire	
 0x57ce100	foundation	vendored-crates
 0x57cf860	foundation	vendored-crates
 0x57d1030	abci	
@@ -499,6 +458,7 @@ start	owner	dependency
 0x5a4c620	node-runtime	
 0x5a50170	foundation	rust-core
 0x5a56e20	consensus	
+0x5a628d0	node-runtime	
 0x5a79040	consensus	
 0x5a7f3a0	consensus	
 0x5a81650	node-runtime	

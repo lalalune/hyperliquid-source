@@ -55,7 +55,9 @@ def run(b, review):
     row = lambda rows, a: next((r for r in rows if r['start'] == '%#x' % a), None)  # noqa: E731
     need(row(decisions(broken, reg, review), 0x2b698f0)['basis'] != 'location', 'control: without its Location 0x2b698f0 loses that basis')
     less = {k: v for k, v in review.items() if k != 0x480c6f0}
-    need(row(decisions(b, reg, less), 0x480c6f0)['counted'] == 'no', 'control: without its review line 0x480c6f0 is not counted')
+    old = {**reg, 0x480c6f0: ('foundation', 'vendored-crates')}  # the owner it had when this list was made
+    need(row(decisions(b, old, review), 0x480c6f0)['counted'] == 'yes' and row(decisions(b, old, less), 0x480c6f0)['counted'] == 'no',
+         'control: under its old owner and without its review line 0x480c6f0 is not counted')
     moved = {**reg, 0x4783f20: ('foundation', '')}
     need(row(decisions(b, moved, review), 0x4783f20)['decision'] == 'other:foundation', 'control: another registry owner changes the row')
     broken = copy.copy(b)
