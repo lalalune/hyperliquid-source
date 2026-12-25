@@ -9,8 +9,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-010-node115-agy-action-wire-relocation-fields"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
+import replaced_rows  # noqa: E402
 
 
 class AgyActionWireRelocationFields115Tests(unittest.TestCase):
@@ -61,6 +62,15 @@ class AgyActionWireRelocationFields115Tests(unittest.TestCase):
                     found[w["id"]] = w
 
         self.assertEqual(len(found), len(rec_by_id))
+        # rows that a later packet replaced: the row of this packet is kept in the chain of prior candidates
+        layers = replaced_rows.placed_rows(ROOT, [found[k] for k in rec_by_id], PKT.name)
+        for w in layers:  # a key that the stored row does not have was taken over from the row above it
+            stored = found[w["id"]]
+            while stored["source"]["path"] != w["source"]["path"]:
+                stored = stored["prior_candidate"]
+            self.assertNotIn("relocations", stored)
+            w.pop("relocations", None)
+        found = dict(zip(rec_by_id, layers))
         placed = (PKT / "placed.bin").read_bytes()
         for wid, rec in rec_by_id.items():
             w = found[wid]
