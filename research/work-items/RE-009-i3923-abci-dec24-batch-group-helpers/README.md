@@ -33,13 +33,17 @@ group. The unit layout was missing.
 - The callback stays a call only at 246 bytes, its size in #115. For that `par_extend` must be inlined into it while
   `collect_with_consumer` is not, so the two must lie in different units.
 - The producer, folder and `CollectResult` functions share the unit of the helper; `in_worker` does not.
-- Of 600 unit layouts screened with rustc's partitioner, the first class that meets both conditions matches. The other
-  class splits `par_extend` the same way but keeps the callback in the helper's unit: 1,500 bytes.
+- Of 600 unit layouts screened with rustc's partitioner, only layouts that meet both conditions match. Others split
+  `par_extend` the same way but keep the callback in the helper's unit: 1,500 bytes.
 
 ## Inference and limits
 
 - Names are ours. The contents of batch, action and status are stand-ins with the observed sizes and drop glue.
-- The callback is not claimed here. The probe's has the right size, but 28 instruction lines of its listing differ.
+- Corrected on 2026-12-24: the first version of this packet had rows of 0x80 bytes and prior results without a value.
+  #115 has 0x90-byte rows (see 0x5b16ef0) and a 20-byte user in an accepted prior result. The helpers do not depend on
+  either, so the first version matched as well. Types and closure are now those of
+  `RE-009-i3923-abci-dec24-batch-action-helpers`, where the row code itself is matched.
+- The callback is not claimed here. The probe's has the right size but not the right bytes.
 - The unit count and the ballast modules only move the unit boundary and say nothing about the original.
 - Component `abci`, as for the callbacks and drops. No gate changes.
 
