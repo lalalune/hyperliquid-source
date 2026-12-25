@@ -48,6 +48,7 @@ pub mod multi_sig_users;
 mod modify;
 pub mod node115_replay;
 pub mod nv_state;
+pub mod l1_action_body;
 #[cfg(unix)]
 pub mod offline;
 pub mod open_orders;

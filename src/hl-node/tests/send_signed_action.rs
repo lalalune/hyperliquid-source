@@ -123,14 +123,44 @@ fn actions_without_a_reconstructed_signer_or_body_stop_unsigned() {
             "hl-node: send-signed-action usdSend: its signer arm in 0x36c5350 is not reconstructed; nothing was signed or sent\n",
         ),
         (
-            r#"{"type":"cancel","cancels":[{"a":0,"o":1}]}"#,
-            "hl-node: send-signed-action cancel: its MessagePack body is not built from JSON in this reconstruction; nothing was signed or sent\n",
+            r#"{"type":"evmRawTx","data":"0x00"}"#,
+            "hl-node: send-signed-action evmRawTx: its MessagePack body is not built from JSON in this reconstruction; nothing was signed or sent\n",
         ),
     ] {
         let out = run(&["--chain", "Testnet", "--key", &key, "send-signed-action", json]);
         assert_eq!(out.status.code(), Some(3), "{out:?}");
         assert!(out.stdout.is_empty());
         assert_eq!(std::str::from_utf8(&out.stderr).unwrap(), line);
+    }
+}
+
+/// Covered L1 payloads (RE-012-i11358-send-signed-l1-bodies): the body is
+/// the named MessagePack of the parsed action, checked by recovery.
+#[test]
+fn covered_l1_payloads_are_signed_and_not_sent() {
+    let curve = &verification_primitives().curve;
+    let key = test_key("l1 bodies");
+    let signer = hl_node::wallet::load_wallet(Some(&key));
+    for (name, chain) in [("Testnet", ChainSelector::Testnet), ("Mainnet", ChainSelector::Mainnet)] {
+        for json in [
+            r#"{"type":"cancel","cancels":[{"a":0,"o":1}]}"#,
+            r#"{"type":"order","orders":[{"a":3,"b":true,"p":"20.1","s":"1.5","r":false,"t":{"limit":{"tif":"Gtc"}}}],"grouping":"na"}"#,
+            r#"{"type":"updateLeverage","asset":4,"isCross":true,"leverage":10}"#,
+            r#"{"type":"scheduleCancel"}"#,
+        ] {
+            let out = run(&["--chain", name, "--key", &key, "send-signed-action", json]);
+            let stop = stop_of(&out);
+            assert_eq!(stop.signer, signer);
+            let action = hl_node::send_signed::parse_action(json);
+            assert_eq!(stop.action, json[9..].split('"').next().unwrap());
+            let body = hl_node::l1_action_body::encode(&action).unwrap();
+            let context = ActionContext { chain, nonce: stop.nonce, vault_address: None, expires_after: stop.expires_after };
+            assert!(stop.expires_after.is_some());
+            assert_eq!(context.recover_l1_signer(curve, &body, &stop.record), Ok(signer), "{name} {json}");
+            // Control: the unit body of noop does not recover to the signer.
+            let noop = unit_body(0).unwrap();
+            assert_ne!(context.recover_l1_signer(curve, &noop, &stop.record), Ok(signer));
+        }
     }
 }
 

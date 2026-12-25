@@ -1,0 +1,157 @@
+# RE-012-i11358-send-signed-l1-bodies offline log (2026-12-25T11:19:19Z)
+# base 8bf77d974e; rustc rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies/check.py
+18 covered indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 for each; 36 changed table bytes are each reported once
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- l1_action_body send_signed approve_agent change_validator_profile send_slack_alert
+running 48 tests
+test approve_agent::tests::mainnet_signs_for_arbitrum_and_every_other_chain_for_arbitrum_sepolia ... ok
+test approve_agent::tests::the_case_writes_approve_agent_with_the_publisher_name ... ok
+test approve_agent::tests::publisher_lines_follow_the_two_templates ... ok
+test approve_agent::tests::the_draw_rejects_zero_and_out_of_range_scalars ... ok
+test change_validator_profile::tests::the_action_is_cvalidator_change_profile ... ok
+test change_validator_profile::tests::arguments_map_to_the_fields ... ok
+test l1_action_body::tests::uncovered_payloads_stay_unsigned ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test l1_action_body::tests::a_nonzero_leverage_keeps_the_target_layout ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test change_validator_profile::tests::index_17_takes_the_l1_route_with_an_expiry ... ok
+test l1_action_body::tests::user_json_takes_the_target_field_order_and_forms ... ok
+test change_validator_profile::tests::the_node_ip_path_is_refused_before_signing ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test send_slack_alert::tests::an_undecodable_ack_list_reports_once_through_the_reentrant_sink ... ok
+test send_slack_alert::tests::an_unmapped_default_write_failure_is_refused_and_stops_the_initializer ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_reports_at_load_and_again_in_the_handler ... ok
+test send_slack_alert::tests::a_grounded_default_write_failure_panics_at_the_initializer_line ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test send_slack_alert::tests::default_bytes_follow_the_writer_branches ... ok
+test send_slack_alert::tests::an_undecodable_ignore_list_still_lets_the_ack_default_be_written ... ok
+test send_slack_alert::tests::decodable_ack_lists_are_silent_and_bad_ack_records_are_reported ... ok
+test send_slack_alert::tests::decodable_ignore_lists_stay_silent_whether_or_not_a_rule_matches ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test send_slack_alert::tests::handler_strings_follow_templates_0x4399ba_and_0x431560 ... ok
+test send_slack_alert::tests::local_with_default_trackers_is_silent_and_sleeps_five_seconds ... ok
+test send_slack_alert::tests::configured_chains_are_refused_before_reading ... ok
+test send_slack_alert::tests::move_and_runner_texts_are_grounded_only_for_this_tracker ... ok
+test send_slack_alert::tests::report_lines_follow_templates_0x448a8e_0x448b05_and_0x448b64 ... ok
+test send_slack_alert::tests::missing_trackers_get_the_default_in_initializer_order_then_stay_silent ... ok
+test send_slack_alert::tests::quoted_runner_texts_are_grounded_only_when_they_reparse ... ok
+test send_slack_alert::tests::long_messages_are_limited_to_ten_thousand_bytes ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+test send_slack_alert::tests::the_matcher_needs_a_strictly_later_cutoff_and_every_fragment ... ok
+test approve_agent::tests::digest_follows_the_typed_data_of_the_wrapper ... ok
+test send_slack_alert::tests::ignore_records_accept_map_and_sequence_forms_and_reject_bad_fields ... ok
+test send_slack_alert::tests::the_panic_report_follows_the_std_hook_and_note ... ok
+test send_slack_alert::tests::tracker_paths_follow_template_0x43ec01 ... ok
+test send_slack_alert::tests::the_third_report_prints_only_the_lazy_mutex_line ... ok
+test send_slack_alert::tests::reports_made_before_the_ack_panic_are_printed_first ... ok
+test change_validator_profile::tests::the_signature_recovers_to_the_wallet_over_the_l1_digest ... ok
+test approve_agent::tests::requests_recover_to_the_wallet_and_pass_the_arm_checks ... ok
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 426 filtered out; finished in 0.09s
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_signed_action
+running 4 tests
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test covered_l1_payloads_are_signed_and_not_sent ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test approve_non_expiring_agent
+running 2 tests
+test missing_key_or_extra_argument_fails_before_a_key_is_drawn ... ok
+test agent_is_drawn_signed_for_its_chain_and_not_sent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test change_validator_profile
+running 3 tests
+test node_ip_path_is_refused_without_signing ... ok
+test missing_key_or_bad_argument_fails_before_signing ... ok
+test profile_change_is_signed_on_the_l1_route_and_not_sent ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_slack_alert
+running 11 tests
+test a_failed_move_below_a_quoted_home_names_the_quoted_command ... ok
+test a_failed_publishing_move_panics_with_the_wrapped_shell_command ... ok
+test an_unwritable_cham_dir_panics_at_the_ignore_tracker_line_and_exits_101 ... ok
+test configured_chains_are_refused_at_once ... ok
+test a_directory_in_place_of_a_tracker_is_not_a_regular_file ... ok
+test local_with_decodable_acknowledgements_is_silent ... ok
+test local_with_default_trackers_is_silent_for_five_seconds ... ok
+test a_quoted_home_publishes_the_default_trackers ... ok
+test a_matching_ignore_rule_is_as_silent_as_a_miss ... ok
+test a_fresh_home_gets_both_default_trackers_and_stays_silent ... ok
+test undecodable_trackers_print_the_reentrant_reports_and_still_succeed ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.07s
+exit 0
+# Source mutants of src/hl-node/src/l1_action_body.rs, each run with --lib -- l1_action_body:
+== M1: 'rmp_serde::to_vec_named(&action)' -> 'rmp_serde::to_vec(&action)'
+exit 101
+thread 'l1_action_body::tests::a_nonzero_leverage_keeps_the_target_layout' (1812844) panicked at src/l1_action_body.rs:327:9:
+thread 'l1_action_body::tests::user_json_takes_the_target_field_order_and_forms' (1812847) panicked at src/l1_action_body.rs:338:9:
+thread 'l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows' (1812845) panicked at src/l1_action_body.rs:303:13:
+== M2: '            f: a.f,' -> '            f: true,'
+exit 101
+thread 'l1_action_body::tests::user_json_takes_the_target_field_order_and_forms' (1813167) panicked at src/l1_action_body.rs:340:9:
+thread 'l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows' (1813165) panicked at src/l1_action_body.rs:303:13:
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 470 filtered out; finished in 0.01s
+== M3: '        limit_px: o.limit_px,' -> '        limit_px: o.sz,'
+exit 101
+thread 'l1_action_body::tests::user_json_takes_the_target_field_order_and_forms' (1813485) panicked at src/l1_action_body.rs:338:9:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 470 filtered out; finished in 0.02s
+== M4: '            weight: w::types::Units(a.weight.0),' -> '            weight: w::types::Units(a.weight.0 + 1),'
+exit 101
+thread 'l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows' (1813850) panicked at src/l1_action_body.rs:303:13:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 470 filtered out; finished in 0.02s
+== M5: '        r::types::GroupingSerde::Na => w::types::GroupingSerde::Na,' -> '        r::types::GroupingSerde::Na => w::types::GroupingSerde::NormalTpsl,'
+exit 101
+thread 'l1_action_body::tests::user_json_takes_the_target_field_order_and_forms' (1814371) panicked at src/l1_action_body.rs:338:9:
+thread 'l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows' (1814369) panicked at src/l1_action_body.rs:303:13:
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 470 filtered out; finished in 0.01s
+
+# Rerun after rebase onto 92d195d997 (2026-12-25T17:56:11Z)
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies/check.py
+18 covered indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 for each; 36 changed table bytes are each reported once
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- l1_action_body send_signed
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test l1_action_body::tests::uncovered_payloads_stay_unsigned ... ok
+test l1_action_body::tests::a_nonzero_leverage_keeps_the_target_layout ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test l1_action_body::tests::user_json_takes_the_target_field_order_and_forms ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+test l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 504 filtered out; finished in 0.14s
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_signed_action
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test covered_l1_payloads_are_signed_and_not_sent ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+exit 0
+
+# Rerun after rebase onto 88012d98fd (2026-12-25T18:06:58Z)
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies/check.py
+18 covered indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 for each; 36 changed table bytes are each reported once
+exit 0
+$ CARGO_HOME=$(mktemp -d) CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+163 test binaries: 1286 passed; 0 failed
+exit 0
