@@ -794,7 +794,9 @@ class Machine:
         elif op in ("rol", "ror", "rcl", "rcr"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            if count:  # masked count 0: destination and flags unchanged
+            if not count:  # flags stay; a 32-bit register's upper half clears
+                self.put(row.a, width, value)
+            else:
                 bits = 8 * width
                 if op in ("rol", "ror"):
                     n = count % bits
@@ -914,7 +916,8 @@ class Machine:
                 self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
-            # masked count 0: destination and flags unchanged
+            else:  # flags stay; a 32-bit register's upper half clears
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

@@ -1,14 +1,12 @@
 """Group-3 imul/idiv, group-2 rotates and shift count 0 (#115).
 
-Both evaluators rejected F6/F7 /5 (imul r/m) and /7 (idiv r/m), and a
-masked shift/rotate count of 0 wrote the width-truncated result back,
-clearing the upper half of a 32-bit register.  order_band_gates also
-rejected rol/ror/rcl/rcr (reg fields 0-3) and the D2 byte-shift-by-CL
-form, and its shld/shrd count 0 wrote back too.  Hardware: one-operand
+Both evaluators rejected F6/F7 /5 (imul r/m) and /7 (idiv r/m).
+order_band_gates also rejected rol/ror/rcl/rcr (reg fields 0-3) and the
+D2 byte-shift-by-CL form.  Hardware: one-operand
 imul writes the full signed product to DX:AX (AX for byte), idiv
 truncates toward zero with the remainder taking the dividend's sign,
-rotates through CF run on a bits+1 ring, and count 0 changes neither
-the operand nor flags.
+rotates through CF run on a bits+1 ring, and count 0 keeps
+the flags but still clears the upper half of a 32-bit register.
 """
 import importlib.util
 import pathlib
@@ -89,22 +87,22 @@ class Group3AndShiftTest(unittest.TestCase):
             self.assertEqual((row.op, row.width, m.regs[mod.RAX]),
                              ("rol", 1, 0x1234000000000003))
 
-    def test_shift_count_zero_writes_nothing(self):
+    def test_shift_count_zero_keeps_flags_clears_upper_half(self):
         for mod in MODULES:
-            # shl eax, cl with cl=32 masks to 0: rax and flags unchanged
+            # shl eax, cl with cl=32 masks to 0: flags kept
             m, _ = run(mod, [0xD3, 0xE0], rax=0x123456789ABCDEF0, rcx=32, cf=True)
-            self.assertEqual(m.regs[mod.RAX], 0x123456789ABCDEF0)
+            self.assertEqual(m.regs[mod.RAX], 0x9ABCDEF0)
             self.assertTrue(m.cf and m.zf and m.sf and m.pf)
             # rol eax, cl with cl=0: same
             m, _ = run(mod, [0xD3, 0xC0], rax=0x123456789ABCDEF0, rcx=0, cf=True)
-            self.assertEqual(m.regs[mod.RAX], 0x123456789ABCDEF0)
+            self.assertEqual(m.regs[mod.RAX], 0x9ABCDEF0)
             self.assertTrue(m.cf)
-        # shld eax, ebx, 0 in order_band_gates: rax and flags unchanged
+        # shld eax, ebx, 0 in order_band_gates: flags kept
         mod = MODULES[1]
         m, row = run(mod, [0x0F, 0xA4, 0xD8, 0x00],
                      rax=0x123456789ABCDEF0, rbx=0xFFFFFFFF, cf=True)
         self.assertEqual(row.op, "shld")
-        self.assertEqual(m.regs[mod.RAX], 0x123456789ABCDEF0)
+        self.assertEqual(m.regs[mod.RAX], 0x9ABCDEF0)
         self.assertTrue(m.cf and m.zf and m.sf and m.pf)
 
 
