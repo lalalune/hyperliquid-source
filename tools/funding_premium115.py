@@ -551,6 +551,9 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shld", rm, ("r", reg), width, target=value)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
         if two == 0xAC:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -1013,7 +1016,7 @@ class Machine:
             self.put(row.a, width, count)
         elif op in ("shld", "shrd", "shrdi"):
             bits = 8 * width
-            count = (self.regs[RCX] if op == "shrd" else row.target) & (63 if width == 8 else 31)
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
                 high, low = self.get(row.a, width), self.get(row.b, width)
                 if op == "shld":
