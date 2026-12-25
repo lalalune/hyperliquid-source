@@ -1,0 +1,17 @@
+[workspace]
+members = ["base", "l1", "cons", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.base]
+codegen-units = 256
+
+[profile.release.package.l1]
+codegen-units = 256
+
+[profile.release.package.cons]
+codegen-units = 256

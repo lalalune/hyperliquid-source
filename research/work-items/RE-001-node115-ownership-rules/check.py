@@ -15,6 +15,7 @@ FIVE = {'foundation', 'assets', 'vaults', 'l1-shared', 'staking'}
 PEER = {'transport', 'bridge', 'fees', 'action-wire'}
 CORE = 'foundation/rust-core'
 LINE = re.compile(r'\b((?:base|db|evm_rpc|global_constants|info_server|l1|net_utils|node)/src/[\w/]+\.rs):(\d+)')
+NAMED = re.compile(r'(?:derive text names|reader or writer of|field names of|passes the type name) (\w+)')
 UTILITY = re.compile(r'base/|global_constants/|l1/src/qtys/|l1/src/asset/')
 GLUE_ARGS = {'rdx', 'rcx', 'r8', 'r9'}  # a pointer may come with its length or vtable in rsi
 
@@ -24,10 +25,11 @@ def table(name, folder=HERE):
         return list(csv.DictReader(fh, delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
-def check_tables(rows, travel, types, ruled):
+def check_tables(rows, travel, types, ruled, answers=()):
     """Errors in the tables themselves: the rules say what each kind of row may do."""
     bad = []
     seen = set()
+    decided = {t['type']: t['owner'] for t in types}
     for r in rows:
         a, old, new = r['address'], r['owner_on_main'], r['owner_under_rules']
         if a in seen:
@@ -46,6 +48,9 @@ def check_tables(rows, travel, types, ruled):
         touches = {old.split('/')[0], new.split('/')[0]} & PEER
         if want in ('claim', 'retag', 'move') and bool(touches) != (r['scope'] == 'peer'):
             bad.append(f'{a}: scope is wrong')
+        named = NAMED.search(r['evidence'])
+        if r['rule'] == 'R1' and named and decided.get(named[1], new) != new:
+            bad.append(f'{a}: {named[1]} belongs to {decided[named[1]]}')
         if r['rule'] == 'R5a':
             lines = [(p, int(n)) for p, n in LINE.findall(r['evidence'])]
             if not lines or any(x in travel for x in lines):
@@ -55,8 +60,24 @@ def check_tables(rows, travel, types, ruled):
             bad.append(f'{path}:{line}: not a utility file')
         if travel[path, line]['reason'] == 'measured' and (int(travel[path, line]['other_components']) < 2 or int(travel[path, line]['component_sets']) < 3):
             bad.append(f'{path}:{line}: below the limits of the measured rule')
+    by = {r['address']: r for r in rows}
+    seen = set()
+    for r in answers:
+        a, new = r['address'], r['owner_under_rules']
+        if a in seen:
+            bad.append(f'{a}: answered twice')
+        seen.add(a)
+        if r['answer'] != ('agree' if new == r['proposed'] else 'no'):
+            bad.append(f'{a}: the answer is not {r["answer"]}')
+        if r['strength'] == 'weak' or r['rule'] not in ('R1', 'R2', 'R3'):
+            bad.append(f'{a}: {r["rule"]}, {r["strength"]} is no answer')
+        if a in by and any(by[a][k] != r[k] for k in ('owner_on_main', 'owner_under_rules', 'rule', 'strength', 'body')):
+            bad.append(f'{a}: effects.tsv says something else')
     owners = {r['type']: r for r in ruled}
     for t in types:
+        listed = owners[t['type']]['owner'] == 'component:' + t['owner']
+        if listed != (t['published'] != 'no'):
+            bad.append(f'{t["type"]}: published is not {t["published"]}')
         if t['published'] == 'yes':
             o = owners[t['type']]
             if o['owner'] != 'component:' + t['owner'] or (o['basis'] == 'reviewed') != (t['strength'] == 'strong'):
@@ -146,7 +167,7 @@ def glue_error(md, body, va):
     return f'{stores} stores through a pointer' if stores > 12 else ''
 
 
-def check_target(rows, travel):
+def check_target(rows, travel, answers=()):
     with open(TARGET, 'rb') as fh:
         digest = hashlib.file_digest(fh, 'sha256').hexdigest()
     if digest != SHA:
@@ -159,6 +180,9 @@ def check_target(rows, travel):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     done = collections.Counter()
+    # A library answer has to pass the same body test as the row of effects.tsv would.
+    library = {CORE: 'drop glue by the body', 'foundation/vendored-crates': 'one-key field writer'}
+    rows = list(rows) + [dict(r, evidence=library[r['owner_under_rules']] if r['rule'] == 'R2' else '') for r in answers]
     for r in rows:
         va, n = int(r['address'], 16), int(r['bytes'])
         body = image.read(va, n)
@@ -195,12 +219,15 @@ def totals(rows):
 def main():
     rows = table('effects.tsv')
     travel = {(r['file'], int(r['line'])): r for r in table('travelling-lines.tsv')}
-    bad = check_tables(rows, travel, table('types.tsv'), table('type-owners.tsv', HERE.parent / 'RE-001-node115-function-owners'))
-    print(f'rows {len(rows)}, travelling lines {len(travel)}')
+    answers = table('answers.tsv')
+    bad = check_tables(rows, travel, table('types.tsv'), table('type-owners.tsv', HERE.parent / 'RE-001-node115-function-owners'), answers)
+    print(f'rows {len(rows)}, travelling lines {len(travel)}, answers {len(answers)}')
+    for k, n in sorted(collections.Counter((r['round'], r['answer'], r['strength']) for r in answers).items()):
+        print(f'  round {k[0]} {k[1]:5} {k[2]:8} {n:4}')
     for k, (n, z) in sorted(totals(rows).items()):
         print(f'  scope {k[0]:5} {k[1]:9} {n:5} functions {z:9} B')
     if '--target' in sys.argv:
-        bad += check_target(rows, travel)
+        bad += check_target(rows, travel, answers)
     for b in bad[:40]:
         print('ERROR', b)
     print('errors', len(bad))
