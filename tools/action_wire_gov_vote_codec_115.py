@@ -309,6 +309,15 @@ def decode(image, va):
             if w:
                 v = u64(sx(v, 32))
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
+    elif not two and op in (0xa0, 0xa1, 0xa2, 0xa3):
+        # MOV moffs: an 8-byte absolute address, no ModRM.  A0/A2 are
+        # the byte forms whatever 66h/REX.W say; A1/A3 follow operand
+        # size.  Flags are untouched, as for every MOV form; an F3h
+        # prefix already failed closed above.
+        addr = imm(8)
+        kw['size'] = 1 if not op & 1 else size
+        kw.update(op='mov', reg=0, rm=('mem', None, None, 1, addr, False),
+                  ext='to_rm' if op & 2 else 'to_reg')
     elif two and op in (0x0fb6, 0x0fb7):
         reg, rm, _ = modrm()
         if op == 0x0fb6 and not rex and rm[0] == 'reg' and rm[1] >= 4:
