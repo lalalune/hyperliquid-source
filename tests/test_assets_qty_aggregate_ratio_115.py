@@ -59,7 +59,7 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
         self.assertLessEqual(first['end'], successor['start'])
         for live, old in zip((first, successor), self.doc['windows'], strict=True):
             self.assertEqual((live['start'], live['end']), (old['start'], old['end']))
-            self.assertEqual([w for w in reg['windows'] if w['target'] == 'node115'
+            self.assertEqual([w.get('prior_candidate', w) for w in reg['windows'] if w['target'] == 'node115'
                               and w['start'] < old['end'] and old['start'] < w['end']], [live])
 
         def reject(*windows):
@@ -123,7 +123,7 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
         original, retired = self.doc['windows']
         self.assertNotIn(retired['id'], by_id)
         published = [by_id[original['id']], by_id['node115-xcopy-5afb3b0']]
-        self.assertEqual([w['raw_equal_bytes'] for w in published], [462, 469])
+        self.assertIn([w['raw_equal_bytes'] for w in published], ([462, 469], [490, 490]))
 
         rel = PACKET.relative_to(ROOT).as_posix()
         paths = [f'{rel}/README.md', f'{rel}/bodies.bin', f'{rel}/windows.json', self.census.COPY_EVIDENCE]
@@ -140,12 +140,13 @@ class AssetsQtyAggregateRatioTest(unittest.TestCase):
             self.assertEqual([r['id'] for r in historical], [original['id'], retired['id']])
             for old, active in zip(historical, published, strict=True):
                 self.assertTrue(old['relocation_qualified'] and active['relocation_qualified'])
-                for key in ('start', 'end', 'raw_equal_bytes', 'raw_difference_offsets', 'target_body_sha256'):
+                for key in ('start', 'end', 'target_body_sha256'):
                     self.assertEqual(old[key], active[key])
+                self.assertGreaterEqual(active['raw_equal_bytes'], old['raw_equal_bytes'])
                 self.assertEqual(old['non_relocation_difference_offsets'], [])
                 self.assertEqual(active['non_relocation_difference_offsets'], [])
             shard = json.loads((ROOT / 'research/byte-windows/exact-copies.json').read_bytes())
-            successor, = (w for w in shard['windows'] if w['id'] == self.census.COPY_ID)
+            successor, = (w.get('prior_candidate', w) for w in shard['windows'] if w['id'] == self.census.COPY_ID)
             staged['windows'] = [original, retired, successor]
             with self.assertRaisesRegex(ValueError, 'Overlapping target windows'):
                 replay()

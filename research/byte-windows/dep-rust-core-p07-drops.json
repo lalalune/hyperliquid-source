@@ -318,22 +318,41 @@
       "end": 74303863,
       "target_body_sha256": "205ed71d91b399cd934057317363587be44515317eeb6418578f2e5e151b8929",
       "source": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4321,
+        "offset": 773248,
         "length": 199,
-        "body_sha256": "ebd2591ca9ba5e127d1a3b2522312d870f78955dfb8fee202c1049f37ca38dd0"
+        "body_sha256": "205ed71d91b399cd934057317363587be44515317eeb6418578f2e5e151b8929"
       },
       "source_kind": "first-party clean-room rebuild, rustc 1.95.0 compiler object",
       "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
-      "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p07drop-46dc8b0",
+        "label": "assets Debug text of a signed USDC perp notional: <&UsdcNtli as Debug>::fmt, UsdcNtli(value, Perp) (same source as the Ntli Debug of RE-004-i3908-p02a-small-readers) (0x46dc8b0)",
+        "component": "assets",
+        "target": "node115",
+        "start": 74303664,
+        "end": 74303863,
+        "target_body_sha256": "205ed71d91b399cd934057317363587be44515317eeb6418578f2e5e151b8929",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 4321,
+          "length": 199,
+          "body_sha256": "ebd2591ca9ba5e127d1a3b2522312d870f78955dfb8fee202c1049f37ca38dd0"
+        },
+        "source_kind": "first-party clean-room rebuild, rustc 1.95.0 compiler object",
+        "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body",
+        "evidence": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
