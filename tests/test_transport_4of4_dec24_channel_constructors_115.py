@@ -17,8 +17,11 @@ class ChannelConstructors(unittest.TestCase):
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob('*') if p.is_file() and '__pycache__' not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {'MANIFEST.sha256'})
 
-    def test_no_llvm_option(self):
-        self.assertNotIn('llvm-args', (PACKET / 'verify.py').read_text())
+    def test_no_llvm_option_and_no_edited_tokio(self):
+        text = (PACKET / 'verify.py').read_text()
+        self.assertNotIn('llvm-args', text)
+        self.assertNotIn('.replace(', text)
+        self.assertIn("VENDOR / 'tokio-1.53.1/src/lib.rs'", text)
 
     @unittest.skipUnless((ROOT / 'artifacts/node/115/hl-node').exists(), 'node #115 binary required')
     def test_records_equal_the_node_and_controls_are_rejected(self):

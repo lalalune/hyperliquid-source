@@ -14,7 +14,7 @@
 
 ## Bounded Question
 
-What are the exact binary semantics, external targets, callers, and independent clean-room Rust 1.95.0 reconstruction of the sole remaining uncovered `"USDC"` token-name FDE in node #115 (`0x421b2e0..0x421b42b`, `331 B`, FDE index `75798`, `CIE 0xca73f8`, `LSDA = None`)?
+What are the exact binary semantics, external targets, callers, and independent clean-room Rust 1.95.0 reconstruction of the sole remaining uncovered `"USDC"` token-name FDE in node #115 (`0x421b2e0..0x421b42b`, `331 B`, FDE index `75798`, `CIE 0xca6ed8`, `LSDA = None`)?
 
 ## Observations (Target Binary)
 
