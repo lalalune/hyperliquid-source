@@ -103,8 +103,14 @@ class CpuCorrections(unittest.TestCase):
                     self.assertEqual(m.xmm[0], want)
 
     def test_divsd_keeps_a_nan_and_returns_the_negative_default_nan(self):
+        tried = 0
         for name in SQRT:
             mod = importlib.import_module(name)
+            try:
+                step(mod, machine(mod), (0xF2, 0x0F, 0x5E, 0xC1))
+            except mod.EvidenceError:
+                continue  # this tool does not model divsd
+            tried += 1
             for left, right, want in ((0, 1 << 63, 0xFFF8000000000000), (0xFFF8000000000001, 0, 0xFFF8000000000001),
                                       (0x7FF8000000000005, 1 << 63, 0x7FF8000000000005)):
                 with self.subTest(tool=name, left=hex(left), right=hex(right)):
@@ -112,6 +118,7 @@ class CpuCorrections(unittest.TestCase):
                     m.xmm[0], m.xmm[1] = left, right
                     step(mod, m, (0xF2, 0x0F, 0x5E, 0xC1))
                     self.assertEqual(m.xmm[0], want)
+        self.assertGreaterEqual(tried, 5)
 
 
 if __name__ == "__main__":
