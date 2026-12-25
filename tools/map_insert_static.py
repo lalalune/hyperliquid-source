@@ -211,14 +211,28 @@ def _relocations(data):
 
 def _dynsym_names(data):
     secs = sections(data)
-    sym = next(s for s in secs if s['name'] == '.dynsym')
-    strs = next(s for s in secs if s['name'] == '.dynstr')
+    ds_idx = next((i for i, s in enumerate(secs) if s['name'] == '.dynsym'), None)
+    if ds_idx is None:
+        raise ValueError('missing .dynsym section')
+    sym = secs[ds_idx]
+    shoff = struct.unpack_from('<Q', data, 40)[0]
+    entsize = struct.unpack_from('<H', data, 58)[0]
+    sh_link = struct.unpack_from('<I', data, shoff + ds_idx * entsize + 40)[0]
+    if sh_link >= len(secs) or secs[sh_link]['type'] != 3:
+        raise ValueError(f'invalid .dynsym sh_link {sh_link}')
+    strs = secs[sh_link]
+    str_end = strs['offset'] + strs['size']
     names = {}
-    for i, off in enumerate(range(sym['offset'],
-                                  sym['offset'] + sym['size'], 24)):
+    for i in range(sym['size'] // 24):
+        off = sym['offset'] + i * 24
         noff = struct.unpack_from('<I', data, off)[0]
-        end = data.index(b'\x00', strs['offset'] + noff)
-        names[i] = data[strs['offset'] + noff:end].decode()
+        if noff >= strs['size']:
+            raise ValueError(f'dynsym name offset {noff} outside string table')
+        base = strs['offset'] + noff
+        end = data.find(b'\x00', base, str_end)
+        if end < 0:
+            raise ValueError('unterminated dynsym name in string table')
+        names[i] = data[base:end].decode()
     return names
 
 
