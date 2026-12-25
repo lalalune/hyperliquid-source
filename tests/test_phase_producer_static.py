@@ -224,5 +224,48 @@ class CheckExactTests(unittest.TestCase):
             mod.check(False, "checked fact")
 
 
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before mkdir or any output write, and the
+        # binary bytes stay untouched.
+        import importlib.util
+        import os
+        import sys
+        import tempfile
+        from pathlib import Path
+        root_dir = Path(__file__).resolve().parents[1]
+        sys.path[:0] = [str(root_dir), str(root_dir / 'tools')]
+        spec = importlib.util.spec_from_file_location(
+            'phase_producer_static_alias_subject',
+            root_dir / 'tools' / 'phase_producer_static.py')
+        subject = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(subject)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject._refuse_output_alias(
+                        binary, output, ('records.json',))
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+
+
 if __name__ == '__main__':
     unittest.main()
