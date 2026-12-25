@@ -303,7 +303,7 @@ def decode_one(code, i, va):
         i += 1
         sse = {(0x10, False): 'movups', (0x10, True): 'movupd', (0x28, False): 'movaps', (0x28, True): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
-            if rep and not p66 and b2 in (0x28, 0x29):
+            if rep and b2 in (0x28, 0x29):
                 raise EvidenceError(f'{va:#x}: rep-prefixed movaps/movapd')
             reg, rm = modrm(64 if rep else 128, True)
             name = 'movsd' if rep == 'f2' else sse[b2 & 0xfe, p66]

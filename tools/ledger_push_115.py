@@ -305,7 +305,7 @@ def decode_one(code, i, va):
         if b2 == 0x0b:
             return done('ud2', ())
         if b2 in (0x10, 0x11, 0x28, 0x29):
-            if rep and not p66 and b2 in (0x28, 0x29):
+            if rep and b2 in (0x28, 0x29):
                 raise EvidenceError(f'{va:#x}: rep-prefixed movaps/movapd')
             # F3 0F 10/11 is movss (4-byte scalar single), F2 0F 10/11 movsd.
             movss = rep == 'f3' and b2 in (0x10, 0x11)
