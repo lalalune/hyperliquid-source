@@ -1,0 +1,35 @@
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x55c2db0..0x55c3676 2246 B, 2133 raw-equal, 140 relocation bytes, _ZN2l17genesis7genesis17hf78e79a4b8155acbE
+symbol 0x421dc00 _ZN2l15state10event_hash17h391132a9041da42eE
+symbol 0x4ef4560 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hashE
+symbol 0x4eff000 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4findE
+symbol 0x51dcbd0 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he8b02c3c4cb9f83cE
+symbol 0x55c2db0 _ZN2l17genesis7genesis17hf78e79a4b8155acbE
+symbol 0x5620de0 .text._ZN4core3ptr82drop_in_place$LT$l1..small_map..IntoIter$LT$$u5b$u8$u3b$$u20$20$u5d$$C$u64$GT$$GT$17h12ceae5b345516a3E
+symbol 0x5631820 .text._ZN4core3ptr37drop_in_place$LT$l1..state..Event$GT$17hb515c4d4bb105e67E
+symbol 0x5643b50 .text._ZN4core3ptr79drop_in_place$LT$l1..small_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$u64$GT$$GT$17h690428dd2b352631E
+symbol 0x582c250 _ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_defaultE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+symbol 0x64df508 memcpy
+symbol 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+symbol 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+symbol 0x64e5050 _ZN2l15state10token_name17h8af9d69875c89514E
+symbol 0x64e7cc0 _ZN2l15state14ledger_genesis17hd20dc17dbfc424f4E
+symbol 0x64ebc18 _ZN2l17genesis3Log4send17h0b58a5aa3daa6684E
+constants compared: 7
+PASS: 1 FDEs, 2246 B compared, 2133 raw-equal, 140 relocation bytes, 0 other differences
