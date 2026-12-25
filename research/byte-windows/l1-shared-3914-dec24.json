@@ -297,6 +297,89 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-order-effects-reprice-3d97650",
+   "label": "Order effect list: set an order's price or drop its unflagged entries, retain_mut (0x3d97650)",
+   "component": "exchange",
+   "target": "node115",
+   "start": 64583248,
+   "end": 64583820,
+   "target_body_sha256": "34ad9e96cb411cb679c04484e9f8bdfd62c212b5fbbbfe77df1e30e61a7d0368",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-order-effects/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 572,
+    "body_sha256": "7114801057c8a23968c143e87109d0d71f859f25e80ff07a46bf9c863a6faf4e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-order-effects/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-order-effects/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-order-effect-drop-3d84b60",
+   "label": "core drop_in_place of an order effect list entry (0x3d84b60)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 64506720,
+   "end": 64507765,
+   "target_body_sha256": "24c9c3be765ba7135d94dcb829c7a8a699bb5915e6b2feeb4b87a01c802e4aa1",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-order-effects/bodies.bin",
+    "encoding": "binary",
+    "offset": 572,
+    "length": 1045,
+    "body_sha256": "d7eb5d21a0615d1b1a201730aa008999e5419588436a45020eedf3926300d71e"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO drop glue of clean-room types",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-order-effects/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-order-effects/windows.json",
+    "pointer": [
+     "windows",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-perp-books-seed-3f81d30",
+   "label": "serde seed reader of a perp dex's books over StrRead (0x3f81d30)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 66592048,
+   "end": 66592783,
+   "target_body_sha256": "28e4170bc11086f27ae9604a0ca890fe7f308237799f80e6bb0e46a894fb7cd4",
+   "source": {
+    "path": "research/work-items/RE-001-i3914-perp-books-seed/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 735,
+    "body_sha256": "6b7fb6b96318d3d3892ea5ad840a307c4e1b2dcefb73230c172f9e3157691188"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO, serde_json 1.0.152, clean-room types",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "evidence": "research/work-items/RE-001-i3914-perp-books-seed/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3914-perp-books-seed/windows.json",
+    "pointer": [
+     "windows",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "vendored-crates"
   }
  ]
 }
