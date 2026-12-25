@@ -443,6 +443,8 @@ def decode(read, va):
             return finish("nop")
         if two == 0x13:
             reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movlps register operand at %#x" % va)
             return finish("movq", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and repne:
             reg, rm = modrm(True)
