@@ -1,0 +1,774 @@
+RE-012-peer-ingress startup. Source-built tests, offline and loopback only.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+01cf0fc4aaf600d465c5816e8014b803230436a4d8cd00736fe459e657605cfe  src/hl-node/src/cli.rs
+fdf948ff77fb308cec3384454f92c6a68c89d247d8957cc9e4555c9d318d8bf1  src/hl-node/src/main.rs
+bb41d7099e408f577128dc6196d42ab7b276c4723581cc8d6610de4545e7be09  src/hl-node/src/observe.rs
+faf9f3d017e0066cf8b1f2b0ec3a3bcade121e3581d383336e6d84a939a56de5  src/hl-node/src/observe/bootstrap.rs
+e0135a43dfc4d4791f9be903b62398328bb1c32cadcc26b7b8b719e5e9820cfb  src/hl-node/src/observe/bootstrap/policy.rs
+d6c8cf4a2354fefff39ef28fc05c807055f2f8df8c82e01127fc367ada78519f  src/hl-node/tests/bootstrap_gossip.rs
+a543a2e83eef8eeb9fd94aa63e84cc05e50c4cd1af5ad7c0054c3d827813bd00  src/node-runtime/src/connections/checkpoint.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+Rust build and test output. Compilation and warning prefixes removed. Test output retained.
+../startup-mac-complete.log
+     Running unittests src/main.rs (<RAM>/target/debug/deps/hl_node-9f085c0314ce162f)
+
+running 4 tests
+test observe::bootstrap::tests::bad_height_chain_missing_page_and_mismatched_root_publish_nothing ... ok
+test observe::bootstrap::tests::joined_snapshot_reopens_the_marked_db_and_publishes_the_checked_pair_once ... 127.0.0.1:<ephemeral> TCP connected, awaiting state greeting
+post-admission synthetic {"abci_digest":"0xfe26488cdc6dba87cf63c7fa8cebc878cda67a7e70c91049e343595fe4989e8c","chain":"Testnet","evm_bytes":55,"executed":false,"height":14,"kind":"startup_checkpoint","l1_hash":"0x7f60b237d4d0769c7ce214450cd029f011bb184f33909f38d0f0b6b50246a738","state_bytes":36144}
+ok
+test observe::bootstrap::tests::page_budget_rejects_skipped_rows_repeat_keys_and_overflow_before_write ... ok
+test observe::discovery::tests::referrals_are_bounded_and_cannot_change_network_scope ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/abci_state_file.rs (<RAM>/target/debug/deps/abci_state_file-aa7b47fd9e3e6fc3)
+
+running 12 tests
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test address_keyed_maps_are_read_as_115_does ... ok
+test chain_is_read_from_locus ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test guard_fields_are_read_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test locus_ust_rows_are_read_as_115_does ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test trackers_are_read_as_115_does ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+     Running tests/bootstrap_gossip.rs (<RAM>/target/debug/deps/bootstrap_gossip-48472cb29fafdacd)
+
+running 2 tests
+test split_roots_receive_state_default_live_and_unauthenticated_replies_never_publish ... startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Peer inconsistent greeting
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Peer no quorum l1 hash
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Peer full
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: Rate limited by peer
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.1:4001 TCP connected, awaiting state greeting
+state request failed: L1 hash no quorum
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+startup gossip: requested_chain=Testnet roots=1 signed_map_policy=false dry_run=false
+127.0.0.1:4001 TCP connected, awaiting state greeting
+map quorum requires signed node_artifact_2.json
+state request failed: L1 hash no quorum
+gossip bootstrap failed: Gossip error: no configured peer supplied an admitted state
+
+ok
+test startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/checkpoint_evm_rocksdb_root_115.rs (<RAM>/target/debug/deps/checkpoint_evm_rocksdb_root_115-788543cfde6cb199)
+
+running 3 tests
+test evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from_rocksdb ... ok
+test evm_rocksdb_checkpoint_restore_rebuilds_lt_hashes_and_computes_59_of_59_state_root ... ok
+test evm_rocksdb_mutations_and_malformed_rows_follow_node115_semantics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/checkpoint_extended_cross_format_115.rs (<RAM>/target/debug/deps/checkpoint_extended_cross_format_115-125c08b6350a2312)
+
+running 7 tests
+test populated_action_delayer_and_complete_59_of_59_root_match_compact_exchange_visitors ... ok
+test populated_bridge2_and_c_staking_match_compact_exchange_visitors ... ok
+test populated_locus_cls_scl_and_full_slot_zero_match_compact_exchange_visitors ... ok
+test populated_named_state_file_matches_compact_exchange_visitors_across_all_twentysix_slots ... ok
+test populated_spot_books_and_perp_dexs_match_compact_exchange_visitors ... ok
+test populated_validator_votes_and_hyper_evm_match_compact_exchange_visitors ... ok
+test populated_vtg_matches_compact_exchange_visitor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/checkpoint_root.rs (<RAM>/target/debug/deps/checkpoint_root-bad8c2964e2284e1)
+
+running 57 tests
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test bridge2_keeps_all_fifteen_children_and_zero_child_branches ... ok
+test bridge2_populated_trackers_keep_unit_keys_and_raw_record_columns_distinct ... ok
+test c_staking_follows_each_nested_map_and_both_variant_tables ... ok
+test c_staking_keeps_twenty_six_positions_and_historical_sets_distinct ... ok
+test compact_agents_visit_five_dense_tables_and_fan_out_optional_times ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test compact_sub_accounts_hash_dense_members_and_each_separate_vector_length ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test delayed_actions_mix_supported_variants_without_renumbering_or_reordering_tags ... ok
+test dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test exchange_msc_preserves_all_twelve_children_and_a_fixed_array_of_three_vectors ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test pt_missing_vector_ignores_payload_and_differs_from_a_present_empty_vector ... ok
+test pt_permutations_preserve_sparse_options_and_zero_word_partners ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... ok
+test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... ok
+test spot_books_keep_paired_side_wrapper_and_dense_indices_across_books ... ok
+test spot_twap_tracker_keeps_two_map_shapes_and_seven_common_children_distinct ... ok
+test staking_traverses_three_map_levels_with_a_separate_clocked_map_and_wide_set ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test vtg_fixture::action_child_twenty_matches_all_119_preserved_p_cases ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::low_word_vtg_variants_and_invalid_outer_inputs_are_distinguished ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.46s
+
+     Running tests/checkpoint_state_file_inputs.rs (<RAM>/target/debug/deps/checkpoint_state_file_inputs-4473b16ca1a78531)
+
+running 2 tests
+test framing_reports_only_decoded_root_inputs ... ok
+test named_inputs_retain_unknown_slots_and_refuse_to_reduce ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/cli_and_workspace.rs (<RAM>/target/debug/deps/cli_and_workspace-4c958511a5916a4b)
+
+running 9 tests
+test address_options_use_the_same_fixed_width_reader_as_the_runtime ... ok
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test independent_component_probes_do_not_count_as_startup ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_reports_only_direct_common_run_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/client_blocks_qc_sync.rs (<RAM>/target/debug/deps/client_blocks_qc_sync-c67709540ae21f32)
+
+running 14 tests
+test direct_gossip_decode_stream_apply_tc_sink_sync_and_direct_voter_canonicalization ... ok
+test loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer ... ok
+test loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook ... ok
+test negative_controls_0x5a81650_commit_proof_round_and_stake_history_bounds ... ok
+test negative_controls_corrupt_payload_and_no_fallback_to_unsigned_local_blocks ... ok
+test negative_controls_duplicate_voter_stuffing_and_last_row_overwrite ... ok
+test negative_controls_missing_voter_sub_quorum_exact_two_thirds_fraction_and_unknown_voter ... ok
+test negative_controls_signed_action_bundle_and_verified_clients_persistence ... ok
+test negative_controls_skipped_height_wrong_round_hash_hardfork_and_tampered_tx ... ok
+test negative_controls_wrong_signature_domain_and_wrong_proposer_rejected_before_execution ... ok
+test positive_multi_validator_quorum_acceptance_execution_chaining_and_timeout_skip ... ok
+test post_checkpoint_restart_commit_progression_hardfork_restore_and_fork_rejection ... ok
+test real_signed_action_bundle_sync_execution_restart_and_relay ... ok
+test wire_roundtrip_multi_validator_qc_batch_and_node115_fixture_byte_for_byte ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/gossip_checkpoint.rs (<RAM>/target/debug/deps/gossip_checkpoint-776e686eb6550ec1)
+
+running 9 tests
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gossip_execution.rs (<RAM>/target/debug/deps/gossip_execution-1a75d3d5aa1e773b)
+
+running 4 tests
+test history_lookups_after_execution_updates_match_both_target_providers ... ok
+test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+test missing_jailed_stops_before_the_second_warning ... ok
+test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_override.rs (<RAM>/target/debug/deps/gossip_override-a13b5b85ba4c837e)
+
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/native_gossip_checkpoint.rs (<RAM>/target/debug/deps/native_gossip_checkpoint-73a9fc77d82db9f5)
+
+running 5 tests
+test bulk_load_compact_publish_reopen_and_prune ... ok
+test failed_read_empty_page_and_root_mismatch_remove_only_the_failed_height ... ok
+test incomplete_last_wal_fragment_does_not_install_half_a_page ...
+running 1 test
+ok
+test killed_before_done_recovers_wal_without_publishing ...
+running 1 test
+ok
+test only_receiver_paths_inside_the_private_tree_are_accepted ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/nonvalidator_startup.rs (<RAM>/target/debug/deps/nonvalidator_startup-8bccb4833caf7ae1)
+
+running 11 tests
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/observe_gossip.rs (<RAM>/target/debug/deps/observe_gossip-1009000df79319f7)
+
+running 3 tests
+test only_explicit_non_validator_observation_with_matching_config ... ok
+test split_and_default_greetings_fragmentation_lz4_and_corruption ... ok
+test status_rejects_empty_and_other_variants ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/offline_run.rs (<RAM>/target/debug/deps/offline_run-78c6cedaaae5511e)
+
+running 3 tests
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test live_and_incomplete_invocations_are_refused ... ok
+test running_node_follows_the_gossip_override ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.52s
+
+     Running tests/sync_gossip.rs (<RAM>/target/debug/deps/sync_gossip-1c03634cd2531997)
+
+running 2 tests
+test recover_a_missing_parent_verify_split_payloads_and_restart_at_the_saved_digest ... {"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0xbb2949ce57cd161f19d2b1ad9478a79c2466db6550a22c42469a57d3730b7514","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":3,"kind":"checkpoint","local_abci_root":"0x554b651d449d31311c8a45a2999dd8f99ea7e2b004af2ec39caee982ba30971b","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":3}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":4,"kind":"checkpoint","local_abci_root":"0xce87b45d157b1f59bd8f5ae0ac922e22a4f5f7e89f708a1a7333feb23f430c01","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":4}
+ok
+test sync_requires_a_trusted_checkpoint_and_explicit_exclusive_mode ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running tests/sync_metadata.rs (<RAM>/target/debug/deps/sync_metadata-027b033d85bf1736)
+
+running 3 tests
+test ordered_release_payload_requires_both_signer_sets_and_the_correct_chain_and_index ... ok
+test public_roots_require_local_signed_metadata_even_when_a_loopback_root_is_first ... ok
+test signed_startup_preserves_fork_109_through_replay_persistence_and_restart ... {"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":1,"kind":"checkpoint","local_abci_root":"0x7475a5094be1863964c938f898a6efbdd2ac9560c35db4f7ddf0d2d59fb44665","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Mainnet","round":51}
+{"batch_verified":true,"frozen":false,"hardfork":[109,50],"height":2,"kind":"checkpoint","local_abci_root":"0xd4fea0a1c1f0bfe8a7968f23dbfa7b88a2abf3a20aec2fe2b205cee4536ebffb","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Mainnet","round":52}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/verify_gossip.rs (<RAM>/target/debug/deps/verify_gossip-2739b2ecab53f36a)
+
+running 3 tests
+test canonical_checkpoint_admission_is_read_only_and_fail_closed ... canonical bytes=36144 chain=Testnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+canonical bytes=15570 chain=Mainnet height=14 round=15 pair=Hardfork { version: 12, round: 13 }
+ok
+test paired_root_requires_the_exact_state_and_three_external_evm_records ... reconstructed Testnet 0x3341f4cd09b0b32758323eb595d4a217a1e1375f7445a2fa6bda8313a0121369
+reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+ok
+test signed_native_snapshot_verifies_gap_then_checks_an_explicit_nonzero_tip ... reconstructed Mainnet 0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c
+{"batch_verified":true,"blocks":2,"checkpoint_height":11,"checkpoint_round":50,"executed":false,"first_round":51,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x6100d4f4251faf4853cef0d159f99080fe15c0f1892518ebbfae668aee2c4dae","last_round":52,"matched_checkpoint_root":"0xa42eb9c82faad2e6f6d50e5bc2b50c8d8e74afb49122d46b03967ca674476c1c","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Mainnet"}
+{"batch_verified":true,"blocks":1,"checkpoint_height":13,"checkpoint_round":52,"executed":false,"first_round":53,"hardfork":[109,50],"kind":"verified_batch","last_block_digest":"0x9cb29af0bef7155e43932e0259ba726d01cf5514f186cfe675b7013a22cd4d82","last_round":53,"matched_checkpoint_root":null,"network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Mainnet"}
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+
+../startup-mac-runtime.log
+     Running tests/connections_and_local_state.rs (<RAM>/target/debug/deps/connections_and_local_state-9f17db965a399950)
+
+running 2 tests
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test local_abci_state_matches_exact_node115_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_artifact.rs (<RAM>/target/debug/deps/gossip_artifact-ed3678e254d2d850)
+
+running 2 tests
+test constructor_and_refresh_keep_chain_and_index_boundaries ... ok
+test vote_snapshot_outlives_artifact_replacement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_artifact_cache.rs (<RAM>/target/debug/deps/gossip_artifact_cache-6ec0649004e4f61a)
+
+running 2 tests
+test signed_value_survives_pretty_cache_round_trip ... ok
+test truncated_or_invalid_cache_reaches_remote_fallback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gossip_artifact_envelope.rs (<RAM>/target/debug/deps/gossip_artifact_envelope-5bf677b1b1e55b4a)
+
+running 1 test
+test envelope_to_verified_signers_matches_node_115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_artifact_retry.rs (<RAM>/target/debug/deps/gossip_artifact_retry-a1a1c992df8b81ed)
+
+running 3 tests
+test a_malformed_signed_reply_ends_the_current_poll ... ok
+test retries_stop_before_index_parsing ... ok
+test startup_and_poll_failures_preserve_the_observed_policy ...
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+
+thread 'startup_and_poll_failures_preserve_the_observed_policy' (169264492) panicked at src/artifact/update.rs:79:43:
+called `Result::unwrap()` on an `Err` value: Config("test source")
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/gossip_candidates.rs (<RAM>/target/debug/deps/gossip_candidates-0bcbf0b03a5af6a7)
+
+running 13 tests
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test expired_exchange_writes_nothing_and_success_restores_socket_limits ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_greeting_stalled_body_exhausts_connector_budget ... ok
+test live_redial_expires_during_third_wait_before_discovery ... ok
+test live_redial_interrupted_then_invalid_then_accepted ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test reconnect_shuffles_fixed_roots_again_after_a_successful_handshake ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test startup_retry_uses_verified_ips_on_the_selected_chain ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.02s
+
+     Running tests/gossip_listener_replies.rs (<RAM>/target/debug/deps/gossip_listener_replies-5145ce73eb296520)
+
+running 12 tests
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+test empty_scan_ends_immediately_and_scan_error_sends_no_partial_page ... ok
+test evm_handoff_uses_listener_role_even_for_an_empty_directory ... ok
+test evm_pages_and_done_follow_the_greeting_on_the_admitted_stream ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test missing_state_after_admission_sends_tag_two_and_releases_the_claim ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test registered_connection_age_and_replica_deadline_are_distinct ... ok
+test replica_live_reply_carries_three_distinct_varints ... ok
+test snapshots_share_the_greeting_but_own_their_directory ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_maps.rs (<RAM>/target/debug/deps/gossip_maps-bb979c54deee816c)
+
+running 1 test
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/gossip_signed_artifact.rs (<RAM>/target/debug/deps/gossip_signed_artifact-4a27631afba49aa0)
+
+running 2 tests
+test authenticate_before_replacing_the_policy_used_by_votes ... ok
+test signed_artifact_matches_node_115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+../startup-mac-quorum.log
+     Running tests/gossip_replay.rs (<RAM>/target/debug/deps/gossip_replay-cd94ac0637fde81d)
+
+running 5 tests
+test bundles::original_keys_recovered_broadcasters_and_named_replica_records ... ok
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... ok
+test inbox::mixed_inputs_drain_before_closure_and_unread_owners_are_released ... ok
+test inbox::receiver_waits_for_an_item_or_the_last_sender ... ok
+test inbox::worker_exits_on_disconnect_or_parent_failure_and_releases_later_items ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gossip_signatures.rs (<RAM>/target/debug/deps/gossip_signatures-36381ae15173a6fa)
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ...
+thread 'local_first_list_fails_before_recovery' (169270403) panicked at src/connections/quorum.rs:56:25:
+non-testing local chain
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_startup.rs (<RAM>/target/debug/deps/gossip_startup-cfc49162345e3a2e)
+
+running 8 tests
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test join_collects_checkpoint_validators_without_a_status_query ... ok
+test join_preserves_stale_peers_and_collects_only_for_local_state ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ...
+thread 'non_validator_startup_uses_the_fatal_error_adapter' (169270593) panicked at src/gossip_config/startup.rs:188:5:
+error loading gossip config for non-validator: Missing config file: override_gossip_config.json
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ...
+thread 'run_rejects_local_before_resolving_even_explicit_roots' (169270595) panicked at src/gossip_config/startup.rs:143:13:
+unsupported chain
+
+thread 'run_rejects_local_before_resolving_even_explicit_roots' (169270595) panicked at src/gossip_config/startup.rs:143:13:
+unsupported chain
+
+thread 'run_rejects_local_before_resolving_even_explicit_roots' (169270595) panicked at src/gossip_config/startup.rs:143:13:
+unsupported chain
+ok
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ...
+thread 'selected_override_timestamp_errors_precede_json_and_chain_defaults' (169270596) panicked at tests/gossip_startup.rs:136:9:
+assertion `left == right` failed
+  left: SystemTime { tv_sec: -1, tv_nsec: 0 }
+ right: SystemTime { tv_sec: -1, tv_nsec: 999999999 }
+FAILED
+
+failures:
+
+failures:
+    selected_override_timestamp_errors_precede_json_and_chain_defaults
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test gossip_startup`
+error: 1 target failed:
+    `--test gossip_startup`
+../startup-mac-apfs.log
+     Running tests/gossip_replay.rs (<RAM>/target/debug/deps/gossip_replay-cd94ac0637fde81d)
+
+running 5 tests
+test bundles::original_keys_recovered_broadcasters_and_named_replica_records ... ok
+test fast_worker_drives_both_relays_and_correct_cache_even_when_application_skips ... ok
+test inbox::mixed_inputs_drain_before_closure_and_unread_owners_are_released ... ok
+test inbox::receiver_waits_for_an_item_or_the_last_sender ... ok
+test inbox::worker_exits_on_disconnect_or_parent_failure_and_releases_later_items ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/gossip_signatures.rs (<RAM>/target/debug/deps/gossip_signatures-36381ae15173a6fa)
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ...
+thread 'local_first_list_fails_before_recovery' (169281460) panicked at src/connections/quorum.rs:56:25:
+non-testing local chain
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gossip_startup.rs (<RAM>/target/debug/deps/gossip_startup-cfc49162345e3a2e)
+
+running 8 tests
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test join_collects_checkpoint_validators_without_a_status_query ... ok
+test join_preserves_stale_peers_and_collects_only_for_local_state ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ...
+thread 'non_validator_startup_uses_the_fatal_error_adapter' (169281495) panicked at src/gossip_config/startup.rs:188:5:
+error loading gossip config for non-validator: Missing config file: override_gossip_config.json
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ...
+thread 'run_rejects_local_before_resolving_even_explicit_roots' (169281497) panicked at src/gossip_config/startup.rs:143:13:
+unsupported chain
+
+thread 'run_rejects_local_before_resolving_even_explicit_roots' (169281497) panicked at src/gossip_config/startup.rs:143:13:
+unsupported chain
+
+thread 'run_rejects_local_before_resolving_even_explicit_roots' (169281497) panicked at src/gossip_config/startup.rs:143:13:
+unsupported chain
+ok
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_hl_node_workspace_115 tests.test_i3929_hl_node_integrated_executable_115 tests.test_i3929_hl_node_sync_and_validation_115 tests.test_node_runtime_hl_node_arguments_115
+test_cargo_lock_has_zero_external_sources (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks) ... ok
+test_cli_covers_all_14_node115_subcommands (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cli_covers_all_14_node115_subcommands) ... ok
+test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged (tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged) ... ok
+test_manifest_hashes (tests.test_i3929_hl_node_integrated_executable_115.TestI3929HlNodeIntegratedExecutable115.test_manifest_hashes) ... ok
+test_verify_and_negative_controls (tests.test_i3929_hl_node_integrated_executable_115.TestI3929HlNodeIntegratedExecutable115.test_verify_and_negative_controls) ... ok
+test_manifest_hashes (tests.test_i3929_hl_node_sync_and_validation_115.TestI3929HlNodeSyncAndValidation115.test_manifest_hashes) ... ok
+test_verify_and_negative_controls (tests.test_i3929_hl_node_sync_and_validation_115.TestI3929HlNodeSyncAndValidation115.test_verify_and_negative_controls) ... ok
+test_changed_chain_id_is_not_matched (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_changed_chain_id_is_not_matched) ... ok
+test_changed_chain_name_is_not_matched (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_changed_chain_name_is_not_matched) ... ok
+test_manifest (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_manifest) ... ok
+test_rebuild_reproduces_committed_evidence (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_rebuild_reproduces_committed_evidence) ... ok
+test_redirected_operands_are_rejected (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_redirected_operands_are_rejected) ... ok
+test_strings (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_strings) ... ok
+test_unchanged_operands_pass (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_unchanged_operands_pass) ... ok
+test_wallet_columns (tests.test_node_runtime_hl_node_arguments_115.HlNodeArguments.test_wallet_columns) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 3.236s
+
+OK
+Previously failing ABCI controls. Independent of startup.
+python3 -B -m unittest -v tests.test_abci_call_target_closure_115 tests.test_abci_i3923_relocations_115
+test_binary_columns_reproduce (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_binary_columns_reproduce) ... ok
+test_classes_only_move_towards_registered (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_classes_only_move_towards_registered) ... ok
+test_committed_summary_matches_committed_table (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_committed_summary_matches_committed_table) ... ok
+test_evm_writers_survive_reader_registration (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_evm_writers_survive_reader_registration) ... FAIL
+test_objdump_decode_agrees (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_objdump_decode_agrees) ... ok
+test_registered_extents_survive_inventory_changes (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_registered_extents_survive_inventory_changes) ... ok
+test_deterministic_check_and_negative_controls (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_manifest_sha256) ... ok
+test_staged_coverage_and_post_merge_idempotency (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency) ... FAIL
+
+======================================================================
+FAIL: test_evm_writers_survive_reader_registration (tests.test_abci_call_target_closure_115.AbciCallTargetClosureTests.test_evm_writers_survive_reader_registration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_abci_call_target_closure_115.py", line 91, in test_evm_writers_survive_reader_registration
+    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+AssertionError: 1 != 0 : b'byte registry index lists nested shards: only the registry index may\nTraceback (most recent call last):\n  File "research/work-items/RE-011-node115-i17906-evm-writers/replay.py", line 113, in <module>\n    verify()\n  File "research/work-items/RE-011-node115-i17906-evm-writers/replay.py", line 77, in verify\n    readers()\n  File "research/work-items/RE-011-node115-i17906-evm-writers/replay.py", line 68, in readers\n    subprocess.run([sys.executable, "-B", str(p / "register.py")], check=True)\n  File "<stdlib>/subprocess.py", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command \'[\'python3\', \'-B\', \'research/work-items/RE-011-evm-state-rmp-3197450/register.py\']\' returned non-zero exit status 1.\n'
+
+======================================================================
+FAIL: test_staged_coverage_and_post_merge_idempotency (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_abci_i3923_relocations_115.py", line 83, in test_staged_coverage_and_post_merge_idempotency
+    self.assertEqual(abci["non_relocation_bytes"], abci["equal_non_relocation_bytes"])
+AssertionError: 1014936 != 1014930
+
+----------------------------------------------------------------------
+Ran 9 tests in 82.612s
+
+FAILED (failures=2)
