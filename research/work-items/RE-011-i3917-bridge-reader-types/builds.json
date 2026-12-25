@@ -1,0 +1,40 @@
+[
+ {
+  "name": "deployments",
+  "manifest": "research/work-items/RE-002-node115-deps-wave-deployments/Cargo.toml",
+  "units": 2,
+  "replace": [
+   [
+    "Cargo.toml",
+    "serde_json = { version = \"=1.0.157\"",
+    "serde_json = { version = \"=1.0.152\"",
+    1
+   ],
+   [
+    "Cargo.toml",
+    "src/node115-db/vendor/serde_json-1.0.157\"",
+    "src/global-constants/vendor/serde_json-1.0.152\"",
+    1
+   ],
+   [
+    "Cargo.lock",
+    "name = \"serde_json\"\nversion = \"1.0.157\"",
+    "name = \"serde_json\"\nversion = \"1.0.152\"",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "user-and-nonce",
+  "manifest": "research/work-items/RE-008-alt-spot-evm-outcome/harness/Cargo.toml",
+  "units": null,
+  "replace": [
+   [
+    "l/src/records.rs",
+    "BuilderShare",
+    "UserAndNonce",
+    5
+   ]
+  ]
+ }
+]
