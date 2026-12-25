@@ -378,6 +378,8 @@ def decode(code, base, va):
             reg, rm = modrm()
             return done("xadd", a=rm, b=("r", reg), width=width)
         if 0xC8 <= second <= 0xCF:
+            if width == 2:  # bswap r16 result is undefined (SDM)
+                raise EvidenceError(f"{va:#x}: bswap r16 undefined")
             return done("bswap", a=("r", (second & 7) | ((rex & 1) << 3)), width=width)
         raise EvidenceError("0f %#x not in subset at %#x" % (second, va))
     raise EvidenceError("opcode %#x not in subset at %#x" % (opcode, va))
