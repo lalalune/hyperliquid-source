@@ -1,0 +1,30 @@
+# 2026-12-25T20:56:54Z base 1e0749845d, Linux x86-64, python 3.12.3, numpy 2.3.5
+# input: node115 .data.rel.ro/.rodata/.text/.rela.dyn, registered data windows of other shards and their committed sources, research/catalogue/byte-coverage.json; no build
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/register.py  # import run 1, from scratch
+ "windows": 340,
+ "bytes": 9040,
+ "relocation_slots": 401,
+ "distinct_objects": 154,
+outputs sha256: a774871e9d05157fa77f5c8845b21649213018fa24280287ff255927adddc4b0
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/register.py  # import run 2, from scratch
+ "windows": 340,
+ "bytes": 9040,
+ "relocation_slots": 401,
+ "distinct_objects": 154,
+outputs sha256: a774871e9d05157fa77f5c8845b21649213018fa24280287ff255927adddc4b0
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/register.py --check
+check: 340 windows, 9040 B, equal to node #115 and to their compiled origins
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w18-relro-dup-objects/register.py --self-test
+control rejected: flipped objects.bin byte
+control rejected: window moved by 8 bytes
+control rejected: consumer operand moved
+control rejected: relocation addend changed
+control rejected: other origin
+control rejected: two different functions compare equal
+self-test: 6 controls rejected, committed windows verify
+$ python3 tools/byte_window_overlaps.py
+overlaps involving w18 windows: 0
+340 windows 9040 B, 340 raw-equal
+Ran 2 tests in 59.259s
+
+OK

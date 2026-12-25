@@ -1,0 +1,63 @@
+Build of 2026-12-25: rustc 1.95.0, offline, on macOS with a linker stand-in that only keeps the objects (nothing is linked or run)
+$ rebuild.py: build() and --write of its objects
+    Finished `release` profile [optimized] target(s) in 1m 01s
+    Finished `release` profile [optimized] target(s) in 2m 09s
+157 objects
+0x208da10 3253 bytes, raw-equal; unwind equal ; fields {'read': 53, 'content': 11, 'shape': 5} de..Deserializer$GT$18deserialize_struct17ha562cd97a48bbafcE
+0x20d0090 4081 bytes, raw-equal; unwind equal ; fields {'content': 11, 'shape': 5, 'read': 53} de..Deserializer$GT$18deserialize_struct17he866051e7f08ccd9E
+0x3a346d0 3253 bytes, raw-equal; unwind equal ; fields {'read': 53, 'content': 11, 'shape': 5} de..Deserializer$GT$18deserialize_struct17ha562cd97a48bbafcE
+0x3a8a1f0 4081 bytes, raw-equal; unwind equal ; fields {'content': 11, 'shape': 5, 'read': 53} de..Deserializer$GT$18deserialize_struct17he866051e7f08ccd9E
+0x47daad0 474 bytes, raw-equal; unwind equal ; fields {'content': 3, 'shape': 3, 'read': 8} 20$serde_core..de..Visitor$GT$9visit_seq17h0b5775e84465c60dE
+0x571d250 4081 bytes, raw-equal; unwind equal ; fields {'content': 11, 'shape': 5, 'read': 53} de..Deserializer$GT$18deserialize_struct17he866051e7f08ccd9E
+$ python3 -B rebuild.py --check
+0x208da10 3253 bytes, raw-equal; unwind equal ; fields {'read': 53, 'content': 11, 'shape': 5} de..Deserializer$GT$18deserialize_struct17ha562cd97a48bbafcE
+0x20d0090 4081 bytes, raw-equal; unwind equal ; fields {'content': 11, 'shape': 5, 'read': 53} de..Deserializer$GT$18deserialize_struct17he866051e7f08ccd9E
+0x3a346d0 3253 bytes, raw-equal; unwind equal ; fields {'read': 53, 'content': 11, 'shape': 5} de..Deserializer$GT$18deserialize_struct17ha562cd97a48bbafcE
+0x3a8a1f0 4081 bytes, raw-equal; unwind equal ; fields {'content': 11, 'shape': 5, 'read': 53} de..Deserializer$GT$18deserialize_struct17he866051e7f08ccd9E
+0x47daad0 474 bytes, raw-equal; unwind equal ; fields {'content': 3, 'shape': 3, 'read': 8} 20$serde_core..de..Visitor$GT$9visit_seq17h0b5775e84465c60dE
+0x571d250 4081 bytes, raw-equal; unwind equal ; fields {'content': 11, 'shape': 5, 'read': 53} de..Deserializer$GT$18deserialize_struct17he866051e7f08ccd9E
+check: ok
+$ python3 -B rebuild.py --self-test
+self-test: 20 corrupted inputs refused
+$ python3 -B vendored.py (library, SHA-256 of the archive, equal files, files that differ, .rs files that differ)
+cfg-if-1.0.5 4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600 14 [] []
+autocfg-1.5.1 f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53 22 [] []
+itoa-1.0.19 3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4 13 [] []
+num-traits-0.2.19 071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841 28 [] []
+proc-macro2-1.0.107 985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9 32 [] []
+quote-1.0.47 1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001 34 [] []
+rmp-serde-1.3.0 52e599a477cf9840e92f2cde9a7189e67b42c57532749bf90aea6ec10facd4db 17 [] []
+serde-1.0.229 4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba 33 [] []
+serde_core-1.0.229 67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48 27 [] []
+serde_derive-1.0.229 e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348 36 [] []
+syn-3.0.10 4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79 104 [] []
+unicode-ident-1.0.27 a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563 23 [] []
+zmij-1.0.23 29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b 16 [] []
+chrono-0.4.38 a21f936df1771bf62b77f047b726c4625ff2e8aa607c01ec06e5a05bd8463401 49 [] []
+byteorder-1.5.1 34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816 16 [] []
+const-hex-1.20.0 dec64a10a1f3012c9950a1759c99e09444a61087441a9b1ced0039c21365f859 22 ['Cargo.toml'] []
+cpufeatures-0.3.1 5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566 15 ['Cargo.toml'] []
+memchr-2.8.4 4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36 59 [] []
+rmp-0.8.14 228ed7c16fa39782c3b3468e974aec2795e9089153cd08ee2e9aefb3613334c4 53 [] []
+serde_json-1.0.157 debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc 91 [] []
+bytes-1.11.1 1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33 48 [] []
+paste-1.0.15 57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a 46 [] []
+serde_json-1.0.152 1741ab7a6cc54a03a89b5d563ed60075c277d9e3cfa73ad0c1f23f23974703c6 87 [] []
+autocfg-1.5.1 f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53 22 [] []
+byteorder-1.5.0 1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b 13 [] []
+num-traits-0.2.19 071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841 28 [] []
+proc-macro2-1.0.107 985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9 32 [] []
+quote-1.0.47 1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001 34 [] []
+rmp-serde-1.3.0 52e599a477cf9840e92f2cde9a7189e67b42c57532749bf90aea6ec10facd4db 17 [] []
+serde-1.0.229 4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba 33 [] []
+serde_core-1.0.229 67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48 27 [] []
+serde_derive-1.0.229 e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348 36 [] []
+syn-3.0.10 4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79 104 [] []
+unicode-ident-1.0.27 a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563 23 [] []
+rustc-hash-2.1.1 no archive 0 [] []
+rmp-0.8.14 228ed7c16fa39782c3b3468e974aec2795e9089153cd08ee2e9aefb3613334c4 53 [] []
+bytes-1.11.1 1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33 48 [] []
+paste-1.0.15 57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a 46 [] []
+equivalent-1.0.3 00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826 9 [] []
+hashbrown-0.15.2 bf151400ff0baff5465007dd2f3e717f3fe502074ca563069ce3a6629d07b289 43 [] []
+indexmap-2.7.1 8c9c992b02b5b4c94ea26e32fe5bccb7aa7d9f390ab5c1221ff895bc7ea8b652 40 [] []

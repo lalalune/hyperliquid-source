@@ -1,113 +1,193 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-alt-twap-step-bodies-5a13910",
-   "target": "node115",
-   "component": "orderbook",
-   "label": "Order books: perpetual TWAP step, from the tracker entry to the next due moment or the removal (0x5a13910) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
-   "start": 94451984,
-   "end": 94453609,
-   "target_body_sha256": "dbbac40b34ea9b3b898eae8a51f1427fa810d5000ea449818e4dca1fc6a909fe",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-   "source": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "length": 1625,
-    "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-twap-step-bodies-5a13f70",
-   "target": "node115",
-   "component": "orderbook",
-   "label": "Order books: spot TWAP step, from the tracker entry to the next due moment or the removal (0x5a13f70) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
-   "start": 94453616,
-   "end": 94455241,
-   "target_body_sha256": "a0d5607718e5b6bc51b5e3c33c93cd288226b0be032956c544c06752957815ba",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-   "source": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 1625,
-    "length": 1625,
-    "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-twap-step-bodies-5a145d0",
-   "target": "node115",
-   "component": "orderbook",
-   "label": "Order books: perpetual TWAP step, second copy (0x5a145d0) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
-   "start": 94455248,
-   "end": 94456873,
-   "target_body_sha256": "9395440d5f423f7c77251cdda2560fd04928f86c54463503b9305b846946ead7",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-   "source": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 3250,
-    "length": 1625,
-    "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-alt-twap-step-bodies-5a14c30",
-   "target": "node115",
-   "component": "orderbook",
-   "label": "Order books: spot TWAP step, second copy (0x5a14c30) [layout stand-in types]",
-   "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
-   "start": 94456880,
-   "end": 94458505,
-   "target_body_sha256": "e025acbe03ee4f6688dd9aeb9cddd966851cb2a74ae15ad522b784873fe787e4",
-   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-   "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-   "source": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 4875,
-    "length": 1625,
-    "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-alt-twap-step-bodies-5a13910",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Order books: perpetual TWAP step, from the tracker entry to the next due moment or the removal (0x5a13910) [layout stand-in types]",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "start": 94451984,
+      "end": 94453609,
+      "target_body_sha256": "dbbac40b34ea9b3b898eae8a51f1427fa810d5000ea449818e4dca1fc6a909fe",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1114397,
+        "length": 1625,
+        "body_sha256": "dbbac40b34ea9b3b898eae8a51f1427fa810d5000ea449818e4dca1fc6a909fe"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alt-twap-step-bodies-5a13910",
+        "target": "node115",
+        "component": "orderbook",
+        "label": "Order books: perpetual TWAP step, from the tracker entry to the next due moment or the removal (0x5a13910) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
+        "start": 94451984,
+        "end": 94453609,
+        "target_body_sha256": "dbbac40b34ea9b3b898eae8a51f1427fa810d5000ea449818e4dca1fc6a909fe",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 1625,
+          "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alt-twap-step-bodies-5a13f70",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Order books: spot TWAP step, from the tracker entry to the next due moment or the removal (0x5a13f70) [layout stand-in types]",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "start": 94453616,
+      "end": 94455241,
+      "target_body_sha256": "a0d5607718e5b6bc51b5e3c33c93cd288226b0be032956c544c06752957815ba",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1116022,
+        "length": 1625,
+        "body_sha256": "a0d5607718e5b6bc51b5e3c33c93cd288226b0be032956c544c06752957815ba"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alt-twap-step-bodies-5a13f70",
+        "target": "node115",
+        "component": "orderbook",
+        "label": "Order books: spot TWAP step, from the tracker entry to the next due moment or the removal (0x5a13f70) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
+        "start": 94453616,
+        "end": 94455241,
+        "target_body_sha256": "a0d5607718e5b6bc51b5e3c33c93cd288226b0be032956c544c06752957815ba",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1625,
+          "length": 1625,
+          "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alt-twap-step-bodies-5a145d0",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Order books: perpetual TWAP step, second copy (0x5a145d0) [layout stand-in types]",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "start": 94455248,
+      "end": 94456873,
+      "target_body_sha256": "9395440d5f423f7c77251cdda2560fd04928f86c54463503b9305b846946ead7",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1117647,
+        "length": 1625,
+        "body_sha256": "9395440d5f423f7c77251cdda2560fd04928f86c54463503b9305b846946ead7"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alt-twap-step-bodies-5a145d0",
+        "target": "node115",
+        "component": "orderbook",
+        "label": "Order books: perpetual TWAP step, second copy (0x5a145d0) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
+        "start": 94455248,
+        "end": 94456873,
+        "target_body_sha256": "9395440d5f423f7c77251cdda2560fd04928f86c54463503b9305b846946ead7",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3250,
+          "length": 1625,
+          "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-alt-twap-step-bodies-5a14c30",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Order books: spot TWAP step, second copy (0x5a14c30) [layout stand-in types]",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "start": 94456880,
+      "end": 94458505,
+      "target_body_sha256": "e025acbe03ee4f6688dd9aeb9cddd966851cb2a74ae15ad522b784873fe787e4",
+      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1119272,
+        "length": 1625,
+        "body_sha256": "e025acbe03ee4f6688dd9aeb9cddd966851cb2a74ae15ad522b784873fe787e4"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-alt-twap-step-bodies-5a14c30",
+        "target": "node115",
+        "component": "orderbook",
+        "label": "Order books: spot TWAP step, second copy (0x5a14c30) [layout stand-in types]",
+        "source_kind": "Independent Rust 1.95.0 source with vendored chrono 0.4.38 and layout stand-in types (src/step.rs)",
+        "start": 94456880,
+        "end": 94458505,
+        "target_body_sha256": "e025acbe03ee4f6688dd9aeb9cddd966851cb2a74ae15ad522b784873fe787e4",
+        "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+        "evidence": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+        "source": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4875,
+          "length": 1625,
+          "body_sha256": "bb8940fcd0034d6da85d9e81a7d9c4e2bae1dccd3563e202b449d2f534a33c35"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-twap-step-bodies-5a13910/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

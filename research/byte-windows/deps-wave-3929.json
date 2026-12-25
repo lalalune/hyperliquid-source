@@ -85524,22 +85524,42 @@
       "end": 33624202,
       "target_body_sha256": "447293599cab40bdf554321e4ae7df00e478c63eba3beaf9289a7125f041c625",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 33360,
+        "offset": 233736,
         "length": 3050,
-        "body_sha256": "010b5f4850a9be5c85fe54cd2b0b8fe949d00a03a76181a049266c0794ae2863"
+        "body_sha256": "447293599cab40bdf554321e4ae7df00e478c63eba3beaf9289a7125f041c625"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-        "pointer": [
-          "records",
-          63,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-content-20104a0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h2c6683bec1c3580bE",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 33621152,
+        "end": 33624202,
+        "target_body_sha256": "447293599cab40bdf554321e4ae7df00e478c63eba3beaf9289a7125f041c625",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "encoding": "binary",
+          "offset": 33360,
+          "length": 3050,
+          "body_sha256": "010b5f4850a9be5c85fe54cd2b0b8fe949d00a03a76181a049266c0794ae2863"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "pointer": [
+            "records",
+            63,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -86753,51 +86773,71 @@
       "end": 33826140,
       "target_body_sha256": "0f83cb32c4a7257a9c9e018f28707de67b5920b6c7c3d9b04c8368d4b652bfc5",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 117564,
+        "offset": 236786,
         "length": 3564,
-        "body_sha256": "2d3ef13a0c0d5b6cfecc2e614dee1fd5182512962d01fa0bb792de1cfff8cb17"
+        "body_sha256": "0f83cb32c4a7257a9c9e018f28707de67b5920b6c7c3d9b04c8368d4b652bfc5"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-2041770",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "orderbook",
         "target": "node115",
         "start": 33822576,
         "end": 33826140,
         "target_body_sha256": "0f83cb32c4a7257a9c9e018f28707de67b5920b6c7c3d9b04c8368d4b652bfc5",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 148391,
+          "offset": 117564,
           "length": 3564,
-          "body_sha256": "837abd03c87a9d8976f395e2c5f0c2ba49ecf168ee74990a0afb5d42fd602006"
+          "body_sha256": "2d3ef13a0c0d5b6cfecc2e614dee1fd5182512962d01fa0bb792de1cfff8cb17"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-2041770",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 33822576,
+          "end": 33826140,
+          "target_body_sha256": "0f83cb32c4a7257a9c9e018f28707de67b5920b6c7c3d9b04c8368d4b652bfc5",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 148391,
+            "length": 3564,
+            "body_sha256": "837abd03c87a9d8976f395e2c5f0c2ba49ecf168ee74990a0afb5d42fd602006"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              90,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
           "pointer": [
             "records",
-            90,
+            24,
             "relocations"
           ]
         }
       },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          24,
-          "relocations"
-        ]
-      }
+      "relocations": null
     },
     {
       "id": "node115-deps-wave-content-2042560",
@@ -88507,22 +88547,42 @@
       "end": 34111807,
       "target_body_sha256": "a46e4e15a91ccd2f268d56a8601a43ef6f0dd184a201774c5361fcb1c51e267a",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 302572,
+        "offset": 254786,
         "length": 2815,
-        "body_sha256": "8acea2abd9396c57a5c715d1140e1801e19c6be7c27ace5e7d5c65e4a45108ed"
+        "body_sha256": "a46e4e15a91ccd2f268d56a8601a43ef6f0dd184a201774c5361fcb1c51e267a"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-        "pointer": [
-          "records",
-          127,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-content-2087640",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h987f732667d7e902E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34108992,
+        "end": 34111807,
+        "target_body_sha256": "a46e4e15a91ccd2f268d56a8601a43ef6f0dd184a201774c5361fcb1c51e267a",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "encoding": "binary",
+          "offset": 302572,
+          "length": 2815,
+          "body_sha256": "8acea2abd9396c57a5c715d1140e1801e19c6be7c27ace5e7d5c65e4a45108ed"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "pointer": [
+            "records",
+            127,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -88534,22 +88594,42 @@
       "end": 34119437,
       "target_body_sha256": "ce383cc07587602ce80f41001ffe603321539e2b003e75ab61f40456a54daa30",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 305387,
+        "offset": 257601,
         "length": 3693,
-        "body_sha256": "bd29bdc2d373421f55430dd70b461cd22a56e7d24b15b957238db4979efac527"
+        "body_sha256": "ce383cc07587602ce80f41001ffe603321539e2b003e75ab61f40456a54daa30"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-        "pointer": [
-          "records",
-          128,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-content-20890a0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h1bbcab6f5d563818E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34115744,
+        "end": 34119437,
+        "target_body_sha256": "ce383cc07587602ce80f41001ffe603321539e2b003e75ab61f40456a54daa30",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "encoding": "binary",
+          "offset": 305387,
+          "length": 3693,
+          "body_sha256": "bd29bdc2d373421f55430dd70b461cd22a56e7d24b15b957238db4979efac527"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "pointer": [
+            "records",
+            128,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -88601,7 +88681,7 @@
     },
     {
       "id": "node115-deps-wave-content-208da10",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x208da10)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -88609,15 +88689,15 @@
       "end": 34137797,
       "target_body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 35582,
+        "offset": 0,
         "length": 3253,
-        "body_sha256": "d9f16786de4c557df076467c2fe63503982f94187be861d797f000cf482215ab"
+        "body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-208da10",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
@@ -88628,31 +88708,51 @@
         "end": 34137797,
         "target_body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 312891,
+          "offset": 35582,
           "length": 3253,
-          "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+          "body_sha256": "d9f16786de4c557df076467c2fe63503982f94187be861d797f000cf482215ab"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-208da10",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 34134544,
+          "end": 34137797,
+          "target_body_sha256": "f8d2a982936f48ac4a0f838c1ed8bc2bc27bab99dda6bd8c07cb37dde389084d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 312891,
+            "length": 3253,
+            "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              130,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
           "pointer": [
             "records",
-            130,
+            11,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
       }
     },
     {
@@ -89358,51 +89458,71 @@
       "end": 34282233,
       "target_body_sha256": "781ef7a4966eed830660345b0f79bbb66735808e941af6bda428ff34ca3ee152",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 121128,
+        "offset": 261294,
         "length": 3209,
-        "body_sha256": "a8015a8addf6202505a44d7f5f64f5a81fad76b35637972b6867eeddd67874d7"
+        "body_sha256": "781ef7a4966eed830660345b0f79bbb66735808e941af6bda428ff34ca3ee152"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-20b0e70",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hb0eb25deccf5bf87E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "orderbook",
         "target": "node115",
         "start": 34279024,
         "end": 34282233,
         "target_body_sha256": "781ef7a4966eed830660345b0f79bbb66735808e941af6bda428ff34ca3ee152",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 366762,
+          "offset": 121128,
           "length": 3209,
-          "body_sha256": "d22fe9981401ee11e56abe323ceaed58c3b8493db609315948679c7f4e7aee22"
+          "body_sha256": "a8015a8addf6202505a44d7f5f64f5a81fad76b35637972b6867eeddd67874d7"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-20b0e70",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hb0eb25deccf5bf87E",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 34279024,
+          "end": 34282233,
+          "target_body_sha256": "781ef7a4966eed830660345b0f79bbb66735808e941af6bda428ff34ca3ee152",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 366762,
+            "length": 3209,
+            "body_sha256": "d22fe9981401ee11e56abe323ceaed58c3b8493db609315948679c7f4e7aee22"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              145,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
           "pointer": [
             "records",
-            145,
+            25,
             "relocations"
           ]
         }
       },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          25,
-          "relocations"
-        ]
-      }
+      "relocations": null
     },
     {
       "id": "node115-deps-wave-content-20b3540",
@@ -90101,7 +90221,7 @@
     },
     {
       "id": "node115-deps-wave-content-20d0090",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x20d0090)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -90109,15 +90229,15 @@
       "end": 34410625,
       "target_body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 44975,
+        "offset": 3253,
         "length": 4081,
-        "body_sha256": "e0c1ad8afa83ab3a5988debb7ade953aabdc3bc4c2660ac79135ceca5ec9458e"
+        "body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-20d0090",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -90128,31 +90248,51 @@
         "end": 34410625,
         "target_body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 419527,
+          "offset": 44975,
           "length": 4081,
-          "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          "body_sha256": "e0c1ad8afa83ab3a5988debb7ade953aabdc3bc4c2660ac79135ceca5ec9458e"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-20d0090",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 34406544,
+          "end": 34410625,
+          "target_body_sha256": "e73c67fa89757f3cd012a87922b583f95c53b4d13f6de88a05c25cf3074ee709",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 419527,
+            "length": 4081,
+            "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              160,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
           "pointer": [
             "records",
-            160,
+            13,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          13,
-          "relocations"
-        ]
       }
     },
     {
@@ -90211,22 +90351,42 @@
       "end": 34430735,
       "target_body_sha256": "f2c7fed7abc66c80b9779fe10e09c28915c0f47d6de4c4262d901000eaeff7e9",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 426315,
+        "offset": 271119,
         "length": 3951,
-        "body_sha256": "97232d1f7f62ac2915646a927837d290c4db8666118557954ff9cd7e690bb4ea"
+        "body_sha256": "f2c7fed7abc66c80b9779fe10e09c28915c0f47d6de4c4262d901000eaeff7e9"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-        "pointer": [
-          "records",
-          162,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-content-20d4fa0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h384cbf4fed5cbf7aE",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34426784,
+        "end": 34430735,
+        "target_body_sha256": "f2c7fed7abc66c80b9779fe10e09c28915c0f47d6de4c4262d901000eaeff7e9",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "encoding": "binary",
+          "offset": 426315,
+          "length": 3951,
+          "body_sha256": "97232d1f7f62ac2915646a927837d290c4db8666118557954ff9cd7e690bb4ea"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "pointer": [
+            "records",
+            162,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -102214,42 +102374,33 @@
       "end": 60384892,
       "target_body_sha256": "eb38587e6f3c1c95a11f19dc7811662aab063d97fa58e57ba9e2b936cc707407",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 164813,
+        "offset": 585299,
         "length": 3564,
-        "body_sha256": "274fc9c3770cf773f9af885c682277fc508baac9a7a62857f99c781bb9719e68"
+        "body_sha256": "eb38587e6f3c1c95a11f19dc7811662aab063d97fa58e57ba9e2b936cc707407"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-3995890",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "orderbook",
         "target": "node115",
         "start": 60381328,
         "end": 60384892,
         "target_body_sha256": "eb38587e6f3c1c95a11f19dc7811662aab063d97fa58e57ba9e2b936cc707407",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 2149060,
+          "offset": 164813,
           "length": 3564,
-          "body_sha256": "5ab6af50a8f885218a3ff6dba2f14a89ee07d9319a64e2210a20c5590707b541"
+          "body_sha256": "274fc9c3770cf773f9af885c682277fc508baac9a7a62857f99c781bb9719e68"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1818,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-deps-wave-content-3995890",
           "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
@@ -102260,33 +102411,62 @@
           "end": 60384892,
           "target_body_sha256": "eb38587e6f3c1c95a11f19dc7811662aab063d97fa58e57ba9e2b936cc707407",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
             "encoding": "binary",
-            "offset": 148391,
+            "offset": 2149060,
             "length": 3564,
-            "body_sha256": "837abd03c87a9d8976f395e2c5f0c2ba49ecf168ee74990a0afb5d42fd602006"
+            "body_sha256": "5ab6af50a8f885218a3ff6dba2f14a89ee07d9319a64e2210a20c5590707b541"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
             "pointer": [
               "records",
-              436,
+              1818,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-deps-wave-content-3995890",
+            "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 60381328,
+            "end": 60384892,
+            "target_body_sha256": "eb38587e6f3c1c95a11f19dc7811662aab063d97fa58e57ba9e2b936cc707407",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+              "encoding": "binary",
+              "offset": 148391,
+              "length": 3564,
+              "body_sha256": "837abd03c87a9d8976f395e2c5f0c2ba49ecf168ee74990a0afb5d42fd602006"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+              "pointer": [
+                "records",
+                436,
+                "relocations"
+              ]
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+          "pointer": [
+            "records",
+            56,
+            "relocations"
+          ]
         }
       },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          56,
-          "relocations"
-        ]
-      }
+      "relocations": null
     },
     {
       "id": "node115-deps-wave-content-3996680",
@@ -103347,23 +103527,16 @@
       "end": 60537103,
       "target_body_sha256": "6f17c280cd9647206065006ae451e7e3e9a5c7ab23700fb230f8744cb96feaa2",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 241809,
+        "offset": 601536,
         "length": 2815,
-        "body_sha256": "c49c71ee41bbe7aa4c0a2c11b2183a482f0a861a5c17fc56f687595e55e479a5"
+        "body_sha256": "6f17c280cd9647206065006ae451e7e3e9a5c7ab23700fb230f8744cb96feaa2"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          129,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-content-39bae10",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h987f732667d7e902E",
@@ -103373,22 +103546,49 @@
         "end": 60537103,
         "target_body_sha256": "6f17c280cd9647206065006ae451e7e3e9a5c7ab23700fb230f8744cb96feaa2",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 302572,
+          "offset": 241809,
           "length": 2815,
-          "body_sha256": "8acea2abd9396c57a5c715d1140e1801e19c6be7c27ace5e7d5c65e4a45108ed"
+          "body_sha256": "c49c71ee41bbe7aa4c0a2c11b2183a482f0a861a5c17fc56f687595e55e479a5"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            451,
+            129,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-39bae10",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h987f732667d7e902E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60534288,
+          "end": 60537103,
+          "target_body_sha256": "6f17c280cd9647206065006ae451e7e3e9a5c7ab23700fb230f8744cb96feaa2",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 302572,
+            "length": 2815,
+            "body_sha256": "8acea2abd9396c57a5c715d1140e1801e19c6be7c27ace5e7d5c65e4a45108ed"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              451,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -106041,23 +106241,16 @@
       "end": 60816730,
       "target_body_sha256": "edcc010a6a18ff870ad6c92655a2c06539b49efe8054c8138715f0a11bb1304a",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 244624,
+        "offset": 604351,
         "length": 3050,
-        "body_sha256": "34cba34a66fda23d832e7ec73849c459bed095f5decca17f407c406acb804481"
+        "body_sha256": "edcc010a6a18ff870ad6c92655a2c06539b49efe8054c8138715f0a11bb1304a"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          130,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-content-39ff170",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h2c6683bec1c3580bE",
@@ -106067,22 +106260,49 @@
         "end": 60816730,
         "target_body_sha256": "edcc010a6a18ff870ad6c92655a2c06539b49efe8054c8138715f0a11bb1304a",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 33360,
+          "offset": 244624,
           "length": 3050,
-          "body_sha256": "010b5f4850a9be5c85fe54cd2b0b8fe949d00a03a76181a049266c0794ae2863"
+          "body_sha256": "34cba34a66fda23d832e7ec73849c459bed095f5decca17f407c406acb804481"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            489,
+            130,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-39ff170",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h2c6683bec1c3580bE",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60813680,
+          "end": 60816730,
+          "target_body_sha256": "edcc010a6a18ff870ad6c92655a2c06539b49efe8054c8138715f0a11bb1304a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 33360,
+            "length": 3050,
+            "body_sha256": "010b5f4850a9be5c85fe54cd2b0b8fe949d00a03a76181a049266c0794ae2863"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              489,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -106845,42 +107065,33 @@
       "end": 60910121,
       "target_body_sha256": "6c86d444940f7b5fd99abc69253da2475ab548e481d9913b1de1968db9b16598",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 168377,
+        "offset": 607401,
         "length": 3209,
-        "body_sha256": "2d3c731c7067bfac5040515093cfe9961de00d1b34e1286c808c787baab061f2"
+        "body_sha256": "6c86d444940f7b5fd99abc69253da2475ab548e481d9913b1de1968db9b16598"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a15da0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hb0eb25deccf5bf87E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "orderbook",
         "target": "node115",
         "start": 60906912,
         "end": 60910121,
         "target_body_sha256": "6c86d444940f7b5fd99abc69253da2475ab548e481d9913b1de1968db9b16598",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 2384425,
+          "offset": 168377,
           "length": 3209,
-          "body_sha256": "48def9df85e328e06ec314478ee6a54592b9de51005ce844e7bf2ffbf6d335b3"
+          "body_sha256": "2d3c731c7067bfac5040515093cfe9961de00d1b34e1286c808c787baab061f2"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1872,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-deps-wave-content-3a15da0",
           "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hb0eb25deccf5bf87E",
@@ -106891,33 +107102,62 @@
           "end": 60910121,
           "target_body_sha256": "6c86d444940f7b5fd99abc69253da2475ab548e481d9913b1de1968db9b16598",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
             "encoding": "binary",
-            "offset": 366762,
+            "offset": 2384425,
             "length": 3209,
-            "body_sha256": "d22fe9981401ee11e56abe323ceaed58c3b8493db609315948679c7f4e7aee22"
+            "body_sha256": "48def9df85e328e06ec314478ee6a54592b9de51005ce844e7bf2ffbf6d335b3"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
             "pointer": [
               "records",
-              500,
+              1872,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-deps-wave-content-3a15da0",
+            "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hb0eb25deccf5bf87E",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 60906912,
+            "end": 60910121,
+            "target_body_sha256": "6c86d444940f7b5fd99abc69253da2475ab548e481d9913b1de1968db9b16598",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+              "encoding": "binary",
+              "offset": 366762,
+              "length": 3209,
+              "body_sha256": "d22fe9981401ee11e56abe323ceaed58c3b8493db609315948679c7f4e7aee22"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+              "pointer": [
+                "records",
+                500,
+                "relocations"
+              ]
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+          "pointer": [
+            "records",
+            57,
+            "relocations"
+          ]
         }
       },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          57,
-          "relocations"
-        ]
-      }
+      "relocations": null
     },
     {
       "id": "node115-deps-wave-content-3a19500",
@@ -107350,7 +107590,7 @@
     },
     {
       "id": "node115-deps-wave-content-3a346d0",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x3a346d0)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -107358,15 +107598,15 @@
       "end": 61035397,
       "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 85173,
+        "offset": 7334,
         "length": 3253,
-        "body_sha256": "4648620d143cf8bd9e6fb0a2e0bd1d24d1d38cd8f840b7491899323c113c71ab"
+        "body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a346d0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
@@ -107377,23 +107617,15 @@
         "end": 61035397,
         "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 2433264,
+          "offset": 85173,
           "length": 3253,
-          "body_sha256": "d1e4df4fe08e2c17bfe8946a95b3bc567aa9a79b740c1cd2bb5f9a23a93b7f4a"
+          "body_sha256": "4648620d143cf8bd9e6fb0a2e0bd1d24d1d38cd8f840b7491899323c113c71ab"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1882,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-deps-wave-content-3a346d0",
           "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
@@ -107404,32 +107636,60 @@
           "end": 61035397,
           "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
             "encoding": "binary",
-            "offset": 312891,
+            "offset": 2433264,
             "length": 3253,
-            "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+            "body_sha256": "d1e4df4fe08e2c17bfe8946a95b3bc567aa9a79b740c1cd2bb5f9a23a93b7f4a"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
             "pointer": [
               "records",
-              507,
+              1882,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-deps-wave-content-3a346d0",
+            "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17hfa7836d118abc6ddE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61032144,
+            "end": 61035397,
+            "target_body_sha256": "2b0875e1048fcbff58146766e01fc2c4523a7ab08092b94ff9b56afe721ad219",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+              "encoding": "binary",
+              "offset": 312891,
+              "length": 3253,
+              "body_sha256": "b023f3a4a13a36177da44afdb70b9aee5e615b09e732dba48640d7affdae3cb2"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+              "pointer": [
+                "records",
+                507,
+                "relocations"
+              ]
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          23,
-          "relocations"
-        ]
       }
     },
     {
@@ -108415,23 +108675,16 @@
       "end": 61151663,
       "target_body_sha256": "866500de986b99a8b778acdb4f99515380cfdb83c2346308d38b9ad3991cf851",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 263582,
+        "offset": 626518,
         "length": 3951,
-        "body_sha256": "aae973b97a59acdd2a54c394c9978fdb245277d0717d1f7bce10f0defa3f2eba"
+        "body_sha256": "866500de986b99a8b778acdb4f99515380cfdb83c2346308d38b9ad3991cf851"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          135,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a50a40",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h384cbf4fed5cbf7aE",
@@ -108441,22 +108694,49 @@
         "end": 61151663,
         "target_body_sha256": "866500de986b99a8b778acdb4f99515380cfdb83c2346308d38b9ad3991cf851",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 426315,
+          "offset": 263582,
           "length": 3951,
-          "body_sha256": "97232d1f7f62ac2915646a927837d290c4db8666118557954ff9cd7e690bb4ea"
+          "body_sha256": "aae973b97a59acdd2a54c394c9978fdb245277d0717d1f7bce10f0defa3f2eba"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            521,
+            135,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-3a50a40",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h384cbf4fed5cbf7aE",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 61147712,
+          "end": 61151663,
+          "target_body_sha256": "866500de986b99a8b778acdb4f99515380cfdb83c2346308d38b9ad3991cf851",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 426315,
+            "length": 3951,
+            "body_sha256": "97232d1f7f62ac2915646a927837d290c4db8666118557954ff9cd7e690bb4ea"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              521,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -109472,23 +109752,16 @@
       "end": 61260093,
       "target_body_sha256": "62210a5ea4618088a4ab49d73992cef69a990d9226cb77f4e33181c050457445",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 267533,
+        "offset": 630469,
         "length": 3693,
-        "body_sha256": "7bd96edf9377c2aba5d33fcd20decb1ab051038f170f04536295dc90e99b489b"
+        "body_sha256": "62210a5ea4618088a4ab49d73992cef69a990d9226cb77f4e33181c050457445"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          136,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a6b2d0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h1bbcab6f5d563818E",
@@ -109498,22 +109771,49 @@
         "end": 61260093,
         "target_body_sha256": "62210a5ea4618088a4ab49d73992cef69a990d9226cb77f4e33181c050457445",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 305387,
+          "offset": 267533,
           "length": 3693,
-          "body_sha256": "bd29bdc2d373421f55430dd70b461cd22a56e7d24b15b957238db4979efac527"
+          "body_sha256": "7bd96edf9377c2aba5d33fcd20decb1ab051038f170f04536295dc90e99b489b"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            536,
+            136,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-3a6b2d0",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h1bbcab6f5d563818E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 61256400,
+          "end": 61260093,
+          "target_body_sha256": "62210a5ea4618088a4ab49d73992cef69a990d9226cb77f4e33181c050457445",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 305387,
+            "length": 3693,
+            "body_sha256": "bd29bdc2d373421f55430dd70b461cd22a56e7d24b15b957238db4979efac527"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              536,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -110624,7 +110924,7 @@
     },
     {
       "id": "node115-deps-wave-content-3a8a1f0",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x3a8a1f0)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -110632,15 +110932,15 @@
       "end": 61387233,
       "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 92845,
+        "offset": 10587,
         "length": 4081,
-        "body_sha256": "f1c7962095a103a4aa89e55222cb7d3c45d64e4145d1d9caad40e2293d5bcade"
+        "body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-3a8a1f0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -110651,23 +110951,15 @@
         "end": 61387233,
         "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 2635757,
+          "offset": 92845,
           "length": 4081,
-          "body_sha256": "dd787c50cc42e881611d4e9b3e20804a02241c1dc311e7ef024d3e8716a666b1"
+          "body_sha256": "f1c7962095a103a4aa89e55222cb7d3c45d64e4145d1d9caad40e2293d5bcade"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-          "pointer": [
-            "records",
-            1932,
-            "relocations"
-          ]
-        },
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
         "prior_candidate": {
           "id": "node115-deps-wave-content-3a8a1f0",
           "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -110678,32 +110970,60 @@
           "end": 61387233,
           "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
           "source": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
             "encoding": "binary",
-            "offset": 419527,
+            "offset": 2635757,
             "length": 4081,
-            "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+            "body_sha256": "dd787c50cc42e881611d4e9b3e20804a02241c1dc311e7ef024d3e8716a666b1"
           },
           "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
           "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
             "pointer": [
               "records",
-              552,
+              1932,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-deps-wave-content-3a8a1f0",
+            "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+            "component": "foundation",
+            "dependency": "vendored-crates",
+            "target": "node115",
+            "start": 61383152,
+            "end": 61387233,
+            "target_body_sha256": "51a2727bce1bf3c3ea193a5f21d04be25f1e04db1d9a7e29a73ceff668ac6361",
+            "source": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+              "encoding": "binary",
+              "offset": 419527,
+              "length": 4081,
+              "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+            },
+            "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+            "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+            "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+              "pointer": [
+                "records",
+                552,
+                "relocations"
+              ]
+            }
           }
+        },
+        "relocations": {
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+          "pointer": [
+            "records",
+            25,
+            "relocations"
+          ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          25,
-          "relocations"
-        ]
       }
     },
     {
@@ -121541,22 +121861,42 @@
       "end": 90983709,
       "target_body_sha256": "fef73bba45c5edeb15d19264583ee51cf6fe0d348cd0fca7e2f0863989d0276e",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 305387,
+        "offset": 970969,
         "length": 3693,
-        "body_sha256": "bd29bdc2d373421f55430dd70b461cd22a56e7d24b15b957238db4979efac527"
+        "body_sha256": "fef73bba45c5edeb15d19264583ee51cf6fe0d348cd0fca7e2f0863989d0276e"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-        "pointer": [
-          "records",
-          758,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-content-56c3eb0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h1bbcab6f5d563818E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 90980016,
+        "end": 90983709,
+        "target_body_sha256": "fef73bba45c5edeb15d19264583ee51cf6fe0d348cd0fca7e2f0863989d0276e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "encoding": "binary",
+          "offset": 305387,
+          "length": 3693,
+          "body_sha256": "bd29bdc2d373421f55430dd70b461cd22a56e7d24b15b957238db4979efac527"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "pointer": [
+            "records",
+            758,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -123584,7 +123924,7 @@
     },
     {
       "id": "node115-deps-wave-content-571d250",
-      "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+      "label": "serde 1.0.229 ContentDeserializer::deserialize_struct of BridgeValidatorSet (profiles read as text through TryFrom<String>, epoch) (0x571d250)",
       "component": "foundation",
       "dependency": "vendored-crates",
       "target": "node115",
@@ -123592,15 +123932,15 @@
       "end": 91349569,
       "target_body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7",
       "source": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
+        "path": "research/work-items/RE-011-i3917-bridge-reader-types/placed.bin",
         "encoding": "binary",
-        "offset": 133495,
+        "offset": 15142,
         "length": 4081,
-        "body_sha256": "b5372eec55435c3f9190112a23795a36992c9798f8a4c0a3fcf0290ac30c7891"
+        "body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+      "source_kind": "rustc 1.95.0 ThinLTO build of unedited vendored serde, rmp-serde and serde_json; relocation fields filled",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; relocation fields filled",
+      "evidence": "research/work-items/RE-011-i3917-bridge-reader-types/comparison.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-571d250",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
@@ -123611,31 +123951,51 @@
         "end": 91349569,
         "target_body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 419527,
+          "offset": 133495,
           "length": 4081,
-          "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          "body_sha256": "b5372eec55435c3f9190112a23795a36992c9798f8a4c0a3fcf0290ac30c7891"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-571d250",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h8dcc1e49e88c4c1cE",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 91345488,
+          "end": 91349569,
+          "target_body_sha256": "e90e07654f0c592d0461ed02cdb8759c1a618c8c9c319242cfb55d66dee7a1c7",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 419527,
+            "length": 4081,
+            "body_sha256": "c37c15cd2c5fa8fd20a54f58a24af47b6536517b1854b7fdfd47bdc6a6e784c4"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              793,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
           "pointer": [
             "records",
-            793,
+            40,
             "relocations"
           ]
         }
-      },
-      "relocations": {
-        "path": "research/work-items/RE-011-i3917-bridge-shared-rows-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          40,
-          "relocations"
-        ]
       }
     },
     {
@@ -123741,22 +124101,42 @@
       "end": 91373711,
       "target_body_sha256": "936774d4dfe03ecb63af627be9dfa2ca7e634893e9376bc229f5bd16f2e22478",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 426315,
+        "offset": 1003720,
         "length": 3951,
-        "body_sha256": "97232d1f7f62ac2915646a927837d290c4db8666118557954ff9cd7e690bb4ea"
+        "body_sha256": "936774d4dfe03ecb63af627be9dfa2ca7e634893e9376bc229f5bd16f2e22478"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
-        "pointer": [
-          "records",
-          796,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-content-5723120",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h384cbf4fed5cbf7aE",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 91369760,
+        "end": 91373711,
+        "target_body_sha256": "936774d4dfe03ecb63af627be9dfa2ca7e634893e9376bc229f5bd16f2e22478",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "encoding": "binary",
+          "offset": 426315,
+          "length": 3951,
+          "body_sha256": "97232d1f7f62ac2915646a927837d290c4db8666118557954ff9cd7e690bb4ea"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "pointer": [
+            "records",
+            796,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -124059,51 +124439,71 @@
       "end": 91403100,
       "target_body_sha256": "217e152349ea3701e7bc6a82828736187b82526cbafc9c5839051df7ac5b3f7a",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 317530,
+        "offset": 1007671,
         "length": 3564,
-        "body_sha256": "48f09a54a06a04d8f02156784d334f4504313ea4398a0dce373ea8a24468c8c3"
+        "body_sha256": "217e152349ea3701e7bc6a82828736187b82526cbafc9c5839051df7ac5b3f7a"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-deps-wave-content-572a570",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
-        "component": "foundation",
-        "dependency": "vendored-crates",
+        "component": "orderbook",
         "target": "node115",
         "start": 91399536,
         "end": 91403100,
         "target_body_sha256": "217e152349ea3701e7bc6a82828736187b82526cbafc9c5839051df7ac5b3f7a",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 148391,
+          "offset": 317530,
           "length": 3564,
-          "body_sha256": "837abd03c87a9d8976f395e2c5f0c2ba49ecf168ee74990a0afb5d42fd602006"
+          "body_sha256": "48f09a54a06a04d8f02156784d334f4504313ea4398a0dce373ea8a24468c8c3"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+        "evidence": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-deps-wave-content-572a570",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h660be7adc896f375E",
+          "component": "foundation",
+          "dependency": "vendored-crates",
+          "target": "node115",
+          "start": 91399536,
+          "end": 91403100,
+          "target_body_sha256": "217e152349ea3701e7bc6a82828736187b82526cbafc9c5839051df7ac5b3f7a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/bodies.bin",
+            "encoding": "binary",
+            "offset": 148391,
+            "length": 3564,
+            "body_sha256": "837abd03c87a9d8976f395e2c5f0c2ba49ecf168ee74990a0afb5d42fd602006"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+            "pointer": [
+              "records",
+              802,
+              "relocations"
+            ]
+          }
+        },
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-content/census.json",
+          "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
           "pointer": [
             "records",
-            802,
+            99,
             "relocations"
           ]
         }
       },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3913-fees-tagged-relocations-final/comparison.json",
-        "pointer": [
-          "records",
-          99,
-          "relocations"
-        ]
-      }
+      "relocations": null
     },
     {
       "id": "node115-deps-wave-content-572ce20",
@@ -130763,22 +131163,42 @@
       "end": 33985392,
       "target_body_sha256": "86133f0a82f9c4af331b05b660ace6fa89aba1667864162a041b3bd65bba8070",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 110021,
+        "offset": 240350,
         "length": 3440,
-        "body_sha256": "5c08d21183c8ab410b888bb840be59892acb7c5e581cfa6c57027ad81597906d"
+        "body_sha256": "86133f0a82f9c4af331b05b660ace6fa89aba1667864162a041b3bd65bba8070"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          79,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-2068600",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h136013acf3c66cb9E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 33981952,
+        "end": 33985392,
+        "target_body_sha256": "86133f0a82f9c4af331b05b660ace6fa89aba1667864162a041b3bd65bba8070",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 110021,
+          "length": 3440,
+          "body_sha256": "5c08d21183c8ab410b888bb840be59892acb7c5e581cfa6c57027ad81597906d"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            79,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -130790,22 +131210,42 @@
       "end": 34029920,
       "target_body_sha256": "4c95e4aea8e239b52a00ab7eb0567faadce9fcebdb666c781b35dff6d140c79b",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 113461,
+        "offset": 243790,
         "length": 3360,
-        "body_sha256": "060282ad37cdd6be6bb2a26ca8f6295998ed0a9a69d795ed9c270e0b976af20c"
+        "body_sha256": "4c95e4aea8e239b52a00ab7eb0567faadce9fcebdb666c781b35dff6d140c79b"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          80,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-2073440",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h11782912d8f56c73E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34026560,
+        "end": 34029920,
+        "target_body_sha256": "4c95e4aea8e239b52a00ab7eb0567faadce9fcebdb666c781b35dff6d140c79b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 113461,
+          "length": 3360,
+          "body_sha256": "060282ad37cdd6be6bb2a26ca8f6295998ed0a9a69d795ed9c270e0b976af20c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            80,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -130817,22 +131257,42 @@
       "end": 34034697,
       "target_body_sha256": "1aa94cd36a32c5a11d5a77f4cbdb3f5b6f01fec013ca8508abe643de94c86f31",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 116821,
+        "offset": 247150,
         "length": 4777,
-        "body_sha256": "85ba538695574ed8822e0e91b880166f39d4d571e71f08e97ea4c84cb6302b4c"
+        "body_sha256": "1aa94cd36a32c5a11d5a77f4cbdb3f5b6f01fec013ca8508abe643de94c86f31"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          81,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-2074160",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h03e89b7ef36c8784E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34029920,
+        "end": 34034697,
+        "target_body_sha256": "1aa94cd36a32c5a11d5a77f4cbdb3f5b6f01fec013ca8508abe643de94c86f31",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 116821,
+          "length": 4777,
+          "body_sha256": "85ba538695574ed8822e0e91b880166f39d4d571e71f08e97ea4c84cb6302b4c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            81,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -130891,22 +131351,42 @@
       "end": 34108987,
       "target_body_sha256": "7ed4f3c0211417a6af410e7ef315cbe7b4971eaead2c28787457ee8d335f2bb3",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 124914,
+        "offset": 251927,
         "length": 2859,
-        "body_sha256": "640b4d1fd5c9a8c0cf43ed160b58a0b42b287252b3ca8c6731372a9c2cbaf5f0"
+        "body_sha256": "7ed4f3c0211417a6af410e7ef315cbe7b4971eaead2c28787457ee8d335f2bb3"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          83,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-2086b10",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h4f7fe4d46150a352E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34106128,
+        "end": 34108987,
+        "target_body_sha256": "7ed4f3c0211417a6af410e7ef315cbe7b4971eaead2c28787457ee8d335f2bb3",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 124914,
+          "length": 2859,
+          "body_sha256": "640b4d1fd5c9a8c0cf43ed160b58a0b42b287252b3ca8c6731372a9c2cbaf5f0"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            83,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -131095,22 +131575,42 @@
       "end": 34307153,
       "target_body_sha256": "b36308bc434bbdbc4251e6ee1454bde05e977f8b950c6b4e3141f1317d68e56e",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 153165,
+        "offset": 264503,
         "length": 4033,
-        "body_sha256": "693df145c5b73ab82bd81e4bfaba108325b9b9427a081db1aec05fe37f928215"
+        "body_sha256": "b36308bc434bbdbc4251e6ee1454bde05e977f8b950c6b4e3141f1317d68e56e"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          89,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-20b6c90",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h3be9af956da2ef28E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34303120,
+        "end": 34307153,
+        "target_body_sha256": "b36308bc434bbdbc4251e6ee1454bde05e977f8b950c6b4e3141f1317d68e56e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 153165,
+          "length": 4033,
+          "body_sha256": "693df145c5b73ab82bd81e4bfaba108325b9b9427a081db1aec05fe37f928215"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            89,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -131263,22 +131763,42 @@
       "end": 34387575,
       "target_body_sha256": "203d2c86e1f5c34450354b9ded651f6072a9408e0bc17016f72431dc576a857f",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 173102,
+        "offset": 268536,
         "length": 2583,
-        "body_sha256": "f47144f6b7c8112fe59f14f53e8bc3e054d40580deb0070a090df5c7f15d7b9a"
+        "body_sha256": "203d2c86e1f5c34450354b9ded651f6072a9408e0bc17016f72431dc576a857f"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          93,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-20cac60",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h364bce231d752facE",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34384992,
+        "end": 34387575,
+        "target_body_sha256": "203d2c86e1f5c34450354b9ded651f6072a9408e0bc17016f72431dc576a857f",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 173102,
+          "length": 2583,
+          "body_sha256": "f47144f6b7c8112fe59f14f53e8bc3e054d40580deb0070a090df5c7f15d7b9a"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            93,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -131515,22 +132035,42 @@
       "end": 34566062,
       "target_body_sha256": "30b95580843120ed1399cb18e71f7d4e979b06cb7ba539485472e444ad7d018e",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 204992,
+        "offset": 277892,
         "length": 3278,
-        "body_sha256": "829119b55ef60ddf2ea2087ce5d34c238d3c54ce7731176e6ecda6bbe3208557"
+        "body_sha256": "30b95580843120ed1399cb18e71f7d4e979b06cb7ba539485472e444ad7d018e"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          100,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-20f62e0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h06b9346d54b6a5b3E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34562784,
+        "end": 34566062,
+        "target_body_sha256": "30b95580843120ed1399cb18e71f7d4e979b06cb7ba539485472e444ad7d018e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 204992,
+          "length": 3278,
+          "body_sha256": "829119b55ef60ddf2ea2087ce5d34c238d3c54ce7731176e6ecda6bbe3208557"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            100,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -131758,22 +132298,42 @@
       "end": 34625455,
       "target_body_sha256": "7f071c2b32accd75e622e76576a098c0e0babfca73fe18c9b16f0ad488bff110",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 228035,
+        "offset": 281170,
         "length": 4239,
-        "body_sha256": "f7b2746e2646d96f0ddc1578a4636c865eefb16edd2719990245496170de7fbb"
+        "body_sha256": "7f071c2b32accd75e622e76576a098c0e0babfca73fe18c9b16f0ad488bff110"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          106,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-2104720",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h39e3bb4a72127bd9E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 34621216,
+        "end": 34625455,
+        "target_body_sha256": "7f071c2b32accd75e622e76576a098c0e0babfca73fe18c9b16f0ad488bff110",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 228035,
+          "length": 4239,
+          "body_sha256": "f7b2746e2646d96f0ddc1578a4636c865eefb16edd2719990245496170de7fbb"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            106,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -144851,23 +145411,16 @@
       "end": 60410928,
       "target_body_sha256": "7a4234e1916291d99d995e0f53d6ffbdc8b233eb0a65515d0d8a006029ffc7a2",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 231731,
+        "offset": 588863,
         "length": 3360,
-        "body_sha256": "c15b35896bf377f8fef8253fa5271d399928a756f9d17e508ea0123e70935870"
+        "body_sha256": "7a4234e1916291d99d995e0f53d6ffbdc8b233eb0a65515d0d8a006029ffc7a2"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          126,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-399bf10",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h11782912d8f56c73E",
@@ -144877,22 +145430,49 @@
         "end": 60410928,
         "target_body_sha256": "7a4234e1916291d99d995e0f53d6ffbdc8b233eb0a65515d0d8a006029ffc7a2",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 113461,
+          "offset": 231731,
           "length": 3360,
-          "body_sha256": "060282ad37cdd6be6bb2a26ca8f6295998ed0a9a69d795ed9c270e0b976af20c"
+          "body_sha256": "c15b35896bf377f8fef8253fa5271d399928a756f9d17e508ea0123e70935870"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            421,
+            126,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-399bf10",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h11782912d8f56c73E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60407568,
+          "end": 60410928,
+          "target_body_sha256": "7a4234e1916291d99d995e0f53d6ffbdc8b233eb0a65515d0d8a006029ffc7a2",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 113461,
+            "length": 3360,
+            "body_sha256": "060282ad37cdd6be6bb2a26ca8f6295998ed0a9a69d795ed9c270e0b976af20c"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              421,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -145036,23 +145616,16 @@
       "end": 60474990,
       "target_body_sha256": "2bdca2fe05f1b16e7b5965eda6604c438c74084bc7ad0509198090cf6752ad80",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 235091,
+        "offset": 594818,
         "length": 3278,
-        "body_sha256": "d68e550d0f5dbee70857b76deb49ed5d247660a9809dc11b41395d73bb72e791"
+        "body_sha256": "2bdca2fe05f1b16e7b5965eda6604c438c74084bc7ad0509198090cf6752ad80"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          127,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-39ab9a0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h06b9346d54b6a5b3E",
@@ -145062,22 +145635,49 @@
         "end": 60474990,
         "target_body_sha256": "2bdca2fe05f1b16e7b5965eda6604c438c74084bc7ad0509198090cf6752ad80",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 204992,
+          "offset": 235091,
           "length": 3278,
-          "body_sha256": "829119b55ef60ddf2ea2087ce5d34c238d3c54ce7731176e6ecda6bbe3208557"
+          "body_sha256": "d68e550d0f5dbee70857b76deb49ed5d247660a9809dc11b41395d73bb72e791"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            424,
+            127,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-39ab9a0",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h06b9346d54b6a5b3E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60471712,
+          "end": 60474990,
+          "target_body_sha256": "2bdca2fe05f1b16e7b5965eda6604c438c74084bc7ad0509198090cf6752ad80",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 204992,
+            "length": 3278,
+            "body_sha256": "829119b55ef60ddf2ea2087ce5d34c238d3c54ce7731176e6ecda6bbe3208557"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              424,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -145240,23 +145840,16 @@
       "end": 60515840,
       "target_body_sha256": "ba3c2cfb52c2bb7db09d48e4d5e18273b6433f8cb145aa65eadbdbc4d837c77d",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 238369,
+        "offset": 598096,
         "length": 3440,
-        "body_sha256": "b28353984f30a1042e767e252dcf6d836b2ccfe3a54a66a0c2f8d1d274673e30"
+        "body_sha256": "ba3c2cfb52c2bb7db09d48e4d5e18273b6433f8cb145aa65eadbdbc4d837c77d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          128,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-39b5890",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h136013acf3c66cb9E",
@@ -145266,22 +145859,49 @@
         "end": 60515840,
         "target_body_sha256": "ba3c2cfb52c2bb7db09d48e4d5e18273b6433f8cb145aa65eadbdbc4d837c77d",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 110021,
+          "offset": 238369,
           "length": 3440,
-          "body_sha256": "5c08d21183c8ab410b888bb840be59892acb7c5e581cfa6c57027ad81597906d"
+          "body_sha256": "b28353984f30a1042e767e252dcf6d836b2ccfe3a54a66a0c2f8d1d274673e30"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            427,
+            128,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-39b5890",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h136013acf3c66cb9E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60512400,
+          "end": 60515840,
+          "target_body_sha256": "ba3c2cfb52c2bb7db09d48e4d5e18273b6433f8cb145aa65eadbdbc4d837c77d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 110021,
+            "length": 3440,
+            "body_sha256": "5c08d21183c8ab410b888bb840be59892acb7c5e581cfa6c57027ad81597906d"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              427,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -146005,23 +146625,16 @@
       "end": 60921083,
       "target_body_sha256": "ba79d6d58ff876056c5f90aeb3a652975e8f52b8aac84867760811b5edcd1768",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 247674,
+        "offset": 610610,
         "length": 2859,
-        "body_sha256": "5386103fc579b1b2830aeae0d6572acf5763640082add71f050a2c0db225ec68"
+        "body_sha256": "ba79d6d58ff876056c5f90aeb3a652975e8f52b8aac84867760811b5edcd1768"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          131,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3a189d0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h4f7fe4d46150a352E",
@@ -146031,22 +146644,49 @@
         "end": 60921083,
         "target_body_sha256": "ba79d6d58ff876056c5f90aeb3a652975e8f52b8aac84867760811b5edcd1768",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 124914,
+          "offset": 247674,
           "length": 2859,
-          "body_sha256": "640b4d1fd5c9a8c0cf43ed160b58a0b42b287252b3ca8c6731372a9c2cbaf5f0"
+          "body_sha256": "5386103fc579b1b2830aeae0d6572acf5763640082add71f050a2c0db225ec68"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            439,
+            131,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-3a189d0",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h4f7fe4d46150a352E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60918224,
+          "end": 60921083,
+          "target_body_sha256": "ba79d6d58ff876056c5f90aeb3a652975e8f52b8aac84867760811b5edcd1768",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 124914,
+            "length": 2859,
+            "body_sha256": "640b4d1fd5c9a8c0cf43ed160b58a0b42b287252b3ca8c6731372a9c2cbaf5f0"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              439,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -146227,23 +146867,16 @@
       "end": 60973313,
       "target_body_sha256": "3aa1568ca7d0e9e563289eb8d2f6f421ca12d05e77b3b5b1be23cd998aa592b3",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 250533,
+        "offset": 613469,
         "length": 4033,
-        "body_sha256": "d780660a8cb050715ebcdbbce2ad5a0a4c0837c7f99fe18807f50ee2eab861fb"
+        "body_sha256": "3aa1568ca7d0e9e563289eb8d2f6f421ca12d05e77b3b5b1be23cd998aa592b3"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          132,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3a25140",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h3be9af956da2ef28E",
@@ -146253,22 +146886,49 @@
         "end": 60973313,
         "target_body_sha256": "3aa1568ca7d0e9e563289eb8d2f6f421ca12d05e77b3b5b1be23cd998aa592b3",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 153165,
+          "offset": 250533,
           "length": 4033,
-          "body_sha256": "693df145c5b73ab82bd81e4bfaba108325b9b9427a081db1aec05fe37f928215"
+          "body_sha256": "d780660a8cb050715ebcdbbce2ad5a0a4c0837c7f99fe18807f50ee2eab861fb"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            443,
+            132,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-3a25140",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h3be9af956da2ef28E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60969280,
+          "end": 60973313,
+          "target_body_sha256": "3aa1568ca7d0e9e563289eb8d2f6f421ca12d05e77b3b5b1be23cd998aa592b3",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 153165,
+            "length": 4033,
+            "body_sha256": "693df145c5b73ab82bd81e4bfaba108325b9b9427a081db1aec05fe37f928215"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              443,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -146431,23 +147091,16 @@
       "end": 60990393,
       "target_body_sha256": "31e73a985ad7f0839cde2ebb90314177001465781adf35213b24336f1a0ec7fb",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 254566,
+        "offset": 617502,
         "length": 4777,
-        "body_sha256": "7d47eff05d4ee78ea4fa0734dda734a158cca391cbca5009318b73613cfc748a"
+        "body_sha256": "31e73a985ad7f0839cde2ebb90314177001465781adf35213b24336f1a0ec7fb"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          133,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3a29110",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h03e89b7ef36c8784E",
@@ -146457,22 +147110,49 @@
         "end": 60990393,
         "target_body_sha256": "31e73a985ad7f0839cde2ebb90314177001465781adf35213b24336f1a0ec7fb",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 116821,
+          "offset": 254566,
           "length": 4777,
-          "body_sha256": "85ba538695574ed8822e0e91b880166f39d4d571e71f08e97ea4c84cb6302b4c"
+          "body_sha256": "7d47eff05d4ee78ea4fa0734dda734a158cca391cbca5009318b73613cfc748a"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            446,
+            133,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-3a29110",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h03e89b7ef36c8784E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 60985616,
+          "end": 60990393,
+          "target_body_sha256": "31e73a985ad7f0839cde2ebb90314177001465781adf35213b24336f1a0ec7fb",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 116821,
+            "length": 4777,
+            "body_sha256": "85ba538695574ed8822e0e91b880166f39d4d571e71f08e97ea4c84cb6302b4c"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              446,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -146635,23 +147315,16 @@
       "end": 61081967,
       "target_body_sha256": "30e7efe7e8620cdc3931180bdc08ed92d3dd4d337d38e588e998deddcf465c8d",
       "source": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 259343,
+        "offset": 622279,
         "length": 4239,
-        "body_sha256": "44db6c6fbd50c59779eb5f39cfc34e74d67a5e922cf9bef88a362d59092b383d"
+        "body_sha256": "30e7efe7e8620cdc3931180bdc08ed92d3dd4d337d38e588e998deddcf465c8d"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          134,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-deps-wave-operations-3a3f8e0",
         "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h39e3bb4a72127bd9E",
@@ -146661,22 +147334,49 @@
         "end": 61081967,
         "target_body_sha256": "30e7efe7e8620cdc3931180bdc08ed92d3dd4d337d38e588e998deddcf465c8d",
         "source": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 228035,
+          "offset": 259343,
           "length": 4239,
-          "body_sha256": "f7b2746e2646d96f0ddc1578a4636c865eefb16edd2719990245496170de7fbb"
+          "body_sha256": "44db6c6fbd50c59779eb5f39cfc34e74d67a5e922cf9bef88a362d59092b383d"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
         "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
           "pointer": [
             "records",
-            449,
+            134,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-deps-wave-operations-3a3f8e0",
+          "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h39e3bb4a72127bd9E",
+          "component": "orderbook",
+          "target": "node115",
+          "start": 61077728,
+          "end": 61081967,
+          "target_body_sha256": "30e7efe7e8620cdc3931180bdc08ed92d3dd4d337d38e588e998deddcf465c8d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+            "encoding": "binary",
+            "offset": 228035,
+            "length": 4239,
+            "body_sha256": "f7b2746e2646d96f0ddc1578a4636c865eefb16edd2719990245496170de7fbb"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+          "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+          "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+            "pointer": [
+              "records",
+              449,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -161439,22 +162139,42 @@
       "end": 91168543,
       "target_body_sha256": "966d93db77160c5ae4097b776de01c9784aaf59f5070c410a42af832cf664057",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 228035,
+        "offset": 974662,
         "length": 4239,
-        "body_sha256": "f7b2746e2646d96f0ddc1578a4636c865eefb16edd2719990245496170de7fbb"
+        "body_sha256": "966d93db77160c5ae4097b776de01c9784aaf59f5070c410a42af832cf664057"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          717,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-56f0e90",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h39e3bb4a72127bd9E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 91164304,
+        "end": 91168543,
+        "target_body_sha256": "966d93db77160c5ae4097b776de01c9784aaf59f5070c410a42af832cf664057",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 228035,
+          "length": 4239,
+          "body_sha256": "f7b2746e2646d96f0ddc1578a4636c865eefb16edd2719990245496170de7fbb"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            717,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -161588,22 +162308,42 @@
       "end": 91204969,
       "target_body_sha256": "d95fd61cbbb41087b58f91eb7ae7ce119a63d1a752e17539e210362b4fbc348a",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 116821,
+        "offset": 978901,
         "length": 4777,
-        "body_sha256": "85ba538695574ed8822e0e91b880166f39d4d571e71f08e97ea4c84cb6302b4c"
+        "body_sha256": "d95fd61cbbb41087b58f91eb7ae7ce119a63d1a752e17539e210362b4fbc348a"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          720,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-56f9ac0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h03e89b7ef36c8784E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 91200192,
+        "end": 91204969,
+        "target_body_sha256": "d95fd61cbbb41087b58f91eb7ae7ce119a63d1a752e17539e210362b4fbc348a",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 116821,
+          "length": 4777,
+          "body_sha256": "85ba538695574ed8822e0e91b880166f39d4d571e71f08e97ea4c84cb6302b4c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            720,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -161662,22 +162402,42 @@
       "end": 91254544,
       "target_body_sha256": "e18d6471d89b2fb11b9c6e95034eb4394392d38fbe9eb1c00275345d29a44095",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 113461,
+        "offset": 987656,
         "length": 3360,
-        "body_sha256": "060282ad37cdd6be6bb2a26ca8f6295998ed0a9a69d795ed9c270e0b976af20c"
+        "body_sha256": "e18d6471d89b2fb11b9c6e95034eb4394392d38fbe9eb1c00275345d29a44095"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          722,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-57061f0",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h11782912d8f56c73E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 91251184,
+        "end": 91254544,
+        "target_body_sha256": "e18d6471d89b2fb11b9c6e95034eb4394392d38fbe9eb1c00275345d29a44095",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 113461,
+          "length": 3360,
+          "body_sha256": "060282ad37cdd6be6bb2a26ca8f6295998ed0a9a69d795ed9c270e0b976af20c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            722,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -161867,22 +162627,42 @@
       "end": 91345486,
       "target_body_sha256": "a596e9e4cb1fe210f400c6c62b6d64d511562248c60d271ac6fa3dc31bf53d29",
       "source": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 204992,
+        "offset": 1000442,
         "length": 3278,
-        "body_sha256": "829119b55ef60ddf2ea2087ce5d34c238d3c54ce7731176e6ecda6bbe3208557"
+        "body_sha256": "a596e9e4cb1fe210f400c6c62b6d64d511562248c60d271ac6fa3dc31bf53d29"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
-        "pointer": [
-          "records",
-          727,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-deps-wave-operations-571c580",
+        "label": "serde 1.0.229 _ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h06b9346d54b6a5b3E",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 91342208,
+        "end": 91345486,
+        "target_body_sha256": "a596e9e4cb1fe210f400c6c62b6d64d511562248c60d271ac6fa3dc31bf53d29",
+        "source": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/bodies.bin",
+          "encoding": "binary",
+          "offset": 204992,
+          "length": 3278,
+          "body_sha256": "829119b55ef60ddf2ea2087ce5d34c238d3c54ce7731176e6ecda6bbe3208557"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-deps-wave-operations/census.json",
+          "pointer": [
+            "records",
+            727,
+            "relocations"
+          ]
+        }
       }
     },
     {

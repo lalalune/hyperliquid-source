@@ -1378,38 +1378,58 @@
       "end": 42682784,
       "target_body_sha256": "3f08833988e2062af4c6953222564f89168b44471dd7d9cebf181f8be0db512a",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2729,
+        "offset": 413455,
         "length": 672,
-        "body_sha256": "024bf17208ac677b8647a3c1ecc9f87ac511e3c135c316bf55da93e831540acc"
+        "body_sha256": "3f08833988e2062af4c6953222564f89168b44471dd7d9cebf181f8be0db512a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          7,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-transport-28b4700",
+        "label": "transport struct serialize GossipPriorityGasAuction (0x28b4700)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42682112,
+        "end": 42682784,
+        "target_body_sha256": "3f08833988e2062af4c6953222564f89168b44471dd7d9cebf181f8be0db512a",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 20583,
-          "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          "offset": 2729,
+          "length": 672,
+          "body_sha256": "024bf17208ac677b8647a3c1ecc9f87ac511e3c135c316bf55da93e831540acc"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            32,
+            7,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 20583,
+            "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              32,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1422,38 +1442,58 @@
       "end": 69270928,
       "target_body_sha256": "13b51599a96ce656de61d713c5f2432a6062cfea5b6afa7c1747fe65cb1766c7",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3401,
+        "offset": 736850,
         "length": 672,
-        "body_sha256": "2b208db02923d5330796c303063b9c0db568143cf79b8626c93a43e593d56b49"
+        "body_sha256": "13b51599a96ce656de61d713c5f2432a6062cfea5b6afa7c1747fe65cb1766c7"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-transport-420faf0",
+        "label": "transport struct serialize GossipPriorityGasAuction (0x420faf0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 69270256,
+        "end": 69270928,
+        "target_body_sha256": "13b51599a96ce656de61d713c5f2432a6062cfea5b6afa7c1747fe65cb1766c7",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 58001,
-          "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          "offset": 3401,
+          "length": 672,
+          "body_sha256": "2b208db02923d5330796c303063b9c0db568143cf79b8626c93a43e593d56b49"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            99,
+            8,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 58001,
+            "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              99,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1502,38 +1542,58 @@
       "end": 87543040,
       "target_body_sha256": "8fba0b6261c16d0cc3ee20277039a56d0861ded924b00e63ea4982000afc0003",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4073,
+        "offset": 943297,
         "length": 672,
-        "body_sha256": "fa8c2d56702aa18d5a927e01c87948b626f89b197c3fe2dba24639451c55e350"
+        "body_sha256": "8fba0b6261c16d0cc3ee20277039a56d0861ded924b00e63ea4982000afc0003"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          9,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+        "id": "node115-fp-ser3-transport-537ca60",
+        "label": "transport struct serialize GossipPriorityGasAuction (0x537ca60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 87542368,
+        "end": 87543040,
+        "target_body_sha256": "8fba0b6261c16d0cc3ee20277039a56d0861ded924b00e63ea4982000afc0003",
         "source": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 94348,
-          "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          "offset": 4073,
+          "length": 672,
+          "body_sha256": "fa8c2d56702aa18d5a927e01c87948b626f89b197c3fe2dba24639451c55e350"
         },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO + tikv-jemallocator serde::Serialize Wave 3 rebuild (rodata anchored)",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            170,
+            9,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "evidence": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+          "source": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 94348,
+            "body_sha256": "d6f484d304c6709999bb0f820f0d2276a13abfb37b8296a802fd69e5d4bb2989"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/records.json",
+            "pointer": [
+              "records",
+              170,
+              "relocations"
+            ]
+          }
         }
       }
     },
