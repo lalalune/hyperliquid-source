@@ -1228,7 +1228,7 @@ impl Planned {
             }
             Step::Vault(request) => {
                 let spot = &mut *state.staking.spot;
-                match state.vaults.run(state.venue, spot, state.chain, signer, state.time_ms, &request)? {
+                match state.vaults.run(state.venue, state.perps, spot, state.chain, signer, state.time_ms, &request)? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::VaultCreated(address),
