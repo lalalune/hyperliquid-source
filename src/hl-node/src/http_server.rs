@@ -15,6 +15,8 @@ mod evm_request_tests;
 #[cfg(test)]
 mod evm_state_tests;
 #[cfg(test)]
+mod read_params_tests;
+#[cfg(test)]
 mod fee_history_rpc_tests;
 #[cfg(test)]
 mod inventory_tests;
@@ -1124,7 +1126,7 @@ fn evm_result(
             format!("\"0x{:x}\"", eng.evm_balance(&address))
         }
         "eth_getBlockByNumber" => {
-            let (selector, full_txs) = evm_rpc_views::parse_block_by_number(params)?;
+            let (selector, full_txs) = state_params::number_and_full(params)?;
             // #115 0x2a0bf50: pending is null without a read (0x2a0c265); every other height
             // is read without a head comparison and a missing block is -32603
             // (RE-011-i3922-block-number-missing).
@@ -1138,14 +1140,14 @@ fn evm_result(
             }
         }
         "eth_getBlockByHash" => {
-            let (hash, full_txs) = evm_rpc_views::parse_block_by_hash(params)?;
+            let (hash, full_txs) = state_params::hash_and_full(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => block.json(full_txs),
                 None => "null".to_string(),
             }
         }
         "eth_getBlockTransactionCountByNumber" => {
-            let selector = evm_rpc_views::parse_single_block_number(params)?;
+            let selector = state_params::number(params)?;
             let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
@@ -1155,21 +1157,21 @@ fn evm_result(
             }
         }
         "eth_getBlockTransactionCountByHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => format!("\"0x{:x}\"", block.transactions.len()),
                 None => "null".to_string(),
             }
         }
         "eth_getTransactionByHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             let found = eng.evm_tx_by_hash(&hash);
             found
                 .and_then(|(block, tx_index, _)| block.transaction_json(tx_index))
                 .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockNumberAndIndex" => {
-            let (selector, tx_index) = evm_rpc_views::parse_tx_by_number_and_index(params)?;
+            let (selector, tx_index) = state_params::number_and_index(params)?;
             let Some(height) = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head()) else {
                 return Ok("null".to_string());
             };
@@ -1179,14 +1181,14 @@ fn evm_result(
             block.transaction_json(tx_index).unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionByBlockHashAndIndex" => {
-            let (hash, tx_index) = evm_rpc_views::parse_tx_by_hash_and_index(params)?;
+            let (hash, tx_index) = state_params::hash_and_index(params)?;
             let block = eng.evm_block_by_hash(&hash);
             block
                 .and_then(|block| block.transaction_json(tx_index))
                 .unwrap_or_else(|| "null".to_string())
         }
         "eth_getTransactionReceipt" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_receipt_by_hash(&hash) {
                 Some((block, tx_index, _)) => {
                     evm_rpc_views::format_receipt_json(eng.chain(), block, tx_index)?
@@ -1195,28 +1197,19 @@ fn evm_result(
             }
         }
         "eth_getBlockReceipts" => {
-            let block_id = evm_rpc_views::parse_block_receipts_param(params)?;
-            match block_id {
-                evm_rpc_views::BlockIdSpec::Pending => "null".to_string(),
-                evm_rpc_views::BlockIdSpec::Hash(hash) => match eng.evm_block_by_hash(&hash) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => "null".to_string(),
-                },
-                evm_rpc_views::BlockIdSpec::Latest => {
-                    let height = eng.evm_head();
-                    match eng.evm_block_at(height) {
-                        Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                        None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+            let block = match state_params::block(params)? {
+                state_params::Block::Hash(hash) => eng.evm_block_by_hash(&hash),
+                state_params::Block::Number(selector) => {
+                    let height = evm_rpc_views::resolve_number_selector_height(selector, eng.evm_head());
+                    match height.map(|height| eng.evm_block_at(height).ok_or(height)) {
+                        Some(Err(height)) => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
+                        block => block.and_then(Result::ok),
                     }
                 }
-                evm_rpc_views::BlockIdSpec::Earliest => match eng.evm_block_at(0) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(0))),
-                },
-                evm_rpc_views::BlockIdSpec::Number(height) => match eng.evm_block_at(height) {
-                    Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
-                    None => return Err(RpcError::Log(evm_rpc::invalid_block_height(height))),
-                },
+            };
+            match block {
+                Some(block) => evm_rpc_views::format_block_receipts_json(eng.chain(), block)?,
+                None => "null".to_string(),
             }
         }
         "eth_getTransactionCount" | "eth_getCode" => {
@@ -1293,7 +1286,7 @@ fn evm_result(
             }
         }
         "eth_getSystemTxsByBlockNumber" => {
-            let selector = evm_rpc_views::parse_single_block_number(params)?;
+            let selector = state_params::number(params)?;
             // #115 `0x2a288e0` -> `0x2a0b970` -> `0x2a0bf50`: `pending` returns `null`,
             // missing height returns `-32603 invalid block height: <h>`, existing block projects
             // its system transactions via `0x232dff0` -> `0x255bc60`.
@@ -1306,7 +1299,7 @@ fn evm_result(
             }
         }
         "eth_getSystemTxsByBlockHash" => {
-            let hash = evm_rpc_views::parse_single_hash(params)?;
+            let hash = state_params::hash(params)?;
             match eng.evm_block_by_hash(&hash) {
                 Some(block) => block.system_transactions_json(),
                 None => "null".to_string(),

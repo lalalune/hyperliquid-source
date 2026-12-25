@@ -76,8 +76,9 @@ compares the whole bodies.
 
 - Balances above 2^128 - 1 do not fit `hl-node`; no vector has one.
 - `hl-node` keeps no database, so observation 3 has no counterpart there.
-- The other methods with parameters (blocks, transactions, receipts, `eth_call`, filters) still refuse without
-  `data` in `hl-node`. The separate server in `src/evm-rpc` does so for these five too.
+- The reads of blocks and transactions are in [the next packet](../RE-012-i11361-evm-read-params/README.md).
+  `eth_call`, `eth_estimateGas`, `eth_feeHistory` and `eth_getLogs` still refuse without `data` in `hl-node`.
+  The separate server in `src/evm-rpc` does so for all.
 - Which replies the state of a running network gives is not known from here.
 
 ## Checks

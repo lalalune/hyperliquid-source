@@ -1,13 +1,13 @@
-//! Parameters of the five `/evm` methods that read an account: `eth_getBalance`,
-//! `eth_getTransactionCount`, `eth_getCode`, `eth_getStorageAt` and `eth_usingBigBlocks`.
+//! Parameters of the `/evm` methods that read an account, a block or a transaction.
 //!
 //! #115 reads an array one element at a time and leaves what follows the last one it needs. Every
 //! refusal has the text of its decoder as `data`. The texts are those of `alloy`'s readers, compared
-//! with the replies of #115 in `RE-012-i11361-evm-state-replies`.
+//! with the replies of #115 in `RE-012-i11361-evm-state-replies` and `RE-012-i11361-evm-read-params`.
 
 use std::fmt;
 
 use evm_rpc::handlers::storage_slot_text::decode_storage_slot_text;
+use evm_rpc::{NumberSelector, parse_number_text};
 use serde::Deserialize;
 use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
@@ -15,6 +15,7 @@ use serde_json::Value;
 use super::rpc_params::RpcError;
 
 pub(super) type Address = [u8; 20];
+pub(super) type Hash = [u8; 32];
 
 /// `N` bytes as hexadecimal text, `0x` being optional, or as an array of numbers.
 struct Bytes<const N: usize>([u8; N]);
@@ -66,26 +67,31 @@ impl<'de, const N: usize> Deserialize<'de> for Bytes<N> {
     }
 }
 
-/// A block number or tag. The methods here decode it and do not use it.
-struct BlockNumber;
+/// A block number or tag.
+struct BlockNumber(NumberSelector);
 
-fn block_number(text: &str) -> Result<BlockNumber, String> {
-    let text = text.to_lowercase();
-    if ["latest", "finalized", "safe", "earliest", "pending"].contains(&text.as_str()) {
-        return Ok(BlockNumber);
-    }
-    let digits = text.strip_prefix("0x").ok_or("hex string without 0x prefix")?;
-    u64::from_str_radix(digits, 16).map(|_| BlockNumber).map_err(|error| error.to_string())
+fn block_number(text: &str) -> Result<NumberSelector, &'static str> {
+    use evm_rpc::BlockNumberParseError as E;
+    parse_number_text(text).map_err(|error| match error {
+        E::Unrecognized => "hex string without 0x prefix",
+        E::EmptyNumber => "cannot parse integer from empty string",
+        E::InvalidDigit => "invalid digit found in string",
+        E::Overflow => "number too large to fit in target type",
+    })
 }
 
 impl<'de> Deserialize<'de> for BlockNumber {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        block_number(&String::deserialize(deserializer)?).map_err(D::Error::custom)
+        block_number(&String::deserialize(deserializer)?).map(Self).map_err(D::Error::custom)
     }
 }
 
-/// A block number, tag or hash, or the object of EIP-1898. Also only decoded.
-struct Block;
+/// A block number, tag or hash, or the object of EIP-1898.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum Block {
+    Number(NumberSelector),
+    Hash(Hash),
+}
 
 impl<'de> Deserialize<'de> for Block {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -97,29 +103,27 @@ impl<'de> Deserialize<'de> for Block {
             }
             fn visit_str<E: Error>(self, text: &str) -> Result<Self::Value, E> {
                 if text.len() == 66 {
-                    hex_bytes::<32>(text).map(|_| Block).map_err(E::custom)
+                    hex_bytes(text).map(Block::Hash).map_err(E::custom)
                 } else {
-                    block_number(text).map(|_| Block).map_err(E::custom)
+                    block_number(text).map(Block::Number).map_err(E::custom)
                 }
             }
             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-                let (mut number, mut hash, mut canonical) = (false, false, false);
+                let (mut block, mut canonical) = (None, false);
                 while let Some(key) = map.next_key::<String>()? {
                     match key.as_str() {
-                        "blockNumber" if number || hash => return Err(A::Error::duplicate_field("blockNumber")),
+                        "blockNumber" if block.is_some() => return Err(A::Error::duplicate_field("blockNumber")),
                         "blockNumber" if canonical => {
                             return Err(A::Error::custom("Non-valid require_canonical field"));
                         }
                         "blockNumber" => {
-                            map.next_value::<BlockNumber>()?;
-                            number = true;
+                            block = Some(Block::Number(map.next_value::<BlockNumber>()?.0));
                         }
-                        "blockHash" if number || hash => return Err(A::Error::duplicate_field("blockHash")),
+                        "blockHash" if block.is_some() => return Err(A::Error::duplicate_field("blockHash")),
                         "blockHash" => {
-                            map.next_value::<Bytes<32>>()?;
-                            hash = true;
+                            block = Some(Block::Hash(map.next_value::<Bytes<32>>()?.0));
                         }
-                        "requireCanonical" if number || canonical => {
+                        "requireCanonical" if canonical || matches!(block, Some(Block::Number(_))) => {
                             return Err(A::Error::duplicate_field("requireCanonical"));
                         }
                         "requireCanonical" => {
@@ -132,13 +136,9 @@ impl<'de> Deserialize<'de> for Block {
                         }
                     }
                 }
-                if number || hash {
-                    Ok(Block)
-                } else {
-                    Err(A::Error::custom(
-                        "Expected `blockNumber` or `blockHash` with `requireCanonical` optionally",
-                    ))
-                }
+                block.ok_or_else(|| {
+                    A::Error::custom("Expected `blockNumber` or `blockHash` with `requireCanonical` optionally")
+                })
             }
         }
         deserializer.deserialize_any(V)
@@ -166,6 +166,32 @@ impl<'de> Deserialize<'de> for Slot {
         };
         slot.map(Slot)
             .ok_or_else(|| D::Error::custom("data did not match any variant of untagged enum JsonStorageKey"))
+    }
+}
+
+/// The place of a transaction in its block: a number, or its text in either base.
+struct Index(usize);
+
+impl<'de> Deserialize<'de> for Index {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct V;
+        impl<'de> Visitor<'de> for V {
+            type Value = Index;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("hex-encoded or decimal index")
+            }
+            fn visit_u64<E: Error>(self, index: u64) -> Result<Self::Value, E> {
+                Ok(Index(index as usize))
+            }
+            fn visit_str<E: Error>(self, text: &str) -> Result<Self::Value, E> {
+                let (index, kind) = match text.strip_prefix("0x") {
+                    Some(digits) => (usize::from_str_radix(digits, 16), "hex encoded index value"),
+                    None => (text.parse(), "numeric index"),
+                };
+                index.map(Index).map_err(|error| E::custom(format!("Failed to parse {kind}: {error}")))
+            }
+        }
+        deserializer.deserialize_any(V)
     }
 }
 
@@ -249,5 +275,82 @@ pub(super) fn address_and_slot(raw: Option<&[u8]>) -> Result<(Address, [u8; 32])
         let slot = params.next::<Slot>()?.0;
         params.read::<Option<Block>>()?;
         Ok((address, slot))
+    })
+}
+
+/// `eth_getBlockByNumber`: the block and whether to give whole transactions.
+pub(super) fn number_and_full(raw: Option<&[u8]>) -> Result<(NumberSelector, bool), RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        number: BlockNumber,
+        full: bool,
+    }
+    read(raw, |named: Named| (named.number.0, named.full), |mut params| {
+        Ok((params.next::<BlockNumber>()?.0, params.next()?))
+    })
+}
+
+/// `eth_getBlockByHash`: as `number_and_full`.
+pub(super) fn hash_and_full(raw: Option<&[u8]>) -> Result<(Hash, bool), RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        hash: Bytes<32>,
+        full: bool,
+    }
+    read(raw, |named: Named| (named.hash.0, named.full), |mut params| {
+        Ok((params.next::<Bytes<32>>()?.0, params.next()?))
+    })
+}
+
+/// `eth_getBlockTransactionCountByNumber` and `eth_getSystemTxsByBlockNumber`.
+pub(super) fn number(raw: Option<&[u8]>) -> Result<NumberSelector, RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        number: BlockNumber,
+    }
+    read(raw, |named: Named| named.number.0, |mut params| Ok(params.next::<BlockNumber>()?.0))
+}
+
+/// `eth_getBlockTransactionCountByHash`, `eth_getSystemTxsByBlockHash`, `eth_getTransactionByHash`
+/// and `eth_getTransactionReceipt`.
+pub(super) fn hash(raw: Option<&[u8]>) -> Result<Hash, RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        hash: Bytes<32>,
+    }
+    read(raw, |named: Named| named.hash.0, |mut params| Ok(params.next::<Bytes<32>>()?.0))
+}
+
+/// `eth_getBlockReceipts`.
+pub(super) fn block(raw: Option<&[u8]>) -> Result<Block, RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        #[serde(alias = "blockId")]
+        block_id: Block,
+    }
+    read(raw, |named: Named| named.block_id, |mut params| params.next())
+}
+
+/// `eth_getTransactionByBlockNumberAndIndex`.
+pub(super) fn number_and_index(raw: Option<&[u8]>) -> Result<(NumberSelector, usize), RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        number: BlockNumber,
+        index: Index,
+    }
+    read(raw, |named: Named| (named.number.0, named.index.0), |mut params| {
+        Ok((params.next::<BlockNumber>()?.0, params.next::<Index>()?.0))
+    })
+}
+
+/// `eth_getTransactionByBlockHashAndIndex`.
+pub(super) fn hash_and_index(raw: Option<&[u8]>) -> Result<(Hash, usize), RpcError> {
+    #[derive(Deserialize)]
+    struct Named {
+        hash: Bytes<32>,
+        index: Index,
+    }
+    read(raw, |named: Named| (named.hash.0, named.index.0), |mut params| {
+        Ok((params.next::<Bytes<32>>()?.0, params.next::<Index>()?.0))
     })
 }
