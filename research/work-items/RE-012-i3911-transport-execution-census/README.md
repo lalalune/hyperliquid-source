@@ -9,12 +9,12 @@
 
 | | Functions | Bytes |
 | --- | ---: | ---: |
-| run | 65 | 62,723 |
-| **never run** | **183** | **87,817** |
-| all | 248 | 150,540 |
+| run | 63 | 62,445 |
+| **never run** | **175** | **86,472** |
+| all | 238 | 148,917 |
 
-9,958 of 33,668 instructions have run, in 22 verifiers. The five large pollers have run (0x5ab4390, 0x2b788e0, 0x2b7a290,
-0x5ab5be0, 0x5ab2e60). [functions.tsv](functions.tsv) has one row for each function; `executed` is 0 for the 183.
+9,901 of 33,254 instructions have run, in 21 verifiers. The five large pollers have run (0x5ab4390, 0x2b788e0, 0x2b7a290,
+0x5ab5be0, 0x5ab2e60). [functions.tsv](functions.tsv) has one row for each function; `executed` is 0 for the 175.
 
 The method is that of [RE-005-i3907-codec-execution-census](../RE-005-i3907-codec-execution-census/README.md), and its code is
 used unchanged: a function counts as run when a verifier interpreted at least one of its instructions from the unmodified
@@ -22,13 +22,14 @@ bytes of #115 and exited 0. [executed.tsv](executed.tsv) holds the executed runs
 
 ## Limits
 
+- The list is that of the identity closure. 10 functions of the first version of this census have left transport since.
 - One executed instruction is enough for a function to count. It does not mean that every branch was tested.
 - 43 scripts were tried: those that use an interpreter and name an address of the list, or stand in a #3911 packet whose
-  tables name one. 37 exited 0, and 22 of these ran a transport function. A script that this search missed could add functions.
+  tables name one. 37 exited 0, and 21 of these ran a transport function. A script that this search missed could add functions.
 - Six scripts did not exit 0 and are not counted; [not_counted.tsv](not_counted.tsv) gives the last line of each. Two need
   arguments. This packet did not look into the other four.
 - The hook sees the interpreter classes of this repository. A run in another interpreter leaves no row.
-- "Never run" says nothing about code equality: the bodies of all 248 are equal, see the identity closure.
+- "Never run" says nothing about code equality: the bodies of all 238 are equal, see the identity closure.
 
 ## Reproduce
 

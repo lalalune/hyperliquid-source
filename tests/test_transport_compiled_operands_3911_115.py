@@ -43,7 +43,7 @@ class CompiledOperands(unittest.TestCase):
     def test_the_census_agrees_with_the_binary(self):
         done = subprocess.run([sys.executable, '-B', CENSUS / 'verify.py'], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn('OK: 248 functions, 9958 of 33668 instructions', done.stdout)
+        self.assertIn('OK: 238 functions, 9901 of 33254 instructions', done.stdout)
 
 
 if __name__ == '__main__':
