@@ -107,7 +107,7 @@ class Insn:
             setattr(self, k, kw.get(k))
 
 
-GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+GROUP1 = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 
 def decode(image, va):
@@ -184,11 +184,11 @@ def decode(image, va):
         return v
 
     kw = dict(va=va, w=w, size=size)
-    if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d):
+    if not two and op in (0x01, 0x03, 0x11, 0x13, 0x19, 0x1b, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d):
         reg, rm, _ = modrm()
-        names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
+        names = {0x01: 'add', 0x03: 'add', 0x11: 'adc', 0x13: 'adc', 0x19: 'sbb', 0x1b: 'sbb', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
                  0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov', 0x88: 'mov', 0x8d: 'lea'}
-        to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d)
+        to_reg = op in (0x03, 0x13, 0x1b, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d)
         if op == 0x88:
             kw['size'] = 1
             if not rex and (4 <= reg <= 7 or (rm[0] == 'reg' and 4 <= rm[1] <= 7)):
@@ -233,7 +233,7 @@ def decode(image, va):
             if w:
                 v = u64(sx(v, 32))
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
-    elif not two and op == 0x63 and w:
+    elif not two and op == 0x63:  # MOVSXD: 66h r16/r/m16, plain r32/r/m32, REX.W r64/r/m32
         reg, rm, _ = modrm()
         kw.update(op='movsxd', reg=reg, rm=rm)
     elif two and op == 0x0fb6:
@@ -409,7 +409,7 @@ class Machine:
             nxt = pc + ins.length
             op, size = ins.op, ins.size
             m = (1 << (8 * size)) - 1
-            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
+            if op in ('add', 'adc', 'sub', 'cmp', 'xor', 'or', 'and', 'test', 'sbb'):
                 if ins.ext == 'imm':
                     a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
@@ -418,6 +418,10 @@ class Machine:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
+                    self.setflags(r, size, r > m)
+                    self.put(dst, r, size)
+                elif op == 'adc':
+                    r = a + b + int(self.cf)
                     self.setflags(r, size, r > m)
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
@@ -448,7 +452,12 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.put(('reg', ins.reg), u64(sx(self.get(ins.rm, 4), 32)), 8)
+                # Source is r/m32 except the 66h form (r/m16);
+                # put() zero-extends a 32-bit destination and
+                # preserves the upper bits of a 16-bit one.
+                src_n = 4 if ins.w or size == 4 else 2
+                self.put(('reg', ins.reg),
+                         sx(self.get(ins.rm, src_n), 8 * src_n), size)
             elif op == 'jmp_reg':
                 nxt = self.regs[ins.rm[1]]
                 self.jumps.append((pc, nxt))

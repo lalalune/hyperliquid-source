@@ -240,11 +240,11 @@ def decode(image, va):
     kw = dict(va=va, w=w, size=size)
     if rep and not (two and op == 0x0f6f):
         raise Reject('unsupported f3 form at 0x%x' % va)
-    if not two and op in (0x01, 0x03, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d, 0x63):
+    if not two and op in (0x01, 0x03, 0x11, 0x13, 0x19, 0x1b, 0x09, 0x0b, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x85, 0x89, 0x8b, 0x88, 0x8d, 0x63):
         reg, rm, _ = modrm()
-        names = {0x01: 'add', 0x03: 'add', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
+        names = {0x01: 'add', 0x03: 'add', 0x11: 'adc', 0x13: 'adc', 0x19: 'sbb', 0x1b: 'sbb', 0x09: 'or', 0x0b: 'or', 0x29: 'sub', 0x2b: 'sub', 0x31: 'xor', 0x33: 'xor',
                  0x39: 'cmp', 0x3b: 'cmp', 0x85: 'test', 0x89: 'mov', 0x8b: 'mov', 0x88: 'mov', 0x8d: 'lea', 0x63: 'movsxd'}
-        to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
+        to_reg = op in (0x03, 0x13, 0x1b, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op == 0x88:
             kw['size'] = 1
             if not rex and (reg & 7) >= 4:
@@ -254,8 +254,7 @@ def decode(image, va):
                 # (bits 15:8), not SPL/BPL/SIL/DIL; get/put would
                 # touch the wrong register's low byte.
                 raise Reject('legacy high-byte register at 0x%x' % va)
-        if op == 0x63 and not w:
-            raise Reject('movsxd without REX.W at 0x%x' % va)
+        # MOVSXD 63: 66h r16/r/m16, plain r32/r/m32, REX.W r64/r/m32.
         if op == 0x8d and rm[0] == 'reg':
             # LEA r64, m has no register form: mod == 3 is #UD
             # (48 8d c0), and ea() cannot take a register operand.
@@ -263,7 +262,7 @@ def decode(image, va):
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
-        names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
+        names = {0: 'add', 1: 'or', 2: 'adc', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
         if op == 0x80:
@@ -279,9 +278,9 @@ def decode(image, va):
         else:
             v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
-    elif not two and op in (0x05, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
+    elif not two and op in (0x05, 0x15, 0x1d, 0x0d, 0x25, 0x2d, 0x35, 0x3d):
         v = sx(imm(2), 16) if (opsize16 and not w) else sx(imm(4), 32)
-        names = {0x05: 'add', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
+        names = {0x05: 'add', 0x15: 'adc', 0x1d: 'sbb', 0x0d: 'or', 0x25: 'and', 0x2d: 'sub', 0x35: 'xor', 0x3d: 'cmp'}
         kw.update(op=names[op], rm=('reg', 0), imm=v, ext='imm')
     elif not two and op == 0xf7:
         reg, rm, sub = modrm()
@@ -481,7 +480,7 @@ class Machine:
             nxt = pc + ins.length
             op, size = ins.op, ins.size
             m = (1 << (8 * size)) - 1
-            if op in ('add', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
+            if op in ('add', 'adc', 'sbb', 'sub', 'cmp', 'xor', 'or', 'and', 'test'):
                 if ins.ext == 'imm':
                     a, b, dst = self.get(ins.rm, size), ins.imm & m, ins.rm
                 elif ins.ext == 'to_reg':
@@ -492,6 +491,15 @@ class Machine:
                 if op == 'add':
                     r = a + b
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
+                    self.put(dst, r, size)
+                elif op == 'adc':
+                    r = a + b + int(self.cf)
+                    self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
+                    self.put(dst, r, size)
+                elif op == 'sbb':
+                    c = int(self.cf)
+                    r = (a - b - c) & m
+                    self.setflags(r, size, a < b + c, bool((a ^ b) & (a ^ r) & top))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
@@ -525,7 +533,12 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                # Source is r/m32 except the 66h form (r/m16);
+                # put() zero-extends a 32-bit destination and
+                # preserves the upper bits of a 16-bit one.
+                src_n = 4 if ins.w or size == 4 else 2
+                self.put(('reg', ins.reg),
+                         sx(self.get(ins.rm, src_n), 8 * src_n), size)
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
