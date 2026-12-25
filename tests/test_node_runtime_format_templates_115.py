@@ -36,7 +36,8 @@ class NodeRuntimeFormatTemplates115(unittest.TestCase):
         components = json.loads((ROOT / "research/components.json").read_text())["components"]
         coverage = byte_progress.load_coverage(ROOT, "research/byte-windows.json", components)
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-node-runtime-template-")]
-        self.assertEqual((len(mine), sum(r["bytes"] for r in mine)), (166, 6986))
+        # 166 templates, 6,986 B. The packet of the crate builds registers 10 of them.
+        self.assertEqual((len(mine), sum(r["bytes"] for r in mine)), (156, 6684))
         self.assertTrue(all(r["raw_equal"] and r["component"] == "node-runtime" and r["section"] == ".rodata" for r in mine))
 
 
