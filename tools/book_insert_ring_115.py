@@ -412,11 +412,38 @@ def decode(read, va):
             if two == 0x10:
                 return finish("movsd", ("x", reg), rm, 8)
             return finish("movsd", rm, ("x", reg), 8)
-        if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+        if two in (0x10, 0x11) and rep:
+            # F3 0F 10/11 is movss (one dword), not a 16-byte movups.
             reg, rm = modrm(True)
-            if two in (0x10, 0x28, 0x6F):
+            if two == 0x10:
+                return finish("movss_load", ("x", reg), rm, 4)
+            return finish("movss_store", rm, ("x", reg), 4)
+        if two in (0x10, 0x11):
+            # Bare movups / 66 movupd: 16 bytes, alignment not required.
+            reg, rm = modrm(True)
+            if two == 0x10:
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two in (0x28, 0x29):
+            # Movaps/movapd require a 16-byte aligned memory operand;
+            # an F2/F3 prefix here is not a valid encoding.
+            if rep or repne:
+                raise EvidenceError("prefixed movaps at %#x" % va)
+            reg, rm = modrm(True)
+            if two == 0x28:
+                return finish("movaps", ("x", reg), rm, 16)
+            return finish("movaps", rm, ("x", reg), 16)
+        if two in (0x6F, 0x7F):
+            # 66 is movdqa (aligned), F3 is movdqu (unaligned); the bare
+            # form is movq on an MM register and F2 is invalid, so neither
+            # may run as a 16-byte XMM move.
+            if repne or not (opsize or rep):
+                raise EvidenceError("unsupported movq/movdqa prefix at %#x" % va)
+            reg, rm = modrm(True)
+            name = "movx" if rep else "movaps"
+            if two == 0x6F:
+                return finish(name, ("x", reg), rm, 16)
+            return finish(name, rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -798,14 +825,32 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     elif op == "shr":
                         self.of = bool(value & SIGN[width])
-            self.put(row.a, width, result)
-        elif op == "movx":
+                # A zero count leaves the destination (including the
+                # upper half of a 32-bit register write) and flags alone.
+                self.put(row.a, width, result)
+        elif op in ("movx", "movaps"):
+            if op == "movaps":
+                mem = row.b if row.a[0] == "x" else row.a
+                if mem[0] == "m" and self.address(mem) & 15:
+                    raise Halt("unaligned movaps/movdqa operand at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":
                 self.memory.write(self.address(row.a), 16, self.xmm[row.b[1]])
             else:
                 raise Halt("unmodelled vector move")
+        elif op == "movss_load":
+            if row.b[0] == "x":
+                # Register form replaces only the low dword.
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+            else:
+                # Memory form zeroes the upper 96 bits.
+                self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
+        elif op == "movss_store":
+            if row.a[0] == "x":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | (self.xmm[row.b[1]] & MASK[4])
+            else:
+                self.memory.write(self.address(row.a), 4, self.xmm[row.b[1]] & MASK[4])
         elif op == "xorps":
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "cdqe":
