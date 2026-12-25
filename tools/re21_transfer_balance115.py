@@ -410,7 +410,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False  # and/or/xor/test clear CF and OF
         return res
 
     def flags_add(self, a, b, size):
@@ -612,12 +612,15 @@ class Machine:
             elif kind == 7:
                 res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
                 self.flags_logic(res, size)
+                self.of = None  # shift OF is not modelled here
             elif kind == 4:
                 res = (a << count) & mask
                 self.flags_logic(res, size)
+                self.of = None  # shift OF is not modelled here
             elif kind == 5:
                 res = a >> count
                 self.flags_logic(res, size)
+                self.of = None  # shift OF is not modelled here
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
