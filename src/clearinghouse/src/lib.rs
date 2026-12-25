@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 pub mod asset_mark;
+pub mod auto_deleverage;
 pub mod backstop_takeover;
 pub mod liquidation;
 pub mod margin_comparison;
