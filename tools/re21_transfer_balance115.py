@@ -217,6 +217,8 @@ def decode(code, va):
         return q
 
     if 0x50 <= op <= 0x5f or 0x0fc8 <= op <= 0x0fcf:
+        if 0x0fc8 <= op <= 0x0fcf and opsize == 16:  # bswap r16 undefined (SDM)
+            fail(f"bswap r16 undefined at {va:#x}")
         form["r"] = (op & 7) | ((rex & 1) << 3)
     elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
         pass
