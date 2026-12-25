@@ -1,5 +1,9 @@
 # RE-010: caller- and data-backed function inventory of action-wire in node #115
 
+> **Superseded count (2026-12-25).** `total_function_windows` of action-wire in `research/progress.json` now comes from
+> [RE-010-node115-action-wire-binary-inventory](../RE-010-node115-action-wire-binary-inventory/README.md), which decides the list from the binary. The numbers below are
+> derived from the registry; a refresh of this packet must not write its total to `research/progress.json`.
+
 - Component: `action-wire` (issue #3912). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual
