@@ -171,16 +171,19 @@ and re-verified here by target and by the census:
   slot `0x70` and assign the returned C string through
   `0x5d32940`. For `StatisticsImpl` the name is
   `"BasicStatistics"`.
-- `0x80` IsInstanceOf: return 1 when the input string matches this
+- `0x80` IsInstanceOf: return 0 for an empty input string, before
+  any virtual call (`cmpq $0x0,0x8(%rsi)` at `0x5d2e774`, `je
+  0x5d2e810`); otherwise return 1 when it matches this
   object's Name() (slot `0x70`) or its NickName() (slot `0x90`)
   by length then memcmp; else 0. Verified in this packet's
   excerpt: Name() via `call *0x70(%rax)` at `0x5d2e792`, `memcmp`
   at `0x5d2e7ee`; NickName() via `call *0x90(%rax)` at
   `0x5d2e7b0`, `memcmp` at `0x5d2e826`. For `StatisticsImpl`:
   Name() is `"BasicStatistics"`, NickName() is `""` — so
-  `IsInstanceOf("BasicStatistics")` and `IsInstanceOf("")` both
-  return 1. One tail jump: the MockEnv/CompositeEnvWrapper
-  override at `0x5fd624b` tail-jumps here.
+  `IsInstanceOf("BasicStatistics")` returns 1 and
+  `IsInstanceOf("")` returns 0. One tail jump: the
+  MockEnv/CompositeEnvWrapper override at `0x5fd624b` tail-jumps
+  here.
 - `0x90` NickName: returns the address `0x4376fd`, which holds an
   empty string (the byte there is `0x00`; the preceding string
   `"base/src/chain_ext.rs"` ends at `0x4376fc`).

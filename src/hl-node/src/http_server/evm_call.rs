@@ -50,7 +50,7 @@ use serde::Deserialize;
 use crate::engine::read_precompiles::ReadPrecompiles;
 use crate::engine::{NodeEngine, format_hex_20, parse_hex_32};
 
-use super::block_overrides::BlockOverrides;
+use super::block_overrides::{BlockOverrides, Fixed, Quantity, Quantity64};
 use super::gas_search::{self, Trial};
 use super::rpc_params::{self, RpcError};
 use super::state_overrides::{OverrideError, StateOverlay, StateOverrides};
@@ -177,17 +177,18 @@ struct RawCallRequest {
     authorization_list: Option<Vec<RawAuthorizationItem>>,
 }
 
-/// Typed EIP-7702 authorization entry: malformed entries (`[123]`, `[null]`,
-/// missing/bad fields) are invalid params, not counted at 25_000 gas each.
+/// One EIP-7702 authorization as #115 reads it (`0x1e24f80`): `yParity` or `v` gives the parity,
+/// the other fields are required and unknown fields are skipped.
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 struct RawAuthorizationItem {
-    chain_id: String,
-    address: String,
-    nonce: String,
-    y_parity: String,
-    r: String,
-    s: String,
+    chain_id: Quantity,
+    address: Fixed<20>,
+    nonce: Quantity64,
+    y_parity: Option<Quantity>,
+    v: Option<Quantity>,
+    r: Quantity,
+    s: Quantity,
 }
 
 #[derive(Deserialize)]
@@ -433,14 +434,15 @@ fn parse_sim_params<const MAX_ARGS: usize>(
     let mut auth_items = 0u64;
     if let Some(items) = request.authorization_list {
         for item in &items {
-            let _ = parse_hex_u64(&item.chain_id)?;
-            parse_address20(&item.address).map_err(|_| RpcError::InvalidParams)?;
-            let _ = parse_hex_u64(&item.nonce)?;
-            if parse_hex_u64(&item.y_parity)? > 1 {
+            // Only the number of entries counts here: `src/evm` does not follow a delegation.
+            let _ = (&item.chain_id, &item.address, &item.nonce, &item.r, &item.s);
+            let parities = [&item.y_parity, &item.v];
+            // The parity is an 8-bit quantity; a value above 1 only fails the later recovery.
+            if parities.iter().all(|parity| parity.is_none())
+                || parities.into_iter().flatten().any(|Quantity(parity)| *parity > U256::from_u64(0xff))
+            {
                 return Err(RpcError::InvalidParams);
             }
-            let _ = parse_hex_u256(&item.r)?;
-            let _ = parse_hex_u256(&item.s)?;
         }
         auth_items = items.len() as u64;
     }
@@ -1000,10 +1002,20 @@ mod tests {
             "[null]".to_string(),
             format!(r#"[{{"chainId":"0x3e7","address":"{to}"}}]"#),
             format!(r#"[{{"chainId":"0x3e7","address":"0xzz","nonce":"0x0","yParity":"0x0","r":"0x1","s":"0x1"}}]"#),
-            format!(r#"[{{"chainId":"0x3e7","address":"{to}","nonce":"0x0","yParity":"0x2","r":"0x1","s":"0x1"}}]"#),
+            format!(r#"[{{"chainId":"0x3e7","address":"{to}","nonce":"0x0","yParity":"0x100","r":"0x1","s":"0x1"}}]"#),
+            format!(r#"[{{"chainId":"0x3e7","address":"{to}","nonce":"0x0","r":"0x1","s":"0x1"}}]"#),
         ] {
             let raw = format!(r#"[{{"to":"{to}","authorizationList":{auth}}}]"#);
             assert!(parse_estimate_params(Some(raw.as_bytes())).is_err(), "{auth}");
+        }
+        // #115 also takes `v`, an unknown field, JSON integers and a 256-bit chain id.
+        for auth in [
+            format!(r#"[{{"chainId":"0x10000000000000000","address":"{to}","nonce":0,"v":"0x1b","r":1,"s":1}}]"#),
+            format!(r#"[{{"chainId":999,"address":"{to}","nonce":"0x0","yParity":"0x2","r":"0x1","s":"0x1","x":0}}]"#),
+        ] {
+            let raw = format!(r#"[{{"to":"{to}","authorizationList":{auth}}}]"#);
+            let parsed = parse_estimate_params(Some(raw.as_bytes())).ok().expect("authorization is read");
+            assert_eq!(parsed.auth_items, 1, "{auth}");
         }
     }
 
