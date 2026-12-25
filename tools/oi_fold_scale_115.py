@@ -472,6 +472,9 @@ def decode(read, va):
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
+        if two == 0xBC and not rep:
+            reg, rm = modrm()
+            return finish("bsf", ("r", reg), rm, width)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
 
@@ -775,6 +778,13 @@ class Machine:
             return self.pop()
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
+        elif op == "bsf":
+            # BSF defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, as BSR does in siblings.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
