@@ -606,7 +606,7 @@ def decode(read, va):
                   (0x64, True): "pcmpgtb", (0x65, True): "pcmpgtw", (0x14, False): "punpckldq", (0x6C, True): "punpcklqdq",
                   (0xDB, True): "andpd", (0xEB, True): "orpd", (0x58, True): "addpd", (0x5E, True): "divpd",
                   (0x14, True): "punpcklqdq", (0x59, True): "mulpd", (0x5F, True): "maxpd", (0x55, True): "andnpd",
-                  (0x67, True): "packuswb", (0x61, True): "punpcklwd",
+                  (0x67, True): "packuswb", (0x63, True): "packsswb", (0x6B, True): "packssdw", (0x61, True): "punpcklwd",
                   (0x68, True): "punpckhbw", (0x69, True): "punpckhwd", (0x6A, True): "punpckhdq",
                   (0x6D, True): "punpckhqdq", (0x66, True): "pcmpgtd"}
         if (two, opsize) in vector:
@@ -1711,6 +1711,17 @@ class Machine:
         elif op == "packuswb":
             words = [(value >> (16 * index)) & 0xFFFF for value in (self.xmm[row.a[1]], self.vector(row.b)) for index in range(8)]
             self.xmm[row.a[1]] = sum((0 if w & 0x8000 else min(w, 0xFF)) << (8 * index) for index, w in enumerate(words))
+        elif op in ("packsswb", "packssdw"):
+            size = 2 if op == "packsswb" else 4
+            count = 16 // size
+            lanes = []
+            for value in (self.xmm[row.a[1]], self.vector(row.b)):
+                for index in range(count):
+                    lane = (value >> (8 * size * index)) & MASK[size]
+                    lanes.append(lane - (1 << (8 * size)) if lane & SIGN[size] else lane)
+            low, high = -(1 << (4 * size - 1)), (1 << (4 * size - 1)) - 1
+            self.xmm[row.a[1]] = sum((max(low, min(high, lane)) & MASK[size // 2]) << (4 * size * index)
+                                     for index, lane in enumerate(lanes))
         elif op in ("psllw", "psrlw", "psraw"):
             value, lanes = self.xmm[row.a[1]], 0
             for shift in range(0, 128, 16):
