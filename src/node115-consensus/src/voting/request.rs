@@ -4,6 +4,7 @@ use super::{
     BlockProposerProvider, HotStuffVoteState, ProposalStep, RoundState, TryVoteOutcome,
     VoteMembership, batch_lookup::BatchStore,
 };
+use crate::round_progression::OutboundMessageKind;
 
 /// Initialized prefix of a 0x178-byte action. The trailing union is opaque.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -59,6 +60,26 @@ impl<F: FnMut([u8; 32], u8) -> Option<u64>> VoteRequests<'_, F> {
         if let ProposalStep::RequestAncestor { hash, argument } = step {
             self.submit(*hash, *argument as u8);
         }
+    }
+}
+
+/// `0x2e20050` in the event handler: record the request and queue it unless it is pending or was
+/// completed less than a second ago.
+pub(super) fn request_block<Q>(
+    book: &mut state::RequestBook,
+    rounds: &mut RoundState<Q>,
+    committed_round: u64,
+    until_hash: [u8; 32],
+    reason: u8,
+) {
+    let retry = |last| deadline(last, 1);
+    if let Some(after_round) =
+        state::decide(book, until_hash, reason, rounds.clock, committed_round, retry)
+    {
+        rounds.outbound.push(OutboundMessageKind::BlockRequest {
+            until_hash,
+            after_round,
+        });
     }
 }
 

@@ -65,7 +65,7 @@ impl Exchange {
         self.resolve_perp_market(coin).map(|(_, asset)| asset)
     }
 
-    fn resolve_perp_market(&self, coin: &str) -> Result<(Pdi, PerpAsset), HaltError> {
+    pub(crate) fn resolve_perp_market(&self, coin: &str) -> Result<(Pdi, PerpAsset), HaltError> {
         if coin.len() > 100 {
             return Err(HaltError::Rejected(TAG_COIN_TOO_LONG));
         }
@@ -225,24 +225,45 @@ impl Exchange {
             }
         }
 
-        let halted = &mut slot.clearinghouse.halted_perps;
         if action.is_halted {
-            if halted.insert(asset) {
-                let records = collect(self, asset);
-                // 0x4473b06..0x4473b35 runs even for an empty account walk.
-                let slot = self
-                    .dex_registry
-                    .get_mut(pdi)
-                    .map_err(HaltError::Registry)?;
-                if let DexMetadata::Hip3 { state, .. } = &mut slot.metadata {
-                    state.last_settlement_time = inputs.now.into();
-                }
-                process(self, asset, records);
-                return Ok(HaltOutcome::Halted);
-            }
-        } else if halted.remove(&asset) {
-            return Ok(HaltOutcome::Resumed);
+            return self.halt_market(asset, inputs.now, collect, process);
         }
-        Ok(HaltOutcome::Unchanged)
+        Ok(if slot.clearinghouse.halted_perps.remove(&asset) {
+            HaltOutcome::Resumed
+        } else {
+            HaltOutcome::Unchanged
+        })
+    }
+
+    /// 0x2bee760: halt one market without a stake, clock or DEX state check.
+    /// The perpDeploy arm and the decided validator votes (0x2913750) share it.
+    /// Only a fresh insertion runs `collect` (cleanup and 0x4473440) and
+    /// `process` (0x276d4d0).
+    pub fn halt_market<T>(
+        &mut self,
+        asset: PerpAsset,
+        now: ExchangeTime,
+        collect: impl FnOnce(&mut Self, PerpAsset) -> T,
+        process: impl FnOnce(&mut Self, PerpAsset, T),
+    ) -> Result<HaltOutcome, HaltError> {
+        let pdi = Pdi(asset.pdi().0 as usize);
+        let slot = self
+            .dex_registry
+            .get_mut(pdi)
+            .map_err(HaltError::Registry)?;
+        if !slot.clearinghouse.halted_perps.insert(asset) {
+            return Ok(HaltOutcome::Unchanged);
+        }
+        let records = collect(self, asset);
+        // 0x4473b06..0x4473b35 runs even for an empty account walk.
+        let slot = self
+            .dex_registry
+            .get_mut(pdi)
+            .map_err(HaltError::Registry)?;
+        if let DexMetadata::Hip3 { state, .. } = &mut slot.metadata {
+            state.last_settlement_time = now.into();
+        }
+        process(self, asset, records);
+        Ok(HaltOutcome::Halted)
     }
 }

@@ -6,9 +6,11 @@
 //! accounts, takes the result back and stores the vaults. Evidence:
 //! `research/work-items/RE-010-i11358-vaults`.
 //!
-//! The leader trades for a vault through `vaultAddress` (`vault_address.rs`), but a
-//! vault action on a vault with positions or orders refuses the block. So the
-//! book of a vault is empty here, and no vault is the parent of another one.
+//! The leader trades for a vault through `vaultAddress` (`vault_address.rs`). A
+//! withdrawal may then cancel its orders and close a part of its positions
+//! (`RE-010-i3925-vaults-trading-whole-calls`). A vault action on a vault with an
+//! isolated position or linked orders refuses the block. No vault is the parent
+//! of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -20,19 +22,28 @@ use exchange::action_dispatch::selection::{
     ActionView, DispatchError, HandlerArgs, HandlerContext, HandlerResult, SelectorState,
 };
 use exchange::action_dispatch::set_referrer::Moment;
-use exchange::action_dispatch::vault::{CloseOrder, Equity, RestingOrder, Vault, WithdrawalBook};
+use exchange::action_dispatch::vault::{self, CloseOrder, Equity, FeeRoutes, RestingOrder, Vault, WithdrawalBook};
+use exchange::perp_pretrade::PerpPretrade;
+use exchange::placement::PlacementRequest;
+use exchange::trading::{PreparedOrder, PreparedType};
 use global_constants::ChainName;
 use l1_shared::chain_ext::ChainKind;
-use node115_quantity_source::Context;
+use node115_assets::qtys::NoopOverflowSink;
+use node115_assets::{PerpAsset, Px, Side};
+use node115_orderbook::slab::OrderRecord;
+use node115_quantity_source::{Account, Context, Position};
 use vaults::address::{CreateVaultRequest, caller_address};
 use vaults::deposit::DepositorRecord;
 
 use crate::ledgers::{put, take};
+use crate::perp_ledger::{self, PerpLedger};
 use crate::sub_accounts::moment;
 use crate::trades::{Venue, main_dex};
 use crate::usd;
 
 mod equities;
+#[cfg(test)]
+mod trading_tests;
 
 /// The tag words of router arms 7, 42, 43 and 44.
 const CREATE: u64 = 0x86 + 7;
@@ -68,26 +79,117 @@ pub(crate) enum Request {
     Transfer { vault: Address, is_deposit: bool, usd: u64 },
 }
 
-/// The book of a vault, for which nobody places orders.
-struct NoOrders;
+/// Cross positions at their mark prices and the USDC of the spot account, which
+/// `0x44a9430` adds to the balance.
+fn equities(ledger: &Context, held: &BTreeMap<Address, u64>) -> BTreeMap<Address, Equity> {
+    let value = |position: &Position| {
+        let mark = ledger.oracles.get(position.key as usize).copied().unwrap_or(0);
+        position.size.saturating_mul(mark)
+    };
+    let equity = |(&user, account): (&Address, &Account)| {
+        let positions = account.positions.iter().map(value).fold(0, i64::saturating_add);
+        (user, Equity { positions, held: held.get(&user).copied().unwrap_or(0), extra: None })
+    };
+    ledger.accounts.iter().map(equity).collect()
+}
 
-impl WithdrawalBook for NoOrders {
-    fn orders(&self, _: Address) -> Vec<RestingOrder> {
-        Vec::new()
+/// The books of the main DEX during a withdrawal from `vault`.
+struct VaultBook<'a> {
+    venue: &'a mut Venue,
+    perps: &'a PerpLedger,
+    /// What the accounts hold of token 0.
+    held: BTreeMap<Address, u64>,
+    vault: Address,
+    time_ms: u64,
+    /// The accounts of the ledger that the handler has.
+    who: &'a [Address],
+    decimals: Vec<u8>,
+    /// Why the block is refused.
+    stop: Option<String>,
+}
+
+impl VaultBook<'_> {
+    fn reload(&mut self, ledger: &mut Context) -> Result<(), String> {
+        *ledger = usd::perp_side(main_dex(&mut self.venue.ex)?, self.who)?;
+        Ok(())
     }
 
-    fn cancel(&mut self, _: Address, _: RestingOrder, _: u8, _: &mut Context) -> u8 {
-        unreachable!("there are no orders")
+    fn try_cancel(&mut self, order: RestingOrder, ledger: &mut Context) -> Result<u8, String> {
+        let asset = PerpAsset(order.asset);
+        let cancelled = self.venue.ex.cancel_perp_order(asset, &self.vault, order.id, &mut NoopOverflowSink, |_| {});
+        let cancelled = cancelled.map_err(|error| format!("an order of a vault: {error:?}"))?;
+        self.reload(ledger)?;
+        Ok(if cancelled.is_some() { 2 } else { 0 })
+    }
+
+    /// `0x23ebea0` gets an immediate-or-cancel order.
+    fn try_insert(&mut self, order: &CloseOrder, ledger: &mut Context) -> Result<(), String> {
+        let context = self.perps.order_context(self.vault, self.time_ms)?;
+        let inputs = PerpPretrade { context: &context, priority_alo: false, risk_flag: false };
+        let order = PreparedOrder {
+            lots: order.size,
+            order_type: PreparedType::Limit(1),
+            price: order.limit,
+            asset: PerpAsset(order.asset),
+            side: if order.side == 0 { Side::Bid } else { Side::Ask },
+            reduce_only: false,
+            client_id: None,
+        };
+        let request = PlacementRequest { index: 0, user: self.vault, order: &order, builder: None, bid: 0 };
+        let Venue { ex, live } = &mut *self.venue;
+        let next_id = ex.next_order_id;
+        if let Err(error) = perp_ledger::execute(ex, live, &request, inputs)? {
+            // Without a tag, state is missing.
+            if error.status().is_none() {
+                return Err(format!("{error:?}"));
+            }
+            // A refused close leaves the withdrawal as it is. The ID of a refused
+            // order comes from its entry (`0x23eaa98`), which is not used here.
+            if ex.next_order_id > next_id {
+                ex.next_order_id -= 1;
+            }
+        }
+        self.reload(ledger)
+    }
+}
+
+impl WithdrawalBook for VaultBook<'_> {
+    /// By market and then by ID, also if a later order has a lower slot.
+    fn orders(&self, user: Address) -> Vec<RestingOrder> {
+        let books = &self.venue.ex.perp_books;
+        let row = |(asset, order): (&PerpAsset, &OrderRecord)| RestingOrder {
+            price: order.limit_px.0,
+            asset: asset.0,
+            size: order.sz.0,
+            id: order.oid,
+            sell: order.side == Side::Ask,
+        };
+        books.open_orders_for_user(&user).into_iter().map(row).collect()
+    }
+
+    fn cancel(&mut self, _: Address, order: RestingOrder, _: u8, ledger: &mut Context) -> u8 {
+        if self.stop.is_some() {
+            return 0;
+        }
+        self.try_cancel(order, ledger).unwrap_or_else(|reason| {
+            self.stop = Some(reason);
+            0
+        })
     }
 
     fn finish_cancellations(&mut self, _: &mut Context) {}
 
-    fn market(&self, _: u64) -> ((u64, u64), &[u8]) {
-        unreachable!("there are no positions")
+    fn market(&self, asset: u64) -> ((u64, u64), &[u8]) {
+        let (bid, ask) = self.venue.ex.perp_books.bbo(&PerpAsset(asset));
+        let price = |price: Option<Px>| price.map_or(0, |price| price.0);
+        ((price(bid), price(ask)), &self.decimals)
     }
 
-    fn insert(&mut self, _: CloseOrder, _: &mut Context, _: &mut BTreeMap<Address, Equity>) {
-        unreachable!("there are no positions")
+    fn insert(&mut self, order: CloseOrder, ledger: &mut Context, equity: &mut BTreeMap<Address, Equity>) {
+        if self.stop.is_none() {
+            self.stop = self.try_insert(&order, ledger).err();
+            *equity = equities(ledger, &self.held);
+        }
     }
 }
 
@@ -111,9 +213,11 @@ impl Vaults {
 
     /// Run an action of `user`. The outer error refuses the block. The answer is
     /// the address of a new vault.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn run(
         &mut self,
         venue: &mut Venue,
+        perps: &PerpLedger,
         spot: &mut SpotClearinghouse,
         chain: ChainName,
         user: Address,
@@ -179,21 +283,40 @@ impl Vaults {
         }
         let who: Vec<_> = who.into_iter().collect();
         let money = usd::perp_side(main_dex(&mut venue.ex)?, &who)?;
-        let trades = money.accounts.get(&vault).is_some_and(|account| !account.positions.is_empty());
-        if trades || money.reserves.get(&vault).is_some_and(|&held| held != 0) {
-            return Err("a vault with positions or orders is not implemented".into());
+        let positions = money.accounts.get(&vault).map_or(&[][..], |account| &account.positions);
+        if positions.iter().any(|position| position.tag != 0) {
+            return Err("a vault with an isolated position is not implemented".into());
+        }
+        let orders = venue.ex.perp_books.open_orders_for_user(&vault);
+        if orders.iter().any(|(_, o)| o.parent_oid.is_some() || o.peer_oid.is_some() || !o.child_oids.is_empty()) {
+            return Err("a vault with linked orders is not implemented".into());
         }
 
         let now = moment(now_ms).ok_or("block time out of range")?;
         let state = TradingState {
             users: [(user, None)].into(),
-            dexes: vec![DexState::default()],
+            dexes: vec![DexState { market_count: perps.markets.len(), ..Default::default() }],
             spot: SpotState { frozen: vec![None], ..Default::default() },
             ..Default::default()
         };
+        let held = who.iter().map(|&user| (user, spot.user_balance(&user, 0).total)).collect();
+        let equity_inputs = equities(&money, &held);
         let mut accounts = AccountState { weight_ledger: Some(money), ..Default::default() };
         accounts.rewards.spot = std::mem::take(spot);
         accounts.vaults = std::mem::take(venue.live.vaults());
+        // The fills of a close pay fees while the handler has the state of vaults.
+        let sums = (accounts.vaults.aggregate, accounts.vaults.fee_value);
+        *venue.live.vaults() = vault::State {
+            price: accounts.vaults.price,
+            fee_routes: accounts.vaults.fee_routes.as_ref().map(|routes| FeeRoutes {
+                rates: routes.rates.clone(),
+                remainder: routes.remainder,
+            }),
+            aggregate: sums.0,
+            fee_value: sums.1,
+            ..Default::default()
+        };
+        accounts.vaults.equity_inputs = equity_inputs;
         accounts.vaults.rows = std::mem::take(&mut self.rows);
         accounts.vaults.last_transfer = self.last_transfer;
         let context = HandlerContext {
@@ -204,23 +327,41 @@ impl Vaults {
             ..Default::default()
         };
         let selector = SelectorState::default();
+        let mut book = VaultBook {
+            venue,
+            perps,
+            held,
+            vault,
+            time_ms: now_ms,
+            who: &who,
+            decimals: perps.markets.iter().map(|market| market.sz_decimals).collect(),
+            stop: None,
+        };
         let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| match result {
             HandlerResult::VaultCreated(address) => Ok(Some(address)),
             HandlerResult::Success => Ok(None),
             HandlerResult::Forwarded(call) => match call.arguments {
                 HandlerArgs::VaultWithdrawal(pending) => {
-                    gate.finish_vault_withdrawal(pending, &mut NoOrders).map(|()| None)
+                    gate.finish_vault_withdrawal(pending, &mut book).map(|()| None)
                 }
                 _ => Err(DispatchError::InvalidRows),
             },
             _ => Err(DispatchError::InvalidRows),
         });
 
+        let VaultBook { venue, stop, .. } = book;
         *spot = accounts.rewards.spot;
         self.rows = std::mem::take(&mut accounts.vaults.rows);
         self.last_transfer = accounts.vaults.last_transfer;
+        accounts.vaults.equity_inputs.clear();
+        let filled = venue.live.vaults();
+        accounts.vaults.aggregate = accounts.vaults.aggregate.saturating_add(filled.aggregate.saturating_sub(sums.0));
+        accounts.vaults.fee_value = accounts.vaults.fee_value.saturating_add(filled.fee_value.saturating_sub(sums.1));
         *venue.live.vaults() = accounts.vaults;
         usd::put_back(main_dex(&mut venue.ex)?, accounts.weight_ledger);
+        if let Some(reason) = stop {
+            return Err(reason);
+        }
         usd::tagged(result.map_err(|error| match error {
             DispatchError::DuplicateVault(_) => DispatchError::Rejected(TAG_DUPLICATE),
             DispatchError::UnknownVault(_) => DispatchError::Rejected(TAG_UNKNOWN),
@@ -425,6 +566,7 @@ mod tests {
         let err = vaults
             .run(
                 &mut venue,
+                &PerpLedger::default(),
                 &mut spot,
                 ChainName::Testnet,
                 [156; 20],
