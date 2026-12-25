@@ -13,9 +13,9 @@ looks it up in the registry of code windows, data windows and unwind ledgers.
 
 | Evidence | State | Count | Where |
 |---|---|---|---|
-| Function list | done, with a limit | 145 functions, 115,773 B | [function inventory](../RE-009-i3910-storage-function-inventory/README.md) |
+| Function list | done, with a limit; **owners open** | 145 functions, 115,773 B | [function inventory](../RE-009-i3910-storage-function-inventory/README.md) |
 | Windows compared | done | 145 of 145 | byte-window registry |
-| Relocation fields against compiled code | **open** | 125 of 145 functions have a harness record; 69 of them have no differing field, 56 have 249 | [reference check](../RE-009-i3910-storage-reference-check/README.md) |
+| Relocation fields against compiled code | **open** | 138 of 145 functions have a harness record; 70 of them have no differing field, 68 have 275 | [reference check](../RE-009-i3910-storage-reference-check/README.md) |
 | Branch and call targets | **1 open** | 2,251 operands name a registered function, 1 does not; 113 import slots, 175 `_Unwind_Resume` stub calls | `functions` in [open.json](open.json) |
 | `.rodata` | done | 267 of 267 operands in a registered data window | data-window registry |
 | `.data.rel.ro` | **4 open** | 282 of 291 operands in a registered data window | `data` in open.json |
@@ -25,6 +25,8 @@ looks it up in the registry of code windows, data windows and unwind ledgers.
 
 The limit of the function list: it starts from registered functions, their callers and their callees. A storage function
 that only a function pointer reaches, and that has no `db/src` source position, would not be in it.
+One such gap was found from the other side: 0x23702c0 (273 B) had no window and is storage code of the library, see
+[storage-shard-dirs](../RE-009-i3910-storage-shard-dirs/README.md). It is not in the 145.
 
 ### Open items
 
@@ -33,12 +35,26 @@ that only a function pointer reaches, and that has no `db/src` source position, 
 - **Data 0x6408c50, 0x6479df0, 0x64b1038**: tables of pointers to names. The file has only zeros there and the pointers
   are in `.rela.dyn`; [small-data-items](../RE-009-i3910-small-data-items/README.md) checks all 61 and explains why they
   have no window. **0x648c7d0**: a table of five pointers that 0x38dc850 and 0x3916360 read.
-- **20 functions without a harness record.** The registry counts them as equal, but nothing here shows that the compiled
-  operands name the same things. For 8 the packet that registered them filled the operands from #115: 0x1fba100,
-  0x25eaba0, 0x3d525a0, 0x51b2d90, 0x57d0ec0, 0x5b0a510, 0x5b0d4b0, 0x5b27940. The other 12 have a harness that was not
-  built for the reference check.
-- **56 functions with differing fields**: 219 stand-ins, 18 source positions of a harness file, 12 calls whose callee
+- **7 functions without a harness record**: 0x232e7d0, 0x38c2e00, 0x3c29090, 0x3c29210, 0x3c29370, 0x3d4c310, 0x3d4c440.
+  The registry counts them as equal, but nothing here shows that the compiled operands name the same things. Their
+  harnesses need crates that are not on the build machine.
+- **68 functions with differing fields**: 245 stand-ins, 18 source positions of a harness file, 12 calls whose callee
   differs in a callee of its own. 0x1968f20 has 27 of them, the six shard routers 30.
+
+- **Owners.** Being registered to storage is not a proof of the owner. A scan of all calls and address operands of #115
+  for 13 functions without a `db/src` source position gives:
+
+| Functions | Users in #115 |
+|---|---|
+| 0x22b6070, 0x22b6220 (snapshot conversions) | info-api only: 0x22b6490, 0x22b7d50 and 0x22b6cd0, 0x22b7510 |
+| 0x22f9a90, 0x22fa360, 0x24a9b70, 0x24aa210, 0x2480b30, 0x24832e0 (snapshot drops) | no storage function; info-api, foundation, library code |
+| 0x230af10 (snapshot node drop) | 14 storage functions, itself among them, and 57 others |
+| 0x15024a0, 0x1505a50, 0x1535fd0 (file helpers) | storage and at least two other components |
+| 0x15028f0 | 0x44681e0 only, a storage function |
+
+  The [inventory of owners](../RE-009-i3910-storage-inventory-owners/README.md) has the snapshot functions as leads,
+  0x1535fd0 as library code and the other three helpers as undecided. Users alone do not decide an owner, so none is moved here.
+  If one is, the counts above change.
 
 ## Reproduce
 
