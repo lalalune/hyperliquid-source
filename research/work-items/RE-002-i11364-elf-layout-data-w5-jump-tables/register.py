@@ -57,6 +57,7 @@ class Context:
         s = self.target.secs['.rodata']
         self.lo, self.hi = s['address'], s['address'] + s['size']
         self.texts = texts if texts is not None else text_windows()
+        self.text_starts = sorted(self.texts)
         self.spans = spans = sorted(others if others is not None else other_rodata())
         self.starts, self.reach, top = [a for a, _ in spans], [], 0
         for _, b in spans:
@@ -67,6 +68,12 @@ class Context:
         s = self.target.secs['.rodata']
         at = s['offset'] + va - s['address']
         return self.target.data[at:at + size]
+
+    def in_text(self, va):
+        """Whether va lies inside a matched .text window (a case of a compiled section may be code before the
+        consumer's symbol, which the node places as the previous function's window)."""
+        i = bisect.bisect_right(self.text_starts, va) - 1
+        return i >= 0 and va < self.texts[self.text_starts[i]][0]
 
     def covered(self, lo, hi):
         i = bisect.bisect_left(self.starts, hi)
@@ -108,8 +115,8 @@ def verify(row, ctx):
         return 'consumer is not a matched .text window of the compiled size'
     if row['cells'] != len(row['case_offsets']):
         return 'case list is not the compiled section of that many cells'
-    if not row['case_offsets'] or any(not 0 <= a < size for a in row['case_offsets']):
-        return 'case offset outside the consumer'
+    if not row['case_offsets'] or any(not ctx.in_text(start + a) for a in row['case_offsets']):
+        return 'case target outside every matched .text window'
     code = ctx.target.body(start, size)
     lea = row['lea_offset']
     if not (0 <= lea <= size - 7 and code[lea:lea + 3] in LEAS):
