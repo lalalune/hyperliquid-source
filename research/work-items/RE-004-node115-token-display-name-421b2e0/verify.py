@@ -380,6 +380,10 @@ def verify(rebuild: bool = False, controls: bool = False, quiet: bool = False):
     fde = next(f for f in fdes if f["start"] == TARGET_VA)
     if fde["end"] != TARGET_END or fde["lsda"] is not None:
         raise ValueError("FDE extent/LSDA mismatch")
+    if fde["cie"] != 0xCA6ED8 or doc["target"]["cie_va"] != hex(fde["cie"]):
+        raise ValueError("FDE CIE mismatch")
+    if fde["index"] != 75798 or doc["target"]["fde_index"] != fde["index"]:
+        raise ValueError("Unwind index mismatch")
     tb = read_va(data, secs[".text"], TARGET_VA, TARGET_SIZE)
     if sha(tb) != doc["target"]["body_sha256"]:
         raise ValueError("Target body SHA-256 mismatch")

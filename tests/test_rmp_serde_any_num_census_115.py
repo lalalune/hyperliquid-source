@@ -50,16 +50,37 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
 
-        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+        # Use the Wave 20 placement of this exact FDE. Its partially linked
+        # body has a different digest from both the input object and node.
+        path = 'research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json'
+        report = json.loads((ROOT / path).read_bytes())
+        self.assertEqual(report['target_sha256'], self.mod.TARGET_SHA256)
+        record, = [r for r in report['records'] if r['id'] == self.mod.WINDOW_PREFIX + '4c1fec0']
+        start, end = record['start'], record['end']
+        self.assertEqual((start, end), (0x4c1fec0, 0x4c2019e))
+        self.assertEqual(self.fde_by_start[start], end)
+        offset = self.text['offset'] + start - self.text['address']
+        target_digest = hashlib.sha256(self.target[offset:offset + end - start]).hexdigest()
+        self.assertEqual(record['target_body_sha256'], target_digest)
+        original, = [w for w in self.doc['windows'] if w['id'] == record['id']]
+        at = original['source_body_offset']
+        self.assertEqual(hashlib.sha256(self.bodies[at:at + end - start]).hexdigest(),
+                         record['unlinked_sha256'])
+        placed = (ROOT / path).with_name('placed.bin').read_bytes()
+        at = record['source_offset']
+        self.assertEqual(hashlib.sha256(placed[at:at + end - start]).hexdigest(), record['sha256'])
+        row = dict(id=record['id'], start=start, end=end, target='node115',
+                   target_body_sha256=target_digest, source={'body_sha256': record['sha256']},
+                   evidence=path, prior_candidate={'source': {'body_sha256': record['unlinked_sha256']}})
+
+        # Only the registry and peer report live in the temporary tree.
+        # ReaderEvidence still needs the real owner_moves module and moves.tsv.
+        owners = ROOT / 'research/work-items/RE-001-node115-four-list-owner-moves'
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)), \
+                patch.object(sys, 'path', [str(owners), *sys.path]):
             root = Path(tmp)
-            path = 'research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json'
             peer = root / path
             peer.parent.mkdir(parents=True)
-            record = dict(id=self.mod.WINDOW_PREFIX + '4c1fec0', start=0x4c1fec0,
-                          end=0x4c2019e, sha256='a' * 64)
-            row = dict(record, target='node115', target_body_sha256=record['sha256'],
-                       source={'body_sha256': record['sha256']}, evidence=path,
-                       prior_candidate={'source': {'body_sha256': 'b' * 64}})
 
             def occupied(*, pinned=True, target=self.mod.TARGET_SHA256, **change):
                 peer.write_text(json.dumps(dict(target_sha256=target, records=[dict(record, **change)])))
@@ -72,7 +93,8 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
             self.assertFalse(occupied())
             for change in [dict(pinned=False), dict(target='0' * 64), dict(id='other'),
                            dict(start=record['start'] - 1), dict(end=record['end'] + 1),
-                           dict(sha256='0' * 64)]:
+                           dict(sha256='0' * 64), dict(sha256=target_digest),
+                           dict(sha256=record['unlinked_sha256'])]:
                 with self.subTest(change=change):
                     self.assertTrue(occupied(**change))
 

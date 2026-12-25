@@ -1,0 +1,12 @@
+[package]
+name = "db"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[dependencies]
+node115-db = { path = "../../../../../../src/node115-db" }
+evm-cache = { path = "../cache" }
+rocksdb = { version = "=0.21.0", default-features = false }
+tikv-jemallocator = "=0.6.0"

@@ -43,8 +43,9 @@ class CrossTargetTest(unittest.TestCase):
     def test_cross_flags_reach_cargo_and_deps_path(self):
         self.assertIn("*CROSS_FLAGS]", self.source)
         self.assertIn("('.' if NATIVE else TARGET) / 'release/deps'", self.source)
-        # No host linker exists for the Linux target; only objects are read.
+        # No host linker or cross C compiler exists for the Linux target; only objects are read.
         self.assertIn("'-Clinker=true'", self.source)
+        self.assertIn("X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE", self.source)
 
 
 if __name__ == "__main__":

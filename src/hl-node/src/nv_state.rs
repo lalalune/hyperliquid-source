@@ -10,13 +10,10 @@
 //! | `S+0x18`, `S+0x20` hard fork version and round | `NodeEngine::hardfork_pair` |
 //! | `S+0x30` last round | `latest_round` |
 //! | `S+0xdd0` rows: limit, stakes `+0x10` (first word) | `epochs.history` |
-//! | rows: address set `+0x30`, a copy of `S+0xdb8` | `l1_validators.members`, the live set |
+//! | rows: address set `+0x30`, a copy of `S+0xdb8` (`0x420b9c0`) | `epochs.row_validators` (falls back to live `l1_validators.members`) |
 //! | `S+0xe58` profiles, signer at `+0x3c` | `validators.validators` |
 //! | `S+0xe78` indexed twice, `S+0x1090` | `delegations` |
-//! | `S+0xed8` rows, copies of `S+0xf08` (`0x420b900`) | one row at the hard fork round from `jailed_signers` |
-//!
-//! The last two are the values #115 has right after a hard fork restore. This
-//! engine does not keep the older copies.
+//! | `S+0xed8` rows, copies of `S+0xf08` (`0x420b900`, `0x420bba0`) | `epochs.jailed_history` (falls back to anchor row from live `jailed_signers`) |
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::net::Ipv4Addr;
@@ -55,14 +52,14 @@ fn own_stake(engine: &NodeEngine) -> BTreeMap<Address, u64> {
 }
 
 fn stakes(
-    engine: &NodeEngine,
+    validators: &BTreeSet<Address>,
     limit: Option<usize>,
     active: &BTreeMap<Address, ActiveValidatorStake>,
 ) -> NvStakeSnapshot {
     NvStakeSnapshot {
         limit: limit.map(|limit| limit as u64),
         weights: active.iter().map(|(v, stake)| (*v, stake.epoch_min_stake)).collect(),
-        validators: engine.l1_validators().members.clone(),
+        validators: validators.clone(),
     }
 }
 
@@ -75,7 +72,11 @@ pub fn node_ips(
     ip_by_key: &BTreeMap<Address, Ipv4Addr>,
 ) -> L1Map<Address, Ipv4Addr> {
     let (epochs, delegations) = (engine.epochs(), engine.delegations());
-    let rows = epochs.rows().into_iter().map(|(_, row)| stakes(engine, row.limit, &row.active));
+    let live_members = &engine.l1_validators().members;
+    let rows = epochs.rows().into_iter().map(|(round, row)| {
+        let members = epochs.row_validators.get(&round).unwrap_or(live_members);
+        stakes(members, row.limit, &row.active)
+    });
     let projection = ExecutionProjection {
         local: None,
         candidates: &[],
@@ -87,7 +88,7 @@ pub fn node_ips(
     };
     let source = PeerIpSource {
         ip_by_key,
-        current: &stakes(engine, epochs.limit, &delegations.active_stakes),
+        current: &stakes(live_members, epochs.limit, &delegations.active_stakes),
         history: &rows.collect::<Vec<_>>(),
         minimum: delegations.self_delegation_requirement,
         self_delegations: &own_stake(engine),
@@ -100,22 +101,25 @@ fn with_snapshot<T>(
     read: impl FnOnce(&HomeNodeState, NvExecutionSnapshot<'_>) -> T,
 ) -> T {
     let (epochs, delegations) = (engine.epochs(), engine.delegations());
+    let live_members = &engine.l1_validators().members;
     let (home, own_stake) = (home(engine), own_stake(engine));
     let rows: Vec<_> = epochs
         .rows()
         .into_iter()
         .map(|(round, row)| {
-            let snapshot = stakes(engine, row.limit, &row.active);
+            let members = epochs.row_validators.get(&round).unwrap_or(live_members);
+            let snapshot = stakes(members, row.limit, &row.active);
             (
                 round,
                 snapshot.history_value(&home, delegations.self_delegation_requirement, &own_stake),
             )
         })
         .collect();
-    let jailed: [(u64, BTreeSet<_>); 1] = [(
-        epochs.history.anchor,
-        engine.validators().jailed_signers.clone(),
-    )];
+    let jailed: Vec<(u64, BTreeSet<Address>)> = if epochs.jailed_history.is_empty() {
+        vec![(epochs.history.anchor, engine.validators().jailed_signers.clone())]
+    } else {
+        epochs.jailed_history.iter().map(|(&round, set)| (round, set.clone())).collect()
+    };
     read(
         &home,
         NvExecutionSnapshot {

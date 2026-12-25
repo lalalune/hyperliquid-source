@@ -8,33 +8,33 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,809,228 | 6,550 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,810,880 | 6,552 |
 | [Serialization fork](COMPONENTS.md#serialization) | 4/4 | 100% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 115,773 | 145 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 148,917 | 238 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 367,480 | 761 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 620,813 | 833 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 370,479 | 765 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 623,608 | 834 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,105,992 | 2,402 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,016,351 | 5,913 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 9,027,369 | 5,914 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 728,941 | 729 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,273,982 | 1,192 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,173,253 | 1,678 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 986,449 | 947 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,185,897 | 1,682 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 986,790 | 948 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,098,057 | 1,011 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 723,548 | 485 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 362,055 | 236 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 481,470 | 386 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,034,587 | 602 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,035,710 | 603 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,135,385 | 725 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 779,288 | 613 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 908,856 | 578 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 382,073 | 651 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 383,595 | 652 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 253,808 | 190 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 47,317 | 58 |
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16913 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16931 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 78,334,464/83,719,936 | 93.56728% |
-| Target .text bytes raw-equal | 75,880,438/83,719,936 | 90.63604% |
-| Target .text bytes relocation-qualified | 78,286,281/83,719,936 | 93.50972% |
-| Non-.text file-backed bytes compared | 19,859,882/22,176,096 | 89.55536% |
-| Non-.text file-backed bytes raw-equal | 19,859,882/22,176,096 | 89.55536% |
-| Whole-ELF bytes compared | 98,194,346/105,896,032 | 92.72713% |
-| Whole-ELF bytes raw-equal | 95,740,320/105,896,032 | 90.40973% |
-| First-party .text bytes compared | 29,655,052/83,719,936 | 35.42173% |
-| Indexed unwind starts with a comparison window at the same address | 134,083/135,313 | 99.09100% |
+| Target .text bytes compared | 78,369,809/83,719,936 | 93.60949% |
+| Target .text bytes raw-equal | 75,914,438/83,719,936 | 90.67666% |
+| Target .text bytes relocation-qualified | 78,321,626/83,719,936 | 93.55194% |
+| Non-.text file-backed bytes compared | 19,890,085/22,176,096 | 89.69155% |
+| Non-.text file-backed bytes raw-equal | 19,890,085/22,176,096 | 89.69155% |
+| Whole-ELF bytes compared | 98,259,894/105,896,032 | 92.78902% |
+| Whole-ELF bytes raw-equal | 95,804,523/105,896,032 | 90.47036% |
+| First-party .text bytes compared | 29,689,146/83,719,936 | 35.46246% |
+| Indexed unwind starts with a comparison window at the same address | 134,100/135,313 | 99.10356% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,811/16,913 | 99.40% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,829/16,931 | 99.40% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
-| node115 | rust-alloc | 7,308,951/7,469,711 (97.85%) | 5,811/11,094 (52.38%) | 11,091/11,094 (99.97%) |
+| node115 | rust-alloc | 7,309,447/7,470,227 (97.85%) | 5,811/11,095 (52.37%) | 11,092/11,095 (99.97%) |
 | node115 | rust-core | 7,748,130/7,937,779 (97.61%) | 10,713/21,265 (50.38%) | 21,264/21,265 (100.00%) |
 | node115 | rust-std | 515,137/534,419 (96.39%) | 573/1,260 (45.48%) | 1,260/1,260 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,524,094/25,599,258 (95.80%) | 36,992/60,998 (60.64%) | 60,988/60,998 (99.98%) |
+| node115 | vendored-crates | 24,524,722/25,599,993 (95.80%) | 36,992/60,999 (60.64%) | 60,989/60,999 (99.98%) |
 
 ### Unmatched candidates with different extents
 
@@ -133,11 +133,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,334,464/83,719,936 bytes (93.56728%). Raw-equal positions: 75,880,438/83,719,936 (90.63604%). Whole ELF reproduced: no.
+Compared .text: 78,369,809/83,719,936 bytes (93.60949%). Raw-equal positions: 75,914,438/83,719,936 (90.67666%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 19,859,882/22,176,096 bytes (89.55536%). Raw-equal positions: 19,859,882/22,176,096 (89.55536%).
+Compared non-.text file-backed data: 19,890,085/22,176,096 bytes (89.69155%). Raw-equal positions: 19,890,085/22,176,096 (89.69155%).
 
-Of 135,313 node #115 unwind-index entries, 134,083 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,100 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -3084,6 +3084,10 @@ Of 135,313 node #115 unwind-index entries, 134,083 start at the address of a com
 | [Consensus: vote on a proposal (0x2e07a00)](../research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json) | `0x2e07a00..0x2e08745` | first-party clean-room rebuild | 3,220/3,397 (94.79%) |
 | [Consensus: start of the external-transaction workers (0x5a7c7d0)](../research/work-items/RE-008-node115-c3926-external-tx-workers/records.json) | `0x5a7c7d0..0x5a7d380` | first-party clean-room rebuild | 2,715/2,992 (90.74%) |
 | [Consensus: configuration constructor (0x24b7920)](../research/work-items/RE-008-node115-c3926-config-constructor/records.json) | `0x24b7920..0x24b8a7f` | first-party clean-room rebuild | 4,122/4,447 (92.69%) |
+| [Consensus: shortening of a logged JSON value (0x4ec7b10)](../research/work-items/RE-008-node115-c3926-json-shortening/records.json) | `0x4ec7b10..0x4ec7fe4` | first-party clean-room rebuild | 1,102/1,236 (89.16%) |
+| [Consensus: loop that rebuilds a logged JSON object (0x543d7a0)](../research/work-items/RE-008-node115-c3926-json-shortening/records.json) | `0x543d7a0..0x543daa4` | first-party clean-room rebuild | 733/772 (94.95%) |
+| [Consensus: logged JSON array shortened in place (0x5961e40)](../research/work-items/RE-008-node115-c3926-json-shortening/records.json) | `0x5961e40..0x596203d` | first-party clean-room rebuild | 471/509 (92.53%) |
+| [Consensus: weights and signers of one epoch for the execution state (0x4dff980)](../research/work-items/RE-008-node115-c3926-epoch-signers/records.json) | `0x4dff980..0x4dffb62` | first-party clean-room rebuild | 452/482 (93.78%) |
 | [Consensus Block clone (0x2e32e60): derived Clone of 304-byte Block with 12-byte align-4 Time before Parent; 0 diffs outside 16 relocations](../research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json) | `0x2e32e60..0x2e332cd` | first-party clean-room rebuild | 1,101/1,133 (97.18%) |
 | [core (rustc 1.95.0) drop_in_place of a consensus message enum: Boxed(Box<0x190-byte value>) via 0x2e00890, Shared(Arc), Rows(Vec<0x1b0-byte row: block Header 0x2313280 + tail 0x22fdb10>), no-drop variants (0x2df91e0) [layout stand-in types]](../research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json) | `0x2df91e0..0x2df932e` | Independent Rust 1.95.0 rebuild (source/main.rs, verify.py) | 296/334 (88.62%) |
 | [Rust vector collector over block references and inner transaction keys](../research/work-items/RE-008-i3926-block-transaction-report/records.json) | `0x23800b0..0x23802ba` | Rust 1.95.0 ThinLTO object from the received block report replay | 482/522 (92.34%) |
@@ -91896,6 +91900,8 @@ Of 135,313 node #115 unwind-index entries, 134,083 start at the address of a com
 | [Clone of a sealed block with the header clone inlined late (0x430aad0)](../research/work-items/RE-011-node115-evm-block-clone-inline-header/records.json) | `0x430aad0..0x430b287` | alloy Header derive with an independent model of the reth sealed block | 1,923/1,975 (97.37%) |
 | [Store one storage word through the EVM journal (0x4326080)](../research/work-items/RE-011-node115-evm-journal-sstore/records.json) | `0x4326080..0x4326356` | independent std-only model of the revm journal storage write | 710/726 (97.80%) |
 | [Load one account into the EVM journal, over the state database (0x4323870)](../research/work-items/RE-011-node115-evm-load-account/records.json) | `0x4323870..0x4323f10` | independent model of the revm journal account load over std and vendored foldhash | 1,582/1,696 (93.28%) |
+| [HyperEVM chain specification for one network byte, chain id 989 + n (0x4345010)](../research/work-items/RE-011-node115-evm-chain-spec-constructor/records.json) | `0x4345010..0x4345473` | independent model of the HyperEVM chain specification constructor over reth-shaped types | 1,064/1,123 (94.75%) |
+| [alloc (rustc 1.95.0) Vec<[u64; 4]>::from_iter over GenericShunt<array::IntoIter<Option<[u64; 4]>, 2>, Option<Infallible>>, called by the two-item EVM balance query (0x23759e0)](../research/work-items/RE-011-node115-evm-query-collector/records.json) | `0x23759e0..0x2375be4` | sysroot-crate rebuild | 496/516 (96.12%) |
 | [HyperEVM block callback cleanup model, original type unknown (second)](../research/work-items/RE-011-i3918-block-callback/records.json) | `0x4356090..0x43560ce` | rustc 1.95.0 ThinLTO unplaced compiler section | 58/62 (93.55%) |
 | [evm HyperEVM precompile 0x06 closure |i, g| bn254::run_add(i, ISTANBUL_ADD_GAS_COST, g) as PrecompileEthFn](../research/work-items/RE-011-i3914-evm-bn254-istanbul-thunks/records.json) | `0x46e8790..0x46e879e` | first-party rustc 1.95.0 rebuild against revm-precompile 36.0.3 | 10/14 (71.43%) |
 | [evm HyperEVM precompile 0x07 closure |i, g| bn254::run_mul(i, ISTANBUL_MUL_GAS_COST, g) as PrecompileEthFn](../research/work-items/RE-011-i3914-evm-bn254-istanbul-thunks/records.json) | `0x46e7fe0..0x46e7fee` | first-party rustc 1.95.0 rebuild against revm-precompile 36.0.3 | 10/14 (71.43%) |
@@ -129017,6 +129023,17 @@ Of 135,313 node #115 unwind-index entries, 134,083 start at the address of a com
 | [Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies (0x236e390)](../research/work-items/RE-015-i3921-functions-r3c-115/records.json) | `0x236e390..0x236e74c` | Independent Rust 1.95.0 probe | 891/956 (93.20%) |
 | [fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)](../research/work-items/RE-015-i3921-functions-r3d-115/records.json) | `0x2ed6590..0x2ed6908` | Independent Rust 1.95.0 probe | 832/888 (93.69%) |
 | [JSON map key read as a date (0x2c7f890)](../research/work-items/RE-002-node115-json-date-key/records.json) | `0x2c7f890..0x2c7fa36` | first-party clean-room rebuild | 391/422 (92.65%) |
+| [SeqDeserializer::next_element_seed over bytes for the tagged enum Action (0x4e11020)](../research/work-items/RE-005-i3912-byte-element-4e11020/records.json) | `0x4e11020..0x4e13b2a` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO; 281 relocation fields filled with the destinations bound in records.json | 11,018/11,018 (100.00%) |
+| [node/src/artifact.rs: node artifact updater loop (0x4e4cbb0)](../research/work-items/RE-012-i3927-node-runtime-dec25-wave1/records.json) | `0x4e4cbb0..0x4e4d69b` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 2,499/2,795 (89.41%) |
+| [First-tier maximum leverage of a perpetual asset, by universe index (0x3c41fd0)](../research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/evidence.json) | `0x3c41fd0..0x3c42125` | first-party clean-room rebuild | 337/341 (98.83%) |
+| [Triggers and price limits of all spot TWAPs, upper copies (0x5a1a490)](../research/work-items/RE-006-node115-alt-twap-checks-5a18b30/records.json) | `0x5a1a490..0x5a1b096` | first-party clean-room rebuild | 2,988/3,078 (97.08%) |
+| [Triggers and price limits of all spot TWAPs, upper copies (0x5a1b0a0)](../research/work-items/RE-006-node115-alt-twap-checks-5a18b30/records.json) | `0x5a1b0a0..0x5a1bca6` | first-party clean-room rebuild | 2,988/3,078 (97.08%) |
+| [Triggers and price limits of all perpetual TWAPs, upper copy (0x5a18b30)](../research/work-items/RE-006-node115-alt-twap-checks-5a18b30/records.json) | `0x5a18b30..0x5a197dc` | first-party clean-room rebuild | 3,131/3,244 (96.52%) |
+| [Triggers and price limits of all perpetual TWAPs, second state layout (0x5a197e0)](../research/work-items/RE-006-node115-alt-twap-checks-5a18b30/records.json) | `0x5a197e0..0x5a1a48c` | first-party clean-room rebuild | 3,130/3,244 (96.49%) |
+| [MessagePack visit_map of an L1Map from an unvalidated text to an unvalidated u64, second copy (0x5981140)](../research/work-items/RE-001-node115-alt-hinted-string-rows-5981140/records.json) | `0x5981140..0x598146e` | Independent Rust 1.95.0 probe | 755/814 (92.75%) |
+| [MessagePack visit_map of an L1Map from an unvalidated text to an unvalidated u32, second copy (0x5987bc0)](../research/work-items/RE-001-node115-alt-hinted-string-rows-5981140/records.json) | `0x5987bc0..0x5987f06` | Independent Rust 1.95.0 probe | 779/838 (92.96%) |
+| [clearinghouse state of one user on one venue, copy used by the per-venue row bridges (0x4d53a50)](../research/work-items/RE-015-node115-alt-clearinghouse-state-4d53a50/records.json) | `0x4d53a50..0x4d54042` | Independent Rust 1.95.0 probe | 1,429/1,522 (93.89%) |
+| [serde seed reader of a perp dex's books over StrRead, second copy (0x3f862c0)](../research/work-items/RE-001-node115-alt-books-seed-3f862c0/windows.json) | `0x3f862c0..0x3f8659f` | Rust 1.95.0 ThinLTO, serde_json 1.0.152, clean-room types | 628/735 (85.44%) |
 | [l1::exchange::Exchange<_>::deploy_outcome [probe names] (0x2c60f60)](../research/work-items/RE-010-i3919-exchange-deploy-outcome/records.json) | `0x2c60f60..0x2c61595` | Independent Rust 1.95.0 probe | 1,477/1,589 (92.95%) |
 | [l1::exchange::Exchange<_>::deploy_outcome [probe names] (0x55dde10)](../research/work-items/RE-010-i3919-exchange-deploy-outcome/records.json) | `0x55dde10..0x55de445` | Independent Rust 1.95.0 probe | 1,494/1,589 (94.02%) |
 | [l1::exchange::Exchange<_>::deploy_outcome [probe names] (0x55de450)](../research/work-items/RE-010-i3919-exchange-deploy-outcome/records.json) | `0x55de450..0x55dea85` | Independent Rust 1.95.0 probe | 1,493/1,589 (93.96%) |
@@ -134251,13 +134268,13 @@ Of 135,313 node #115 unwind-index entries, 134,083 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (191,716 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (202,308 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
-| `.rodata` | 38,948 | 7,603,893/7,603,893 (100.00%) | 0 |
+| `.rodata` | 38,949 | 7,604,261/7,604,261 (100.00%) | 0 |
 | `.eh_frame` | 47,013 | 7,320,252/7,320,252 (100.00%) | 0 |
-| `.gcc_except_table` | 26,993 | 2,358,912/2,358,912 (100.00%) | 0 |
+| `.gcc_except_table` | 37,584 | 2,388,747/2,388,747 (100.00%) | 0 |
 | `.eh_frame_hdr` | 47,426 | 1,036,172/1,036,172 (100.00%) | 0 |
 | `.data.rel.ro` | 24,871 | 879,016/879,016 (100.00%) | 365,968 |
 | `.rela.dyn` | 5,802 | 560,040/560,040 (100.00%) | 0 |

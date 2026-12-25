@@ -1,0 +1,18 @@
+NEGATIVE compiled ctl_threshold rejected: matched=['0x3d47d20', '0x3d9e820'] (none of 3 entry windows)
+NEGATIVE compiled ctl_cgu4 rejected: 0x3d9e820 absent, 0x3704880 degraded to 41/42
+NEGATIVE compiled ctl_bad_line rejected: 0x4524660+0x399 degraded to position (['db/src/owned_db_home.rs', 74, 30])
+OK 0x3704880 (1523 B): 42/42 non-cell (+3 cell) [storage-reference-fixes-wave2:table-entry]
+OK 0x3704e80 (1543 B): 42/42 non-cell (+3 cell) [storage-reference-fixes-wave2:table-entry]
+OK 0x3704210 (1635 B): 42/42 non-cell (+3 cell) [storage-reference-fixes-wave2:table-entry]
+OK 0x3d9e820 ( 406 B): 9/9 non-cell (+0 cell) [storage-reference-fixes-wave2:table-entry]
+OK 0x3d47d20 ( 411 B): 14/14 non-cell (+0 cell) [storage-reference-fixes-wave2:table-entry]
+OK 0x4524660 (1147 B): 44/45 non-cell (+0 cell) [storage-reference-fixes-wave2:evm-open]
+OK 0x3d57fc0 ( 209 B): 5/5 non-cell (+0 cell) [storage-reference-fixes-wave2:evm-open]
+CHECK PASS: 7 windows, 6874 B, 198/199 non-cell equal (+9 cell), 6/7 at 100.00%, bodies.bin sha256=70c21fc3cd985c24bdeb4164e543c2319edb2385dd68e7b1480f9243d0a1f078
+NEGATIVE 1-bit body flip at +0x0 rejected: non_reloc_diffs=[0]
+NEGATIVE mutated call destination rejected: 0x3704880+0x5a: destination
+NEGATIVE swapped class other->code rejected: 0x4524660+0x223: code recorded, other found
+NEGATIVE mutated location line rejected: 0x4524660+0x399: location recorded, position found
+UNIT TEST table: 3/3 passed
+UNIT TEST evm-cache: 2/2 passed
+Wrote MANIFEST.sha256 (24 files)
