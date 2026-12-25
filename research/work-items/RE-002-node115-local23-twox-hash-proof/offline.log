@@ -1,0 +1,26 @@
+node115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde=14089b0 [60e7200,60e7844) lsda=424184 CFA=rsp+208 saved@-8steps=16,15,14,13,12,6,3 sha256=fb433f5bea3bc4d82626dd210b219e38e4fd4588983037c0b767ff23a93d93a1
+fde=1408a04 [60e716a,60e71f6) lsda=4241db CFA=rsp+208 saved@-8steps=16,15,14,13,12,6,3 sha256=cefbd530b5bd3bf0031bdd1ab3091061fe001cc226115eb9ea607cf73b7c3b01
+fde=101a14c [616bd60,616beac) lsda=0 CFA=rsp+48 saved@-8steps=16,12,6,3 sha256=5680596a85a5810082875d361be174363d5b2b435a5c2494bc72543840138972
+60e7325 -> 616bd60 selector=3 616be28->61db130 616be35->61db160 616be43->61db1d0 616be55->61db1d0 616be5d->61db3e0 616be67->61db140
+60e730a 488b5508 mov rdx, qword ptr [rbp + 8]
+60e730e 488b7500 mov rsi, qword ptr [rbp]
+60e7312 410fbecc movsx ecx, r12b
+60e731e 0fbebb80050000 movsx edi, byte ptr [rbx + 0x580]
+60e732a 4189c4 mov r12d, eax
+60e7367 4489a42484000000 mov dword ptr [rsp + 0x84], r12d
+616bd72 884c240c mov byte ptr [rsp + 0xc], cl
+616be2d 31f6 xor esi, esi
+616be3a 4c89e2 mov rdx, r12
+616be3d 4889de mov rsi, rbx
+616be48 488d74240c lea rsi, [rsp + 0xc]
+616be4d ba01000000 mov edx, 1
+616be65 89c3 mov ebx, eax
+60e7188 488d7c2440 lea rdi, [rsp + 0x40]
+60e71a5 4889df mov rdi, rbx
+LSDA rows=14 [60e72eb,60e739d) calls=6 action=0 pad=60e77f0 -> 60e7188
+60e718d -> 5d50030; 60e71a8 -> 63f0a50 slot=64ee178 JUMP_SLOT _Unwind_Resume pad=0
+control LSDA 424191 f0->e4 pad=60e77e4 -> 60e71b2 rejected: cold destination
+independent xxhash64.rs sha256=c644234b948126d259d80719013f05632f9edb553ec76fdd1526f1322020cd15
+twox-hash payload=31 tag=ff low32=d3d0feaa
+seed=0 split-vs-tagged cases=2816 PASS

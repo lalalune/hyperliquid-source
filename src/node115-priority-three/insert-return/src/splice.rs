@@ -322,3 +322,218 @@ fn frame_rejects_bad_neighbor_without_emitting() {
     assert_eq!(out, [8; 696]);
     assert_eq!(header.length, 0);
 }
+
+/// Post-maintenance projection of the two insert owners. The caller supplies
+/// the lookup result and a tracking helper that leaves this state unchanged
+/// is assumed. The ring and the journal must have spare capacity when used.
+pub struct OwnerState<'a> {
+    pub header: SlabHeader,
+    pub slots: &'a mut [Slot],
+    pub level: Level,
+    pub total: u64,
+    pub ring: &'a mut [[u8; 32]],
+}
+
+impl OwnerState<'_> {
+    /// Owner VAs 0x5911890 and 0x5911b30. The ring pointer in level is
+    /// opaque. The supplied slice represents the pointed-to allocation.
+    pub fn place(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        found: Option<u64>,
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if word(&order, 176) > i64::MAX as u64 {
+            return None;
+        }
+        let keyed = order[216..220] == 1u32.to_le_bytes();
+        let mut carry = (0, 0);
+        let pending = if keyed {
+            carry = match found {
+                Some(i) => (1, i),
+                None => (word(&self.level, 32), word(&self.level, 40)),
+            };
+            let cap = word(&self.level, 48);
+            let head = word(&self.level, 64);
+            let len = word(&self.level, 72);
+            if cap > self.ring.len() as u64 || head >= cap || len >= cap {
+                return None;
+            }
+            Some((((head + len) % cap) as usize, len + 1))
+        } else {
+            None
+        };
+        let index = frame.push(
+            book,
+            self.slots,
+            &mut self.header,
+            &mut self.level,
+            order,
+            carry,
+            context,
+            &mut self.total,
+            output,
+        )?;
+        if let Some((at, length)) = pending {
+            let entry = &mut self.ring[at];
+            entry[..8].copy_from_slice(&order[240..248]);
+            entry[8..12].copy_from_slice(&order[220..224]);
+            // Insert rewrote the owner's temporary order before the ring copy.
+            entry[12..16].copy_from_slice(&self.slots[index as usize][..4]);
+            entry[16..28].copy_from_slice(&argument);
+            store(&mut self.level, 72, length);
+        } else if self.level[32] == 0 {
+            link(&mut self.level, 32, index);
+        }
+        Some(index)
+    }
+}
+
+#[test]
+fn keyed_ring_full_rejects_before_splice() {
+    let mut state = OwnerState {
+        header: SlabHeader {
+            capacity: 1,
+            length: 0,
+            counter: 0,
+            head: 0,
+        },
+        slots: &mut [[0; 272]],
+        level: [0; 128],
+        total: 0,
+        ring: &mut [[0; 32]],
+    };
+    store(&mut state.level, 48, 1);
+    store(&mut state.level, 72, 1);
+    let mut frame = InsertFrame {
+        scratch_next: 0,
+        record: &mut [0; 696],
+    };
+    let mut order = [0; 272];
+    order[216] = 1;
+    assert_eq!(
+        state.place(
+            crate::journal::Book::A,
+            &mut frame,
+            order,
+            7,
+            [1; 12],
+            None,
+            &mut [0; 696]
+        ),
+        None
+    );
+    assert_eq!(state.header.length, 0);
+    assert_eq!(state.level[32], 0);
+}
+
+impl OwnerState<'_> {
+    /// Keyed owner path after level maintenance, before tracking. The supplied
+    /// allocation is the sorted 24-byte deque at level +80, distinct from
+    /// the 32-byte tracking ring. Its address is represented by the slice.
+    pub fn place_deque(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        entries: &[[u8; 24]],
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if order[216..220] != 1u32.to_le_bytes() {
+            return None;
+        }
+        let cap = word(&self.level, 80) as usize;
+        let head = word(&self.level, 96) as usize;
+        let len = word(&self.level, 104) as usize;
+        if cap > entries.len() || len > cap || (cap != 0 && head >= cap) {
+            return None;
+        }
+        let query = (
+            core::cmp::Reverse(word(&order, 220) as u32),
+            word(&order, 240),
+        );
+        // 0x57f2e20 partitions at the first strictly greater composite key.
+        let at = |i: usize| &entries[(head + i) % cap];
+        let mut lo = 0;
+        let mut hi = len;
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            let row = at(mid);
+            if (core::cmp::Reverse(word(row, 8) as u32), word(row, 0)) <= query {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        let found = (lo < len).then(|| word(at(lo), 16));
+        self.place(book, frame, order, context, argument, found, output)
+    }
+}
+
+impl OwnerState<'_> {
+    /// Keyed tree representation at level +80. Resolve a node address to
+    /// its storage. Assumes a consistent sorted tree after level maintenance.
+    /// Only the first item is consumed, so retain an ancestor candidate
+    /// instead of materializing both ends of the temporary range.
+    pub fn place_tree<'n>(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        resolve: impl Fn(u64) -> Option<&'n [u8]>,
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if order[216..220] != 1u32.to_le_bytes() || word(&self.level, 80) != 1 << 63 {
+            return None;
+        }
+        let query = (
+            core::cmp::Reverse(word(&order, 220) as u32),
+            word(&order, 240),
+        );
+        let mut addr = word(&self.level, 88);
+        let mut found = None;
+        if addr != 0 {
+            let height = word(&self.level, 96);
+            // Even a binary tree with nonempty nodes needs more than
+            // u64::MAX keys at height 64.
+            if height >= 64 {
+                return None;
+            }
+            for depth in 0..=height {
+                let node = resolve(addr)?;
+                let count = u16::from_le_bytes(node.get(274..276)?.try_into().ok()?) as usize;
+                if count > 11 {
+                    return None;
+                }
+                let mut edge = count;
+                for i in 0..count {
+                    let key = (
+                        core::cmp::Reverse(word(node, 16 * i + 8) as u32),
+                        word(node, 16 * i),
+                    );
+                    if key > query {
+                        edge = i;
+                        found = Some(word(node, 184 + 8 * i));
+                        break;
+                    }
+                }
+                if depth != height {
+                    let at = 280 + 8 * edge;
+                    addr = u64::from_le_bytes(node.get(at..at + 8)?.try_into().ok()?);
+                    if addr == 0 {
+                        return None;
+                    }
+                }
+            }
+        }
+        self.place(book, frame, order, context, argument, found, output)
+    }
+}

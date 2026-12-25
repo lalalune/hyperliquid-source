@@ -65,8 +65,10 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	10e4fd4	84	224b690	dex-registry	vendored-crates	4:cie-pointer:103d604:2556 8:pc-begin:224b690:0 17:lsda-pointer:206264:0
 .eh_frame	10e5274	84	224e370	dex-registry	vendored-crates	4:cie-pointer:103d604:3228 8:pc-begin:224e370:0 17:lsda-pointer:206428:0
 .eh_frame	10f328c	104	2306c20	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2306c20:0 17:lsda-pointer:20d810:0
+.eh_frame	10fac24	84	234dd40	dex-registry	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:234dd40:0 17:lsda-pointer:2118fc:0
 .eh_frame	1139ff4	104	277d550	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:277d550:0 17:lsda-pointer:234544:0
 .eh_frame	114f444	104	282abb0	dex-registry	rust-alloc	4:cie-pointer:103d604:140 8:pc-begin:282abb0:0 17:lsda-pointer:23e0e4:0
+.eh_frame	115b544	84	294d8b0	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:294d8b0:0 17:lsda-pointer:243bf8:0
 .eh_frame	1191a68	104	2c91900	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2c91900:0 17:lsda-pointer:27236c:0
 .eh_frame	11920d4	104	2c93090	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:2c93090:0 17:lsda-pointer:2725d0:0
 .eh_frame	11c52fc	80	2fec920	dex-registry	-	4:cie-pointer:103d604:39624 8:pc-begin:2fec920:0 17:lsda-pointer:296c64:0
@@ -83,6 +85,10 @@ section	address	bytes	function	component	dependency	fields
 .eh_frame	133d8d0	84	52bd130	dex-registry	vendored-crates	4:cie-pointer:103d604:3228 8:pc-begin:52bd130:0 17:lsda-pointer:3a0170:0
 .eh_frame	133e044	84	52c3df0	dex-registry	vendored-crates	4:cie-pointer:103d604:2556 8:pc-begin:52c3df0:0 17:lsda-pointer:3a05b8:0
 .eh_frame	133e290	84	52c60e0	dex-registry	vendored-crates	4:cie-pointer:103d604:3228 8:pc-begin:52c60e0:0 17:lsda-pointer:3a0724:0
+.eh_frame	134fbfc	84	543fcd0	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:543fcd0:0 17:lsda-pointer:3a88d4:0
+.eh_frame	134fd9c	84	5440ad0	dex-registry	rust-core	4:cie-pointer:103d604:36 8:pc-begin:5440ad0:0 17:lsda-pointer:3a8978:0
+.eh_frame	13c41b8	84	5b9aba0	dex-registry	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5b9aba0:0 17:lsda-pointer:3fa35c:0
+.eh_frame	13c438c	84	5b9bec0	dex-registry	rust-alloc	4:cie-pointer:103d604:36 8:pc-begin:5b9bec0:0 17:lsda-pointer:3fa448:0
 .gcc_except_table	1a3440	37	1801820	dex-registry	-	
 .gcc_except_table	1a5e68	73	18650d0	dex-registry	-	
 .gcc_except_table	1ad558	177	193bac0	dex-registry	-	
@@ -98,8 +104,10 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	206264	64	224b690	dex-registry	vendored-crates	
 .gcc_except_table	206428	57	224e370	dex-registry	vendored-crates	
 .gcc_except_table	20d810	29	2306c20	dex-registry	rust-core	
+.gcc_except_table	2118fc	21	234dd40	dex-registry	rust-alloc	
 .gcc_except_table	234544	29	277d550	dex-registry	rust-core	
 .gcc_except_table	23e0e4	33	282abb0	dex-registry	rust-alloc	
+.gcc_except_table	243bf8	21	294d8b0	dex-registry	rust-core	
 .gcc_except_table	27236c	29	2c91900	dex-registry	rust-core	
 .gcc_except_table	2725d0	29	2c93090	dex-registry	rust-core	
 .gcc_except_table	296c64	113	2fec920	dex-registry	-	
@@ -116,3 +124,7 @@ section	address	bytes	function	component	dependency	fields
 .gcc_except_table	3a0170	57	52bd130	dex-registry	vendored-crates	
 .gcc_except_table	3a05b8	64	52c3df0	dex-registry	vendored-crates	
 .gcc_except_table	3a0724	57	52c60e0	dex-registry	vendored-crates	
+.gcc_except_table	3a88d4	21	543fcd0	dex-registry	rust-core	
+.gcc_except_table	3a8978	21	5440ad0	dex-registry	rust-core	
+.gcc_except_table	3fa35c	21	5b9aba0	dex-registry	rust-alloc	
+.gcc_except_table	3fa448	21	5b9bec0	dex-registry	rust-alloc	
