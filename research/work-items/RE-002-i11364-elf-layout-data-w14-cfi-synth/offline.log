@@ -1,0 +1,45 @@
+# 2026-12-25T19:02:42Z base 831afa7b310, Linux x86-64, python 3.12.3, capstone 5.0.7
+# input: node115 .text bytes inside registered .text windows, .rodata jump tables, .eh_frame_hdr placement; no build
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/register.py  # import run 1, from scratch
+2fd331e6dc3866919258774f4a328b3fd45b905724ac2609f8ad605d052630b2 research/data-windows/elf-layout-data-w14-eh-frame.json
+13e96f9c0f88dce657bc0a9a1a742cfb63961763ec0d9165e8f9e1bd68612459 research/data-windows/elf-layout-data-w14-eh-frame-hdr.json
+8ccb4dda4481cbc15147990116eb23957a9c533aaf1f5db94c0ac1a752cb7f1b research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/records.tsv
+603c789675fed5c686639fb70cc7840c4ee455bfe45ff39c1bd795352b82afec research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/eh_frame.bin
+38e5c971b10ef042eb83f38cb87afab07784af76fffbc8663aff54c7f73d6772 research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/hdr.bin
+ab06ada438cb6bf8be44eb33f9b85c08042574040d90a730e6dd0712711b79df research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/register.py  # import run 2, from scratch
+2fd331e6dc3866919258774f4a328b3fd45b905724ac2609f8ad605d052630b2 research/data-windows/elf-layout-data-w14-eh-frame.json
+13e96f9c0f88dce657bc0a9a1a742cfb63961763ec0d9165e8f9e1bd68612459 research/data-windows/elf-layout-data-w14-eh-frame-hdr.json
+8ccb4dda4481cbc15147990116eb23957a9c533aaf1f5db94c0ac1a752cb7f1b research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/records.tsv
+603c789675fed5c686639fb70cc7840c4ee455bfe45ff39c1bd795352b82afec research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/eh_frame.bin
+38e5c971b10ef042eb83f38cb87afab07784af76fffbc8663aff54c7f73d6772 research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/hdr.bin
+ab06ada438cb6bf8be44eb33f9b85c08042574040d90a730e6dd0712711b79df research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/register.py --check
+3805 committed FDEs rebuilt again and equal to the node; windows, blobs and pins verified
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/register.py --self-test
+rejected: a prologue push replaced by a nop in the code: record fields differ from records.tsv
+rejected: FDE placed 4 bytes later: rebuilt FDE differs from the node
+rejected: LSDA prediction inverted (other CIE): rebuilt FDE differs from the node
+rejected: LSDA prediction inverted on an LSDA FDE: rebuilt FDE differs from the node
+rejected: pc_range one byte longer: rebuilt FDE differs from the node
+rejected: search-table entry in the next slot: search-table entry differs from the node
+rejected: function .text window gone: 0x14258d0 is not a registered .text window start
+self-test passed: 7 corruptions rejected, uncorrupted controls accepted
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w14-cfi-synth/register.py --validate   # model on FDEs other shards registered (compiled records)
+{
+ "lsda: differs": 6478,
+ "lsda: equal": 39389,
+ "lsda: refused": 2775,
+ "plain: differs": 2427,
+ "plain: equal": 75462,
+ "plain: refused": 3183
+}
+$ python3 tools/byte_window_overlaps.py
+node115-nr-dec25-sampler-5b298d0@research/byte-windows/fp-storage-3910-dec25-step-sampler.json [0x5b298d0,0x5b2a121) overlaps node115-nr-dec25-w2-5b298d0@research/byte-windows/fp-node-runtime-3927-dec25-wave2.json [0x5b298d0,0x5b2a121)
+exit 1  # the one overlap is a .text byte-window pair of two other slots on main (fp-storage-3910-dec25-step-sampler vs fp-node-runtime-3927-dec25-wave2, both 0x5b298d0); with that shard emptied locally: exit 0, no data overlap
+$ python3 -m unittest tests.test_elf_layout_data_w14_cfi_synth
+Ran 7 tests in 7.797s
+
+FAILED (failures=1)
+$ python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: offline.log
