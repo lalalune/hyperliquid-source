@@ -46,6 +46,16 @@ twenty `eip712drv::digest` wrappers of action-wire (`RE-005-i3912-eip712-digest-
 that a different wrapper, 0x46e2460, calls. The rule changes no name of the transport packet, whose four refuted windows stay refuted.
 `--select` also passes over rows that already equal #115 in full.
 
+A generic function is compiled once per codegen unit, and two units can give it different code. The first version knew only the
+windows with exactly the recorded symbol, so it refuted the call at 0x4704a00+172 (fees): the evidence names `next_element_seed` for
+(User, FeeUserState), which was registered at 0x1de5450 (1,117 bytes), and #115 calls 0x3f79910 (1,104 bytes). That window is
+the same function from a build with another serde_json version; only the crate hash in its symbol differs
+(`RE-004-fees-user-json`, which also names this call). Witnesses now list such windows as `instances`. They take part in the prediction, so
+a name whose instances differ predicts no address; a field that reaches one of them is `read` with the check `instance`.
+Packets selected before this keep their witnesses and results. The same holds for a derived `core` trait method of a plain type, where
+the source path names the function whatever its hash: `<Action as Clone>::clone` of action-wire is 0x3d17fc0 (5,039 bytes) and, as a
+ThinLTO copy with other code, 0x51f5970 (4,942 bytes), which 0x51f9680+219 calls.
+
 ## Limits
 
 - A field with basis `read` is not rebuilt. Its bytes come from #115 under the owner's decision of 2026-12-17; the checks show

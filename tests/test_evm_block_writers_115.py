@@ -48,7 +48,9 @@ class BlockWriters(unittest.TestCase):
         rows = {w['start']: w for w in self.census.byte_progress.load_registry(ROOT)['windows']}
         for w in self.doc['windows']:
             row = rows[w['start']]
-            self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency'), row['component']),
+            # A row that moved to a relocated body keeps the packet's row as `prior_candidate`.
+            packet_row = row.get('prior_candidate', row)
+            self.assertEqual((row['end'], packet_row['source']['body_sha256'], row.get('dependency'), row['component']),
                              (w['end'], w['body_sha256'], w['dependency'], w['component']))
 
 
