@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-004-i3908-p02v-assets-near-miss-extents'
 REL = PACKET.relative_to(ROOT).as_posix()
 # Matched since; the windows now have the evidence of RE-005-i3912-register-asset2-content,
-# RE-004-node115-asset-name-index and RE-004-node115-fill-status (the last two).
-MATCHED_ELSEWHERE = {0x46afc60, 0x46aa760, 0x5a22c10, 0x5a22910}
+# RE-004-node115-asset-name-index, RE-004-node115-fill-status (0x5a22...) and RE-004-node115-quote-fee-payer (0x54e...).
+MATCHED_ELSEWHERE = {0x46afc60, 0x46aa760, 0x5a22c10, 0x5a22910, 0x54e46c0, 0x54e50b0}
 # Replaced by full matches in research/byte-windows/re-004-node115-spot-deployer-check.json (the first two)
 # and re-004-node115-spot-closeout.json.
 REPLACED = {0x55cee20, 0x55cf140, 0x54ef2c0, 0x54ef7b0}
