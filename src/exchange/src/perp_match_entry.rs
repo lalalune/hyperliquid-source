@@ -34,7 +34,9 @@ pub struct OpenOrderState {
 }
 
 impl OpenOrderState {
-    // 0x2a82220, descriptor kind one, without a preset ID.
+    // 0x2a82220, descriptor kind one, without a preset ID. With one (byte
+    // +0xb8, tested at 0x54952b8 in the copy 0x5495210) any count passes: an
+    // activated order is counted already (RE-006-i3915-linked-orders).
     pub(crate) fn allows_rest(&self, user: Address, reduce_only: bool) -> bool {
         let count = self.counts.get(&user).copied().unwrap_or(0);
         if count < BASE_OPEN_ORDER_CAP || user == [0xff; 20] {
@@ -150,10 +152,22 @@ impl Exchange {
     /// None closes the order. Earlier forced stops are outside this path.
     pub fn perp_remainder_entry(
         &self,
+        entry: PerpMatchEntry,
+        remaining: Sz,
+        has_fills: bool,
+        context: &OrderContext,
+    ) -> Result<Option<PerpMatchEntry>, OrderError> {
+        self.remainder_entry(entry, remaining, has_fills, context, false)
+    }
+
+    /// `preset`: the order keeps its ID from the stored order it activates.
+    pub(crate) fn remainder_entry(
+        &self,
         mut entry: PerpMatchEntry,
         remaining: Sz,
         has_fills: bool,
         context: &OrderContext,
+        preset: bool,
     ) -> Result<Option<PerpMatchEntry>, OrderError> {
         let order = &mut entry.pending.order;
         if context.user != order.user || remaining.0 > order.lots {
@@ -171,7 +185,7 @@ impl Exchange {
         if order.immediate || remaining.0 == 0 {
             return close(8);
         }
-        if !self.open_orders.allows_rest(order.user, order.reduce_only) {
+        if !preset && !self.open_orders.allows_rest(order.user, order.reduce_only) {
             return close(24);
         }
         entry.price = Px(order.price);

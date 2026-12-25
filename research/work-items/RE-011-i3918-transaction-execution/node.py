@@ -171,7 +171,7 @@ class Node:
                 yield ctrl - (i + 1) * size
 
     def h_commit(self, m):
-        """0x38c3240(database, state): what it is given, reduced as RE-009-i3910-storage-dec24-evm-state-commit says."""
+        """0x38c3240(database, state): what it is given, reduced as RE-011-i3918-state-commit measured it."""
         self.changes = {}
         for row in self.rows(m.regs[RSI], 0xA8):
             b = self.mem.bytes_at(row, 0xA8)
@@ -202,8 +202,7 @@ class Node:
             empty = c["balance"] == 0 and c["nonce"] == 0 and c["digest"] == EMPTY_HASH
             if c["status"] & 2 or empty:
                 self.accounts.pop(who, None)
-                if c["status"] & 2:
-                    self.storage = {k: v for k, v in self.storage.items() if k[0] != who}
+                self.storage = {k: v for k, v in self.storage.items() if k[0] != who}
                 continue
             self.accounts[who] = [c["nonce"], c["balance"], b"" if c["digest"] == EMPTY_HASH else self.codes[c["digest"]]]
             for key, value in c["slots"].items():

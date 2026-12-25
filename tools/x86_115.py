@@ -518,6 +518,48 @@ def decode(read, va):
         if two == 0x1E and rep and window[pos] == 0xFA:
             pos += 1
             return finish("nop")                                      # endbr64
+        if two == 0x18 and not (opsize or rep or repne):
+            # PREFETCHNTA/T0/T1/T2 m8: a cache hint only. The address is
+            # never dereferenced and a bad one faults nothing, so the
+            # interpreter state is untouched; /4-/7 are reserved hints.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("prefetch register operand at %#x" % va)
+            return finish({0: "prefetchnta", 1: "prefetcht0",
+                           2: "prefetcht1", 3: "prefetcht2"}.get(reg & 7, "nop"))
+        if 0x19 <= two <= 0x1E and not (two == 0x1E and rep):
+            modrm()                                                   # hint nop
+            return finish("nop")
+        if two == 0x38:
+            three = window[pos]
+            pos += 1
+            if three in (0xF0, 0xF1) and not rep:
+                reg, rm = modrm()
+                if repne:
+                    # CRC32 (F2 0F38 F0/F1): the destination is always
+                    # r32, or r64 with REX.W; cc carries the source width
+                    # (F0 byte, F1 16/32/64 by 66/REX.W).
+                    if three == 0xF0 and opsize:
+                        raise EvidenceError("crc32 byte form with 66 at %#x" % va)
+                    if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                        rm = ("h", rm[1] - 4)
+                    return finish("crc32", ("r", reg), rm,
+                                  8 if wide else 4,
+                                  cc=1 if three == 0xF0 else width)
+                # MOVBE (0F38 F0 load, F1 store) is memory-only.
+                if rm[0] != "m":
+                    raise EvidenceError("movbe register operand at %#x" % va)
+                if three == 0xF0:
+                    return finish("movbe", ("r", reg), rm, width)
+                return finish("movbe", rm, ("r", reg), width)
+            raise EvidenceError("undecodable 0f38 opcode %#x at %#x" % (three, va))
+        if two == 0xAE and not (opsize or rep or repne) and window[pos] in (0xE8, 0xF0, 0xF8):
+            # LFENCE/MFENCE/SFENCE: ordering only, no interpreter state
+            # in this single-threaded model. Other group-15 forms
+            # (fxsave, ldmxcsr, clflush, ...) stay undecodable.
+            fence = {0xE8: "lfence", 0xF0: "mfence", 0xF8: "sfence"}[window[pos]]
+            pos += 1
+            return finish(fence)
         if two == 0x13:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -1227,8 +1269,23 @@ class Machine:
                         break
                     if row.target == 2 and self.zf:
                         break
-        elif op == "nop":
+        elif op in ("nop", "lfence", "mfence", "sfence",
+                    "prefetchnta", "prefetcht0", "prefetcht1", "prefetcht2"):
             pass
+        elif op == "crc32":
+            # Reflected Castagnoli polynomial; source bytes feed low
+            # first. Flags are not affected. The 32-bit result zero-
+            # extends into an r64 destination.
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for index in range(row.cc):
+                crc ^= source >> (8 * index) & 0xFF
+                for _ in range(8):
+                    crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, width, crc)
+        elif op == "movbe":
+            self.put(row.a, width,
+                     int.from_bytes(self.get(row.b, width).to_bytes(width, "little"), "big"))
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op in ("bsr", "bsf"):

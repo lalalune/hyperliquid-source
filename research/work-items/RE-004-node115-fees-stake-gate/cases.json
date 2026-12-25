@@ -1,0 +1,144 @@
+{
+ "builds": {
+  "timed": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8,
+   "flags": [
+    "--cfg",
+    "f0",
+    "--cfg",
+    "f1",
+    "--cfg",
+    "f2",
+    "--cfg",
+    "f3",
+    "--cfg",
+    "o0",
+    "--cfg",
+    "o1",
+    "--cfg",
+    "o2",
+    "--cfg",
+    "o3",
+    "--cfg",
+    "o4",
+    "--cfg",
+    "o5",
+    "--cfg",
+    "o6",
+    "--cfg",
+    "o7",
+    "--cfg",
+    "o8",
+    "--cfg",
+    "o9",
+    "--cfg",
+    "o10",
+    "--cfg",
+    "o11",
+    "--cfg",
+    "o12",
+    "--cfg",
+    "o13",
+    "--cfg",
+    "o14",
+    "--cfg",
+    "ra",
+    "--cfg",
+    "ri",
+    "--cfg",
+    "sa",
+    "--cfg",
+    "si",
+    "--cfg",
+    "vi",
+    "--cfg",
+    "vn",
+    "--cfg",
+    "w0"
+   ]
+  },
+  "central": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg",
+    "f2",
+    "--cfg",
+    "f3",
+    "--cfg",
+    "o0",
+    "--cfg",
+    "o6",
+    "--cfg",
+    "o8",
+    "--cfg",
+    "o9",
+    "--cfg",
+    "o13",
+    "--cfg",
+    "vi",
+    "--cfg",
+    "w0",
+    "--cfg",
+    "ra",
+    "--cfg",
+    "vn",
+    "--cfg",
+    "sa",
+    "--cfg",
+    "each"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Stake gate of an account, all three copies",
+  "issues": "#3913 #3929",
+  "notes": "**What the functions do (observed in the node).** The stake gate of an account for one kind of action (`kind`, one byte). `0x2c59480` and `0x55cf5d0` read the compact state layout, `0x55cfa30` the one in which everything behind the dex vector is 0xb70 bytes further.\n\n1. For every kind except 4: if the ring-or-tree map at +0x40a0 (address to optional address) has an owner for the user, the result is error tag 0x118.\n2. For every kind except 4: the scaled volume of the user and of all its sub-accounts (IndexMap at +0x3c58, rows of 0x40 bytes, address at +0x18) is added up. More than 2,000,000,000 gives tag 0x119.\n3. Four amounts are collected into a vector (`0x235a050`, `0x5b7a610`, `0x5b9c890`); the first failure is returned as it is (112 bytes).\n4. The sum of the four (reported and saturated on overflow, `qtys/mod.rs:835:1`) is compared with the free stake of the user (`0x3c3bf50`, staking state at +0xd88). No account or less free stake than the sum gives tag 0x11a, otherwise the result is tag 0x1a2 (no error).\n\nThe code shows that the user is passed by value: a reference parameter lets LLVM read the address from the argument again after the lookup, while the node writes it into the iterator before the lookup. The vector of the four amounts is returned to the gate and added up there.\n\nIn `0x2c59480` the fold over the user and the sub-accounts is inlined and calls the volume function `0x2a8ae60`; the two timed copies call the fold itself (`0x5ab7f60`, `0x5ab80d0`). The source is the same except for the spelling of that sum: `fold` for the timed copies, `for_each` with a running sum (cfg `each`) for `0x2c59480`. No build was found in which one spelling gives all three bodies, so which one the node's source uses is open.\n\n**Inferred.** All names, the meaning of the maps and amounts, the four categories behind the counter, and the variants of the error type (stand-ins that fix size, alignment, the free tag value and the drop glue). The bodies of `demand`, `free_balance` and `overflow` are placeholders; only their call sites are compared.\n\n**Build devices.** Codegen unit count, fillers (`f0`..`f3`, `w0` in `filler.rs`), other users of the maps, the fold and the lookups (`other.rs`, cfg `o0`..`o14`), inline attributes behind cfg names (`sa`, `si`, `vn`), a second start value for the fold, the owner map in a crate of its own (`owners`) and the allocator in another one (`outside`). They decide only what stays a function of its own and are no claim about the node's source.\n"
+ },
+ "bindings": {
+  "^_ZN5alloc11collections5btree6search142_\\$LT\\$impl\\$u20\\$alloc\\.\\.collections\\.\\.btree\\.\\.node\\.\\.NodeRef\\$LT\\$BorrowType\\$C\\$K\\$C\\$V\\$C\\$alloc\\.\\.collections\\.\\.btree\\.\\.node\\.\\.marker\\.\\.LeafOrInternal\\$GT\\$\\$GT\\$11search_tree17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x35bdc20",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$16binary_search_by17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4559130",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB[0-9A-Za-z]+_8IndexMapAhj14_INtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15fees_stake_gate5state10SubAccountEE3getB[0-9A-Za-z]+_EB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x4716880",
+  "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB[0-9A-Za-z]+_5ChainINtNtNtB[0-9A-Za-z]+_7sources4once4OnceAhj14_EINtNtB[0-9A-Za-z]+_3map3MapINtNtB[0-9A-Za-z]+_7flatten7FlattenINtNtB[0-9A-Za-z]+_6option8IntoIterRINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15fees_stake_gate5state10SubAccountEEENCNvMB[0-9A-Za-z]+_INtB[0-9A-Za-z]+_5StateKj0_E11volume_from0EENtNtNtB[0-9A-Za-z]+_6traits8iterator8Iterator4foldNtB[0-9A-Za-z]+_3NtlNCB[0-9A-Za-z]+_s_0EB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x5ab7f60",
+  "^_ZN7outside8overflow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN7outside12free_balance17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c3bf50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB[0-9A-Za-z]+_6result6ResultNtNtB[0-9A-Za-z]+_7convert10InfallibleNtNtCs[0-9A-Za-z]+_15fees_stake_gate4gate5ErrorEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x50f0280",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB[0-9A-Za-z]+_5ChainINtNtNtB[0-9A-Za-z]+_7sources4once4OnceAhj14_EINtNtB[0-9A-Za-z]+_3map3MapINtNtB[0-9A-Za-z]+_7flatten7FlattenINtNtB[0-9A-Za-z]+_6option8IntoIterRINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15fees_stake_gate5state10SubAccountEEENCNvMB[0-9A-Za-z]+_INtB[0-9A-Za-z]+_5StateKj16e_E11volume_from0EENtNtNtB[0-9A-Za-z]+_6traits8iterator8Iterator4foldNtB[0-9A-Za-z]+_3NtlNCB[0-9A-Za-z]+_s_0EB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x5ab80d0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB[0-9A-Za-z]+_3VecNtNtCs[0-9A-Za-z]+_15fees_stake_gate5state3WeiEINtB[0-9A-Za-z]+_12SpecFromIterB[0-9A-Za-z]+_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB[0-9A-Za-z]+_4gate7DemandsKj16e_EINtNtB[0-9A-Za-z]+_6result6ResultNtNtB[0-9A-Za-z]+_7convert10InfallibleNtB[0-9A-Za-z]+_5ErrorEEE9from_iterB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x5b9c890",
+  "^_RNvMNtCs[0-9A-Za-z]+_15fees_stake_gate5stateINtB[0-9A-Za-z]+_5StateKj0_E7volumesB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x2a8ae60"
+ },
+ "cases": [
+  {
+   "address": "0x2c59480",
+   "build": "central",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_15fees_stake_gate4gate12gate_compact(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "fees_stake_gate::gate::gate_compact [probe names]",
+   "bindings": {
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB[0-9A-Za-z]+_3VecNtNtCs[0-9A-Za-z]+_15fees_stake_gate5state3WeiEINtB[0-9A-Za-z]+_12SpecFromIterB[0-9A-Za-z]+_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB[0-9A-Za-z]+_4gate7DemandsKj0_EINtNtB[0-9A-Za-z]+_6result6ResultNtNtB[0-9A-Za-z]+_7convert10InfallibleNtB[0-9A-Za-z]+_5ErrorEEE9from_iterB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x235a050",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_15fees_stake_gate4gate5ErrorEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x277e390"
+   }
+  },
+  {
+   "address": "0x55cf5d0",
+   "build": "timed",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_15fees_stake_gate4gate12gate_compact(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "fees_stake_gate::gate::gate_compact [probe names]",
+   "bindings": {
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB[0-9A-Za-z]+_3VecNtNtCs[0-9A-Za-z]+_15fees_stake_gate5state3WeiEINtB[0-9A-Za-z]+_12SpecFromIterB[0-9A-Za-z]+_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB[0-9A-Za-z]+_4gate7DemandsKj0_EINtNtB[0-9A-Za-z]+_6result6ResultNtNtB[0-9A-Za-z]+_7convert10InfallibleNtB[0-9A-Za-z]+_5ErrorEEE9from_iterB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x5b7a610"
+   }
+  },
+  {
+   "address": "0x55cfa30",
+   "build": "timed",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_15fees_stake_gate4gate13gate_extended(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "fees_stake_gate::gate::gate_extended [probe names]"
+  }
+ ]
+}

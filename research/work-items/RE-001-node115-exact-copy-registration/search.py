@@ -88,11 +88,12 @@ def settled(old, rows, kept=()):
 
     A packet that replaces a copy archives its row, which names the record by index and the filled body by offset. So no
     record moves: one that is no longer a live copy of this group stays where it was, marked 'replaced', without a window.
-    A record in kept (see refreshed()) stays as it was, because the archived row reads its relocations."""
+    A record in kept (see refreshed()) stays live and as it was, because the archived row reads it. That holds even if the
+    search now lists the function in the other group or not at all: dropping it would drop the other packet's window."""
     new, out = {r['start']: r for r in rows}, []
     for r in old:
         now = new.pop(r['start'], None)
-        out.append({**r, 'replaced': True} if now is None else r if r['start'] in kept else now)
+        out.append(r if r['start'] in kept else {**r, 'replaced': True} if now is None else now)
     return out + list(new.values())
 
 
@@ -121,13 +122,18 @@ class Sources:
     def __init__(self):
         self.blobs, self.docs = {}, {}
 
-    def body(self, w):
+    def body(self, w, gone=False):
+        """The source body of a window or record; None if it may be gone and its file has other bytes there now."""
         s = w['source']
+        if gone and not (ROOT / s['path']).exists():
+            return None
         if s['path'] not in self.blobs:
             b = (ROOT / s['path']).read_bytes()
             self.blobs[s['path']] = bytes.fromhex(b.decode('ascii')) if s['encoding'] == 'hex' else b
         o = s.get('offset', 0)
         b = self.blobs[s['path']][o:o + s.get('length', w['end'] - w['start'])]
+        if gone and sha(b) != s['body_sha256']:
+            return None
         assert sha(b) == s['body_sha256'], w['id']
         return b
 
@@ -208,17 +214,20 @@ def placed(im, r, body):
 def fill(group, rows, im, kept):
     """Point each record whose body placed() changes at its filled body in PLACED[group]; recount its bytes.
 
-    A record whose window another packet refreshed in place (kept) or freezes (FROZEN) keeps the compiled body.
+    A record whose window another packet refreshed in place (kept) stays as it was, because the row that packet archived
+    names its body and relocations. One that another packet freezes (FROZEN) keeps the compiled body.
     PLACED[group] only grows, so an archived row finds its body at the offset it recorded."""
     so, path = Sources(), HERE / PLACED[group]
     blob = bytearray(path.read_bytes() if path.exists() else b'')
     rel = f'{REL}/{PLACED[group]}'
     for r in live(rows):
+        if r['start'] in kept:
+            continue
         compiled = r.pop('compiled_source', None) or r['source']
         r.pop('filled_fields', None)
         n = r['end'] - r['start']
         body, filled = placed(im, r, so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}))
-        if r['start'] in kept or r['start'] in FROZEN:
+        if r['start'] in FROZEN:
             body, filled = so.body({'id': hex(r['start']), 'source': compiled, 'start': r['start'], 'end': r['end']}), []
         target = im.read(r['start'], n)
         assert all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
@@ -372,10 +381,11 @@ def label(r, group):
             f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. {typed(r)}")
 
 
-def taken_by_others():
-    """free(record): no window of another packet overlaps the record any more."""
+def taken_by_others(own=None):
+    """free(record): no window overlaps the record any more, apart from those in own (default: both shards of this packet)."""
+    own = own_ids() if own is None else own
     taken = [(w['start'], w['end']) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-             and w['id'] not in own_ids() and w.get('comparison_mode') != 'extent-mismatch']
+             and w['id'] not in own and w.get('comparison_mode') != 'extent-mismatch']
     taken.sort()
     starts = [a for a, _ in taken]
 
@@ -418,9 +428,10 @@ def write(group, out, kept):
 
 def refill(group):
     """--fill: fill the operand fields of the registered records; drop records another packet has registered since."""
-    free = taken_by_others()
     doc = json.loads((HERE / f'{group}.json').read_text())
     shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows']}
+    # A copy that changed group has its window in the other shard, so only the windows of this group are its own here.
+    free = taken_by_others(shard)
     kept = refreshed(group)
     rows = [{k: v for k, v in r.items() if k != 'replaced'} for r in doc['records'] if free(r)]
     # The fill changes sources only: a kept record is the live window of its id, or is registered again when its
@@ -452,7 +463,9 @@ def register(group):
     doc = json.loads(CANDIDATES.read_text())
     # Other packets register windows all the time: drop what they took since the search.
     free = taken_by_others()
-    rows = sorted((r for r in doc[group] if free(r)), key=pinned)
+    # A copy that another packet refreshed in place stays in its group, even if the search now lists it in this one.
+    other = refreshed(next(g for g in SHARDS if g != group))
+    rows = sorted((r for r in doc[group] if free(r) and r['start'] not in other), key=pinned)
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
                and w['id'] not in own_ids()]
     im = Image()
@@ -494,12 +507,12 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name', 'recorded-move'
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
                and w['id'] not in own_ids()]
     owners = Owners(Image(), windows, [r['start'] for r in live(doc['records'])])
-    by_start = {w['start']: w for w in out['windows']}
+    by_start, kept = {w['start']: w for w in out['windows']}, refreshed(group)
     assert len(by_start) == len(out['windows'])
     for r in doc['records']:
         w = by_start.get(r['start'])
-        if w is None:
-            continue    # another packet has taken the window since --register
+        if w is None or r['start'] in kept:
+            continue    # another packet has taken the window since --register, or refreshed it in place
         old = r['component'], r.get('dependency')
         before = r['owner_rule']
         twin = dict(r, component=r['twin_owner'][0])
@@ -587,7 +600,7 @@ def check(group):
     cmp = Compare(im)
     doc = json.loads((HERE / f'{group}.json').read_text())
     kept = refreshed(group)
-    controls, moves = 0, recorded_moves()
+    controls, gone, moves = 0, 0, recorded_moves()
     first = sorted(s for s in FROZEN if s in {r['start'] for r in doc['records']})
     assert [r['start'] for r in doc['records'][:len(first)]] == first, 'the FROZEN records lead, by address'
     for r in doc['records']:
@@ -598,22 +611,22 @@ def check(group):
         assert ra[0] == rs[0], at
         assert r['referents'] == [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(ra[1], rs[1])], at
         assert (cmp.same(a, s) is None) == (group == 'strict'), at
-        if r.get('replaced'):
-            assert sha(im.read(s, n)) == r['target_body_sha256'], at
-            continue    # its owner and compiled body are no longer this packet's claim
         if group == 'differing':
             assert r['differing_fields'] == differences(im, cmp, a, s) != [], at
-        if r['owner_rule'] == 'vtable':
+        # Another packet has these functions. Their owner is no longer this packet's claim, and no rerun updates the record.
+        past = r.get('replaced', False) or s in kept
+        rule = None if past else r['owner_rule']
+        if rule == 'vtable':
             assert all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
                        for v, _, _ in r['owner_evidence']), at
-        if r['owner_rule'] == 'reviewed':
+        if rule == 'reviewed':
             component, keys, chain = REVIEWED[s]
             assert (r['component'], r['owner_evidence']) == (component, {'keys': keys, 'chain': list(chain)}), at
             loads = {im.read(x, 1) for _, _, x, _ in im.refs(s)[1]}
             assert all(k.encode() in loads for k in keys), at
             for callee, caller in zip((s, *chain), chain):
                 assert any(callee in (x, im.rel.get(x)) for _, _, x, _ in im.refs(caller)[1]), at
-        if r['owner_rule'] == 'own-name':
+        if rule == 'own-name':
             component, dependency, kind, name = OWN_NAMED[s]
             assert r['owner_evidence'] == {'kind': kind, 'name': name} and r['component'] == component, at
             assert r.get('dependency') == dependency, at
@@ -627,23 +640,28 @@ def check(group):
             else:
                 twin = next(w for w in load_registry(ROOT)['windows'] if w['id'] == r['twin'])
                 assert twin.get('dependency') == name, at
-        if s in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
+        if s in moves and rule not in (None, 'own-name', 'reviewed'):
             assert (r['component'], r.get('dependency')) == moves[s], at
-        assert r['owner_rule'] != 'recorded-move' or s in moves, at
-        if r['owner_rule'] == 'callers':
+        assert rule != 'recorded-move' or s in moves, at
+        if rule == 'callers':
             for f, _ in (e for e in r['owner_evidence'] if isinstance(e, list)):
                 assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at
-        body, target = so.body({**r, 'id': at}), im.read(s, n)
+        target, filled = im.read(s, n), r.get('filled_fields', [])
         assert sha(target) == r['target_body_sha256'], at
-        # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
-        compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])})
-        again, filled = placed(im, r, compiled)
-        if s in kept or s in FROZEN:
-            again, filled = compiled, []
-        assert again == body and filled == r.get('filled_fields', []), at
         assert ('compiled_source' in r) == bool(filled), at
-        if filled:
+        # The packet that compiled a body may have rebuilt its file since. A filled body stays: PLACED[group] only grows.
+        body = so.body({**r, 'id': at}, gone=past and not filled)
+        compiled = so.body({**r, 'id': at, 'source': r.get('compiled_source', r['source'])}, gone=past)
+        gone += compiled is None
+        if body is None:
+            continue
+        if compiled is not None:
+            # The filled body is the compiled body plus placed(); a record without fields has nothing left to fill.
+            # A window refreshed in place before its record was filled leaves the record with the compiled body.
+            plain = s in FROZEN or past and not filled
+            assert ((compiled, []) if plain else placed(im, r, compiled)) == (body, filled), at
             assert all(body[i] == compiled[i] for i in range(n) if not any(o <= i < o + 4 for o in filled)), at
+        if filled:
             # Control: the source window's operand moved by any other distance misses the copy's field.
             o = filled[0]
             bad = bytearray(body)
@@ -669,6 +687,7 @@ def check(group):
     count = len(live(doc['records']))
     print(group, 'records', count, 'replaced', len(doc['records']) - count, 'bytes', doc['summary']['bytes'],
           'raw-equal bytes', doc['summary']['raw_equal_bytes'], 'controls rejected', controls)
+    print(group, 'refreshed in place', len(kept), '| compiled body no longer in the tree, of these and the replaced', gone)
     return count, controls
 
 

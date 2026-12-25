@@ -1,11 +1,11 @@
-# RE-002 #11389 #3929: seven map writers and two key collections of node #115
+# RE-002 #11389 #3929: ten map writers and two key collections of node #115
 
 - Components: orderbook, risk, foundation, l1-shared; dependencies: vendored-crates (rmp-serde 1.3.0) and rust-alloc.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
 - Claim status: observation for bytes, unwind data, exception tables and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
-**Result.** 9 complete functions of the node (11,312 bytes, 10,695 equal without masking) equal functions that rustc 1.95.0 emits for the two harnesses
+**Result.** 12 complete functions of the node (18,040 bytes, 17,125 equal without masking) equal functions that rustc 1.95.0 emits for the two harnesses
 in this packet: equal length, equal bytes outside the relocation fields, equal unwind program, byte-identical exception table. None had a registered window.
 
 | Node function | Bytes | Raw equal | Build | Compiled function |
@@ -17,6 +17,9 @@ in this packet: equal length, equal bytes outside the relocation fields, equal u
 | `0x415f430` | 1,095 | 1,034 | margins-slices | `collect_seq` over the rows (u32, 64-byte margin table) |
 | `0x52e8270` | 1,379 | 1,316 | margins-deque | the same rows, second copy with the pair writer's array header inlined |
 | `0x4191540` | 1,264 | 1,189 | hashes | `collect_seq` over the rows (20-byte hash written as hex, `()`) |
+| `0x5295670` | 1,568 | 1,490 | state-rows | the same rows as `0x4191540`, second copy with the buffer growth inlined |
+| `0x52b8430` | 3,755 | 3,597 | state-rows | `collect_seq` over the rows (User, (usize, two-way kind)) |
+| `0x527f000` | 1,405 | 1,343 | reads | `collect_seq` over the rows (0x28-byte read input, 0x30-byte read result): the values are written by `0x5af52c0` and `0x5af5ee0`, the precompile read input and result writers |
 | `0x234ab40` | 834 | 804 | collects | `iter().take(n).map(key).collect::<Vec<&K>>()` over 0x60-byte rows |
 | `0x3dd3990` | 400 | 381 | collects | `IndexMap::keys().copied().collect::<Vec<u64>>()` over 0xa0-byte buckets, key at +0x98 |
 
@@ -25,7 +28,7 @@ in this packet: equal length, equal bytes outside the relocation fields, equal u
 ## What the node code shows
 
 - The map is a ring of pairs while it is small and a B-tree when it is large; the iterator over it has the tag 2 for the ring.
-- `0x414cdb0`, `0x4192d80`, `0x4134730`, `0x418b5c0`, `0x415f430` and `0x4191540` test that tag as a 4-byte value, `0x52e8270` and the earlier copy `0x2207b60` as an
+- `0x414cdb0`, `0x4192d80`, `0x4134730`, `0x418b5c0`, `0x415f430` and `0x4191540` test that tag as a 4-byte value; `0x52e8270`, `0x5295670`, `0x52b8430`, `0x527f000` and the earlier copy `0x2207b60` as an
   8-byte value. rustc emits the 4-byte test when the ring is walked through its two slices (feature `ring`) and the 8-byte test when it is walked with
   `vec_deque::Iter`.
   Which form the source of each crate uses is an inference.
@@ -38,7 +41,7 @@ in this packet: equal length, equal bytes outside the relocation fields, equal u
 ## Harnesses
 
 - `harness/` is a copy of the state type library of `RE-002-node115-p07-book-user-states` with the two iterator forms in `l/src/l1_map.rs` and the rows of
-  this packet in `l/src/wave.rs`. Build `levels` saves the whole state instead of these rows. It uses the vendored rmp-serde 1.3.0 of that packet, with its one `#[inline(always)]` line.
+  this packet in `l/src/wave.rs`. Build `levels` saves the whole state instead of these rows, `state-rows` both. It uses the vendored rmp-serde 1.3.0 of that packet, with its one `#[inline(always)]` line.
 - `rows/` is a small independent model of the map with two binaries.
 - Builds are listed in `cases.json`. Unit counts, features and the extra maps next to a target only steer inlining. They are not claims about the node.
 - Every crate resolves to a directory of this repository; neither lock file has a `source` entry.

@@ -18,6 +18,15 @@ PACKET = ROOT / "research/work-items/RE-012-i3911-transport-fp-relocations-wave3
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
+
+
+def _held(reg, packet_rel, ids):
+    """The rows of these windows that cite the packet, also where a later packet kept them as prior_candidate."""
+    chain = ReplacedRows(ROOT, reg)
+    ours = lambda w: w.get("evidence") == f"{packet_rel}/comparison.json"
+    return [chain.pinned(w, ours) for w in reg["windows"] if w["id"] in ids and any(map(ours, chain.chain(w, ())))]
 
 
 def _load_rebuild():
@@ -55,10 +64,7 @@ class TransportI3911FpRelocationsWave3Test(unittest.TestCase):
 
     def test_deterministic_rebuild_and_counts(self) -> None:
         reg = bp.load_registry(ROOT, "research/byte-windows.json")
-        already_integrated = any(
-            w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
-            for w in reg["windows"]
-        )
+        already_integrated = bool(_held(reg, self.mod.PACKET_REL, {r["id"] for r in self.comp["records"]}))
         s = self.comp["summary"]
         self.assertEqual(s["eligible_windows"], 12)
         self.assertEqual(s["eligible_bytes"], 5041)
@@ -119,10 +125,7 @@ class TransportI3911FpRelocationsWave3Test(unittest.TestCase):
 
     def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
         reg = bp.load_registry(ROOT, "research/byte-windows.json")
-        already_integrated = any(
-            w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
-            for w in reg["windows"]
-        )
+        already_integrated = bool(_held(reg, self.mod.PACKET_REL, {r["id"] for r in self.comp["records"]}))
         if already_integrated:
             comps = json.loads(
                 (ROOT / "research/components.json").read_text(encoding="utf-8")
@@ -135,7 +138,8 @@ class TransportI3911FpRelocationsWave3Test(unittest.TestCase):
             corrections = runpy.run_path(
                 str(ROOT / "research/work-items/RE-012-node115-transport-owner-corrections/corrections.py")
             )
-            wins = [w for w in restore(corrections["restore"](reg["windows"])) if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"]
+            held = _held(reg, self.mod.PACKET_REL, {r["id"] for r in self.comp["records"]})
+            wins = restore(corrections["restore"](held))
             mini = self.mod._mini_registry(ROOT, reg, wins)
             stage_dir = ROOT / "work/i3911"
             stage_dir.mkdir(parents=True, exist_ok=True)

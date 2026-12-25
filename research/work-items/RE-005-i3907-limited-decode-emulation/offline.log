@@ -1,0 +1,19 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main b2feeec38f
+$ python3 -B research/work-items/RE-005-i3907-limited-decode-emulation/verify.py
+OK: 13125 inputs; outcomes {'ok': 3203, 'UnexpectedEnd': 3715, 'noreturn': 675, 'InvalidBooleanValue': 42, 'InvalidIntegerType': 690, 'LimitExceeded': 4497, 'UnexpectedVariant': 171, 'InvalidBytesLength': 132}; 3272 of 4018 instructions of 19 codec functions; 204 of 204 inverted branches detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-limited-decode-emulation/rust_mutants.py
+src/tcp/typed.rs: no limit -> fails bounded_decodes_match_node115_in_every_tokio_context
+src/tcp/typed.rs: limit one higher -> fails bounded_decodes_match_node115_in_every_tokio_context
+src/tcp/typed.rs: a suffix is an error -> fails bounded_decodes_match_node115_in_every_tokio_context
+src/tcp/typed.rs: input cut at the limit -> fails bounded_decodes_match_node115_in_every_tokio_context
+src/tcp/typed.rs: never in place -> fails bounded_decodes_match_node115_in_every_tokio_context, the_runtime_entry_is_put_aside_only_while_decoding
+src/tcp/typed.rs: always in place -> fails the_runtime_entry_is_put_aside_only_while_decoding
+src/tcp/write.rs: block_in_place on the other mode -> fails bounded_decodes_match_node115_in_every_tokio_context, the_runtime_entry_is_put_aside_only_while_decoding
+killed 7 of 7 Rust mutants
+exit 0
+$ cargo test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --lib limited_decode_115 2>/dev/null
+test tcp::typed::limited_decode_115::the_runtime_entry_is_put_aside_only_while_decoding ... ok
+test tcp::typed::limited_decode_115::bounded_decodes_match_node115_in_every_tokio_context ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 90 filtered out; finished in 0.14s
+exit 0

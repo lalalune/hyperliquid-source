@@ -204,7 +204,7 @@ fn below_backstop(
 
 /// `0x3beb390`: the isolated assets of an account, or `None` for its cross account, that are below
 /// `requirement`. Every margin is computed, so a position without a price stops all of them.
-pub(crate) fn shortfalls(
+pub fn shortfalls(
     ch: &PerpClearinghouseState,
     user: &Address,
     requirement: MarginRequirement,

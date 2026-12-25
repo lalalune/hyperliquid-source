@@ -11647,22 +11647,41 @@
       "end": 94563541,
       "target_body_sha256": "c64c136deb58eb504b98a9277811c70153ff1a33b216075b8f1135fc6cd72dd6",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 440917,
+        "offset": 79207,
         "length": 517,
-        "body_sha256": "0e4c40240608d21b6644f15044e5a798e462ef6cd66b5fa84a0f7b6c649e697b"
+        "body_sha256": "c64c136deb58eb504b98a9277811c70153ff1a33b216075b8f1135fc6cd72dd6"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          418,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-5a2ead0",
+        "label": "exact copy of node115-fp-w4-2772da0 (0x2772da0); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: result_abci_digest_ref_fmt_2772da0",
+        "component": "transport",
+        "target": "node115",
+        "start": 94563024,
+        "end": 94563541,
+        "target_body_sha256": "c64c136deb58eb504b98a9277811c70153ff1a33b216075b8f1135fc6cd72dd6",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 440917,
+          "length": 517,
+          "body_sha256": "0e4c40240608d21b6644f15044e5a798e462ef6cd66b5fa84a0f7b6c649e697b"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            418,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -16806,22 +16825,41 @@
       "end": 94568621,
       "target_body_sha256": "5725dbd046e2e74168f69ece3af6b09ecce118d8d87e54b008610c02571568aa",
       "source": {
-        "path": "research/work-items/RE-008-node115-error-ip/bodies.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 79872,
         "length": 365,
-        "body_sha256": "6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0"
+        "body_sha256": "5725dbd046e2e74168f69ece3af6b09ecce118d8d87e54b008610c02571568aa"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          603,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-5a2ff40",
+        "label": "exact copy of node115-re008-compact-peer-26a71c0 (0x26a71c0); every callee and data referent is equivalent. Source window: Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 94568256,
+        "end": 94568621,
+        "target_body_sha256": "5725dbd046e2e74168f69ece3af6b09ecce118d8d87e54b008610c02571568aa",
+        "source": {
+          "path": "research/work-items/RE-008-node115-error-ip/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 365,
+          "body_sha256": "6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            603,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -20583,22 +20621,41 @@
       "end": 92153520,
       "target_body_sha256": "1e701850f3eb117f29d7ec9247d179ec928f4c5aa718bdcc2b47a74ce1d593f6",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 555834,
+        "offset": 71312,
         "length": 288,
         "body_sha256": "1e701850f3eb117f29d7ec9247d179ec928f4c5aa718bdcc2b47a74ce1d593f6"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          740,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-57e2590",
+        "label": "exact copy of node115-runtime-high-rpc-reply-5a4fa00 (0x5a4fa00); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: Gossip RPC reply cleanup (0x5a4fa00)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92153232,
+        "end": 92153520,
+        "target_body_sha256": "1e701850f3eb117f29d7ec9247d179ec928f4c5aa718bdcc2b47a74ce1d593f6",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 555834,
+          "length": 288,
+          "body_sha256": "1e701850f3eb117f29d7ec9247d179ec928f4c5aa718bdcc2b47a74ce1d593f6"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            740,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -22932,22 +22989,41 @@
       "end": 24047423,
       "target_body_sha256": "935d6987037c431dcacb2c6b8bf9024341bb21bf256ed395b844d17af903b0bc",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 575475,
+        "offset": 658,
         "length": 239,
-        "body_sha256": "2de1f4477241f24400014ff47d4545e18eacdbb296c8f6f4ab57760e9b81452f"
+        "body_sha256": "935d6987037c431dcacb2c6b8bf9024341bb21bf256ed395b844d17af903b0bc"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          825,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-16eee50",
+        "label": "exact copy of node115-fp-ip-4771660 (0x4771660); every callee and data referent is equivalent. Source window: IpSemaphore compute-observer closure body (0x4771660)",
+        "component": "transport",
+        "target": "node115",
+        "start": 24047184,
+        "end": 24047423,
+        "target_body_sha256": "935d6987037c431dcacb2c6b8bf9024341bb21bf256ed395b844d17af903b0bc",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 575475,
+          "length": 239,
+          "body_sha256": "2de1f4477241f24400014ff47d4545e18eacdbb296c8f6f4ab57760e9b81452f"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            825,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -22959,22 +23035,41 @@
       "end": 38810863,
       "target_body_sha256": "6716ee6587ee427f0d662cdc788082fcb5261a83887a405a10ffed3be1330f61",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 575714,
+        "offset": 2799,
         "length": 239,
-        "body_sha256": "f0c7a818d6cad5f5c7fb7255aaac7cce5dde107897b2e6eff9d70b68e1273eab"
+        "body_sha256": "6716ee6587ee427f0d662cdc788082fcb5261a83887a405a10ffed3be1330f61"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          826,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-2503400",
+        "label": "exact copy of node115-fp-ip-4771660 (0x4771660); every callee and data referent is equivalent. Source window: IpSemaphore compute-observer closure body (0x4771660)",
+        "component": "transport",
+        "target": "node115",
+        "start": 38810624,
+        "end": 38810863,
+        "target_body_sha256": "6716ee6587ee427f0d662cdc788082fcb5261a83887a405a10ffed3be1330f61",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 575714,
+          "length": 239,
+          "body_sha256": "f0c7a818d6cad5f5c7fb7255aaac7cce5dde107897b2e6eff9d70b68e1273eab"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            826,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -26070,22 +26165,41 @@
       "end": 22037110,
       "target_body_sha256": "cd561d3f00daf5c459e3c5a38d788585a087dea6bd752274853e73a2714ca15c",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 597458,
+        "offset": 0,
         "length": 198,
-        "body_sha256": "92ab9be1623f58eaf1ad9641d72bf04d8f2fe9bd0ee780ae3f6f40d4f3b51831"
+        "body_sha256": "cd561d3f00daf5c459e3c5a38d788585a087dea6bd752274853e73a2714ca15c"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          939,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-15041b0",
+        "label": "exact copy of node115-fp-ip-config-reader-47739c0 (0x47739c0); every callee and data referent is equivalent. Source window: IP config reader JSON failure closure: anyhow!(\"serde_json::from_str: {path}: {err}\") (0x47739c0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 22036912,
+        "end": 22037110,
+        "target_body_sha256": "cd561d3f00daf5c459e3c5a38d788585a087dea6bd752274853e73a2714ca15c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 597458,
+          "length": 198,
+          "body_sha256": "92ab9be1623f58eaf1ad9641d72bf04d8f2fe9bd0ee780ae3f6f40d4f3b51831"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            939,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -28249,23 +28363,15 @@
       "end": 22037283,
       "target_body_sha256": "421aed0652db08bcf136970acf8009d5904e66cd0a8c0b57e3d126108f6a7e76",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 198,
         "length": 163,
-        "body_sha256": "af0e3f7a8f6f9df2801ad44a0da87e11c99c0dee949122a2704caf2b581865d1"
+        "body_sha256": "421aed0652db08bcf136970acf8009d5904e66cd0a8c0b57e3d126108f6a7e76"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          0,
-          "surviving_relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-xcopy-1504280",
         "label": "exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. Source window: IP config reader rmp failure closure: anyhow!(\"rmp_from_slice: {path}: {err}\") (0x4773910)",
@@ -28275,22 +28381,49 @@
         "end": 22037283,
         "target_body_sha256": "421aed0652db08bcf136970acf8009d5904e66cd0a8c0b57e3d126108f6a7e76",
         "source": {
-          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 610130,
+          "offset": 0,
           "length": 163,
-          "body_sha256": "26967175bdac258e1d309a646f725b92ad8bcfebb64b32c03c04c4aab30d87ae"
+          "body_sha256": "af0e3f7a8f6f9df2801ad44a0da87e11c99c0dee949122a2704caf2b581865d1"
         },
         "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
         "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            1018,
-            "relocations"
+            0,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-xcopy-1504280",
+          "label": "exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. Source window: IP config reader rmp failure closure: anyhow!(\"rmp_from_slice: {path}: {err}\") (0x4773910)",
+          "component": "transport",
+          "target": "node115",
+          "start": 22037120,
+          "end": 22037283,
+          "target_body_sha256": "421aed0652db08bcf136970acf8009d5904e66cd0a8c0b57e3d126108f6a7e76",
+          "source": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+            "encoding": "binary",
+            "offset": 610130,
+            "length": 163,
+            "body_sha256": "26967175bdac258e1d309a646f725b92ad8bcfebb64b32c03c04c4aab30d87ae"
+          },
+          "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+            "pointer": [
+              "records",
+              1018,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -28330,23 +28463,15 @@
       "end": 69397347,
       "target_body_sha256": "c332433c25afe180dad92f253d4a0ff728cd1bda863645438b766240a5a0f842",
       "source": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 13179,
+        "offset": 21988,
         "length": 163,
-        "body_sha256": "2950236f3162852f7eb06e397ce453cf216e9a45ed16b5e58ee2d7cdc957f742"
+        "body_sha256": "c332433c25afe180dad92f253d4a0ff728cd1bda863645438b766240a5a0f842"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          18,
-          "surviving_relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
       "prior_candidate": {
         "id": "node115-xcopy-422eac0",
         "label": "exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. Source window: IP config reader rmp failure closure: anyhow!(\"rmp_from_slice: {path}: {err}\") (0x4773910)",
@@ -28356,22 +28481,49 @@
         "end": 69397347,
         "target_body_sha256": "c332433c25afe180dad92f253d4a0ff728cd1bda863645438b766240a5a0f842",
         "source": {
-          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/placed.bin",
           "encoding": "binary",
-          "offset": 610456,
+          "offset": 13179,
           "length": 163,
-          "body_sha256": "4c9d1dd4a01528df09491e5c4399d19f7c2874dfc4658d8aff8c436a791bf6e7"
+          "body_sha256": "2950236f3162852f7eb06e397ce453cf216e9a45ed16b5e58ee2d7cdc957f742"
         },
         "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
         "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "evidence": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "path": "research/work-items/RE-012-i3911-transport-fp-relocations-wave5/comparison.json",
           "pointer": [
             "records",
-            1020,
-            "relocations"
+            18,
+            "surviving_relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-xcopy-422eac0",
+          "label": "exact copy of node115-fp-ip-config-reader-4773910 (0x4773910); every callee and data referent is equivalent. Source window: IP config reader rmp failure closure: anyhow!(\"rmp_from_slice: {path}: {err}\") (0x4773910)",
+          "component": "transport",
+          "target": "node115",
+          "start": 69397184,
+          "end": 69397347,
+          "target_body_sha256": "c332433c25afe180dad92f253d4a0ff728cd1bda863645438b766240a5a0f842",
+          "source": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+            "encoding": "binary",
+            "offset": 610456,
+            "length": 163,
+            "body_sha256": "4c9d1dd4a01528df09491e5c4399d19f7c2874dfc4658d8aff8c436a791bf6e7"
+          },
+          "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+            "pointer": [
+              "records",
+              1020,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -30302,22 +30454,41 @@
       "end": 69397811,
       "target_body_sha256": "482acceaf948ef0397907e901ae6ac83a49064610b1340a84f051905fd203d82",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 619217,
+        "offset": 22151,
         "length": 115,
-        "body_sha256": "18fe678fa6220ec8a2165940c155860c047c0dfda92f979ae71350c7c36a793c"
+        "body_sha256": "482acceaf948ef0397907e901ae6ac83a49064610b1340a84f051905fd203d82"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          1091,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-422ecc0",
+        "label": "exact copy of node115-fp-ip-config-reader-4773b10 (0x4773b10); every callee and data referent is equivalent. Source window: IP config reader read failure closure: anyhow!(\"read: {path}: {err}\") (0x4773b10)",
+        "component": "transport",
+        "target": "node115",
+        "start": 69397696,
+        "end": 69397811,
+        "target_body_sha256": "482acceaf948ef0397907e901ae6ac83a49064610b1340a84f051905fd203d82",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 619217,
+          "length": 115,
+          "body_sha256": "18fe678fa6220ec8a2165940c155860c047c0dfda92f979ae71350c7c36a793c"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            1091,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -31355,22 +31526,41 @@
       "end": 24010371,
       "target_body_sha256": "5ddd70e07454643f59e13c0ab1ebc17b6dd05100c4f718ff943f8200009ca86f",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 623118,
+        "offset": 559,
         "length": 99,
-        "body_sha256": "f845f3153b8db38c821dd597b276ed79f7daca4ebf785408e44674f01ba5bf4a"
+        "body_sha256": "5ddd70e07454643f59e13c0ab1ebc17b6dd05100c4f718ff943f8200009ca86f"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          1129,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-16e5e20",
+        "label": "exact copy of node115-fp-ip-476fee0 (0x476fee0); every callee and data referent is equivalent. Source window: IpSemaphore compute-observer closure call_once shim (0x476fee0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 24010272,
+        "end": 24010371,
+        "target_body_sha256": "5ddd70e07454643f59e13c0ab1ebc17b6dd05100c4f718ff943f8200009ca86f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 623118,
+          "length": 99,
+          "body_sha256": "f845f3153b8db38c821dd597b276ed79f7daca4ebf785408e44674f01ba5bf4a"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            1129,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -31382,22 +31572,41 @@
       "end": 38443651,
       "target_body_sha256": "038c18493753bfc2214435dcf1bb6f45edbaa489cbec4f2dd9c7057821f435d5",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 623217,
+        "offset": 2137,
         "length": 99,
-        "body_sha256": "b7a6be47232d50d94bf667929a138c8062d8b65edb3b8c7f956b9cdbabd95f85"
+        "body_sha256": "038c18493753bfc2214435dcf1bb6f45edbaa489cbec4f2dd9c7057821f435d5"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          1130,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-24a9a20",
+        "label": "exact copy of node115-fp-ip-476fee0 (0x476fee0); every callee and data referent is equivalent. Source window: IpSemaphore compute-observer closure call_once shim (0x476fee0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 38443552,
+        "end": 38443651,
+        "target_body_sha256": "038c18493753bfc2214435dcf1bb6f45edbaa489cbec4f2dd9c7057821f435d5",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 623217,
+          "length": 99,
+          "body_sha256": "b7a6be47232d50d94bf667929a138c8062d8b65edb3b8c7f956b9cdbabd95f85"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            1130,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -34345,22 +34554,41 @@
       "end": 40567027,
       "target_body_sha256": "ab6b04a3a9f166eaff8c5aac63499ef0e2c4af4e71ddf74fd32fb4b5a37a9915",
       "source": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 631831,
+        "offset": 4616,
         "length": 67,
-        "body_sha256": "ac841003f41812a3527ba4c12aed666a193b58a09da5afa0bcfca9c235fb5686"
+        "body_sha256": "ab6b04a3a9f166eaff8c5aac63499ef0e2c4af4e71ddf74fd32fb4b5a37a9915"
       },
       "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
       "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "pointer": [
-          "records",
-          1235,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-xcopy-26b00b0",
+        "label": "exact copy of node115-fp-consensus-57e1e70 (0x57e1e70); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: Consensus hashing and admission: drop an encoding error (0x57e1e70)",
+        "component": "transport",
+        "target": "node115",
+        "start": 40566960,
+        "end": 40567027,
+        "target_body_sha256": "ab6b04a3a9f166eaff8c5aac63499ef0e2c4af4e71ddf74fd32fb4b5a37a9915",
+        "source": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+          "encoding": "binary",
+          "offset": 631831,
+          "length": 67,
+          "body_sha256": "ac841003f41812a3527ba4c12aed666a193b58a09da5afa0bcfca9c235fb5686"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            1235,
+            "relocations"
+          ]
+        }
       }
     },
     {

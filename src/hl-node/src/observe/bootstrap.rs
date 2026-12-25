@@ -8,13 +8,16 @@ pub(super) use receipt::resume;
 
 use super::{Timed, callbacks, dial, gossip_error};
 use bincode_fork::{encode_to_vec, standard};
+use global_constants::ChainName;
 use hl_node::{
     checkpoint_root::{Node115RootReport, evm_db_lt_hashes as evm},
     cli::{CatchUpRequest, CheckpointHandoff},
     engine::format_hex_32,
     gossip::NativeEvmCheckpointStore,
 };
-use net_utils::{AbciStreamGreeting, EvmKvsMsg, FramedTcpStream, tcp::read_bincode_frame};
+use net_utils::{
+    AbciStreamGreeting, EvmKvsMsg, FramedTcpStream, TcpError, tcp::read_bincode_frame,
+};
 use node_runtime::{
     Chain, EvmCheckpointHome, GossipConfigInner, NodeError, StateQuorum,
     connections::AdmittedState, state_signature_quorum,
@@ -29,7 +32,9 @@ use serde_json::json;
 use std::{
     fs,
     hash::{BuildHasher, Hasher, RandomState},
+    io::{self, Write},
     net::{Ipv4Addr, TcpStream},
+    num::NonZeroU64,
     os::unix::fs::DirBuilderExt,
     path::Path,
     time::{Duration, Instant},
@@ -52,6 +57,24 @@ impl Continuation {
     }
 }
 
+// INFERRED #115 RE-012-peer-ingress. The caller owns one return listener
+// pair and deadline per selected root. A failed attempt drops both socket
+// handles before the retry delay. Only a decoded reply keeps a continuation.
+fn state_attempt(
+    req: CatchUpRequest,
+    bind: Option<Ipv4Addr>,
+    left: Duration,
+    deadline: Instant,
+) -> Result<(AbciStreamGreeting, TcpStream), TcpError> {
+    let socket = dial(req.peer, bind, left).map_err(TcpError::Connect)?;
+    eprintln!("{} TCP connected, awaiting state greeting", req.peer);
+    let limit = req.reply_limit.min(GREETING_LIMIT);
+    let mut stream = FramedTcpStream::new(socket.try_clone().map_err(TcpError::Io)?, limit, limit)
+        .map_err(TcpError::Connect)?;
+    let greeting = stream.exchange_until(req.greeting, limit, deadline)?;
+    Ok((greeting, socket))
+}
+
 fn exchange(
     req: CatchUpRequest,
     bind: Option<Ipv4Addr>,
@@ -61,14 +84,33 @@ fn exchange(
         .transpose()
         .map_err(|e| NodeError::Config(format!("gossip bind: {e}")))?;
     let deadline = Instant::now() + req.timeout;
-    let socket = dial(req.peer, bind, req.timeout).map_err(gossip_error)?;
-    eprintln!("{} TCP connected, awaiting state greeting", req.peer);
-    let limit = req.reply_limit.min(GREETING_LIMIT);
-    let mut stream = FramedTcpStream::new(socket.try_clone().map_err(gossip_error)?, limit, limit)
-        .map_err(gossip_error)?;
-    let greeting = stream
-        .exchange_until(req.greeting, limit, deadline)
-        .map_err(gossip_error)?;
+    // 0x2b68281, 0x2b68690, 0x2b68843 and 0x2b68975. Decoded
+    // refusals go back to admission, never through transport retry.
+    let (greeting, socket) = loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(NodeError::PeerTimeout);
+        }
+        let error = match state_attempt(req, bind, left, deadline) {
+            Ok(reply) => break reply,
+            // Preserve the local wire, decompression and allocation guards.
+            Err(error @ TcpError::BincodeDecode(bincode_fork::DecodeError::LimitExceeded)) => {
+                return Err(gossip_error(error));
+            }
+            Err(
+                error @ (TcpError::Connect(_)
+                | TcpError::Write(_)
+                | TcpError::Read(_)
+                | TcpError::BincodeDecode(_)),
+            ) => error,
+            Err(error) => return Err(gossip_error(error)),
+        };
+        // 0x2b68b26..0x2b68baf. Keep the original 60 s outer deadline
+        // across the 2 s delay and redial, distinct from root rotation.
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        eprintln!("{} state greeting exchange failed: {error}", req.peer);
+        std::thread::sleep(remaining.min(Duration::from_secs(2)));
+    };
     Ok((
         greeting,
         Continuation {
@@ -104,6 +146,7 @@ pub(super) fn run(
     out: &Path,
     dry: bool,
     selection: Option<&str>,
+    verify_first: Option<ChainName>,
 ) -> Result<(), NodeError> {
     let chain = config.chain;
     if !matches!(chain, Chain::Testnet | Chain::Mainnet) {
@@ -122,6 +165,11 @@ pub(super) fn run(
     let release = selection
         .map(|s| release::Release::load(chain, s, remote))
         .transpose()?;
+    let next = match (verify_first, release.as_ref()) {
+        (Some(chain), Some(record)) => Some((chain, record.index())),
+        (Some(_), None) => return Err(gossip_error("first batch requires a signed release")),
+        (None, _) => None,
+    };
     if let Some(record) = &release {
         eprintln!(
             "signed release index={} hardfork={}",
@@ -147,16 +195,64 @@ pub(super) fn run(
         return Ok(());
     }
     let curve = &node115_consensus::verification_primitives().curve;
-    let receipt = restore_from_roots(
-        config,
+    let snapshot = restore_from_roots(
+        config.clone(),
         out,
         release.as_ref(),
         |req| exchange(req, bind),
         quorum(chain, curve, maps.as_ref()),
         std::thread::sleep,
     )?;
-    println!("{receipt}");
-    Ok(())
+    finish(snapshot, out, &config, bind, next, &mut io::stdout().lock()).map_err(|error| {
+        gossip_error(format!(
+            "checkpoint already published at {}: {error}",
+            out.join("verified").display()
+        ))
+    })
+}
+
+// INFERRED #115 RE-012-peer-ingress. Preserve the quorum-admitted payload
+// across the state-to-stream handoff. The state socket and return listeners
+// must be gone before checking status or opening the new live connection.
+#[derive(Debug)]
+struct Published {
+    receipt: serde_json::Value,
+    state: AdmittedState,
+}
+
+fn finish(
+    snapshot: Published,
+    out: &Path,
+    config: &GossipConfigInner,
+    bind: Option<Ipv4Addr>,
+    next: Option<(ChainName, u64)>,
+    writer: &mut impl Write,
+) -> io::Result<()> {
+    writeln!(writer, "{}", snapshot.receipt)?;
+    writer.flush()?;
+    let Some((chain, index)) = next else {
+        return Ok(());
+    };
+    // The launch selected the signed index. Neither the receipt nor an
+    // untrusted peer may supply it. Preserve the checkpoint on later errors.
+    let state = receipt::from_admitted(
+        chain,
+        &out.join("verified"),
+        snapshot.state,
+        None,
+        None,
+        index,
+    )?;
+    super::check_status(state.status_plan(config)?, bind, false)?;
+    super::observe(
+        config,
+        None,
+        super::Mode::Stream(Some(NonZeroU64::MIN)),
+        bind,
+        Some(super::Source::Native(Box::new(state))),
+        None,
+        writer,
+    )
 }
 
 // #115 0x2ada503, 0x2ada676, 0x2ada7d1 and 0x2adbc85. A failed
@@ -169,7 +265,7 @@ fn restore_from_roots(
     mut request: impl FnMut(CatchUpRequest) -> Result<(AbciStreamGreeting, Continuation), NodeError>,
     check: impl Fn(&node_runtime::StateVote, StateQuorum<'_>) -> bool,
     mut wait: impl FnMut(Duration),
-) -> Result<serde_json::Value, NodeError> {
+) -> Result<Published, NodeError> {
     let chain = config.chain;
     let count = config.root_ips().len();
     let handoff = CheckpointHandoff::Missing(config);
@@ -290,7 +386,7 @@ fn restore(
     state: AdmittedState,
     release: Option<&release::Release>,
     mut read: impl FnMut(u64) -> Result<EvmKvsMsg, String>,
-) -> Result<serde_json::Value, NodeError> {
+) -> Result<Published, NodeError> {
     let height = state.height;
     let bytes = &state.serialized_state.0;
     let named = decode_named_checkpoint(bytes)
@@ -381,7 +477,7 @@ fn restore(
         .map_err(gossip_error)?;
         fs::write(
             stage.join("greeting_hash.bin"),
-            encode_to_vec(*state.hash, standard()).map_err(gossip_error)?,
+            encode_to_vec(&*state.hash, standard()).map_err(gossip_error)?,
         )
         .map_err(gossip_error)?;
         fs::write(stage.join("receipt.json"), receipt.to_string()).map_err(gossip_error)?;
@@ -392,7 +488,7 @@ fn restore(
         let _ = fs::remove_dir_all(&stage);
         let _ = fs::remove_dir(out);
     }
-    result
+    result.map(|receipt| Published { receipt, state })
 }
 
 #[cfg(test)]
@@ -401,6 +497,8 @@ mod tests {
     use bincode_fork::ByteVec;
     use net_utils::GreetingHash;
     use node115_abci::{abci_hash::compute_linked_l1_digest, lt_hash::LtHashes};
+
+    mod handoff;
 
     const BLOB: &[u8] = include_bytes!(
         "../../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp"
@@ -418,6 +516,10 @@ mod tests {
     }
 
     fn admitted_blob(blob: &[u8]) -> AdmittedState {
+        admitted_at(blob, 14)
+    }
+
+    fn admitted_at(blob: &[u8], height: u64) -> AdmittedState {
         let mut hashes = LtHashes::default();
         hashes
             .accounts_hash
@@ -426,13 +528,13 @@ mod tests {
         let report =
             Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&frame, Some(&hashes))
                 .unwrap();
-        assert_eq!(report.height(), 14);
+        assert_eq!(report.height(), height);
         let last = report.compute_state_root().unwrap();
         let first = compute_linked_l1_digest(blob, &last);
         EvmCheckpointHome::admit_state_reply(
             AbciStreamGreeting::Kind0 {
                 blob: ByteVec(blob.to_vec()),
-                height: 14,
+                height,
                 hash: Box::new(GreetingHash::Signatures {
                     first,
                     last,
@@ -441,7 +543,7 @@ mod tests {
                 }),
             },
             |vote, evidence| {
-                vote.height == 14
+                vote.height == height
                     && vote.l1_hash == first
                     && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
             },
@@ -481,8 +583,8 @@ mod tests {
             |_| Ok(msgs.next().unwrap()),
         )
         .unwrap();
-        assert_eq!(saved["release_index"], 115);
-        assert_eq!(saved["release_hardfork"], 109);
+        assert_eq!(saved.receipt["release_index"], 115);
+        assert_eq!(saved.receipt["release_hardfork"], 109);
         assert_eq!(
             fs::read(out.join("verified/node_metadata.json")).unwrap(),
             doc
@@ -542,7 +644,7 @@ mod tests {
         })
         .unwrap();
         let deadline = Instant::now() + Duration::from_secs(10);
-        let receipt = restore(&out, Chain::Testnet, state, None, |limit| {
+        let Published { receipt, .. } = restore(&out, Chain::Testnet, state, None, |limit| {
             assert_eq!(limit, 4_000_000);
             stream.page(limit, deadline)
         })
@@ -672,7 +774,7 @@ mod tests {
                 && vote.l1_hash == expected
                 && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
         };
-        let receipt = restore_from_roots(
+        let Published { receipt, .. } = restore_from_roots(
             config(5),
             &out,
             None,

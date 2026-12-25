@@ -57,8 +57,12 @@ class ActionWireDataUpper(unittest.TestCase):
                 self.refused(y, f"{x['start']:#x}+{at}")
 
     def test_moved_objects_and_fields_are_refused(self):
+        slots = {s[2] for y in self.doc["objects"] for s in y["links"]}
         for x in self.doc["objects"]:
-            self.refused(dict(x, start=x["start"] + x["align"]), "moved")
+            moved = x["start"] + x["align"]
+            # two neighbouring one-letter keys can be equal, each with its own pointer slot
+            if x["users"] or moved not in slots or self.node.read(moved, x["size"]).hex() != x["raw"]:
+                self.refused(dict(x, start=moved), "moved")
             if x["users"]:
                 u = list(x["users"][0])
                 u[1] += 1

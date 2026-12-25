@@ -58,6 +58,12 @@ def sections(node):
     e_shentsize = struct.unpack_from("<H", node, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", node, 0x3C)[0]
     e_shstrndx = struct.unpack_from("<H", node, 0x3E)[0]
+    if e_shoff and (e_shnum == 0 or e_shstrndx == 0xFFFF):
+        first = struct.unpack_from("<IIQQQQIIQQ", node, e_shoff)
+        if e_shnum == 0:
+            e_shnum = first[5]
+        if e_shstrndx == 0xFFFF:
+            e_shstrndx = first[6]
     hdrs = []
     for i in range(e_shnum):
         off = e_shoff + i * e_shentsize
