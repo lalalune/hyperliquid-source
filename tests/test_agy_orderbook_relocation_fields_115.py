@@ -36,6 +36,9 @@ class TestAgyOrderbookRelocationFields115(unittest.TestCase):
             w = by_id[wid]
             self.assertEqual(w.get("component"), "orderbook")
             self.assertNotIn("dependency", w)
+            while w["evidence"].endswith("/RE-004-i3913-fees-more-names-relocations-final/comparison.json"):
+                self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])  # filled again with a body compiled for the right type
+                w = w["prior_candidate"]["prior_candidate"]
             self.assertIsNone(w.get("relocations"))
             self.assertIn("prior_candidate", w)
             self.assertEqual(w["source"]["path"], "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin")

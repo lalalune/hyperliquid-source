@@ -1,0 +1,1316 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "builds": {
+  "plain": "",
+  "address": "address"
+ },
+ "records": [
+  {
+   "start": 57137296,
+   "end": 57137926,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<(), [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 0,
+   "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6",
+   "target_body_sha256": "56cf9c378d67755996460a179bd9722aa95cbcbbaadb446e2fb1a49f781ac428",
+   "unwind": {
+    "result": "equal",
+    "record": "44d5e6ad025df3c7"
+   },
+   "texts": {
+    "121": "qst",
+    "154": "N",
+    "208": "QuorumStatus",
+    "215": "Q",
+    "314": "vts"
+   },
+   "relocations": [
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 154,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_variant::<()>"
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57141072,
+   "end": 57141736,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 630,
+   "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda",
+   "target_body_sha256": "2821ed148f14075367cd51379663a1a25e75b3ecd5f36906fbb41aaf334aacc9",
+   "unwind": {
+    "result": "equal",
+    "record": "5749e4939ff45253"
+   },
+   "texts": {
+    "119": "qst",
+    "156": "N",
+    "193": "vts",
+    "300": "Q"
+   },
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 610,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57142912,
+   "end": 57143542,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<(), [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 0,
+   "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6",
+   "target_body_sha256": "b971bd6cca96f0c74724507633686df1faf3def6189ce3895dffa53f1ee37a0b",
+   "unwind": {
+    "result": "equal",
+    "record": "44d5e6ad025df3c7"
+   },
+   "texts": {
+    "121": "qst",
+    "154": "N",
+    "208": "QuorumStatus",
+    "215": "Q",
+    "314": "vts"
+   },
+   "relocations": [
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 154,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_variant::<()>"
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57143552,
+   "end": 57144216,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 630,
+   "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda",
+   "target_body_sha256": "bb394d8d0ed6d3d57122bb87db2c4e613d17c6c879a394077efc038f08a0b97e",
+   "unwind": {
+    "result": "equal",
+    "record": "5749e4939ff45253"
+   },
+   "texts": {
+    "119": "qst",
+    "156": "N",
+    "193": "vts",
+    "300": "Q"
+   },
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 610,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57149248,
+   "end": 57149958,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<vt_probe::WithdrawalVote, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 1294,
+   "source_body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3",
+   "target_body_sha256": "aaaff83d9f2f19c5023d96fd1169fd51ad3fdb3c040ac8fd433299acae80f22e",
+   "unwind": {
+    "result": "equal",
+    "record": "621d5a89c4db2d73"
+   },
+   "texts": {
+    "127": "qst",
+    "163": "N",
+    "248": "Q",
+    "350": "vts"
+   },
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>"
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 666,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<vt_probe::WithdrawalVote, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<vt_probe::WithdrawalVote, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57151984,
+   "end": 57152614,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<(), [u8; 32], [u8; 20], vt_probe::bridge::Sig> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 0,
+   "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6",
+   "target_body_sha256": "81568cbc7717b8dc79150825060052d3946f27fbc80d4049e99fb668f734479c",
+   "unwind": {
+    "result": "equal",
+    "record": "44d5e6ad025df3c7"
+   },
+   "texts": {
+    "121": "qst",
+    "154": "N",
+    "208": "QuorumStatus",
+    "215": "Q",
+    "314": "vts"
+   },
+   "relocations": [
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 154,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_variant::<()>"
+    },
+    {
+     "offset": 314,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 327,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32], [u8; 20], vt_probe::bridge::Sig>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32], [u8; 20], vt_probe::bridge::Sig>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57159328,
+   "end": 57160038,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<vt_probe::DepositVote, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 1294,
+   "source_body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3",
+   "target_body_sha256": "20ba1be327cbd3662c4d7e29d36f7e61c7b394617199f4c83636289a6431f41a",
+   "unwind": {
+    "result": "equal",
+    "record": "621d5a89c4db2d73"
+   },
+   "texts": {
+    "127": "qst",
+    "163": "N",
+    "248": "Q",
+    "350": "vts"
+   },
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<vt_probe::DepositVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>"
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 666,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<vt_probe::DepositVote, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<vt_probe::DepositVote, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 57160048,
+   "end": 57160712,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 630,
+   "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda",
+   "target_body_sha256": "13392ad9fe2c645c91d4a7b7dba269543d74b4ede9dc6ce90d9fb89aff18352f",
+   "unwind": {
+    "result": "equal",
+    "record": "5749e4939ff45253"
+   },
+   "texts": {
+    "119": "qst",
+    "156": "N",
+    "193": "vts",
+    "300": "Q"
+   },
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 610,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 72169888,
+   "end": 72170194,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::DepositVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 2004,
+   "source_body_sha256": "18991a06860e12a4f732685670aff628a5f7e517cbdc0ee4517bdc0145ca7691",
+   "target_body_sha256": "f860cec601ed7bad3538c144f5c121e2706a70a88f154d5e6f10a2158e31897b",
+   "unwind": {
+    "result": "equal",
+    "record": "9e2fa5407952cbba"
+   },
+   "texts": {
+    "119": "user",
+    "219": "usd"
+   },
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 219,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>"
+    }
+   ]
+  },
+  {
+   "start": 72180288,
+   "end": 72180594,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 2310,
+   "source_body_sha256": "5f430ef2f94584542eff31857a14905368ceabdcc9024f38865917c133f91b7b",
+   "target_body_sha256": "c362ed494db3d2c059202cf35eff749879250d86461c69bf0487bd710a5d6baf",
+   "unwind": {
+    "result": "equal",
+    "record": "9e2fa5407952cbba"
+   },
+   "texts": {
+    "119": "destination",
+    "219": "usd"
+   },
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw"
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 219,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>"
+    }
+   ]
+  },
+  {
+   "start": 87467120,
+   "end": 87467830,
+   "component": "bridge",
+   "build": "address",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<vt_probe::WithdrawalVote, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 1294,
+   "source_body_sha256": "eda76c6414ed269cf584de19753ca4e941429cb0c8ed9fb6fa820f2fd26f44d3",
+   "target_body_sha256": "991d8900c650be4bd37382fc53ef6098557b97aed912ec7076e83810b28e99a8",
+   "unwind": {
+    "result": "equal",
+    "record": "621d5a89c4db2d73"
+   },
+   "texts": {
+    "127": "qst",
+    "163": "N",
+    "248": "Q",
+    "350": "vts"
+   },
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<vt_probe::WithdrawalVote as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>"
+    },
+    {
+     "offset": 350,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 363,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 666,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<vt_probe::WithdrawalVote, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<vt_probe::WithdrawalVote, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  },
+  {
+   "start": 87472128,
+   "end": 87472792,
+   "component": "bridge",
+   "build": "plain",
+   "symbol": "<vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32], [u8; 20], ()> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "source_offset": 630,
+   "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda",
+   "target_body_sha256": "7685c78049e377de11eeefd3fec0ef26cfe0ba570ee7de3a63616589fcc452b7",
+   "unwind": {
+    "result": "equal",
+    "record": "5749e4939ff45253"
+   },
+   "texts": {
+    "119": "qst",
+    "156": "N",
+    "193": "vts",
+    "300": "Q"
+   },
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon"
+    },
+    {
+     "offset": 313,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "impl_serde::serialize::to_hex_raw"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+     "offset": 610,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32], [u8; 20], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>::{closure#0}>>"
+    }
+   ]
+  }
+ ]
+}

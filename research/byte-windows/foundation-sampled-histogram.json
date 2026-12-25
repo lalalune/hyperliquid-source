@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-sampled-histogram-15494d0",
-   "label": "SampledHistogram::observe: one-in-N sampled record into a parking_lot Mutex<Histogram>, stride update from the report (base latency histogram wrapper; histogram and sampler are layout stand-ins) (0x15494d0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22320336,
-   "end": 22320642,
-   "target_body_sha256": "2a7748985a86007b85f8f76d253593515c89b46e9ad3ef2d0bb77113b6173b27",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-sampled-histogram/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 306,
-    "body_sha256": "cf9f6f3a704bf386234f9c0c6079e826219d9b754ded36c665f53b1e22371471"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-sampled-histogram/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-sampled-histogram/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-sampled-histogram-15494d0",
+      "label": "SampledHistogram::observe: one-in-N sampled record into a parking_lot Mutex<Histogram>, stride update from the report (base latency histogram wrapper; histogram and sampler are layout stand-ins) (0x15494d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22320336,
+      "end": 22320642,
+      "target_body_sha256": "2a7748985a86007b85f8f76d253593515c89b46e9ad3ef2d0bb77113b6173b27",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 94460,
+        "length": 306,
+        "body_sha256": "2a7748985a86007b85f8f76d253593515c89b46e9ad3ef2d0bb77113b6173b27"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-sampled-histogram-15494d0",
+        "label": "SampledHistogram::observe: one-in-N sampled record into a parking_lot Mutex<Histogram>, stride update from the report (base latency histogram wrapper; histogram and sampler are layout stand-ins) (0x15494d0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22320336,
+        "end": 22320642,
+        "target_body_sha256": "2a7748985a86007b85f8f76d253593515c89b46e9ad3ef2d0bb77113b6173b27",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-sampled-histogram/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 306,
+          "body_sha256": "cf9f6f3a704bf386234f9c0c6079e826219d9b754ded36c665f53b1e22371471"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-001-node115-foundation-sampled-histogram/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-sampled-histogram/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

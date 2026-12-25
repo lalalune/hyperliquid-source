@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "target": "node115",
+  "windows": [
+    {
+      "id": "node115-re010-agy-action-wire-prune-fold-3914f90",
+      "target": "node115",
+      "component": "action-wire",
+      "section": ".text",
+      "start": 59854736,
+      "end": 59855450,
+      "target_body_sha256": "69dbc4b255beb9ca5ed77c1b138c7dc0c7ddfabb7f2454d3b0c912ff12d824dc",
+      "label": "rayon Producer::fold_with over IndexMap<Key, State> spot prune filter-map [clean-room rustc 1.95.0 reconstruction]",
+      "source_kind": "first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-010-node115-agy-action-wire-prune-fold-3914f90); zero non-relocation bytes modified",
+      "boundary_basis": "Complete authenticated ELF FDE [0x3914f90, 0x391525a) and matching clean-room Rust STT_FUNC with equal CIE/FDE/LSDA unwind record.",
+      "evidence": "research/work-items/RE-010-node115-agy-action-wire-prune-fold-3914f90/records.json",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-action-wire-prune-fold-3914f90/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 714,
+        "body_sha256": "69dbc4b255beb9ca5ed77c1b138c7dc0c7ddfabb7f2454d3b0c912ff12d824dc"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re010-agy-action-wire-prune-fold-3914f90",
+        "target": "node115",
+        "component": "action-wire",
+        "section": ".text",
+        "start": 59854736,
+        "end": 59855450,
+        "target_body_sha256": "69dbc4b255beb9ca5ed77c1b138c7dc0c7ddfabb7f2454d3b0c912ff12d824dc",
+        "label": "rayon Producer::fold_with over IndexMap<Key, State> spot prune filter-map [clean-room rustc 1.95.0 reconstruction]",
+        "source_kind": "first-party clean-room rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete authenticated ELF FDE [0x3914f90, 0x391525a) and matching clean-room Rust STT_FUNC with equal CIE/FDE/LSDA unwind record.",
+        "evidence": "research/work-items/RE-010-node115-agy-action-wire-prune-fold-3914f90/records.json",
+        "source": {
+          "path": "research/work-items/RE-010-node115-agy-action-wire-prune-fold-3914f90/rebuilt.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 714,
+          "body_sha256": "4e414dd23889c45f934d2e7b8b020558eb4625db0d832571e27ecf93bda67ccd"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-agy-action-wire-prune-fold-3914f90/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

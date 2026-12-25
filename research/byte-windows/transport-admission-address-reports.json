@@ -10,22 +10,42 @@
       "label": "Clocked JSON line for consensus RPC over the concurrency limit (0x25f1b40)",
       "target_body_sha256": "b9d61b782153b535f1c8d7ced4fa5e865f64b5970033f7e5074bfe0fd44edab9",
       "source": {
-        "path": "research/work-items/RE-012-i3911-admission-address-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 462316,
         "length": 1571,
-        "body_sha256": "e616b8bbc8198147749facf6e6fb9bfd8bf9836a73206571e1da75e5b8fc4b9f"
+        "body_sha256": "b9d61b782153b535f1c8d7ced4fa5e865f64b5970033f7e5074bfe0fd44edab9"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested admission report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, two clocks, typed addresses, Display adapters and formatter tables, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-admission-report-25f1b40",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39787328,
+        "end": 39788899,
+        "label": "Clocked JSON line for consensus RPC over the concurrency limit (0x25f1b40)",
+        "target_body_sha256": "b9d61b782153b535f1c8d7ced4fa5e865f64b5970033f7e5074bfe0fd44edab9",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-admission-address-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1571,
+          "body_sha256": "e616b8bbc8198147749facf6e6fb9bfd8bf9836a73206571e1da75e5b8fc4b9f"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested admission report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, two clocks, typed addresses, Display adapters and formatter tables, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Clocked JSON line for the first IP excess and bucket start (0x50e8d00)",
       "target_body_sha256": "cae32d90a6c49a98607ce65e3ec834162a5d32fd7478556a828008d83231ab21",
       "source": {
-        "path": "research/work-items/RE-012-i3911-admission-address-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1571,
+        "offset": 4261353,
         "length": 1198,
-        "body_sha256": "69624bc1656ca27d57af1666507d4e6b0b61f15e25a8d8e5e091928cf20d714a"
+        "body_sha256": "cae32d90a6c49a98607ce65e3ec834162a5d32fd7478556a828008d83231ab21"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested admission report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, two clocks, typed addresses, Display adapters and formatter tables, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re012-admission-report-50e8d00",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84839680,
+        "end": 84840878,
+        "label": "Clocked JSON line for the first IP excess and bucket start (0x50e8d00)",
+        "target_body_sha256": "cae32d90a6c49a98607ce65e3ec834162a5d32fd7478556a828008d83231ab21",
+        "source": {
+          "path": "research/work-items/RE-012-i3911-admission-address-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 1571,
+          "length": 1198,
+          "body_sha256": "69624bc1656ca27d57af1666507d4e6b0b61f15e25a8d8e5e091928cf20d714a"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested admission report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, two clocks, typed addresses, Display adapters and formatter tables, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3911-admission-address-reports/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     }
   ]

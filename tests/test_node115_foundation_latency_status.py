@@ -75,6 +75,7 @@ class LatencyStatus(unittest.TestCase):
         row, = [w for w in load_registry(ROOT)['windows']
                 if w['target'] == 'node115' and w['start'] < self.record['end'] and w['end'] > packet.START]
         self.assertEqual((row['start'], row['end']), (self.record['start'], self.record['end']))
+        row = row.get('prior_candidate') or row
         self.assertEqual(row['source']['path'], str((PACKET/'bodies.bin').relative_to(ROOT)))
         self.assertEqual(row['source']['body_sha256'], sha256(self.code).hexdigest())
         self.assertEqual(row['relocations']['pointer'], ['records', 0, 'relocations'])

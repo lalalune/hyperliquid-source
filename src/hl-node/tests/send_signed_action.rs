@@ -134,7 +134,7 @@ fn actions_without_a_reconstructed_signer_or_body_stop_unsigned() {
     }
 }
 
-/// Covered L1 payloads (RE-012-i11358-send-signed-l1-bodies and -wave2): the body is
+/// Covered L1 payloads (RE-012-i11358-send-signed-l1-bodies, -wave2 and -wave3): the body is
 /// the named MessagePack of the parsed action, checked by recovery.
 #[test]
 fn covered_l1_payloads_are_signed_and_not_sent() {
@@ -149,6 +149,8 @@ fn covered_l1_payloads_are_signed_and_not_sent() {
             r#"{"type":"scheduleCancel"}"#,
             r#"{"type":"vaultTransfer","vaultAddress":"0x0000000000000000000000000000000000000001","isDeposit":true,"usd":5}"#,
             r#"{"type":"subAccountTransfer","subAccountUser":"0x0000000000000000000000000000000000000002","isDeposit":false,"usd":7}"#,
+            r#"{"type":"voteL1Hash","height":9,"l1Hash":"0x0101010101010101010101010101010101010101010101010101010101010101","signature":{"r":"0x1f","s":"0x2","v":27}}"#,
+            r#"{"type":"SystemSendAssetAction","destination":"0x0000000000000000000000000000000000000003","fromSubAccount":null,"sourceDexOrSpot":1,"destinationDexOrSpot":null,"token":2,"wei":11}"#,
         ] {
             let out = run(&["--chain", name, "--key", &key, "send-signed-action", json]);
             let stop = stop_of(&out);

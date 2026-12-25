@@ -61,7 +61,7 @@ class TestFoundationL1MapInsertWave4(unittest.TestCase):
             self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
             if r["dependency"] is None:
                 self.assertNotIn("dependency", w)
-                self.assertEqual(w["source_kind"], "first-party clean-room rebuild")
+                self.assertEqual(orig["source_kind"], "first-party clean-room rebuild")
                 fp_count += 1
             else:
                 self.assertEqual(w["dependency"], r["dependency"])

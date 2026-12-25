@@ -62,6 +62,9 @@ class FeesRelocationFieldsTest(unittest.TestCase):
                 w = found[wid]
                 self.assertEqual(w["component"], "fees")
                 self.assertNotIn("dependency", w)
+                while w["evidence"].endswith("/RE-004-i3913-fees-more-names-relocations-final/comparison.json"):
+                    self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])  # filled again with a body compiled for the right type
+                    w = w["prior_candidate"]["prior_candidate"]
                 self.assertEqual(w["source"]["path"], "research/work-items/RE-004-node115-agy-fees-relocation-fields/placed.bin")
                 self.assertEqual(w["source"]["offset"], r["placed_offset"])
                 self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])

@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w11-150ad00",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base/src/crit_msg.rs: configure the critical-message state for a chain (0x150ad00)",
-   "start": 22064384,
-   "end": 22065925,
-   "target_body_sha256": "c01b4b7405fad32a62db8e4df88040ad03075d91fee1edcb44f8c4b61a581cc7",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave11/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1541,
-    "body_sha256": "f5466c25b40a9f43493d5e11f4c1279e2e22727c3be7db5a639675dd421d4712"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave11/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave11/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w11-150ad00",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base/src/crit_msg.rs: configure the critical-message state for a chain (0x150ad00)",
+      "start": 22064384,
+      "end": 22065925,
+      "target_body_sha256": "c01b4b7405fad32a62db8e4df88040ad03075d91fee1edcb44f8c4b61a581cc7",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 62053,
+        "length": 1541,
+        "body_sha256": "c01b4b7405fad32a62db8e4df88040ad03075d91fee1edcb44f8c4b61a581cc7"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w11-150ad00",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base/src/crit_msg.rs: configure the critical-message state for a chain (0x150ad00)",
+        "start": 22064384,
+        "end": 22065925,
+        "target_body_sha256": "c01b4b7405fad32a62db8e4df88040ad03075d91fee1edcb44f8c4b61a581cc7",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave11/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1541,
+          "body_sha256": "f5466c25b40a9f43493d5e11f4c1279e2e22727c3be7db5a639675dd421d4712"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave11/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave11/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

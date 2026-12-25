@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-counted-task-drop-15dbd20",
-   "label": "by-value drop of a task value (Pin<Box<dyn Future>> at +0, Arc handle at +0x10) whose Drop first increments the counter at handle data+0x20 -> +0x50; Arc::drop_slow through the GOT [layout stand-in types] (0x15dbd20)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22920480,
-   "end": 22920647,
-   "target_body_sha256": "f9ada800cd1ae8112f569da65ccc8c494ceff91b428dfef20a85a90e01d94f42",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-counted-task-drop/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 167,
-    "body_sha256": "32105eb537cf08820005cf489145e0dc4f1f76f3db2185667bb5423ceec1e710"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-counted-task-drop/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-counted-task-drop/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-counted-task-drop-15dbd20",
+      "label": "by-value drop of a task value (Pin<Box<dyn Future>> at +0, Arc handle at +0x10) whose Drop first increments the counter at handle data+0x20 -> +0x50; Arc::drop_slow through the GOT [layout stand-in types] (0x15dbd20)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22920480,
+      "end": 22920647,
+      "target_body_sha256": "f9ada800cd1ae8112f569da65ccc8c494ceff91b428dfef20a85a90e01d94f42",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 193074,
+        "length": 167,
+        "body_sha256": "f9ada800cd1ae8112f569da65ccc8c494ceff91b428dfef20a85a90e01d94f42"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-counted-task-drop-15dbd20",
+        "label": "by-value drop of a task value (Pin<Box<dyn Future>> at +0, Arc handle at +0x10) whose Drop first increments the counter at handle data+0x20 -> +0x50; Arc::drop_slow through the GOT [layout stand-in types] (0x15dbd20)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22920480,
+        "end": 22920647,
+        "target_body_sha256": "f9ada800cd1ae8112f569da65ccc8c494ceff91b428dfef20a85a90e01d94f42",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-counted-task-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 167,
+          "body_sha256": "32105eb537cf08820005cf489145e0dc4f1f76f3db2185667bb5423ceec1e710"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-001-node115-foundation-counted-task-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-counted-task-drop/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

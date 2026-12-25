@@ -1,0 +1,35 @@
+[package]
+name = "fees_spot_volume"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[[bin]]
+name = "fees_spot_volume"
+path = "l1/src/main.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+chrono = { version = "=0.4.38", default-features = false }
+node115-base = { path = "../../../../src/node115-base" }
+outside = { path = "outside" }
+[patch.crates-io]
+cc = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+shlex = { path = "../../../../src/node115-consensus/vendor/shlex-2.0.1" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[workspace]

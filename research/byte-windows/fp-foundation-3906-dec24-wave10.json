@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w10-1545900",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base accumulator: saturating count and signed sum, written at most once per interval (0x1545900)",
-   "start": 22305024,
-   "end": 22306065,
-   "target_body_sha256": "a3129fa5c409c12f1589f5aa574e7a86a94799cd4f3e401078817489d9503650",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave10/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1041,
-    "body_sha256": "6bf9563d6269db52bd8db2782eafb974b0b4999d4a616755c97012165a32c4ef"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave10/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave10/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w10-1545900",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base accumulator: saturating count and signed sum, written at most once per interval (0x1545900)",
+      "start": 22305024,
+      "end": 22306065,
+      "target_body_sha256": "a3129fa5c409c12f1589f5aa574e7a86a94799cd4f3e401078817489d9503650",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 81280,
+        "length": 1041,
+        "body_sha256": "a3129fa5c409c12f1589f5aa574e7a86a94799cd4f3e401078817489d9503650"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w10-1545900",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base accumulator: saturating count and signed sum, written at most once per interval (0x1545900)",
+        "start": 22305024,
+        "end": 22306065,
+        "target_body_sha256": "a3129fa5c409c12f1589f5aa574e7a86a94799cd4f3e401078817489d9503650",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave10/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1041,
+          "body_sha256": "6bf9563d6269db52bd8db2782eafb974b0b4999d4a616755c97012165a32c4ef"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave10/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave10/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

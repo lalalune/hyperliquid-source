@@ -1,0 +1,43 @@
+# RE-012-i11358-send-signed-l1-bodies-wave3 offline log
+# commit base: 687399f503 (origin/main), rustc: rustc 1.95.0 (59807616e 2026-04-14)
+# target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (read only, not run)
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave3/check.py
+15 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED = 52 = 37 + 15; 30 changed table bytes are each reported once
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave2/check.py
+19 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED (52) includes 18 + 19; 38 changed table bytes are each reported once
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies/check.py
+18 covered indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 for each; 36 changed table bytes are each reported once
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- l1_action_body send_signed
+running 17 tests
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test l1_action_body::tests::a_nonzero_leverage_keeps_the_target_layout ... ok
+test l1_action_body::tests::uncovered_payloads_stay_unsigned ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test l1_action_body::tests::user_json_takes_the_target_field_order_and_forms ... ok
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test l1_action_body::tests::each_bool_of_a_covered_row_is_its_own_field ... ok
+test l1_action_body::tests::each_zero_hex_field_of_a_covered_row_is_its_own_field ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.08s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_signed_action
+running 4 tests
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test covered_l1_payloads_are_signed_and_not_sent ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+# source mutants (mutants.sh, each applied alone to l1_action_body.rs; cargo test --lib -- l1_action_body):
+M1-eth-kind: CAUGHT (4 passed, 2 failed): each_zero_hex_field_of_a_covered_row_is_its_own_field, covered_bodies_and_digests_equal_the_target_rows
+M2-to-perp: CAUGHT (5 passed, 1 failed): each_bool_of_a_covered_row_is_its_own_field
+M3-outcome-venue-dropped: SURVIVES (6 passed, 0 failed)
+M4-sig-r-s-swap: CAUGHT (5 passed, 1 failed): each_zero_hex_field_of_a_covered_row_is_its_own_field
+M5-withdrawal-user-destination: CAUGHT (5 passed, 1 failed): each_zero_hex_field_of_a_covered_row_is_its_own_field
+M6-send-asset-dex-swap: SURVIVES (6 passed, 0 failed)

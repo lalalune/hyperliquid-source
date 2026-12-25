@@ -1,0 +1,58 @@
+check passed: {
+ "windows": 71,
+ "bytes": 65171,
+ "raw_equal_windows": 71,
+ "raw_equal_bytes": 65171,
+ "fields": 841,
+ "placed": 841,
+ "predicted_independently": 56,
+ "read_from_115": 785,
+ "left_open": {},
+ "by_rule": {
+  "got-import": 18,
+  "got-peer-symbol": 3,
+  "got-window-symbol": 28,
+  "jump-table": 6,
+  "read": 785,
+  "window-symbol": 1
+ },
+ "read_fields_also_checked_by": {
+  "body": 9,
+  "constant": 7,
+  "instance": 2,
+  "nothing else": 763,
+  "table": 4
+ },
+ "by_type": {
+  "GOTPCREL": 152,
+  "GOTTPOFF": 2,
+  "PC32": 188,
+  "PLT32": 477,
+  "TPOFF32": 22
+ },
+ "by_destination": {
+  ".data.rel.ro": 142,
+  ".rodata": 27,
+  "function": 484,
+  "got function": 134,
+  "got import": 18,
+  "jump table": 10,
+  "plt": 2,
+  "thread-local": 24
+ },
+ "fields_with_addend_other_than_-4": 24
+}
+self-test passed: {
+ "windows whose other bytes are the source's": 71,
+ "flipped code byte refused": 71,
+ "moved destination refused (predicted)": 54,
+ "moved destination refused (function)": 32,
+ "moved destination refused (jump table)": 4,
+ "moved destination refused (.rodata)": 4,
+ "refuted window left unfilled": 47,
+ "moved destination refused (.data.rel.ro)": 3,
+ "moved destination refused (plt)": 2,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 30,
+ "moved witness refused": 31
+}

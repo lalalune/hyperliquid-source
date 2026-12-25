@@ -28,28 +28,32 @@ impl<'a> BoleRef<'a> {
     }
 }
 
-#[repr(C)]
+/// Field order is the store order of #115; the default Rust layout then gives its offsets.
 pub struct Req<'a> {
-    pub limit: Option<u64>,
-    pub op: Op,
-    pub meta: &'a Meta,
-    pub reserves: &'a L1Map<u64, Reserve>,
-    pub token: u64,
-    pub bole: &'a UserBole,
     pub now: Time,
     pub user: [u8; 20],
+    pub token: u64,
+    pub op: Op,
+    pub limit: Option<u64>,
     pub side: u8,
     pub level: u8,
+    pub meta: &'a Meta,
+    pub reserves: &'a L1Map<u64, Reserve>,
+    pub bole: Option<&'a UserBole>,
 }
 
-pub struct Quote { pub reserve: Reserve, pub bole: UserBole, pub rest: [u64; 4], pub amount: u64 }
+/// 0x118 bytes with the tag, as copied by 0x2762570; `capped` is its byte at +0x110.
+pub struct Quote { pub reserve: Reserve, pub bole: UserBole, pub rest: [u64; 4], pub amount: u64, pub capped: bool }
 pub enum Quoted { Applied(Quote), Nothing }
+/// One-byte code at +8 when the tag is 3 (0x2762570 writes 10 and 12).
+#[derive(Clone, Copy)]
+pub enum Refusal { A, B, C }
 
 /// Direct callee 0x2762570 (774 B), body not modelled.
 #[inline(never)]
-pub(crate) fn quote(engine: &Engine, req: Req<'_>) -> Option<Quoted> {
+pub(crate) fn quote(engine: &Engine, req: Req<'_>) -> Result<Quoted, Refusal> {
     black_box((engine, &req));
-    black_box(None)
+    black_box(Err(Refusal::A))
 }
 
 /// Caller stand-in for 0x2c62380: the closure is called with Withdraw (3) and Borrow (0).
@@ -57,24 +61,26 @@ pub(crate) fn quote(engine: &Engine, req: Req<'_>) -> Option<Quoted> {
 pub fn settle_two(state: &State, user: &[u8; 20], token: &u64, margin: &bool, bole: &mut BoleRef<'_>,
                   reserves: &mut L1Map<u64, Reserve>) -> (u64, u64) {
     let mut leg = move |op: Op| -> u64 {
-        let now = state.now;
-        let user = *user;
+        let state = state;
+        let user = user;
         let token = *token;
         let margin = *margin;
+        let bole = &mut *bole;
+        let reserves = &mut *reserves;
+        let engine = &state.engine;
         let level = margin as u8 ^ 3;
-        let side = if margin { 0 } else { 2 };
-        let current = bole.get();
-        let Some(quoted) = quote(&state.engine, Req {
-            limit: None,
-            op,
-            meta: &state.meta,
-            reserves,
+        let side = if margin { 0u8 } else { 2 };
+        let Ok(quoted) = quote(engine, Req {
+            now: state.now,
+            user: *user,
             token,
-            bole: current,
-            now,
-            user,
+            op,
+            limit: None,
             side,
             level,
+            meta: &state.meta,
+            reserves,
+            bole: Some(bole.get()),
         }) else { return 0 };
         let Quoted::Applied(q) = quoted else { return 0 };
         *bole = BoleRef::Owned(q.bole);

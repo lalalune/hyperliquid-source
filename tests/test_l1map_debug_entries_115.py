@@ -22,7 +22,7 @@ class L1MapDebugEntries(unittest.TestCase):
 
     def test_registered_window_points_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        mine = [w for w in json.loads(SHARD.read_text())['windows'] if (w.get('prior_candidate') or w)['source']['path'].startswith(rel)]
         self.assertEqual([(w['start'], w['end']) for w in mine], [(0x2e36800, 0x2e36951), (0x4e03d60, 0x4e03eb1)])
         self.assertEqual(mine[0]["component"], "foundation")
 

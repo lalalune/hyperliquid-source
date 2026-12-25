@@ -39,6 +39,7 @@ class VoteSupport(unittest.TestCase):
               and w["start"] <= proof.START and proof.END <= w["end"]]
         self.assertEqual((w["id"], w["start"], w["end"], w["component"]),
                          ("node115-foundation-vote-support-2421da0", proof.START, proof.END, "foundation"))
+        w = w.get("prior_candidate") or w
         self.assertEqual(w["source"]["path"], "research/work-items/RE-001-foundation-vote-entry/bodies.bin")
         self.assertEqual(w["source"]["body_sha256"],
                          "e42b833c85c402c169ea23626194b978faa64c8f0f9946223b77a52782de269c")

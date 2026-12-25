@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w27-23fd480",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Cancels every order in status 10, open or waiting (0x23fd480)",
-   "start": 37737600,
-   "end": 37739345,
-   "target_body_sha256": "d17794c3a202a975ac69e274273f66d8651d8ae446130046b821fd249b069adb",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave27/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1745,
-    "body_sha256": "7b14b4bb7e145fb57b9323c42c104e7f0763a3659ad15626ab56ed959e101ee6"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave27/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave27/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w27-23fd480",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Cancels every order in status 10, open or waiting (0x23fd480)",
+      "start": 37737600,
+      "end": 37739345,
+      "target_body_sha256": "d17794c3a202a975ac69e274273f66d8651d8ae446130046b821fd249b069adb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 415464,
+        "length": 1745,
+        "body_sha256": "d17794c3a202a975ac69e274273f66d8651d8ae446130046b821fd249b069adb"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w27-23fd480",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Cancels every order in status 10, open or waiting (0x23fd480)",
+        "start": 37737600,
+        "end": 37739345,
+        "target_body_sha256": "d17794c3a202a975ac69e274273f66d8651d8ae446130046b821fd249b069adb",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave27/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1745,
+          "body_sha256": "7b14b4bb7e145fb57b9323c42c104e7f0763a3659ad15626ab56ed959e101ee6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave27/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave27/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

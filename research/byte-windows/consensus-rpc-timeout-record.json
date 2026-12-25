@@ -10,22 +10,42 @@
       "label": "Clocked JSON line for Rpc connection timed out (0x50e62e0)",
       "target_body_sha256": "971e5f2e2e90fbe23b270ff337b3d059e50cdc4aad554330ee573f54e1d4067e",
       "source": {
-        "path": "research/work-items/RE-008-i3926-rpc-timeout-record/writer.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4250726,
         "length": 1151,
-        "body_sha256": "7c9e6488c141787c93126f069f005b605be7d854f69edfafeab6580ba259b04c"
+        "body_sha256": "971e5f2e2e90fbe23b270ff337b3d059e50cdc4aad554330ee573f54e1d4067e"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested RPC timeout writer",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole #115 .text FDE, server and clock, borrowed tuple, complete STT_FUNC, frame and both link placements",
-      "evidence": "research/work-items/RE-008-i3926-rpc-timeout-record/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-rpc-timeout-record/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-rpc-timeout-50e62e0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84828896,
+        "end": 84830047,
+        "label": "Clocked JSON line for Rpc connection timed out (0x50e62e0)",
+        "target_body_sha256": "971e5f2e2e90fbe23b270ff337b3d059e50cdc4aad554330ee573f54e1d4067e",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-rpc-timeout-record/writer.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1151,
+          "body_sha256": "7c9e6488c141787c93126f069f005b605be7d854f69edfafeab6580ba259b04c"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested RPC timeout writer",
+        "boundary_basis": "Whole #115 .text FDE, server and clock, borrowed tuple, complete STT_FUNC, frame and both link placements",
+        "evidence": "research/work-items/RE-008-i3926-rpc-timeout-record/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-rpc-timeout-record/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

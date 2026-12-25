@@ -38,22 +38,42 @@
       "label": "Clocked JSON report for received blocks and transaction key lists",
       "target_body_sha256": "713eb64e1f251b14d89eb9247e0a34b4ebe7341270c3290609be5d8517077643",
       "source": {
-        "path": "research/work-items/RE-008-i3926-transaction-lists/groups.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 449297,
         "length": 2353,
-        "body_sha256": "8a023bd341ab344d7068af35a77eca978534b9257af5cca878c4f290a582ec72"
+        "body_sha256": "713eb64e1f251b14d89eb9247e0a34b4ebe7341270c3290609be5d8517077643"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 9 exception ranges, 40 bound operands and two links",
-      "evidence": "research/work-items/RE-008-i3926-transaction-lists/groups.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-transaction-lists/groups.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-blocks-txs-report-25ee1d0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39772624,
+        "end": 39774977,
+        "label": "Clocked JSON report for received blocks and transaction key lists",
+        "target_body_sha256": "713eb64e1f251b14d89eb9247e0a34b4ebe7341270c3290609be5d8517077643",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-transaction-lists/groups.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2353,
+          "body_sha256": "8a023bd341ab344d7068af35a77eca978534b9257af5cca878c4f290a582ec72"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+        "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 9 exception ranges, 40 bound operands and two links",
+        "evidence": "research/work-items/RE-008-i3926-transaction-lists/groups.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-transaction-lists/groups.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

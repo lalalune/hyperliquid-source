@@ -1238,21 +1238,41 @@
       "end": 47541826,
       "target_body_sha256": "2b690138ff0ecfddbfec0b56a1ce7473c3f6abd30c9e52f286a30a84507012fb",
       "source": {
-        "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "70afe5b4c6e094a0d600825433cbd3c4c2c7ad3a3213a7e834aa66b037e1cae3"
+        "offset": 1496886,
+        "length": 210,
+        "body_sha256": "2b690138ff0ecfddbfec0b56a1ce7473c3f6abd30c9e52f286a30a84507012fb"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-010 direct-serializers harness with 24-byte L1Map pairs",
-      "evidence": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-l1map-pair24-2d56d70",
+        "label": "base L1Map<K, V> Serialize, pretty JSON, 24-byte (key, value) pairs (stand-in u64, (u64, u64)) (0x2d56d70)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 47541616,
+        "end": 47541826,
+        "target_body_sha256": "2b690138ff0ecfddbfec0b56a1ce7473c3f6abd30c9e52f286a30a84507012fb",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "70afe5b4c6e094a0d600825433cbd3c4c2c7ad3a3213a7e834aa66b037e1cae3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-010 direct-serializers harness with 24-byte L1Map pairs",
+        "evidence": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

@@ -391,7 +391,14 @@ class Emu:
             reg, loc, i = self.ea(d, i, rex, 1)
             imm = struct.unpack_from('<b', d, i)[0]
             i += 1
-            self.put(('r', reg), opsz, self.get(loc, opsz) * imm)
+            bits = 8 * opsz
+            a = self.get(loc, opsz)
+            full = (a - (1 << bits) if a >> (bits - 1) else a) * imm
+            r = full & ((1 << bits) - 1)
+            # IMUL CF=1 iff the full product does not fit the truncated
+            # sign-extended result; the cmovb form below reads CF.
+            self.cf = 1 if full != (r - (1 << bits) if r >> (bits - 1) else r) else 0
+            self.put(('r', reg), opsz, r)
             return fin(i)
         if 0xB8 <= op <= 0xBF:
             dst = ('r', (op - 0xB8) | (8 if rex & 1 else 0))

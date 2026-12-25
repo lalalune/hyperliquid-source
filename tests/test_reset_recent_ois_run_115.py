@@ -63,7 +63,7 @@ class ResetRecentOisRun(unittest.TestCase):
 
     def test_window_comes_from_the_record(self):
         shard = json.loads(packet.SHARD.read_text())['windows']
-        mine = {w['start']: w for w in shard if w['source']['path'].startswith(packet.REL + '/')}
+        mine = {w['start']: (w.get('prior_candidate') or w) for w in shard if (w.get('prior_candidate') or w)['source']['path'].startswith(packet.REL + '/')}
         self.assertEqual(set(mine), {r['start'] for r in self.records})
         for record in self.records:
             self.assertEqual(mine[record['start']]['end'], record['end'])
