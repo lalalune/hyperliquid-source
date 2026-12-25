@@ -277,7 +277,26 @@ def load_registry(root, registry_path='research/byte-windows.json'):
     if not shards:
         return registry
     windows, data_windows = [], []
+    # One file, one shard: the duplicate check above compares
+    # spellings, so "./shard.json" beside "shard.json" (or a
+    # symlink/hardlink alias, or the index itself under another
+    # spelling) read the same file twice and counted its
+    # windows twice in the registry and its denominator. Judge
+    # identity by the resolved file, as the writer's
+    # seen_paths does.
+    seen_files = set()
+    index_file = (root / registry_path).resolve()
+    if index_file.is_file():
+        index_stat = index_file.stat()
+        seen_files.add((index_stat.st_dev, index_stat.st_ino))
     for shard_path in shards:
+        candidate = (root / shard_path).resolve()
+        if candidate.is_file():
+            candidate_stat = candidate.stat()
+            identity = (candidate_stat.st_dev, candidate_stat.st_ino)
+            require(identity not in seen_files,
+                    'Duplicate shard file in byte registry: ' + shard_path)
+            seen_files.add(identity)
         shard = loads_evidence(read_checked(shard_path))
         require(isinstance(shard, dict), 'Byte shard must be a JSON object: ' + shard_path)
         require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,

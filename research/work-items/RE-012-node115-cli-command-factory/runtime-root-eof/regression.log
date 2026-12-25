@@ -1,0 +1,31 @@
+e80c5a459c89bd77b9742b7df056c312650a4feb7de1ae72fe0c5947f7cf184d  src/node-runtime/tests/cross_options.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9e7718854ce485f4e5f37b54f393a8277be7238e15d3a618b02a94bbc60efefa  src/node-runtime/Cargo.lock
+c2ef779deca73ca20f86b7672ba03cdcffa3af4f4c1edc4df46ea1da9394dff1  src/node-runtime/src/cli.rs
+48007e61e195cccd01dc01c0cb785dcc0f041a965fa795d7276e300b3e1530c4  src/node-runtime/tests/root_occurrences.rs
+running 2 tests
+test root_terminator_routes_the_next_token_to_the_empty_positional_table ... ok
+test terminator_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test interrupted_child_occurrences_share_values_and_count ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test child_failures_escape_before_the_required_root_check ... ok
+test successful_children_still_require_the_chain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test interrupted_chain_returns_to_the_root_option_table ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test pending_string_returns_unknown_long_names_to_root ... ok
+test root_string_occurrences_follow_scan_and_child_errors ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test attached_names_stay_data_and_invalid_supplies_reach_the_callback ... ok
+test interrupted_root_names_are_counted_separately ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test interruptions_count_but_only_supplied_values_are_validated ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

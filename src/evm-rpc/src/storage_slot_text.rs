@@ -45,11 +45,6 @@ pub fn decode_storage_slot_text(text: &str) -> Result<[u8; 32], SlotTextError> {
         Some(b"0b" | b"0B") => (2, &bytes[2..]),
         _ => (10, bytes),
     };
-    // A digit-less string ("", "0x", "_", ...) is not the number zero:
-    // underscores separate digits, they do not stand in for one.
-    if digits.iter().all(|&byte| byte == b'_') {
-        return Err(SlotTextError::InvalidDigit);
-    }
     let limbs = if radix == 10 {
         decimal(digits)?
     } else {
