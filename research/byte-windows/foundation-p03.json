@@ -5455,6 +5455,33 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-i3906-time-key-json-269ee40",
+   "component": "foundation",
+   "target": "node115",
+   "label": "Deserialize for Time (newtype of chrono 0.4.38 NaiveDateTime, FromStr inlined) from a serde_json 1.0.152 StrRead object key (0x269ee40)",
+   "start": 40496704,
+   "end": 40497159,
+   "target_body_sha256": "b841a5996ab5c60d9c05b21d8ba084dc7cecf0d1adabed8c262a6bcc6261e9f9",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-time-key-json/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 455,
+    "body_sha256": "a486aaa2092ddfe7e86e7137b5d2b2eb4ad6731c86333529537c2ca36018d458"
+   },
+   "source_kind": "Rust 1.95.0 cargo ThinLTO build: first-party serde derive of Time over chrono 0.4.38 and serde_json 1.0.152 (vendored sources)",
+   "boundary_basis": "Complete #115 FDE equal to one linked function outside its 8 checked .rela.text fields",
+   "evidence": "research/work-items/RE-001-i3906-time-key-json/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-time-key-json/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
   }
  ]
 }

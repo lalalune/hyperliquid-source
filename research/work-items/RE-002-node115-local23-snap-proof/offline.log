@@ -1,0 +1,19 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x616c010 raw equal 4113 both sha256 a066a0c8867a59ca64da3b4a96c0d16b8b62ed6cf21e88d3e0706410d12caf4b
+0x620b5a0 raw equal 187 both sha256 a43c28fa90472f708f861a11eaf33f1908e8e363442b167a13ed882853a54c55
+0x616c0b3 table 0x97ba60 code=1 88097f05 -> 0x616c3e8
+reject changed cell -> 0x616c3e9
+0x616c0d8 table 0x97bb64 code=1 84087f05 -> 0x616c3e8
+reject changed cell -> 0x616c3e9
+0x616c412 -> 0x620b5a0 false/code=1 -> 0x616c33b 0x95ab50 Corrupted compressed block contents
+fifth byte cmp 15 accepted 16 /256 target model
+fifth byte cmp 14 accepted 15 /256 control
+payload | native-length-model | snap-length reader(limit=1)
+empty | err | 0 invalid
+80 | err | err invalid
+00 | 0 | 0 zero
+01 00 41 | 1 | 1 A
+81 80 80 80 00 00 41 | 1 | 1 A
+81 80 80 80 80 00 00 41 | err | 1 A
+ff ff ff ff 0f | 4294967295 | 4294967295 limit
+80 80 80 80 10 | err | err invalid

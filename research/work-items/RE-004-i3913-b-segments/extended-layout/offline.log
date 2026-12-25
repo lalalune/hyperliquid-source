@@ -1,0 +1,91 @@
+e3edefce1c4c358558bbd57f8004fef67896fe69
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+original
+    Finished `release` profile [optimized] target(s) in 3m 23s
+a
+    Finished `release` profile [optimized] target(s) in 2m 49s
+b
+    Finished `release` profile [optimized] target(s) in 2m 36s
+alias
+    Finished `release` profile [optimized] target(s) in 3m 29s
+src/node115-fees/segments/src debug
+
+running 2 tests
+test tests::compact_descriptor_and_rows ... ok
+test tests::tags_missing_rows_duplicates_and_carry ... volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+research/work-items/RE-004-i3913-b-segments/extended-layout debug
+
+running 3 tests
+test tests::compact_descriptor_and_rows ... ok
+test tests::extended_batches_and_range_boundaries ... volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+ok
+test tests::tags_missing_rows_duplicates_and_carry ... volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+src/node115-fees/segments/src release
+
+running 2 tests
+test tests::compact_descriptor_and_rows ... ok
+test tests::tags_missing_rows_duplicates_and_carry ... volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+research/work-items/RE-004-i3913-b-segments/extended-layout release
+
+running 3 tests
+test tests::compact_descriptor_and_rows ... ok
+test tests::extended_batches_and_range_boundaries ... volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+ok
+test tests::tags_missing_rows_duplicates_and_carry ... volume overflow 0 at <repo>/src/node115-fees/src/volume_fold.rs:164:5
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+..RE-004-i3913-b-segments #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ab7f60 raw 347 of 363 non-relocation differences 0
+363 one-bit corruptions rejected, uncredited twin 0x5ab80d0 ['0x56195a0', '0x56195a0', '0x543dc50', '0x56195a0']
+..
+----------------------------------------------------------------------
+Ran 4 tests in 3.557s
+
+OK
+RE-004-i3913-b-segments #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ab7f60 raw 347 of 363 non-relocation differences 0
+363 one-bit corruptions rejected, uncredited twin 0x5ab80d0 ['0x56195a0', '0x56195a0', '0x543dc50', '0x56195a0']
+make doctor exit 0
+make verify exit 2
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: tools/gas_auction_price.py
+make: *** [Makefile:19: verify] Error 1
+make catalogue-check exit 2
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/components.json; run make catalogue
+make: *** [Makefile:37: catalogue-check] Error 1
+Cargo test dev
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Cargo test release
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Cargo test alias-dev
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Cargo test alias-release
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

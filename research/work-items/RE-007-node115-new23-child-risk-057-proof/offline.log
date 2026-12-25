@@ -1,0 +1,62 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 2ed5b30..2ed62d8 1960 bytes 414 insns edfd6d17d6ae632b6743d1ddcffcfa264b18c64d104feba3e78039047ad0ae65
+FDE 4483920..4483baa 650 bytes 184 insns de9c2b8ff2df37d35478815068d42d2b605c9eb59ea0782dac0ed715fe921939
+node115-risk-side-margin-swap-4483920 registered raw unequal 42
+FDE 42051d0..420536a 410 bytes 110 insns 06b7ac113ff86c2a87efdaa56b8dba454408862e759855291ec676df2e382c62
+node115-fp-i3908-b9-assets-42051d0 registered raw unequal 13
+FDE 4479470..4479585 277 bytes 67 insns 20acf61cc5c2b48e58fe51dca11d9c2389484c22d8b23744588590fa6316b377
+node115-fp-i3908-b3-assets-4479470 registered raw unequal 59
+FDE 2ef3f00..2ef404d 333 bytes 99 insns 4ef76cc1915f4cb25dbf6babed4787768523a601692f8a325c1dc7d8d0d2940b
+node115-fp-i3908-b4-assets-2ef3f00 registered raw unequal 24
+FDE 2f018d0..2f01a6f 415 bytes 107 insns e1dbd0eda1e8d456cad2b69216ed9009c4a5e6a273c8a5b9950b06386d666b12
+node115-fp-i3908-b8-assets-2f018d0 registered raw unequal 36
+2ed5c59 ff15e91e6103 slot 64e7b48 RELATIVE -> 42051d0
+2ed5ce8 488b2d492e6103 slot 64e8b38 RELATIVE -> 4483920
+2ed5e46 ff1514136103 slot 64e7160 RELATIVE -> 4479470
+corrupt .rela.dyn addend bit 0 rejected: wrong relative binding at 2ed5ce8
+2ed5cf9 ffd5 -> 4483920 side=0
+2ed5d24 ffd5 -> 4483920 side=1
+2ed5d8d e86ee10100 -> 2ef3f00 side=0
+2ed5da5 e856e10100 -> 2ef3f00 side=1
+context+168, selected 16+4 key, full asset -> stack +296/+304
+2ed5b4d 4889542408 mov qword ptr [rsp + 8], rdx
+2ed5c7a 4929c4 sub r12, rax
+2ed5cca 4d8da7a8000000 lea r12, [r15 + 0xa8]
+2ed5ce3 488b542408 mov rdx, qword ptr [rsp + 8]
+2ed5d12 488b542408 mov rdx, qword ptr [rsp + 8]
+2ed5d26 4c89ac2428010000 mov qword ptr [rsp + 0x128], r13
+2ed5d2e 4889842430010000 mov qword ptr [rsp + 0x130], rax
+2ed5d36 488b8424e0000000 mov rax, qword ptr [rsp + 0xe0]
+2ed5dad 4883bc248800000000 cmp qword ptr [rsp + 0x88], 0
+2ed5db6 745b je 0x2ed5e13
+2ed5e6f 488d842428010000 lea rax, [rsp + 0x128]
+2ed5e89 e842ba0200 call 0x2f018d0
+2ed61c5 f20f117338 movsd qword ptr [rbx + 0x38], xmm6
+2ed61ca f20f116b40 movsd qword ptr [rbx + 0x40], xmm5
+CFG (calls fall through except unwind) 414 reachable; 13 dominance checks
+state+16 == 0 -> NET modes 1/4 -> signed positive part, &arg5, &pair -> excess -> out+56/+64
+limits from bounds +8/+16, packed subtract, scale 450e80 = 1e6/1e6
+rustc 1.95.0 (59807616e 2026-04-14)
+.text._ZN5recon4main17h0fcf16cb6b75d350E 488b050000000048894424f8488d4424f8488b050000000048894424f8488d4424f8488b050000000048894424f8488d4424f8488b050000000048894424f8488d4424f8488b050000000048894424f8488d4424f8488b050000000048894424f8488d4424f8488b050000000048894424f8488d4424f8c3
+  ELF offset/type/addend/symbol 3 9 -4 _ZN14side_margin_l110other_get317h6be540519bd4d84fE
+  ELF offset/type/addend/symbol 20 9 -4 _ZN14side_margin_l110other_get417hd89db3aee2473d69E
+  ELF offset/type/addend/symbol 37 9 -4 _ZN14side_margin_l110other_get517h74dbc8306d8ec96cE
+  ELF offset/type/addend/symbol 54 9 -4 _ZN14side_margin_l114swapped_margin17h2f591964a810bea1E
+  ELF offset/type/addend/symbol 71 9 -4 _ZN14side_margin_l110other_get217h6b474c994d5312bbE
+  ELF offset/type/addend/symbol 88 9 -4 _ZN14side_margin_l19sib_entry17hfa813720f1d4a771E
+  ELF offset/type/addend/symbol 105 9 -4 _ZN14side_margin_l17sib_raw17h83b23e21f0540875E
+.text._ZN14side_margin_l114swapped_margin17h2f591964a810bea1E 554157415641554154534883ec1889cb4989d74989f64989fc48895424104889f7ff150000000084c00f85050200004c89e74c89f6e8000000004885c00f84f10100004c8b70104d85f60f840a0100004983fe0175144c8b68084d3b7d400f85f60000004c8b7048eb54488b7838488b70404c89fa4989c7e800000000488d5424104c89ff4889c6e8000000004889c14c89f8f6c1010f84be0000004c39f20f83cf010000488b48084c8b70484885c90f84e7000000488d04d24c8d2cc1458b7d300fb6c3498b44c5084889c148c1e9200f848c00000031d249f7f74989c44d01f40f828c000000498b452831c94885c0498b55084d8b75104889d3490f4ede0f9fc14c0f4ef2498b6ccd184889c148f7d9480f48c84889c849f76500400f90c6488d55ff4c39f20f83c600000048bffeffffffffffff7f4989c54839f80f97c04008c64c89f04809e848c1e82074554c89f031d248f7f5eb52488b4048e9d300000031d241f7f74989c44d01f40f8374ffffff488d350000000031ff4889c3ff15000000004c01f349c7c4ffffffff4c0f43e3458b7d30e94bffffff4c89f0e9910000004489f031d2f7f54c39f50f97c24008f2753d4885c90f88850000004801c94829cd0f92c14d01ed4d29ee0f92c208ca751e48f7e50f90c14839f80f97c208ca750e4939c6490f42c64839d8480f47d84489f94889d848c1e82074154889d831d248f7f14889c14c89e04829c87212eb2189d831d2f7f189c14c89e04829c87311488d350000000031ffff150000000031c04883c4185b415c415d415e415f5dc3488d350000000031ff4889442408ff150000000048bffeffffffffffff7f488b44240848c7c1ffffffffe94fffffff488d05000000004889d74c89f64889c2ff1500000000
+  ELF offset/type/addend/symbol 35 9 -4 _ZN16side_margin_sink8reserved17hbd488a9f998d8b3eE
+  ELF offset/type/addend/symbol 54 4 -4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h31742b3232d65890E
+  ELF offset/type/addend/symbol 121 4 -4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h6754135bb604a34aE
+  ELF offset/type/addend/symbol 137 4 -4 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h8ffde32d79e1ee17E
+  ELF offset/type/addend/symbol 375 2 -4 .data.rel.ro..Lanon.c233504ebfbf1b258463ce6b2805e875.1
+  ELF offset/type/addend/symbol 386 9 -4 _ZN16side_margin_sink14quantity_alert17hdb0013a6d6833688E
+  ELF offset/type/addend/symbol 552 2 -4 .data.rel.ro..Lanon.c233504ebfbf1b258463ce6b2805e875.1
+  ELF offset/type/addend/symbol 560 9 -4 _ZN16side_margin_sink14quantity_alert17hdb0013a6d6833688E
+  ELF offset/type/addend/symbol 584 2 -4 .data.rel.ro..Lanon.c233504ebfbf1b258463ce6b2805e875.3
+  ELF offset/type/addend/symbol 597 9 -4 _ZN16side_margin_sink14quantity_alert17hdb0013a6d6833688E
+  ELF offset/type/addend/symbol 631 2 -4 .data.rel.ro..Lanon.c233504ebfbf1b258463ce6b2805e875.5
+  ELF offset/type/addend/symbol 646 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+recon GOTPCREL field 54 swap 650B raw differences 42 [35, 36, 37, 38, 54, 55, 56, 121, 122, 123, 137, 138, 139, 140, 375, 376, 378, 386, 387, 388, 389, 552, 553, 555, 560, 561, 562, 563, 584, 585, 587, 597, 598, 599, 600, 631, 632, 634, 646, 647, 648, 649] outside 48 relocation bytes 0
+PASS

@@ -5,7 +5,7 @@ Linux x86-64 hl-node #115, SHA-256
 The [previous wave](../RE-010-i3919-exchange-begin-block-drops-wave2/)
 left the large-map arm at 167 bytes. This probe reproduces all 176 bytes
 of the FDE at `0x247a840..0x247a8f0` outside three bound PLT32 fields.
-This is one rust-alloc dependency. No first-party or identity credit.
+This is one rust-core dependency (core::ptr::drop_in_place glue for an alloc BTreeMap; retagged from rust-alloc in RE-002-node115-core-owner-corrections-10). No first-party or identity credit.
 
 ## Target observations
 
