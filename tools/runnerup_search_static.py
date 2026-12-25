@@ -23,6 +23,7 @@ frames.txt and the runner-up's full-body disassembly export byte-for-byte.
 """
 import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -1463,7 +1464,43 @@ def _runnerup_export(data):
     return out.replace(path, '<authenticated-node115>').encode()
 
 
+
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before mkdir or any write. The binary filed in the
+    output directory under its own name is not a report
+    name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
 def generate(data, out_dir):
+    _refuse_output_alias(ROOT / 'artifacts/node/115/hl-node', out_dir, ('frames.txt', 'records.json'))
     if _sha256(data) != ARTIFACT_SHA256 or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
     records = analyze(data)
