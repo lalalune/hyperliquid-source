@@ -21,11 +21,21 @@ linked in place, 0x2454c10 and 0x2454d90 that RE-002-node115-p07-book-user-state
 matched, and 0x543c4f0 that RE-007-i3920-ownership-decisions moved. They are
 records 17 to 22.
 
-`bodies.bin` and `records.json` hold all 23 here, where no job rewrites them:
-6,898 bytes, 6,704 equal to #115 with the operands placed then, and no difference
+A rerun can also replace a record by one for another body of the same function,
+at the same index. 3b246a1f74 did that to 0x43bdc90, 0x4eccb60 and 0x5a8f9f0.
+Records 18 to 20 at first had the relocation rows of those later records, which
+mark the call at offset 59 `filled_in_source` although it is empty in the archived
+body. They now have the rows of d3aa844a4a, the commit that archived the copies.
+Record 23, 0x5bd0470, is the same case. Its archived row still pointed at the live
+record, which 7e19153046 had replaced by one for another body (457 equal bytes
+instead of 466). The original comes from 026370c612.
+
+`bodies.bin` and `records.json` hold all 24 here, where no job rewrites them:
+7,399 bytes, 7,170 equal to #115 with the operands placed then, and no difference
 outside the listed relocation fields. The rows now point here. The live windows,
 their owners and their byte credit are unchanged.
 
-`verify.py` repeats the comparisons. It also checks every archived row in the
-registry that points here or into the live copy tables, so a later rerun that
-moves a record is reported.
+`verify.py` repeats the comparisons and refuses an empty field that is marked
+`filled_in_source`. It also checks every archived row in the registry that points
+here or into the live copy tables: the record must have the row's extent and the
+digest of its body. So a later rerun that moves or replaces a record is reported.

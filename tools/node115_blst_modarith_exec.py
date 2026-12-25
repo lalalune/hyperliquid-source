@@ -272,7 +272,7 @@ class Cpu:
         if b == 0x90:
             return done('nop')
         if 0xb8 <= b <= 0xbf:
-            v = imm(8) if w else imm(4)
+            v = imm(osz // 8)
             return done('mov', ('r', (b & 7) | (rb << 3)), ('i', v), osz)
         if b in (0xc1, 0xd1, 0xd3):
             _, rm, ext = modrm()

@@ -5,7 +5,7 @@ Component `dex-registry`, Linux x86-64 node #115, SHA-256
 [four ownership corrections](../RE-007-i3920-ownership-decisions/README.md).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **584** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **622** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -27,7 +27,7 @@ first-party registry with that evidence.
 
 ## Method (`verify.py`, output pinned in [inventory.json](inventory.json))
 
-Candidates (1,255): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
+Candidates (1,263): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
 rows, every registered `dex-registry` window, and every open function with the same length and the same
 bytes as a registered first-party registry window once rip-relative and rel32 call/jump fields are zeroed,
 whose registry names and whose string bytes behind each rip-relative `lea` (as many as the length loaded
@@ -55,17 +55,28 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 583 | 701,212 |
-| registered `dex-registry` dependency | 147 | 79,438 |
-| registered under another component (21 classes in the log) | 313 | 300,326 |
+| registered `dex-registry` first-party | 621 | 764,919 |
+| registered `dex-registry` dependency | 147 | 78,522 |
+| registered under another component (21 classes in the log) | 330 | 326,511 |
 | open, registry | 1 | 2,681 |
-| open, other components (callers or body) | 198 | 729,385 |
-| open, dependency | 13 | 18,087 |
+| open, other components (callers or body) | 153 | 653,856 |
+| open, dependency | 11 | 17,077 |
 | open, undecided | 0 | 0 |
 
 The one unregistered registry row covers 2,681 bytes.
 
-The previous pin also had 583 registered first-party rows. Four additions
+Rerun of 2026-12-25 on main `10aff042f7` (#3929): 622, was 584. The declared total had fallen below the number of
+registered windows. 41 functions join, all registered by other packets after the previous pin: `0x1f3dfb0`,
+`0x231d880`, `0x2824070`, `0x2a88af0`, `0x2a88c90`, `0x2b94dd0`, `0x2bfa920`, `0x2c2cf50`, `0x2c2d6f0`, `0x2c2f930`,
+`0x4061e10`, `0x4440630`, `0x5469f60`, `0x556a2a0`, `0x556ab20`, `0x556b3a0`, `0x556bc00`, `0x556f580`, `0x556fdf0`,
+`0x55806e0`, `0x5588d90`, `0x5588f30`, `0x55890d0`, `0x5589510`, `0x558bb80`, `0x558c4f0`, `0x558cc90`, `0x558d4c0`,
+`0x558e680`, `0x558ee20`, `0x558f9e0`, `0x558fe10`, `0x5590380`, `0x5591200`, `0x5591630`, `0x5591ce0`, `0x5592650`,
+`0x5593810`, `0x59d1a70`, `0x5aeb8e0`, `0x5aebac0`. 3 leave, now registered to another component or no longer a
+candidate: `0x14bcbe0`, `0x3d4f010`, `0x46aefe0`. The catalogue compares 620 of the 622: 146 raw-equal and 474 equal
+only outside relocation fields. Without match credit: `0x2703230` and the open `0x4469de0`. No owner was changed here;
+the registered owner is taken as it stands.
+
+The pin before that had 583 registered first-party rows, like the one before it. Four additions
 and four removals account for the unchanged count. The tag-52 wrappers
 `0x2bef4a0`, `0x54cb650` and `0x54cb960` modify vaults. The 25-byte
 `0x543c4f0` is the Rust core formatter for `ParseBoolError`. The incoming
@@ -134,7 +145,7 @@ functions to the prior bound of 579.
 
 ## Inference
 
-`total_function_windows` = 583 registered + 1 open registry = **584**. The order admission check copy `0x5aed270` left the owned term when its `order-admission-b99` shard was withdrawn (518111eda0); it is registered under `orderbook` (neighbour-layout-variants). The differing-callee copy `0x53638e0` of `0x4da9790` went to `exchange` in the hourly copy rerun (2b60f1443a): its only caller `0x4d7bba1` lies in the exchange outcome deployer writer `0x4d7b9d0`. The nine MedianStreamTracker readers (0x18cee20 0x19ada30 0x30f0ee0 0x4b68980 0x4c17d60 0x40d4800 0x186ce80 0x48414c0 to foundation, 0x334d170 to exchange) left it on 2026-12-24: each direct caller lies in a registered window of that component (see RE-002-node115-config-median-user-state-readers). It was 645 before
+`total_function_windows` = 621 registered + 1 open registry = **622**. The order admission check copy `0x5aed270` left the owned term when its `order-admission-b99` shard was withdrawn (518111eda0); it is registered under `orderbook` (neighbour-layout-variants). The differing-callee copy `0x53638e0` of `0x4da9790` went to `exchange` in the hourly copy rerun (2b60f1443a): its only caller `0x4d7bba1` lies in the exchange outcome deployer writer `0x4d7b9d0`. The nine MedianStreamTracker readers (0x18cee20 0x19ada30 0x30f0ee0 0x4b68980 0x4c17d60 0x40d4800 0x186ce80 0x48414c0 to foundation, 0x334d170 to exchange) left it on 2026-12-24: each direct caller lies in a registered window of that component (see RE-002-node115-config-median-user-state-readers). It was 645 before
 [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 83
 first-party outcome windows (and [RE-007-node115-dex-registry-subdeployer-owners](../RE-007-node115-dex-registry-subdeployer-owners/README.md) 17 sub-deployer serializers) to `exchange`, `action-wire` and `info-api` (the last 2, `0x2f17210` and `0x2f173b0`, by
 its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). The owned term grows when parts register the open rows; copies

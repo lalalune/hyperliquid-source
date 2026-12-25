@@ -1,4 +1,4 @@
-# RE-011: call targets of the 192 evm-rpc inventory functions in node #115, and their compare state
+# RE-011: call targets of the evm-rpc inventory functions in node #115, and their compare state
 
 - Component: `evm-rpc` (issue #3922). The identity gate stays false.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
@@ -8,6 +8,14 @@
   functions do the counted evm-rpc functions reach, and does each of them have a registered window?
 - Claim status: observation (edges decoded from the ELF; registry and generated catalogue lookups). No window,
   gate or denominator changes.
+
+## Rerun of 2026-12-25 (#3929)
+
+On main `10aff042f7` the inventory counts 194 functions (192 in the previous run). They reach 655 distinct
+targets: 97 counted, 547 registered elsewhere or as library code, and **11 without a window**
+(60,848 B; 14 with 65,667 B before). capstone and GNU objdump agree on all of them
+(edges 2363, targets 655, got slots 134 (imports bcmp,memcpy,memmove), disagreements 0), and the three controls are detected. Referenced data: data.rel.ro destinations 191, covered by a data window 151, gaps 40.
+[offline.log](offline.log) and the tables are from this run. The numbers in the sections below are from the earlier run.
 
 ## Method
 
