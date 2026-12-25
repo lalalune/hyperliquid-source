@@ -1,0 +1,36 @@
+{
+ "builds": {
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "Copies of the participant rows of a fill (0x50a8630, 0x50a8b10)",
+  "issues": "#3912 #3929",
+  "notes": "What the node code shows. Both functions take a slice cursor, step it by one row without an end check and write a deep copy of the row. That is `Cloned<slice::Iter<Row>>::next_unchecked`, which the standard library uses when an array `[Row; 2]` is cloned; each caller calls it twice in a row (for example 0x593a7a0 at 0x593acad and 0x593ad2d). The rows have 288 bytes (0x50a8630) and 296 bytes (0x50a8b10). The two types differ only in the first optional field: a tag and one number, or a tag and a 16-byte pair.\n\nFields of the 288-byte row, in declaration order as the order of the stores shows it (the 296-byte row has every offset after the first field 8 higher):\n\n| Offset | Content |\n| --- | --- |\n| 0xf8 | 20-byte user |\n| 0x00 | optional number |\n| 0xf0 | number |\n| 0x10 | optional number |\n| 0x10c | optional 16 bytes |\n| 0xb8 | optional record: user, number, vector of 32-byte rows |\n| 0x30 | optional record (tag 2 = none): optional fee (user, number) at 0x30, two numbers at 0x90, optional record (user, vector of 32-byte rows, number) at 0x58, three numbers at 0xa0 |\n| 0x20 | optional number |\n\nObserved: offsets, sizes, tests, allocation sizes, order of loads and stores. Inferred: all names, which of the plain words are numbers of which unit, the grouping of the two inner records.\n\nWhat decides the body: the field order of the two records with a vector (in one the vector comes last, in the other the user, the vector, the number), and that the middle record is generic over its first part and that part over its optional record, so that LLVM and not rustc inlines those clones. Payloads whose optional tag is tested are generic types with a derived clone. The layout is the one that rustc gives these declarations; nothing is fixed with `repr(C)`.\n\nAn earlier packet (RE-005-i3912-asset-neighbors) described both functions as copies of the participants of perpetual and spot fills and had bodies of another length.\n\nOwner: action-wire rests on the function inventory only. The callers are order book and exchange code (0x593a7a0, 0x593b2f0, 0x5b02270); no string or panic location in the two functions names a source file.\n\nBuild device: unit count (4; also equal at 8 and 16)."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x50a8630",
+   "build": "main-u4",
+   "symbol": "^_RNvXs6_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtBb_5slice4iter4IterINtNtCs[0-9A-Za-z]+_15order_row_pairs4rows5OrderINtNtBb_6option6OptionINtB1v_3QtyNtB1v_4UnitEEEEENtNtNtB9_6traits18unchecked_iterator17UncheckedIterator14next_uncheckedB1x_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "perpetual participant row clone: <core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::Order<core::option::Option<order_row_pairs::rows::Qty<order_row_pairs::rows::Unit>>>> [stand-in type arguments]"
+  },
+  {
+   "address": "0x50a8b10",
+   "build": "main-u4",
+   "symbol": "^_RNvXs6_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtBb_5slice4iter4IterINtNtCs[0-9A-Za-z]+_15order_row_pairs4rows5OrderINtNtBb_6option6OptionINtB1v_4PairNtB1v_4UnitEEEEENtNtNtB9_6traits18unchecked_iterator17UncheckedIterator14next_uncheckedB1x_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "spot participant row clone: <core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::Order<core::option::Option<order_row_pairs::rows::Pair<order_row_pairs::rows::Unit>>> [stand-in type arguments]"
+  }
+ ]
+}
