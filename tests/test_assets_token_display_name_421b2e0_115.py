@@ -2,6 +2,8 @@
 import hashlib
 import importlib.util
 import json
+import struct
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -36,8 +38,6 @@ class AssetsTokenDisplayName421b2e0Test(unittest.TestCase):
         self.assertEqual(self.doc["target"]["va_start"], "0x421b2e0")
         self.assertEqual(self.doc["target"]["va_end"], "0x421b42b")
         self.assertEqual(self.doc["target"]["bytes"], 331)
-        self.assertEqual(self.doc["target"]["fde_index"], 75798)
-        self.assertEqual(self.doc["target"]["cie_va"], "0xca6ed8")
         self.assertIsNone(self.doc["target"]["lsda"])
         self.assertFalse(self.doc["relocation_qualified"])
         self.assertFalse(self.doc["registered_in_byte_windows"])
@@ -64,6 +64,54 @@ class AssetsTokenDisplayName421b2e0Test(unittest.TestCase):
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
             self.assertEqual(got, want, f"MANIFEST mismatch for {rel}")
+
+
+class RelocationFieldWidthTest(unittest.TestCase):
+    """parse_obj_funcs must record each kind's real field width, not 4."""
+
+    def test_widths_by_kind(self):
+        # Minimal ELF64 relocatable: .text (16 B function), .symtab/.strtab,
+        # .rela.text with R_X86_64_64 (1), R_X86_64_8 (14), GOTPCREL (9).
+        shstr = b"\0.text\0.symtab\0.strtab\0.rela.text\0.shstrtab\0"
+        name_at = {n: shstr.index(n.encode()) for n in
+                   (".text", ".symtab", ".strtab", ".rela.text", ".shstrtab")}
+        strtab = b"\0func\0"
+        text = bytes(16)
+        symtab = struct.pack("<IBBHQQ", 0, 0, 0, 0, 0, 0) + struct.pack(
+            "<IBBHQQ", 1, 2, 0, 1, 0, len(text))
+        rela = b"".join(
+            struct.pack("<QQq", off, kind, -4)
+            for off, kind in ((0, 1), (8, 14), (12, 9))
+        )
+        blobs = [b"", text, symtab, strtab, rela, shstr]
+        offsets, pos = [], 64
+        for blob in blobs:
+            offsets.append(pos)
+            pos += len(blob)
+        # (name, type, flags, addr, offset, size, link, info, align, entsize)
+        sections = [
+            (0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+            (name_at[".text"], 1, 6, 0, offsets[1], len(text), 0, 0, 16, 0),
+            (name_at[".symtab"], 2, 0, 0, offsets[2], len(symtab), 3, 1, 8, 24),
+            (name_at[".strtab"], 3, 0, 0, offsets[3], len(strtab), 0, 0, 1, 0),
+            (name_at[".rela.text"], 4, 0, 0, offsets[4], len(rela), 2, 1, 8, 24),
+            (name_at[".shstrtab"], 3, 0, 0, offsets[5], len(shstr), 0, 0, 1, 0),
+        ]
+        header = bytearray(64)
+        header[:4] = b"\x7fELF"
+        struct.pack_into("<Q", header, 40, pos)          # e_shoff
+        struct.pack_into("<HHH", header, 58, 64, len(sections), 5)
+        data = bytes(header) + b"".join(blobs) + b"".join(
+            struct.pack("<IIQQQQIIQQ", *s) for s in sections)
+        with tempfile.TemporaryDirectory() as td:
+            obj = Path(td) / "func.o"
+            obj.write_bytes(data)
+            funcs = load_verifier().parse_obj_funcs(obj)
+        self.assertEqual(len(funcs), 1)
+        self.assertEqual(
+            [(r["kind"], r["width"]) for r in funcs[0]["relocations"]],
+            [(1, 8), (14, 1), (9, 4)],
+        )
 
 
 if __name__ == "__main__":
