@@ -20,7 +20,7 @@ $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py -
 strict records 823 bytes 222966 raw-equal bytes 203217 controls rejected 1393
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --check differing
-differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 2100
+differing records 1751 replaced 0 bytes 1067615 raw-equal bytes 1015281 controls rejected 4447
 
 $ python3 research/work-items/RE-001-node115-exact-copy-registration/search.py --place strict   (summary line; the moved records are listed in audit.tsv and differing.json)
 strict {'inherited': 368, 'dependency': 377, 'crate-location': 1, 'callers': 68, 'vtable': 6, 'owner-audit': 3}
@@ -123,7 +123,7 @@ strict records 1469 replaced 0 bytes 694567 raw-equal bytes 669221 controls reje
 strict refreshed in place 50 | compiled body no longer in the tree, of these and the replaced 0
 $ python3 search.py --check differing
 differing records 1750 replaced 0 bytes 1065625 raw-equal bytes 1013337 controls rejected 4444
-differing refreshed in place 9 | compiled body no longer in the tree, of these and the replaced 0
+differing refreshed in place 1039 | compiled body no longer in the tree, of these and the replaced 0
 Replays in a clone, script of cbac23ee69 -> this one:
 0x5860570 listed in the other group by the search, --register of both groups: its raw-equal window dropped for a plain
   copy node115-dcopy-5860570 -> window and record unchanged
