@@ -1,0 +1,99 @@
+insert 0x5911890 side=0 px=1 -> key 168 -1
+insert 0x5911890 side=0 px=99 -> key 168 -99
+insert 0x5911890 side=0 px=100 -> key 168 -100
+insert 0x5911890 side=0 px=105 -> key 168 -105
+insert 0x5911890 side=0 px=4611686018427387904 -> key 168 -4611686018427387904
+insert 0x5911890 side=0 px=9223372036854775807 -> key 168 -9223372036854775807
+insert 0x5911890 side=0 px=9223372036854775808 -> panic l1/src/book/level.rs 32 54
+insert 0x5911890 side=0 px=18446744073709551615 -> panic l1/src/book/level.rs 32 54
+insert 0x5911890 side=1 px=1 -> key 200 1
+insert 0x5911890 side=1 px=99 -> key 200 99
+insert 0x5911890 side=1 px=100 -> key 200 100
+insert 0x5911890 side=1 px=105 -> key 200 105
+insert 0x5911890 side=1 px=4611686018427387904 -> key 200 4611686018427387904
+insert 0x5911890 side=1 px=9223372036854775807 -> key 200 9223372036854775807
+insert 0x5911890 side=1 px=9223372036854775808 -> panic l1/src/book/level.rs 32 54
+insert 0x5911890 side=1 px=18446744073709551615 -> panic l1/src/book/level.rs 32 54
+insert 0x5911b30 side=0 px=1 -> key 168 -1
+insert 0x5911b30 side=0 px=99 -> key 168 -99
+insert 0x5911b30 side=0 px=100 -> key 168 -100
+insert 0x5911b30 side=0 px=105 -> key 168 -105
+insert 0x5911b30 side=0 px=4611686018427387904 -> key 168 -4611686018427387904
+insert 0x5911b30 side=0 px=9223372036854775807 -> key 168 -9223372036854775807
+insert 0x5911b30 side=0 px=9223372036854775808 -> panic l1/src/book/level.rs 32 54
+insert 0x5911b30 side=0 px=18446744073709551615 -> panic l1/src/book/level.rs 32 54
+insert 0x5911b30 side=1 px=1 -> key 200 1
+insert 0x5911b30 side=1 px=99 -> key 200 99
+insert 0x5911b30 side=1 px=100 -> key 200 100
+insert 0x5911b30 side=1 px=105 -> key 200 105
+insert 0x5911b30 side=1 px=4611686018427387904 -> key 200 4611686018427387904
+insert 0x5911b30 side=1 px=9223372036854775807 -> key 200 9223372036854775807
+insert 0x5911b30 side=1 px=9223372036854775808 -> panic l1/src/book/level.rs 32 54
+insert 0x5911b30 side=1 px=18446744073709551615 -> panic l1/src/book/level.rs 32 54
+read 00 -> refused Unsigned(0) expected-vtable=0x646c070 0
+read 01 -> ok 1 0
+read 7f -> ok 127 0
+read ff -> ok -1 0
+read e0 -> ok -32 0
+read cc00 -> refused Unsigned(0) expected-vtable=0x646c070 1
+read cc01 -> ok 1 1
+read ccff -> ok 255 1
+read cd0000 -> refused Unsigned(0) expected-vtable=0x646c070 2
+read cdffff -> ok 65535 2
+read ce00000000 -> refused Unsigned(0) expected-vtable=0x646c070 4
+read ceffffffff -> ok 4294967295 4
+read cf0000000000000000 -> refused Unsigned(0) expected-vtable=0x646c070 8
+read cf0000000000000001 -> ok 1 8
+read cf7fffffffffffffff -> ok 9223372036854775807 8
+read cf8000000000000000 -> refused Unsigned(9223372036854775808) expected-vtable=0x646c070 8
+read cfffffffffffffffff -> refused Unsigned(18446744073709551615) expected-vtable=0x646c070 8
+read d000 -> refused Unsigned(0) expected-vtable=0x646c070 1
+read d07f -> ok 127 1
+read d080 -> ok -128 1
+read d0ff -> ok -1 1
+read d10000 -> refused Unsigned(0) expected-vtable=0x646c070 2
+read d18000 -> ok -32768 2
+read d200000000 -> refused Unsigned(0) expected-vtable=0x646c070 4
+read d280000000 -> ok -2147483648 4
+read d30000000000000000 -> refused Unsigned(0) expected-vtable=0x646c070 8
+read d38000000000000000 -> ok -9223372036854775808 8
+read d37fffffffffffffff -> ok 9223372036854775807 8
+read d3ffffffffffffffff -> ok -1 8
+read d3ffff -> eof 2
+read cf01 -> eof 1
+read cc -> eof 0
+read ca3f800000 -> refused visit_f32 4
+read cb3ff0000000000000 -> refused visit_f64 8
+read c0 -> refused visit_unit 0
+read c2 -> refused visit_bool 0
+read c3 -> refused visit_bool 0
+read a161 -> not-a-number 160 0
+read c40161 -> not-a-number 196 0
+read 9101 -> not-a-number 144 0
+read 8101 -> not-a-number 128 0
+best 0x22f6600 bids_105,100,99_/_asks_101,102 -> 105 101
+best 0x22f6600 empty_/_asks_7 -> 0 7
+best 0x22f6600 bids_3_/_empty -> 3 0
+best 0x22f6600 wrapped_ring_head_3_cap_4 -> 50 60
+best 0x22f6600 i64_limits -> 9223372036854775808 9223372036854775807
+best 0x22f6600 -(i64::MAX)_/_1 -> 9223372036854775807 1
+best 0x22f6600 tree_leaf_bids_9,8_/_tree_asks_10,11 -> 9 10
+best 0x22f6600 tree_empty_/_tree_i64::MIN -> 0 9223372036854775808
+best 0x22f6600 zero_key_(not_decodable) -> 0 0
+best 0x22f6370 bids_105,100,99_/_asks_101,102 -> 105 101
+best 0x22f6370 empty_/_asks_7 -> 0 7
+best 0x22f6370 bids_3_/_empty -> 3 0
+best 0x22f6370 wrapped_ring_head_3_cap_4 -> 50 60
+best 0x22f6370 i64_limits -> 9223372036854775808 9223372036854775807
+best 0x22f6370 -(i64::MAX)_/_1 -> 9223372036854775807 1
+best 0x22f6370 tree_leaf_bids_9,8_/_tree_asks_10,11 -> 9 10
+best 0x22f6370 tree_empty_/_tree_i64::MIN -> 0 9223372036854775808
+best 0x22f6370 zero_key_(not_decodable) -> 0 0
+sort 3,-5,-9223372036854775808,9223372036854775807,-1,1,4611686018427387904,-4611686018427387904 -> -9223372036854775808#2 -4611686018427387904#7 -5#1 -1#4 1#5 3#0 4611686018427387904#6 9223372036854775807#3
+sort -100,-105,-99,-101 -> -105#1 -101#3 -100#0 -99#2
+sort 101,100,102,99 -> 99#3 100#1 101#0 102#2
+sort 7,-7,7,-7 -> -7#1 -7#3 7#0 7#2
+control insert side select cmovne->cmove: 12 case lines changed -> rejected
+control sort signed jge->jae: 2 case lines changed -> rejected
+control best magnitude cmovs->cmovns: 5 case lines changed -> rejected
+control read int8 zero test je->jne: 4 case lines changed -> rejected
