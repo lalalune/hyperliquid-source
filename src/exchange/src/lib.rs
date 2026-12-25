@@ -48,6 +48,7 @@ pub mod perp_fill_positions;
 pub mod perp_fill_priority;
 pub mod perp_fill_size;
 mod perp_ledgers;
+pub mod perp_links;
 pub mod perp_match_entry;
 pub mod perp_match_fees;
 pub mod perp_match_size;
