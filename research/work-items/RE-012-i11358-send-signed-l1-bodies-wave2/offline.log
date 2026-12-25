@@ -1,0 +1,49 @@
+# RE-012-i11358-send-signed-l1-bodies-wave2 offline log (8b60edd10f + working tree, 2026-12-25T19:17:33Z)
+# target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (read only, not executed)
+
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies-wave2/check.py
+19 added indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 of the named payload for each; COVERED = 37 = 18 + 19; 38 changed table bytes are each reported once
+
+$ python3 research/work-items/RE-012-i11358-send-signed-l1-bodies/check.py
+18 covered indices: 0x79acd0 returns true and 0x79b290 selects the L1 pad 0x36c5382; 3 FDE starts exact; named.tsv matches its manifest with cases 0 and 3 for each; 36 changed table bytes are each reported once
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- l1_action_body send_signed
+test l1_action_body::tests::a_nonzero_leverage_keeps_the_target_layout ... ok
+test l1_action_body::tests::covered_bodies_and_digests_equal_the_target_rows ... ok
+test l1_action_body::tests::each_bool_of_a_covered_row_is_its_own_field ... ok
+test l1_action_body::tests::uncovered_payloads_stay_unsigned ... ok
+test l1_action_body::tests::user_json_takes_the_target_field_order_and_forms ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 505 filtered out; finished in 0.10s
+test send_signed::tests::a_bad_action_panics_with_the_target_message - should panic ... ok
+test send_signed::tests::action_index_reads_the_tag ... ok
+test send_signed::tests::a_stale_counter_moves_to_the_clock ... ok
+test send_signed::tests::exemption_matches_the_target_table ... ok
+test send_signed::tests::nonces_count_up_inside_the_window ... ok
+test send_signed::tests::other_routes_and_bodies_stop_before_signing ... ok
+test send_signed::tests::own_signer_arms_match_the_target_table ... ok
+test send_signed::tests::signed_requests_recover_to_the_wallet ... ok
+test send_signed::tests::signing_is_deterministic_and_low_s ... ok
+test send_signed::tests::the_window_saturates_at_the_top ... ok
+test send_signed::tests::unit_bodies_and_digests_match_the_named_wire_rows ... ok
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test send_signed_action
+test actions_without_a_reconstructed_signer_or_body_stop_unsigned ... ok
+test covered_l1_payloads_are_signed_and_not_sent ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+test the_wallet_is_loaded_before_the_action_is_read ... ok
+test unit_actions_are_signed_and_not_sent ... ok
+
+# Source mutants (each applied alone to l1_action_body.rs, then restored; lib tests -- l1_action_body)
+# Round 1, before each_bool_of_a_covered_row_is_its_own_field existed:
+== mutant vault-modify-swap: test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.04s
+== mutant sub-transfer-negate: test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.03s
+== mutant aqav2-role-swap: test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.04s
+== mutant trailing-drop-activation: test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.04s
+== mutant create-vault-force-fee: test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.01s
+== mutant bole-op-swap: test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.04s
+# vault-modify-swap survived round 1 (both probe bools are false). Round 2, with the flip test:
+== mutant vault-modify-swap (rerun with flip test):
+thread 'l1_action_body::tests::each_bool_of_a_covered_row_is_its_own_field' (2537140) panicked at src/l1_action_body.rs:493:17:
+assertion `left == right` failed: {"type":"vaultModify","vaultAddress":"0x0000000000000000000000000000000000000000","allowDeposits":true,"alwaysCloseOnWithdraw":false}
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 516 filtered out; finished in 0.03s
+restored: l1_action_body.rs equals the committed source after each mutant (cmp)
