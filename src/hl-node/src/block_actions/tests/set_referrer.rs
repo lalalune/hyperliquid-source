@@ -230,7 +230,8 @@ fn exhausted_quota_leaves_an_unlinked_user_who_can_retry_in_the_next_bucket() {
 #[test]
 fn registration_only_checkpoint_accepts_new_links_and_refuses_corrupt_payment_rows() {
     use crate::ledgers::put;
-    let mut ledgers = with_owner();
+    // The sections before the mark of `cumLedger`, which would follow them.
+    let mut ledgers = Ledgers { coverage: Default::default(), ..with_owner() };
     ledgers.referrals.codes.insert("Key".into(), OWNER);
     let prefix = ledgers.encode();
     let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);

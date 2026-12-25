@@ -93,18 +93,20 @@ fn web_data2_matches_node_115_for_users_without_positions() {
             .filter(|index| *index != "-")
             .map(|index| universe[index.parse::<usize>().unwrap()].name.clone())
             .collect();
-        let zeros = MarginSummaryReply {
-            account_value: "0.0".into(),
+        let balance = cells[14].parse::<i64>().unwrap_or(0) as f64;
+        let usd = |units: f64| info_api::response::wire_amount(units / 1e6).to_string();
+        let summary = MarginSummaryReply {
+            account_value: usd(balance),
             total_ntl_pos: "0.0".into(),
-            total_raw_usd: "0.0".into(),
+            total_raw_usd: usd(balance),
             total_margin_used: "0.0".into(),
         };
         let state = tables.user_state(user);
         let clearinghouse = ClearinghouseStateReply {
-            margin_summary: zeros.clone(),
-            cross_margin_summary: zeros,
+            margin_summary: summary.clone(),
+            cross_margin_summary: summary,
             cross_maintenance_margin_used: "0.0".into(),
-            withdrawable: "0.0".into(),
+            withdrawable: usd(balance.max(0.0)),
             asset_positions: vec![],
             time: state.server_time,
         };
@@ -118,5 +120,5 @@ fn web_data2_matches_node_115_for_users_without_positions() {
         assert_eq!(limit, cells[11].parse::<usize>().unwrap(), "{}", cells[0]);
         rows += 1;
     }
-    assert_eq!(rows, 15);
+    assert_eq!(rows, 19);
 }

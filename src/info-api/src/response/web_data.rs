@@ -333,8 +333,14 @@ impl WebData2Reply {
     }
 
     pub fn to_json(&self) -> String {
+        self.to_json_with(&clearinghouse_state_wire_json(&self.clearinghouse_state))
+    }
+
+    /// The reply around a finished `clearinghouseState` reply. The reader makes that value with
+    /// the function of the request of that name (`0x2b7e257` calls `0x2b91f90`).
+    pub fn to_json_with(&self, clearinghouse_state: &str) -> String {
         let mut out = String::from(r#"{"clearinghouseState":"#);
-        out.push_str(&clearinghouse_state_wire_json(&self.clearinghouse_state));
+        out.push_str(clearinghouse_state);
         out.push_str(r#","leadingVaults":"#);
         out.push_str(&leading_vaults_json(&self.leading_vaults));
         out.push(',');

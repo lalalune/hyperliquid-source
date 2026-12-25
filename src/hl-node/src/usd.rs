@@ -23,6 +23,7 @@ use l1_shared::decimal_scaler::scale_usdc_w1;
 use node115_assets::PerpAsset;
 use node115_quantity_source::{Account, Context, Position, quantity};
 
+use crate::cum_ledger::{Move, Moves};
 use crate::sub_accounts::SubAccounts;
 
 /// The tag words of router arms 40 and 51.
@@ -211,6 +212,7 @@ pub(crate) fn send(
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
     last_sends: &mut BTreeMap<Address, u64>,
+    moves: &mut Moves,
     native_token: Option<usize>,
     (user, unpaid): (Address, bool),
     request: &Send,
@@ -268,6 +270,8 @@ pub(crate) fn send(
     let balance = &mut funding.entry(to).or_default().cross_balance;
     *balance = balance.saturating_add(delta - fee as i64);
     last_sends.insert(user, at);
+    // `0x2bfb753` and `0x2bfb774`.
+    moves.extend([Move::Usd(user, -delta), Move::Usd(to, delta - fee as i64)]);
     Ok(Ok(fee))
 }
 
@@ -347,7 +351,7 @@ mod tests {
 
         fn send_text(&mut self, from: Address, to: &str, amount: &str, time: u64) -> Result<Result<u64, u16>, String> {
             let request = Send { destination: to.into(), amount: amount.into(), time };
-            send(&mut self.house, &self.spot, &mut self.last, self.native, (from, false), &request)
+            send(&mut self.house, &self.spot, &mut self.last, &mut Vec::new(), self.native, (from, false), &request)
         }
 
         fn balance(&self, user: Address) -> Option<i64> {

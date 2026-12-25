@@ -20,6 +20,7 @@ use global_constants::ChainName;
 use node115_staking::{EpochSnapshot, ValidatorEntry};
 use node115_staking::snapshot_publication::{Member, Members, Moment, Snapshot, Store};
 
+use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{put, take};
 
 const TAG_MISSING_EPOCH: u16 = 0x9b;
@@ -244,6 +245,7 @@ pub(crate) fn vote(
     bridge: &mut Bridge2State,
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
+    moves: &mut Moves,
     now: BlockClock,
     signer: Address,
     Request { vote, by_member }: Request,
@@ -283,6 +285,8 @@ pub(crate) fn vote(
     let usd = i64::try_from(usd).expect("a deposit fits");
     let balance = &mut accounts.entry(user).or_default().cross_balance;
     *balance = balance.saturating_add(usd);
+    // `0x2c0129b`
+    moves.push(Move::Usd(user, usd));
     Ok(())
 }
 

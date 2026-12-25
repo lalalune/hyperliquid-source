@@ -56,6 +56,7 @@ use node115_staking::withdrawal_queue::{
     TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
 };
 
+use crate::cum_ledger::{Coverage, Moves};
 use crate::agents::Agents;
 use crate::delegation;
 use crate::epochs::EpochTracker;
@@ -703,7 +704,7 @@ impl Plan {
         let native_token = native_token(&ledgers.spot);
         let has_twaps = !ledgers.twaps.tracker.queue.is_empty() || !ledgers.twaps.tracker.users.is_empty()
             || !ledgers.twaps.meta.is_empty();
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, staking_links, restricted, freeze, disabled_nodes, deployment, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, quote_tokens, referrals, referral_links, claims, coverage, staking_links, restricted, freeze, disabled_nodes, deployment, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -739,6 +740,7 @@ impl Plan {
                 scheduled_cancels,
                 triggers,
                 claims,
+                coverage,
                 staking_links,
                 restricted,
                 events,
@@ -842,6 +844,7 @@ struct State<'a> {
     scheduled_cancels: &'a mut Tracker,
     triggers: &'a TriggerBook,
     claims: &'a mut Claims,
+    coverage: &'a mut Coverage,
     staking_links: &'a mut BTreeMap<Address, node115_staking::link_staking_state::Link>,
     restricted: &'a mut BTreeSet<Address>,
     events: &'a mut Vec<ClaimEvent>,
@@ -864,6 +867,16 @@ struct State<'a> {
     disabled_nodes: &'a mut DisabledNodes,
     chain: ChainName,
     staking: Staking<'a>,
+}
+
+/// Whether `0x3bf61d0` can find a price for a token: only the base of a spot pair has one.
+fn in_pair<'a>(deployment: Option<&'a perp_deploy::Deployment>, books: &'a Books<u32>) -> impl Fn(usize) -> bool + 'a {
+    let market = deployment.and_then(|deployment| deployment.spot_market.as_ref());
+    move |token| match market {
+        Some(market) => market.pairs.tokens.get(token).is_some_and(|row| !row.listed.is_empty()),
+        // Books without the pairs do not say what they trade.
+        None => books.iter().any(|(&asset, _)| asset >= crate::spot_orders::FIRST_SPOT_ASSET),
+    }
 }
 
 struct Staking<'a> {
@@ -1143,7 +1156,8 @@ impl Planned {
         if !state.restricted.is_empty() && !self.step.bypasses_restriction() && state.is_restricted(&signer) {
             return Ok(ActionResult::Rejected(action_dispatch::admission::PRIOR_KEY_REJECT_CODE));
         }
-        Ok(match self.step {
+        let mut moves = Moves::new();
+        let result = match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
             Step::Cancel(rows) => {
@@ -1202,7 +1216,7 @@ impl Planned {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (validators, bridge) = (&mut *state.l1_validators, &mut *state.bridge);
                 let house = &mut dex.clearinghouse;
-                l1_validators::vote(validators, bridge, house, state.staking.spot, clock, signer, request)
+                l1_validators::vote(validators, bridge, house, state.staking.spot, &mut moves, clock, signer, request)
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::WithdrawalVote(request) => {
@@ -1222,7 +1236,7 @@ impl Planned {
                 .vote(state.disabled_nodes, state.l1_validators, state.chain, state.height, signer, choice)
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::SubAccount(request) => {
-                match state.sub_accounts.run(state.venue, state.staking.spot, signer, state.time_ms, &request)? {
+                match state.sub_accounts.run(state.venue, state.staking.spot, &mut moves, signer, state.time_ms, &request)? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
@@ -1246,7 +1260,7 @@ impl Planned {
             }
             Step::Vault(request) => {
                 let spot = &mut *state.staking.spot;
-                match state.vaults.run(state.venue, state.perps, spot, state.chain, signer, state.time_ms, &request)? {
+                match state.vaults.run(state.venue, state.perps, spot, &mut moves, state.chain, signer, state.time_ms, &request)? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::VaultCreated(address),
@@ -1261,7 +1275,7 @@ impl Planned {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (spot, native) = (&*state.staking.spot, state.staking.native_token);
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
-                match usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, (signer, unpaid), &request)? {
+                match usd::send(&mut dex.clearinghouse, spot, state.usd_sends, &mut moves, native, (signer, unpaid), &request)? {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(0) => ActionResult::Applied,
                     Ok(fee) => {
@@ -1273,7 +1287,7 @@ impl Planned {
             }
             Step::Withdraw3 { fee, request } => {
                 let (validators, bridge) = (&mut *state.l1_validators, &mut *state.bridge);
-                withdraw3::run(state.venue, bridge, validators, state.usd_sends, fee, signer, &request)?
+                withdraw3::run(state.venue, bridge, validators, state.usd_sends, &mut moves, fee, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             step @ (Step::PerpDeploy(_) | Step::SpotDeploy(_) | Step::SpotToken(_)) => {
@@ -1320,7 +1334,7 @@ impl Planned {
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
                 // Without a known quote_token_to_status a fee for a new account refuses the block.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
-                let paid = spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, quote, (signer, unpaid), &request)?;
+                let paid = spot_send::send(&dex.clearinghouse, spot, &mut moves, state.token_ids, state.vaults, *native_token, quote, (signer, unpaid), &request)?;
                 if paid == Ok(true) {
                     state.l1_validators.unpaid.remove(&signer);
                 }
@@ -1334,7 +1348,7 @@ impl Planned {
                 // As for `spotSend`: a sender with the unpaid mark pays the fee for a
                 // new account from a quote token, and paying it clears the sender's mark.
                 let quote = state.quote_tokens.as_ref().map(|q| &q.status);
-                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, tables, (*native_token, quote), unpaid, signer, &request)?;
+                let paid = spot_send::sub_account_send(&dex.clearinghouse, spot, &mut moves, tables, (*native_token, quote), unpaid, signer, &request)?;
                 if paid == Ok(true) {
                     let from = if request.is_deposit { signer } else { request.account };
                     state.l1_validators.unpaid.remove(&from);
@@ -1408,11 +1422,19 @@ impl Planned {
                 perp_ledger::place(state.venue, state.perps, signer, state.time_ms, &batch)?
                     .map_or_else(ActionResult::Rejected, ActionResult::Placed)
             }
-        })
+        };
+        state.count(moves);
+        Ok(result)
     }
 }
 
 impl State<'_> {
+    /// Add what an action moved to the `cumLedger` of the users.
+    fn count(&mut self, moves: Moves) {
+        let in_pair = in_pair(self.deployment.as_ref(), self.books);
+        self.coverage.apply(self.claims, self.staking.spot, in_pair, moves);
+    }
+
     /// 0x2a8ab70 follows up to two vault leaders. Only a miss on the
     /// first lookup falls back to the sub-account index at +0x3ca0.
     fn effective_user(&self, user: &Address) -> Address {
@@ -2429,6 +2451,53 @@ mod tests {
         assert_eq!(totals, [Some(800_000_000), Some(100_000_000)]);
         assert_eq!(ledgers.spot.token_fees_collected.get(&0), Some(&100_000_000));
         assert!(!ledgers.l1_validators.unpaid.contains(&OWNER));
+    }
+
+    /// The cents that each action adds to `cumLedger`, through the stored form of the
+    /// state: RE-015-i3921-cum-ledger-writers-115.
+    #[test]
+    fn moves_between_accounts_and_vaults_add_to_cum_ledger() {
+        use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
+        let mut ledgers = traded();
+        let token = |name: &str| SpotTokenSpec { name: name.into(), sz_decimals: 2, wei_decimals: 8 };
+        ledgers.spot.tokens = vec![token("USDC"), token("PURR")];
+        let balance = SpotBalance { total: 1_000_000_000, hold: 0, entry_ntl: 0 };
+        ledgers.spot.user_states.insert(OWNER, [(0, balance), (1, balance)].into());
+        let first = sub_account(0, START);
+        stored(&mut ledgers, OWNER, START, [create("a")]);
+        let cents = |ledgers: &Ledgers, users: [Address; 2]| users.map(|user| ledgers.coverage.cents(&ledgers.claims, &user));
+        // The trades of `traded` moved no money in or out.
+        assert_eq!(cents(&ledgers, [OWNER, first]), [Some(0); 2]);
+
+        // 1.999999 USD is 199 cents, and each transfer is truncated on its own.
+        let funds = [(true, 1_999_999), (true, 1_999_999), (false, 9_999), (false, 1_000_000), (true, 0)];
+        stored(&mut ledgers, OWNER, START + 10, funds.map(|(to, usd)| fund(first, to, usd)));
+        assert_eq!(cents(&ledgers, [OWNER, first]), [Some(-298), Some(298)]);
+
+        let send = |amount: &str| {
+            let (destination, amount) = (crate::engine::format_hex_20(&USER), amount.to_owned());
+            Step::UsdSend(usd::Send { destination, amount, time: START })
+        };
+        assert_eq!(stored(&mut ledgers, OWNER, START + 20, [send("12.345678")]), [APPLIED]);
+        assert_eq!(cents(&ledgers, [OWNER, USER]), [Some(-1_532), Some(1_234)]);
+
+        let spot = |token: &str, amount: &str| {
+            let (token, amount) = (token.to_owned(), amount.to_owned());
+            Step::SubAccountSpotSend(spot_send::SubAccountSend { account: first, is_deposit: true, token, amount })
+        };
+        // A token that no pair trades has no price, and counts as 0.
+        assert_eq!(stored(&mut ledgers, OWNER, START + 30, [spot("USDC", "1.5"), spot("PURR", "2")]), [APPLIED, APPLIED]);
+        assert_eq!(cents(&ledgers, [OWNER, first]), [Some(-1_682), Some(448)]);
+
+        // The leader pays the fee and the deposit out of its balance, but the deposit
+        // adds only to the vault (`0x2c3e27a`, `0x2c3e5a1`, `0x2c3e5be`).
+        let request = create_vault("a name", 200_000_000, Some(10_000_000_000));
+        let fee = ledgers.perps.balances[&OWNER];
+        let result = stored(&mut ledgers, OWNER, START + 40, [Step::Vault(request)]).remove(0);
+        let ActionResult::VaultCreated(vault) = result else { panic!("{result:?}") };
+        let fee = fee - ledgers.perps.balances[&OWNER] - 200_000_000;
+        assert!(fee > 0);
+        assert_eq!(cents(&ledgers, [OWNER, vault]), [Some(-1_682 - fee / 10_000), Some(20_000)]);
     }
 
     /// `subAccounts` lists the rows of the owner, each with the clearinghouseState and

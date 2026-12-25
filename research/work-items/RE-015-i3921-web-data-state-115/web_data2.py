@@ -22,7 +22,8 @@ READER, TAKE, SERVICE, IS_LISTED = 0x2B7D0A0, 0x231D880, 0x29738E0, 0x421A520
 REPLY_TAG = 3                                           # selector index 1 + 2
 LOW, HIGH = 0x64FB000, 0x64FF000                        # .data with the lazily built cells
 H = X.HEAP_BASE
-SPOT, VALUE, NAMES, CHILDREN, CAPPED = (H + 0x50000 + 0x1000 * i for i in range(5))
+SPOT, VALUE, NAMES, CHILDREN, CAPPED, ACCOUNT = (H + 0x50000 + 0x1000 * i for i in range(6))
+FIND_ACCOUNT = 0x4716BE0                                # the account of a user in the map at DEX +0x60
 ORDINARY = 2000
 
 
@@ -71,6 +72,20 @@ class Run(V.Run):
         mem.write(V.EXCH + 0x4638, 8, SPOT)
         mem.write(V.EXCH + 0x4640, 8, 1)
 
+    def account(self, cash):
+        """An account with a balance and no positions, returned by the lookup."""
+        mem = self.m.memory
+        mem.put_bytes(ACCOUNT, struct.pack("<4Q", 0, 8, 0, 0).ljust(0x48, b"\0") + struct.pack("<q", cash).ljust(0x78, b"\0"))
+        self.lookups = 0
+
+        def find(m):
+            require(m.regs[X.RDI] == V.DEXS + 0x60, "the accounts of the DEX")
+            require(m.memory.bytes_at(m.regs[X.RSI], 20) == V.USER, "the user of the request")
+            self.lookups += 1
+            m.regs[X.RAX] = ACCOUNT
+        self.m.calls[FIND_ACCOUNT] = self.m.slots[FIND_ACCOUNT] = find
+        self.m.real = self.m.real - {FIND_ACCOUNT}
+
     def children(self, keys):
         """Turn the modelled vault into a parent: tag 2 and a set of child vaults."""
         mem = self.m.memory
@@ -103,17 +118,22 @@ def cases(img):
            ("vault without children", V.case(vault=("ring", [V.USER])), [], [], []),
            ("vault with one child", V.case(vault=("ring", [V.USER])), [], [], [V.OTHER]),
            ("all-ones user", V.case(user=b"\xff" * 20), [], [], None)]
-    return out + [(f"listed user {i}", V.case(user=u), [], [], None) for i, u in enumerate(listed(img))]
+    out += [(f"listed user {i}", V.case(user=u), [], [], None) for i, u in enumerate(listed(img))]
+    out = [(*row, None) for row in out]
+    return out + [(f"balance {cash}", V.case(**full), [btc, eth], [], None, cash)
+                  for cash in (1, 12_345_678, -5_000_000, (1 << 53) + 1)]
 
 
 def vectors(img, patches=None):
     out = []
-    for name, c, markets, capped, children in cases(img):
+    for name, c, markets, capped, children, cash in cases(img):
         run = Run(img, patches)
         run.state(c)
         run.dex(markets, capped)
         if children is not None:
             run.children(children)
+        if cash is not None:
+            run.account(cash)
         mem = run.m.memory
         mem.put_bytes(VALUE, b"\0" * 0x248)
         run.m.run(READER, {X.RDI: VALUE, X.RSI: V.EXCH, X.RDX: V.USER_AT})
@@ -121,11 +141,12 @@ def vectors(img, patches=None):
         contexts = [mem.read(VALUE + at, 8) for at in (0x198, 0x1A0, 0x1A8, 0x1B0, 0x1B8, 0x1C0)]
         require(contexts == [0, 8, 0, 0, 8, 0], f"context vectors {contexts}")
         require(len(run.limits) == 1, "one order limit")
+        require(cash is None or run.lookups == 2, "0x2b91f90 and 0x446bdd0 look the account up")
         run.heap.live[VALUE] = 0x248                    # the closure boxes the value (0x2a56685)
         status, body = V.W.reply(run, REPLY_TAG, struct.pack("<Q", VALUE))
         rows = "-" if not markets else ",".join(f"{n.decode()}/{t}/{d}" for n, t, d in markets)
         out.append((name, *V.text(c), rows, ",".join(map(str, capped)) or "-",
-                    "-" if children is None else len(children), run.limits[0], status, body))
+                    "-" if children is None else len(children), run.limits[0], status, body, "-" if cash is None else cash))
     return out
 
 
@@ -169,7 +190,7 @@ def main():
         lines.append(f"control {label}: rejected ({how})")
     lines.append(f"{len(vec)} vectors")
     head = ("case\tuser\tclock_ms\tagent\trow\tflags\topt_out\tvaults\tmarkets\tcapped\tchildren\t"
-            "order_limit\tstatus\tbody")
+            "order_limit\tstatus\tbody\tbalance")
     files = {"web_data2.tsv": "\n".join([head] + ["\t".join(map(str, v)) for v in vec]) + "\n",
              "web_data2.txt": "\n".join(lines) + "\n"}
     for name, got in files.items():

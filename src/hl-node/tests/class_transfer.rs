@@ -219,7 +219,7 @@ fn a_send_is_in_the_checkpoint_with_its_time() {
 
     let root = engine.abci_state_root();
     let file = fs::read(engine.persist_checkpoint().unwrap().join("ledgers.bin")).unwrap();
-    assert!(file.ends_with(&(NOW * 1_000).to_le_bytes()));
+    assert!(file.windows(8).any(|bytes| bytes == (NOW * 1_000).to_le_bytes()));
     drop(engine);
     let mut engine = dir.open();
     assert_eq!(engine.abci_state_root(), root);
@@ -342,4 +342,58 @@ fn a_spot_send_to_a_new_account_pays_its_fee_from_a_known_quote_token() {
     assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [3; 12], false), Ok(Err(QuoteRefusal::Text("quote token not allowed"))));
     assert_eq!(engine.enable_quote_token(1, (&[0], 0), &[0, 1], [3; 12], true), Ok(Ok(())));
     assert_eq!(engine.quote_tokens().unwrap().first_enabled, [(1, [2; 12])].into());
+}
+
+/// `webData2` and `webData3` report what each user moved in and out, also after a restart:
+/// RE-015-i3921-cum-ledger-writers-115 and RE-015-i3921-web-data-state-115.
+#[test]
+fn web_data_reports_the_moves_of_a_user() {
+    use std::sync::{Arc, RwLock};
+
+    use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
+
+    const TO: Address = [0x42; 20];
+    let dir = Dir::new("web-data-3");
+    let mut engine = dir.start();
+    {
+        // `meta` needs a built-in margin table.
+        let mut perps = engine.perps_mut();
+        perps.margin_tables.clear();
+        perps.markets[0].margin_table = 5;
+    }
+    let body = send(&TO, "12.345678", NOW);
+    let user = signer(&signed(&body, NOW));
+    engine.perps_mut().balances.extend([(user, 20_000_000), (TO, 0)]);
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), APPLIED);
+    assert_eq!([user, TO, [9; 20]].map(|user| engine.cum_ledger_cents(&user)), [Some(-1_234), Some(1_234), Some(0)]);
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+
+    let server = LocalHttpServer::start(
+        Arc::new(RwLock::new(dir.open())),
+        HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false },
+    )
+    .unwrap();
+    let ask = |body: String| {
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!(reply.status_code, 200, "{body}: {}", reply.body);
+        reply.body
+    };
+    for (user, cum_ledger, cash) in [(user, "-12.34", "7.654322"), (TO, "12.34", "12.345678"), ([9; 20], "0.0", "0.0")] {
+        let user = format_hex_20(&user);
+        let expected = format!(
+            r#"{{"userState":{{"agentAddress":null,"agentValidUntil":null,"cumLedger":"{cum_ledger}","serverTime":{NOW},"isVault":false,"user":"{user}"}},"perpDexStates":[{{"totalVaultEquity":"0.0"}}]}}"#
+        );
+        assert_eq!(ask(format!(r#"{{"type":"webData3","user":"{user}"}}"#)), expected);
+
+        // The two nested values are the replies to their own requests.
+        let state = ask(format!(r#"{{"type":"clearinghouseState","user":"{user}"}}"#));
+        assert!(state.contains(&format!(r#""withdrawable":"{cash}","assetPositions":[]"#)), "{state}");
+        let meta = ask(r#"{"type":"meta"}"#.into());
+        let expected = format!(
+            r#"{{"clearinghouseState":{state},"leadingVaults":[],"totalVaultEquity":"0.0","openOrders":[],"agentAddress":null,"agentValidUntil":null,"cumLedger":"{cum_ledger}","meta":{meta},"assetCtxs":[],"serverTime":{NOW},"isVault":false,"user":"{user}","twapStates":[]}}"#
+        );
+        assert_eq!(ask(format!(r#"{{"type":"webData2","user":"{user}"}}"#)), expected);
+    }
+    server.stop();
 }

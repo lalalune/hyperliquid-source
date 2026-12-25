@@ -234,7 +234,8 @@ fn reducing_and_length_decisions_match_the_outer_entries() {
 
 #[test]
 fn restrictions_must_be_complete_sorted_and_unique_on_restore() {
-    let mut ledgers = with_owner();
+    // The sections before the mark of `cumLedger`, which would follow them.
+    let mut ledgers = Ledgers { coverage: Default::default(), ..with_owner() };
     let old = ledgers.encode();
     let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);
     assert!(decode(&old).unwrap().restricted.is_empty());

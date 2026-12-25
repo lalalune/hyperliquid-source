@@ -2,6 +2,7 @@
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
 mod active_asset_data;
+mod web_data;
 mod block_overrides;
 pub(crate) mod deployed_dexs;
 #[cfg(test)]
@@ -944,7 +945,21 @@ pub(crate) fn handle_info_request(
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
         }
-        // Ungrounded /info variants (including webData2 and webData3)
+        // See RE-015-i3921-cum-ledger-writers-115.
+        InfoRequest::WebData3 { user: User(user) } if !eng.perps().markets.is_empty() && !has_deployed => {
+            match web_data::web_data3(&eng, user) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, reason),
+            }
+        }
+        // See RE-015-i3921-web-data-state-115. A request without a user has no reply.
+        InfoRequest::WebData2 { user: Some(User(user)) } if has_builtin_main_meta(eng.perps()) && !has_deployed => {
+            match web_data::web_data2(&eng, user) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
+        }
+        // Ungrounded /info variants
         // stay on the unsupported path until their backing state is loaded.
         // #115 answers a failed request with 500 (`0x2e3fdeb`, `0x2e4082b`).
         _ => {

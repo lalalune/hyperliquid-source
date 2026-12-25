@@ -373,12 +373,8 @@ fn ungrounded_info_routes_remain_http_500() {
     let engine = Arc::new(RwLock::new(engine));
     let server = start_server(Arc::clone(&engine));
     let send = |body: &str| http_post(server.local_addr(), "/info", body).unwrap();
-    let user = format_hex_20(&[0x07; 20]);
 
-    let ungrounded = [
-        ("webData2", r#"{"type":"webData2"}"#.to_owned()),
-        ("webData3", format!(r#"{{"type":"webData3","user":"{user}"}}"#)),
-    ];
+    let ungrounded = [("webData2", r#"{"type":"webData2"}"#.to_owned())];
     for (name, body) in ungrounded {
         let reply = send(&body);
         assert_eq!(reply.status_code, 500, "{name}: {}", reply.body);

@@ -102,6 +102,12 @@ impl Agents {
         rows.iter().find(|(key, _)| key == agent).map(|(_, owner)| *owner)
     }
 
+    /// The agent of this account that has no name, and its end in milliseconds.
+    pub fn main(&self, owner: &Address) -> Option<(Address, Option<i64>)> {
+        let (_, agent) = self.0.agents.user_to_main_agent.iter().find(|(user, _)| user == owner)?;
+        Some((agent.address, agent.valid_until.and_then(millis).and_then(|ms| ms.try_into().ok())))
+    }
+
     /// The agents of this account that have a name, also if they expired.
     pub fn named(&self, owner: &Address) -> Vec<NamedAgent> {
         let rows = self.0.user_to_extra_agents.iter().find(|(user, _)| user == owner);

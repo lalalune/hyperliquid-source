@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //! Node #115 claimRewards, index 5. See RE-010-i3924-claim-rewards-block.
-use super::{ActionResult, Address, DispatchError, State, node115_date_from_ce_days};
+use super::{ActionResult, Address, DispatchError, State, in_pair, node115_date_from_ce_days};
 use crate::ledgers::{put, take};
 use action_dispatch::checks::TradingState;
 pub use action_dispatch::claim_rewards::ClaimEvent;
@@ -97,6 +97,10 @@ pub(super) fn apply(state: &mut State<'_>, user: Address) -> Result<ActionResult
             })
         })
         .collect::<Vec<_>>();
+    let in_pair = in_pair(state.deployment.as_ref(), state.books);
+    let unpriced = rows.iter().map(|row| row.key as usize).any(|token| {
+        token != 0 && !claims.prices.valuation.contains_key(&token) && in_pair(token)
+    });
     if !rows.is_empty() {
         ledger.rows.insert(user, rows);
     }
@@ -142,6 +146,9 @@ pub(super) fn apply(state: &mut State<'_>, user: Address) -> Result<ActionResult
         Err(DispatchError::Rejected(tag)) => Ok(ActionResult::Rejected(tag)),
         Err(error) => Err(format!("claimRewards: {error:?}")),
         Ok(()) => {
+            if unpriced {
+                state.coverage.unpriced.insert(user);
+            }
             for row in ledger.rows.remove(&user).unwrap_or_default() {
                 if row.pending == 0 {
                     let key = (user, row.key);

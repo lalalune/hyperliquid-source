@@ -159,8 +159,10 @@ fn a_quorum_of_validators_credits_a_deposit() {
     assert_eq!((balance(&mut engine, USER), engine.bridge2_state().bal), (None, 0));
 
     let mut engine = dir.restart(engine);
+    assert_eq!(engine.cum_ledger_cents(&USER), Some(0));
     assert_eq!(run(&mut engine, &[by(2)], NOW).unwrap(), [APPLIED]);
     assert_eq!((balance(&mut engine, USER), engine.bridge2_state().bal), (Some(7_000_000), 7_000_000));
+    assert_eq!(engine.cum_ledger_cents(&USER), Some(700));
     assert!(engine.l1_validators().unpaid.contains(&USER));
 
     // A late vote for the same deposit counts for nothing, and another amount is refused.

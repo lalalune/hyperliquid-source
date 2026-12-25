@@ -10,6 +10,7 @@ use bridge::Bridge2State;
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::withdraw::{self, AccountReader, Gate, Refusal, Withdrawal};
 
+use crate::cum_ledger::{Move, Moves};
 use crate::l1_validators::L1Validators;
 use crate::trades::Venue;
 use crate::usd;
@@ -31,6 +32,7 @@ pub(crate) fn run(
     bridge: &mut Bridge2State,
     validators: &mut L1Validators,
     last_sends: &mut BTreeMap<Address, u64>,
+    moves: &mut Moves,
     fee: u64,
     user: Address,
     Request { destination, amount, time }: &Request,
@@ -61,6 +63,8 @@ pub(crate) fn run(
     bridge.request_withdrawal(user, destination, net, nonce).map_err(|e| format!("{e:?}"))?;
     last_sends.insert(user, nonce);
     validators.unpaid.remove(&user);
+    // `0x2c3f2f1`, the amount with the fee.
+    moves.push(Move::Usd(user, -delta));
     Ok(Ok(()))
 }
 
@@ -88,12 +92,12 @@ mod tests {
                 let text = || crate::engine::format_hex_20(&TO);
                 let mut withdraw = |venue: &mut Venue, last: &mut _, time| {
                     let request = Request { destination: text(), amount: "1".into(), time };
-                    run(venue, &mut bridge, &mut validators, last, 0, USER, &request)
+                    run(venue, &mut bridge, &mut validators, last, &mut Vec::new(), 0, USER, &request)
                 };
                 let send = |venue: &mut Venue, last: &mut _, time| {
                     let house = &mut venue.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
                     let request = usd::Send { destination: text(), amount: "1".into(), time };
-                    usd::send(house, &SpotClearinghouse::default(), last, None, (USER, false), &request)
+                    usd::send(house, &SpotClearinghouse::default(), last, &mut Vec::new(), None, (USER, false), &request)
                 };
                 assert_eq!(withdraw(venue, &mut last, 5), Ok(Ok(())));
                 assert_eq!(send(venue, &mut last, 5), Ok(Err(0x5d)));
@@ -131,7 +135,7 @@ mod tests {
                 assert!(fault.contains("NetOverflow"));
                 let mut withdraw = |destination: &str, amount: &str, time, fee| {
                     let request = Request { destination: destination.into(), amount: amount.into(), time };
-                    run(venue, &mut bridge, &mut validators, &mut last, fee, USER, &request)
+                    run(venue, &mut bridge, &mut validators, &mut last, &mut Vec::new(), fee, USER, &request)
                 };
                 assert_eq!(withdraw(&"x".repeat(101), "1", 5, 0), Ok(Err(0x158)));
                 assert_eq!(withdraw(&to, "1", 5, 0), Ok(Err(0x5d)));

@@ -1231,6 +1231,24 @@ impl NodeEngine {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
+    /// Cents of `cumLedger`, or `None` if a move of this user may be missing.
+    pub fn cum_ledger_cents(&self, user: &[u8; 20]) -> Option<i64> {
+        self.ledgers.coverage.cents(&self.ledgers.claims, user)
+    }
+
+    pub(crate) fn main_agent(&self, user: &[u8; 20]) -> Option<([u8; 20], Option<i64>)> {
+        self.ledgers.agents.main(user)
+    }
+
+    pub(crate) fn has_twaps(&self) -> bool {
+        let twaps = &self.ledgers.twaps;
+        !twaps.tracker.queue.is_empty() || !twaps.tracker.users.is_empty() || !twaps.meta.is_empty()
+    }
+
+    pub(crate) fn is_vault(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.vaults.get(user).is_some()
+    }
+
     /// The vault count that decides whether the vaultSummaries cache is rebuilt.
     pub(crate) fn vault_count(&self) -> usize {
         self.ledgers.vaults.len()

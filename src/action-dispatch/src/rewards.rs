@@ -34,7 +34,7 @@ pub(crate) mod scale;
 /// 0x434f790 with round_up = false, then 0x2bfbab4..0x2bfbb40.
 /// The lookup for token zero is bypassed. The upper bound on the wide
 /// quotient is exclusive and is checked before the ordinary-token cap.
-fn account_value(
+pub fn account_value(
     token: usize,
     name: &str,
     amount: u64,

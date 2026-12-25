@@ -186,7 +186,8 @@ fn fill_pays_a_claim_in_the_same_block_then_the_credit_is_spent() {
 #[test]
 fn claim_suffix_refuses_duplicate_and_empty_claim_history() {
     use crate::ledgers::put;
-    let mut ledger = with_owner();
+    // The sections before the mark of `cumLedger`, which would follow them.
+    let mut ledger = Ledgers { coverage: Default::default(), ..with_owner() };
     ledger.referral_links.terms.bucket_millis = 1000;
     let prefix = ledger.encode();
     let decode = |bytes: &[u8]| Ledgers::decode(ChainName::Testnet, bytes);

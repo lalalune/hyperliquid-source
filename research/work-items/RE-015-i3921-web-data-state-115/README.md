@@ -48,9 +48,11 @@ that have no vaults and no markets: one `perpDexStates` row per DEX.
 
 ## webData2 (`0x2b7d0a0`)
 
-`web_data2.tsv` has 15 runs of the whole function on one DEX. The clearinghouse, meta, spot, vault and
+`web_data2.tsv` has 19 runs of the whole function on one DEX. The clearinghouse, meta, spot, vault and
 capped-market readers run from #115 bytes. Only `0x231d880`, which collects the first N open orders, is
 replaced by a recorder of N.
+In the four runs named `balance` the user has an account with that balance in millionths of a USD. There
+the lookup `0x4716be0` returns the account, and `0x2b91f90` (called at `0x2b7e257`) and `0x446bdd0` read it.
 
 - **`/info` never returns asset contexts.** The reader stores `assetCtxs` (`+0x198`) and `spotAssetCtxs`
   (`+0x1b0`) as empty vectors on its only path to the end. It does so with two markets as well. The
@@ -64,22 +66,14 @@ replaced by a recorder of N.
 ## Rust result
 
 `src/info-api/src/response/web_data.rs`: `WebUserTables::user_state`, `WebData2Reply::new` and
-`web_data2_open_order_limit`. `src/info-api/tests/web_data_state_115.rs` compares 64 and 15 bodies and
-the 15 order limits.
+`web_data2_open_order_limit`. `src/info-api/tests/web_data_state_115.rs` compares 64 and 19 bodies and
+the 19 order limits.
 
-## Why hl-node still answers 500
+## What hl-node answers
 
-`hl-node` does not keep `cumLedger`. A reply with a made-up 0 would be wrong for every user who
-deposited or moved funds, so the server is not changed. What an accumulator has to cover: a search for
-stores to row `+0x10` after a call to one of the row lookups found these function pairs. It is a lead,
-not a complete census.
-
-`0x54e2920`/`0x54e3030`, `0x54e3740`/`0x54e3f00`, `0x54e5f90`/`0x54e6250` (spot transfer),
-`0x54ece10`/`0x54ed5f0`, `0x54ee070`/`0x54ee690` (deposit credit), `0x54eeea0`/`0x54ef0b0` (sent),
-`0x54ef2c0`/`0x54ef7b0` (token deduction), `0x54efca0`/`0x54f1270`, `0x5594110`/`0x559d4c0`,
-`0x5594f60`/`0x55988f0` (vault moves), `0x559ac10`/`0x559e900` (vault creation).
-
-The capped-market set is also not served by `hl-node` (`perpsAtOpenInterestCap` answers 500).
+`hl-node` counts `cumLedger` since [RE-015-i3921-cum-ledger-writers-115](../RE-015-i3921-cum-ledger-writers-115/README.md),
+which lists its writers, and `src/hl-node/src/http_server/web_data.rs` makes both replies. A user outside the
+scope of this packet still gets 500, and so does `webData2` without a user.
 
 ## Controls
 

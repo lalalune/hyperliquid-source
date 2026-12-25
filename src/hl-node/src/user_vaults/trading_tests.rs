@@ -93,7 +93,7 @@ impl World {
     fn act(&mut self, user: Address, request: &Request) -> Result<Option<Address>, u16> {
         let (vaults, spot, now) = (&mut self.vaults, &mut self.spot, self.now);
         let run = |venue: &mut Venue, perps: &PerpLedger, _: &mut Books<u32>| {
-            vaults.run(venue, perps, spot, ChainName::Local, user, now, request)
+            vaults.run(venue, perps, spot, &mut Vec::new(), ChainName::Local, user, now, request)
         };
         self.perps.with_exchange(&mut self.books, run).unwrap()
     }
