@@ -45,6 +45,30 @@ EXPECTED_NAMES = {
     "zero_realloc": 0x440bf4,
 }
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+
+ALLOWED_LINE_RES = (
+    re.compile(r"^$"),
+    re.compile(r"^\S.*:\s+file format elf64-x86-64$"),
+    re.compile(r"^Disassembly of section \S+:$"),
+    re.compile(r"^[0-9a-f]+ <[^>]+>:$"),
+    re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$"),
+)
+
+
+def _count_strict(lines, where):
+    count = 0
+    for number, line in enumerate(lines, 1):
+        text = line.rstrip("\n")
+        if STRICT_RE.match(text):
+            count += 1
+        elif not any(pattern.match(text) for pattern in ALLOWED_LINE_RES):
+            raise ValueError(
+                "%s:%d: malformed objdump exhibit line: %r"
+                % (where, number, text))
+    return count
+
+def strict_lines(lines):
+    return _count_strict(lines, "exhibit")
 SKIP_KEYS = ("census", "cited", "cited_only_not_claimed", "survey",
              "callers", "largest_caller_fde")
 
@@ -155,7 +179,7 @@ def main():
         check(raw == data[hs - 0x1000:he - 0x1000], "%s .hex equals binary slice" % name)
         check(len(raw) == he - hs, "%s length == FDE size" % name)
         txt = open(os.path.join(packet_dir, name + ".objdump.txt")).read().splitlines()
-        strict = sum(1 for l in txt if STRICT_RE.match(l))
+        strict = strict_lines(txt)
         check(strict == exhibits[name]["strict"], "%s strict recount %d" % (name, strict))
         check(exhibits[name]["bytes"] == he - hs, "%s records bytes" % name)
     check(rec["totals"]["bytes"] == 1194, "total bytes 1194")
