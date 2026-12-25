@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
+from x86_115 import fdiv, sse_arith  # noqa: E402
 
 BINARY = ROOT / "artifacts" / "node" / "115" / "hl-node"
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
