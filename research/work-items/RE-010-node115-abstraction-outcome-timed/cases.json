@@ -1,0 +1,56 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "The account wrapper of an outcome split for the two other state layouts (0x558d4c0, 0x5592650)",
+  "issues": "#3920, #3919, #3929",
+  "notes": "Both functions are the wrapper of packet RE-010-node115-abstraction-outcome (0x2c39080) with more code inlined. They are two instances of one source: in the state of 0x5592650 every field used from +0x7c0 on lies 0xb70 bytes higher than in that of 0x558d4c0, the fields up to +0x7b9 lie at the same offsets (table of DEX states at +0x1330 instead of +0x7c0, accounts at +0x14d8 instead of +0x968, switch at +0x4e1f instead of +0x42af).\n\nWhat the node code shows beyond 0x2c39080:\n\n1. The account row comes from a lookup in the map at +0x968; a missing row is replaced by a shared static that is initialised on first use. The class byte is at +0x3c.\n2. The rate check is inlined: entry of the user in the map at +0x9b0, then two calls of 0x420bdc0 on the counters at +0 and +0x18 of the entry with the 12-byte time at +0x60 of the state and the limits at +0x728 to +0x740. Both are always called. If neither admits the action, the result is error tag 0x186. Otherwise the counters at +0x30 of the entry and +0xaa8 of the state are incremented, saturating.\n3. The rest (depth counter, request, plan, settlement, moves of the collateral) is the same as in 0x2c39080.\n\nInferred: all names, the reading of the two layouts as two instances of a generic state, and the owner (dex-registry, as in the work list; the callers were not examined here).\n\nWhat decided the match: the source of 0x2c39080 with (a) a user type of its own instead of a bare array, since the compiler otherwise shares one copy between two uses, and (b) the place of the asset computed by a function that the MIR inliner leaves alone. When it is inlined early, the compiler threads its branch through the choice of the collateral token.\n\nBuild devices: 16 codegen units, modules with weight, `#[inline(never)]` stand-ins for the callees (only their signatures are modelled), size checks that fold away in `place_of` (the `pad!` macro) so that only LLVM inlines it, a const parameter for the space between the two layouts, extra calls with varied arguments. The base of the harness is the account-mode harness of RE-007-node115-account-mode-index-wrappers of another lane (not on main). Compiled, never run."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_11split_state5stateNtB2_8Accounts3get(\\.llvm\\.\\d+)?$": "0x4ef4480",
+  "^_ZN4base7DEFAULT17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fd9b0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11split_state5stateNtB4_8Counters5entry(\\.llvm\\.\\d+)?$": "0x4ef46d0",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_11split_state5stateNtB5_5Entry10or_default(\\.llvm\\.\\d+)?$": "0x582c0a0",
+  "^_ZN4base13PeriodCounter6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x420bdc0",
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_11split_state5stateINtB5_5StateKj0_E7prepareB7_(\\.llvm\\.\\d+)?$": "0x5588d90",
+  "^_ZN4base8Outcomes7request17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c00da0",
+  "^_ZN4base8Outcomes10split_plan17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c025e0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_11split_state7outcome5applyKj0_EB4_(\\.llvm\\.\\d+)?$": "0x555ad20",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_11split_state5stateINtB5_5StateKj0_E7refreshB7_(\\.llvm\\.\\d+)?$": "0x5588670",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_11split_state5stateINtB5_5StateKj0_E6updateB7_(\\.llvm\\.\\d+)?$": "0x5580d10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_11split_state(\\.llvm\\.\\d+)?$": "0x5630000",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_ZN6lookup2at17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RINvNtCs[0-9A-Za-z]+_11split_state7outcome6settleKj0_EB4_(\\.llvm\\.\\d+)?$": "0x57a44a0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_11split_state5stateINtB5_5StateKjb70_E7prepareB7_(\\.llvm\\.\\d+)?$": "0x5588f30",
+  "^_RINvNtCs[0-9A-Za-z]+_11split_state7outcome5applyKjb70_EB4_(\\.llvm\\.\\d+)?$": "0x555bee0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_11split_state5stateINtB5_5StateKjb70_E7refreshB7_(\\.llvm\\.\\d+)?$": "0x55883a0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_11split_state5stateINtB5_5StateKjb70_E6updateB7_(\\.llvm\\.\\d+)?$": "0x55806e0",
+  "^_RINvNtCs[0-9A-Za-z]+_11split_state7outcome6settleKjb70_EB4_(\\.llvm\\.\\d+)?$": "0x57a4430"
+ },
+ "cases": [
+  {
+   "address": "0x558d4c0",
+   "build": "main-u16",
+   "symbol": "^_RINvMs_NtCs[0-9A-Za-z]+_11split_state11abstractionINtNtB7_5state5StateKj0_E16with_abstractionINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_4base6StatusENCNvB2_13split_outcome0EB7_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "with_abstraction for an outcome split, rate check inlined, compact state layout: account class with a shared default, flag gates, two-period limit, DEX collateral moves around request 0x3c00da0, plan 0x3c025e0 and settle"
+  },
+  {
+   "address": "0x5592650",
+   "build": "main-u16",
+   "symbol": "^_RINvMs_NtCs[0-9A-Za-z]+_11split_state11abstractionINtNtB7_5state5StateKjb70_E16with_abstractionINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_4base6StatusENCNvB2_13split_outcome0EB7_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "with_abstraction for an outcome split, rate check inlined, extended state layout: account class with a shared default, flag gates, two-period limit, DEX collateral moves around request 0x3c00da0, plan 0x3c025e0 and settle"
+  }
+ ]
+}
