@@ -467,8 +467,10 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
         if two == 0xA3:
+            # 0F A3 is BT (copy bit to CF, destination unchanged);
+            # BTR is 0F B3.
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish("bt", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1071,7 +1073,22 @@ class Machine:
             else:  # flags stay; a 32-bit register's upper half clears
                 self.put(row.a, width, self.get(row.a, width))
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            if row.a[0] == "m" and row.b[0] == "r":
+                # Memory destination with a register index: the index
+                # is a signed bit offset from the base address, not
+                # masked to the operand width (register destinations
+                # and the immediate form do mask).
+                raw = self.get(row.b, width)
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+            else:
+                bit = (row.b[1] if row.b[0] == "i"
+                       else self.get(row.b, width)) & (8 * width - 1)
+                self.cf = bool(self.get(row.a, width) >> bit & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
