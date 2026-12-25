@@ -1,0 +1,11 @@
+[package]
+name = "cons_unjail"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+cons_unjail_ext = { path = "../ext" }
+jem_abi = { path = "../../../RE-002-node115-deps-wave-join/jem" }
+chrono = { version = "=0.4.38", default-features = false }
