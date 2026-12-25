@@ -47,7 +47,7 @@ It checks each listed body against the binary and refuses a moved address. After
 ## Limitations
 
 - One build per variant. Equal masked bodies can belong to different functions, and the count includes generic code.
-- The profile still sets `codegen-units = 16`, which #115 did not (`RE-002-i11391-unset-codegen-units`). The numbers change without it.
+- These three builds used `codegen-units = 16`, which #115 did not (`RE-002-i11391-unset-codegen-units`). The numbers change without it.
 - Machine code of the build scripts and proc macros was not compared.
 
 Next step: set const-hex 1.14.1 in the two action crates and renew the 51 lock files in one change, after `codegen-units` is removed.

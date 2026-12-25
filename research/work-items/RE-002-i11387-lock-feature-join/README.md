@@ -14,22 +14,29 @@
 A crate that #115 surely contains also builds its required dependencies, with at least the features it asks for
 (`on`). A feature is ruled out (`off`) if it would ask a dependency for something outside the feature list that a
 `TypeId` constant proves. `bounds.py` repeats both rules until nothing changes. A row with several candidate
-releases adds only what all of them share. `witnesses.json` adds 13 features that other packets read from #115.
+releases adds only what all of them share. `witnesses.json` adds 23 features that other packets read from #115, and
+`RE-002-i11387-cfg-gate-features` adds the 54 that source gates prove.
 Seven of them rest on function order: `RE-002-i11391-unset-codegen-units` and `RE-002-i11391-unset-second-set`;
-the second is in PR #19913 and was not on `main` when this was written.
+`asm-keccak` of alloy-primitives rests on the call evidence of `RE-002-i11387-missing-row-parents`,
+and nine features of revm-context on the `CfgEnv` offsets of `RE-002-i11389-revm-optional-cfg` (its `cfgflags.py` was run again).
 
-`manifests.json` holds the dependency and feature tables of 2,602 releases, from package archives and the crates.io
-index files cached on the project machines. Nothing was downloaded. 91 releases are absent.
+`manifests.json` holds the dependency and feature tables of 2,442 releases, from package archives and the crates.io
+index files cached on the project machines. Nothing was downloaded. 75 releases are absent. For 41 of them `neighbours` names the
+nearest cached releases, below and above where there are both. What both ask for is taken to hold for the absent release, with only
+the compatible range of each requirement. The 11 rows that use this have `from_neighbours` in `join.json`; it is an inference.
 
 ## Result 1: features of the 131 rows (`join.json`, `node_rows`)
 
 | State | Rows | Meaning |
 | --- | ---: | --- |
-| `typeid` | 31 | full list proven by a `TypeId` constant |
-| `closed` | 6 | every declared feature is on or off: crossbeam-deque, httparse, log-mdc, mime, rmp-serde, threadpool |
-| `bounded` | 78 | 118 features on, 24 off, 562 open |
-| `no_manifest` | 12 | a candidate release has no cached manifest |
-| `several_ranges` | 4 | the candidates span incompatible ranges: axum-extra, curve25519-dalek-ng, jsonrpsee-core, jsonrpsee-types |
+| `typeid` | 58 | full list proven by a `TypeId` constant |
+| `closed` | 4 | every declared feature is on or off: log-mdc, num_cpus, rmp-serde, threadpool |
+| `bounded` | 67 | 115 features on, 43 off, 493 open |
+| `several_ranges` | 2 | the candidates span incompatible ranges: axum-extra, curve25519-dalek-ng |
+
+The `TypeId` rows include the builds of `RE-002-i11389-typeid-http-stack` and the second step of
+`RE-002-i11387-typeid-version-rows`. They test this packet: 27 of the rows had
+only bounds here before. All of their 42 features on and 7 off agree with the proven lists.
 
 No requirement contradicts the version table. One row can shrink: const-oid is 0.9.2 to 0.9.6, because der 0.7
 needs `^0.9.2`. The table is not changed for it here.
@@ -38,10 +45,10 @@ needs `^0.9.2`. The table is not changed for it here.
 
 | Verdict | Packages |
 | --- | ---: |
-| `agrees`: the one release #115 can have | 32 |
-| `compatible`: in the range that #115 allows | 12 |
-| `must_change`: linked, another release is proven | 10 |
-| `unknown`: linked, no evidence names a release | 10 |
+| `agrees`: the one release #115 can have | 36 |
+| `compatible`: in the range that #115 allows | 5 |
+| `must_change`: linked, another release is proven | 15 |
+| `unknown`: linked, no evidence names a release | 8 |
 | `agrees_host`, build time only | 5 |
 | `must_change_host`, build time only | 10 |
 | `unknown_host`, build time only | 16 |
@@ -50,11 +57,16 @@ needs `^0.9.2`. The table is not changed for it here.
 | --- | --- | --- |
 | bitflags | 2.13.2 | 2.13.1 |
 | const-hex | 1.20.0 | 1.14.0 or 1.14.1 |
+| futures-task | 0.3.34 | 0.3.31 |
 | getrandom | 0.2.17 | 0.2.15 |
 | libc | 0.2.191 | 0.2.186 |
+| log | 0.4.35 | 0.4.22 |
+| memchr | 2.8.2 | 2.7.4 |
 | mio | 1.2.5 | 1.2.2 |
 | openssl, openssl-sys | 0.10.73, 0.9.109 | 0.10.72, 0.9.107 |
 | pin-project-lite | 0.2.19 | 0.2.14 |
+| pin-utils | 0.1.1 | 0.1.0 |
+| serde_json | 1.0.152 | 1.0.151 |
 | socket2 | 0.6.5 | 0.6.4 |
 | twox-hash | 2.1.5 | 2.1.3 |
 
@@ -66,19 +78,18 @@ their builds into the metadata of the crates that use them, so `TypeId` constant
 they also change machine code is not tested. For this reason **no package is sorted as "cannot matter"**: every
 package of the lock is built for Linux x86-64, and none of the 16 `unknown_host` packages is shown to be harmless.
 
-Unknown (linked): cpufeatures 0.3.1 (#115 has 0.2.x), libz-sys, lz4-sys, openssl-probe, rustc-hash 2.1.1, snap,
-strum, tracing, zerocopy, zstd-sys. Some come from first-party code, which this method cannot see.
+Unknown (linked): cpufeatures 0.3.1 (#115 has 0.2.x), libz-sys, lz4-sys, rustc-hash 2.1.1, snap, strum, zerocopy, zstd-sys. Some come from first-party code, which this method cannot see.
 
-Of the ten conflicts that `check_lock.py` reports, five are must-change entries (const-hex, mio, openssl,
-openssl-sys, socket2). The other five are not wrong pins: #115 has a further release of a crate
+Of the twelve conflicts that `check_lock.py` reports, seven are must-change entries (const-hex, memchr, mio, openssl,
+openssl-sys, serde_json, socket2). The other five are not wrong pins: #115 has a further release of a crate
 that the lock holds once (secp256k1 0.30 and 0.31, secp256k1-sys 0.11, socket2 0.4.10 and 0.5.7).
 
-95 table rows are absent from the lock. For 58 a known crate of #115 needs them (`needed_by`). For 37 none
+95 table rows are absent from the lock. For 67 a known crate of #115 needs them (`needed_by`). For 28 none
 does, so first-party code or a crate that is not in the table must bring them (sorted in `RE-002-i11387-missing-row-parents`).
 
 ## Result 3: features the lock lacks
 
-`features_missing` lists features that are certain in #115 and off in hl-node, for example serde_json
+`features_missing` lists features that are certain in #115 and off in hl-node, for 14 linked packages, for example serde_json
 `preserve_order`, bytes `serde`, serde `rc`, smallvec `const_generics`, `const_new`, `serde` and `union`, tokio
 `full`, chrono `clock`, once_cell `critical-section` and `portable-atomic`. twox-hash has `xxhash3_64` and `xxhash64`
 in hl-node, and #115 does not. `preserve_order` changes the map type of `serde_json::Value`, and `union` the layout of
@@ -102,9 +113,10 @@ python3 -m unittest tests.test_i11387_lock_feature_join
 After a change of `src/hl-node/Cargo.lock`: `join.py --record` (cargo 1.95.0, offline), then `join.py`.
 `extract.py` rebuilds `manifests.json` and needs the package caches of the project machines.
 
-Controls: the feature lists of 40 proven crates are hidden, one at a time and all together, and derived again from
-the other crates and the features read from the binary: 74 and 68 features, none wrong. Each of the 74 is then
-removed from its proven list, and each removal is reported.
+Controls: the feature lists of 85 proven crates are hidden, one at a time and all together, and derived again from
+the other crates and the features read from the binary: 146 and 134 features, none wrong. Each of the 146 is then
+removed from its proven list, and each removal is reported. The neighbour rule is tested on every cached release that has cached
+neighbours: in 11 of 19,062 cases the release lacks something that both neighbours share.
 
 ## Limitations
 
@@ -112,4 +124,5 @@ removed from its proven list, and each removal is reported.
 - A patched package under a known version would not be seen.
 - `join.json` belongs to the lock with the SHA-256 in `hl-node-graph.tsv`; `join.py --check` says if it moved on.
 
-Next step: const-hex 1.14.1, as described in `RE-002-i11387-cfg-if-const-hex-builds`. The other nine linked releases first need a download.
+Next step: the linked releases that the project machines hold (futures-task 0.3.31, pin-utils 0.1.0, serde_json 1.0.151, and const-hex
+1.14.1, for which see `RE-002-i11387-cfg-if-const-hex-builds`). The other eleven first need a download.
