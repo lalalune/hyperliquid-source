@@ -48,7 +48,7 @@ pub struct SubAccount {
 
 /// The rows of each owner, in the order of their creation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct SubAccounts(BTreeMap<Address, Vec<SubAccount>>);
+pub struct SubAccounts(pub(crate) BTreeMap<Address, Vec<SubAccount>>);
 
 /// What the actions change. An error of one is a #115 tag.
 #[derive(Debug, PartialEq)]

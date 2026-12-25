@@ -55,6 +55,7 @@ use crate::schedule_cancel::{self, Tracker};
 use crate::trades::{ReferralLinks, Trading};
 use crate::spot_send::TokenIds;
 use crate::staking_rewards;
+use crate::state_start::Started;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
 use crate::multi_sig_users::MultiSigUsers;
@@ -159,6 +160,8 @@ pub(crate) struct Ledgers {
     pub outcomes: Option<Outcomes>,
     /// When stakers get rewards, and what is left to pay them.
     pub rewards: RewardCycle,
+    /// Set if the state came from a #115 state file, of which this has a part.
+    pub started: Option<Started>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -486,6 +489,7 @@ impl Ledgers {
             l1_votes: None,
             outcomes: None,
             rewards: RewardCycle::default(),
+            started: None,
         }
     }
 
@@ -641,8 +645,9 @@ impl Ledgers {
         let outcomes = Outcomes::encode(self.outcomes.as_ref());
         // No file at all is the state before the first block, which counts every move.
         let rewards = staking_rewards::encode(&self.rewards);
-        if !sections.iter().chain([&outcomes, &rewards]).all(zeros) {
-            sections.extend([self.coverage.encode(), outcomes, rewards]);
+        let started = Started::encode(self.started.as_ref());
+        if !sections.iter().chain([&outcomes, &rewards, &started]).all(zeros) {
+            sections.extend([self.coverage.encode(), outcomes, rewards, started]);
         }
         while sections.last().is_some_and(zeros) {
             sections.pop();
@@ -885,6 +890,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.rewards = staking_rewards::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.started = Started::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {

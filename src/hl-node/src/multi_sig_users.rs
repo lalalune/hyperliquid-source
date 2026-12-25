@@ -41,7 +41,7 @@ pub struct Signers {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct MultiSigUsers(BTreeMap<Address, Signers>);
+pub struct MultiSigUsers(pub(crate) BTreeMap<Address, Signers>);
 
 /// The text of the action, read as `0x2c08f00` does.
 pub(crate) fn parse(signers: &str) -> Result<Option<MultiSigSigners>, u16> {

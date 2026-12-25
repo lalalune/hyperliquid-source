@@ -2621,6 +2621,12 @@ impl NodeEngine {
 
         let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
             .map_err(EngineError::BlockActions)?;
+        if self.ledgers.started.is_some() {
+            plan.as_ref()
+                .ok_or_else(|| "opaque bytes on the state of a state file".to_owned())
+                .and_then(|plan| plan.check_started(&self.ledgers))
+                .map_err(EngineError::BlockActions)?;
+        }
         let mut reward_claims = Vec::new();
         let action_results = match plan {
             Some(plan) => {
@@ -2704,6 +2710,34 @@ impl NodeEngine {
         self.abci_state.hardfork_height = self.ledgers.freeze.height;
         self.commit_store = TwoChainCommitStore::new(round, round);
         self.commit_store.zero_hash_round = round;
+        Ok(())
+    }
+
+    /// What the state remembers of the #115 state file that it came from.
+    pub(crate) fn started(&self) -> Option<&crate::state_start::Started> {
+        self.ledgers.started.as_ref()
+    }
+
+    pub(crate) fn ledgers(&self) -> &Ledgers {
+        &self.ledgers
+    }
+
+    pub(crate) fn has_no_state(&self) -> bool {
+        self.latest_height() == 0
+            && self.latest_round() == 0
+            && self.restored_from_checkpoint.is_none()
+            && self.ledgers.encode().is_empty()
+    }
+
+    /// Take the ledgers of a state file (`state_start`) in place of an empty state.
+    pub(crate) fn begin_from_state(&mut self, ledgers: Ledgers, height: u64, round: u64) -> Result<(), EngineError> {
+        assert!(self.has_no_state());
+        self.abci_state = new_abci_state(self.db_home.checkpoint_subdir(), height, round);
+        self.abci_state.hardfork_height = ledgers.freeze.height;
+        self.state_time = (height, 0);
+        self.commit_store = TwoChainCommitStore::new(round, round);
+        self.ledgers = ledgers;
+        self.refresh_state_root();
         Ok(())
     }
 
