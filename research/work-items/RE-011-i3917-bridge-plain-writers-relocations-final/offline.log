@@ -1,0 +1,40 @@
+$ python3 -B research/work-items/RE-011-i3917-bridge-plain-writers-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 12,
+ "bytes": 7288,
+ "raw_equal_windows": 12,
+ "raw_equal_bytes": 7288,
+ "fields": 149,
+ "placed": 149,
+ "predicted_independently": 0,
+ "read_from_115": 149,
+ "left_open": {},
+ "by_rule": {
+  "read": 149
+ },
+ "read_fields_also_checked_by": {
+  "nothing else": 142,
+  "peer": 7
+ },
+ "by_type": {
+  "GOTPCREL": 6,
+  "PC32": 47,
+  "PLT32": 96
+ },
+ "by_destination": {
+  ".rodata": 47,
+  "function": 96,
+  "got function": 6
+ },
+ "fields_with_addend_other_than_-4": 0
+}
+exit 0
+$ python3 -B research/work-items/RE-011-i3917-bridge-plain-writers-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 12,
+ "flipped code byte refused": 12,
+ "moved destination refused (function)": 25,
+ "wrong relocation type refused": 26,
+ "shifted field offset refused": 26
+}
+exit 0

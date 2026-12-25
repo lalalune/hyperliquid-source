@@ -102,7 +102,13 @@ def collect(packets):
         if '--write' in flags:
             raise SystemExit('refusing --write')
         objs, keep = WORK / 'objs' / packet, WORK / 'keep'
-        if objs.exists() and any(objs.iterdir()):
+        # The cache key is the whole packets.txt line, not the packet name
+        # alone: editing a packet's script or flags must recollect, or the
+        # ledger keeps comparing objects the old command compiled.
+        key_file = WORK / 'objs' / (packet + '.key')
+        key = '\0'.join([script, *flags])
+        if objs.exists() and any(objs.iterdir()) and key_file.exists() \
+                and key_file.read_text() == key:
             continue
         shutil.rmtree(objs, ignore_errors=True)
         shutil.rmtree(keep, ignore_errors=True)
@@ -123,6 +129,8 @@ def collect(packets):
                 (objs / ('%d-%s' % (n, path.name))).write_bytes(blob)
         for d in dirs:
             shutil.rmtree(d, ignore_errors=True)
+        key_file.parent.mkdir(parents=True, exist_ok=True)
+        key_file.write_text(key)
         print(packet, 'verify exit', rc, 'objects', n, flush=True)
 
 

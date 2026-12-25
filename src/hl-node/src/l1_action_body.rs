@@ -21,9 +21,9 @@ pub fn encode(action: &r::Action) -> Option<Vec<u8>> {
 }
 
 /// Indices (into the 92-entry tables) of the payloads `encode` covers.
-pub const COVERED: [usize; 37] = [
-    2, 3, 4, 6, 7, 12, 14, 15, 18, 19, 22, 26, 28, 31, 32, 33, 35, 36, 37, 38, 39, 42, 43, 44, 55, 64, 65, 66, 74, 78,
-    79, 80, 81, 82, 84, 89, 91,
+pub const COVERED: [usize; 52] = [
+    2, 3, 4, 6, 7, 12, 13, 14, 15, 18, 19, 22, 23, 26, 28, 31, 32, 33, 35, 36, 37, 38, 39, 41, 42, 43, 44, 45, 47, 55,
+    56, 57, 58, 59, 64, 65, 66, 70, 71, 74, 78, 79, 80, 81, 82, 83, 84, 86, 87, 88, 89, 91,
 ];
 
 fn convert(action: &r::Action) -> Option<w::Action> {
@@ -156,12 +156,7 @@ fn convert(action: &r::Action) -> Option<w::Action> {
             spot_cross_base_rate: text(&a.spot_cross_base_rate),
         }),
         A::Bole(a) => w::Action::Bole(p::BoleAction {
-            operation: match a.operation {
-                r::types::BoleOperation::Borrow => w::types::BoleOperation::Borrow,
-                r::types::BoleOperation::Supply => w::types::BoleOperation::Supply,
-                r::types::BoleOperation::Repay => w::types::BoleOperation::Repay,
-                r::types::BoleOperation::Withdraw => w::types::BoleOperation::Withdraw,
-            },
+            operation: bole_operation(&a.operation),
             token: nonce(&a.token),
             amount: a.amount.as_ref().map(text),
         }),
@@ -207,8 +202,135 @@ fn convert(action: &r::Action) -> Option<w::Action> {
             activation_px: a.activation_px.as_ref().map(text),
         }),
         A::CDeposit2(a) => w::Action::CDeposit2(p::CDepositAction2 { wei: units(&a.wei) }),
+        A::NetChildVaultPositions(a) => w::Action::NetChildVaultPositions(p::NetChildVaultPositionsAction {
+            child_vault_addresses: a.child_vault_addresses.iter().map(address).collect(),
+            assets: w::unvalidated::UnvalidatedCollection(a.assets.0.iter().map(asset).collect()),
+        }),
+        A::ValidatorL1Status(a) => {
+            w::Action::ValidatorL1Status(p::ValidatorL1StatusAction { v: a.v.as_ref().map(address) })
+        }
+        A::ValidatorSignWithdrawal(a) => w::Action::ValidatorSignWithdrawal(p::ValidatorSignWithdrawalAction {
+            user: address(&a.user),
+            destination: address(&a.destination),
+            usd: units(&a.usd),
+            nonce: nonce(&a.nonce),
+            signature: signature(&a.signature),
+        }),
+        A::VoteEthDeposit(a) => w::Action::VoteEthDeposit(vote_eth_deposit(a)),
+        A::VoteEthFinalizedWithdrawal(a) => {
+            w::Action::VoteEthFinalizedWithdrawal(p::VoteEthFinalizedWithdrawalAction {
+                user: address(&a.user),
+                destination: address(&a.destination),
+                nonce: nonce(&a.nonce),
+                usd: units(&a.usd),
+                eth_tx_hash: w::types::EthTxHash(hash(&a.eth_tx_hash.0)),
+            })
+        }
+        A::SystemBole(a) => w::Action::SystemBole(p::SystemBoleAction {
+            operation: bole_operation(&a.operation),
+            token: nonce(&a.token),
+            wei: a.wei.as_ref().map(nonce),
+        }),
+        A::SystemSpotSend(a) => w::Action::SystemSpotSend(p::SystemSpotSendAction {
+            destination: address(&a.destination),
+            token: nonce(&a.token),
+            wei: units(&a.wei),
+        }),
+        A::DeployerSendToEvmForFrozenUser(a) => {
+            w::Action::DeployerSendToEvmForFrozenUser(p::DeployerSendToEvmForFrozenUserAction {
+                frozen_user: address(&a.frozen_user),
+                token: nonce(&a.token),
+            })
+        }
+        A::SystemUsdClassTransfer(a) => w::Action::SystemUsdClassTransfer(p::SystemUsdClassTransferAction {
+            ntl: units(&a.ntl),
+            to_perp: a.to_perp,
+        }),
+        A::SystemApproveBuilderFee(a) => w::Action::SystemApproveBuilderFee(p::SystemApproveBuilderFeeAction {
+            max_fee_rate: units(&a.max_fee_rate),
+            builder: address(&a.builder),
+        }),
+        A::SystemSendAsset(a) => w::Action::SystemSendAsset(p::SystemSendAssetAction {
+            destination: address(&a.destination),
+            from_sub_account: a.from_sub_account.as_ref().map(address),
+            source_dex_or_spot: a.source_dex_or_spot.as_ref().map(index),
+            destination_dex_or_spot: a.destination_dex_or_spot.as_ref().map(index),
+            token: w::types::TokenIndex(a.token.0 as u64),
+            wei: units(&a.wei),
+        }),
+        A::L1ValidatorVoteBridgeDeposit(a) => {
+            w::Action::L1ValidatorVoteBridgeDeposit(p::L1ValidatorVoteBridgeDepositAction {
+                action: vote_eth_deposit(&a.action),
+            })
+        }
+        A::VoteL1Hash(a) => w::Action::VoteL1Hash(p::VoteL1HashAction {
+            height: units(&a.height),
+            l1_hash: hash(&a.l1_hash),
+            signature: signature(&a.signature),
+        }),
+        A::VoteAbciDigest(a) => w::Action::VoteAbciDigest(p::VoteAbciDigestAction {
+            height: units(&a.height),
+            abci_digest: hash(&a.abci_digest),
+            signature: signature(&a.signature),
+        }),
+        A::ActivateOutcomeDeployer(a) => w::Action::ActivateOutcomeDeployer(match a {
+            r::user::ActivateOutcomeDeployerAction::Activate { venue_name } => {
+                w::user::ActivateOutcomeDeployerAction::Activate {
+                    venue_name: w::unvalidated::UnvalidatedString(w::unvalidated::UnvalidatedCollection(
+                        venue_name.0.0.clone(),
+                    )),
+                }
+            }
+            r::user::ActivateOutcomeDeployerAction::Deactivate => {
+                w::user::ActivateOutcomeDeployerAction::Deactivate
+            }
+        }),
         _ => return None,
     })
+}
+
+fn bole_operation(o: &r::types::BoleOperation) -> w::types::BoleOperation {
+    match o {
+        r::types::BoleOperation::Borrow => w::types::BoleOperation::Borrow,
+        r::types::BoleOperation::Supply => w::types::BoleOperation::Supply,
+        r::types::BoleOperation::Repay => w::types::BoleOperation::Repay,
+        r::types::BoleOperation::Withdraw => w::types::BoleOperation::Withdraw,
+    }
+}
+
+fn index(i: &r::types::Index) -> w::types::Index {
+    w::types::Index(i.0)
+}
+
+fn hash(h: &r::types::Hash) -> w::types::Hash {
+    w::types::Hash(h.0.0)
+}
+
+fn signature(s: &r::types::Signature) -> w::types::Signature {
+    w::types::Signature { r: w::types::U256(s.r.0.0), s: w::types::U256(s.s.0.0), v: s.v }
+}
+
+fn vote_eth_deposit(a: &r::payloads::VoteEthDepositAction) -> w::payloads::VoteEthDepositAction {
+    use r::types::EthEventKind as R;
+    use w::types::EthEventKind as W;
+    w::payloads::VoteEthDepositAction {
+        user: address(&a.user),
+        usd: units(&a.usd),
+        eth_id: w::types::EthEventId {
+            b: a.eth_id.b,
+            t: a.eth_id.t,
+            e: match a.eth_id.e {
+                R::Deposit => W::Deposit,
+                R::InvalidatedWithdrawal => W::InvalidatedWithdrawal,
+                R::RequestedWithdrawal => W::RequestedWithdrawal,
+                R::FinalizedWithdrawal => W::FinalizedWithdrawal,
+                R::FinalizedValidatorSetUpdate => W::FinalizedValidatorSetUpdate,
+                R::RequestedValidatorSetUpdateEvent => W::RequestedValidatorSetUpdateEvent,
+            },
+            i: a.eth_id.i,
+            h: w::types::Hash(a.eth_id.h.0),
+        },
+    }
 }
 
 fn units(u: &r::types::Units) -> w::types::Units {
@@ -454,8 +576,8 @@ mod tests {
             assert_eq!(hex(&digest), cols[5], "index {index} case {}", cols[2]);
             rows += 1;
         }
-        // 36 covered indices with a readable probe, cases 0 and 3 each.
-        assert_eq!(rows, 72);
+        // 51 covered indices with a readable probe, cases 0 and 3 each.
+        assert_eq!(rows, 102);
     }
 
     #[test]
@@ -499,8 +621,57 @@ mod tests {
     }
 
     /// `false` fields in the case-0 probes of the covered indices.
-    const FALSE_FIELDS: usize = 18;
+    const FALSE_FIELDS: usize = 19;
 
+    /// The probes fill addresses, hashes and 256-bit integers with zeros, so
+    /// a swap of two such fields would still match them. Setting one at a
+    /// time to a non-zero value must change only its own text in the target
+    /// row: `d9 2a "0x00.."` (address), `d9 42 "0x00.."` (hash) or
+    /// `a3 "0x0"` (minimal-hex `U256`).
+    #[test]
+    fn each_zero_hex_field_of_a_covered_row_is_its_own_field() {
+        fn nth(haystack: &[u8], needle: &[u8], n: usize) -> usize {
+            (0..=haystack.len() - needle.len()).filter(|&i| haystack[i..].starts_with(needle)).nth(n).unwrap()
+        }
+        let forms = [
+            (format!("0x{}", "0".repeat(40)), format!("0x{}", "1".repeat(40)), 0xd9u8, 42u8),
+            (format!("0x{}", "0".repeat(64)), format!("0x{}", "2".repeat(64)), 0xd9, 66),
+            ("0x0".to_string(), "0x1f".to_string(), 0xa3, 0),
+        ];
+        let mut changes = [0usize; 3];
+        for line in NAMED.lines().skip(1) {
+            let cols: Vec<&str> = line.split('\t').collect();
+            let index: usize = cols[0].parse().unwrap();
+            if cols[2] != "0" || !COVERED.contains(&index) || REFUSED_PROBES.contains(&index) {
+                continue;
+            }
+            let wire = unhex(cols[4]);
+            let json = json_of(&wire);
+            for (form, (zero, other, marker, len)) in forms.iter().enumerate() {
+                let quoted = format!("\"{zero}\"");
+                for (n, (at, _)) in json.match_indices(&quoted).enumerate() {
+                    let changed = format!("{}\"{other}\"{}", &json[..at], &json[at + quoted.len()..]);
+                    let body = encode(&read(&changed)).unwrap();
+                    let mut old = vec![*marker];
+                    if *len > 0 {
+                        old.push(*len);
+                    }
+                    old.extend_from_slice(zero.as_bytes());
+                    let at = nth(&wire, &old, n);
+                    let mut new = if *len > 0 { vec![*marker, *len] } else { vec![0xa0 | other.len() as u8] };
+                    new.extend_from_slice(other.as_bytes());
+                    let expected = [&wire[..at], &new[..], &wire[at + old.len()..]].concat();
+                    assert_eq!(hex(&body), hex(&expected), "index {index}: {changed}");
+                    changes[form] += 1;
+                }
+            }
+        }
+        assert_eq!(changes, ZERO_HEX_FIELDS);
+    }
+
+    /// Zero addresses, hashes and `U256` values in the case-0 probes of the
+    /// covered indices.
+    const ZERO_HEX_FIELDS: [usize; 3] = [17, 5, 6];
     #[test]
     fn user_json_takes_the_target_field_order_and_forms() {
         // Keys in another order, long aliases, decimal strings and an
@@ -523,7 +694,7 @@ mod tests {
         for json in [
             r#"{"type":"noop"}"#,
             r#"{"type":"evmRawTx","data":"0x00"}"#,
-            r#"{"type":"SystemSpotSendAction","destination":"0x0000000000000000000000000000000000000000","token":0,"wei":0}"#,
+            r#"{"type":"VoteEthFinalizedValidatorSetUpdateAction","validatorSet":{"profiles":[],"epoch":0}}"#,
         ] {
             if let Ok(action) = serde_json::from_str::<r::Action>(json) {
                 assert_eq!(encode(&action), None, "{json}");
