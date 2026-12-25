@@ -345,6 +345,16 @@ class Decoder:
             if 0x40 <= op2 <= 0x4f:
                 pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
                 return done('cmov' + CCS[op2 - 0x40], [('r', reg, opsz), rm], pos)
+            if op2 == 0xaf:
+                # IMUL r16/r32/r64, r/m (0F AF): the two-operand
+                # form was undecodable; only the 69/6B immediate
+                # forms and F7 /5 decoded.  The base Machine's
+                # i_imul already executes the 2-operand shape
+                # (CF/OF on signed overflow).  F2/F3 are not
+                # consumed as prefixes here, so F2/F3 0F AF stays
+                # undecodable, as the encoding requires.
+                pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
+                return done('imul', [('r', reg, opsz), rm], pos)
             if op2 == 0x1f:
                 pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
                 return done('nop', [], pos)

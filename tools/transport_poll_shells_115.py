@@ -112,10 +112,11 @@ class Insn:
 def decode(code, va):
     """Decode one instruction of the subset that the two functions use."""
     p = 0
-    pfx66 = pf2 = lock = False
+    pfx66 = pf2 = pf3 = lock = False
     while code[p] in (0x66, 0xf2, 0xf3, 0xf0):
         pfx66 |= code[p] == 0x66
         pf2 |= code[p] == 0xf2
+        pf3 |= code[p] == 0xf3
         lock |= code[p] == 0xf0
         p += 1
     rex = 0
@@ -327,6 +328,15 @@ def decode(code, va):
         p += 1
         if op2 == 0x0b:
             return done('ud2')
+        if op2 == 0xaf:
+            # IMUL r16/r32/r64, r/m (0F AF): the two-operand form
+            # was outside the subset; only F7 /5 decoded.  F0/F2/F3
+            # 0F AF is not a valid encoding, so refuse it rather
+            # than silently dropping the prefix.
+            if pf2 or pf3 or lock:
+                raise ValueError('F0/F2/F3 0F AF is outside the subset')
+            rm, reg = modrm()
+            return done('imul2', osz, ('r', reg), rm)
         if op2 == 0x1f:
             modrm()
             return done('nop')
@@ -498,6 +508,13 @@ class Machine:
                     self.put(ins.a, 8, sx(self.get(ins.b, 4, nxt), 32) & M64, nxt)
                 else:
                     self.put(ins.a, size, self.get(ins.b, size, nxt), nxt)
+            elif op == 'imul2':
+                s = ins.size
+                bits = 8 * s
+                mask = (1 << bits) - 1
+                full = sx(self.get(ins.a, s, nxt), bits) * sx(self.get(ins.b, s, nxt), bits)
+                self.setflags(full & mask, s, full != sx(full & mask, bits))
+                self.put(ins.a, s, full & mask, nxt)
             elif op == 'lea':
                 self.put(ins.a, ins.size, self.ea(ins.b, nxt), nxt)
             elif op in ('inc', 'dec'):
