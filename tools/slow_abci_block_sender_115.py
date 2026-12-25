@@ -300,8 +300,9 @@ def generate(binary=TARGET, output=PACKET):
     data = binary.read_bytes()
     _, fdes, _ = fde_extents(data)
     result = bind(data, fdes)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / 'evidence.json').write_bytes(render(result))
+    if output is not None:
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'evidence.json').write_bytes(render(result))
     return result
 
 
@@ -311,8 +312,12 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
     expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
-    generate(output=args.out)
-    if args.check and (args.out / 'evidence.json').read_bytes() != expected:
+    # --check must not rewrite the packet it is checking: with the
+    # default --out that is the committed evidence.json itself, so
+    # generating into it first would destroy the very bytes the
+    # comparison is meant to judge. Render in memory instead.
+    result = generate(output=None if args.check else args.out)
+    if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print('slow abci block: one send site 0x5a6fd83, push 0x581a2d0 x1')
     return 0
