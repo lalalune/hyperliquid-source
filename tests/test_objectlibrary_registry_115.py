@@ -317,6 +317,10 @@ def test_get_deleter_tag_only():
     assert reg.get_deleter("St19_Sp_make_shared_tag") is reg
     assert reg.get_deleter("St23_Sp_counted_ptr_inplaceIN7rocksdb13ObjectLibraryESaIvELN9__gnu_cxx12_Lock_policyE2EE") is None
     assert reg.get_deleter("*St19_Sp_make_shared_tag") is None
+    # 0x5feff97 compares via strcmp@plt, stopping at the first NUL byte.
+    assert reg.get_deleter("St19_Sp_make_shared_tag\x00extra") is reg
+    assert reg.get_deleter("St19_Sp_make_shared_ta\x00g") is None
+    assert reg.get_deleter("\x00St19_Sp_make_shared_tag") is None
 
 
 def test_pinned_constants():

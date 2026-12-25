@@ -290,9 +290,26 @@ def test_version_release_counts():
     assert rel(VersionNode(refcount=1)) == 1
     assert rel(VersionNode(refcount=2)) == 0
     freed = []
-    rel2 = VersionRelease(teardown=lambda n: freed.append(n),
-                          conditional_free=lambda n: True)
-    assert rel2(VersionNode(refcount=2)) == 1
+    cond_calls = []
+    rel2 = VersionRelease(
+        teardown=lambda n: freed.append(n),
+        conditional_free=lambda n: (cond_calls.append(n), True)[1],
+    )
+    # 0x5d91210..0x5d9121a: old==2 with null +0x920 (link_prev) returns 0
+    # immediately without clearing +0x930 (link_next) or calling 0x5d8bc70.
+    unlinked = VersionNode(refcount=2)
+    sentinel_next = object()
+    unlinked.link_next = sentinel_next
+    assert rel2(unlinked) == 0
+    assert unlinked.link_next is sentinel_next
+    assert len(cond_calls) == 0
+    # With non-null +0x920 (link_prev), unlinks both and invokes conditional_free.
+    linked = VersionNode(refcount=2)
+    linked.link_prev = object()
+    linked.link_next = object()
+    assert rel2(linked) == 1
+    assert linked.link_prev is None and linked.link_next is None
+    assert cond_calls == [linked]
     assert len(freed) == 0
     rel3 = VersionRelease(teardown=lambda n: freed.append(n))
     assert rel3(VersionNode(refcount=1)) == 1

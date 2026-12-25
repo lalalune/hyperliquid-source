@@ -205,7 +205,7 @@ def build_internal_key(key, tag, second=b""):
     bytes, whether the buffer is inline, and the varint
     length of the length prefix.
 
-    Layout: varint(len(key) + 8) + key + second + trailer,
+    Layout: varint(len(key) + len(second) + 8) + key + second + trailer,
     trailer = (tag << 8) | 0x16 as 8 little-endian bytes.
     Inline exactly when len(key) + len(second) + 13 <= 0xc8
     (the window compares len + 13 against 0xc8, heap-allocating
@@ -216,7 +216,9 @@ def build_internal_key(key, tag, second=b""):
     _pinned("TRAILER_TYPE", 0x16)
     _pinned("INLINE_LIMIT", 0xC8)
     _pinned("MASK64", (1 << 64) - 1)
-    prefix = encode_varint32(len(key) + 8)
+    # 0x5eab0de..0x5eab10d: r13 = len(key), r12 = len(second) (0 if null),
+    # lea 0x8(%rdx,%r13,1),%esi encodes len(key) + len(second) + 8 (u32).
+    prefix = encode_varint32(len(key) + len(second) + 8)
     trailer = ((tag << 8) | TRAILER_TYPE) & MASK64
     buf = prefix + bytes(key) + bytes(second) + trailer.to_bytes(8, "little")
     inline = len(key) + len(second) + 13 <= INLINE_LIMIT
@@ -289,9 +291,15 @@ def resolve_value(direct, first_slice, second_slice, byte_in,
     hash(second, 0xd28aad72f49bd50b) ^ hash(bytes([byte]),
     0xa5155ae5e937aa16) ^ hash(qword as 8 LE bytes,
     0x77a00858ddd37f21). The value is stored truncated to
-    `width` (1/2/4/8 bytes) at out_slot, a bytearray slice
-    position; width 0 or outside {1, 2, 4, 8} stores nothing.
+    `width` (low 32 bits in {1, 2, 4, 8}) at out_slot, a bytearray slice
+    position; when u32(width) == 0 the binary returns immediately at
+    0x5f09eb2..0x5f09ebc before reading direct or invoking hash64;
+    other widths outside {1, 2, 4, 8} resolve without storing.
     Returns (resolved, stored_bytes)."""
+    _pinned("MASK32", (1 << 32) - 1)
+    width32 = width & MASK32
+    if width32 == 0:
+        return (0, 0)
     _pinned("MASK64", (1 << 64) - 1)
     if direct is not None:
         resolved = direct & MASK64
@@ -305,10 +313,10 @@ def resolve_value(direct, first_slice, second_slice, byte_in,
             ^ hash64(qword_in.to_bytes(8, "little"),
                      SEED_SHIFTED_TRAILER)
         ) & MASK64
-    if width == 0 or width not in (1, 2, 4, 8):
+    if width32 not in (1, 2, 4, 8):
         return (resolved, 0)
-    out_slot[0:width] = resolved.to_bytes(8, "little")[:width]
-    return (resolved, width)
+    out_slot[0:width32] = resolved.to_bytes(8, "little")[:width32]
+    return (resolved, width32)
 
 
 def validate_record(buffer, key_capacity, protection_qword, hash64):

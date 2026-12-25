@@ -1,10 +1,10 @@
 # RE-007 #3920 · dex-registry function inventory and `total_function_windows` bound
 
 Component `dex-registry`, Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `a0a2a5afc1` plus the registry repair ce09249109 (plus this commit).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. This comparison starts from main `80233594078b5fbfd91e3ccbe7425aaa22af7043` and adds the two [MainOrHip3 MessagePack reader registrations](../RE-007-i3920-main-hip3-twins/).
 
 This packet decides **every** candidate function of the registry by fixed rules and **narrows**
-`total_function_windows` to exactly **579** (no undecided row left). It compares no bodies, registers no window, and does not
+`total_function_windows` to exactly **584** (no undecided row left). It compares no bodies, registers no window, and does not
 set `total_function_windows` or any gate in `research/progress.json`.
 
 ## Why a new inventory
@@ -26,7 +26,7 @@ first-party registry with that evidence.
 
 ## Method (`verify.py`, output pinned in [inventory.json](inventory.json))
 
-Candidates (1,216): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
+Candidates (1,254): RE-001 owners rows owned by `dex-registry` (`proved` and `lead`), the scope-closure callee
 rows, every registered `dex-registry` window, and every open function with the same length and the same
 bytes as a registered first-party registry window once rip-relative and rel32 call/jump fields are zeroed,
 whose registry names and whose string bytes behind each rip-relative `lea` (as many as the length loaded
@@ -54,26 +54,25 @@ Rules, in order:
 
 | Decision | Functions | Bytes |
 | --- | ---: | ---: |
-| registered `dex-registry` first-party | 576 | 673,524 |
-| registered `dex-registry` dependency | 142 | 75,191 |
-| registered under another component (19 classes in the log) | 291 | 273,562 |
-| open, registry | 3 | 27,325 |
-| open, other components (callers or body) | 226 | 760,924 |
-| open, dependency | 14 | 19,860 |
+| registered `dex-registry` first-party | 583 | 699,389 |
+| registered `dex-registry` dependency | 147 | 79,438 |
+| registered under another component (20 classes in the log) | 306 | 295,071 |
+| open, registry | 1 | 2,681 |
+| open, other components (callers or body) | 204 | 735,879 |
+| open, dependency | 13 | 18,087 |
 | open, undecided | 0 | 0 |
 
-Open registry rows (3, 27,325 B):
+The one open registry row covers 2,681 bytes.
 
 | Function | Bytes | Rule |
 | --- | ---: | --- |
-| `0x1c31270`, `0x4ae7bd0` | 12,322 each | own-type `MainOrHip3` (RE-001 proved, reviewed) |
 | `0x4469de0` | 2,681 | indirect-slot operation (`SLOT_OPS`): perp DEX creation |
 
 The freeze-height checks `0x2bee670` and `0x54c9a90` (235 B each) moved to `bridge`, the owner of their identical source function `0x54c9b80` (see [RE-011-i3917-freeze-height-10e8](../RE-011-i3917-freeze-height-10e8/README.md)), and leave the candidate set. The two byte copies `0x55883a0`/`0x5588670` of `0x2a88380` are registered as `action-dispatch` differing-callee copies (`node115-dcopy-*`) and leave it too.
 
 The six `{d, kto}` / `{m, n, r, k, c}` writers labelled PerpDexKeyTracker (`0x4208480`, `0x4207ed0`, `0x4207c20`, `0x4d73520`, `0x2752560` and its nested record `0x2751a50`) moved to `risk`: each `{d, kto}` writer has one direct caller, a ReferenceOracle writer (keys ktm, utl, roc): `0x366fbf0`, `0x366ff50` (registered risk), `0x3670400`, `0x509f910`, `0x25ab440` (unregistered, same ktm/utl/roc literals); risk already holds the same record's writer `0x4d737d0` (RE-007-node115-reference-oracle-config-change-rmp). `0x448cad0` and `0x469e2e0` were registered by parts; `0x366f170` and `0x5aed270` are new dex-registry registrations.
 
-**Indirect-slot operations.** [RE-007-i3920-dex-ownership-review](../RE-007-i3920-dex-ownership-review/README.md) found four registry operations that this inventory missed because they have no direct caller: `0x4469de0` (called through slot `0x64e7c28`), `0x45294a0` (slot `0x64e7c50`), `0x448cad0` (slot `0x64e7c68`) and `0x469e2e0` (direct call from `0x448cad0` at `0x448cb46`). `verify.py` now carries them in `SLOT_OPS` and `check_slot_ops()` re-decodes, in #115, every cited call site (`call qword ptr [rip+slot]` resolving to the cited slot) and every cited string load (a rip-relative `movups` whose 16 source bytes are `too many perp DE`, `Collateral asset`, `duplicate perp D`, `reserve deployme`, `no reserve deplo`, `duplicate sub-de`, `cannot set deplo`, `too many sub-dep`). Inference: these are DEX registry operations. Not checked here: the slot to destination binding, which is that packet's relocation reading. That review keeps `0x448cd50`, `0x44d9510` and `0x447edf0` unassigned, and so does this inventory.
+**Indirect-slot operations.** [RE-007-i3920-dex-ownership-review](../RE-007-i3920-dex-ownership-review/README.md) found four registry operations that this inventory missed because they have no direct caller: `0x4469de0` (called through slot `0x64e7c28`), `0x45294a0` (slot `0x64e7c50`), `0x448cad0` (slot `0x64e7c68`) and `0x469e2e0` (direct call from `0x448cad0` at `0x448cb46`). `verify.py` now carries them in `SLOT_OPS` and `check_slot_ops()` re-decodes, in #115, every cited call site (`call qword ptr [rip+slot]` resolving to the cited slot) and every cited string load (a rip-relative `movups` whose 16 source bytes are `too many perp DE`, `Collateral asset`, `duplicate perp D`, `reserve deployme`, `no reserve deplo`, `duplicate sub-de`, `cannot set deplo`, `too many sub-dep`). Inference: these are DEX registry operations. Not checked here: the slot to destination binding, which is that packet's relocation reading. That review left `0x448cd50`, `0x44d9510` and `0x447edf0` unassigned. Later registrations place `0x448cd50` in the DEX registry and `0x44d9510` in risk.
 
 `0x1e14ba0` (8,281 B, own-type `MainOrHip3`), `0x3c48b40` (1,746 B, deploy checks) and the slot operation `0x45294a0` (260 B) were registered after the previous pin and now count as registered.
 
@@ -106,9 +105,25 @@ Changes against the split: `0x2a88650` (registry-location there) goes to `assets
 `l1/qtys/impl_ntl.rs` Location besides the inlined `clearinghouses.rs` one. `0x4477d00` and `0x4202c80` stay
 with `assets` by their `perp_meta.rs` Locations although their callers are registry windows.
 
+The two `MainOrHip3` readers at `0x1c31270` and `0x4ae7bd0` now have one
+registration each. The same 12,322 unlinked bytes are compared at each address.
+Each has 11,647 raw-equal bytes, 11,622 equal outside the 175 emitted RELA
+fields, and its own checked target bindings. They move from the open count
+to the registered count without changing the denominator. The
+[reader replay](../RE-007-i3920-main-hip3-twins/README.md) includes both
+direct helper graphs and the failed forwarding variant. The [exception
+record replay](../RE-007-i3920-unwind-completion/README.md) counts these
+two addresses separately from its older ownership snapshot.
+
+This snapshot also includes the two L1 map key lookups at `0x22b2750` and
+`0x5acab10` and the four saturating folds at `0x294ab40`, `0x294b500`,
+`0x543d4c0` and `0x543d630`. The asset-name collector at `0x2eeb760`
+moved to the dependency count. These changes add five first-party
+functions to the prior bound of 579.
+
 ## Inference
 
-`total_function_windows` = 576 registered + 3 open registry = **579**. The order admission check copy `0x5aed270` left the owned term when its `order-admission-b99` shard was withdrawn (518111eda0); it is registered under `orderbook` (neighbour-layout-variants). The differing-callee copy `0x53638e0` of `0x4da9790` went to `exchange` in the hourly copy rerun (2b60f1443a): its only caller `0x4d7bba1` lies in the exchange outcome deployer writer `0x4d7b9d0`. The nine MedianStreamTracker readers (0x18cee20 0x19ada30 0x30f0ee0 0x4b68980 0x4c17d60 0x40d4800 0x186ce80 0x48414c0 to foundation, 0x334d170 to exchange) left it on 2026-12-24: each direct caller lies in a registered window of that component (see RE-002-node115-config-median-user-state-readers). It was 645 before
+`total_function_windows` = 583 registered + 1 open registry = **584**. The order admission check copy `0x5aed270` left the owned term when its `order-admission-b99` shard was withdrawn (518111eda0); it is registered under `orderbook` (neighbour-layout-variants). The differing-callee copy `0x53638e0` of `0x4da9790` went to `exchange` in the hourly copy rerun (2b60f1443a): its only caller `0x4d7bba1` lies in the exchange outcome deployer writer `0x4d7b9d0`. The nine MedianStreamTracker readers (0x18cee20 0x19ada30 0x30f0ee0 0x4b68980 0x4c17d60 0x40d4800 0x186ce80 0x48414c0 to foundation, 0x334d170 to exchange) left it on 2026-12-24: each direct caller lies in a registered window of that component (see RE-002-node115-config-median-user-state-readers). It was 645 before
 [RE-007-node115-dex-registry-outcome-owners](../RE-007-node115-dex-registry-outcome-owners/README.md) moved 83
 first-party outcome windows (and [RE-007-node115-dex-registry-subdeployer-owners](../RE-007-node115-dex-registry-subdeployer-owners/README.md) 17 sub-deployer serializers) to `exchange`, `action-wire` and `info-api` (the last 2, `0x2f17210` and `0x2f173b0`, by
 its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). The owned term grows when parts register the open rows; copies
@@ -122,7 +137,7 @@ its rule R reference chains to `info_server/src/abci_state_info_handler.rs`). Th
 - Location-to-component mapping uses `research/components.json`; a Location can come from inlining, so a
   foreign Location (rules 6, 7) is evidence, not proof.
 - RE-001 owners is the Dec-18 table in the repository; `lead` rows are only candidates here, never decisions.
-- 117 rows that RE-001 leads to `dex-registry` are registered under other components; this packet does not
+- 233 rows that RE-001 leads to `dex-registry` are registered under other components; this packet does not
   re-own registered windows, it only counts them.
 - `verify.py` reports decisions that changed since pinning (`DRIFT`) and still exits 0, because parts keep
   registering open rows; it fails only on a different target.

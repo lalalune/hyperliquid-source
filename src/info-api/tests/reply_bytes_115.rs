@@ -1317,6 +1317,11 @@ fn rust_body(kind: &str, input: &V) -> String {
             };
             let writer_body = data.to_json(&user, &coin);
             let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+            // The coin must be listed: #115 0x2b7ca30 resolves it before the reply.
+            snap.perp_universe.push(PerpMetaEntry {
+                name: coin.clone(),
+                ..PerpMetaEntry::default()
+            });
             snap.active_asset_data
                 .insert((user, coin.clone()), data);
             let user_hex: String = user.iter().map(|b| format!("{b:02x}")).collect();
@@ -2440,7 +2445,8 @@ fn borrow_lend_user_and_reserve_edge_cases() {
     snap.borrow_lend_reserve_states.insert(u64::MAX, None);
     let mut server = InfoApiServer::new(snap);
 
-    // Single-token Arm 40 lookup: wide u64 Some returns object, stored None and absent return null.
+    // Single-token Arm 40 lookup: wide u64 Some returns object, stored None and absent are
+    // the #115 query error (0x2a40cc0): 500 `null`.
     let r_wide = server.handle_post(
         Ipv4Addr::LOCALHOST.into(),
         format!(r#"{{"type":"borrowLendReserveState","token":{wide_tok}}}"#).as_bytes(),
@@ -2454,7 +2460,7 @@ fn borrow_lend_user_and_reserve_edge_cases() {
         br#"{"type":"borrowLendReserveState","token":0}"#,
         0.001,
     );
-    assert_eq!(r_none_entry.status, 200);
+    assert_eq!(r_none_entry.status, 500);
     assert_eq!(r_none_entry.body, "null");
 
     let r_missing = server.handle_post(
@@ -2462,7 +2468,7 @@ fn borrow_lend_user_and_reserve_edge_cases() {
         br#"{"type":"borrowLendReserveState","token":42}"#,
         0.001,
     );
-    assert_eq!(r_missing.status, 200);
+    assert_eq!(r_missing.status, 500);
     assert_eq!(r_missing.body, "null");
 
     // Arm 41 through handler: sorted u64 keys with [tok,null] preserved.

@@ -62,6 +62,96 @@ pub fn paired_interval(
     }
 }
 
+/// Logical mutex observations at #115 0x63611b4. The owner word
+/// records the last context even after unlock.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct VisitLock {
+    pub switches: u64,
+    pub last: u64,
+    pub acquisitions: u64,
+    pub busy: u8,
+}
+
+impl VisitLock {
+    fn acquired(&mut self, context: u64) {
+        self.acquisitions = self.acquisitions.wrapping_add(1);
+        if self.last != context {
+            self.switches = self.switches.wrapping_add(1);
+            self.last = context;
+        }
+    }
+}
+
+/// Requests issued by the visit before the interval query. Read counts
+/// after unlock. Only Pages and DecayMillis consume the supplied word.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VisitStep {
+    Purge,
+    Unlock,
+    Pages(usize),
+    DecayMillis,
+    Decay,
+    Shard,
+}
+
+/// Visit one non-null arena at #115 0x6361170 given the trylock result.
+/// The callback observes the current lock statistics. Shard denotes the
+/// unconditional tail dispatch, including on contention. No native locks.
+pub fn visit_arena(
+    lock: &mut VisitLock,
+    context: u64,
+    try_result: i32,
+    mut step: impl FnMut(VisitStep, &VisitLock) -> u64,
+) {
+    use VisitStep::*;
+    if try_result == 0 {
+        lock.acquired(context);
+        step(Purge, lock);
+        lock.busy = 0;
+        step(Unlock, lock);
+        let first = step(Pages(0x9bf0), lock);
+        let second = step(Pages(0xc1a8), lock);
+        if first.wrapping_add(second) != 0 || step(DecayMillis, lock) as i64 > 0 {
+            step(Decay, lock);
+        }
+    } else {
+        lock.busy = 1;
+    }
+    step(Shard, lock);
+}
+
+/// Calls reached through the Shard step at #115 0x63c0430.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShardStep {
+    TryLock,
+    SlowLock,
+    Work,
+    Unlock,
+}
+
+/// Project the enabled shard visit through #115 0x63b9440. Only TryLock
+/// consumes the returned status. SlowLock may change the observed counters
+/// before acquisition. It must return with the lock held.
+pub fn visit_shard(
+    enabled: u8,
+    lock: &mut VisitLock,
+    context: u64,
+    mut step: impl FnMut(ShardStep, &mut VisitLock) -> i32,
+) {
+    use ShardStep::*;
+    if enabled == 0 {
+        return;
+    }
+    if step(TryLock, lock) != 0 {
+        step(SlowLock, lock);
+        lock.busy = 1;
+    }
+    lock.acquired(context);
+    step(Work, lock);
+    lock.busy = 0;
+    step(Unlock, lock);
+}
+
 /// Select the raw interval at #115 0x636803b or 0x6368683 from slots
 /// supplied in visit order (including nulls). The caller supplies the
 /// strided traversal. A clear +0xac byte causes a visit before each

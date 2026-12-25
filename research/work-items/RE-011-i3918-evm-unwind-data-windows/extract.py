@@ -16,6 +16,9 @@ builds.tsv rows: packet, kind, argument, environment (KEY=VALUE words), name (de
   cargo  cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu
          in PACKET/ARGUMENT with RUSTFLAGS="-C save-temps"; objects: every ELF *.o below OUT
 
+  A word @NAME in ARGUMENT stands for the build directory of the earlier row NAME (a chained build);
+  such directories are kept until the run ends.
+
   extract.py [--build-root DIR] [--only PACKET...] [--keep]   one JSON per build in extract/
 
 A build that fails is recorded with its error tail and kept nothing. Builds that already have an
@@ -95,7 +98,7 @@ def wanted_starts(target):
 
 def build(packet, kind, arg, extra, out):
     if kind == "sh":
-        words = [str(out) if a == "OUT" else a for a in arg.split()]
+        words = [str(out) if a == "OUT" else str(out.parent / a[1:]) if a.startswith("@") else a for a in arg.split()]
         cmd, cwd, env = ["bash", str(WI / packet / "build.sh")] + words, ROOT, dict(os.environ, **extra)
     elif kind == "cargo":
         out.mkdir(parents=True, exist_ok=True)
@@ -117,6 +120,7 @@ def run(root, only, keep):
     found = set()
     for path in sorted((HERE / "extract").glob("*.json")):
         found |= {r["start"] for r in json.loads(path.read_text())["records"]}
+    needed = {a[1:] for _, _, _, arg, _ in builds() for a in arg.split() if a.startswith("@")}
     for name, packet, kind, arg, extra in builds():
         if only and name not in only:
             continue
@@ -135,7 +139,7 @@ def run(root, only, keep):
         found |= set(got)
         dest.write_text(json.dumps(dict(build=name, packet=packet, kind=kind, argument=arg, env=extra, note=note, records=rows), indent=1) + "\n")
         print(name, "objects", len(blobs), "records kept", len(rows), ("note " + note) if note else "", flush=True)
-        if not keep:
+        if not keep and name not in needed:
             shutil.rmtree(out, ignore_errors=True)
             for side in (Path(str(out) + "-input"),):
                 shutil.rmtree(side, ignore_errors=True)

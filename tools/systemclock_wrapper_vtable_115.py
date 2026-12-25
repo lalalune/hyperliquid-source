@@ -242,7 +242,12 @@ class PosixClock(Clock):
         return Status(True)
 
     def _is_instance_of(self, name):
-        return name in ("DefaultClock", "PosixClock")
+        """0x5d2e770 (Customizable::IsInstanceOf): empty query returns
+        False (0x5d2e774), then checks slot 14 (Name) and slot 18
+        (NickName) without delegating to a wrapped clock."""
+        if not name:
+            return False
+        return name == self.call_slot(14) or name == self.call_slot(18)
 
     def _sleep(self, micros):
         self.slept_micros += micros
@@ -348,12 +353,20 @@ class SystemClockWrapper(Clock):
         return ""
 
     def _is_instance_of(self, name):
-        """Slot 16 IsInstanceOf: the wrapper answers for its own
-        names and defers to the wrapped clock otherwise."""
-        if name in ("SystemClockWrapper",):
-            return True
-        if self.target is not None:
-            return self.target.call_slot(16, name)
+        """Slot 16 IsInstanceOf (0x5d2e770, Customizable::IsInstanceOf):
+        empty name returns False (0x5d2e774); otherwise compares against
+        slot 14 (Name, 0x5d2e792) and slot 18 (NickName, 0x5d2e7b0) and
+        returns False on miss without delegating to self.target."""
+        if not name:
+            return False
+        if _slot_value(_field(self, "vtable"), 14) is not None:
+            own_name = self.call_slot(14)
+            if own_name is not None and own_name == name:
+                return True
+        if _slot_value(_field(self, "vtable"), 18) is not None:
+            nick = self.call_slot(18)
+            if nick is not None and nick == name:
+                return True
         return False
 
     def _serialize_options(self, config, prefix):
