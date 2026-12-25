@@ -895,7 +895,20 @@ class Machine:
                 raise Halt("indirect jump out of the function at %#x" % row.va)
             return target
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
+            if row.a[0] == "m" and row.b[0] == "r":
+                # Memory destination with a register index: the index
+                # is a signed bit offset from the base address, not
+                # masked to the operand width (register destinations
+                # and the immediate form do mask).
+                raw = self.get(row.b, width)
+                bits = 8 * width
+                offset = raw - (1 << bits) if raw & SIGN[width] else raw
+                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                bit = offset & 7
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> bit & 1)
+            else:
+                self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
