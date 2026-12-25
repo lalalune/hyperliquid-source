@@ -75,6 +75,19 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
                 with self.subTest(change=change):
                     self.assertTrue(scan(change))
 
+    def test_only_a_row_about_the_same_registered_window_follows_it(self):
+        follows, mine = self.mod.follows_own_window, self.census['windows'][0]
+        live, = (w for w in byte_progress.load_registry(ROOT)['windows'] if w['id'] == mine['id'])
+        row = {'id': mine['id'], 'target_body_sha256': live['target_body_sha256']}
+        self.assertTrue(follows(row, mine, live))
+        self.assertTrue(follows({'target_body_sha256': live['target_body_sha256']}, mine, live))
+        for other in (dict(row, id='peer'), dict(row, target_body_sha256='0' * 64), {'id': mine['id']}, {},
+                      {'placed_hex': 'c3'}, {'placed_hex': 'xx'}):
+            self.assertFalse(follows(other, mine, live))
+        # The caller looks both up by the row's extent, so any other extent gives None.
+        self.assertFalse(follows(row, None, None))
+        self.assertFalse(follows(row, mine, dict(live, id='peer')))
+
     def test_peer_row_repeats_own_window_only_with_the_same_body(self):
         repeats = self.mod.repeats_own_window
         mine = self.census['windows'][0]

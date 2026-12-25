@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 _SPEC = importlib.util.spec_from_file_location(
     'fp_byte_census_115',
@@ -43,21 +44,33 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         self.assertGreaterEqual(len(fp_rows), 5345)
+        registry = byte_progress.load_registry(ROOT)
+        live, chain = {w['id']: w for w in registry['windows']}, ReplacedRows(ROOT, registry)
+        first_party = {r['id'] for r in fp_rows}
+
+        def pinned(table, component=None):
+            # Relocation packets fill fields of a row later. The pinned count must be that of
+            # the row or of one it replaced, with every newer row equal outside its relocations.
+            for ident, (start, size, raw) in table.items():
+                w = live[ident]
+                self.assertIn(ident, first_party)
+                self.assertEqual((w['start'], w['end'] - w['start']), (start, size))
+                self.assertIn(component, (None, w['component']))
+                chain.pinned(w, lambda old: chain.compare(old)['raw_equal_bytes'] == raw)
+
         risk = {
             'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
             'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
             'node115-risk-margin-resolver-3c43150': (0x3c43150, 420, 381),
             'node115-risk-position-summary-448b800': (0x448b800, 359, 326),
         }
-        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
-                          for r in fp_rows if r['id'] in risk}, risk)
+        pinned(risk)
         # RE-015-node115-constants-lazy-selectors (#3909): two raw-equal FDEs.
         constants = {
             'node115-constants-scheduled-factor-15474d0': (0x15474d0, 89, 89),
             'node115-constants-scratch-name-pair-1568d80': (0x1568d80, 86, 86),
         }
-        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
-                          for r in fp_rows if r['id'] in constants}, constants)
+        pinned(constants)
         orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
         rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
@@ -130,9 +143,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             'node115-i3920-hip3-field-5676d60': (0x5676d60, 415, 411),
             'node115-i3920-symbol-446aef0': (0x446aef0, 120, 113),
         }
-        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
-                          for r in fp_rows if r['component'] == 'dex-registry'
-                          and r['id'] in dex}, dex)
+        pinned(dex, 'dex-registry')
         rebuilt_ids.update(dex)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
