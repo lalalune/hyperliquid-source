@@ -1434,23 +1434,93 @@ impl EvmRpcServer {
     }
 
     /// `authorizationList` of a call request is a list of EIP-7702
-    /// authorization objects. `eth_estimateGas` charges 25_000 intrinsic
-    /// gas per entry and `eth_call` otherwise never reads the field, so a
-    /// non-array list or an entry that cannot be an authorization object
-    /// must be invalid params, not a successful call (or an estimate
-    /// charged for authorizations that do not exist). Absent/null stays
-    /// absent, like the sibling `accessList` handling.
+    /// authorization objects, typed as hl-node `http_server/evm_call.rs`
+    /// `RawAuthorizationItem` (`deny_unknown_fields`): required hex-string
+    /// `chainId`/`nonce`/`yParity` (u64, `yParity` at most 1), `address`
+    /// (a 20-byte address), and `r`/`s` (u256). `eth_estimateGas` charges
+    /// 25_000 intrinsic gas per entry and `eth_call` otherwise never reads
+    /// the field, so an entry that cannot be an authorization -- `{}`,
+    /// a missing/bad field, `yParity:"0x2"`, an unknown or repeated
+    /// field, or a repeated `authorizationList` itself -- must be invalid
+    /// params, not a successful call (or an estimate charged for
+    /// authorizations that do not exist). Absent/null stays absent, like
+    /// the sibling `accessList` handling.
     fn validate_authorization_list(obj: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
-        match obj.get_field("authorizationList") {
-            None | Some(JsonVal::Null) => Ok(()),
-            Some(JsonVal::Array(items))
-                if items.iter().all(|item| matches!(item, JsonVal::Object(_))) =>
-            {
-                Ok(())
-            }
-            Some(_) => Err(invalid()),
+        let JsonVal::Object(fields) = obj else {
+            return Err(invalid());
+        };
+        let mut lists = fields
+            .iter()
+            .filter(|(name, _)| name == "authorizationList")
+            .map(|(_, value)| value);
+        let Some(list) = lists.next() else {
+            return Ok(());
+        };
+        if lists.next().is_some() {
+            return Err(invalid());
         }
+        let items = match list {
+            JsonVal::Null => return Ok(()),
+            JsonVal::Array(items) => items,
+            _ => return Err(invalid()),
+        };
+        // hl-node `parse_hex_u64` / `parse_hex_u256`: `0x` plus
+        // 1..=max_digits hex digits, as a string.
+        let hex_quantity = |value: &JsonVal, max_digits: usize| -> Option<u64> {
+            let digits = value.as_str()?.strip_prefix("0x")?;
+            if digits.is_empty()
+                || digits.len() > max_digits
+                || !digits.bytes().all(|b| b.is_ascii_hexdigit())
+            {
+                return None;
+            }
+            // Only the u64 fields' values are read; u256 fields are
+            // shape-checked (their low digits parse the same way).
+            u64::from_str_radix(&digits[digits.len().saturating_sub(16)..], 16).ok()
+        };
+        let valid_address = |value: &JsonVal| -> bool {
+            // hl-node `parse_address20`: zero padding before the 40
+            // address digits is accepted, as in the account reads.
+            let Some(text) = value.as_str() else {
+                return false;
+            };
+            let body = text.strip_prefix("0x").unwrap_or(text);
+            let Some(prefix_len) = body.len().checked_sub(40) else {
+                return false;
+            };
+            let Some((padding, digits)) = body.split_at_checked(prefix_len) else {
+                return false;
+            };
+            padding.bytes().all(|b| b == b'0')
+                && digits.bytes().all(|b| b.is_ascii_hexdigit())
+        };
+        for item in items {
+            let JsonVal::Object(entry) = item else {
+                return Err(invalid());
+            };
+            let mut seen: Vec<&str> = Vec::new();
+            for (name, value) in entry {
+                if seen.contains(&name.as_str()) {
+                    return Err(invalid());
+                }
+                seen.push(name.as_str());
+                let valid = match name.as_str() {
+                    "chainId" | "nonce" => hex_quantity(value, 16).is_some(),
+                    "yParity" => hex_quantity(value, 16).is_some_and(|v| v <= 1),
+                    "address" => valid_address(value),
+                    "r" | "s" => hex_quantity(value, 64).is_some(),
+                    _ => false,
+                };
+                if !valid {
+                    return Err(invalid());
+                }
+            }
+            if seen.len() != 6 {
+                return Err(invalid());
+            }
+        }
+        Ok(())
     }
 
     /// The #115 simulation visitor caps `eth_call` at request, block,
