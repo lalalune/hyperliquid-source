@@ -153,10 +153,24 @@ def jcc_sites(image, start):
 
 # ---------------------------------------------------------------- evaluator with stubs
 
-def _mandatory_prefix(insn):
-    """The mandatory SSE prefix. F2/F3 wins over 66 in either order,
-    so f2 66 0f 58 and 66 f2 0f 58 are both addsd."""
-    return insn.rep or (0x66 if insn.wide16 else 0)
+def _mandatory_prefix(data, insn):
+    """Last of 66/F2/F3 before the opcode, plus any F0/67 prefix.
+
+    The last mandatory prefix wins: f2 66 0f db is pand and
+    f3 66 0f 74 is pcmpeqb, while 66 f2 0f db and 66 f3 0f 74
+    are #UD.  The shared decoder keeps only wide16/rep, so
+    re-read the prefix bytes.  F0 (lock) is #UD on these SSE
+    forms and 67 truncates the effective address to 32 bits,
+    which the shared operand() does not model.
+    """
+    mand, bad, i = 0, False, insn.off
+    while data[i] in cpu.PREFIXES:
+        if data[i] in (0x66, 0xF2, 0xF3):
+            mand = data[i]
+        elif data[i] in (0xF0, 0x67):
+            bad = True
+        i += 1
+    return mand, bad
 
 
 class Machine(cpu.Machine):
@@ -212,37 +226,45 @@ class Machine(cpu.Machine):
             self.pc = here + insn.size
             self.call(target, here)
             return
-        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7) and _mandatory_prefix(insn) == 0x66:
-            self.pc = here + insn.size
-            reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
-            operand = self.operand(insn)
-            if key[1] == 0xD7:
-                # 66 0F D7 PMOVMSKB r32, xmm is register-only: a
-                # memory ModRM (mod != 3) is #UD, and operand[1]
-                # there is a base register, not an xmm index.
-                if operand[0] != "r":
-                    cpu.fail(f"pmovmskb memory form at {here:#x}")
-                src = self.xmm[operand[1]]
-                self.put(reg, 32, None if src is None else sum(((b >> 7) & 1) << i for i, b in enumerate(src)))
+        if isinstance(key, tuple) and len(key) == 2 and key[1] in (0x74, 0xDB, 0xD7):
+            mand, bad_prefix = _mandatory_prefix(data, insn)
+            if bad_prefix:
+                cpu.fail(f"lock/address-size prefix on SSE form at {here:#x}")
+            if mand in (0xF2, 0xF3):
+                # 66 f2 0f db / 66 f3 0f 74: the F2/F3 is last, so
+                # these are #UD, not the 66 forms modelled below.
+                cpu.fail(f"rep mandatory prefix on 0f {key[1]:02x} at {here:#x}")
+            if mand == 0x66:
+                self.pc = here + insn.size
+                reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+                operand = self.operand(insn)
+                if key[1] == 0xD7:
+                    # 66 0F D7 PMOVMSKB r32, xmm is register-only: a
+                    # memory ModRM (mod != 3) is #UD, and operand[1]
+                    # there is a base register, not an xmm index.
+                    if operand[0] != "r":
+                        cpu.fail(f"pmovmskb memory form at {here:#x}")
+                    src = self.xmm[operand[1]]
+                    self.put(reg, 32, None if src is None else sum(((b >> 7) & 1) << i for i, b in enumerate(src)))
+                    return
+                if operand[0] == "r":
+                    other = self.xmm[operand[1]]
+                else:
+                    at = self.address(operand)
+                    # Legacy SSE m128 sources (66 0F 74 PCMPEQB,
+                    # 66 0F DB PAND) must be 16-byte aligned or #GP.
+                    if at % 16:
+                        cpu.fail(f"unaligned m128 source at {here:#x}")
+                    lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                    other = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+                mine = self.xmm[reg]
+                if mine is None or other is None:
+                    self.xmm[reg] = None
+                elif key[1] == 0x74:
+                    self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(mine, other))
+                else:
+                    self.xmm[reg] = bytes(a & b for a, b in zip(mine, other))
                 return
-            if operand[0] == "r":
-                other = self.xmm[operand[1]]
-            else:
-                at = self.address(operand)
-                # Legacy SSE m128 sources (66 0F 74 PCMPEQB,
-                # 66 0F DB PAND) must be 16-byte aligned or #GP.
-                if at % 16:
-                    cpu.fail(f"unaligned m128 source at {here:#x}")
-                lo, hi = self.load(at, 8), self.load(at + 8, 8)
-                other = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
-            mine = self.xmm[reg]
-            if mine is None or other is None:
-                self.xmm[reg] = None
-            elif key[1] == 0x74:
-                self.xmm[reg] = bytes(0xFF if a == b else 0 for a, b in zip(mine, other))
-            else:
-                self.xmm[reg] = bytes(a & b for a, b in zip(mine, other))
-            return
         super().step()
 
     def bytes_at(self, at, n):
