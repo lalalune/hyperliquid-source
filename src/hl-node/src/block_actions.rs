@@ -41,7 +41,6 @@ use chrono::{DateTime, Datelike, Timelike};
 use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::registry::Pdi;
 use global_constants::ChainName;
-use node115_assets::PerpAsset;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_consensus::{RecoveryContext, verification_primitives};
 use node115_daycount_date::node115_date_from_ce_days;
@@ -75,6 +74,7 @@ use crate::vault_address;
 use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::trades::{Due, Venue};
+use crate::spot_orders;
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
@@ -710,20 +710,8 @@ impl Plan {
                 funding.begin_block(venue, &decimals, due, time_ms)?;
             }
             if new_bucket {
-                let spot_pairs = deployment
-                    .as_ref()
-                    .and_then(|d| d.spot_market.as_ref())
-                    .map_or(&[][..], |m| &m.pairs.pairs);
-                schedule_cancel::expire(
-                    scheduled_cancels,
-                    venue,
-                    books,
-                    spot,
-                    spot_pairs,
-                    triggers,
-                    previous_ms,
-                    time_ms,
-                )?;
+                let market = deployment.as_ref().and_then(|deployment| deployment.spot_market.as_ref());
+                schedule_cancel::expire(scheduled_cancels, venue, books, triggers, (&mut *spot, market), (previous_ms, time_ms))?;
             }
             // A registration sees fee credits from earlier fills in this very block.
             std::mem::swap(venue.live.referrals(), referrals);
@@ -1145,16 +1133,11 @@ impl Planned {
         Ok(match self.step {
             Step::Noop => ActionResult::Noop,
             Step::Cancel(rows) if rows.len() > MAX_CANCELS => ActionResult::Rejected(TAG_TOO_LONG),
-            Step::Cancel(rows) => {
-                if rows.iter().any(|&(asset, id)| state.is_owned_linked_resting(&signer, asset, id)) {
-                    return Err("cancelling a linked order is not implemented".into());
-                }
-                ActionResult::Cancelled(
-                    rows.into_iter()
-                        .map(|(asset, id)| state.cancel(&signer, asset, id))
-                        .collect::<Result<_, _>>()?,
-                )
-            }
+            Step::Cancel(rows) => ActionResult::Cancelled(
+                rows.into_iter()
+                    .map(|(asset, id)| state.cancel(&signer, asset, id))
+                    .collect::<Result<_, _>>()?,
+            ),
             Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
             Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
             Step::DisableTradingUser(trading) => {
@@ -1454,29 +1437,6 @@ impl State<'_> {
         })
     }
 
-    /// Whether `(asset, id)` names a resting order owned by `user` that carries
-    /// peer, parent, or child links. #115's `0x58e0280` / `0x23cdf70` traverse
-    /// those links recursively; `cancel_perp_rest` and `books.cancel_order`
-    /// unlink only one slot, so `Step::Cancel` refuses linked targets before
-    /// running any row, matching `modify`, `scheduleCancel`, and `trades`.
-    fn is_owned_linked_resting(&self, user: &Address, asset: u32, id: OrderId) -> bool {
-        let book = if self.perps.lists(asset) {
-            self.venue.perp_books.get(&PerpAsset(asset.into()))
-        } else {
-            self.books.get(&asset)
-        };
-        let Some(book) = book else {
-            return false;
-        };
-        let order = match id {
-            OrderId::Numeric(oid) => book.get_order(oid).filter(|order| &order.user == user),
-            OrderId::Client(cloid) => book.get_order_by_cloid(user, cloid),
-        };
-        order.is_some_and(|order| {
-            order.parent_oid.is_some() || order.peer_oid.is_some() || !order.child_oids.is_empty()
-        })
-    }
-
     fn cancel(
         &mut self,
         user: &Address,
@@ -1485,6 +1445,22 @@ impl State<'_> {
     ) -> Result<Result<u64, CancelError>, String> {
         if self.perps.lists(asset) {
             return perp_ledger::cancel(self.venue, user, asset, id);
+        }
+        // Only the pair of the book tells which balance the order holds.
+        if let (Some(market), true) = (self.deployment.as_ref().and_then(|d| d.spot_market.as_ref()), asset >= 10_000) {
+            let Some(book) = self.books.get(&asset) else { return Ok(Err(CancelError::NotFound)) };
+            let order = match id {
+                OrderId::Numeric(oid) => book.get_order(oid),
+                OrderId::Client(id) => book.get_order_by_cloid(user, id),
+            };
+            let oid = match order {
+                Some(order) if &order.user == user => order.oid,
+                Some(_) => return Ok(Err(CancelError::WrongOwner)),
+                None => return Ok(Err(CancelError::NotFound)),
+            };
+            let spot = (&mut *self.staking.spot, market);
+            spot_orders::cancel(self.venue, self.books, spot, user, asset, (oid, 2), self.time_ms)?;
+            return Ok(Ok(oid));
         }
         let sink = &mut NoopOverflowSink;
         let removed = match id {
@@ -1580,8 +1556,9 @@ mod tests {
     use node115_assets::{Px, Side, Sz};
     use node115_base::bucket_guard::BucketGuard;
     use node115_fees::selection::VipRow;
+    use node115_orderbook::{Book, BookKind};
     use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
-    use node115_orderbook::relations::link_peers;
+    use node115_orderbook::relations::{OrderRelations, link_peers};
     use node115_orderbook::tif_name_codec::Tif;
     use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
 
@@ -2810,31 +2787,143 @@ mod tests {
         assert_eq!(ledgers.scheduled_cancels.entries[&OWNER].fired_count, 0);
     }
 
+    fn rest(ledgers: &mut Ledgers, asset: u32, oid: u64, user: Address, (side, px): (Side, u64), sz: u64) {
+        let (limit_px, sz) = (Px(px), Sz(sz));
+        let (tif, cloid) = (Tif::Gtc, Some([oid as u8; 16]));
+        let request = InsertOrderRequest {
+            oid, user, side, limit_px, sz, tif, reduce_only: false, timestamp: START, cloid, builder: None,
+        };
+        let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
+        ledgers.books.insert_order(asset, request, risk, sink).unwrap();
+        *ledgers.perps.open_orders_mut().entry(user).or_default() += 1;
+    }
+
+    /// The spot market of `RE-010-i3919-scheduled-cancel-spot-linked`: orders
+    /// 104 and 105 of `OWNER` and 107 of `USER`, after order 106 took a part of 104.
+    fn with_spot_orders() -> Ledgers {
+        use crate::spot_pairs::{PairBook, PairToken, SpotPair};
+        use clearinghouse::spot_clearinghouse::SpotTokenSpec;
+        use dex_registry::schema::Hip3Limits;
+        let mut ledgers = traded();
+        ledgers.spot.tokens = [("USDC", 8), ("ABC", 2)]
+            .map(|(name, sz_decimals)| SpotTokenSpec { name: name.into(), sz_decimals, wei_decimals: 8 })
+            .into();
+        let balance = |total, hold| SpotBalance { total, hold, entry_ntl: 0 };
+        ledgers.spot.user_states.insert(
+            OWNER,
+            [(0, balance(998_775_000_000, 735_000_000)), (1, balance(1_025_000_000_000, 40_000_000_000))].into(),
+        );
+        ledgers.spot.user_states.insert(
+            USER,
+            [(0, balance(1_001_225_000_000, 0)), (1, balance(975_000_000_000, 30_000_000_000))].into(),
+        );
+        let mut market = crate::spot_deployment::SpotMarketInputs::default();
+        let registered = crate::sub_accounts::moment(START).unwrap();
+        market.pairs.pairs.push(SpotPair { base: 1, quote: 0, registered });
+        market.pairs.tokens = vec![PairToken::default(), PairToken { listed: vec![0], ..PairToken::default() }];
+        market.pairs.books.push(PairBook { spot: 0, px: 50_000 });
+        let limits = Hip3Limits {
+            total_oi_cap2: 0,
+            oi_sz_cap_per_perp: 0,
+            max_transfer_ntl2: 0,
+            max_under_initial_margin_transfer_ntl2: 0,
+            daily_px_range: 1.try_into().unwrap(),
+            max_n_users_with_positions: 0,
+        };
+        let inputs = crate::perp_deploy::DeployInputs {
+            limits,
+            auction: None,
+            require_isolated: false,
+            class_4_open: false,
+            other_classes_open: false,
+            classes: Default::default(),
+            deployment_classes: Default::default(),
+            aqav2_roles: Default::default(),
+            active_outcome_deployers: Default::default(),
+            names_68: Default::default(),
+            names_38: Default::default(),
+        };
+        ledgers.deployment = Some(crate::perp_deploy::Deployment::new(inputs, Some(market)));
+        *ledgers.books.entry_or_default(10_000) = Book::from_open_orders(
+            BookKind::Spot, Some(Px(49_000)), [], &mut NoopOverflowSink,
+        ).unwrap();
+        rest(&mut ledgers, 10_000, 104, OWNER, (Side::Bid, 49_000), 15_000);
+        rest(&mut ledgers, 10_000, 105, OWNER, (Side::Ask, 51_000), 40_000);
+        rest(&mut ledgers, 10_000, 107, USER, (Side::Ask, 52_000), 30_000);
+        ledgers
+    }
+
+    /// (total, hold) of the quote token and the base token.
+    fn spot_rows(ledgers: &Ledgers, user: Address) -> [(u64, u64); 2] {
+        [0, 1].map(|token| ledgers.spot.user_states[&user][&token]).map(|row| (row.total, row.hold))
+    }
+
+    fn spot_oids(ledgers: &Ledgers) -> Vec<u64> {
+        ledgers.books.get(&10_000).unwrap().open_orders().iter().map(|order| order.oid).collect()
+    }
+
+    /// `target.txt` of `RE-010-i3919-scheduled-cancel-spot-linked`.
     #[test]
-    fn a_scheduled_cancel_of_other_orders_refuses_the_block() {
-        for (asset, reason) in [(10_000, "spot orders"), (0, "linked orders")] {
-            let mut ledgers = traded();
-            let set = Step::ScheduleCancel(Some(START + 5_002));
-            assert_eq!(at(&mut ledgers, START + 1, vec![(OWNER, START + 2, set)]), [APPLIED]);
-            for oid in [50, 51] {
-                let request = InsertOrderRequest {
-                    oid,
-                    user: OWNER,
-                    side: Side::Bid,
-                    limit_px: Px(8_000),
-                    sz: Sz(2_000),
-                    tif: Tif::Gtc,
-                    reduce_only: false,
-                    timestamp: START,
-                    cloid: None,
-                    builder: None,
-                };
-                let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
-                ledgers.books.insert_order(asset, request, risk, sink).unwrap();
+    fn a_scheduled_cancel_takes_spot_orders_and_linked_orders() {
+        let child = |book: &mut Book, parent: u64, child: u64| {
+            book.find_order_mut(&OWNER, parent).unwrap().child_oids.push(child);
+            book.find_order_mut(&OWNER, child).unwrap().parent_oid = Some(parent);
+        };
+        for links in 0..4 {
+            let mut ledgers = with_spot_orders();
+            let rows = [(2, false, 10_010), (3, true, 9_990)];
+            let rows = rows.map(|(nonce, buy, px)| (OWNER, START + nonce, order(buy, px, 2_000)));
+            let placed = at(&mut ledgers, START + 1, rows.into()).into_iter().map(|result| {
+                let ActionResult::Placed(rows) = result else { panic!("{result:?}") };
+                rows[0].unwrap()
+            });
+            let [ask, bid] = placed.collect::<Vec<_>>()[..] else { unreachable!() };
+            for (asset, a, b) in [(0, ask, bid), (10_000, 104, 105)] {
+                let book = ledgers.books.get_mut(&asset).unwrap();
+                match links {
+                    0 => {}
+                    1 => child(book, a, b),
+                    2 => child(book, b, a),
+                    _ => link_peers(book, &OWNER, a, b),
+                }
             }
-            link_peers(ledgers.books.get_mut(&asset).unwrap(), &OWNER, 50, 51);
-            assert!(try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err().contains(reason));
+            let set = Step::ScheduleCancel(Some(START + 5_002));
+            assert_eq!(at(&mut ledgers, START + 1, vec![(OWNER, START + 4, set)]), [APPLIED]);
+            let others = [spot_rows(&ledgers, USER), [(ledgers.perps.open_orders_mut()[&USER], 0); 2]];
+            at(&mut ledgers, START + 10_000, vec![]);
+            assert_eq!(open(&ledgers).iter().map(|row| row.0).collect::<Vec<_>>(), [USER], "{links}");
+            assert_eq!(spot_oids(&ledgers), [107]);
+            assert_eq!(spot_rows(&ledgers, OWNER), [(998_775_000_000, 0), (1_025_000_000_000, 0)]);
+            assert_eq!(others, [spot_rows(&ledgers, USER), [(ledgers.perps.open_orders_mut()[&USER], 0); 2]]);
+            assert_eq!((ledgers.perps.open_orders_mut()[&OWNER], ledgers.perps.reserved_margin(&OWNER)), (0, 0));
+            assert_eq!(ledgers.books.get(&10_000).unwrap().cloid_oid(&OWNER, [104; 16]), None);
+            assert!(Ledgers::decode(ChainName::Testnet, &ledgers.encode()).is_ok());
         }
+    }
+
+    #[test]
+    fn a_scheduled_cancel_of_spot_orders_needs_the_pairs() {
+        let mut ledgers = with_spot_orders();
+        ledgers.deployment = None;
+        let set = Step::ScheduleCancel(Some(START + 5_002));
+        assert_eq!(at(&mut ledgers, START + 1, vec![(OWNER, START + 2, set)]), [APPLIED]);
+        assert!(try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err().contains("spot pairs"));
+    }
+
+    /// `0x2c31ae0`, `RE-010-node115-exchange-spot-removal`.
+    #[test]
+    fn a_cancelled_spot_order_releases_what_it_holds() {
+        let mut ledgers = with_spot_orders();
+        let counts = ledgers.perps.open_orders_mut()[&OWNER];
+        let ids = [OrderId::Numeric(107), OrderId::Numeric(99), OrderId::Client([104; 16]), OrderId::Numeric(104)];
+        let step = Step::Cancel(ids.map(|id| (10_000, id)).into());
+        let results = at(&mut ledgers, START + 2, vec![(OWNER, START + 2, step)]);
+        let [ActionResult::Cancelled(rows)] = &results[..] else { panic!("{results:?}") };
+        let missing = Err(CancelError::NotFound);
+        assert_eq!(rows[..], [Err(CancelError::WrongOwner), missing, Ok(104), missing]);
+        assert_eq!(spot_oids(&ledgers), [105, 107]);
+        assert_eq!(spot_rows(&ledgers, OWNER), [(998_775_000_000, 0), (1_025_000_000_000, 40_000_000_000)]);
+        assert_eq!(ledgers.perps.open_orders_mut()[&OWNER], counts - 1);
     }
 
     #[test]
@@ -2877,275 +2966,6 @@ mod tests {
         let cancel = Step::Cancel(vec![(0, OrderId::Client(cloid))]);
         let refused = try_at(&mut ledgers, START + 3_000, vec![(USER, START + 3_000, cancel)]);
         assert!(refused.unwrap_err().contains("trigger order"));
-    }
-
-    #[test]
-    fn a_refused_scheduled_cancel_preserves_tracker_and_earlier_due_users() {
-        let mut ledgers = traded();
-        // `USER` ([1; 20]) comes before `OWNER` ([2; 20]) in BTreeMap address order.
-        let rows = vec![
-            (USER, START + 10, order(true, 8_000, 2_000)),
-            (USER, START + 11, Step::ScheduleCancel(Some(START + 5_020))),
-            (OWNER, START + 12, Step::ScheduleCancel(Some(START + 5_020))),
-        ];
-        let applied = at(&mut ledgers, START + 10, rows);
-        let [ActionResult::Placed(placed), APPLIED, APPLIED] = &applied[..] else {
-            panic!("{applied:?}");
-        };
-        let user_oid = placed[0].unwrap();
-        // Give `OWNER` an unconfigured spot resting order so `expire` must refuse.
-        let request = InsertOrderRequest {
-            oid: 90,
-            user: OWNER,
-            side: Side::Bid,
-            limit_px: Px(8_000),
-            sz: Sz(2_000),
-            tif: Tif::Gtc,
-            reduce_only: false,
-            timestamp: START,
-            cloid: None,
-            builder: None,
-        };
-        let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
-        ledgers.books.insert_order(10_000, request, risk, sink).unwrap();
-
-        let before_tracker = ledgers.scheduled_cancels.clone();
-        let before_user_count = ledgers.books.get(&0).unwrap().open_order_count(&USER);
-        assert!(before_user_count > 0);
-        let err = try_at(&mut ledgers, START + 10_000, vec![]).unwrap_err();
-        assert!(err.contains("spot orders"), "{err}");
-
-        // Neither `USER`'s perp order nor any `scheduled_cancels` entry may be mutated.
-        assert_eq!(ledgers.scheduled_cancels, before_tracker);
-        assert_eq!(ledgers.books.get(&0).unwrap().open_order_count(&USER), before_user_count);
-        assert!(ledgers.books.get(&0).unwrap().get_order(user_oid).is_some());
-    }
-
-    #[test]
-    fn a_scheduled_cancel_cancels_spot_orders_and_releases_holds() {
-        use clearinghouse::spot_clearinghouse::SpotBalance;
-        use dex_registry::schema::Hip3Limits;
-        use node115_orderbook::BookKind;
-
-        let mut ledgers = traded();
-        let (mut spot, market, _, _) = crate::spot_deployment::sample(OWNER);
-        // Pair 0 is (base = token 1 "AQ", quote = token 0 "USDC"), both sz_decimals=2, wei_decimals=8.
-        let deploy_inputs = crate::perp_deploy::DeployInputs {
-            limits: Hip3Limits {
-                total_oi_cap2: 11,
-                oi_sz_cap_per_perp: 12,
-                max_transfer_ntl2: 13,
-                max_under_initial_margin_transfer_ntl2: 14,
-                daily_px_range: 15.try_into().unwrap(),
-                max_n_users_with_positions: 16,
-            },
-            auction: None,
-            require_isolated: false,
-            class_4_open: false,
-            other_classes_open: false,
-            classes: Default::default(),
-            deployment_classes: Default::default(),
-            aqav2_roles: Default::default(),
-            active_outcome_deployers: Default::default(),
-            names_68: Default::default(),
-            names_38: Default::default(),
-        };
-        ledgers.deployment = Some(crate::perp_deploy::Deployment::new(deploy_inputs, Some(market)));
-        // Bid: px=500, sz=200 => raw quote hold = 500 * 200 = 100_000 (token 0).
-        // Ask: px=600, sz=300 => raw base hold = 300 * 10^(8-2) = 300_000_000 (token 1).
-        let owner_balances = spot.user_states.entry(OWNER).or_default();
-        owner_balances.insert(0, SpotBalance { total: 500_000, hold: 100_000, entry_ntl: 0 });
-        owner_balances.insert(1, SpotBalance { total: 1_000_000_000, hold: 300_000_000, entry_ntl: 0 });
-        let user_balances = spot.user_states.entry(USER).or_default();
-        user_balances.insert(0, SpotBalance { total: 500_000, hold: 50_000, entry_ntl: 0 });
-        ledgers.spot = spot;
-
-        let cloid = [0x42; 16];
-        let mut spot_book = node115_orderbook::Book::from_open_orders(
-            BookKind::Spot,
-            Some(Px(500)),
-            [],
-            &mut NoopOverflowSink,
-        )
-        .unwrap();
-        let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
-        for (oid, user, side, px, sz, cid) in [
-            (70, OWNER, Side::Bid, 500, 200, Some(cloid)),
-            (71, OWNER, Side::Ask, 600, 300, None),
-            (72, USER, Side::Bid, 500, 100, None),
-        ] {
-            spot_book
-                .insert_order(
-                    InsertOrderRequest {
-                        oid,
-                        user,
-                        side,
-                        limit_px: Px(px),
-                        sz: Sz(sz),
-                        tif: Tif::Gtc,
-                        reduce_only: false,
-                        timestamp: START,
-                        cloid: cid,
-                        builder: None,
-                    },
-                    risk,
-                    sink,
-                )
-                .unwrap();
-        }
-        *ledgers.books.entry_or_default(10_000) = spot_book;
-        *ledgers.perps.open_orders_mut().entry(OWNER).or_default() += 2;
-        *ledgers.perps.open_orders_mut().entry(USER).or_default() += 1;
-
-        // Round-trip Ledgers encoding to confirm Deployment.spot_market survives checkpointing.
-        let encoded = ledgers.encode();
-        ledgers = Ledgers::decode(ChainName::Local, &encoded).unwrap();
-
-        let set = Step::ScheduleCancel(Some(START + 5_020));
-        assert_eq!(at(&mut ledgers, START + 10, vec![(OWNER, START + 10, set)]), [APPLIED]);
-        assert_eq!(at(&mut ledgers, START + 10_000, vec![]), []);
-
-        let book = ledgers.books.get(&10_000).unwrap();
-        assert_eq!(book.open_order_count(&OWNER), 0);
-        assert!(book.get_order(70).is_none());
-        assert!(book.get_order(71).is_none());
-        assert!(book.get_order_by_cloid(&OWNER, cloid).is_none());
-        // Other user's spot order and hold remain untouched.
-        assert_eq!(book.open_order_count(&USER), 1);
-        assert!(book.get_order(72).is_some());
-
-        let owner_spot = &ledgers.spot.user_states[&OWNER];
-        assert_eq!(owner_spot[&0].hold, 0);
-        assert_eq!(owner_spot[&0].total, 500_000);
-        assert_eq!(owner_spot[&1].hold, 0);
-        assert_eq!(owner_spot[&1].total, 1_000_000_000);
-        assert_eq!(ledgers.spot.user_states[&USER][&0].hold, 50_000);
-        assert_eq!(ledgers.perps.open_orders_mut().get(&OWNER).copied().unwrap_or(0), 0);
-        assert_eq!(ledgers.scheduled_cancels.entries[&OWNER].fired_count, 1);
-        assert_eq!(ledgers.scheduled_cancels.entries[&OWNER].deadline, None);
-    }
-
-    #[test]
-    fn cancelling_a_linked_resting_order_refuses_the_block_before_any_row_runs() {
-        use node115_orderbook::OrderRelations;
-
-        // 1. Peer-linked main-DEX orders (by numeric OID and by cloid), plus batch atomicity:
-        //    [normal_order, linked_order] must refuse before cancelling normal_order.
-        let mut ledgers = traded();
-        let cloid = [0x99; 16];
-        let resting_with_cloid = Order {
-            asset: 0,
-            is_buy: true,
-            price: Quantity::from_atoms(80_000_000).unwrap(),
-            size: Quantity::from_atoms(2_000_000_000).unwrap(),
-            reduce_only: false,
-            order_type: OrderType::Limit(TimeInForce::Gtc),
-            cloid: Some(cloid),
-        };
-        let placed = at(
-            &mut ledgers,
-            START + 10,
-            vec![
-                (OWNER, START + 10, order(true, 8_000, 2_000)),
-                (OWNER, START + 11, order(true, 8_000, 2_000)),
-                (OWNER, START + 12, Step::Order(perp_ledger::batch(&[resting_with_cloid], Grouping::Na, false).unwrap())),
-            ],
-        );
-        let [ActionResult::Placed(r0), ActionResult::Placed(r1), ActionResult::Placed(r2)] = &placed[..] else {
-            panic!("{placed:?}");
-        };
-        let (normal_oid, peer_a, peer_b) = (r0[0].unwrap(), r1[0].unwrap(), r2[0].unwrap());
-        link_peers(ledgers.books.get_mut(&0).unwrap(), &OWNER, peer_a, peer_b);
-
-        // Batch containing an unlinked order followed by a peer-linked order refuses atomically.
-        let batch_cancel = Step::Cancel(vec![(0, OrderId::Numeric(normal_oid)), (0, OrderId::Numeric(peer_a))]);
-        let err = try_at(&mut ledgers, START + 13, vec![(OWNER, START + 13, batch_cancel)]).unwrap_err();
-        assert!(err.contains("linked order"), "{err}");
-        assert!(ledgers.books.get(&0).unwrap().get_order(normal_oid).is_some());
-        assert!(ledgers.books.get(&0).unwrap().get_order(peer_a).is_some());
-        assert!(ledgers.books.get(&0).unwrap().get_order(peer_b).is_some());
-
-        // Cancelling a peer-linked order by cloid also refuses.
-        let cloid_cancel = Step::Cancel(vec![(0, OrderId::Client(cloid))]);
-        let err = try_at(&mut ledgers, START + 14, vec![(OWNER, START + 14, cloid_cancel)]).unwrap_err();
-        assert!(err.contains("linked order"), "{err}");
-
-        // Another user cancelling OWNER's linked order gets WrongOwner / NotFound, not a refusal.
-        let foreign_num = Step::Cancel(vec![(0, OrderId::Numeric(peer_a))]);
-        let res = at(&mut ledgers, START + 15, vec![(USER, START + 15, foreign_num)]);
-        assert_eq!(res, [ActionResult::Cancelled(vec![Err(CancelError::WrongOwner)])]);
-        let foreign_cloid = Step::Cancel(vec![(0, OrderId::Client(cloid))]);
-        let res = at(&mut ledgers, START + 16, vec![(USER, START + 16, foreign_cloid)]);
-        assert_eq!(res, [ActionResult::Cancelled(vec![Err(CancelError::NotFound)])]);
-
-        // Over-limit batch (> MAX_CANCELS) still returns Rejected(TAG_TOO_LONG).
-        let huge = Step::Cancel(vec![(0, OrderId::Numeric(peer_a)); MAX_CANCELS + 1]);
-        let res = at(&mut ledgers, START + 17, vec![(OWNER, START + 17, huge)]);
-        assert_eq!(res, [ActionResult::Rejected(TAG_TOO_LONG)]);
-
-        // 2. Parent / child links on main-DEX orders refuse on both parent and child cancels.
-        let mut ledgers_pc = traded();
-        let placed_pc = at(
-            &mut ledgers_pc,
-            START + 10,
-            vec![
-                (OWNER, START + 10, order(true, 8_000, 2_000)),
-                (OWNER, START + 11, order(true, 8_000, 2_000)),
-            ],
-        );
-        let [ActionResult::Placed(p0), ActionResult::Placed(p1)] = &placed_pc[..] else {
-            panic!("{placed_pc:?}");
-        };
-        let (parent_oid, child_oid) = (p0[0].unwrap(), p1[0].unwrap());
-        let book0 = ledgers_pc.books.get_mut(&0).unwrap();
-        book0.find_order_mut(&OWNER, parent_oid).unwrap().child_oids.push(child_oid);
-        book0.find_order_mut(&OWNER, child_oid).unwrap().parent_oid = Some(parent_oid);
-
-        let err_parent = try_at(
-            &mut ledgers_pc,
-            START + 12,
-            vec![(OWNER, START + 12, Step::Cancel(vec![(0, OrderId::Numeric(parent_oid))]))],
-        )
-        .unwrap_err();
-        assert!(err_parent.contains("linked order"), "{err_parent}");
-        let err_child = try_at(
-            &mut ledgers_pc,
-            START + 13,
-            vec![(OWNER, START + 13, Step::Cancel(vec![(0, OrderId::Numeric(child_oid))]))],
-        )
-        .unwrap_err();
-        assert!(err_child.contains("linked order"), "{err_child}");
-        assert!(ledgers_pc.books.get(&0).unwrap().get_order(parent_oid).is_some());
-        assert!(ledgers_pc.books.get(&0).unwrap().get_order(child_oid).is_some());
-
-        // 3. Linked resting order in a non-main-DEX book (e.g., spot asset 10_000) also refuses.
-        let mut ledgers_spot = traded();
-        for oid in [60, 61] {
-            let request = InsertOrderRequest {
-                oid,
-                user: OWNER,
-                side: Side::Bid,
-                limit_px: Px(8_000),
-                sz: Sz(2_000),
-                tif: Tif::Gtc,
-                reduce_only: false,
-                timestamp: START,
-                cloid: None,
-                builder: None,
-            };
-            let (risk, sink) = (&mut UnboundedRiskOracle::default(), &mut NoopOverflowSink);
-            ledgers_spot.books.insert_order(10_000, request, risk, sink).unwrap();
-        }
-        link_peers(ledgers_spot.books.get_mut(&10_000).unwrap(), &OWNER, 60, 61);
-        let err_spot = try_at(
-            &mut ledgers_spot,
-            START + 10,
-            vec![(OWNER, START + 10, Step::Cancel(vec![(10_000, OrderId::Numeric(60))]))],
-        )
-        .unwrap_err();
-        assert!(err_spot.contains("linked order"), "{err_spot}");
-        assert!(ledgers_spot.books.get(&10_000).unwrap().get_order(60).is_some());
-        assert!(ledgers_spot.books.get(&10_000).unwrap().get_order(61).is_some());
     }
 
     /// Samples run every second and payments every 20 here, but both wait for

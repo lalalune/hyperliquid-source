@@ -53,6 +53,7 @@ pub mod spot_deploy;
 pub mod spot_deployment;
 pub mod spot_token_deployment;
 pub mod spot_pairs;
+mod spot_orders;
 mod spot_send;
 pub mod spot_state;
 pub mod sub_accounts;
