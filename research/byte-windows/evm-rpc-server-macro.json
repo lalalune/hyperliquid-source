@@ -985,23 +985,16 @@
       "end": 31740566,
       "target_body_sha256": "0899b8c3aef512213f60b3a42d7f46a5fd437d5b26deb91aaa69e7243caafa7f",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 28699,
+        "offset": 30902,
         "length": 5622,
-        "body_sha256": "49dc1927cc9e383173e6584a8050b88d42299bdc436b2ba9c41ed3a99ee040d3"
+        "body_sha256": "0899b8c3aef512213f60b3a42d7f46a5fd437d5b26deb91aaa69e7243caafa7f"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          60,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1e43ca0",
         "label": "evm-rpc ParamsObject JSON reader of eth_estimateGas (0x1e43ca0)",
@@ -1011,22 +1004,49 @@
         "end": 31740566,
         "target_body_sha256": "0899b8c3aef512213f60b3a42d7f46a5fd437d5b26deb91aaa69e7243caafa7f",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 4122,
+          "offset": 28699,
           "length": 5622,
-          "body_sha256": "b2ba524103425cb9291d11895986b9b1d0e65a1b417d84941da7ff90b7886407"
+          "body_sha256": "49dc1927cc9e383173e6584a8050b88d42299bdc436b2ba9c41ed3a99ee040d3"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            41,
+            60,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1e43ca0",
+          "label": "evm-rpc ParamsObject JSON reader of eth_estimateGas (0x1e43ca0)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 31734944,
+          "end": 31740566,
+          "target_body_sha256": "0899b8c3aef512213f60b3a42d7f46a5fd437d5b26deb91aaa69e7243caafa7f",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 4122,
+            "length": 5622,
+            "body_sha256": "b2ba524103425cb9291d11895986b9b1d0e65a1b417d84941da7ff90b7886407"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              41,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1039,23 +1059,16 @@
       "end": 31797887,
       "target_body_sha256": "3864f1b8cbbf054ee76030d970eb0ad2031b40112f16fa0a667f92d04f0c0e61",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 34321,
+        "offset": 36524,
         "length": 3183,
-        "body_sha256": "739428e067d99aeda4d429aab62c634c557e3efc9fedf198d452866ae7a7ae20"
+        "body_sha256": "3864f1b8cbbf054ee76030d970eb0ad2031b40112f16fa0a667f92d04f0c0e61"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          61,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1e52610",
         "label": "evm-rpc ParamsObject JSON reader of eth_feeHistory (0x1e52610)",
@@ -1065,22 +1078,49 @@
         "end": 31797887,
         "target_body_sha256": "3864f1b8cbbf054ee76030d970eb0ad2031b40112f16fa0a667f92d04f0c0e61",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 10872,
+          "offset": 34321,
           "length": 3183,
-          "body_sha256": "4267d3f397f46d3d20ae55c2c1dfad59506dba74c4a68189bed60cdff45f648e"
+          "body_sha256": "739428e067d99aeda4d429aab62c634c557e3efc9fedf198d452866ae7a7ae20"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            42,
+            61,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1e52610",
+          "label": "evm-rpc ParamsObject JSON reader of eth_feeHistory (0x1e52610)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 31794704,
+          "end": 31797887,
+          "target_body_sha256": "3864f1b8cbbf054ee76030d970eb0ad2031b40112f16fa0a667f92d04f0c0e61",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 10872,
+            "length": 3183,
+            "body_sha256": "4267d3f397f46d3d20ae55c2c1dfad59506dba74c4a68189bed60cdff45f648e"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              42,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1093,23 +1133,16 @@
       "end": 32228624,
       "target_body_sha256": "c691b83b898d913b7547a996251b38f8ee65465b7f9920cc988b5285ec2738da",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 47994,
+        "offset": 46701,
         "length": 2000,
-        "body_sha256": "5cb1d9be22d1c4456f344f4514ec1b3010ccd674527afebc9916924b35d38cb9"
+        "body_sha256": "c691b83b898d913b7547a996251b38f8ee65465b7f9920cc988b5285ec2738da"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          63,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1ebbd40",
         "label": "evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockNumberAndIndex (0x1ebbd40)",
@@ -1119,22 +1152,49 @@
         "end": 32228624,
         "target_body_sha256": "c691b83b898d913b7547a996251b38f8ee65465b7f9920cc988b5285ec2738da",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 22305,
+          "offset": 47994,
           "length": 2000,
-          "body_sha256": "d67fbf0b534d6401d39420b81b6a23886921bf82cc6ede06e0128c9f9a8109e5"
+          "body_sha256": "5cb1d9be22d1c4456f344f4514ec1b3010ccd674527afebc9916924b35d38cb9"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            45,
+            63,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1ebbd40",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getTransactionByBlockNumberAndIndex (0x1ebbd40)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 32226624,
+          "end": 32228624,
+          "target_body_sha256": "c691b83b898d913b7547a996251b38f8ee65465b7f9920cc988b5285ec2738da",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 22305,
+            "length": 2000,
+            "body_sha256": "d67fbf0b534d6401d39420b81b6a23886921bf82cc6ede06e0128c9f9a8109e5"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              45,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1176,23 +1236,16 @@
       "end": 32682432,
       "target_body_sha256": "37ea31979881d6c846413debb0b6324cb403265bc20559d139102f0af92d6e59",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 49994,
+        "offset": 54674,
         "length": 1712,
-        "body_sha256": "29ea4476dc3068156edc3944b29037b9642435945e24489f46acb7d3868ac8ba"
+        "body_sha256": "37ea31979881d6c846413debb0b6324cb403265bc20559d139102f0af92d6e59"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          64,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f2ab10",
         "label": "evm-rpc ParamsObject JSON reader of eth_usingBigBlocks (0x1f2ab10)",
@@ -1202,22 +1255,49 @@
         "end": 32682432,
         "target_body_sha256": "37ea31979881d6c846413debb0b6324cb403265bc20559d139102f0af92d6e59",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 36900,
+          "offset": 49994,
           "length": 1712,
-          "body_sha256": "d76b34ab0a1745ad4424367bdad7ce57b7c14225f26538afcea8f05c845b3161"
+          "body_sha256": "29ea4476dc3068156edc3944b29037b9642435945e24489f46acb7d3868ac8ba"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            47,
+            64,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f2ab10",
+          "label": "evm-rpc ParamsObject JSON reader of eth_usingBigBlocks (0x1f2ab10)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 32680720,
+          "end": 32682432,
+          "target_body_sha256": "37ea31979881d6c846413debb0b6324cb403265bc20559d139102f0af92d6e59",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 36900,
+            "length": 1712,
+            "body_sha256": "d76b34ab0a1745ad4424367bdad7ce57b7c14225f26538afcea8f05c845b3161"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              47,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1230,23 +1310,16 @@
       "end": 32832798,
       "target_body_sha256": "f7b34cb39d791ca0c628e02d3a73cdc0fae09da42508dba081714d0680abc0fa",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 51706,
+        "offset": 58587,
         "length": 3326,
-        "body_sha256": "3ad2b124b9cff55bef5c9ecf71560582c1854433b3186dd2ee737e8a7f0fb405"
+        "body_sha256": "f7b34cb39d791ca0c628e02d3a73cdc0fae09da42508dba081714d0680abc0fa"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          65,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f4f020",
         "label": "evm-rpc ParamsObject JSON reader of eth_getStorageAt (0x1f4f020)",
@@ -1256,22 +1329,49 @@
         "end": 32832798,
         "target_body_sha256": "f7b34cb39d791ca0c628e02d3a73cdc0fae09da42508dba081714d0680abc0fa",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 30993,
+          "offset": 51706,
           "length": 3326,
-          "body_sha256": "00c2e05d94ce681eac540c7b2e1eeae6a50bb8d990e7b3a8b0d8078e028a3b9e"
+          "body_sha256": "3ad2b124b9cff55bef5c9ecf71560582c1854433b3186dd2ee737e8a7f0fb405"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            48,
+            65,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f4f020",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getStorageAt (0x1f4f020)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 32829472,
+          "end": 32832798,
+          "target_body_sha256": "f7b34cb39d791ca0c628e02d3a73cdc0fae09da42508dba081714d0680abc0fa",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 30993,
+            "length": 3326,
+            "body_sha256": "00c2e05d94ce681eac540c7b2e1eeae6a50bb8d990e7b3a8b0d8078e028a3b9e"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              48,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1284,23 +1384,16 @@
       "end": 32888373,
       "target_body_sha256": "79583565836f88ba2137a36d6b9e60e75ea75b4754195fb99a0215617eea3b45",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 55032,
+        "offset": 61913,
         "length": 2581,
-        "body_sha256": "db0e88af695114539a293881f2870a8585d3d9c340bfc9f77940749d4cf49e8c"
+        "body_sha256": "79583565836f88ba2137a36d6b9e60e75ea75b4754195fb99a0215617eea3b45"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          66,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f5cc20",
         "label": "evm-rpc ParamsObject JSON reader of eth_getBalance (0x1f5cc20)",
@@ -1310,22 +1403,49 @@
         "end": 32888373,
         "target_body_sha256": "79583565836f88ba2137a36d6b9e60e75ea75b4754195fb99a0215617eea3b45",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 25831,
+          "offset": 55032,
           "length": 2581,
-          "body_sha256": "81d90c1405cf4ee6f51aebe3e757c4da8bdf7423a84c85ce5040477747436b86"
+          "body_sha256": "db0e88af695114539a293881f2870a8585d3d9c340bfc9f77940749d4cf49e8c"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            49,
+            66,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f5cc20",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getBalance (0x1f5cc20)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 32885792,
+          "end": 32888373,
+          "target_body_sha256": "79583565836f88ba2137a36d6b9e60e75ea75b4754195fb99a0215617eea3b45",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 25831,
+            "length": 2581,
+            "body_sha256": "81d90c1405cf4ee6f51aebe3e757c4da8bdf7423a84c85ce5040477747436b86"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              49,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1338,23 +1458,16 @@
       "end": 32929929,
       "target_body_sha256": "5685d8577e4a0134a375b8bf4e3cf71ab05582ea8c9b80f70cdde52a567c1f16",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 57613,
+        "offset": 64494,
         "length": 2345,
-        "body_sha256": "ca60b8e757dce60a5c12a4d340b194a64c13dfc65229214f6522e87bddd41c47"
+        "body_sha256": "5685d8577e4a0134a375b8bf4e3cf71ab05582ea8c9b80f70cdde52a567c1f16"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          67,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f66f60",
         "label": "evm-rpc ParamsObject JSON reader of eth_getLogs (0x1f66f60)",
@@ -1364,22 +1477,49 @@
         "end": 32929929,
         "target_body_sha256": "5685d8577e4a0134a375b8bf4e3cf71ab05582ea8c9b80f70cdde52a567c1f16",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 19960,
+          "offset": 57613,
           "length": 2345,
-          "body_sha256": "7233f6621c501ae26de8272d1e6cf9b979735b98713961a120dea782ef4c02c0"
+          "body_sha256": "ca60b8e757dce60a5c12a4d340b194a64c13dfc65229214f6522e87bddd41c47"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            50,
+            67,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f66f60",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getLogs (0x1f66f60)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 32927584,
+          "end": 32929929,
+          "target_body_sha256": "5685d8577e4a0134a375b8bf4e3cf71ab05582ea8c9b80f70cdde52a567c1f16",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 19960,
+            "length": 2345,
+            "body_sha256": "7233f6621c501ae26de8272d1e6cf9b979735b98713961a120dea782ef4c02c0"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              50,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1392,23 +1532,16 @@
       "end": 33063493,
       "target_body_sha256": "d855429ffcbfc778b523c3c849a42de1fdddba776041b2ecad44ebb935c4220a",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 66133,
+        "offset": 73014,
         "length": 2581,
-        "body_sha256": "8c77222ea6110f2eb2c06bef8cd892fb3fa588964a3a73ab198594eefd395561"
+        "body_sha256": "d855429ffcbfc778b523c3c849a42de1fdddba776041b2ecad44ebb935c4220a"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          69,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f87830",
         "label": "evm-rpc ParamsObject JSON reader of eth_getCode (0x1f87830)",
@@ -1418,22 +1551,49 @@
         "end": 33063493,
         "target_body_sha256": "d855429ffcbfc778b523c3c849a42de1fdddba776041b2ecad44ebb935c4220a",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 25831,
+          "offset": 66133,
           "length": 2581,
-          "body_sha256": "81d90c1405cf4ee6f51aebe3e757c4da8bdf7423a84c85ce5040477747436b86"
+          "body_sha256": "8c77222ea6110f2eb2c06bef8cd892fb3fa588964a3a73ab198594eefd395561"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            51,
+            69,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f87830",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getCode (0x1f87830)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 33060912,
+          "end": 33063493,
+          "target_body_sha256": "d855429ffcbfc778b523c3c849a42de1fdddba776041b2ecad44ebb935c4220a",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 25831,
+            "length": 2581,
+            "body_sha256": "81d90c1405cf4ee6f51aebe3e757c4da8bdf7423a84c85ce5040477747436b86"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              51,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1446,23 +1606,16 @@
       "end": 33080043,
       "target_body_sha256": "20fa172db55680168f700bfe7b385f383036a7740d94c9adfa69f8faa98a47d3",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 68714,
+        "offset": 75595,
         "length": 1867,
-        "body_sha256": "f598229b4a074b7f303abd0cb264ac94545f5b9d21089c602f97a11e804250c8"
+        "body_sha256": "20fa172db55680168f700bfe7b385f383036a7740d94c9adfa69f8faa98a47d3"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          70,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f8bba0",
         "label": "evm-rpc ParamsObject JSON reader of eth_getBlockByNumber (0x1f8bba0)",
@@ -1472,22 +1625,49 @@
         "end": 33080043,
         "target_body_sha256": "20fa172db55680168f700bfe7b385f383036a7740d94c9adfa69f8faa98a47d3",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 14055,
+          "offset": 68714,
           "length": 1867,
-          "body_sha256": "f9b5e3ffc98f0d0c54cd30feaf97e8e35c9246676f1d148757e6de5873736f34"
+          "body_sha256": "f598229b4a074b7f303abd0cb264ac94545f5b9d21089c602f97a11e804250c8"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            52,
+            70,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f8bba0",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getBlockByNumber (0x1f8bba0)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 33078176,
+          "end": 33080043,
+          "target_body_sha256": "20fa172db55680168f700bfe7b385f383036a7740d94c9adfa69f8faa98a47d3",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 14055,
+            "length": 1867,
+            "body_sha256": "f9b5e3ffc98f0d0c54cd30feaf97e8e35c9246676f1d148757e6de5873736f34"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              52,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1500,23 +1680,16 @@
       "end": 33127093,
       "target_body_sha256": "be4646feb7832b761eb86031e60b59b4908ba90a32007bf68631d526cd347368",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 70581,
+        "offset": 78988,
         "length": 2581,
-        "body_sha256": "0ec359dc4e8e8a585ea1603daf3997611efc0b40792cb77de05672af1c111760"
+        "body_sha256": "be4646feb7832b761eb86031e60b59b4908ba90a32007bf68631d526cd347368"
       },
-      "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          71,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-server-macro-1f970a0",
         "label": "evm-rpc ParamsObject JSON reader of eth_getTransactionCount (0x1f970a0)",
@@ -1526,22 +1699,49 @@
         "end": 33127093,
         "target_body_sha256": "be4646feb7832b761eb86031e60b59b4908ba90a32007bf68631d526cd347368",
         "source": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 25831,
+          "offset": 70581,
           "length": 2581,
-          "body_sha256": "81d90c1405cf4ee6f51aebe3e757c4da8bdf7423a84c85ce5040477747436b86"
+          "body_sha256": "0ec359dc4e8e8a585ea1603daf3997611efc0b40792cb77de05672af1c111760"
         },
         "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
         "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
-        "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            54,
+            71,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-server-macro-1f970a0",
+          "label": "evm-rpc ParamsObject JSON reader of eth_getTransactionCount (0x1f970a0)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 33124512,
+          "end": 33127093,
+          "target_body_sha256": "be4646feb7832b761eb86031e60b59b4908ba90a32007bf68631d526cd347368",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/objects.bin",
+            "encoding": "binary",
+            "offset": 25831,
+            "length": 2581,
+            "body_sha256": "81d90c1405cf4ee6f51aebe3e757c4da8bdf7423a84c85ce5040477747436b86"
+          },
+          "source_kind": "rustc 1.95.0 ThinLTO build of a clean-room jsonrpsee rpc(server) trait with the published crates",
+          "boundary_basis": "Complete node #115 .text FDE and unchanged STT_FUNC of equal size. Relocation fields are excluded; verify.py resolves each one against the target.",
+          "evidence": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json",
+            "pointer": [
+              "records",
+              54,
+              "relocations"
+            ]
+          }
         }
       }
     },

@@ -73,9 +73,10 @@ impl EpochTracker {
 
     /// `0x54838f5`
     pub(crate) fn begin_block(&mut self, round: u64) {
-        if self.is_set() {
-            self.current_round = round;
-        }
+        // The jailed-signer tracker has its own period (`jailed_period`), so
+        // the current round must advance even when the stake epochs are unset;
+        // otherwise `end_block_with_members` ticks it at a stale round forever.
+        self.current_round = round;
     }
 
     fn effective_jailed_policy(&self) -> Option<(u64, usize)> {
@@ -384,10 +385,30 @@ mod tests {
     #[test]
     fn a_state_without_a_period_stays_as_it_is() {
         let mut epochs = EpochTracker { n_keep: 2, ..Default::default() };
-        let before = epochs.encode();
         assert_eq!(block(&mut epochs, &mut ValidatorLifecycleState::default(), 7, 1), None);
-        assert_eq!(epochs.encode(), before);
+        // No stake row is captured; only the current round advances.
+        assert!(epochs.rows().is_empty());
+        assert_eq!(epochs.current_round, 7);
         assert!(EpochTracker::default().encode().iter().all(|&byte| byte == 0));
+    }
+
+    #[test]
+    fn jailed_history_ticks_without_a_stake_period() {
+        // `jailed_period` is independent of the stake `period`: with the
+        // latter unset, end-of-block snapshots must still land at the
+        // block's round, not overwrite one stale round.
+        let mut epochs =
+            EpochTracker { jailed_period: 10, jailed_n_keep: 4, ..Default::default() };
+        let mut validators =
+            ValidatorLifecycleState { jailed_signers: [VALIDATOR].into(), ..Default::default() };
+        let members = BTreeSet::new();
+        for round in [5, 14, 15] {
+            epochs.begin_block(round);
+            epochs.end_block_with_members(&mut validators, &stakes(1), &members);
+        }
+        let rounds: Vec<_> = epochs.jailed_history.keys().copied().collect();
+        assert_eq!(rounds, [5, 15]);
+        assert!(epochs.rows().is_empty());
     }
 
     #[test]
