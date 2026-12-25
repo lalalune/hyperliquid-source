@@ -202,10 +202,11 @@ ALU_NAMES = ('add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp')
 def decode(img, va):
     """Decode one instruction of the fixed subset used by the decoder copies."""
     b = img.read(va, 16)
-    p, opsz, rep, rex = 0, None, False, 0
-    while b[p] in (0x66, 0xf3):
+    p, opsz, rep, repne, rex = 0, None, False, False, 0
+    while b[p] in (0x66, 0xf3, 0xf2):
         opsz = 16 if b[p] == 0x66 else opsz
         rep = rep or b[p] == 0xf3
+        repne = repne or b[p] == 0xf2
         p += 1
     if 0x40 <= b[p] <= 0x4f:
         rex = b[p]
@@ -268,6 +269,8 @@ def decode(img, va):
 
     op = b[p]
     p += 1
+    if repne and op != 0x0f:
+        raise Fault(f'f2 prefix on {op:02x} at {va:#x}')
     if op < 0x40 and op & 7 < 4:
         reg, rm = modrm()
         ins.op = ALU_NAMES[op >> 3]
@@ -374,12 +377,21 @@ def decode(img, va):
             ins.w = 8 if op2 == 0xb6 else 16
             if op2 == 0xb6:
                 low8(rm)
-        elif op2 == 0x10 and not rep and opsz is None:
+        elif op2 == 0x10 and not rep and not repne and opsz is None:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'xload', reg, rm
-        elif op2 == 0x11 and not rep and opsz is None:
+        elif op2 == 0x11 and not rep and not repne and opsz is None:
             reg, rm = modrm()
             ins.op, ins.a, ins.b = 'xstore', rm, reg
+        elif op2 in (0x6f, 0x7f) and (opsz == 16) != rep and not repne:
+            reg, rm = modrm()
+            # 66h is MOVDQA (memory operand must be 16-byte aligned), f3 is
+            # MOVDQU (unaligned); bare 0f 6f/7f is the MMX MOVQ form, both
+            # mandatory prefixes together and any f2 stay refused.
+            if op2 == 0x6f:
+                ins.op, ins.a, ins.b = ('xload_a' if opsz == 16 else 'xload'), reg, rm
+            else:
+                ins.op, ins.a, ins.b = ('xstore_a' if opsz == 16 else 'xstore'), rm, reg
         elif 0xc8 <= op2 <= 0xcf:
             ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
@@ -660,7 +672,20 @@ class Machine:
         elif op == 'xload':
             self.x[ins.a] = self.load(self.addr(ins.b, nxt), 16) if ins.b[0] == 'm' else self.x[ins.b[1]]
         elif op == 'xstore':
-            self.store(self.addr(ins.a, nxt), self.x[ins.b])
+            if ins.a[0] == 'r':
+                self.x[ins.a[1]] = self.x[ins.b]
+            else:
+                self.store(self.addr(ins.a, nxt), self.x[ins.b])
+        elif op in ('xload_a', 'xstore_a'):
+            rm = ins.b if op == 'xload_a' else ins.a
+            if rm[0] == 'm' and self.addr(rm, nxt) % 16:
+                raise Fault(f'unaligned movdqa at {ins.va:#x}')
+            if op == 'xload_a':
+                self.x[ins.a] = self.load(self.addr(rm, nxt), 16) if rm[0] == 'm' else self.x[rm[1]]
+            elif rm[0] == 'r':
+                self.x[rm[1]] = self.x[ins.b]
+            else:
+                self.store(self.addr(rm, nxt), self.x[ins.b])
         elif op == 'ud2':
             raise Fault(f'ud2 reached at {ins.va:#x}')
         else:
