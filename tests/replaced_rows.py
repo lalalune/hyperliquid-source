@@ -41,8 +41,10 @@ class ReplacedRows:
             value = value[key]
         return value
 
-    def chain(self, row):
-        """The row, then each row it replaced, newest first. Reads no target bytes."""
+    def chain(self, row, same=SAME):
+        """The row, then each row it replaced, newest first. Reads no target bytes.
+
+        `same` names the fields every replacement must keep."""
         while True:
             yield row
             prior = row.get("prior_candidate")
@@ -52,7 +54,7 @@ class ReplacedRows:
                 prior = self.record(prior)
             # Some packets keep only the fields that changed.
             prior = {**{k: v for k, v in row.items() if k != "prior_candidate"}, **prior}
-            for key in SAME:
+            for key in same:
                 require(prior.get(key) == row.get(key), f"{row['id']}: replaced row has another {key}")
             row = prior
 
@@ -89,9 +91,9 @@ class ReplacedRows:
         require(result["relocation_qualified"], name + ": body differs from the target")
         return result
 
-    def pinned(self, row, matches):
+    def pinned(self, row, matches, same=SAME):
         """The first row in the chain that matches; every row above it must pass the comparison."""
-        for old in self.chain(row):
+        for old in self.chain(row, same):
             if matches(old):
                 return old
             self.compare(old)
