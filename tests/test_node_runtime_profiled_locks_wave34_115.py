@@ -19,6 +19,50 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
         cls.stored = json.loads((PACKET / "result.json").read_text())["results"]
         cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
 
+    def test_rebuild_checks_the_symbol_mapping_and_the_full_model(self):
+        import copy
+        original = self.models
+        fresh = copy.deepcopy(original)
+        old = next(r['symbol'] for m in fresh for r in m['rel']
+                   if 'RawRwLock19lock_exclusive_slow' in r['symbol'])
+        replacement = old[:-17] + '0123456789abcdefE'
+        sites = [r for m in fresh for r in m['rel'] if r['symbol'] == old]
+        self.assertGreater(len(sites), 1)
+        for r in sites:
+            r['symbol'] = replacement
+        self.assertEqual(COMPARE.check_rebuild(fresh, original), 1)
+        sites[-1]['symbol'] = old
+        with self.assertRaises(SystemExit):
+            COMPARE.check_rebuild(fresh, original)
+        sites[-1]['symbol'] = replacement
+        for key, bad in [('offset', sites[0]['offset'] + 1), ('kind', 0), ('addend', 0),
+                         ('symbol', replacement.replace('exclusive', 'different'))]:
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                changed = copy.deepcopy(original)
+                next(r for m in changed for r in m['rel'] if r['symbol'] == old)[key] = bad
+                COMPARE.check_rebuild(changed, original)
+        for key in ('body', 'lsda', 'cfi', 'augmentation'):
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                changed = copy.deepcopy(original)
+                changed[0][key] += '0'
+                COMPARE.check_rebuild(changed, original)
+
+    def test_rebuild_checks_pool_contents_and_anonymous_destinations(self):
+        import copy
+        for key in ('data', 'symbol'):
+            changed = copy.deepcopy(self.models)
+            field = next(r for m in changed for r in m['rel'] if r['symbol'].startswith('.LCPI'))
+            field[key] += '0'
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                COMPARE.check_rebuild(changed, self.models)
+        changed = copy.deepcopy(self.models)
+        for m in changed:
+            for r in m['rel']:
+                if r['symbol'].startswith('anon.') and '.3.llvm.' in r['symbol']:
+                    r['symbol'] = r['symbol'].replace('.3.llvm.', '.999.llvm.')
+        with self.assertRaises(SystemExit):
+            COMPARE.check_rebuild(changed, self.models)
+
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
             expected, name = line.split(None, 1)

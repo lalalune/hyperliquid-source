@@ -235,3 +235,20 @@ unchanged, and adding the two collection readers left the 0x4fc4e60 model bytes 
 
 Reproduce: python3 compare.py (replay against artifacts/node/115/hl-node), python3 compare.py --rebuild (needs rustc
 1.95.0 and the vendored crates; PROFILED_TARGET chooses the target directory). No captured code runs.
+
+### Offline rebuild and compiler-local names
+
+A fresh Linux x86-64 Rust 1.95.0 build reproduced all nine function bodies,
+CFI programs, augmentations and exception tables. Of 419 relocation entries,
+185 used a different symbol spelling. Six fields switched anonymous ordinal
+3 to 0, with both rules binding to 0x6411220. Offsets, relocation kinds,
+addends and recorded constant bytes were unchanged.
+
+`compare.py --rebuild` checks a one-to-one mapping over the full packet.
+Changed Rust spellings must demangle identically with GNU binutils
+`c++filt -s rust -i`. Changed relocation names must retain the same
+binding or identical recorded data. Anonymous labels are local to the
+build and constant-pool indices retain their entry number. The verifier
+then replays the original names for comparison with the published JSON.
+This preserves the existing partial results, including the 13-byte size
+difference at 0x4fcb590. No registry or gate changes.
