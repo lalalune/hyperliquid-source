@@ -29,7 +29,8 @@ their serializers in one codegen unit and inlines them (812 B); in separate unit
 
 ## Inference and limits
 
-- Owner component constants, following the RE-015 Spot/Mark caller packet; the crate and real type names are unknown.
+- Owner component risk since 2026-12-24 (first registered as constants, following the RE-015 Spot/Mark caller packet): the key holds an OracleKind of
+  l1, so it is not a global_constants type. Evidence: RE-001-node115-constants-window-owners. The real type names are inferred.
 - Relocation fields (calls to write_uint, RawVec reserve and the two variant serializers) are masked in the comparison.
   Direct calls land on complete FDE starts; 27 callee extents equal the compiled lengths, 3 differ (rmp write_uint:
   926 B compiled, 901 B in the target). No literal operands occur in this body.
