@@ -497,4 +497,13 @@ try:
 except ValueError:
     check(True, "ThreadSeed.next_state rejects bool state")
 
+# Regression: 0x6070af0..0x6070b18 is a do-while so nonzero shard_bits with (bits&63)==0 still zeroes shard 1.
+_s_dw = m.StatisticsImpl(shard_bits=2)
+for _sh in _s_dw.shards:
+    _sh.tickers[5] = 9
+_s_dw.shard_bits = 64
+_s_dw.set_ticker(5, 7)
+check([_sh.tickers[5] for _sh in _s_dw.shards] == [7, 0, 9, 9],
+      "_set_core do-while zeroes shard 1 when shard_bits==64 (0x6070af0)")
+
 print("%d checks passed" % CHECKS)

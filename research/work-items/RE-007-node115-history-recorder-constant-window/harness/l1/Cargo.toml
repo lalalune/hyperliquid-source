@@ -1,0 +1,11 @@
+[package]
+name = "hl_i3908_p02n_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+node115-base = { path = "../../../../../src/node115-base" }
+hl_i3908_p02n_l1 = { path = "../base" }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+tikv-jemallocator = "0.6.0"
