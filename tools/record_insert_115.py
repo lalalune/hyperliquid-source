@@ -583,7 +583,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # length comes from *(*(owner+0x10)+0x28) (0x5f09b77,
     # 0x5f09b7d), the same qword 0x5f0ea9e..0x5f0eaa6 subtracts
     # for pair2 below: one field, "cap_offset".
-    if protection is not None:
+    if not _is_null_pointer(protection):
         ok, message = validate_key(
             bytes(keybuf[:total - width]), owner.get("cap_offset", 0),
             protection, hash64)
@@ -615,7 +615,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             return _try_again(out, events)
         # The caller's counters struct (0x5f0eb0a..0x5f0eb21);
         # this path never touches the owner counter fields.
-        if counters is not None:
+        if not _is_null_pointer(counters):
             counters["count"] += 1
             counters["total"] += total
             # 0x5f0eb1c: test %r15b,%r15b; jne 0x5f0eb26; addq $1,0x10(%rax).
@@ -624,7 +624,7 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             events.append("counters")
     else:
         filter78 = owner["filter78_obj"]
-        if filter78 is not None and filter78["slot_a0"](pair78):
+        if not _is_null_pointer(filter78) and filter78["slot_a0"](pair78):
             data, length = filter78["slot_98"](pair78)
             value_slot = map_find_or_insert(
                 owner, data, length)
@@ -654,8 +654,8 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # 2, when *(owner+0x30) != 0: pair2 hashed directly.
     state = owner["filter_state"]
     obj = owner["filter_obj"]
-    if state is not None:
-        if obj is not None and obj["slot_a0"](pair2):
+    if not _is_null_pointer(state):
+        if not _is_null_pointer(obj) and obj["slot_a0"](pair2):
             data, length = obj["slot_98"](pair2)
             bloom_insert(state["words"], state["first"],
                          state["probes"], data[:length])
