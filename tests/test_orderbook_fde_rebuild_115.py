@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PREFIX = 'node115-re006-obfde-'
@@ -70,22 +72,8 @@ class OrderbookFdeRebuild(unittest.TestCase):
         mine = {w['id']: w for w in restore(rows) if w['id'].startswith(PREFIX)}
         if not mine:
             self.skipTest('packet windows not registered in this checkout')
-        # A later placement keeps this packet's unlinked candidate intact.
-        for key, row in mine.items():
-            if 'prior_candidate' not in row:
-                continue
-            original = row['prior_candidate']
-            for field in ('id', 'component', 'target', 'start', 'end', 'target_body_sha256', 'label', 'source_kind'):
-                self.assertEqual(row[field], original[field], key)
-            self.assertIsNone(row['relocations'])
-            src = row['source']
-            self.assertEqual(src['encoding'], 'binary')
-            offset = src['offset']
-            self.assertGreaterEqual(offset, 0)
-            placed = (ROOT / src['path']).read_bytes()[offset:offset + row['end'] - row['start']]
-            self.assertEqual(self.census.sha(placed), row['target_body_sha256'], key)
-            self.assertEqual(src['body_sha256'], row['target_body_sha256'], key)
-            mine[key] = original
+        # A later packet may have placed more fields; as_registered compares its rows with #115 again.
+        mine = dict(zip(mine, as_registered(mine.values(), PACKET.name)))
         self.assertEqual(mine, {w['id']: w for w in self.doc['windows']})
 
     def test_corrupted_body_fails(self):

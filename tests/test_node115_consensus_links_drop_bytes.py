@@ -1,9 +1,12 @@
+import sys
 import importlib.util
 import json
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-008-node115-consensus-links-drop-bytes"
 WID = "node115-fp-re008-links-drop-5a3aaf0"
 
@@ -40,6 +43,7 @@ class LinksDropBytes(unittest.TestCase):
         rows = [w for w in reg["windows"] if w["id"] == WID]
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["start"], rows[0]["end"], rows[0]["component"]), (0x5a3aaf0, 0x5a3abe0, "consensus"))
+        rows = packet_rows(ROOT, rows, PACKET.name)
         self.assertEqual(rows[0]["relocations"]["pointer"], ["records", 0, "relocations"])
 
 

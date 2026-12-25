@@ -8,6 +8,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-link-adopt-58edb20"
 sys.path.insert(0, str(REPO / "tools"))
+from packet_files import packet_row  # noqa: E402
 import byte_progress
 import elf_index
 
@@ -22,8 +23,7 @@ def registry():
     them as their prior_candidate."""
     rows = {}
     for w in byte_progress.load_registry(REPO)["windows"]:
-        prior = w.get("prior_candidate") or {}
-        w = prior if prior.get("id") in IDS.values() else w
+        w = packet_row(w, PACKET.name) if w["target"] == "node115" and w["start"] in IDS else w
         rows[w["id"]] = w
     return rows
 

@@ -2,6 +2,8 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +55,13 @@ class TestRr04DataAndExecutableIntegration115(unittest.TestCase):
     def test_negative_corruption_controls_fail_closed(self):
         live = audit.build_audit(REPO_ROOT)
         controls = audit.run_negative_controls(live)
-        self.assertEqual(len(controls), 8)
+        self.assertEqual(len(controls), 13)
+
+    def test_mallctl_tree_matches_vendored_ctl_c(self):
+        done = subprocess.run([sys.executable, '-B', str(PACKET_DIR / 'ctl_source.py')],
+                              capture_output=True, text=True, check=True).stdout
+        self.assertTrue(done.startswith('18 node arrays of ctl.c equal the target'))
+        self.assertEqual(done.count(': rejected ('), 3)
 
 
 if __name__ == '__main__':
