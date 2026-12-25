@@ -564,6 +564,11 @@ def decode(read, va):
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
+        if two in (0xBE, 0xBF):
+            reg, rm = modrm()
+            if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
@@ -583,6 +588,9 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two == 0xBD:
             reg, rm = modrm()
             return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
@@ -913,6 +921,9 @@ class Machine:
                 for _ in range(8):
                     crc = (crc >> 1) ^ (0x82F63B78 if crc & 1 else 0)
             self.put(row.a, width, crc)
+        elif op == "movsx":
+            value = self.get(row.b, row.cc)
+            self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -1050,6 +1061,12 @@ class Machine:
             self.zf = source == 0
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "tzcnt":
             source = self.get(row.b, width)
             count = (source & -source).bit_length() - 1 if source else 8 * width
