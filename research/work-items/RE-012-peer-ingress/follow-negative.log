@@ -1,0 +1,16 @@
+Negative control. Test built from new source, run against previous executable. Failure expected.
+8e67c64e84eaa3190c2402c9318892db6e351474f364ed0b89d11d0ada9cf4f3  work/observe/hl-node-native-darwin-arm64
+8e67c64e84eaa3190c2402c9318892db6e351474f364ed0b89d11d0ada9cf4f3  <RAM>/target/debug/hl-node
+789582a274a9c28eadd3d21f1c20f631d002a1b16e5ec2577edb9e5b991c91d6  <RAM>/target/debug/deps/sync_gossip-4126264c232aebb7
+running 1 test
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":1,"kind":"checkpoint","local_abci_root":"0xd68baf29e2d8b3949f42f402350f4e972a0b5315f1997501e09c979a27cc1b94","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":1}
+{"batch_verified":true,"frozen":false,"hardfork":[1,0],"height":2,"kind":"checkpoint","local_abci_root":"0x8502fe1d68b287b32894048ee3883aac649ec782438a7c66ca66d3011cd79325","network_root_verified":false,"peer":"127.0.0.1","requested_chain":"Testnet","round":2}
+thread 'follow_retries_failed_replay_from_the_last_persisted_page_row' (171653481) panicked at tests/sync_gossip.rs:92:23:
+expected a peer connection: Resource temporarily unavailable (os error 35)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test follow_retries_failed_replay_from_the_last_persisted_page_row ... FAILED
+failures:
+failures:
+    follow_retries_failed_replay_from_the_last_persisted_page_row
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 26.42s
+expected_failure_exit=101
