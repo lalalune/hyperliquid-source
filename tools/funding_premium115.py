@@ -299,6 +299,10 @@ def decode(read, va):
         return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0x99:
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
+        # there is no 32-bit form and REX.W is redundant.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -1059,6 +1063,32 @@ class Machine:
             self.cf = self.of = self.sf = self.pf = False
             self.zf = source == 0
             self.put(row.a, width, bin(source).count("1"))
+        elif op == "pushf":
+            # Modelled status bits plus the reserved 1 and IF, the
+            # ordinary CPL3 image; AF/DF are not modelled in this copy
+            # and read as 0.
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(self.of) << 11)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
+        elif op == "popf":
+            value = self.memory.read(self.regs[RSP], width)
+            if value & 0x100:
+                # TF would single-step the next instruction; that trap
+                # is not modelled, so refuse instead of dropping it.
+                raise Halt("unmodeled POPF trap flag at %#x" % row.va)
+            self.regs[RSP] += width
+            # Only the modelled status flags load; IF/IOPL/NT/VM
+            # cannot load at CPL3 and AF/DF are not modelled here.
+            self.cf = bool(value & 0x001)
+            self.pf = bool(value & 0x004)
+            self.zf = bool(value & 0x040)
+            self.sf = bool(value & 0x080)
+            self.of = bool(value & 0x800)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
