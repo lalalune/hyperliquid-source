@@ -227,6 +227,29 @@ def main():
     check("deep-child-chain", (len(deletes), deletes[0], deletes[-1]),
           (3000, ("delete-node", "d0", 0x60),
            ("delete-node", "d2999", 0x60)))
+    # Heads and the +0x18/+0x10 links are pointer qwords: 0x5d4cfd0
+    # (`test %rdi,%rdi`) and 0x5d4d031 (`test %rbp,%rbp`) take any
+    # zero qword as null, so 0 and a wide zero end a list like None.
+    for null in (0, 1 << 64):
+        check("null-qword-heads-%#x" % null,
+              destroy_object(obj(t318=null, t2e8=null)), [])
+        check("null-qword-first-head-%#x" % null,
+              destroy_object(obj(t318=null, t2e8=Node("only"))),
+              [("delete-node", "only", 0x60)])
+        check("null-qword-links-%#x" % null,
+              destroy_object(obj(t318=Node(
+                  "a", child=Node("c", child=null, nxt=null), nxt=null))),
+              [("delete-node", "c", 0x60), ("delete-node", "a", 0x60)])
+    # A nonzero qword is not null, and False is not a qword.
+    for bad in (1, (1 << 64) + 1, False):
+        expect_raises("non-null-head-%r" % bad,
+                      lambda bad=bad: destroy_object(obj(t318=bad)))
+        expect_raises("non-null-child-%r" % bad,
+                      lambda bad=bad: destroy_object(
+                          obj(t318=Node("a", child=bad))))
+        expect_raises("non-null-next-%r" % bad,
+                      lambda bad=bad: destroy_object(
+                          obj(t318=Node("a", nxt=bad))))
     print("checks pass (%d checks)" % len(CHECKS))
 
 
