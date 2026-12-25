@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -52,7 +53,7 @@ def digest(blob):
 
 
 def harnesses():
-    """(crate, build) per line; a build is UNITS[@FEATURE,...]: '-' keeps the units of the profile, and the
+    """(crate or .rs file, build) per line; a build is UNITS[@FEATURE,...]: '-' keeps the units of the profile, and the
     feature no-default turns the default features off. PACKAGE=N in that list sets the units of one package."""
     return [tuple(line.split('\t')[1:]) for line in (HERE / 'harnesses.tsv').read_text().splitlines()[1:]]
 
@@ -70,6 +71,8 @@ def fixed():
 
 def build(crate, units, slot):
     """Objects of one offline release build with an empty CARGO_HOME, by digest."""
+    if crate.endswith('.rs'):
+        return build_source(crate, units, slot)
     unwind.require('registry+' not in (ROOT / crate / 'Cargo.lock').read_text(), f'{crate}: registry dependency')
     base = WORK / 'build' / str(slot)
     shutil.rmtree(base, ignore_errors=True)
@@ -87,6 +90,11 @@ def build(crate, units, slot):
     run = subprocess.run(['nice', 'cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', TRIPLE,
                           '--manifest-path', str(fixed() / crate / 'Cargo.toml'), *options], cwd=ROOT / crate, env=env, capture_output=True, text=True, timeout=1800)
     unwind.require(run.returncode == 0, f'{crate}: {run.stderr[-600:]}')
+    return collected(base)
+
+
+def collected(base):
+    """Relocatable x86-64 objects below a build directory, by digest; the directory is removed."""
     blobs = {}
     for path in (base / 't').rglob('*.o'):
         blob = path.read_bytes()
@@ -94,6 +102,21 @@ def build(crate, units, slot):
             blobs[digest(blob)] = blob
     shutil.rmtree(base)
     return blobs
+
+
+def build_source(source, units, slot):
+    """Objects of one source file that needs only the standard library: a program with ThinLTO, or a library."""
+    base = WORK / 'build' / str(slot)
+    shutil.rmtree(base, ignore_errors=True)
+    (base / 't').mkdir(parents=True)
+    text = (ROOT / source).read_text()
+    program = re.search(r'^\s*(?:pub )?fn main\s*\(', text, re.M) or '#![no_main]' in text
+    kind = ['--crate-type=bin', '-Clto=thin', '-Clinker=/usr/bin/true'] if program else ['--crate-type=lib', '--emit=obj']
+    run = subprocess.run(['nice', 'rustc', '+1.95.0', '--edition=2021', '--crate-name', 'probe', '--target', TRIPLE, '-Copt-level=3',
+                          '-Coverflow-checks=yes', f'-Ccodegen-units={int(units)}', '--cap-lints=allow', '-Csave-temps', *kind,
+                          '--out-dir', str(base / 't'), source], cwd=fixed(), capture_output=True, text=True, timeout=600)
+    unwind.require(run.returncode == 0, f'{source}: {run.stderr[-600:]}')
+    return collected(base)
 
 
 def job(index, node):

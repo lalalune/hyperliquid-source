@@ -11,14 +11,14 @@
 
 ## Result
 
-7,790 records in 7,623 windows, 484,547 bytes; 229,231 bytes belong to first-party functions.
+8,116 records in 7,945 windows, 495,341 bytes; 233,663 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 3,866 | 260,658 | as compiled |
-| Jump tables (`.rodata`) | 526 | 157,116 | case offsets compiled, **cells placed** |
-| Entries of mergeable sections (`.rodata`) | 300 | 4,530 | as compiled |
-| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,098 | 62,243 | as compiled; 6,216 B are pointer slots recorded as relocations |
+| Exception tables (`.gcc_except_table`) | 4,108 | 269,785 | as compiled |
+| Jump tables (`.rodata`) | 536 | 157,408 | case offsets compiled, **cells placed** |
+| Entries of mergeable sections (`.rodata`) | 307 | 4,604 | as compiled |
+| Complete data sections (`.rodata`, `.data.rel.ro`) | 3,165 | 63,544 | as compiled; 6,248 B are pointer slots recorded as relocations |
 
 | Harness | Units | Objects | Functions bound | Records | Bytes |
 |---|---:|---:|---:|---:|---:|
@@ -97,12 +97,96 @@
 | `RE-010-alt-action-deserializers/harness` | 5 | 318 | 44,620 | 15 | 313 |
 | `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` | -@value-drops | 241 | 52,898 | 10 | 774 |
 | `RE-002-node115-alloc-p03-unit-splits` | 2 | 213 | 6,088 | 10 | 314 |
+| `RE-002-node115-trading-state-encoders/harness` | 24 | 382 | 7,809 | 31 | 1,455 |
+| `RE-002-node115-trading-state-encoders/harness` | 10 | 320 | 7,798 | 6 | 206 |
+| `RE-002-node115-alloc-p03-next-layouts` | 16@kv | 235 | 2,718 | 14 | 626 |
+| `RE-002-node115-rayon-bridge-jobs` | 4 | 42 | 2,705 | 15 | 735 |
+| `RE-001-i3926-str-u64-dedup-by/probe.rs` | 16 | 16 | 813 | 27 | 741 |
+| `RE-001-node115-base-l1map-from-iter/probe.rs` | 16 | 16 | 800 | 0 | 0 |
+| `RE-001-node115-p08-small-drops/probe/main.rs` | 16 | 32 | 2,015 | 15 | 279 |
+| `RE-001-node115-trailing-retracement-debug/i17price.rs` | 16 | 30 | 1,228 | 20 | 262 |
+| `RE-009-node115-abci-round-outcome-map/probe/outcomes.rs` | 16 | 24 | 1,592 | 8 | 227 |
+| `RE-002-i3929-rust-core-drop-layouts/drops.rs` | 16 | 35 | 3,450 | 8 | 392 |
+| `RE-002-node115-rust-core-drop-glue/probe/main.rs` | 16 | 30 | 1,965 | 0 | 0 |
+| `RE-009-node115-abci-history-split-off/probe/round.rs` | 16 | 24 | 1,465 | 5 | 349 |
+| `RE-001-node115-market-quantity-debug/qty.rs` | 16 | 23 | 1,187 | 0 | 0 |
+| `RE-008-node115-staking-identity-batch-25/probe.rs` | 16 | 16 | 383 | 5 | 134 |
+| `RE-002-node115-rust-core-enum-drops/probe/main.rs` | 16 | 29 | 1,524 | 8 | 265 |
+| `RE-008-i3928-l1map-option-vec-row-115/probe.rs` | 16 | 16 | 340 | 6 | 254 |
+| `RE-002-i3929-sysroot-sort-vdq-census/harness/sort_key.rs` | 16 | 16 | 989 | 4 | 65 |
+| `RE-001-node115-foundation-seqmap-debug-direct/probe.rs` | 16 | 35 | 1,622 | 10 | 340 |
+| `RE-009-node115-abci-round-outcome-map/probe/rounds.rs` | 16 | 35 | 1,502 | 1 | 49 |
+| `RE-002-i3929-sysroot-sort-vdq-census/harness/sort_extra.rs` | 16 | 16 | 573 | 0 | 0 |
+| `RE-002-node115-core-debug-partials/probe/main.rs` | 16 | 28 | 1,343 | 2 | 23 |
+| `RE-001-node115-seqmap-debug/probe.rs` | 16 | 35 | 1,620 | 0 | 0 |
+| `RE-008-staking-row208-3bcbc80/probe.rs` | 16 | 16 | 167 | 6 | 270 |
+| `RE-008-i3928-l1map-dedup-by-115/probe.rs` | 16 | 16 | 274 | 0 | 0 |
+| `RE-001-tier-clone-3921d90/lib.rs` | 16 | 33 | 1,442 | 3 | 219 |
+| `RE-001-vector-drains-393bb00/state.rs` | 16 | 28 | 1,426 | 0 | 0 |
+| `RE-008-node115-l1map-vote-dedup/probe.rs` | 16 | 16 | 211 | 4 | 147 |
+| `RE-001-nested-clone-3924260/state.rs` | 16 | 27 | 1,412 | 2 | 242 |
+| `RE-001-node115-foundation-vecdeque-insert-variants/harness/probe.rs` | 16 | 5 | 42 | 4 | 148 |
+| `RE-001-node115-first-party-debug-wave1-census/main.rs` | 16 | 25 | 3,201 | 15 | 180 |
+| `RE-010-i3919-perp-row-iter/option.rs` | 16 | 9 | 35 | 2 | 24 |
+| `RE-009-node115-abci-outcome-map-insert/probe/first.rs` | 16 | 27 | 1,393 | 1 | 81 |
+| `RE-001-i3919-l1map-from-iter-more/probe.rs` | 16 | 16 | 813 | 0 | 0 |
+| `RE-008-i3928-try-process-collect-115/probe.rs` | 16 | 8 | 505 | 4 | 128 |
+| `RE-010-i3912-user-outcome-match/outcome.rs` | 16 | 11 | 10 | 2 | 32 |
+| `RE-010-node115-venue-name-handlers/main.rs` | 16 | 24 | 1,463 | 12 | 373 |
+| `RE-007-node115-margin-comparison/probe.rs` | 16 | 16 | 136 | 5 | 163 |
+| `RE-010-node115-pair-clone-handlers/main.rs` | 16 | 24 | 1,469 | 3 | 60 |
+| `RE-010-node115-result-wrap-handlers/main.rs` | 16 | 22 | 1,172 | 0 | 0 |
+| `RE-010-i3919-perp-map-unwind/probe.rs` | 16 | 9 | 13 | 4 | 48 |
+| `RE-010-i3912-vecdeque-debug/main.rs` | 16 | 28 | 1,194 | 0 | 0 |
+| `RE-009-node115-abci-outcome-map-conversions/probe/slots.rs` | 16 | 25 | 1,397 | 2 | 66 |
+| `RE-010-node115-perp-notional-fold/probe.rs` | 16 | 10 | 63 | 2 | 98 |
+| `RE-001-i3929-owned-map-row88/probe.rs` | 16 | 9 | 162 | 2 | 66 |
+| `RE-001-foundation-range-2dbda10/probe.rs` | 16 | 7 | 12 | 8 | 366 |
+| `RE-006-node115-orderbook-fde-rebuild/lib_jem.rs` | 16 | 16 | 218 | 0 | 0 |
+| `RE-001-node115-alloc-btree-range-search/probe.rs` | 16 | 7 | 12 | 0 | 0 |
+| `RE-001-i3929-pair104-second72/probe.rs` | 1 | 20 | 1,383 | 2 | 66 |
+| `RE-012-node115-alloc-p02-vec-drops/probe/main.rs` | 16 | 28 | 1,733 | 3 | 87 |
+| `RE-001-i3929-row-stride-registers/probe.rs` | 16 | 24 | 1,424 | 2 | 74 |
+| `RE-010-node115-gossip-bid-validate/main.rs` | 16 | 22 | 1,171 | 0 | 0 |
+| `RE-001-i3906-cache-iterator24/probe.rs` | 16 | 29 | 1,438 | 2 | 74 |
+| `RE-002-i11390-sort48-quicksort-drift/src/lib.rs` | 16 | 11 | 5 | 1 | 15 |
+| `RE-010-i3919-cursor-payload/probe.rs` | 16 | 4 | 164 | 3 | 54 |
+| `RE-008-i3928-staking-user-state-115/enc.rs` | 16 | 3 | 38 | 0 | 0 |
+| `RE-001-i3929-vector-count-offsets/probe.rs` | 16 | 24 | 1,170 | 2 | 66 |
+| `RE-010-i3919-perp-row-iter/probe.rs` | 16 | 9 | 20 | 0 | 0 |
+| `RE-009-node115-abci-outcome-map-insert/probe/second.rs` | 16 | 27 | 1,405 | 1 | 129 |
+| `RE-001-node115-vote-reset-2db0900/probe.rs` | 16 | 8 | 82 | 2 | 74 |
+| `RE-001-node115-alloc-vecdeque-insert-offset-variants/harness/probe.rs` | 16 | 5 | 31 | 1 | 37 |
+| `RE-001-i3929-pair-clone-precondition/probe.rs` | 16 | 24 | 1,380 | 4 | 122 |
+| `RE-010-node115-l1map-row224-collect/probe.rs` | 16 | 16 | 153 | 2 | 90 |
+| `RE-008-node115-l1map-from-iter-batch-26/probe.rs` | 16 | 16 | 297 | 2 | 85 |
+| `RE-008-node115-block-msg-drop-2df91e0/source/main.rs` | 1 | 20 | 1,378 | 1 | 41 |
+| `RE-006-node115-orderbook-p03-timed-spot-place-aligned/timed.rs` | 16 | 33 | 1,738 | 0 | 0 |
+| `RE-010-node115-l1map-dedup-row104/probe.rs` | 16 | 16 | 474 | 0 | 0 |
+| `RE-006-node115-orderbook-p03-timed-perp-place-exm/timed.rs` | 16 | 33 | 1,738 | 0 | 0 |
+| `RE-004-node115-stake-delta/probe.rs` | 16 | 15 | 68 | 3 | 48 |
+| `RE-010-node115-l1map-dedup-rows/probe.rs` | 16 | 16 | 437 | 0 | 0 |
+| `RE-004-node115-i3908-pair-a/side.rs` | 16 | 4 | 155 | 2 | 42 |
+| `RE-004-i3908-perp-quantity-fmt/probe.rs` | 16 | 23 | 1,170 | 2 | 2 |
+| `RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs` | 16 | 24 | 1,222 | 3 | 63 |
+| `RE-001-node115-residual-map-debug/mapfmt.rs` | 1 | 20 | 1,287 | 3 | 45 |
+| `RE-011-i3918-precompile-routing/provider.rs` | 16 | 9 | 17 | 3 | 73 |
+| `RE-001-i3906-deque-fold-width/probe.rs` | 16 | 30 | 1,438 | 0 | 0 |
+| `RE-001-node115-foundation-io-diagnostics/formatters.rs` | 16 | 27 | 1,208 | 3 | 32 |
+| `RE-002-node115-rust-core-l1map-struct-drops/probe/main.rs` | 16 | 8 | 568 | 3 | 143 |
+| `RE-001-ring-clones-38dd950/optional.rs` | 16 | 34 | 1,448 | 0 | 0 |
+| `RE-001-i3906-erased-rows/probe.rs` | 16 | 7 | 100 | 5 | 107 |
+| `RE-001-node115-chain-hints/probe.rs` | 16 | 32 | 1,211 | 0 | 0 |
+| `RE-001-node115-result-debug-lists/i17res.rs` | 16 | 27 | 1,195 | 2 | 5 |
+| `RE-008-node115-agy-consensus-b2/source/config_clone/main.rs` | 16 | 24 | 1,387 | 1 | 49 |
+| `RE-008-i3926-action-wire-try-collect-l1map/probe.rs` | 16 | 35 | 2,247 | 1 | 29 |
+| `RE-001-node115-snapshot-slice-2315b70/main.rs` | 16 | 9 | 199 | 1 | 29 |
 
 A range that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 **Placed cells are not a link of our objects.** A jump-table cell is `function + case offset - table`. The case offsets
 are compiled. The function address is that of its registered window, and the table address is read from the `lea` of
-the node function. The 157,116 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
+the node function. The 157,408 bytes of jump tables therefore show equal case offsets, cell count and cell order, not
 equal placement. The registry counts them as raw-equal, like the switch tables already on main
 (owner decision of 2026-12-17 in #3929). `source_kind` names the placement, and `records.tsv` keeps the case offsets.
 
@@ -114,7 +198,10 @@ Harnesses are added in waves with `register.py --add`; `--all` takes the results
 
 ## Method
 
-[harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository. No `Cargo.lock` has a `registry+` entry.
+[harnesses.tsv](harnesses.tsv) lists existing harness crates of this repository, and single `.rs` files of its packets that
+need only the standard library. No `Cargo.lock` has a `registry+` entry. A single file is compiled by `rustc` alone with
+`opt-level=3`, `overflow-checks` and the listed codegen units: with ThinLTO if it has a `main`, else as a library object.
+These flags are the same for every file and need not be those of its packet.
 Its last column is the build: `UNITS[@FEATURE,...]`, where `-` keeps the units of the profile and `no-default` turns the default
 features off; `PACKAGE=N` sets the units of one package. These are builds that the packet of the harness names, or its documented features at other unit counts.
 [rebuild.py](rebuild.py) builds each one twice, each time with a new empty `CARGO_HOME` and target directory, and requires
