@@ -1,0 +1,40 @@
+{
+ "shard": "four-vote-global-slots-and-index-flags",
+ "source_kind": "Independent Rust 1.95.0 probe",
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "app",
+   "units": 16
+  }
+ },
+ "cases": [
+  {
+   "address": "0x44da4f0",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3app5flags11merge_flags(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Changes a set of token indices by a map of flags (0x44da4f0)",
+   "bindings": {
+    "^_RINvMsi_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB6_8BTreeMapjNtNtB8_7set_val9SetValZSTE6removejECs[0-9A-Za-z]+_3app(\\.llvm\\.\\d+)?$": "0x3902c90",
+    "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterjbE10dying_nextCs[0-9A-Za-z]+_3app(\\.llvm\\.\\d+)?$": "0x3907b70",
+    "^_RNvMs6_NtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map5entryINtB5_11VacantEntryjNtNtB9_7set_val9SetValZSTE12insert_entryCs[0-9A-Za-z]+_3app(\\.llvm\\.\\d+)?$": "0x370e120",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_4base13L1MapIntoIterjbEECs[0-9A-Za-z]+_3app(\\.llvm\\.\\d+)?$": "0x44e48c0",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+   }
+  },
+  {
+   "address": "0x420fe10",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_3app5slots14priority_slots(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Builds the gas auctions of the gossip priority slots (0x420fe10)",
+   "bindings": {
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264"
+   }
+  }
+ ]
+}
