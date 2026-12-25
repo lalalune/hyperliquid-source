@@ -102,6 +102,9 @@ Stream modes also accept `--discover-gossip` when the configuration enables
 `try_new_peers` (the Testnet default). This opts into the [inferred fallback
 path](../../research/work-items/RE-012-peer-ingress/named.md). After a failed
 greeting the node may request `Peers` on port 4002 once per configured root.
+For both stream and startup discovery the [connection retry](../../research/work-items/RE-012-peer-ingress/peers-dial.md)
+waits two seconds between failed dials. One ten-second deadline covers
+all dials, sleeps and the exchange. Once connected, the request is sent once.
 It tries at most four distinct additional addresses per run. Only flagged
 entries are eligible. A flag proves no identity. Public roots exclude private
 and special-use referrals. Local and loopback-only roots stay on loopback. The node never asks

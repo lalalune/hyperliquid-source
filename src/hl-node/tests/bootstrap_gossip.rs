@@ -383,6 +383,49 @@ fn state_socket(listener: &TcpListener, child: &mut Child, deadline: Instant) ->
 }
 
 #[test]
+fn peers_retries_refused_dial_but_never_replays_after_eof() {
+    use std::io::{BufRead, BufReader, Read};
+    let _port = STATE_PORT.lock().unwrap();
+    let dir = Dir::new("state-peers-redial");
+    let state = TcpListener::bind((IP, 4001)).unwrap();
+    state.set_nonblocking(true).unwrap();
+    let mut child = node(&dir, "Testnet")
+        .arg("--discover-gossip")
+        .spawn()
+        .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let mut first = state_socket(&state, &mut child, deadline);
+    let start = Instant::now();
+    first.write_all(&frame(&[4])).unwrap();
+    drop(first);
+    // A bound but inactive socket can stall a dial on macOS. Keep
+    // 4002 closed until the child has observed the first refusal.
+    let mut stderr = BufReader::new(child.stderr.take().unwrap());
+    let mut trace = String::new();
+    while !trace.contains("Peers dial failed") {
+        assert_ne!(stderr.read_line(&mut trace).unwrap(), 0, "{trace}");
+    }
+    let rpc = TcpListener::bind((IP, 4002)).unwrap();
+    rpc.set_nonblocking(true).unwrap();
+    let mut peer = accept_socket(&rpc, &mut child, deadline);
+    assert!(start.elapsed() >= Duration::from_secs(2));
+    assert_eq!(read_frame(&mut peer), frame(&[1]));
+    println!("Peers request after {:?}", start.elapsed());
+    drop(peer);
+    let output = child.wait_with_output().unwrap();
+    stderr.read_to_string(&mut trace).unwrap();
+    println!("{trace}");
+    assert!(trace.contains("startup discovery failed"), "{trace}");
+    assert_eq!(output.status.code(), Some(4));
+    assert_eq!(
+        rpc.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+    assert!(output.stdout.is_empty());
+    assert!(!dir.0.join("snapshot").exists());
+}
+
+#[test]
 fn startup_discovery_requires_both_settings_and_skips_rate_limits() {
     let _port = STATE_PORT.lock().unwrap();
     let dir = Dir::new("state-peers-gate");

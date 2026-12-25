@@ -396,7 +396,13 @@ fn rpc(
     let timeout = node_runtime::STATUS_QUERY_TIMEOUT;
     let deadline = Instant::now() + timeout;
     let limit = request.response_limit();
-    let socket = dial(addr, bind, timeout).map_err(gossip_error)?;
+    // Only the Peers caller at 0x2adacc4 is tied to the retry path here.
+    let socket = if matches!(request, GossipRpcRequest::Peers) {
+        discovery::connect(addr, bind, deadline)
+    } else {
+        dial(addr, bind, timeout)
+    }
+    .map_err(gossip_error)?;
     let mut stream = FramedTcpStream::new(socket, limit, limit).map_err(gossip_error)?;
     stream
         .exchange_until(request, limit, deadline)

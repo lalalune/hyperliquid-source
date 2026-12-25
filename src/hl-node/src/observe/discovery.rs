@@ -7,9 +7,39 @@ use super::{
     Chain, GossipConfigInner, GossipRpcRequest, GossipRpcResponse, NodeError, gossip_error, rpc,
 };
 use net_utils::PeerEntry;
-use std::{collections::BTreeSet, net::Ipv4Addr};
+use std::{
+    collections::BTreeSet,
+    io,
+    net::{Ipv4Addr, SocketAddrV4, TcpStream},
+    thread,
+    time::{Duration, Instant},
+};
 
 const MAX_NEW: usize = 4;
+
+// INFERRED #115 RE-012-peer-ingress. 0x2ae0100 reaches the dial loop at
+// 0x2b69f80. The retry timer at 0x2b6a2c5 shares the RPC's outer deadline.
+// Return the first connected socket. No retry after a write or read.
+pub(super) fn connect(
+    addr: SocketAddrV4,
+    bind: Option<Ipv4Addr>,
+    deadline: Instant,
+) -> io::Result<TcpStream> {
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(io::ErrorKind::TimedOut.into());
+        }
+        match super::dial(addr, bind, left) {
+            Ok(stream) => return Ok(stream),
+            Err(error) => {
+                eprintln!("{addr} Peers dial failed: {error}");
+                let left = deadline.saturating_duration_since(Instant::now());
+                thread::sleep(left.min(Duration::from_secs(2)));
+            }
+        }
+    }
+}
 
 #[derive(Default)]
 pub(super) struct Search {
@@ -91,6 +121,24 @@ fn eligible(chain: Chain, ip: Ipv4Addr) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_short_outer_deadline_ends_the_peers_retry_sleep() {
+        let reserved = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let addr = SocketAddrV4::new(Ipv4Addr::LOCALHOST, reserved.local_addr().unwrap().port());
+        drop(reserved);
+        let start = Instant::now();
+        let deadline = start + Duration::from_millis(125);
+        let error = connect(addr, None, deadline).unwrap_err();
+        let elapsed = start.elapsed();
+        println!("Peers deadline elapsed={elapsed:?} kind={:?}", error.kind());
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert!(Instant::now() >= deadline && elapsed < Duration::from_secs(2));
+        assert_eq!(
+            connect(addr, None, start).unwrap_err().kind(),
+            io::ErrorKind::TimedOut
+        );
+    }
 
     #[test]
     fn referrals_are_bounded_and_cannot_change_network_scope() {
