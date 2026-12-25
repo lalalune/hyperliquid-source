@@ -98,8 +98,8 @@ impl Prepared {
             return None;
         }
         let n = full.len() / stride;
-        let capacity = n.checked_mul(2)?.max(4);
-        let storage = replacement.get_mut(..capacity.checked_mul(stride)?)?;
+        let Growth { capacity, bytes } = Storage::Journal(book).growth(n)?;
+        let storage = replacement.get_mut(..bytes)?;
         let (prior, record) = storage.split_at_mut(full.len());
         prior.copy_from_slice(full);
         record[..16].copy_from_slice(&self.prefix[..16]);
@@ -124,5 +124,111 @@ fn journal_move_rejects_partial_record_and_short_destination() {
             None
         );
         assert_eq!(dest, [7; 4 * 712]);
+    }
+}
+
+/// State at the common growth error call for a full journal and full slab.
+/// None for the replacement denotes failure of journal growth itself.
+/// With storage, journal growth succeeds and the subsequent slab growth fails.
+/// No handler return or unwinding is modeled.
+impl Prepared {
+    pub fn growth_error_state(
+        &self,
+        book: Book,
+        full: &[u8],
+        replacement: Option<&mut [u8]>,
+        header: &mut crate::SlabHeader,
+        order: &mut Slot,
+        total: &mut u64,
+    ) -> Option<JournalAppend> {
+        if header.head != header.length
+            || header.length != header.capacity
+            || !full.len().is_multiple_of(book.stride())
+        {
+            return None;
+        }
+        let length = full.len() / book.stride();
+        let Some(storage) = replacement else {
+            *total = self.total;
+            return Some(JournalAppend {
+                capacity: length,
+                length,
+                offset: full.len(),
+            });
+        };
+        let appended = self.relocate_journal(book, full, storage)?;
+        *total = self.total;
+        order[..8].copy_from_slice(&self.previous.0.to_le_bytes());
+        order[8..16].copy_from_slice(&self.previous.1.to_le_bytes());
+        order[16..24].copy_from_slice(&u64::from(self.next.is_some()).to_le_bytes());
+        if let Some(index) = self.next {
+            order[24..32].copy_from_slice(&index.to_le_bytes());
+        }
+        header.counter = header.counter.saturating_add(1);
+        Some(appended)
+    }
+}
+
+#[test]
+fn error_projection_requires_full_storage() {
+    let mut order = [3; 272];
+    let event = prepare(&[], (0, 0), (0, 0), &order, 9, 1);
+    let mut total = 1;
+    let mut h = crate::SlabHeader {
+        capacity: 2,
+        length: 1,
+        head: 1,
+        counter: 9,
+    };
+    for cap in [2, 1] {
+        h.capacity = cap;
+        let before = (order, h, total);
+        assert_eq!(
+            event.growth_error_state(Book::B, &[], Some(&mut []), &mut h, &mut order, &mut total),
+            None
+        );
+        assert_eq!((order, h, total), before);
+    }
+}
+
+/// Full storage at one of the three shared insertion growth calls.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Storage {
+    Journal(Book),
+    Slab,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Growth {
+    pub capacity: usize,
+    pub bytes: usize,
+}
+
+impl Storage {
+    /// A missing layout goes to the capacity error before allocation.
+    /// Assumes the old capacity describes representable storage.
+    pub fn growth(self, old: usize) -> Option<Growth> {
+        let stride = match self {
+            Self::Slab => core::mem::size_of::<Slot>(),
+            Self::Journal(book) => book.stride(),
+        };
+        let capacity = old.checked_mul(2)?.max(4);
+        let bytes = capacity.checked_mul(stride)?;
+        (bytes <= isize::MAX as usize - 7).then_some(Growth { capacity, bytes })
+    }
+}
+
+#[test]
+fn doubling_can_exceed_the_layout_limit_without_unsigned_overflow() {
+    for storage in [
+        Storage::Slab,
+        Storage::Journal(Book::A),
+        Storage::Journal(Book::B),
+    ] {
+        let stride = storage.growth(0).unwrap().bytes / 4;
+        let last = (isize::MAX as usize - 7) / (2 * stride);
+        assert!(storage.growth(last).is_some());
+        assert_eq!(storage.growth(last + 1), None);
+        assert!((last + 1).checked_mul(2 * stride).is_some());
     }
 }

@@ -1,0 +1,52 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+b43774912c54a3e3003c9d649cb757d00104856d05421d09b02683c5c24770c2  -
+bypass panic convert missing = [320, 32, 32, 1]
+assertion `left == right` failed: word=0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002d302be <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3018172>:
+ 2d302be:	3d c8 00 00 00       	cmp    eax,0xc8
+ 2d302c3:	0f 85 c1 00 00 00    	jne    2d3038a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30180a6>
+ 2d302c9:	48 b9 00 00 00 00 00 00 00 80 	movabs rcx,0x8000000000000000
+ 2d302d3:	49 8b 45 08          	mov    rax,QWORD PTR [r13+0x8]
+ 2d302d7:	49 83 c5 08          	add    r13,0x8
+ 2d302db:	48 31 c1             	xor    rcx,rax
+ 2d302de:	48 85 c0             	test   rax,rax
+ 2d302e1:	b8 02 00 00 00       	mov    eax,0x2
+ 2d302e6:	48 0f 48 c1          	cmovs  rax,rcx
+ 2d302ea:	b9 f9 02 fc 07       	mov    ecx,0x7fc02f9
+ 2d302ef:	48 0f a3 c1          	bt     rcx,rax
+ 2d302f3:	0f 83 20 01 00 00    	jae    2d30419 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3018017>
+ 2d302f9:	48 c7 44 24 60 00 00 00 00 	mov    QWORD PTR [rsp+0x60],0x0
+ 2d30302:	48 c7 44 24 68 01 00 00 00 	mov    QWORD PTR [rsp+0x68],0x1
+ 2d3030b:	48 c7 44 24 70 00 00 00 00 	mov    QWORD PTR [rsp+0x70],0x0
+ 2d30314:	48 c7 84 24 f0 00 00 00 20 00 00 60 	mov    QWORD PTR [rsp+0xf0],0x60000020
+ 2d30320:	48 8d 44 24 60       	lea    rax,[rsp+0x60]
+ 2d30325:	48 89 84 24 e0 00 00 00 	mov    QWORD PTR [rsp+0xe0],rax
+ 2d3032d:	48 8d 05 ac 0f 72 03 	lea    rax,[rip+0x3720fac]        # 64512e0 <__register_atfork@plt+0x5f750>
+ 2d30334:	48 89 84 24 e8 00 00 00 	mov    QWORD PTR [rsp+0xe8],rax
+ 2d3033c:	48 8d b4 24 e0 00 00 00 	lea    rsi,[rsp+0xe0]
+ 2d30344:	4c 89 ef             	mov    rdi,r13
+ 2d30347:	ff 15 a3 7d 7b 03    	call   QWORD PTR [rip+0x37b7da3]        # 64e80f0 <__register_atfork@plt+0xf6560>
+ 2d3034d:	48 89 5c 24 30       	mov    QWORD PTR [rsp+0x30],rbx
+ 2d30352:	84 c0                	test   al,al
+ 2d30354:	0f 85 48 04 00 00    	jne    2d307a2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3017c8e>
+ 2d3035a:	48 8b 44 24 60       	mov    rax,QWORD PTR [rsp+0x60]
+ 2d3035f:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002d307bc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3017c74>:
+ 2d307bc:	be 37 00 00 00       	mov    esi,0x37
+ 2d307c1:	ff 15 d9 ee 7a 03    	call   QWORD PTR [rip+0x37aeed9]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 2d307c7:	0f 0b                	ud2

@@ -857,9 +857,12 @@ class Machine:
             elif op == 'mul':
                 bits = ins.width
                 full = self.rd(ops[0]) * (self.regs[0] & ((1 << bits) - 1))
-                self.regs[0] = full & U64
-                self.regs[2] = full >> 64
-                self.cf = self.of = self.regs[2] != 0
+                # The product splits at the operand width (DX:AX, EDX:EAX,
+                # RDX:RAX); wr zero-extends 32-bit halves and preserves the
+                # upper bits above a 16-bit half.
+                self.wr(('r', 0, bits), full)
+                self.wr(('r', 2, bits), full >> bits)
+                self.cf = self.of = (full >> bits) != 0
             elif op == 'imul':
                 if len(ops) == 2:
                     v = signed(self.rd(ops[0]), ins.width) * signed(self.rd(ops[1]), ins.width)
@@ -919,7 +922,21 @@ class Machine:
                 else:
                     res = a << n if op == 'shl' else a >> n
                 res &= (1 << ins.width) - 1
-                self.nz(res, ins.width)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif n <= ins.width:
+                        self.cf = bool(a >> (n - 1) & 1)
+                    else:
+                        self.cf = op == 'sar' and bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)

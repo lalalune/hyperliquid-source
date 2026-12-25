@@ -57,6 +57,13 @@ Command: `python3 research/work-items/RE-002-node115-small-deps-inventory/invent
   as the other seven 19-byte instances of that function do. Components (evm) and comparisons are unchanged.
 - Inference: every out-of-line function the native libraries contribute that has an unwind record, plus the 13 known FDE-less bodies,
   has a window, and nothing else in the block is unaccounted. This counts windows; it does not re-check their comparisons. An FDE-less
-  native function inside a window would not be seen here (none known). Native .rodata/.data objects are not inventoried (open).
+  native function inside a window would not be seen here (none known).
+- Data referenced by native code (native_block.data_refs_by_label_crate, 2026-12-25): the same capstone sweep over every window in the
+  block, grouped by the crate its label names. Observation (offline.log): every RIP-relative target in .rodata, .data.rel.ro and .data
+  is inside a data window for blake3, blst, bzip2-sys, libz-sys, lz4-sys, secp256k1-sys, sha3-asm and zstd-sys. The one exception,
+  bzip2 0x987ffc, is the loop-end sentinel (incs - 4) named in RE-002-node115-bzip2-data/records.json; nothing is read there.
+  Open: librocksdb-sys (449 uncovered targets: .rodata 195, .data.rel.ro 249, .data 5) and tikv-jemalloc-sys (110: .rodata 39,
+  .data.rel.ro 14, .data 57). For those two, verify only checks that the uncovered set does not grow, so new data windows elsewhere do
+  not make this packet stale. Data reached only through pointers stored in data is not counted.
 
 Not covered here: rust-std (routed in RE-001-node115-rust-std-lead-routing).

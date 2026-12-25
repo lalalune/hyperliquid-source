@@ -41,5 +41,28 @@ is not part of this packet's log.
 - The remaining differences are stack-slot offsets and
   the item copies above. Not reproduced: the exact frame.
 
+## Signer chain setup (run 50)
+
+Observed in entry.log (python3 entry.py; it only reads the captured binary):
+
+- The first signer's 32-byte payload goes from the signers argument (rcx+1) to a temporary at rsp+0x2b0, is copied
+  unconditionally to rsp+0x510, and only then reaches the chain's first state at rsp+0x230.
+- The second signer's 20-byte payload (rcx+0x22) is written to the same rsp+0x2b0 temporary and then copied to the
+  chain's second state at rsp+0x1f0.
+- The item returned by Chain::next keeps its tag in its own byte (rsp+6) and its payload in two slots: bytes
+  [0,20) at rsp+0x150 and [20,32) at rsp+0x140. The first-signer path writes both slots from rsp+0x230. The
+  second-signer path writes only the 20-byte slot. The voter copy at rsp+0x1cf/0x1d0 is rebuilt from both slots.
+
+The harness instead uses separate temporaries (first signer rsp+0x1c0 to rsp+0x380, second rsp+0x3e0 to rsp+0x320)
+and copies the item as one 32-byte block.
+
+Inference, not proved: in #115's IR one stack temporary holds both map results, so the first value has to be
+copied away before the second is written. The source construct that produces this is unknown.
+
+Negative results (variants.log, python3 variants.py): ten rewrites of Signers::all, including let-bound and
+tuple-bound takes, closures, iter::chain, IntoIterator::into_iter, a two-slot array, and all(self) by value. They
+build 10,274 to 10,321 bytes. None reproduces the shared temporary, and none raises the register-masked ratio
+above the harness's 0.865 (the best ones give the identical 0.865).
+
 Run: python3 research/work-items/RE-010-node115-vote-tracker-add-5378220/verify.py (add --write to refresh
 body.bin and records.json).

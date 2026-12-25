@@ -209,6 +209,26 @@
      "relocations"
     ]
    }
+  },
+  {
+   "id": "node115-node-runtime-profiled-locks-wave34-4fcb590",
+   "label": "unmatched extent-mismatch candidate (2261 against 2248 bytes, no byte credit): profiled RwLock compute_write in a scope closure, timed result passed through the write sampler; applies a request through 0x56186c0 and returns the exchange freeze status (scheduled_freeze_height assert) (0x4fcb590; 443/443 instructions, 355 equal before register normalisation; residual: register and stack-slot assignment, samples-mutex address hoisted in the model, cleanup pad order)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 83670416,
+   "end": 83672664,
+   "target_body_sha256": "58ca5a5b0eb644a6cf95e1746e8ab18be84fec75520be03c6a49fab5dad70a6e",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/bodies.bin",
+    "encoding": "binary",
+    "offset": 15694,
+    "length": 2261,
+    "body_sha256": "e9d66f31b9a62747697c379ec0a2e77fe58bb21da510d52dc42ea47cf677876c"
+   },
+   "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE; model STT_FUNC is 13 bytes longer",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/records.json",
+   "comparison_mode": "extent-mismatch"
   }
  ]
 }

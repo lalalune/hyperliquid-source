@@ -5,7 +5,7 @@ use crate::meta::rounded;
 use crate::qtys::{Carried, Wei};
 use crate::Address;
 use base::{
-    accrue, direction, equity, min_leg, target_delta, utilization, Meta, Pools, Refusal, Reserve, Time, Token,
+    accrue, direction, equity, min_leg, target_delta, utilization, Meta, Pools, Refusal, Reserve, Time,
     UserBole,
 };
 use std::hint::black_box;
@@ -100,7 +100,7 @@ fn mul_div(input: u64, by: u64, divisor: u64, up: bool) -> Result<u64, MathError
 
 #[inline(always)]
 fn reserve<'a>(pools: &'a Pools<'a>, token: u64) -> Option<&'a Reserve> {
-    pools.reserves.get(&token).or_else(|| pools.registry.reserves.get(&Token(token)))
+    pools.reserves.get(&token).or_else(|| pools.registry.reserve(token))
 }
 
 #[inline(always)]
@@ -291,7 +291,7 @@ impl State {
 
     #[inline(never)]
     pub fn quote(&self, req: &Req<'_>) -> Option<Quoted> {
-        if !req.pools.registry.reserves.contains_key(&Token(req.token)) {
+        if !req.pools.registry.has(req.token) {
             return Some(Quoted::Nothing);
         }
         let now = self.now;

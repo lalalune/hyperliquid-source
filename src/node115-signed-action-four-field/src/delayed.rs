@@ -341,6 +341,47 @@ fn action_with_format(
             out.push(opt_out);
             return Some(out);
         }
+        0xa4 | 0xb4 => {
+            // 0x23cbaa0 passes a tree to 0x220b550 before writing the epoch.
+            // Only the null-root empty representation is supported here.
+            if word(8)? != 0 || word(24)? != 0 {
+                return None;
+            }
+            let signed = tag == 0xa4;
+            let name: &[u8] = if signed {
+                b"SignValidatorSetUpdateAction"
+            } else {
+                b"VoteEthFinalizedValidatorSetUpdateAction"
+            };
+            let map = mode == ContainerMode::Map;
+            let mut out = prefix.to_vec();
+            let fields = if signed { 3 } else { 2 };
+            out.push(if map { 0x80 } else { 0x90 } | fields);
+            field_str(&mut out, mode, "type", name);
+            if map {
+                write_str(&mut out, b"validatorSet");
+                out.push(0x82);
+                write_str(&mut out, b"profiles");
+            } else {
+                out.push(0x92);
+            }
+            out.push(0x90);
+            field_u64(&mut out, mode, "epoch", word(32)?);
+            if signed {
+                // 0x29ad085 advances past the set to the 65-byte signature.
+                let signature = record.get(40..105)?;
+                if map {
+                    write_str(&mut out, b"signature");
+                }
+                out.push(if map { 0x83 } else { 0x93 });
+                for (key, part) in [("r", &signature[..32]), ("s", &signature[32..64])] {
+                    let value = super::u256_hex(part.try_into().ok()?);
+                    field_str(&mut out, mode, key, &value);
+                }
+                field_u64(&mut out, mode, "v", signature[64].into());
+            }
+            return Some(out);
+        }
         0xa9 => {
             // 0x29ab270 emits the trailing asset before the leading TWAP id.
             let asset = u32::from_le_bytes(record.get(16..20)?.try_into().ok()?);

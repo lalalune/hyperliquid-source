@@ -1,0 +1,109 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+ce244d819a20d67fd5d4a02ec93391ee8b46885c266eaf33bb54a42dbdd894c3  src/node115-risk-spot-keyed-refresh/Cargo.lock
+   Compiling shlex v2.0.1 (./src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (./src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling cc v1.14.0 (./src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling libc v0.2.191 (./src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (./src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 47.80s
+route 22e7620 --cfg separate
+route 22e7ad0 --cfg separate --cfg prefixed
+route 5af0760 --cfg wide --cfg prefixed
+route 5af0be0 --cfg prefixed
+route 5af1060 --cfg wide
+route 5af14e0
+route 22e7620 --cfg separate
+
+running 4 tests
+test flag_is_one_byte_in_the_consumer ... ok
+test ordinary_bounds_stop_before_dispatch ... ok
+test ordinary_flags_sides_and_extra_ownership ... ok
+test replacement_fields_remap_and_ownership ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+route 22e7ad0 --cfg separate --cfg prefixed
+
+running 5 tests
+test flag_is_one_byte_in_the_consumer ... ok
+test ordinary_bounds_stop_before_dispatch ... ok
+test ordinary_flags_sides_and_extra_ownership ... ok
+test outer_error_projects_payload_without_invoking_order ... ok
+test replacement_fields_remap_and_ownership ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+route 5af0760 --cfg wide --cfg prefixed
+
+running 5 tests
+test flag_is_one_byte_in_the_consumer ... ok
+test ordinary_bounds_stop_before_dispatch ... ok
+test ordinary_flags_sides_and_extra_ownership ... ok
+test outer_error_projects_payload_without_invoking_order ... ok
+test replacement_fields_remap_and_ownership ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+route 5af0be0 --cfg prefixed
+
+running 5 tests
+test flag_is_one_byte_in_the_consumer ... ok
+test ordinary_bounds_stop_before_dispatch ... ok
+test ordinary_flags_sides_and_extra_ownership ... ok
+test outer_error_projects_payload_without_invoking_order ... ok
+test replacement_fields_remap_and_ownership ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+route 5af1060 --cfg wide
+
+running 4 tests
+test flag_is_one_byte_in_the_consumer ... ok
+test ordinary_bounds_stop_before_dispatch ... ok
+test ordinary_flags_sides_and_extra_ownership ... ok
+test replacement_fields_remap_and_ownership ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+route 5af14e0
+
+running 4 tests
+test flag_is_one_byte_in_the_consumer ... ok
+test ordinary_bounds_stop_before_dispatch ... ok
+test ordinary_flags_sides_and_extra_ownership ... ok
+test replacement_fields_remap_and_ownership ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

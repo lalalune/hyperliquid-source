@@ -150,3 +150,48 @@ impl<B> LedgerBackend<B> {
         }
     }
 }
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// First access at 0x14c3950. The projected buffer holds pending bytes,
+    /// the native +0x30 flag and the caller's file handle. The opener takes
+    /// an owned path and the 14 initialized option bytes in target order.
+    pub fn buffer_mut<E: core::fmt::Display>(
+        &mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+    ) -> &mut (Vec<u8>, bool, F) {
+        self.buffer.get_or_insert_with(|| {
+            let mut options = [0; 14];
+            options[4..8].copy_from_slice(&0o666u32.to_le_bytes());
+            options[10] = 1;
+            options[12] = 1;
+            let file = open(self.name.clone(), options)
+                .unwrap_or_else(|error| panic!("{}: {error}", self.name));
+            (Vec::with_capacity(16 * 1024), false, file)
+        })
+    }
+}
+
+impl<F> LedgerBackend<(Vec<u8>, bool, F)> {
+    /// Post-write flush at 0x4e3c716. The callback follows write(2):
+    /// it returns a count within the offered slice or a Linux errno.
+    /// Open errors panic. Write errors leave the unsent suffix for retry.
+    pub fn post_flush<E: core::fmt::Display>(
+        &mut self,
+        open: impl FnOnce(super::alloc::string::String, [u8; 14]) -> Result<F, E>,
+        mut write: impl FnMut(&mut F, &[u8]) -> Result<usize, i32>,
+    ) {
+        let (bytes, writing, file) = self.buffer_mut(open);
+        let mut sent = 0;
+        while sent < bytes.len() {
+            *writing = true;
+            let result = write(file, &bytes[sent..]);
+            *writing = false;
+            match result {
+                Err(4) => continue,
+                Err(_) | Ok(0) => break,
+                Ok(n) => sent += n,
+            }
+        }
+        bytes.drain(..sent);
+    }
+}
