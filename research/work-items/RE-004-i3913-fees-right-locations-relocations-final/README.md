@@ -29,7 +29,7 @@ The rows replace rows of `RE-004-i3913-fees-relocations-final` and, for the thre
 |  |  | | jump table | 18 |
 |  |  | | plt | 24 |
 
-0x3c17390 is filled here but its body needs an LLVM option (see the other packet).
+The body of 0x3c17390 needs no LLVM option, unlike the first version of this file said (see the other packet).
 
 ## Reproduce
 
