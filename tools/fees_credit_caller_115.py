@@ -368,6 +368,14 @@ def decode(read, va):
         return finish(SHIFTS[reg & 7], rm, ("i", value), 1 if byte == 0xC0 else width)
     if byte == 0xC3:
         return finish("ret")
+    if byte == 0xC2:
+        # RET imm16 (callee cleanup): pop the return address, then
+        # RSP += imm16 (unsigned) to drop the stack arguments.  The
+        # 66h form pops a 16-bit IP and F2/F3 C2 is not REP RET (that
+        # is F3 C3), so those prefixes stay refused.
+        if opsize or rep or repne:
+            raise EvidenceError("unsupported ret imm16 prefix at %#x" % va)
+        return finish("ret", target=immediate(2) & 0xFFFF)
     if byte == 0xCC:
         return finish("int3")
     if byte in (0xC6, 0xC7):
@@ -985,7 +993,10 @@ class Machine:
             if self.xmm_result is not None:
                 self.xmm[0] = self.xmm_result
         elif op == "ret":
-            return self.pop()
+            target = self.pop()
+            if row.target:
+                self.regs[RSP] = (self.regs[RSP] + row.target) & MASK[8]
+            return target
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":

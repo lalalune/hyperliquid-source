@@ -255,6 +255,14 @@ def decode(image, va):
         kw.update(mn='jmp', target=va + 2 + sx(imm(1), 8))
     elif not two and op == 0xc3:
         kw.update(mn='ret')
+    elif not two and op == 0xc2:
+        # RET imm16 (callee cleanup): pop the return address, then
+        # RSP += imm16 (unsigned) to drop the stack arguments.  The
+        # 66h form pops a 16-bit IP and F3 C2 is not REP RET (that is
+        # F3 C3), so both stay refused rather than mis-modelled.
+        if p66 or rep:
+            raise Reject('unsupported ret imm16 prefix at 0x%x' % va)
+        kw.update(mn='ret', imm=imm(2))
     elif not two and op == 0x90:
         if rb:
             kw.update(mn='xchg', a=('r', 0), b=('r', 8))
@@ -618,6 +626,8 @@ class Machine:
                     nxt = self.pop()
             elif mn == 'ret':
                 nxt = self.pop()
+                if ins.imm:
+                    self.regs[4] = (self.regs[4] + ins.imm) & MASK
                 if nxt == SENTINEL:
                     if self.regs[4] != STACK_TOP:
                         raise Reject('unbalanced stack at return 0x%x' % pc)
