@@ -1,0 +1,42 @@
+$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml --lib
+test engine::deployment_tests::token_actions::a_full_name_is_set_once_by_the_deployer ... ok
+test engine::deployment_tests::token_actions::freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token ... ok
+test engine::deployment_tests::token_actions::a_staged_genesis_is_paid_and_prices_the_book ... ok
+test engine::deployment_tests::token_actions::a_frozen_user_cannot_send_receive_or_cancel ... ok
+test spot_send::tests::a_frozen_sender_is_refused_before_the_receiver_is_read ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test spot_send::tests::token_names_resolve_as_0x46dbba0_and_0x2c00460 ... ok
+test spot_token_actions::tests::six_arms_are_read_in_both_forms ... ok
+test spot_send::tests::spot_send_fee_is_paid_as_0x2bfc4e0_and_0x2bfbe20 ... ok
+test spot_send::tests::spot_send_body_checks_follow_0x2bfd360 ... ok
+test spot_send::tests::spot_send_settles_as_0x2bfd360 ... ok
+test spot_send::tests::spot_send_amounts_reach_the_body_as_in_0x2c00460 ... ok
+test result: ok. 421 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.56s
+
+$ bash research/work-items/RE-004-i3908-spot-token-actions-block/mutations.sh
+mutation: a frozen user can cancel: detected (test fails)
+mutation: only the base token of a pair counts: detected (test fails)
+mutation: freezing leaves the orders: detected (test fails)
+mutation: TWAPs are ignored: detected (test fails)
+mutation: the live book keeps its price: detected (test fails)
+mutation: a refused genesis keeps the live price: detected (test fails)
+mutation: the freeze set is not kept: detected (test fails)
+mutation: vaults may be paid: detected (test fails)
+mutation: checkpoints lose the freeze sets: detected (test fails)
+mutation: unknown tokens may have a freeze set: detected (test fails)
+mutation: the body ignores freeze sets: detected (test fails)
+mutation: the receiver may be frozen: detected (test fails)
+mutation: the dispatcher ignores freeze sets: detected (test fails)
+mutation: the switch is ignored: detected (test fails)
+mutation: outcome links are ignored: detected (test fails)
+mutation: excluded tokens are found by identifier: detected (test fails)
+
+$ make catalogue-check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:37: catalogue-check] Error 1
+(the same without this change)
+
+$ python3 research/work-items/RE-004-i3908-spot-token-actions-block/verify.py
+verify: ok, 8 instructions

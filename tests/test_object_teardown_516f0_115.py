@@ -313,3 +313,21 @@ def test_respelled_modelled_fields_refused():
     obj = empty_obj()
     obj["str_160"] = heap(0x1000, 15)
     assert object_teardown(obj) == [("delete", 0x1000, 16)]
+
+def test_zero_list_a8_pointer_qwords_as_null():
+    for zero in (0, 1 << 64):
+        o = empty_obj()
+        o["list_a8"] = zero
+        assert object_teardown(o) == []
+        o2 = empty_obj()
+        o2["list_a8"] = Node(0x2000, "arg", nxt=zero)
+        assert object_teardown(o2) == [("teardown_call", "arg"), ("delete", 0x2000, 0x30)]
+    for bad in (False, 1):
+        o3 = empty_obj()
+        o3["list_a8"] = bad
+        try:
+            object_teardown(o3)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad list_a8 accepted")

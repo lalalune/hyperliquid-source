@@ -3,6 +3,8 @@
 //! [`ConsensusMachine`] per trace: the same blocks, votes, timeouts, timeout certificates and
 //! timer events, then every reaction and every retained field after each event. The second trace
 //! (`RE-008-node115-consensus-sync-event-trace`) adds transactions, block requests and replies.
+//! The last one (`RE-008-node115-consensus-four-node-run`) has four machines that get each other's
+//! messages.
 use node115_consensus::{
     Address, AdmissionPrimitives, AdvanceRoundReport, BlockAdmissionError, BlockJustification,
     BlockProposerProvider, Certificate, ConsensusBlock, Context, HotStuffVoteState,
@@ -47,11 +49,15 @@ const SYNC_TRACE: &str = include_str!(
 const VALIDATOR_TRACE: &str = include_str!(
     "../../../research/work-items/RE-008-node115-consensus-validator-history-trace/trace.tsv"
 );
+/// Four nodes that get each other's messages. A trace is named `network@node`.
+const NETWORK_TRACE: &str =
+    include_str!("../../../research/work-items/RE-008-node115-consensus-four-node-run/trace.tsv");
 const PAIR: [u64; 2] = [0x73, 0];
 /// 2026-12-16 00:00:00 UTC, the day of every trace clock.
 const DAY: u64 = 20_803 * 86_400;
 
-/// Signer 0 is this node, 1 to 3 are the other validators, 5 has no stake.
+/// Signers 0 to 3 are the validators, 5 has no stake. This node is signer 0 unless the trace names
+/// another one.
 fn key(i: usize) -> Address {
     match i {
         0 => std::array::from_fn(|n| 0x31 + n as u8),
@@ -177,6 +183,8 @@ fn letters(text: &str) -> BTreeSet<Address> {
 
 /// The harness side: block names, stakes, proposers and signatures.
 struct Harness {
+    /// The signer that this node is.
+    me: usize,
     names: BTreeMap<[u8; 32], String>,
     hashes: RefCell<BTreeMap<Vec<u8>, [u8; 32]>>,
     blocks: BTreeMap<[u8; 32], ConsensusBlock>,
@@ -236,8 +244,9 @@ fn join(cells: impl IntoIterator<Item = String>, separator: &str) -> String {
 }
 
 impl Harness {
-    fn new() -> Self {
+    fn new(me: usize) -> Self {
         Self {
+            me,
             names: BTreeMap::from([([0; 32], "-".to_string())]),
             hashes: RefCell::default(),
             blocks: BTreeMap::new(),
@@ -468,7 +477,7 @@ impl Harness {
 
     fn show_block(&self, proposal: &UnsignedProposal) -> String {
         let (block, time) = (&proposal.block, proposal.time);
-        assert_eq!(block.proposer, key(0));
+        assert_eq!(block.proposer, key(self.me));
         let names = block.tx_hashes.iter().map(|tx| self.names[tx].as_str());
         let head = ["block"]
             .into_iter()
@@ -597,7 +606,7 @@ impl Harness {
                 else {
                     panic!("{vote:?}");
                 };
-                let data = vote_data(&self.blocks[block_hash], key(0));
+                let data = vote_data(&self.blocks[block_hash], key(self.me));
                 assert_eq!(data.block_round, *block_round);
                 let name = &self.names[block_hash];
                 let (parent, set) = (data.certificate_round, data.validator_set_round);
@@ -947,7 +956,7 @@ fn start(harness: &mut Harness) -> ConsensusMachine {
     votes.certified_fifo.limit = 100_000;
     votes.vote_tracker.count_fraction = 0.6;
     votes.highest_qc = Some(StoredQc::Full(harness.qc("0/0/0/-/")));
-    let mut rounds = RoundState::new(key(0), 1);
+    let mut rounds = RoundState::new(key(harness.me), 1);
     rounds.vote_pacing_enabled = true;
     rounds.certified_mark_seed = CertifiedMark::Other;
     ConsensusMachine {
@@ -981,6 +990,61 @@ fn target_validator_history_trace_matches() {
     assert_eq!(replay(VALIDATOR_TRACE), 1567);
 }
 
+#[test]
+fn target_four_node_run_matches() {
+    assert_eq!(replay(NETWORK_TRACE), 2990);
+}
+
+/// The message, as its sender's `messages` column shows it, that arrives as this event at node `me`.
+/// `None` for the events that no node sends: timers, transactions, replies and execution states.
+fn sent_as(event: &str, me: usize) -> Option<(Option<usize>, String)> {
+    let (kind, rest) = event.split_once(' ').unwrap();
+    let signed = || {
+        let (by, rest) = rest.split_once(' ').unwrap();
+        (Some(num(by) as usize), rest)
+    };
+    match kind {
+        "vote" => {
+            let (by, item) = signed();
+            Some((by, format!("vote {item} to {me}")))
+        }
+        "timeout" => {
+            let (by, rest) = signed();
+            Some((by, format!("timeout {rest}")))
+        }
+        "tc_message" => Some((None, format!("tc {rest}"))),
+        "block" => {
+            let mut parts = rest.splitn(3, ' ');
+            let (head, by, rest) = (parts.next()?, parts.next()?, parts.next()?);
+            let txs = head
+                .split_once('+')
+                .map_or(String::new(), |(_, txs)| format!("+{txs}"));
+            Some((Some(num(by) as usize), format!("block{txs} {rest}")))
+        }
+        _ => None,
+    }
+}
+
+/// Every message a node of a network gets must be one that a machine sent before, except what
+/// verify.py makes: the certificate for round 2300 and the second blocks of validator 3 (`p3x`).
+fn assert_was_sent(
+    sent: &BTreeSet<(String, usize, String)>,
+    network: &str,
+    me: usize,
+    event: &str,
+) {
+    let made = event.starts_with("tc_message 2300 ")
+        || event.starts_with("block ") && event.split([' ', '+']).nth(1).unwrap().ends_with('x');
+    let Some((from, message)) = sent_as(event, me).filter(|_| !made) else {
+        return;
+    };
+    let by = |i: usize| sent.contains(&(network.to_string(), i, message.clone()));
+    assert!(
+        from.map_or_else(|| (0..4).any(by), by),
+        "{network}@{me}: nobody sent {event}"
+    );
+}
+
 fn replay(trace_file: &str) -> usize {
     let mut lines = trace_file.lines();
     let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
@@ -996,18 +1060,24 @@ fn replay(trace_file: &str) -> usize {
         quorum_fraction_bits: 0.6_f64.to_bits(),
     };
     let now: PackedDateTime = packed_from_unix_nanos((DAY + 777) * 1_000_000_000);
-    let mut harness = Harness::new();
-    let mut machine = start(&mut harness);
-    let (mut trace, mut events) = ("", 0);
+    let mut nodes: BTreeMap<&str, (Harness, ConsensusMachine)> = BTreeMap::new();
+    let (mut sent, mut events) = (BTreeSet::new(), 0);
     for line in lines {
         let row: Vec<&str> = line.split('\t').collect();
-        if row[0] != trace {
-            trace = row[0];
-            harness = Harness::new();
-            machine = start(&mut harness);
+        let trace = row[0];
+        let node = trace
+            .split_once('@')
+            .map(|(network, i)| (network, num(i) as usize));
+        let (harness, machine) = nodes.entry(trace).or_insert_with(|| {
+            let mut harness = Harness::new(node.map_or(0, |(_, i)| i));
+            let mut machine = start(&mut harness);
             if sync {
                 machine.votes.allowed_broadcasters = ['p', 'r'].map(broadcaster).into();
             }
+            (harness, machine)
+        });
+        if let Some((network, me)) = node {
+            assert_was_sent(&sent, network, me, row[2]);
         }
         harness.bodies.clear();
         let event = harness.event(row[2]);
@@ -1015,26 +1085,30 @@ fn replay(trace_file: &str) -> usize {
         machine.rounds.outbound.clear();
         let env = EventContext {
             context: &context,
-            primitives: &harness,
-            proposers: &harness,
+            primitives: &*harness,
+            proposers: &*harness,
             now,
             decode,
         };
         let clock = packed_from_unix_nanos(nanos(row[1]));
         let primary = matches!(event, ConsensusEvent::PrimaryTimer);
         let report = machine.handle_event(clock, event, &env);
-        let mut shown = harness.show_report(&report, &before, &machine, primary, sync);
-        let mut added = harness.show_sync(&report, &machine).into_iter();
+        let mut shown = harness.show_report(&report, &before, machine, primary, sync);
+        let mut added = harness.show_sync(&report, machine).into_iter();
         if sync {
             shown[2] = added.next().unwrap();
         }
+        if let Some((network, me)) = node {
+            let messages = shown[5].split("; ");
+            sent.extend(messages.map(|text| (network.to_string(), me, text.to_string())));
+        }
         let shown = shown
             .into_iter()
-            .chain(harness.show_state(&machine))
+            .chain(harness.show_state(machine))
             .chain(added)
             .chain(
                 histories
-                    .then(|| show_validators(&machine))
+                    .then(|| show_validators(machine))
                     .into_iter()
                     .flatten(),
             );

@@ -10,6 +10,7 @@
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::backstop_takeover::shortfalls;
 use crate::margin_user_state::MarginRequirement;
 use crate::oracle_close::{
     apply_trade_leg, debit_side_fee, ClearinghouseFault, OraclePriceRow, PerpClearinghouseState,
@@ -315,6 +316,24 @@ fn settle(
     }
     collect(ch, left);
     Ok(())
+}
+
+/// `0x4479a20` with requirement 2, and the addresses that `0x2bf2ed0` keeps of its result: accounts
+/// whose cross margin or any isolated margin is below maintenance. `all` is the clearinghouse byte
+/// `+0x140`; without it only active accounts are looked at.
+pub fn accounts_below_maintenance(
+    ch: &PerpClearinghouseState,
+    all: bool,
+    diags: &mut Vec<&'static str>,
+) -> Result<BTreeSet<Address>, ClearinghouseFault> {
+    let users: Vec<_> = if all { ch.accounts.keys().collect() } else { ch.active_users.iter().collect() };
+    let mut below = BTreeSet::new();
+    for user in users {
+        if !shortfalls(ch, user, MarginRequirement::Maintenance, diags)?.is_empty() {
+            below.insert(*user);
+        }
+    }
+    Ok(below)
 }
 
 /// `0x4477930`: marks the account touched and makes it if it is missing, even for an amount of 0.

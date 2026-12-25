@@ -91,7 +91,8 @@ def list_sum(header, nodes, per_element):
     per_element(payload) stands in for 0x5f0e2d0, called once per node
     with the node's payload pointer; its return is added into the sum.
     """
-    nodes = _masked_map(nodes, "node address")
+    live_nodes = nodes
+    nodes = _masked_map(live_nodes, "node address")
     _exact_dict(header, "header", {"first"})
     total = 0
     node = _ptr(_field(header, "first", "header"), "first")
@@ -112,13 +113,15 @@ def list_sum(header, nodes, per_element):
         # cannot leave.
         payload = _ptr(_field(entry, "payload", "node entry"),
                        "payload")
-        next_node = _ptr(_field(entry, "next", "node entry"),
-                         "next")
+        _ptr(_field(entry, "next", "node entry"), "next")
         if not callable(per_element):
             raise ValueError("per_element must be callable")
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
-        node = next_node
+        # 0x5f13409 loads the link from (%rbx) after the callee call
+        # at 0x5f13404, so a relink made by the callee is followed.
+        node = _ptr(_field(entry, "next", "node entry"), "next")
+        nodes = _masked_map(live_nodes, "node address")
         steps += 1
     return total
 

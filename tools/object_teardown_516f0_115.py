@@ -20,6 +20,14 @@ of Node objects carrying a pointer token, a teardown argument
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d516f0 tests the +0xa8 chain head and next links with 64-bit test."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(name, value):
     """Read a capacity/pointer field at native qword width."""
     if type(value) is not int:
@@ -150,6 +158,7 @@ def _read_chain(name, node, ops):
     to the callee as-is, pinned by call shape only.
     """
     seen = set()
+    node = _null_to_none(node)
     while node is not None:
         if type(node) is not Node:
             raise ValueError("%s node is not a Node" % name)
@@ -167,7 +176,7 @@ def _read_chain(name, node, ops):
         nxt = _field(node, "next")
         ops.append(("teardown_call", field_18))
         ops.append(("delete", pointer, 0x30))
-        node = nxt
+        node = _null_to_none(nxt)
 
 
 _REQUIRED = ("str_160", "str_138", "buf_110", "buf_f8", "elems_e0",

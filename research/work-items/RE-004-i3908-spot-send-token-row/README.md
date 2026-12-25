@@ -131,6 +131,9 @@ CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked \
 
 [offline.log](offline.log) holds the outputs. Python 3.12.3, rustc 1.95.0.
 
+The counts above are from before [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md). hl-node has since stored freeze sets, outcome tokens and the switch,
+and 262 lookup rows and 1,938 helper rows are compared.
+
 ## Limits and next step
 
 Only B-tree leaves (height 0) and zero or one outcome entry are built; the hashed variants

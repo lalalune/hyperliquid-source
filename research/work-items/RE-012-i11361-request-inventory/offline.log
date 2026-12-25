@@ -6,7 +6,7 @@ same
 
 $ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- inventory
 test http_server::inventory_tests::every_request_type_and_method_answers_as_the_inventory_says ... ok
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 404 filtered out; finished in 0.48s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 415 filtered out; finished in 0.20s
 
 $ bash research/work-items/RE-012-i11361-request-inventory/controls.sh
 control missing state reported as a refusal of #115: rejected
