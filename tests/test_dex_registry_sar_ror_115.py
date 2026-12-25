@@ -91,13 +91,15 @@ class SarRorTest(unittest.TestCase):
             self.assertEqual((m.cf, m.of, m.sf, m.zf), (False, None, True, False))
 
     def test_sar_by_cl_masks_count(self):
-        # mov eax, -16; mov ecx, 33; sar eax, cl; ret -> count masked to
-        # 31, result all sign bits, CF = bit30 of -16 = 1.
+        # mov eax, -16; mov ecx, 33; sar eax, cl; ret -> a 32-bit SAR
+        # masks the count to 5 bits (6 bits only for a 64-bit operand),
+        # so 33 & 31 = 1: result -8, CF = bit0 of -16 = 0, OF clear for
+        # count 1.  (An unmasked/6-bit count of 33 would saturate to -1.)
         code = bytes.fromhex('b8f0ffffff' 'b921000000' 'd3f8' 'c3')
         for mod in MODULES:
             m = run(mod, code)
-            self.assertEqual(m.regs[0], 0xFFFFFFFF, mod.__name__)
-            self.assertTrue(m.cf)
+            self.assertEqual(m.regs[0], 0xFFFFFFF8, mod.__name__)
+            self.assertEqual((m.cf, m.of), (False, False))
 
     def test_sar_by_one_64bit(self):
         # mov rax, -8; sar rax, 1; ret -> -4, CF=0, OF=0 for count 1.
