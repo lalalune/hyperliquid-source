@@ -8019,18 +8019,25 @@
       "component": "fees",
       "start": 63024720,
       "end": 63026040,
-      "comparison_mode": "extent-mismatch",
       "label": "Indexed fee distribution, primary and secondary splits",
       "target_body_sha256": "c5a225d7da90026d39cdbeb4282736f117c72042e44ee1274a9adaf79109acae",
-      "evidence": "research/work-items/RE-004-fees-indexed-distribution/census.json",
-      "source_kind": "Rust 1.95.0 indexed ledger",
-      "boundary_basis": "Full .eh_frame FDE versus full STT_FUNC",
+      "evidence": "research/work-items/RE-004-node115-fees-distribution-exact/census.json",
+      "source_kind": "first-party model rebuild (harness/fees/src/lib.rs; names inferred)",
+      "boundary_basis": "Complete node #115 .text FDE; rustc 1.95.0 ThinLTO function with equal unwind program",
       "source": {
-        "path": "research/work-items/RE-004-fees-indexed-distribution/bodies.bin",
+        "path": "research/work-items/RE-004-node115-fees-distribution-exact/bodies.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 1264,
-        "body_sha256": "0dcc6af9784a385319d210fa2c4f8bb581f12038e767c2d3c5bdc59511e22145"
+        "length": 1320,
+        "body_sha256": "a75679318e8baa957c09d2fd312270765327b23a2fdaf2e7dfd70762c11ca7ef"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-fees-distribution-exact/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
       }
     },
     {
