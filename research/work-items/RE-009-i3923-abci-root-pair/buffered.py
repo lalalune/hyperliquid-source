@@ -19,7 +19,13 @@ def build(out, source):
     main = out / "app/src/main.rs"
     main.write_bytes(source)
     subprocess.run(CMD.split(), cwd=out, check=True)
-    paths = list((out / "target/release/deps").glob("app-*.rcgu.o"))
+    # Only objects at least as new as the source just written, as in
+    # the sibling digest.py/vote.py packets: a reused --out scratch
+    # dir still holds the previous probe's app-*.rcgu.o, and an
+    # unfiltered glob makes the unique-function unpack below fail
+    # (or judge a stale object) instead of this build's.
+    paths = [p for p in (out / "target/release/deps").glob("app-*.rcgu.o")
+             if p.stat().st_mtime_ns >= main.stat().st_mtime_ns]
     functions = h.functions(paths, "", strict=False)
     fn, = [f for f in functions if "$RF$T$GT$9serialize" in f.name]
     require(any(p.stat().st_mtime_ns >= main.stat().st_mtime_ns and
