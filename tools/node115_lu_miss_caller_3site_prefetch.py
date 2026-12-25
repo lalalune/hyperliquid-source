@@ -437,27 +437,62 @@ def toff(va):
 
 def strict_lines(text):
     _text(text, "objdump text")
+    rows = text.split("\n")
+    if rows and rows[-1] == "":
+        rows.pop()
+    stage = 0
+    label_addr = None
+    expect = None
+    full_row = False
     out = []
-    last_addr = 0
-    for line in text.split("\n"):
-        if not line:
-            continue
-        if line.endswith(":     file format elf64-x86-64") \
-                or re.match(r"Disassembly of section \S+:\Z", line) \
-                or _LABEL_RE.match(line):
-            continue
+    for line in rows:
+        if stage < 3:
+            if line == "":
+                continue
+            if stage == 0 and not line.startswith((" ", ":")) \
+                    and line.endswith(":     file format elf64-x86-64"):
+                stage = 1
+                continue
+            if stage == 1 and re.fullmatch(
+                    r"Disassembly of section \S+:", line):
+                stage = 2
+                continue
+            if stage == 2:
+                m = re.fullmatch(r"([0-9a-f]{16}) <[^<>]+>:", line)
+                if m:
+                    label_addr = _va(int(m.group(1), 16), "label address")
+                    stage = 3
+                    continue
+            raise ValueError(
+                "objdump exhibit preamble is malformed: %r" % line)
         cont = _CONT_RE.match(line)
         if cont:
-            addr = _va(int(cont.group(1), 16), "continuation address")
-            if addr <= last_addr:
-                raise ValueError("objdump addresses are not increasing")
-            last_addr = addr
+            addr_text = cont.group(1)
+            if len(addr_text) > 1 and addr_text.startswith("0"):
+                raise ValueError(
+                    "continuation address is not canonical: %r" % line)
+            addr = _va(int(addr_text, 16), "continuation address")
+            shown = len(line.split("\t")[1].split())
+            if not full_row or addr != expect or shown > 7:
+                raise ValueError(
+                    "objdump continuation row does not tile: %r" % line)
+            expect = addr + shown
+            full_row = shown == 7
             continue
         addr, _mnemonic, _operands = _insn_line(line)
-        if addr <= last_addr:
-            raise ValueError("objdump addresses are not increasing")
-        last_addr = addr
+        shown = len(_INSN_RE.match(line).group(2).split())
+        if shown > 7:
+            raise ValueError(
+                "instruction byte column overlong: %r" % line)
+        want = label_addr if expect is None else expect
+        if addr != want:
+            raise ValueError(
+                "instruction addresses do not tile: %r" % line)
+        expect = addr + shown
+        full_row = shown == 7
         out.append(line)
+    if stage < 3 or not out:
+        raise ValueError("objdump exhibit is incomplete")
     return out
 
 
@@ -855,7 +890,15 @@ def main(argv=()):
           hexb == node[toff(START):toff(END)])
     objdump = _decode_text(read(os.path.join(
         PACKET, NAME + ".objdump.txt")), "objdump exhibit")
-    lines = strict_lines(objdump)
+    try:
+        lines = strict_lines(objdump)
+    except ValueError as exc:
+        check("strict lines parse", False, str(exc))
+        print("PASS %d FAIL %d" % (PASS, FAIL))
+        print("FAILURES:")
+        for failure in FAILURES:
+            print(" - " + failure)
+        return 1
     check("strict lines 396", len(lines) == 396, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
     calls = [l for l in lines if mnemonic_of(l) == "call"]
