@@ -149,6 +149,14 @@ def sections(data):
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
     shstrndx = struct.unpack_from('<H', data, 0x3e)[0]
+    if shoff and (shnum == 0 or shstrndx == 0xffff):
+        if shentsize < 64 or shoff + shentsize > len(data):
+            raise ValueError('Invalid or unsupported ELF section table')
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        if shnum == 0:
+            shnum = _sh0_size
+        if shstrndx == 0xffff:
+            shstrndx = _sh0_link
     raw = []
     for i in range(shnum):
         vals = struct.unpack_from('<IIQQQQIIQQ', data,
