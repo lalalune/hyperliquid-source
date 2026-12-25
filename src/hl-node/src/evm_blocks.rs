@@ -669,6 +669,12 @@ impl EvmBlockStore {
             .map(StoredEvmBlock::parent_gas)
     }
 
+    pub(crate) fn encode_single_block(b: &StoredEvmBlock) -> Vec<u8> {
+        let mut store = Self::new();
+        let _ = store.insert_block(b.clone());
+        store.encode()
+    }
+
     pub(crate) fn encode(&self) -> Vec<u8> {
         if self.blocks_by_number.is_empty() {
             return Vec::new();
