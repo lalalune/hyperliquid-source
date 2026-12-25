@@ -57,15 +57,18 @@ def run_prior(code, regs=None, flags=None, mem=None):
 
 
 class FakeImage:
+    """The interpreter fetches from the image, not from the regions."""
+
+    def __init__(self, code):
+        self.code = code.ljust(0x40, b"\x90")
+
     def read(self, va, n):
-        raise ValueError("outside regions %#x" % va)
+        return self.code[va - CODE:va - CODE + n]
 
 
 def run_tables(code, regs=None, cf=0, zf=0, mem=None):
-    mem_obj = TABLES.Mem(FakeImage())
-    mem_obj.add(CODE, 0x100)
+    mem_obj = TABLES.Mem(FakeImage(code))
     mem_obj.add(DATA, 0x100)
-    mem_obj.write(CODE, code)
     if mem is not None:
         mem_obj.w(DATA, 8, mem)
     emu = TABLES.Emu(mem_obj)
@@ -111,7 +114,7 @@ class PriorGroup3(unittest.TestCase):
         m = run_prior(bytes.fromhex("f6c00f"), {0: 0xF0})
         self.assertEqual(m.f["z"], 1)
         m = run_prior(bytes.fromhex("66f7c0") + struct.pack("<H", 0xFF00), {0: 0x00FF})
-        self.assertEqual((m.f["z"], m.rip), (1, CODE + 6))
+        self.assertEqual((m.f["z"], m.rip), (1, CODE + 5))
 
     def test_test_rip_relative_skips_immediate(self):
         disp = DATA - (CODE + 6 + 4)
@@ -156,7 +159,7 @@ class TablesGroup3(unittest.TestCase):
         e = run_tables(bytes.fromhex("f6c00f"), {0: 0xF0})
         self.assertEqual(e.zf, 1)
         e = run_tables(bytes.fromhex("66f7c0") + struct.pack("<H", 0xFF00), {0: 0x00FF})
-        self.assertEqual((e.zf, e.rip), (1, CODE + 6))
+        self.assertEqual((e.zf, e.rip), (1, CODE + 5))
 
     def test_test_rip_relative_skips_immediate(self):
         disp = DATA - (CODE + 6 + 4)

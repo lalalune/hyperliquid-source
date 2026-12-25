@@ -35,7 +35,7 @@ class ParityFlagTests(unittest.TestCase):
         m = machine()
         m.xmm[0] = struct.pack("<dd", left, 0.0)
         m.xmm[1] = struct.pack("<dd", right, 0.0)
-        insn = types.SimpleNamespace(modrm=0, rex=0, rep=0, wide16=True, va=0x1000, size=4)
+        insn = types.SimpleNamespace(modrm=0, rex=0, rep=0, wide16=True, va=0x1000, size=4, off=0)
         m.two_byte(insn, (0x0F, 0x2E), 64, 0, 0x1000)
         return m
 

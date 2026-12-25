@@ -620,6 +620,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -915,6 +917,7 @@ class Machine:
         self.cf = self.of = product != (truncated - (1 << (8 * width)) if truncated & SIGN[width] else truncated)
         self.sf = bool(truncated & SIGN[width])
         self.zf = truncated == 0
+        self.pf = None  # PF is undefined after IMUL; a following jp/jnp must not read a stale value
         self.put(destination, width, truncated)
 
     def low(self, operand):
