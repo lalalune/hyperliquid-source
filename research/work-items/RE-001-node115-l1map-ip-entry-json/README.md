@@ -2,7 +2,7 @@
 
 - Component: foundation; dependencies: none. Issues: #3906.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `709140868f`.
+- Base: `origin/main` `19d5a441b3`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -10,14 +10,14 @@
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
-| `0x596ceb0` | 573 | main | `L1Map<Ipv4Addr, FirewallEntry> JSON visit_map over StrRead, second copy: growth of the row vector through a slot` |
+| `0x596ceb0` | 573 | main | `L1Map<Ipv4Addr, FirewallEntry> JSON visit_map over StrRead, row growth through a slot` |
 
 Builds: `main` is `harness/Cargo.toml`, units as in its profile.
 
 Observed: 0x596ceb0 is a `visit_map` over `serde_json`'s `MapAccess<StrRead>`. Its one caller is 0x4d9d3b0 (RE-001-node115-l1map-json-readers), the `L1Map::deserialize` that the reader of the peer firewall list calls. It starts with an empty vector, without a length hint. Each key comes from 0x525c7d0 as four bytes, each value from 0x525c9b0 as 32 bytes: a capacity, a pointer and a length, then a flag. A row has 40 bytes. The vector grows through 0x5962770 (`RawVec::grow_one`), which is called through a slot. On an error the rows are dropped one by one, then the buffer is freed. At the end the rows go to `from_unique_rows` 0x4daca80; its `None` gives the error "duplicate key" through 0x4fb4000.
 The first copy 0x27aed00 (541 bytes, RE-001-node115-foundation-l1-map-serde-visitors) reads the row pointer again for every row. Here the pointer stays in a stack slot and is only read again after a growth.
 Inferred: all type and field names. `FirewallEntry` (a name and a flag) is the model of RE-001-node115-firewall-ext-27e5f40.
-Harness: the types and the reads are those of RE-001-node115-l1map-json-readers (this project), the map is crate `m` of RE-001-node115-foundation-l1-map-serde-visitors, unchanged. The readers are compiled as a library (`harness/r`) with a small driver. In a library the vector growth is a shared generic that is called through a slot, as in the node; the same source compiled as the executable calls it directly, and that one call was the only difference.
+Harness: the types and the reads are those of RE-001-node115-l1map-json-readers (this project), the map is an unchanged copy (`harness/state_map`) of crate `m` of RE-001-node115-foundation-l1-map-serde-visitors, so that the packet does not depend on the path of another one. The readers are compiled as a library (`harness/r`) with a small driver. In a library the vector growth is a shared generic that is called through a slot, as in the node; the same source compiled as the executable calls it directly, and that one call was the only difference.
 Build devices: the library crate, 7 codegen units for it, a second reader of each of the four maps, and one filler function (`fill.rs`). A search over optional code and unit counts found them. They say nothing about the units or the calls of the node.
 Not claimed: the target of a call or data reference beyond the recorded bindings, and the callers.
 
