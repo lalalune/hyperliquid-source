@@ -402,6 +402,22 @@ class Machine:
                 p = 3
             else:
                 p = 2
+            if b == 0x0f and self.fetch(rip + p, 1)[0] == 0xe5:
+                # PMULHW xmm, xmm/m128 (66 0F E5): high 16 bits of
+                # each signed 16x16 product, all eight word lanes;
+                # flags untouched, an m128 source must be 16-byte
+                # aligned or the real instruction faults (#GP).
+                reg, kind, loc, q = self.modrm(rip, p + 1, rex, 0)
+                if kind == 'mem' and self.ea(loc) % 16:
+                    raise Unsupported('pmulhw unaligned memory operand')
+                src = self.get_rm(kind, loc, 16) if kind == 'mem' else self.xmm[loc]
+                dst = self.xmm[reg]
+                def s16(value):
+                    return value - 0x10000 if value & 0x8000 else value
+                self.xmm[reg] = sum(
+                    (((s16((dst >> shift) & 0xffff) * s16((src >> shift) & 0xffff)) >> 16) & 0xffff) << shift
+                    for shift in range(0, 128, 16))
+                return rip + q
             if not 0x90 <= b <= 0x97:
                 raise Unsupported('operand-size prefix')
         elif 0x40 <= b <= 0x4f:

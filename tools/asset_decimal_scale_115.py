@@ -153,12 +153,100 @@ VARIANTS = {
 }
 
 
+_DECODE = base.decode
+
+
+def _decode_pmulhw(read, va):
+    """Decode PMULHW 66 0F E5, which the shared decoder lacks.
+
+    Only the 66h (xmm) form is modelled; the unprefixed MMX form and
+    F2/F3-prefixed bytes are left to the shared decoder, which fails
+    closed on them.
+    """
+    window = bytes(read(va, 16))
+    pos = 0
+    while window[pos] == 0x2E:  # branch hint, ignored like the shared decoder
+        pos += 1
+    if window[pos] != 0x66:
+        return None
+    pos += 1
+    rex = 0
+    if 0x40 <= window[pos] <= 0x4F:
+        rex = window[pos]
+        pos += 1
+    if window[pos] != 0x0F or window[pos + 1] != 0xE5:
+        return None
+    pos += 2
+    modrm = window[pos]
+    pos += 1
+    mod, reg, rm = modrm >> 6, ((modrm >> 3) & 7) | ((rex & 4) << 1), modrm & 7
+    if mod == 3:
+        src = ("x", rm | ((rex & 1) << 3))
+    else:
+        base_reg = index = None
+        scale = 1
+        rip = False
+        if rm == 4:
+            sib = window[pos]
+            pos += 1
+            scale = 1 << (sib >> 6)
+            index = ((sib >> 3) & 7) | ((rex & 2) << 2)
+            if (sib >> 3) & 7 == 4 and not rex & 2:
+                index = None
+            base_reg = (sib & 7) | ((rex & 1) << 3)
+            if sib & 7 == 5 and mod == 0:
+                disp = struct.unpack_from("<i", window, pos)[0]
+                pos += 4
+                return base.Insn(va, pos, "pmulhw", ("x", reg), ("m", None, index, scale, disp, False), 16)
+        elif rm == 5 and mod == 0:
+            rip = True
+        else:
+            base_reg = rm | ((rex & 1) << 3)
+        disp = 0
+        if mod == 1:
+            disp = struct.unpack_from("<b", window, pos)[0]
+            pos += 1
+        elif mod == 2 or rip:
+            disp = struct.unpack_from("<i", window, pos)[0]
+            pos += 4
+        if rip:
+            disp = va + pos + disp
+        src = ("m", base_reg, index, scale, disp, False)
+    return base.Insn(va, pos, "pmulhw", ("x", reg), src, 16)
+
+
+def decode_with_pmulhw(read, va):
+    row = _decode_pmulhw(read, va)
+    return row if row is not None else _DECODE(read, va)
+
+
+base.decode = decode_with_pmulhw
+
+
+class Machine(base.Machine):
+    def step(self, row):
+        if row.op == "pmulhw":
+            # High 16 bits of each signed 16x16 product, all eight
+            # word lanes; EFLAGS is untouched and an m128 source must
+            # be 16-byte aligned or the real instruction faults (#GP).
+            if row.b[0] == "m" and self.address(row.b) % 16:
+                raise Halt("unaligned pmulhw memory operand at %#x" % row.va)
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            def s16(value):
+                return value - 0x10000 if value & 0x8000 else value
+            self.xmm[row.a[1]] = sum(
+                (((s16((left >> shift) & 0xFFFF) * s16((right >> shift) & 0xFFFF)) >> 16) & 0xFFFF) << shift
+                for shift in range(0, 128, 16))
+            return row.next
+        return super().step(row)
+
+
 # ---- evaluator wiring -----------------------------------------------------------------------------------------------------------------
 
 class Harness:
     def __init__(self, image, patches=None):
         self.image = image
-        machine = base.Machine(image, patches)
+        machine = Machine(image, patches)
         self.machine = machine
         statics = machine.memory.statics
         for slot, hook in ((SLOT_DIV, self.on_div), (SLOT_PANIC, self.on_panic), (SLOT_PANIC3, self.on_panic3)):
