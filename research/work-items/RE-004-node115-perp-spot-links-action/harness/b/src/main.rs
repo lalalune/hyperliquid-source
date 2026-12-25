@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 #![forbid(unsafe_code)]
-//! Action that links named perp assets to the spot pair of a named token (node #115, assets). Compiled for comparison only, never executed.
+//! Action that links named perp assets to the spot pair of a named token (node #115, exchange). Compiled for comparison only, never executed.
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 use base_l1map::L1Map;
