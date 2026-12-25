@@ -988,36 +988,6 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            raw = self.get(row.b, width)
-            if row.a[0] == "m":
-                bits = 8 * width
-                offset = raw - (1 << bits) if raw & SIGN[width] else raw
-                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
-                bit = offset & 7
-                byte = self.memory.read(addr, 1)
-                self.cf = bool(byte >> bit & 1)
-                self.memory.write(addr, 1, byte | 1 << bit)
-            else:
-                bit = raw & (8 * width - 1)
-                value = self.get(row.a, width)
-                self.cf = bool(value >> bit & 1)
-                self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            raw = self.get(row.b, width)
-            if row.a[0] == "m":
-                bits = 8 * width
-                offset = raw - (1 << bits) if raw & SIGN[width] else raw
-                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
-                bit = offset & 7
-                byte = self.memory.read(addr, 1)
-                self.cf = bool(byte >> bit & 1)
-                self.memory.write(addr, 1, byte & ~(1 << bit))
-            else:
-                bit = raw & (8 * width - 1)
-                value = self.get(row.a, width)
-                self.cf = bool(value >> bit & 1)
-                self.put(row.a, width, value & ~(1 << bit))
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)

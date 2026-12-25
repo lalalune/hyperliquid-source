@@ -846,11 +846,6 @@ class Machine:
             self.cf = bool(byte & mask)
             if op == "btr":
                 self.memory.write(addr, 1, byte & ~mask)
-        elif op == "btr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value & ~(1 << bit))
         elif op in ("btsr", "btr", "btc"):
             raw = self.get(row.b, width)
             if row.a[0] == "m" and row.b[0] == "r":
