@@ -392,9 +392,13 @@ class Machine:
         idx = ops[0][1]
         rsp = self.regs[RSP]
         lo = rsp - RAM_BASE
-        self.regs[idx] = int.from_bytes(self.ram[lo:lo + 8], 'little')
-        self.known[idx] = sum(0xff << (8 * i) for i in range(8) if self.valid[lo + i])
+        value = int.from_bytes(self.ram[lo:lo + 8], 'little')
+        known = sum(0xff << (8 * i) for i in range(8) if self.valid[lo + i])
+        # Increment rsp before writing the destination: pop rsp
+        # (5c) ends with the popped value, not old rsp + 8.
         self.regs[RSP] = rsp + 8
+        self.regs[idx] = value
+        self.known[idx] = known
 
     # integer arithmetic
 
