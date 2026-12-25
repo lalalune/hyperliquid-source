@@ -508,6 +508,22 @@ class Emu:
                 else:
                     self.wr(self.ea(rm, end), w, res)
             return
+        if op in (0x98, 0x99):
+            # CBW/CWDE/CDQE (98) sign-extend the accumulator from
+            # half width; CWD/CDQ/CQO (99) sign-fill rdx from it.
+            # Operand width w already follows 66h/REX.W (REX.W
+            # wins); flags are unchanged.
+            self.ip = p
+            if op == 0x98:
+                src = w // 2
+                val = self.getr(0, src, rex)
+                if val >> (8 * src - 1):
+                    val -= 1 << (8 * src)
+                self.setr(0, w, rex, val)
+            else:
+                sign = self.getr(0, w, rex) >> (8 * w - 1)
+                self.setr(2, w, rex, -1 if sign else 0)
+            return
         if op == 0xc3:
             self.ip = self.pop()
             return

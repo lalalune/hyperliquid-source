@@ -414,6 +414,15 @@ def decode(read, va):
             return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x50 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
+            return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x70 and (opsize or repne):
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("pshuflw" if repne else "pshufd", ("x", reg), rm, 16, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -473,8 +482,15 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish(name, ("x", reg), rm, 16)
             return finish(name, rm, ("x", reg), 16)
+        if two == 0xC2 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0x6C and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
+                  (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
@@ -486,6 +502,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
                            0x15: "unpckhps"}[two], ("x", reg), rm, 16)
+        if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+        if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -591,6 +613,17 @@ def decode(read, va):
             if two == 0xBE and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
                 raise EvidenceError("high byte register at %#x" % va)
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
+            reg, rm = modrm()
+            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr",
+                           0xBB: "btc"}[two], rm, ("r", reg), width)
+        if two == 0xBA:
+            reg, rm = modrm()
+            if reg & 7 not in (4, 5, 6, 7):
+                raise EvidenceError("unsupported bit test at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+                          rm, ("i", value), width)
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
@@ -921,6 +954,18 @@ class Machine:
             self.cf = self.of = not (-(1 << (bits - 1)) <= product < (1 << (bits - 1)))
         elif op == "jmp":
             return row.target
+        elif op == "movmskpd":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "pshuflw":
+            source = self.vector(row.b)
+            words = [(source >> (16 * index)) & 0xFFFF for index in range(4)]
+            low = sum(words[(row.target >> (2 * index)) & 3] << (16 * index) for index in range(4))
+            self.xmm[row.a[1]] = source >> 64 << 64 | low
+        elif op == "pshufd":
+            source = self.vector(row.b)
+            words = [(source >> (32 * index)) & MASK[4] for index in range(4)]
+            self.xmm[row.a[1]] = sum(words[(row.target >> (2 * index)) & 3] << (32 * index) for index in range(4))
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -946,6 +991,15 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op in ("paddw", "psubw", "psubd"):
+            size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "paddw":
+                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                         for shift in range(0, 128, 8 * size))
+            else:
+                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                         for shift in range(0, 128, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -1106,6 +1160,33 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
+        elif op in ("bt", "btsr", "btr", "btc"):
+            # Bit-test family: a register destination or an immediate
+            # index masks the index to the operand width, but a memory
+            # destination with a register index treats it as a signed
+            # bit offset from the base address (not masked), touching
+            # the single byte that holds the bit.
+            if row.a[0] == "m" and row.b[0] != "i":
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+                if op != "bt":
+                    bit = 1 << (signed & 7)
+                    byte = (byte | bit if op == "btsr" else
+                            byte & ~bit if op == "btr" else byte ^ bit)
+                    self.memory.write(addr, 1, byte)
+            else:
+                index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                bit = index & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                if op != "bt":
+                    value = (value | 1 << bit if op == "btsr" else
+                             value & ~(1 << bit) if op == "btr" else
+                             value ^ 1 << bit)
+                    self.put(row.a, width, value)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1330,6 +1411,75 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
+        elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
+            # SSE2 high-unpack and pack forms (66 0F 68/69/6A/6D
+            # and 66 0F 63/6B/67), the counterparts of the handled
+            # punpcklbw/punpckldq/punpcklqdq: unpack interleaves
+            # the high lanes of destination and source; pack
+            # saturates each signed lane of destination (low half)
+            # and source (high half) to the narrower width,
+            # signed for packsswb/packssdw, unsigned for packuswb.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op in ("punpckhbw", "punpckhwd", "punpckhdq"):
+                size = {"punpckhbw": 1, "punpckhwd": 2, "punpckhdq": 4}[op]
+                count = 8 // size
+                lanes = []
+                for index in range(count):
+                    shift = 64 + 8 * size * index
+                    lanes.append((left_vec >> shift) & MASK[size])
+                    lanes.append((right_vec >> shift) & MASK[size])
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * size * index)
+                    for index, lane in enumerate(lanes))
+            elif op == "punpckhqdq":
+                self.xmm[row.a[1]] = (left_vec >> 64) | (right_vec >> 64) << 64
+            else:
+                src_size, dst_size = (4, 2) if op == "packssdw" else (2, 1)
+                low = -(1 << (8 * dst_size - 1)) if op != "packuswb" else 0
+                high = (1 << (8 * dst_size - 1)) - 1 if op != "packuswb" else 255
+                lanes = []
+                for value in (left_vec, right_vec):
+                    for index in range(16 // src_size):
+                        lane = (value >> (8 * src_size * index)) & MASK[src_size]
+                        if lane & SIGN[src_size]:
+                            lane -= 1 << (8 * src_size)
+                        lanes.append(min(high, max(low, lane)) & MASK[dst_size])
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * dst_size * index)
+                    for index, lane in enumerate(lanes))
+        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
+            # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
+            # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
+            # handled punpcklbw/ldq and pcmpeqb/d: unpack low word
+            # lanes interleaved; compares set each lane to all-ones
+            # when equal (pcmpeqw) or signed greater (pcmpgt*).
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "punpcklwd":
+                self.xmm[row.a[1]] = sum(
+                    ((((left_vec >> (16 * i)) & 0xFFFF) |
+                      ((right_vec >> (16 * i)) & 0xFFFF) << 16) << (32 * i))
+                    for i in range(4))
+            else:
+                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtw": 2,
+                         "pcmpgtd": 4}[op]
+                bits = 8 * size
+                lanes = 0
+                for at in range(0, 128, bits):
+                    lv = (left_vec >> at) & MASK[size]
+                    rv = (right_vec >> at) & MASK[size]
+                    if op == "pcmpeqw":
+                        hit = lv == rv
+                    else:
+                        if lv & SIGN[size]:
+                            lv -= 1 << bits
+                        if rv & SIGN[size]:
+                            rv -= 1 << bits
+                        hit = lv > rv
+                    if hit:
+                        lanes |= MASK[size] << at
+                self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
@@ -1382,6 +1532,22 @@ class Machine:
             first = (left >> (64 * (row.target & 1))) & MASK[8]
             second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
             self.xmm[row.a[1]] = first | second << 64
+        elif op == "punpcklqdq":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
+        elif op == "cmppd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pred = row.target & 7
+            value = 0
+            for shift in (0, 64):
+                one = to_float((left >> shift) & MASK[8])
+                two = to_float((right >> shift) & MASK[8])
+                unordered = one != one or two != two
+                hit = (one == two, one < two, one <= two, unordered,
+                       one != two, not one < two, not one <= two,
+                       not unordered)[pred]
+                if hit:
+                    value |= MASK[8] << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 

@@ -37,6 +37,16 @@ class StakingBinaryInventory115Test(unittest.TestCase):
         cls.measure = json.loads((PKT / "measure.json").read_text())
         cls.owned = [r for r in cls.rows if counted(r)]
 
+    def test_a_single_letter_piece_at_offset_zero_covers_the_first_letter(self) -> None:
+        sys.path.insert(0, str(PKT))
+        import bodykeys
+
+        self.assertTrue(bodykeys.covered("ab", {(0, "a"), (1, "b")}))
+        self.assertTrue(bodykeys.covered("a", {(0, "a")}))
+        self.assertTrue(bodykeys.covered("ab", {(0, "a"), (-1, "b")}))
+        self.assertFalse(bodykeys.covered("ab", {(0, "b"), (1, "b")}))
+        self.assertFalse(bodykeys.covered("ab", {(2, "b"), (0, "a")}))
+
     def test_manifest(self) -> None:
         listed = set()
         for line in (PKT / "MANIFEST.sha256").read_text().splitlines():

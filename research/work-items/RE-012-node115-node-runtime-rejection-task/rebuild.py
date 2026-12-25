@@ -84,7 +84,9 @@ def check_pairs(elf, labels):
 def rules_of(compiled):
     """What may differ between copies: the record type, and drop glue, which each crate compiles for itself."""
     elf = LINK.Elf((ROOT / LINK.BASE.TARGET).read_bytes())
-    labels = {w['start']: w['label'] for w in LINK.BASE.load_registry(ROOT)['windows']}
+    registry = LINK.BASE.load_registry(ROOT)
+    destructors = WRITER.bufwriter_drops(elf, registry)
+    labels = {w['start']: w['label'] for w in registry['windows']}
     check_pairs(elf, labels)
     extents = {f['start'] for f in elf.fdes}
     like = {key: set(LINK.masked_matches(elf, compiled[key]))
@@ -95,7 +97,7 @@ def rules_of(compiled):
                    'records3put': lambda a: a in extents},
         'writer': {'option..Option': lambda a: a in like['file'],
                    'records..Registration$GT$': lambda a: a in like['registration'],
-                   'BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop': labelled('BufWriter', 'core..ops..drop..Drop')},
+                   'BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop': lambda a: a in destructors},
         'write': {'Stream..write_body': lambda a: a in like['frame']},
         'greeting': {'connections..SignatureMaps$GT$': lambda a: a in like['maps'] or a in OTHER_PAIRS},
         'maps': {'connections..L1Map$GT$': lambda a: a in like['map'],

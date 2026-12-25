@@ -246,6 +246,12 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
+    elif two and op == 0x0fd8 and opsize16:
+        # PSUBUSB xmm, xmm/m128 (66 0F D8): packed unsigned-byte
+        # saturating subtraction.  The 66h prefix is mandatory; the
+        # unprefixed MMX form and F2/F3 forms stay refused.
+        reg, rm, _ = modrm()
+        kw.update(op='psubusb', reg=reg, rm=rm, size=16)
     elif two and op == 0x0f57 and not opsize16:
         reg, rm, _ = modrm()
         if rm[0] != 'reg' or rm[1] != reg:
@@ -475,6 +481,21 @@ class Machine:
                 self.put(ins.rm, 0 if self.zf else 1, 1)
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
+            elif op == 'psubusb':
+                if ins.rm[0] == 'mem':
+                    addr = self.ea(ins.rm)
+                    if addr % 16:
+                        raise Reject('misaligned psubusb at 0x%x' % pc)
+                    src = self.load(addr, 16)
+                else:
+                    src = self.xmm[ins.rm[1]]
+                dst = self.xmm[ins.reg]
+                out = 0
+                for k in range(16):
+                    a = (dst >> (8 * k)) & 0xff
+                    b = (src >> (8 * k)) & 0xff
+                    out |= max(a - b, 0) << (8 * k)
+                self.xmm[ins.reg] = out
             elif op == 'movsd_load':
                 self.xmm[ins.reg] = self.get(ins.rm, 8)
             elif op == 'movsd_store':

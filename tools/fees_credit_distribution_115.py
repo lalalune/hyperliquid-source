@@ -432,6 +432,8 @@ def decode_one(code, i, va):
         return done('test' if b == 0xa8 else 'cmp', (('r', 0, 8), ('i', v[1])), 8)
     if b == 0x98:
         return done('cdqe' if w else 'cbw' if p66 else 'cwde', (), 64 if w else 16 if p66 else 32)
+    if b == 0x99:
+        return done('cqo' if w else 'cwd' if p66 else 'cdq', (), 64 if w else 16 if p66 else 32)
     if 0xb8 <= b <= 0xbf:
         v = imm(8 if w else 2 if width == 16 else 4)
         val = v[1] & (U64 if w else 0xffff if width == 16 else 0xffffffff)
@@ -828,6 +830,12 @@ class Machine:
                 self.wr(('r', 0, 32), signed(self.regs[0] & 0xffff, 16) & 0xffffffff)
             elif op == 'cdqe':
                 self.wr(('r', 0, 64), signed(self.regs[0] & 0xffffffff, 32) & U64)
+            elif op == 'cwd':
+                self.wr(('r', 2, 16), 0xffff if self.regs[0] >> 15 & 1 else 0)
+            elif op == 'cdq':
+                self.wr(('r', 2, 32), 0xffffffff if self.regs[0] >> 31 & 1 else 0)
+            elif op == 'cqo':
+                self.wr(('r', 2, 64), U64 if self.regs[0] >> 63 else 0)
             elif op == 'xchg':
                 a, b = self.rd(ops[0]), self.rd(ops[1])
                 self.wr(ops[0], b)

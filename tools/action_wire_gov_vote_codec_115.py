@@ -394,6 +394,11 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported 0f 1f form at 0x%x' % va)
         kw.update(op='nop', rm=rm)
+    elif not two and op in (0x98, 0x99):
+        # CBW/CWDE/CDQE (98h) sign-extend the accumulator from half
+        # width; CWD/CDQ/CQO (99h) sign-fill rdx from it. Operand
+        # size follows 66h/REX.W (REX.W wins), flags unchanged.
+        kw.update(op='cbw' if op == 0x98 else 'cwd')
     elif not two and op == 0xc3:
         if opsize16:
             # 66 c3 is retw (16-bit pop), not the 64-bit ret modelled here.
@@ -522,6 +527,12 @@ class Machine:
                 a, b = self.get(ins.rm, size), self.regs[ins.reg] & m
                 self.put(ins.rm, b, size)
                 self.put(('reg', ins.reg), a, size)
+            elif op == 'cbw':
+                src = size // 2
+                self.put(('reg', 0), u64(sx(self.get(('reg', 0), src), 8 * src)), size)
+            elif op == 'cwd':
+                sign = self.get(('reg', 0), size) >> (8 * size - 1)
+                self.put(('reg', 2), -1 if sign else 0, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)

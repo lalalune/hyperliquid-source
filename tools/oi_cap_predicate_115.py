@@ -402,6 +402,15 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x50 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
+            return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0xC6 and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufpd" if opsize else "shufps", ("x", reg), rm, 16, target=value)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -466,8 +475,15 @@ def decode(read, va):
             if two in (0x10, 0x28, 0x6F):
                 return finish("movx", ("x", reg), rm, 16)
             return finish("movx", rm, ("x", reg), 16)
+        if two == 0xC2 and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("cmppd", ("x", reg), rm, 16, target=value)
+        if two == 0x6C and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish("punpcklqdq", ("x", reg), rm, 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
-                  (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
+                  (0x54, True): "andpd", (0xFD, True): "paddw", (0xF9, True): "psubw", (0xFA, True): "psubd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd", (0x14, True): "unpcklpd", (0x60, True): "punpcklbw", (0x74, True): "pcmpeqb", (0x76, True): "pcmpeqd", (0xDB, True): "andpd"}
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and repne:
             reg, rm = modrm(True)
@@ -479,6 +495,12 @@ def decode(read, va):
             reg, rm = modrm(True)
             return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
                            0x15: "unpckhps"}[two], ("x", reg), rm, 16)
+        if two in (0x68, 0x69, 0x6a, 0x6d, 0x63, 0x6b, 0x67) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x68: "punpckhbw", 0x69: "punpckhwd", 0x6a: "punpckhdq", 0x6d: "punpckhqdq", 0x63: "packsswb", 0x6b: "packssdw", 0x67: "packuswb"}[two], ("x", reg), rm, 16)
+        if two in (0x61, 0x75, 0x64, 0x65, 0x66) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x64: "pcmpgtb", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -910,6 +932,19 @@ class Machine:
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "jmp":
             return row.target
+        elif op == "movmskpd":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
+        elif op == "shufpd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            first = (left >> (64 * (row.target & 1))) & MASK[8]
+            second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
+            self.xmm[row.a[1]] = first | second << 64
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                    (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -972,6 +1007,15 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
+        elif op in ("paddw", "psubw", "psubd"):
+            size = {"paddw": 2, "psubw": 2, "psubd": 4}[op]
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            if op == "paddw":
+                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) + ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                         for shift in range(0, 128, 8 * size))
+            else:
+                self.xmm[row.a[1]] = sum(((((left >> shift) & MASK[size]) - ((right >> shift) & MASK[size])) & MASK[size]) << shift
+                                         for shift in range(0, 128, 8 * size))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -1442,6 +1486,75 @@ class Machine:
                     | ((right_vec >> 64) & MASK[4]) << 32
                     | ((left_vec >> 96) & MASK[4]) << 64
                     | ((right_vec >> 96) & MASK[4]) << 96)
+        elif op in ("punpckhbw", "punpckhwd", "punpckhdq", "punpckhqdq", "packsswb", "packssdw", "packuswb"):
+            # SSE2 high-unpack and pack forms (66 0F 68/69/6A/6D
+            # and 66 0F 63/6B/67), the counterparts of the handled
+            # punpcklbw/punpckldq/punpcklqdq: unpack interleaves
+            # the high lanes of destination and source; pack
+            # saturates each signed lane of destination (low half)
+            # and source (high half) to the narrower width,
+            # signed for packsswb/packssdw, unsigned for packuswb.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op in ("punpckhbw", "punpckhwd", "punpckhdq"):
+                size = {"punpckhbw": 1, "punpckhwd": 2, "punpckhdq": 4}[op]
+                count = 8 // size
+                lanes = []
+                for index in range(count):
+                    shift = 64 + 8 * size * index
+                    lanes.append((left_vec >> shift) & MASK[size])
+                    lanes.append((right_vec >> shift) & MASK[size])
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * size * index)
+                    for index, lane in enumerate(lanes))
+            elif op == "punpckhqdq":
+                self.xmm[row.a[1]] = (left_vec >> 64) | (right_vec >> 64) << 64
+            else:
+                src_size, dst_size = (4, 2) if op == "packssdw" else (2, 1)
+                low = -(1 << (8 * dst_size - 1)) if op != "packuswb" else 0
+                high = (1 << (8 * dst_size - 1)) - 1 if op != "packuswb" else 255
+                lanes = []
+                for value in (left_vec, right_vec):
+                    for index in range(16 // src_size):
+                        lane = (value >> (8 * src_size * index)) & MASK[src_size]
+                        if lane & SIGN[src_size]:
+                            lane -= 1 << (8 * src_size)
+                        lanes.append(min(high, max(low, lane)) & MASK[dst_size])
+                self.xmm[row.a[1]] = sum(
+                    lane << (8 * dst_size * index)
+                    for index, lane in enumerate(lanes))
+        elif op in ("punpcklwd", "pcmpeqw", "pcmpgtb", "pcmpgtw", "pcmpgtd"):
+            # SSE2 punpcklwd (66 0F 61), pcmpeqw (66 0F 75) and
+            # signed pcmpgtb/w/d (66 0F 64/65/66), counterparts of
+            # handled punpcklbw/ldq and pcmpeqb/d: unpack low word
+            # lanes interleaved; compares set each lane to all-ones
+            # when equal (pcmpeqw) or signed greater (pcmpgt*).
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            if op == "punpcklwd":
+                self.xmm[row.a[1]] = sum(
+                    ((((left_vec >> (16 * i)) & 0xFFFF) |
+                      ((right_vec >> (16 * i)) & 0xFFFF) << 16) << (32 * i))
+                    for i in range(4))
+            else:
+                size = {"pcmpeqw": 2, "pcmpgtb": 1, "pcmpgtw": 2,
+                         "pcmpgtd": 4}[op]
+                bits = 8 * size
+                lanes = 0
+                for at in range(0, 128, bits):
+                    lv = (left_vec >> at) & MASK[size]
+                    rv = (right_vec >> at) & MASK[size]
+                    if op == "pcmpeqw":
+                        hit = lv == rv
+                    else:
+                        if lv & SIGN[size]:
+                            lv -= 1 << bits
+                        if rv & SIGN[size]:
+                            rv -= 1 << bits
+                        hit = lv > rv
+                    if hit:
+                        lanes |= MASK[size] << at
+                self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
@@ -1509,6 +1622,22 @@ class Machine:
             value = self.xmm[row.a[1]]
             self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
                                      for shift in (0, 32, 64, 96))
+        elif op == "punpcklqdq":
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | (self.vector(row.b) & MASK[8]) << 64
+        elif op == "cmppd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pred = row.target & 7
+            value = 0
+            for shift in (0, 64):
+                one = to_float((left >> shift) & MASK[8])
+                two = to_float((right >> shift) & MASK[8])
+                unordered = one != one or two != two
+                hit = (one == two, one < two, one <= two, unordered,
+                       one != two, not one < two, not one <= two,
+                       not unordered)[pred]
+                if hit:
+                    value |= MASK[8] << shift
+            self.xmm[row.a[1]] = value
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
