@@ -19,7 +19,7 @@ def decode(module, code):
 class LeaRegisterOperandTests(unittest.TestCase):
     def test_lea_rejects_register_source(self):
         for module in MODULES:
-            for code in ([0x8D, 0xC0], [0x48, 0x8D, 0xFF], [0x8D, 0x3F]):
+            for code in ([0x8D, 0xC0], [0x48, 0x8D, 0xFF], [0x8D, 0xF8]):
                 with self.assertRaises(module.EvidenceError):
                     decode(module, code)
 
