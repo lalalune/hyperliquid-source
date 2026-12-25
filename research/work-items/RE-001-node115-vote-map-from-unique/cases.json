@@ -1,0 +1,85 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "vote_maps_program"
+  }
+ },
+ "cases": [
+  {
+   "address": "0x2d9b800",
+   "build": "main",
+   "symbol": "from_unique_rows",
+   "component": "foundation",
+   "label": "L1Map from_unique of vote rows: sorts the rows by VoteGlobalAction, gives nothing when two keys are equal, otherwise builds the ring or the tree",
+   "bindings": {
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23aaa10",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$9shrink_to17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24d7b60",
+    "^_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x26cf250",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17hd36cb766605a30b6E(\\.llvm\\.\\d+)?$": "0x2e3a3b0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h07a9045c3835160bE(\\.llvm\\.\\d+)?$": "0x2e396f0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17hf12880a67f06d477E(\\.llvm\\.\\d+)?$": "0x2e3af20",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h7fa48624fb2a7e8cE(\\.llvm\\.\\d+)?$": "0x2e3abe0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h8cf87604904fa358E(\\.llvm\\.\\d+)?$": "0x2e3b720",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h7e3db653e1121d5dE(\\.llvm\\.\\d+)?$": "0x2e3ad90",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h0fa55bdfd8992ab8E(\\.llvm\\.\\d+)?$": "0x2e39ba0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h320c36afde14e355E(\\.llvm\\.\\d+)?$": "0x2e3b8d0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h2adbf5fd68efc7bfE(\\.llvm\\.\\d+)?$": "0x2e3a220",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h419869407083300bE(\\.llvm\\.\\d+)?$": "0x2e3a560",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17hba65f12bbf6d99a5E(\\.llvm\\.\\d+)?$": "0x2e39880",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h54113a93e265a0baE(\\.llvm\\.\\d+)?$": "0x2e3b0b0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h2744eb22bb8cefc5E(\\.llvm\\.\\d+)?$": "0x2e39550",
+    "^_ZN81_\\$LT\\$vote_maps\\.\\.action\\.\\.ValidatorL1VoteAction\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e46e50",
+    "^_ZN63_\\$LT\\$A\\$u20\\$as\\$u20\\$core\\.\\.slice\\.\\.cmp\\.\\.SlicePartialEq\\$LT\\$B\\$GT\\$\\$GT\\$17equal_same_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24e6b20",
+    "^_ZN98_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x246d0a0",
+    "^_ZN82_\\$LT\\$vote_maps\\.\\.action\\.\\.OutcomeDeployOperation\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e46010",
+    "^_ZN70_\\$LT\\$vote_maps\\.\\.action\\.\\.BoleAmount\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e33410",
+    "^_ZN69_\\$LT\\$vote_maps\\.\\.action\\.\\.RateCurve\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e35bf0",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23283a0",
+    "^_ZN4core3ptr212drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$vote_maps\\.\\.action\\.\\.VoteGlobalAction\\$C\\$\\$LP\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$vote_maps\\.\\.Bytes\\$LT\\$20_usize\\$GT\\$\\$C\\$u64\\$GT\\$\\$C\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$u64\\$C\\$u64\\$GT\\$\\$RP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2dee310",
+    "^_ZN4core3ptr236drop_in_place\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$\\$LP\\$vote_maps\\.\\.action\\.\\.VoteGlobalAction\\$C\\$\\$LP\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$vote_maps\\.\\.Bytes\\$LT\\$20_usize\\$GT\\$\\$C\\$u64\\$GT\\$\\$C\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$u64\\$C\\$u64\\$GT\\$\\$RP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2df04a0"
+   }
+  },
+  {
+   "address": "0x3cc0bb0",
+   "build": "main",
+   "symbol": "from_unique_rows",
+   "component": "foundation",
+   "label": "L1Map from_unique of vote rows: sorts the rows by VoteGlobalAction, gives nothing when two keys are equal, otherwise builds the ring or the tree (second copy)",
+   "bindings": {
+    "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x387ba10",
+    "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$9shrink_to17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4563390",
+    "^_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43754c0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17hd36cb766605a30b6E(\\.llvm\\.\\d+)?$": "0x3d24870",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h07a9045c3835160bE(\\.llvm\\.\\d+)?$": "0x3d229a0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17hf12880a67f06d477E(\\.llvm\\.\\d+)?$": "0x3d224e0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h7fa48624fb2a7e8cE(\\.llvm\\.\\d+)?$": "0x3d22e80",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h8cf87604904fa358E(\\.llvm\\.\\d+)?$": "0x3d23b60",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h7e3db653e1121d5dE(\\.llvm\\.\\d+)?$": "0x3d23380",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h0fa55bdfd8992ab8E(\\.llvm\\.\\d+)?$": "0x3d23ea0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h320c36afde14e355E(\\.llvm\\.\\d+)?$": "0x3d23510",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h2adbf5fd68efc7bfE(\\.llvm\\.\\d+)?$": "0x3d24060",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h419869407083300bE(\\.llvm\\.\\d+)?$": "0x3d22b30",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17hba65f12bbf6d99a5E(\\.llvm\\.\\d+)?$": "0x3d23d10",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h54113a93e265a0baE(\\.llvm\\.\\d+)?$": "0x3d239c0",
+    "^_ZN78_\\$LT\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h2744eb22bb8cefc5E(\\.llvm\\.\\d+)?$": "0x3d23030",
+    "^_ZN81_\\$LT\\$vote_maps\\.\\.action\\.\\.ValidatorL1VoteAction\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d2e3e0",
+    "^_ZN63_\\$LT\\$A\\$u20\\$as\\$u20\\$core\\.\\.slice\\.\\.cmp\\.\\.SlicePartialEq\\$LT\\$B\\$GT\\$\\$GT\\$17equal_same_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4302500",
+    "^_ZN98_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x392c3b0",
+    "^_ZN82_\\$LT\\$vote_maps\\.\\.action\\.\\.OutcomeDeployOperation\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d2a730",
+    "^_ZN70_\\$LT\\$vote_maps\\.\\.action\\.\\.BoleAmount\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d19580",
+    "^_ZN69_\\$LT\\$vote_maps\\.\\.action\\.\\.RateCurve\\$u20\\$as\\$u20\\$core\\.\\.cmp\\.\\.PartialEq\\$GT\\$2eq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d1c860",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3da6fb0",
+    "^_ZN4core3ptr212drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$vote_maps\\.\\.action\\.\\.VoteGlobalAction\\$C\\$\\$LP\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$vote_maps\\.\\.Bytes\\$LT\\$20_usize\\$GT\\$\\$C\\$u64\\$GT\\$\\$C\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$u64\\$C\\$u64\\$GT\\$\\$RP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d022d0",
+    "^_ZN4core3ptr236drop_in_place\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$\\$LP\\$vote_maps\\.\\.action\\.\\.VoteGlobalAction\\$C\\$\\$LP\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$vote_maps\\.\\.Bytes\\$LT\\$20_usize\\$GT\\$\\$C\\$u64\\$GT\\$\\$C\\$vote_maps\\.\\.l1_map\\.\\.L1Map\\$LT\\$u64\\$C\\$u64\\$GT\\$\\$RP\\$\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d04340"
+   }
+  }
+ ],
+ "bindings": {
+  "^bcmp(\\.llvm\\.\\d+)?$": "bcmp",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x37027b0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ }
+}
