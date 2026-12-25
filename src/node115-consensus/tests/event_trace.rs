@@ -7,11 +7,12 @@ use node115_consensus::{
     Address, AdmissionPrimitives, AdvanceRoundReport, BlockAdmissionError, BlockJustification,
     BlockProposerProvider, Certificate, ConsensusBlock, Context, HotStuffVoteState,
     OutboundMessageKind, ProcessQcOutcome, ProposerProvider, RoundState, SignedTimeoutInput,
-    StakeSetProvider, TcSignatureEntry, TimeoutAdmissionError, TryVoteOutcome,
-    VerifiableTimeoutCertificate, VoteSigningPayload,
+    TcSignatureEntry, TimeoutAdmissionError, TryVoteOutcome, VerifiableTimeoutCertificate,
+    VoteSigningPayload,
     admission::vote::{SignedVote, VoteAdmissionError},
     certificate_caller::{Block, Parent, TimeoutRow, Timestamp, serialize_variant_zero},
     nested_certificate::{
+        history::Rounds,
         sigmap::{SigMap, SigRow, Signature},
         signer::{SignaturePrimitives, VoteFrame},
         stake::{StakeMap, StakeSet},
@@ -26,6 +27,7 @@ use node115_consensus::{
             BlockRefusal, ConsensusEvent, ConsensusMachine, EventContext, EventOutcome,
             EventReport, ReplyItem,
         },
+        execution_state::{BroadcasterPolicy, ExecutionState, HeartbeatStep, ValidatorHistory},
         register::RegisterBlockResult,
         request::state::RequestBook,
         vote_data,
@@ -40,6 +42,10 @@ const TRACE: &str =
 /// Adds transactions, block requests and replies, and six columns.
 const SYNC_TRACE: &str = include_str!(
     "../../../research/work-items/RE-008-node115-consensus-sync-event-trace/trace.tsv"
+);
+/// Adds execution states, and six columns more.
+const VALIDATOR_TRACE: &str = include_str!(
+    "../../../research/work-items/RE-008-node115-consensus-validator-history-trace/trace.tsv"
 );
 const PAIR: [u64; 2] = [0x73, 0];
 /// 2026-12-16 00:00:00 UTC, the day of every trace clock.
@@ -107,7 +113,11 @@ fn decode(bytes: &[u8]) -> Option<DecodedTx> {
         (at, suffix) if suffix.is_ascii_alphabetic() => (&label[1..at], suffix),
         _ => (&label[1..], ' '),
     };
-    let (kind, list_len) = if suffix == 'w' { (0x88, 3) } else { (0x86, 0) };
+    let (kind, list_len) = match suffix {
+        'w' => (0x88, 3),
+        'd' => (0xdc, 0),
+        _ => (0x86, 0),
+    };
     (suffix != 'x').then(|| DecodedTx {
         nonce: num(digits),
         broadcaster: broadcaster(label.chars().next().unwrap()),
@@ -120,22 +130,61 @@ fn decode(bytes: &[u8]) -> Option<DecodedTx> {
     })
 }
 
+fn addresses(ids: &str) -> BTreeSet<Address> {
+    ids.chars()
+        .map(|c| key(num(&c.to_string()) as usize))
+        .collect()
+}
+
+/// `signers[/validators]`: a signer has stake 25, after `^` 100.
+fn stake_set(text: &str) -> StakeSet {
+    let (who, active) = text.split_once('/').unwrap_or((text, ""));
+    let (mut stakes, mut weight) = (BTreeMap::new(), 25);
+    for c in who.chars() {
+        if c == '^' {
+            weight = 100;
+        } else {
+            stakes.insert(key(num(&c.to_string()) as usize), weight);
+            weight = 25;
+        }
+    }
+    let validators = if active.is_empty() {
+        stakes.keys().copied().collect()
+    } else {
+        addresses(active)
+    };
+    StakeSet {
+        stakes: StakeMap::tree(stakes),
+        validator_count: validators.len() as u64,
+        validators,
+    }
+}
+
+/// `round:cell,..` or `-`.
+fn rows<T>(text: &str, build: impl Fn(&str) -> T) -> Vec<(u64, T)> {
+    let rows = text.split(',').filter(|row| *row != "-");
+    rows.map(|row| row.split_once(':').unwrap())
+        .map(|(round, cell)| (num(round), build(cell)))
+        .collect()
+}
+
+fn letters(text: &str) -> BTreeSet<Address> {
+    text.chars()
+        .filter(|c| *c != '-')
+        .map(broadcaster)
+        .collect()
+}
+
 /// The harness side: block names, stakes, proposers and signatures.
 struct Harness {
     names: BTreeMap<[u8; 32], String>,
     hashes: RefCell<BTreeMap<Vec<u8>, [u8; 32]>>,
     blocks: BTreeMap<[u8; 32], ConsensusBlock>,
-    set: StakeSet,
     checked: RefCell<String>,
     /// Hash and content name of each block and transaction of the current event.
     bodies: BTreeMap<[u8; 32], String>,
 }
 
-impl StakeSetProvider for Harness {
-    fn stake_set(&self, _: &Context, _: u64) -> Option<&StakeSet> {
-        Some(&self.set)
-    }
-}
 impl SignaturePrimitives for Harness {
     fn digest(&self, _: u64, _: &VoteFrame) -> [u8; 32] {
         [0; 32]
@@ -192,11 +241,6 @@ impl Harness {
             names: BTreeMap::from([([0; 32], "-".to_string())]),
             hashes: RefCell::default(),
             blocks: BTreeMap::new(),
-            set: StakeSet {
-                stakes: StakeMap::tree((0..4).map(|i| (key(i), 25))),
-                validators: (0..4).map(key).collect(),
-                validator_count: 4,
-            },
             checked: RefCell::default(),
             bodies: BTreeMap::new(),
         }
@@ -342,6 +386,16 @@ impl Harness {
                 self.tx(args[1]);
                 ConsensusEvent::Transaction(tx_bytes(args[1]))
             }
+            "execution" => ConsensusEvent::ExecutionState(ExecutionState {
+                round: num(args[1]),
+                jailed: rows(args[2], addresses),
+                stakes: rows(args[3], stake_set),
+                broadcasters: BroadcasterPolicy {
+                    allowed: letters(args[4]),
+                    restricted: letters(args[5]),
+                    fast_path: (args[6] != "-").then(|| num(args[6])),
+                },
+            }),
             "failed" => ConsensusEvent::RequestFailed(self.hash(args[1])),
             "tc_message" => ConsensusEvent::TimeoutCertificate(self.tc(args[1], args[2], args[3])),
             "block" => {
@@ -599,6 +653,18 @@ impl Harness {
     /// transaction store.
     fn show_sync(&self, report: &EventReport<()>, machine: &ConsensusMachine) -> [String; 7] {
         let (mut alerts, mut sent) = (Vec::new(), Vec::new());
+        let ids = |set: &BTreeSet<Address>| -> String {
+            set.iter()
+                .map(|address| index(address).to_string())
+                .collect()
+        };
+        if let Some(commit) = report
+            .commit
+            .as_ref()
+            .filter(|commit| !commit.joined.is_empty())
+        {
+            alerts.push(format!("joined:{}", ids(&commit.joined)));
+        }
         match &report.outcome {
             EventOutcome::Block(Ok((_, stored))) => {
                 if let RegisterBlockResult::Registered { .. } = stored.result {
@@ -621,6 +687,11 @@ impl Harness {
                     alerts.extend(raised.then(|| name.to_string()));
                 }
             }
+            EventOutcome::ExecutionState(report) => match report.heartbeat {
+                HeartbeatStep::FarBehind => alerts.push("behind".into()),
+                HeartbeatStep::Due => alerts.push("heartbeat".into()),
+                HeartbeatStep::SameTen | HeartbeatStep::NotStaked => {}
+            },
             _ => {}
         }
         let votes = &machine.votes;
@@ -768,6 +839,67 @@ impl Harness {
     }
 }
 
+/// The columns the third trace adds.
+fn show_validators(machine: &ConsensusMachine) -> [String; 6] {
+    let ids = |set: &BTreeSet<Address>| -> String {
+        set.iter()
+            .map(|address| index(address).to_string())
+            .collect()
+    };
+    let names = |set: &BTreeSet<Address>| -> String {
+        join(
+            set.iter().map(|address| (address[0] as char).to_string()),
+            "",
+        )
+    };
+    let (votes, history) = (&machine.votes, &machine.validators);
+    let Rounds::Tree(stakes) = &history.stakes.rounds else {
+        panic!("the machine keeps its rows in a tree");
+    };
+    let stakes = stakes.iter().map(|(round, row)| {
+        let StakeMap::Tree(rows) = &row.stakes else {
+            panic!("stake rows in a tree");
+        };
+        let who: String = rows
+            .iter()
+            .map(|(address, stake)| {
+                format!("{}{}", if *stake == 100 { "^" } else { "" }, index(address))
+            })
+            .collect();
+        let active = ids(&row.validators);
+        if active == who.replace('^', "") {
+            format!("{round}:{who}")
+        } else {
+            format!("{round}:{who}/{active}")
+        }
+    });
+    [
+        machine
+            .last_heartbeat
+            .map_or("-".into(), |round| round.to_string()),
+        history.stakes.execution.to_string(),
+        machine
+            .last_execution_round
+            .map_or("-".into(), |round| round.to_string()),
+        join(stakes, ","),
+        join(
+            history
+                .jailed
+                .iter()
+                .map(|(round, who)| format!("{round}:{}", ids(who))),
+            ",",
+        ),
+        format!(
+            "{} {} {}",
+            names(&votes.allowed_broadcasters),
+            names(&votes.restricted_broadcasters),
+            votes
+                .broadcaster_fast_path
+                .map_or("-".into(), |word| word.to_string())
+        ),
+    ]
+}
+
 /// The target's ConsensusError tag of a refused event.
 fn tag(outcome: &EventOutcome<()>) -> Option<u8> {
     let stored = |result: &RegisterBlockResult| match result {
@@ -824,24 +956,41 @@ fn start(harness: &mut Harness) -> ConsensusMachine {
         last_proposed_round: 0,
         requests: RequestBook::new(),
         last_sweep: None,
+        validators: ValidatorHistory::new(
+            BTreeMap::from([(0, stake_set("0123"))]),
+            BTreeMap::from([(0, BTreeSet::new())]),
+            0,
+        ),
+        last_heartbeat: None,
+        last_execution_round: None,
     }
 }
 
 #[test]
 fn target_event_trace_matches() {
-    assert_eq!(replay(TRACE, false), 949);
+    assert_eq!(replay(TRACE), 949);
 }
 
 #[test]
 fn target_sync_event_trace_matches() {
-    assert_eq!(replay(SYNC_TRACE, true), 1009);
+    assert_eq!(replay(SYNC_TRACE), 1009);
 }
 
-/// `sync`: the trace with the real request book; the first trace names each call to it instead.
-fn replay(trace_file: &str, sync: bool) -> usize {
+#[test]
+fn target_validator_history_trace_matches() {
+    assert_eq!(replay(VALIDATOR_TRACE), 1567);
+}
+
+fn replay(trace_file: &str) -> usize {
     let mut lines = trace_file.lines();
     let header: Vec<&str> = lines.next().unwrap().split('\t').collect();
-    assert_eq!(header.len(), if sync { 30 } else { 24 });
+    // The first trace names each call to the request book instead of running it.
+    let (sync, histories) = match header.len() {
+        24 => (false, false),
+        30 => (true, false),
+        width => (true, width == 36),
+    };
+    assert!(histories || header.len() < 36);
     let context = Context {
         pair: PAIR,
         quorum_fraction_bits: 0.6_f64.to_bits(),
@@ -866,7 +1015,6 @@ fn replay(trace_file: &str, sync: bool) -> usize {
         machine.rounds.outbound.clear();
         let env = EventContext {
             context: &context,
-            stakes: &harness,
             primitives: &harness,
             proposers: &harness,
             now,
@@ -883,7 +1031,13 @@ fn replay(trace_file: &str, sync: bool) -> usize {
         let shown = shown
             .into_iter()
             .chain(harness.show_state(&machine))
-            .chain(added);
+            .chain(added)
+            .chain(
+                histories
+                    .then(|| show_validators(&machine))
+                    .into_iter()
+                    .flatten(),
+            );
         for ((name, want), got) in header[3..].iter().zip(&row[3..]).zip(shown) {
             // The target names a forged row's signer; a failed recovery cannot.
             let want = if *name == "checked" {

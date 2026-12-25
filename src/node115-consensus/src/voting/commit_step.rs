@@ -51,15 +51,21 @@
 //! removes them and offers their batch values to the fallback map. See
 //! RE-008-i3926-pair23-A-mempool for the collector and both admission sets.
 //!
-//! Not modeled: the validator-set change handling (the traces' jailed and stake sets are equal and
-//! empty), the event-log records, the second map's representation change
+//! The jailed and stake sets of step 7 give the validators who join (`0x2e16677..0x2e17ee8`):
+//! released from jail, or staked at the new committed round only. Their heartbeat rows start again
+//! (`0x5a71aa0`, not modeled) and their entries at `state+0x988` become the current round
+//! (`0x2e17fc2..0x2e181a6`; RE-008-node115-consensus-validator-history-trace).
+//!
+//! Not modeled: the event-log records, the second map's representation change
 //! in `0x2e210f0` (tree form below 32 entries), FIFO eviction at the 100,000 limits, and the body of
 //! the proposal attempt `0x2e13ea0`.
 
 use super::{HotStuffVoteState, TryVoteOutcome, VoteMembership};
+use std::collections::BTreeSet;
+
 use crate::block_rules::BlockProposerProvider;
 use crate::round_progression::{
-    OutboundMessageKind, PackedDateTime, RoundState, packed_duration_since,
+    Address, OutboundMessageKind, PackedDateTime, RoundState, packed_duration_since,
 };
 
 /// Why the commit committed nothing, or what it committed.
@@ -121,6 +127,8 @@ pub struct CommitReport<PE> {
     /// `0x2e210f0` after the pruning: `None` when it returned at once (empty second map),
     /// otherwise the second-map batches no pending block carries, dropped in key order.
     pub second_map_dropped: Option<Vec<[u8; 32]>>,
+    /// Validators who joined between the two committed rounds.
+    pub joined: BTreeSet<Address>,
 }
 
 /// Seconds of a signed nanosecond duration as `0x2e169f2..0x2e16a3b` converts it: whole seconds
@@ -158,17 +166,19 @@ impl HotStuffVoteState {
         proposers: &P,
         now: PackedDateTime,
     ) -> CommitReport<P::Error> {
-        self.commit_and_vote_with(round_state, active_validators, proposers, now, |_, _, _, _| {})
+        self.commit_and_vote_with(round_state, active_validators, proposers, now, |_, _| BTreeSet::new(), |_, _, _, _| {})
     }
 
-    /// The same with the request helper `0x2e20050` as `request(rounds, committed round, hash,
-    /// reason)`: the commit's request precedes the vote.
+    /// The same with the validators who joined between two committed rounds as `joined(old, new)`
+    /// and the request helper `0x2e20050` as `request(rounds, committed round, hash, reason)`: the
+    /// commit's request precedes the vote.
     pub(super) fn commit_and_vote_with<Q, P: BlockProposerProvider>(
         &mut self,
         round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         now: PackedDateTime,
+        joined: impl FnOnce(u64, u64) -> BTreeSet<Address>,
         mut request: impl FnMut(&mut RoundState<Q>, u64, [u8; 32], u8),
     ) -> CommitReport<P::Error> {
         let previous_committed_round = self.committed_round;
@@ -184,8 +194,14 @@ impl HotStuffVoteState {
             expired: Vec::new(),
             tx_loop_second_map_dropped: None,
             second_map_dropped: None,
+            joined: BTreeSet::new(),
         };
         report.outcome = self.commit_step(round_state, now, &mut report);
+        if self.committed_round > previous_committed_round {
+            report.joined = joined(previous_committed_round, self.committed_round);
+            let seen = report.joined.iter().map(|address| (*address, round_state.round));
+            self.signer_rounds.extend(seen);
+        }
         if let Some((hash, reason)) = commit_request(&report.outcome) {
             request(round_state, self.committed_round, hash, reason);
         }
@@ -349,7 +365,7 @@ impl HotStuffVoteState {
     /// 0x23669d0 collects first-map errors in key order after all nonce updates.
     /// 0x2dd4310 tests the nonce before the broadcaster, skipping successes (0x2e).
     /// 0x2e1fbe9 removes each invalid entry and 0x2e1fcae calls Entry::or_insert.
-    fn reclassify_batches(&mut self) {
+    pub(super) fn reclassify_batches(&mut self) {
         let invalid: Vec<_> = self
             .local_tx_sizes
             .keys()

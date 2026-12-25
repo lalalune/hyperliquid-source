@@ -10,6 +10,7 @@ pub mod batch_lookup;
 pub mod certified;
 pub mod commit_step;
 pub mod event;
+pub mod execution_state;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
