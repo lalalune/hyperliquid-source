@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-002 #11388: Binary-backed written-reason ledger for the 9 remaining uncompared z_forks Location-FDEs.
+"""RE-002 #11388: Binary-backed written-reason ledger for the 6 remaining uncompared z_forks Location-FDEs.
 
 Static only. Authenticates Linux x86-64 node #115 (a6e2897c...b5301), verifies exact
 .eh_frame FDE extents, .text body SHA-256 digests, .rela.dyn vtable slots, direct
@@ -22,7 +22,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
-# Explicit per-FDE binary-backed technical reasons why each of the 9 remaining
+# Explicit per-FDE binary-backed technical reasons why each of the 6 remaining
 # Location-referencing z_forks FDEs is not yet relocation-qualified.
 REASONS = {
     0x2A9A390: {
@@ -38,36 +38,6 @@ REASONS = {
             "into the 243 B drop glue (already matched at 0x16b6980) with a shared multi-pad LSDA "
             "(0x256ef8, 21 call-site rows) across 23 direct caller sites; isolated hyper-fork builds "
             "emit the drop glue and Drop::drop out of line instead of fusing them."
-        ),
-    },
-    0x1723760: {
-        "fork": "hyper-fork",
-        "family": "pool_drop_and_insert",
-        "inferred_role": "hyper_fork::client::pool::IdleTask::poll (vtable slot 0x640e100)",
-        "prior_packets": [
-            "research/work-items/RE-002-node115-i11388-pair-a",
-            "research/work-items/RE-002-i11388-hyper-unit-grouping",
-        ],
-        "reason": (
-            "The rebuild with the pool module, Select, Vec and Option in one unit has 2,469 B instead of "
-            "2,226 B: #115 calls drop_in_place::<Idle<PoolClient>> (0x171b3b0) and 0x16d66a0, the rebuild "
-            "the PoolClient drop and a tuple drop."
-        ),
-    },
-    0x173BE30: {
-        "fork": "hyper-fork",
-        "family": "h2_and_conn_handshake",
-        "inferred_role": "hyper_fork::proto::h2::client::ClientTask::poll",
-        "prior_packets": [
-            "research/work-items/RE-001-node115-h2-writer-poll",
-            "research/work-items/RE-001-node115-http-client-units",
-            "research/work-items/RE-002-i11388-hyper-unit-grouping",
-        ],
-        "reason": (
-            "The rebuild with the unit members seen in #115 has 5,619 B instead of 5,484 B. #115 inlines "
-            "Map<Pin<Box<PipeToSendStream>>, _>::poll at its call and also keeps it out of line at "
-            "0x16d79c0; the rebuild calls it (inline cost 1,235, limit 250). Eight builds that place the "
-            "two Map types differently gave 4,783 to 5,619 B."
         ),
     },
     0x2B0B1C0: {
@@ -124,20 +94,6 @@ REASONS = {
             "17,153 B HTTP/1 client dispatcher poll (26 Location xrefs in body.rs, h1/conn.rs, "
             "h1/dispatch.rs); twin of 0x14ddb10 specialized over the node's concrete TLS/TCP stream "
             "with cross-crate ThinLTO inlining of tokio IO, native-tls, and tracing+log instrumentation."
-        ),
-    },
-    0x14DDB10: {
-        "fork": "hyper-fork",
-        "family": "h1_dispatcher_twin",
-        "inferred_role": "hyper_fork::proto::h1::dispatch::Dispatcher::poll_inner (stream twin 2)",
-        "prior_packets": [
-            "research/work-items/RE-002-h1-poll-catch",
-            "research/work-items/RE-002-i3929-elf-body-switches",
-        ],
-        "reason": (
-            "17,202 B HTTP/1 client dispatcher poll (identical 26 Location xrefs to 0x2b05410); "
-            "second concrete IO stream specialization whose body depends on cross-crate ThinLTO "
-            "inlining of tokio/TLS read-write loops and tracing+log branches."
         ),
     },
     0x2B0CC50: {
@@ -347,8 +303,8 @@ def assert_invariants(doc: dict, repo_root: pathlib.Path | None = None) -> None:
     if doc["summary"]["claims_byte_match_or_gate_change"] is not False:
         raise ValueError("packet must not claim byte match or gate change")
     entries = doc["entries"]
-    if len(entries) != 9:
-        raise ValueError(f"expected 9 remaining z_forks FDEs, got {len(entries)}")
+    if len(entries) != 6:
+        raise ValueError(f"expected 6 remaining z_forks FDEs, got {len(entries)}")
     seen = set()
     total_bytes = 0
     for r in entries:
@@ -440,7 +396,7 @@ def main() -> int:
     s = live["summary"]
     print(
         f"VERIFIED RE-002-i11388-remaining-14-fdes: "
-        f"{s['uncompared_location_fdes_total']}/9 uncompared z_forks Location-FDEs "
+        f"{s['uncompared_location_fdes_total']}/6 uncompared z_forks Location-FDEs "
         f"({s['uncompared_bytes_total']} B: {s['uncompared_by_fork']}), "
         f"all_have_written_reason={s['all_have_written_reason']}."
     )
