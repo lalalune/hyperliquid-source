@@ -36,6 +36,27 @@ CHAIN = (0x36e1b90, 0x36e1bff)
 CC = {0x76: 'jbe', 0x77: 'ja', 0x86: 'jbe', 0x87: 'ja', 0x84: 'je', 0x85: 'jne'}
 
 
+def _is_fde_row(line, start, end):
+    """True only for a whole readelf FDE row for exactly start..end.
+
+    Searching for the pc= range as a substring also matches a row
+    whose end address merely starts with the wanted end (an extra
+    trailing hex digit makes it a different, larger frame) and any
+    non-FDE line carrying that text, so a wrong frame could satisfy
+    the native-FDE count check and be recorded in frames.txt.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return False
+    if parts[5] != "pc=%016x..%016x" % (start, end):
+        return False
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(field and all(c in hexdigits for c in field)
+               for field in parts[:3] + [parts[4][4:]])
+
+
 def rip_f64(data, va, length):
     """Target and value of the RIP-relative operand ending an instruction of `length`."""
     t = rel32(va, code(data, va, length), length)
@@ -311,7 +332,7 @@ def generate(binary, output):
         snap = Path(directory)/'node115.elf'
         snap.write_bytes(data)
         frames = subprocess.check_output(['readelf', '-wf', str(snap)], text=True)
-        rows = [l for l in frames.splitlines() if f'pc={CHAIN[0]:016x}..{CHAIN[1]:016x}' in l]
+        rows = [l for l in frames.splitlines() if _is_fde_row(l, CHAIN[0], CHAIN[1])]
         require(len(rows) == 1, 'native FDE disagreement')
         for name, (a, b) in {'map_sum': (0x36a2a8b, 0x36a2ad6), 'post_gate': (0x36a2d59, 0x36a30de), 'chain_iterator': CHAIN}.items():
             asm = subprocess.check_output(['objdump', '-d', '-M', 'intel', '--insn-width=16',
