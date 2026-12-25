@@ -122,6 +122,16 @@ def copy_record(dest, src, tracker):
         raise ValueError(
             "dest, src, tracker and its strings must be exact dicts")
     strings = _strings(tracker)
+    if dest is tracker or src is tracker \
+            or dest is strings or src is strings:
+        # The tracker and its string table are the model's
+        # allocation bookkeeping, not records: copying into
+        # (or from) them wrote field32/field16/text into the
+        # string table, corrupting later allocation lookups
+        # (a text id of "field32" then found an int). Refuse
+        # before any write; dest-is-src self-copy is unchanged.
+        raise ValueError(
+            "dest/src must not alias the tracker or its strings")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
     # bits above the field width never reach the destination. Both
