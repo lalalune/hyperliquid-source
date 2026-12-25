@@ -11,10 +11,10 @@
 
 ## Result
 
-3,014 FDEs in 2,531 windows, 217,128 bytes; 96,540 bytes belong to first-party functions.
+2,998 FDEs in 2,518 windows, 215,864 bytes; 95,276 bytes belong to first-party functions.
 1,687 of the functions have an exception table.
 
-**30,860 of these bytes are computed link fields, not compiled content**; 186,268 are compiled. The windows have
+**30,732 of these bytes are computed link fields, not compiled content**; 185,132 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -44,7 +44,7 @@
 | `RE-008-node115-serde-json-newtype-variant/harness` (35) | 66 | 4,860 |
 | `RE-001-node115-vendored-p05-json-access/harness` (37) | 60 | 4,524 |
 | `RE-005-i3912-indexmap-clones/harness` (39) | 6 | 432 |
-| `RE-002-node115-trading-state-encoders/harness` (42) | 824 | 54,200 |
+| `RE-002-node115-trading-state-encoders/harness` (42) | 808 | 52,936 |
 | `RE-001-node115-state-type-drop-glue/harness` (44) | 53 | 4,164 |
 | `RE-015-node115-info-api-identity-batch-11/harness` (45) | 12 | 660 |
 
