@@ -19,6 +19,7 @@ import argparse
 import copy
 import glob
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -36,6 +37,13 @@ import versions  # noqa: E402
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 IMPORTED = ('research/work-items/RE-002-node115-data-objects/crate-releases.json',
             '3c6413ba1e84e8955e99dddd603d107cf488df00cfb47dbffe73fc3ac7ae90e5')
+TYPEID_PACKET = HERE.parent / 'RE-002-i11387-typeid-version-rows'
+# published.json names these features from a Location in a gated module, but the crate declares that module
+# once with the feature and once without it, so the Location decides nothing.
+WITHDRAWN_WITNESSES = {
+    'h2': {'unstable': 'src/lib.rs declares mod frame under cfg(not(feature = "unstable")) and cfg(feature = "unstable")'},
+    'serde_json': {'std': 'src/lib.rs declares mod ser under cfg(feature = "std") and cfg(not(feature = "std"))'},
+}
 SERDE = ('research/work-items/RE-002-i11387-serde-release-bound/records.json',
          'b2106c42cde70df12d159a3df84e66d4b0c4cb9afca331c46b813bdc7f59b3f9')
 VERSION_RE = re.compile(r'(.+?)-(\d+\.\d+\.\d+.*)')
@@ -1017,6 +1025,14 @@ def derive(imported, serde):
         cands[name] = cand
         dir_meta[name] = (pos, crate, label, tested, fits, sources_disagree, imp, imp_fits, contradictions, pub)
 
+    # A TypeId hashes the crate's version, features and dependency builds. It must agree with every other rule.
+    builds = typeid_builds(set(found))
+    typeid_excluded = {}
+    for name, build in builds.items():
+        need(build['version'] in cands[name], f'TypeId build contradicts the other evidence: {name}')
+        typeid_excluded[name] = cands[name] - {build['version']}
+        cands[name] = {build['version']}
+
     refused_map = propagate_requirements(cands, scores['requirements'], single_dir_crates, dir_label)
 
     rows = []
@@ -1025,7 +1041,8 @@ def derive(imported, serde):
         pos, crate, label, tested, fits, sources_disagree, imp, imp_fits, contradictions, pub = dir_meta[name]
         refused = refused_map[name]
         excluded = sorted(
-            set(serde_excluded.get(crate, ())) | set(bin_excl.get(name, {}).keys()) | set(refused.keys()),
+            set(serde_excluded.get(crate, ())) | set(bin_excl.get(name, {}).keys()) | set(refused.keys())
+            | typeid_excluded.get(name, set()),
             key=semver_key,
         )
         final = sorted(cands[name], key=semver_key)
@@ -1045,8 +1062,17 @@ def derive(imported, serde):
             basis.append('binary_code_or_data_witness')
         if refused:
             basis.append('dependency_requirement')
+        build = builds.get(name)
+        if build:
+            basis.append('typeid_constant')
 
         fe = ev_feats_all.get(name, {'evidenced': [], 'witnesses': {}, 'declared_count': 0})
+        withdrawn = WITHDRAWN_WITNESSES.get(name, {})
+        need(set(withdrawn) <= set(fe['evidenced']), f'withdrawn witness is not in published.json: {name}')
+        fe = {**fe, 'evidenced': [f for f in fe['evidenced'] if f not in withdrawn],
+              'witnesses': {f: w for f, w in fe['witnesses'].items() if f not in withdrawn}}
+        if build:
+            need(set(fe['evidenced']) <= set(build['features']), f'TypeId build lacks an evidenced feature: {name}')
         range_info = None
         if status == 'range':
             need(name in RANGE_EXPLANATIONS, f'missing range explanation for {name}')
@@ -1101,8 +1127,11 @@ def derive(imported, serde):
                 'evidenced': fe['evidenced'],
                 'witnesses': fe['witnesses'],
                 'declared_count': fe['declared_count'],
-                'closure': 'unrecovered',
+                'withdrawn': withdrawn,
+                'closure': 'typeid_proven' if build else 'unrecovered',
+                'resolved': build['features'] if build else None,
             },
+            'typeid_build': {k: build[k] for k in ('metadata', 'constants', 'example')} if build else None,
             'range_resolution': range_info,
             'strength': 'weak' if len(pos) < 4 else 'positions',
         })
@@ -1120,6 +1149,7 @@ def derive(imported, serde):
         ),
         'unknown': sum(r['status'] == 'unknown' for r in rows),
         'with_evidenced_features': sum(bool(r['features']['evidenced']) for r in rows),
+        'with_typeid_proven_build': sum(r['typeid_build'] is not None for r in rows),
         'total_published_releases_scored': scores['total_releases_scored'],
     }
     return {
@@ -1153,11 +1183,21 @@ def derive(imported, serde):
             str((HERE / 'published.json').relative_to(ROOT)): sha((HERE / 'published.json').read_bytes()),
             IMPORTED[0]: sha(pinned(*IMPORTED)),
             SERDE[0]: sha(pinned(*SERDE)),
+            **{str(f.relative_to(ROOT)): sha(f.read_bytes()) for f in
+               (TYPEID_PACKET / 'units.tsv', TYPEID_PACKET / 'types.json')},
         },
         'summary': summary,
         'directories': len(rows),
         'rows': rows,
     }
+
+
+def typeid_builds(directories):
+    """Directory -> crate build (version, features) fixed by TypeId constants of #115, recomputed here."""
+    spec = importlib.util.spec_from_file_location('typeid_version_rows', TYPEID_PACKET / 'verify.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.proven(directories)
 
 
 def descriptor_examples(node):
@@ -1212,7 +1252,13 @@ def validate(t):
              'failing release kept: ' + r['directory'])
         for v in r['replayed']['fits']:
             need(r['replayed']['tested'][v]['agreeing'] == r['evidence']['positions'], 'partial fit promoted')
-        need(isinstance(r['features'], dict) and r['features'].get('closure') == 'unrecovered',
+        need(not set(WITHDRAWN_WITNESSES.get(r['directory'], {})) & set(r['features']['evidenced']),
+             'withdrawn feature witness: ' + r['directory'])
+        proven = r.get('typeid_build') is not None
+        need(proven == ('typeid_constant' in r['basis']) and (not proven or r['status'] == 'exact'), 'TypeId build row')
+        need(isinstance(r['features'], dict)
+             and r['features'].get('closure') == ('typeid_proven' if proven else 'unrecovered')
+             and isinstance(r['features'].get('resolved'), list) == proven,
              'feature closure overclaim: ' + r['directory'])
         if r['status'] == 'range':
             need(isinstance(r.get('range_resolution'), dict)
@@ -1241,7 +1287,11 @@ def controls(t):
         ('hyper 0.14.30 kept despite binary witness', lambda d: row(d, 'hyper').update(versions=['0.14.29', '0.14.30'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('ark-bn254 0.5.0-alpha.0 kept despite binary witness', lambda d: row(d, 'ark-bn254').update(versions=['0.5.0-alpha.0', '0.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('itoa 1.0.17 kept despite binary witness', lambda d: row(d, 'itoa').update(versions=['1.0.11', '1.0.17'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
-        ('range row missing resolution reason', lambda d: row(d, 'tokio').update(range_resolution=None)),
+        ('range row missing resolution reason', lambda d: row(d, 'memchr').update(range_resolution=None)),
+        ('tokio 1.53.0 kept despite its TypeId build', lambda d: row(d, 'tokio').update(versions=['1.53.0', '1.53.1'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
+        ('openssl 0.10.73 instead of the TypeId build', lambda d: row(d, 'openssl').update(versions=['0.10.73'])),
+        ('h2 unstable from a module declared with and without it', lambda d: row(d, 'h2')['features'].update(evidenced=['unstable'])),
+        ('feature closure without a TypeId build', lambda d: row(d, 'memchr')['features'].update(closure='typeid_proven', resolved=['std'])),
         ('want 0.3.0 kept despite binary witness', lambda d: row(d, 'want').update(versions=['0.3.0', '0.3.1', '0.3.2'], status='range')),
         ('sec1 0.3.0 kept despite k256/elliptic-curve requirement', lambda d: row(d, 'sec1').update(versions=['0.3.0', '0.7.3'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),
         ('icu_normalizer 1.4.3 kept despite 1.5.0 uts46d_v1 table witness', lambda d: row(d, 'icu_normalizer').update(versions=['1.4.3', '1.5.0'], status='range', range_resolution={'classification': 'open_code_diff', 'reason': 'x'})),

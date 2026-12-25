@@ -1,0 +1,47 @@
+RE-011 #3917, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64, Python 3.12.3, rustc 1.95.0, tree on origin/main df4231c5bc
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-reserve-vote/verify.py
+A 0x28cd7a0..0x28d8ac4: word 119 at 0x28d0d58
+B 0x538cd30..0x5397b4d: word 119 at 0x53902d4
+C 0x5397b50..0x53a296d: word 119 at 0x539b0f4
+withdraw3 reads r and its word i at 0x2c3ef95 0x2c3efa2 0x5597c45 0x5597c52 0x559e505 0x559e512
+oracle.tsv rows 164 sha256 1c493dbd855c662cfb7fc66b565358b12269f90916267631b657598ac9bb2be3
+the three handlers agree: 0x154=112 0x155=20 0x1a2=32
+turned around 0x28d0d5d: 164 rows change
+turned around 0x28d0d74: 154 rows change
+turned around 0x28d0d81: 90 rows change
+turned around 0x28d0d8f: 50 rows change
+4/4 turned jumps change a row
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test bridge_reserve_vote_emulated --test bridge_switch_votes_emulated
+     Running tests/bridge_reserve_vote_emulated.rs (work/target/debug/deps/bridge_reserve_vote_emulated-501e2c2d1a1ccb42)
+running 1 test
+test reserve_votes_leave_the_state_of_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bridge_switch_votes_emulated.rs (work/target/debug/deps/bridge_switch_votes_emulated-2187aad33510ecb6)
+running 1 test
+test bridge_votes_leave_the_state_of_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib global_votes_stop_withdrawals
+     Running unittests src/lib.rs (work/target/debug/deps/hl_node-b17084eeef9ac005)
+running 1 test
+test block_actions::tests::global_votes_stop_withdrawals ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 398 filtered out; finished in 0.05s
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-reserve-vote/mutants.py
+killed   GlobalVote::fff(VoteFff::B) => *self.reserve = None, -> GlobalVote::fff(VoteFff::B) => {}
+killed   Ok((i, a)) if i > a -> Ok((i, a)) if i >= a
+killed   Ok((i, a)) if i > a => return Some(Err(reject(0x155))), ->
+killed   checked(c.i).and_then(|i| Ok((i, checked(c.a)?))) -> checked(c.a).and_then(|a| Ok((checked(c.i)?, a)))
+killed   Ok((i, checked(c.a)?)) -> Ok((i, c.a))
+killed   bridge.r = reserve.map_or(StateR::B, |(i, a)| StateR::C { i, a }); ->
+killed   Self::Reserve(StateR::C { i, a }) => GlobalVote::fff(VoteFff::C(FffC { i: *i, a: *a })), -> Self::Reserve(StateR::C { i, a }) => GlobalVote::fff(VoteFff::C(FffC { i: *a, a: *i })),
+killed   GlobalVote::BB(UpperBb::UpperL(*stop)) -> GlobalVote::BB(UpperBb::O(*stop))
+killed   latched, ->
+killed   latch_ignored: bridge.oaw, ->
+killed   .map(|(i, _)| i) -> .map(|(_, a)| a)
+killed   out.freeze.withdrawals_stopped = stopped; -> let _ = stopped;
+killed   (fee, state.freeze.withdrawals_stopped) -> (fee, false)
+13/13 killed

@@ -12,6 +12,7 @@ mod bridge2;
 mod bucket_guards;
 mod c_staking;
 mod clocks;
+pub mod evm_db_lt_hashes;
 mod exchange_msc;
 mod funding_error;
 mod hil;
@@ -45,7 +46,7 @@ mod sub_accounts;
 mod validator_votes;
 mod vtg;
 
-use std::{collections::BTreeMap, fmt};
+use std::{collections::BTreeMap, fmt, io, path::Path};
 
 use crate::engine::NodeEngine;
 use node115_abci::abci_hash::{
@@ -129,6 +130,37 @@ pub enum RootInputSource {
 pub struct MissingRootSlot {
     pub index: usize,
     pub field: &'static str,
+}
+
+/// Error returned when combining a named MessagePack state file with a native
+/// RocksDB 8.1.1 `EvmState` handle or checkpoint directory.
+#[derive(Debug)]
+pub enum EvmRootInputError {
+    Input(node115_abci::state::state_file_inputs::InputError),
+    Io(io::Error),
+}
+
+impl fmt::Display for EvmRootInputError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Input(err) => write!(f, "state file input error: {err:?}"),
+            Self::Io(err) => write!(f, "EvmState RocksDB I/O error: {err}"),
+        }
+    }
+}
+
+impl std::error::Error for EvmRootInputError {}
+
+impl From<node115_abci::state::state_file_inputs::InputError> for EvmRootInputError {
+    fn from(err: node115_abci::state::state_file_inputs::InputError) -> Self {
+        Self::Input(err)
+    }
+}
+
+impl From<io::Error> for EvmRootInputError {
+    fn from(err: io::Error) -> Self {
+        Self::Io(err)
+    }
 }
 
 /// Failure of the authored complete-root API. This is not a native error variant.
@@ -251,6 +283,34 @@ impl Node115RootReport {
             slots: inputs.slots,
             locus: inputs.locus,
         })
+    }
+
+    /// Rebuild `LtHashes` directly from an open native RocksDB 8.1.1 `EvmState`
+    /// shard (`Ea`/`Ec`/`Es`) and project all 59/59 Exchange slots & 16/16 Locus
+    /// children for [`Self::compute_state_root`].
+    pub fn from_state_file_and_evm_db(
+        state: &node115_abci::state::state_file::StateFile<'_>,
+        evm_db: &node115_rocksdb_checkpoint::OwnedDatabase,
+    ) -> Result<Self, EvmRootInputError> {
+        let lt_hashes = evm_db_lt_hashes::rebuild_evm_lt_hashes(evm_db)?;
+        Ok(Self::from_state_file_extended_with_evm_lt_hashes(
+            state,
+            Some(&lt_hashes),
+        )?)
+    }
+
+    /// Load `{checkpoint_dir}/lt_hashes.json` if present and valid, or rebuild
+    /// `LtHashes` from `evm_db` and persist the sidecar, then project all 59/59
+    /// Exchange slots & 16/16 Locus children for [`Self::compute_state_root`].
+    pub fn from_state_file_and_evm_checkpoint(
+        state: &node115_abci::state::state_file::StateFile<'_>,
+        checkpoint_dir: &Path,
+        evm_db: &node115_rocksdb_checkpoint::OwnedDatabase,
+    ) -> Result<(Self, io::Result<()>), EvmRootInputError> {
+        let (lt_hashes, save_res) =
+            evm_db_lt_hashes::load_or_rebuild_evm_lt_hashes(checkpoint_dir, evm_db)?;
+        let report = Self::from_state_file_extended_with_evm_lt_hashes(state, Some(&lt_hashes))?;
+        Ok((report, save_res))
     }
 
     /// Inspect a materialized 0x42c8-byte compact Exchange object at a caller-pinned

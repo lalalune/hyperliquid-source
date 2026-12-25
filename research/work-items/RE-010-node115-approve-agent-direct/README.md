@@ -2,7 +2,7 @@
 
 - Component: action-dispatch; dependencies: none. Issues: #3924, #3914.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `97e772d72c`.
+- Base: `origin/main` `2cffa5839c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -54,7 +54,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<indexmap::map::IndexMap<ag::Address, alloc::collections::btree::set::BTreeSet<(ag::Addres` | `0x2b6e540` | indexmap (2.5.0) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h01cd9dd91fb5 (RE-002-node115-indexmap-hash-calls-link) | different body: 355 bytes built, 363 in the node |
 | `<indexmap::map::IndexMap<ag::Address, ag::SpotState>>::hash::<ag::Address>` | `0x4717440` | action-dispatch RandomState / DefaultHasher address hash (RE-002-node115-indexmap-hash-calls-link) | different body: 355 bytes built, 363 in the node |
 | `<indexmap::map::IndexMap<ag::Address, ag::UserState>>::hash::<ag::Address>` | `0x4717440` | action-dispatch RandomState / DefaultHasher address hash (RE-002-node115-indexmap-hash-calls-link) | different body: 355 bytes built, 363 in the node |
-| `<alloc::vec::Vec<(alloc::string::String, ag::Address)> as alloc::vec::spec_from_iter_neste` | `0x23703e0` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_16user_query_reads5model10vault_rowsINtC (RE-012-node115-user-query-reads) | different body: 1723 bytes built, 1168 in the node |
+| `<alloc::vec::Vec<(alloc::string::String, ag::Address)> as alloc::vec::spec_from_iter_neste` | `0x23703e0` | bound to symbol /^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4 (RE-010-node115-approve-agent-direct) | different body: 1723 bytes built, 1168 in the node |
 
 ## Limits
 

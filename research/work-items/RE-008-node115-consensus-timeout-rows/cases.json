@@ -1,0 +1,46 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Timeouts of selected validators and the lowest certified round",
+  "issues": "#3926",
+  "notes": "### What the functions do\n\n* 0x2351d60 (1,003 bytes, called from 0x2e112f0, which acts on the timeouts of a round): consumes an ordered map of timeouts (ring rows of 248 bytes: a 20-byte key and a 224-byte value) and collects the values whose signer, the 20 bytes at +0x80 of the value, is in a `BTreeSet<[u8; 20]>`. It calls the search 0x294bd80 once for the first hit and once per later hit.\n* 0x294acb0 (611 bytes, called from 0x2e098e0): the lowest `u64` over a slice of 432-byte rows, starting from the value in the second argument. A row carries its block at +0x18, or only the 32-byte hash at +0x190 when the word at +0x18 is `i64::MIN`; the hash is then looked up in an ordered map (ring rows of 408 bytes, block at +0x20) and a row without a hit is skipped. The block is 376 bytes. The word at +0x18 of the block selects one certificate at +0x20 (tag `i64::MIN + 1`) or two at +0x18 and +0xa8, the second optional (same tag when absent). The value is the word at +0x30 of the only, the second or, without a second, the first certificate.\n\n### Observed and inferred\n\nObserved: sizes, offsets, strides, tags, call targets and the order of the tests. Inferred: all names, that the 224-byte value is a timeout, that the word at +0x30 is a round, and the types of the fields that neither body reads (they are padding here). The first field of the 224-byte value has the size, niche and release code of an ordered map with 96-byte ring rows.\n\n### What the source shape shows\n\n* 0x294acb0 needs the nested patterns `Two(first, None)` and `Two(_, Some(second))`; `second.as_ref().unwrap_or(first)` gives the same instructions in another order of the two selects (608 bytes).\n* 0x2351d60 is `into_iter().map(|(_, value)| value).filter(..).collect()`; an iterator type of its own for the values gives 924 bytes.\n\n### Build devices\n\n16 codegen units; `#[inline(never)]` on the compared entry points and on `L1Map::entry`; `u_votes` and `u_rows`, two extra users of the owning iterators, which keep the tree iterator steps separate functions; `lowest_round_below`, a second caller of the fold; stand-in types. `base/src/l1_map.rs` comes from RE-008-node115-consensus-row-collects with two owning iterators added. None of this is a claim about the node.\n\n### Open\n\nThe search 0x294bd80 (782 bytes) is compiled by this harness too, but is not equal and not registered: the build inlines the tree iterator step 0x2448aa0 of the released value (1,353 bytes).\n"
+ },
+ "bindings": {
+  "^_RINvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3mapINtB6_3MapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj14_NtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutENCNvB1J_10of_members0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvNvB35_4find5checkB1H_QNCB2L_s_0E0INtNtNtBc_3ops12control_flow11ControlFlowB1H_EEB1L_(\\.llvm\\.\\d+)?$": "0x294bd80",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_30node115_consensus_timeout_rows(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_NtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1h_(\\.llvm\\.\\d+)?$": "0x2480500",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTAhj14_NtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutEEBS_(\\.llvm\\.\\d+)?$": "0x24acd80",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutEBK_(\\.llvm\\.\\d+)?$": "0x2313be0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters6filter6FilterINtNtBL_3map3MapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj14_NtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutENCNvB2m_10of_members0ENCB3o_s_0EEB2o_(\\.llvm\\.\\d+)?$": "0x230c870",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutEEB1h_(\\.llvm\\.\\d+)?$": "0x22fcb30",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj20_NtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows5BlockEE16binary_search_byNCNvMs_NtCs[0-9A-Za-z]+_4base6l1_mapINtB2D_5L1MapB17_B1d_E3get0EB1h_(\\.llvm\\.\\d+)?$": "0x24c5ba0"
+ },
+ "cases": [
+  {
+   "address": "0x2351d60",
+   "build": "main-u16",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows7TimeoutEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6filter6FilterINtNtB2C_3map3MapINtNtCs[0-9A-Za-z]+_4base6l1_map8IntoIterAhj14_B11_ENCNvB13_10of_members0ENCB4z_s_0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "Consensus: timeouts whose signer is in a set, collected from an owned ordered map (0x2351d60) [probe names]"
+  },
+  {
+   "address": "0x294acb0",
+   "build": "main-u16",
+   "symbol": "^_RINvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3mapINtB6_3MapINtNtB8_10filter_map9FilterMapINtNtNtBc_5slice4iter4IterNtNtCs[0-9A-Za-z]+_30node115_consensus_timeout_rows4rows3RowENCNvB1T_6rounds0ENCB2R_s_0ENtNtNtBa_6traits8iterator8Iterator4foldyNCINvNvB3g_6min_by4foldyNvYyNtNtBc_3cmp3Ord3cmpE0EB1V_(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "Consensus: lowest certified round over rows with a block or its hash (0x294acb0) [probe names]"
+  }
+ ]
+}

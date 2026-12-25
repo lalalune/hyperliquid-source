@@ -1,0 +1,18 @@
+ok   0x1585050 has two call sites, both in 0x158cdc0
+ok   0x15a0890 has two call sites, both in 0x15a6680
+ok   0x15d6fd0 has one direct caller, 0x155fa10
+ok   0x1585050 loads the thread-pointer offset -0x1130 as an immediate at two places
+ok   0x1585050 loads the timeout 10.0
+ok   0x1585050 refers to https://slack.com/api/chat.postMessage
+ok   0x1585050 refers to Authorization
+ok   0x1585050 refers to content-type
+ok   0x1585050 refers to application/json
+ok   0x1585050 refers to slack alert request
+ok   0x15a0890 loads the thread-pointer offset -0x1130 as an immediate at two places
+ok   0x15a0890 loads the timeout 10.0
+ok   0x15a0890 refers to https://slack.com/api/chat.postMessage
+ok   0x15a0890 refers to Authorization
+ok   0x15a0890 refers to content-type
+ok   0x15a0890 refers to application/json
+ok   0x15a0890 refers to slack alert request
+0x155fa10: sub rsp, 0x3d8; mov rax, qword ptr [rdi + 0x10]; mov qword ptr [rsp + 0x10], rax; movups xmm0, xmmword ptr [rdi]; movaps xmmword ptr [rsp], xmm0; movups xmm0, xmmword ptr [rdi + 0x18]; movups xmmword ptr [rsp + 0x18], xmm0; mov rax, qword ptr [rdi + 0x28]; mov qword ptr [rsp + 0x28], rax; mov byte ptr [rsp + 0x3c8], 0; mov rsi, rsp; xor edi, edi; call 0x15d6fd0; add rsp, 0x3d8; ret 

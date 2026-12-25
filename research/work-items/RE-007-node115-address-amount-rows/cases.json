@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Collection of address and amount rows from a hybrid map (0x3d72aa0)",
+  "issues": "#11390, #3916",
+  "notes": "`0x3d72aa0` (815 bytes) is `map.iter().map(|(a, v)| (*a, *v)).collect::<Vec<_>>()` over a map that is either a ring of rows or a tree. Its only caller is `0x3bfaec0`.\n\nObserved in the node code: the iterator is a tagged union (first word 2 = ring with two slices of 0x20-byte rows, otherwise a tree iterator whose remaining count is at +0x40); the first row is read before the allocation, which has room for at least four rows; each output row has 0x20 bytes, 20 key bytes at +0x00 and a word at +0x18; the tree step `0x37c4430` stays a call. The already matched relative `0x3d70a50` (RE-008-staking-owner-minima-3d70a50) reads 0x28-byte rows and is otherwise alike.\n\nInferred: that the 20 bytes are an address and the word is an amount; the names. `l1_map.rs` is a small model of the map type with only the borrowed iterator.\n\nBuild devices (not claims about the node): 3 codegen units, `addresses` (a second collector over the same iterator) and `Filler`, which only gives the unit of `Vec` weight. Without them the tree step is inlined and the function has 1,209 to 1,280 bytes. The set of parts was found with `hlm search`."
+ },
+ "bindings": {
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_yENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_19address_amount_rows(\\.llvm\\.\\d+)?$": "0x37c4430",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19address_amount_rows(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x3d72aa0",
+   "build": "main-u3",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTAhj14_yEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtCs[0-9A-Za-z]+_19address_amount_rows6l1_map4IterB12_yENCNvB2y_12address_rows0EE9from_iterB2y_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 20], u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 20], u64), core::iter::adapters::map::Map<address_amount_rows::l1_map::It [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

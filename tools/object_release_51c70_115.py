@@ -38,6 +38,15 @@ ELEMENT_SIZE = 8
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d51c70 checks +0x20 (0x5d51c7f), element slots (0x5d51ca3),
+    buffer +0x08 (0x5d51cbc), and +0x00 (0x5d51cd5) with 64-bit test."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(name, value):
     """Read a native qword field: exact integers only (bool refused),
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
@@ -87,14 +96,17 @@ class ReleaseObject:
         # events compare equal to releases that never happened.
         if type(name) is not str:
             raise TypeError("object name must be an exact string")
-        for token in [head, single] + list(elements):
+        head = _null_to_none(head)
+        single = _null_to_none(single)
+        elements = [_null_to_none(token) for token in elements]
+        buffer = _null_to_none(buffer)
+        for token in [head, single] + elements:
             if token is not None and type(token) is not str:
                 raise TypeError(
                     "member/element token must be an exact string or None")
         if buffer is not None and type(buffer) is not str:
             raise TypeError("buffer token must be an exact string or None")
         capacity_slots = _qword("capacity_slots", capacity_slots)
-        elements = list(elements)
         if len(elements) > capacity_slots:
             raise ValueError("vector length exceeds capacity_slots")
         if buffer is None and (elements or capacity_slots):
@@ -136,7 +148,10 @@ def release_object(obj):
                             _field(obj, "capacity_slots"))
     if type(elements) not in (list, tuple):
         raise TypeError("elements must be a list or tuple of slots")
-    elements = list(elements)
+    head = _null_to_none(head)
+    single = _null_to_none(single)
+    elements = [_null_to_none(token) for token in elements]
+    buffer = _null_to_none(buffer)
     if type(name) is not str:
         raise TypeError("object name must be an exact string")
     for token in [head, single] + elements:

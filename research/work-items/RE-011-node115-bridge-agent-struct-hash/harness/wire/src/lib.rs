@@ -43,8 +43,8 @@ impl Eip712 for Agent {
 }
 
 /// Code whose only effect is to move the partition of this crate into codegen units. A trait method goes into
-/// the unit of its self type, so the first item keeps the unit of `Vec` apart. The pushes below instantiate
-/// `RawVec` for many row sizes, which keeps the unit of `RawVec` apart too.
+/// the unit of its self type, so the first item keeps the unit of `Vec` apart. The wrappers of the
+/// pushes below get a unit of their own; the `RawVec` instances they need are placed in the unit of the hash.
 mod partition {
     use super::*;
     macro_rules! ten { ($x:ident $($t:tt)*) => { $(ten!(@ $x $t);)* }; (@ $x:ident $t:tt) => { black_box($x); black_box($x); black_box($x); black_box($x); black_box($x); black_box($x); black_box($x); black_box($x); black_box($x); black_box($x); }; }

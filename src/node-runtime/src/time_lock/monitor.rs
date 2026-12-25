@@ -24,7 +24,7 @@ pub struct VisorTimeLock {
     pub quorum_verified: bool,
 }
 
-mod hash {
+pub(super) mod hash {
     use serde::{Deserialize, Deserializer, Serializer, de::Error};
 
     pub fn serialize<S: Serializer>(value: &[u8; 32], serializer: S) -> Result<S::Ok, S::Error> {

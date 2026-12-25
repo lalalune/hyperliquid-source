@@ -217,7 +217,8 @@ fn same_block_fill_credits_only_the_charged_side() {
 
 #[test]
 fn legacy_checkpoints_have_no_implicit_credit_and_duplicate_rows_are_refused() {
-    let mut ledgers = traded();
+    // The sections before the mark of `cumLedger`, which would follow them.
+    let mut ledgers = Ledgers { coverage: Default::default(), ..traded() };
     // Keep the final pre-registration section, even with no referral rows.
     ledgers.bridge.dvpd = 1.0;
     ledgers.referrals = Referrals::default();

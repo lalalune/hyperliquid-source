@@ -214,7 +214,7 @@ class FileSystemWrapper:
         self.fs_vtable = VTABLE_FS
         self.groups = []
         # Wrapper ctor: copy the wrapped shared_ptr to +0x20/+0x28.
-        self.wrapped_fs = wrapped.copy() if wrapped is not None else SharedPtr()
+        self.wrapped_fs = SharedPtr() if _is_null_pointer(wrapped) else wrapped.copy()
         # Register the empty-named group with the target map.
         self.groups.append(("", TARGET_MAP))
 
@@ -231,7 +231,7 @@ class EncryptedFileSystemImpl(FileSystemWrapper):
         self.vtable = VTABLE_IMPL
         # The factory zeroes +0x38, then copies the cipher shared_ptr
         # to +0x30/+0x38 with a use-count bump.
-        self.cipher = cipher.copy() if cipher is not None else SharedPtr()
+        self.cipher = SharedPtr() if _is_null_pointer(cipher) else cipher.copy()
         self.groups.append((GROUP_NAME, GROUP_MAP))
         self.destroyed = False
         self.destroy_log = []

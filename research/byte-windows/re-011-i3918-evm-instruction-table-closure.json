@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3918-evm-host-selfdestruct-2991290",
+      "target": "node115",
+      "component": "evm",
+      "start": 43586192,
+      "end": 43588795,
+      "target_body_sha256": "42fd58f83d2ce7dd73132697a4438376cdbaf5e322edb579a8a8f119303180c4",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "revm_interpreter::instructions::host::selfdestruct<EthInterpreter, Context<Db2>> (0x2991290)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-011-i3918-evm-instruction-table-closure/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2603,
+        "body_sha256": "8265ed5c5f58e829cc76941b6d581a8fbbd09ba4b2c54b506598704ee31acbf5"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3918-evm-host-selfdestruct-2991cc0",
+      "target": "node115",
+      "component": "evm",
+      "start": 43588800,
+      "end": 43591403,
+      "target_body_sha256": "75e94c51480129432bbf65be44afb84d82be45ebd217800470f107f7b23ad4ac",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "revm_interpreter::instructions::host::selfdestruct<EthInterpreter, Context<Db1>> (0x2991cc0)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-011-i3918-evm-instruction-table-closure/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/records.json",
+        "pointer": [
+          "windows",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/bodies.bin",
+        "encoding": "binary",
+        "offset": 2603,
+        "length": 2603,
+        "body_sha256": "8265ed5c5f58e829cc76941b6d581a8fbbd09ba4b2c54b506598704ee31acbf5"
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3918-evm-host-blockhash-2995350",
+      "target": "node115",
+      "component": "evm",
+      "start": 43602768,
+      "end": 43603637,
+      "target_body_sha256": "9019e8360f79da126663ae6fbdb9659824ca113d8245737a7bfc3c212d425423",
+      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "label": "revm_interpreter::instructions::host::blockhash<EthInterpreter, Context<&mut CacheDB<&Store>>> (0x2995350)",
+      "boundary_basis": "Complete .eh_frame FDE span",
+      "evidence": "research/work-items/RE-011-i3918-evm-instruction-table-closure/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/records.json",
+        "pointer": [
+          "windows",
+          2,
+          "relocations"
+        ]
+      },
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/bodies.bin",
+        "encoding": "binary",
+        "offset": 5206,
+        "length": 869,
+        "body_sha256": "d23fa56eb48c9b1f958c66aaf31540234a9eddc7474297db325d7998a0d082ba"
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}

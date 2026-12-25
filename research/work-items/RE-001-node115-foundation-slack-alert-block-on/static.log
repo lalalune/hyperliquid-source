@@ -1,0 +1,19 @@
+ok   0x15d6fd0 is a whole function of 5239 bytes
+ok   0x15d88a0 is a whole function of 713 bytes
+ok   0x15d6fd0 has one direct caller, 0x155fa10
+ok   0x15d88a0 has five call sites, all in 0x15d6fd0
+ok   0x15d6fd0 calls 0x158cdc0, the alert poll copy with the parked-thread loop
+ok   0x15d6fd0 calls 0x15a6680, the other alert poll copy
+ok   0x15d6fd0 calls 0x158f270, the small parked-thread loop
+ok   0x158f270 and 0x15d6fd0 are the only callers of 0x15a6680
+ok   0x15d6fd0 is the only caller of 0x158cdc0
+ok   0x15d6fd0 loads the thread-pointer offset -0x1130 into r14 as an immediate once
+ok   0x15d6fd0 loads the thread-pointer offset -0x428 into rax as an immediate once
+ok   0x15d6fd0 refers to 'tokio_run'
+ok   0x15d6fd0 refers to 'reached max `enter` depth'
+ok   0x15d6fd0 refers to 'Failed to `Enter::block_on`'
+ok   0x15d6fd0 refers to 'failed to park thread'
+ok   0x15d6fd0 refers to 'core missing'
+ok   0x15d6fd0 refers to 'a spawned task panicked and the runtime is configured to shut down on unhandled panic'
+ok   0x15d6fd0 refers to 'Cannot start a runtime from within a runtime.'
+ok   0x15d6fd0 refers to tokio_run at two places

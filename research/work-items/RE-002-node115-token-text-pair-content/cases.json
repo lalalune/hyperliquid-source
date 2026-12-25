@@ -1,0 +1,58 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--bin",
+    "token_pairs"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389: buffered collections of (token, text) pairs, JSON and MessagePack error types",
+  "issues": "#11389",
+  "notes": "The two functions put a collection of (token, text) pairs into serde's private `Content` value, for `0x250bad0` with the JSON error type and for `0x2507300` with the MessagePack one. Both are `ContentSerializer::serialize_newtype_struct` of serde 1.0.229 with the name `UnvalidatedCollection`.\n\nWhat the node code shows (observation): rows of 32 bytes, the token number at offset 0 and the text at offset 8; each row becomes a sequence of two 64-byte values, the text inside `UnvalidatedString`. The only difference from the registered copies `0x459d2a0` and `0x459e390` (RE-001-node115-content-action-fields) is that the token writer (`0x25d4db0` for the JSON one) gets the number itself, not its address.\n\nCause in this build: LLVM passes the loaded number when the token writer is local to its codegen unit and its address is not taken. The harness writes the token writer as a method of the serializer, so that rustc puts it into the unit of its callers, and uses it nowhere else. As an ordinary method of the token type it stays in another unit, and the build gives the registered copies.\n\nInferred: the names `Token`, `Unvalidated`, `Operation` and `Action`; the pair type is only an example with this layout. `UnvalidatedCollection`, `UnvalidatedString` and `Unvalidated` are strings of the node.\n\nBuild devices: 4 codegen units, `#[inline(never)]` on the token writer, a lower crate that buffers another record (it compiles the `grow_one` functions, which the node reaches through its address table), a small jemalloc interface crate `jem` copied from RE-002-i3929-sysroot-btree-fromiter-census. The harness reaches the private serializer only through derived code: a struct variant inside an internally tagged enum."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_je_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvXs_Cs[0-9A-Za-z]+_11token_pairsINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content17ContentSerializerNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENtB[0-9A-Za-z]+_6Tagged11unvalidatedNtB[0-9A-Za-z]+_5TokenEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$": "0x25d4db0",
+  "^_RINvXs4_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentINtB[0-9A-Za-z]+_17ContentSerializerNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structNtNtCs[0-9A-Za-z]+_5alloc6string6StringECs[0-9A-Za-z]+_11token_pairs(\\.llvm\\.\\d+)?$": "0x2507200",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbb80",
+  "^_rjem_je_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content12SerializeSeqNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorEECs[0-9A-Za-z]+_11token_pairs(\\.llvm\\.\\d+)?$": "0x25fa570"
+ },
+ "cases": [
+  {
+   "address": "0x2507300",
+   "build": "main",
+   "symbol": "^_RINvXs4_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentINtB[0-9A-Za-z]+_17ContentSerializerNtNtCs[0-9A-Za-z]+_9rmp_serde6encode5ErrorENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_11token_pairs11UnvalidatedNtB[0-9A-Za-z]+_5TokenENtB[0-9A-Za-z]+_17UnvalidatedStringEEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::ContentSerializer<rmp_serde::encode::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<alloc::vec::Vec<(token_pairs::Unval [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_11token_pairs(\\.llvm\\.\\d+)?$": [
+     "0x230ca40",
+     "0x25f9e80"
+    ]
+   }
+  },
+  {
+   "address": "0x250bad0",
+   "build": "main",
+   "symbol": "^_RINvXs4_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentINtB[0-9A-Za-z]+_17ContentSerializerNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_11token_pairs11UnvalidatedNtB[0-9A-Za-z]+_5TokenENtB[0-9A-Za-z]+_17UnvalidatedStringEEEB[0-9A-Za-z]+_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::ContentSerializer<serde_json::error::Error> as serde_core::ser::Serializer>::serialize_newtype_struct::<alloc::vec::Vec<(token_pairs::Unval [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_11token_pairs(\\.llvm\\.\\d+)?$": [
+     "0x230ca40",
+     "0x25f9e80"
+    ]
+   }
+  }
+ ]
+}

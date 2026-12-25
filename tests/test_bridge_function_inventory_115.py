@@ -25,8 +25,9 @@ class BridgeFunctionInventory115Test(unittest.TestCase):
 
     def test_dispatch_entries_and_issue_items(self) -> None:
         rows = {r.split("\t")[0]: r.split("\t") for r in (PKT / "inventory.tsv").read_text().splitlines()[1:]}
-        self.assertEqual(sorted(a for a, r in rows.items() if r[3] == "E"), ["0x44d6400", "0x44d69f0", "0x44d7210"])
-        self.assertEqual(rows["0x5afedf0"][3], "B")
+        for address in ("0x44d6400", "0x44d69f0", "0x44d7210", "0x5afedf0"):
+            self.assertEqual(rows[address][3], "A")
+        self.assertEqual([a for a, r in rows.items() if r[3] != "A"], ["0x514ef40"])
         self.assertNotIn("0x368c5b0", rows)
         self.assertNotIn("0x1f33910", rows)
         self.assertNotIn("0x422e0f0", rows)

@@ -210,13 +210,15 @@ def functions(obj: bytes):
 
 
 def plain_name(name):
-    """v0 symbol without crate disambiguators and ThinLTO suffixes: both depend on the build path."""
-    return re.sub(r"\.llvm\.[0-9]+$", "", re.sub(r"Cs[0-9A-Za-z]+_", "Cs_", name))
+    """v0 symbol without crate disambiguators, v0 backref offsets, and ThinLTO suffixes: all depend on build path."""
+    s = re.sub(r"\.llvm\.[0-9]+$", "", re.sub(r"Cs[0-9A-Za-z]+_", "Cs_", name))
+    return re.sub(r"B[0-9A-Za-z]+_", "B_", s)
 
 
 def pick(funcs, item):
     """The compiled function with this plain name; several copies must have one body."""
-    hits = [v for k, v in funcs.items() if plain_name(k) == item["symbol"]]
+    want = plain_name(item["symbol"])
+    hits = [v for k, v in funcs.items() if plain_name(k) == want]
     if not hits or any(h[0] != hits[0][0] for h in hits):
         raise ValueError(f"expected one body for {item['symbol']}, found {len(hits)}")
     return hits[0]

@@ -419,6 +419,31 @@ class Machine:
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
         return res
 
+    def flags_shift(self, kind, a, count, size):
+        """shl/shr/sar result + flags: CF is the last bit shifted out, OF is
+        defined only for count 1, count 0 changes no flag (x86-64)."""
+        mask = (1 << size) - 1
+        a &= mask
+        if not count:
+            return a
+        if kind == 4:  # shl
+            res = (a << count) & mask
+            cf = bool(a >> (size - count) & 1) if count <= size else False
+        elif kind == 5:  # shr
+            res = a >> count
+            cf = bool(a >> (count - 1) & 1) if count <= size else False
+        else:  # sar (kind 7)
+            res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
+            cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+        self.flags_logic(res, size)  # ZF/SF(/PF); CF/OF overridden below
+        self.cf = cf
+        if count == 1:
+            self.of = (bool(res >> (size - 1)) != cf if kind == 4 else
+                       bool(a >> (size - 1)) if kind == 5 else False)
+        else:
+            self.of = None
+        return res
+
     def flags_add(self, a, b, size):
         res = a + b
         self.cf = res >> size != 0
@@ -634,15 +659,8 @@ class Machine:
                 if count:
                     self.cf = bool(res & 1)
                     self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            elif kind in (4, 5, 7):
+                res = self.flags_shift(kind, a, count, size)
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -814,17 +832,10 @@ class Machine:
             self.put(f["rm"], 8, self.flags_sub(a, b, 8), f, va)
         elif op == 0xd3:
             count = self.regs[1] & (63 if size == 64 else 31)
-            a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 4:
-                res = (a << count) & mask
-            elif kind == 5:
-                res = a >> count
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-            else:
+            a, kind = self.get(f["rm"], size, f, va), f["reg"] & 7
+            if kind not in (4, 5, 7):
                 fail(f"unsupported d3 form at {va:#x}")
-            if count:
-                self.flags_logic(res, size)
+            res = self.flags_shift(kind, a, count, size)
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)

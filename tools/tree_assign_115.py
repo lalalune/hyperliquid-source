@@ -3,7 +3,7 @@
 RE-001 work item. Transliteration of the two routines, stated literally.
 
 Node layout (from open PR #2409, referenced not re-claimed):
-  +0x00 tag, +0x08 link, +0x10 next sibling, +0x18 first child,
+  +0x00 tag (dword), +0x08 link, +0x10 next sibling, +0x18 first child,
   +0x20/+0x28/+0x30 string A, +0x40/+0x48/+0x50 string B.
 A string is inline exactly when its pointer equals its own capacity
 slot address; a heap string is freed as delete(ptr, capacity + 1).
@@ -78,12 +78,23 @@ model raises on a repeated node instead of looping forever).
 
 HEADER = "header"
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & mask
+
+
+def _exact_tag(value):
+    # The tag is the dword at +0x00: the rebuilder copies it with
+    # mov (%rbx),%eax / mov %eax,(%r12) (0x5d4e73c, 0x5d4e759) and
+    # mov 0x0(%rbp),%eax / mov %eax,(%rbx) (0x5d4e825, 0x5d4e838).
+    return _exact(value, "tag", MASK32)
 
 
 def _exact_str(value, name):
@@ -114,13 +125,24 @@ def _field(obj, name):
     raise ValueError("%s is missing field %r" % (type(obj).__name__, name))
 
 
+def _ptr(obj, name):
+    """Read a pointer field; a zero qword is null, like None."""
+    # Every link/next/child/root is tested as a whole qword
+    # (test %rbx,%rbx at 0x5d4ead6, test %rdi,%rdi at 0x5d4e75d,
+    # test %rax,%rax at 0x5d4e6cd).
+    value = _field(obj, name)
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
+
+
 class Node:
     """One 0x60-byte node. ``link`` is a Node, HEADER, or None."""
 
     def __init__(self, label, tag=0, link=None, next_=None, child=None,
                  stra="", strb=""):
         self.label = _exact_str(label, "label")
-        self.tag = _exact(tag, "tag")
+        self.tag = _exact_tag(tag)
         self.link = link
         self.next = next_
         self.child = child
@@ -163,7 +185,7 @@ def _build(node, src):
     # is the caller's job; re-read them exactly here too.
     stra = _exact_str(_field(src, "stra"), "string A")
     strb = _exact_str(_field(src, "strb"), "string B")
-    _exact(_field(src, "tag"), "tag")
+    _exact_tag(_field(src, "tag"))
     node.stra = stra
     node.stra_inline = len(stra) <= 15
     node.strb = strb
@@ -175,26 +197,26 @@ def _pop(pool):
     head = pool[1]
     if head is None:
         return None
-    nxt = _field(head, "link")
+    nxt = _ptr(head, "link")
     pool[1] = nxt
     if nxt is None:
         pool[0] = None
         return head
-    if _field(nxt, "child") is head:
-        rdx = _field(nxt, "next")
+    if _ptr(nxt, "child") is head:
+        rdx = _ptr(nxt, "next")
         nxt.child = None
         if rdx is None:
             return head
-        rax = _field(rdx, "child")
+        rax = _ptr(rdx, "child")
         pool[1] = rdx
         if rax is not None:
             while True:
                 rdx = rax
-                rax = _field(rax, "child")
+                rax = _ptr(rax, "child")
                 if rax is None:
                     break
             pool[1] = rdx
-        rax = _field(rdx, "next")
+        rax = _ptr(rdx, "next")
         if rax is None:
             return head
         pool[1] = rax
@@ -223,9 +245,9 @@ def _teardown(node, events, seen):
         if id(current) in seen:
             raise ValueError("cyclic tree")
         seen.add(id(current))
-        stack.append(("walk", _field(current, "next")))
+        stack.append(("walk", _ptr(current, "next")))
         stack.append(("finish", current))
-        stack.append(("walk", _field(current, "child")))
+        stack.append(("walk", _ptr(current, "child")))
 
 
 def _validate_tree(node, seen=None):
@@ -247,11 +269,11 @@ def _validate_tree(node, seen=None):
             raise ValueError("cyclic tree")
         seen.add(id(current))
         _exact_str(_field(current, "label"), "label")
-        _exact(_field(current, "tag"), "tag")
+        _exact_tag(_field(current, "tag"))
         _exact_str(_field(current, "stra"), "string A")
         _exact_str(_field(current, "strb"), "string B")
-        stack.append(_field(current, "next"))
-        stack.append(_field(current, "child"))
+        stack.append(_ptr(current, "next"))
+        stack.append(_ptr(current, "child"))
 
 
 def rebuilder(src, link, pool, events, counter):
@@ -291,7 +313,7 @@ def rebuilder(src, link, pool, events, counter):
         else:
             _dispose(node, events)
             _build(node, source)
-        node.tag = _exact(_field(source, "tag"), "tag")
+        node.tag = _exact_tag(_field(source, "tag"))
         node.link = link_value
         node.next = None
         node.child = None
@@ -301,10 +323,10 @@ def rebuilder(src, link, pool, events, counter):
             previous.next = node
         if root is None:
             root = node
-        next_source = _field(source, "next")
+        next_source = _ptr(source, "next")
         if next_source is not None:
             stack.append((next_source, node, None, node))
-        child_source = _field(source, "child")
+        child_source = _ptr(source, "child")
         if child_source is not None:
             stack.append((child_source, node, node, None))
     return root
@@ -325,10 +347,10 @@ def assign(dst, src, events):
     # both before dst is cleared: a refused assign (bad count,
     # bad nested tag/string/label, cycle) leaves dst untouched.
     src_count = _exact(_field(src, "count"), "count")
-    src_root = _field(src, "root")
+    src_root = _ptr(src, "root")
     _validate_tree(src_root)
-    old_root = _field(dst, "root")
-    old_last = _field(dst, "slot20")
+    old_root = _ptr(dst, "root")
+    old_last = _ptr(dst, "slot20")
     pool = [old_root, None]
     if old_root is None:
         pool = [None, None]
@@ -339,18 +361,18 @@ def assign(dst, src, events):
         if src_root is not None:
             rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
             last10 = rebuilt
-            while _field(last10, "next") is not None:
-                last10 = _field(last10, "next")
+            while _ptr(last10, "next") is not None:
+                last10 = _ptr(last10, "next")
             last18 = rebuilt
-            while _field(last18, "child") is not None:
-                last18 = _field(last18, "child")
+            while _ptr(last18, "child") is not None:
+                last18 = _ptr(last18, "child")
             dst.root = rebuilt
             dst.slot18 = last10
             dst.slot20 = last18
             dst.count = src_count
         return
     if isinstance(old_last, Node):
-        old_next = _field(old_last, "next")
+        old_next = _ptr(old_last, "next")
         pool[1] = old_next if old_next is not None else old_last
     else:
         pool[1] = None
@@ -362,11 +384,11 @@ def assign(dst, src, events):
     if src_root is not None:
         rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
         last10 = rebuilt
-        while _field(last10, "next") is not None:
-            last10 = _field(last10, "next")
+        while _ptr(last10, "next") is not None:
+            last10 = _ptr(last10, "next")
         last18 = rebuilt
-        while _field(last18, "child") is not None:
-            last18 = _field(last18, "child")
+        while _ptr(last18, "child") is not None:
+            last18 = _ptr(last18, "child")
         dst.root = rebuilt
         dst.slot18 = last10
         dst.slot20 = last18
@@ -374,8 +396,8 @@ def assign(dst, src, events):
     node = pool[0]
     seen = set()
     while node is not None:
-        nxt = _field(node, "next")
-        _teardown(_field(node, "child"), events, seen)
+        nxt = _ptr(node, "next")
+        _teardown(_ptr(node, "child"), events, seen)
         _dispose(node, events)
         events.append(("delete", _field(node, "label"), 0x60))
         node = nxt

@@ -69,8 +69,8 @@ now shared with it, and the stake weight is new.
   `u64` panics first (`spot_meta.rs:1206:57`), and the sums cannot overflow once the total equals the supply.
 - The texts "could not distribute" and the like (tag `0x109`) are replaced by "unable to distribute genesis
   tokens to users" and do not leave the handler.
-- hl-node's blocks do not decode `genesis` or `userGenesis`; nothing calls `DeployGate::genesis` outside the
-  test yet, and the ledgers have no credited map.
+- The ledgers of hl-node have no credited map. Signed blocks reach `DeployGate::genesis` since
+  [RE-004-i3908-spot-token-actions-block](../RE-004-i3908-spot-token-actions-block/README.md).
 
 ```
 python3 research/work-items/RE-004-i3908-spot-genesis/verify.py

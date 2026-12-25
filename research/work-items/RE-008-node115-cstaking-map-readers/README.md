@@ -2,7 +2,7 @@
 
 - Component: staking; dependencies: none. Issues: #3928.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `e078694f59`.
+- Base: `origin/main` `2cffa5839c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -40,7 +40,7 @@ The same maps are walked inline (`dying_next` in a loop) at the end of the reade
 
 **Build devices.** The features `w0`, `w6` to `w12` of `harness/l` iterate those maps by value and stand for the unknown code that does so in the node. `a0` takes the
 address of the drop of `io::Error` in the unit of the MessagePack reader, `a1` uses it in the unit of the JSON reader. The library crate is compiled in 12 units.
-Of the counts tried with these features (4, 9, 10, 11, 12, 14, 16), only 11 and 12 keep the test for `broadcasters` and `disabled_node_ips`. The library is a crate of its own so that the shared readers `any_num` are called through the GOT, as in the
+Of the counts tried with these features (4, 9, 10, 11, 12, 14, 16), only 12 keeps the test for `broadcasters` and `disabled_node_ips`. The library is a crate of its own so that the shared readers `any_num` are called through the GOT, as in the
 node. Other features (`f0` to `f7`, `o0` to `o4`, `u0` to `u2`, `j1` to `j3`, other `w`) are not used by these builds.
 
 **Open.** The other copies `0x182ac30`, `0x48045b0` (MessagePack, 21,490 bytes) and `0x1d793e0` (JSON, 25,145 bytes) are not claimed. There the maps with 48- and
@@ -56,14 +56,14 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<cs` | `0x31c5780` | <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i (RE-008-alt-vote-trackers) | different body: 7990 bytes built, 5984 in the node |
+| `<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<cs` | `0x31c5780` | <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i (RE-010-i3914-l1-shared-content-relocations) | different body: 7990 bytes built, 5984 in the node |
 | `<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<al` | `0x30850b0` | <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i (RE-008-alt-staking-decoders) | different body: 2637 bytes built, 2900 in the node |
 | `<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<al` | `0x320a8e0` | <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i (RE-008-alt-staking-decoders) | different body: 2818 bytes built, 3109 in the node |
 | `<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<al` | `0x3318be0` | <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_i (RE-008-alt-vote-trackers) | different body: 2031 bytes built, 2269 in the node |
 | `core::ptr::drop_in_place::<cstaking_decode::types::Delegations>` | `0x302bb60` | core::ptr::drop_in_place::<p05_json::Delegations> (RE-001-node115-seven-cleanup) | different body: 229 bytes built, 446 in the node |
 | `core::ptr::drop_in_place::<cstaking_decode::types::Delegations>` | `0x3f3e810` | core::ptr::drop_in_place::<p05_json::Delegations> (RE-001-node115-seven-cleanup) | different body: 229 bytes built, 446 in the node |
 | `<cstaking_decode::types::Wei as serde_core::de::Deserialize>::deserialize::<&mut serde_jso` | `0x434eb30` | alt_trading_json_w2::exch::_::<impl serde_core::de::Deserialize for alt_trading_ (RE-002-node115-harness-rematch-01) | different body: 1626 bytes built, 1374 in the node |
-| `<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deseriali` | `0x3fc2a10` | serde_json 1.0.157 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u (RE-002-node115-deps-wave-requests) | different body: 1111 bytes built, 1351 in the node |
+| `<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deseriali` | `0x3fc2a10` | serde_json 1.0.157 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u (RE-001-i3906-foundation-relocations-wave5) | different body: 1111 bytes built, 1351 in the node |
 | `<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deseriali` | `0x3fbfd40` | serde_json StrRead deserialize_seq BTreeSet<User> from CStaking (RE-001-node115-staking-json-peer-sets) | different body: 1000 bytes built, 1247 in the node |
 | `<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deseriali` | `0x3fc25f0` | serde_json StrRead deserialize_seq BTreeSet<NodeIp> from CStaking (RE-001-node115-staking-json-peer-sets) | different body: 790 bytes built, 1041 in the node |
 | `<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deseriali` | `0x3fd2100` | serde_json (1.0.154) _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$ (RE-002-i3929-zforks-vendor-peer-relocations) | different body: 317 bytes built, 316 in the node |
@@ -75,7 +75,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<cstaking_decode::types::L1Map<cstaking_decode::types::User, cstaking_decode::types::Staki` | `0x3c6f5c0` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-002-node115-elf-json-small-map) | different body: 2442 bytes built, 1733 in the node |
 | `<cstaking_decode::types::L1Map<cstaking_decode::types::Hash32, cstaking_decode::types::Pro` | `0x3ca8230` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-002-node115-elf-json-small-map) | different body: 2568 bytes built, 1803 in the node |
 | `<cstaking_decode::types::L1Map<cstaking_decode::types::CSigner, cstaking_decode::types::Re` | `0x3c7f090` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-002-node115-elf-json-small-map) | different body: 2444 bytes built, 1729 in the node |
-| `<cstaking_decode::types::L1Map<cstaking_decode::types::CSigner, cstaking_decode::types::Ti` | `0x3c8c830` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-002-node115-elf-json-small-map) | different body: 2361 bytes built, 1729 in the node |
+| `<cstaking_decode::types::L1Map<cstaking_decode::types::CSigner, cstaking_decode::types::Ti` | `0x3c8c830` | JSON reader of the 64-entry pair map (SmallMap::deserialize, (RE-001-i3906-foundation-relocations-wave4) | different body: 2361 bytes built, 1729 in the node |
 | `<cstaking_decode::types::Duration as serde_core::de::Deserialize>::deserialize::<&mut rmp_` | `0x46f3cb0` | MessagePack struct reader (RE-002-node115-elf-rmp-struct-readers) | different body: 328 bytes built, 326 in the node |
 | `<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_cor` | `0x2f6fa30` | <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as (RE-008-alt-staking-decoders) | different body: 2675 bytes built, 2548 in the node |
 | `<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error` | `0x3ef1a90` | serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c87 (RE-002-node115-json-reader-error-copies-link) | different body: 207 bytes built, 102 in the node |

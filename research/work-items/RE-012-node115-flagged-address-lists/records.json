@@ -1,0 +1,137 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x2cd8370",
+   "end": "0x2cd83af",
+   "label": "program main: pass the async main body to the runtime (0x2cd8370)",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_29node115_flagged_address_lists5entry9node_main(\\.llvm\\.\\d+)?$",
+   "component": "node-runtime",
+   "bytes": 63,
+   "raw_equal": 59,
+   "fields": [
+    {
+     "offset": 51,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsaW7xJA8CKUa_29node115_flagged_address_lists5entry8block_onNCNvB2_4body0EB4_",
+     "place": true,
+     "target": "0x2ae1690"
+    }
+   ],
+   "cfi": "470e88204f0e88404f0ed058590e08",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "ed23bc89640a43b1a5f373d5cb18929d79ce5b47923e58ba0565f592ba2b60d6",
+   "body_sha256": "444ad9dabcf250bcbd533dbc9a470357d4ed6f1bc030dbb259900aa8c3bc2e67",
+   "source_offset": 0
+  },
+  {
+   "address": "0x5b91e90",
+   "end": "0x5b92196",
+   "label": "Vec<Ipv4Addr>::from_iter: keys of the flagged rows (32-byte values) of a small-or-large map (0x5b91e90)",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrEINtB2_12SpecFromIterBU_INtNtNtNtB10_4iter8adapters3map3MapINtNtB27_6filter6FilterINtNtCs[0-9A-Za-z]+_29node115_flagged_address_lists6l1_map4IterBU_NtNtB33_5lists4SeenENCNvB43_6active0ENCB4n_s_0EE9from_iterB33_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 774,
+   "raw_equal": 750,
+   "fields": [
+    {
+     "offset": 132,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrNtNtCsaW7xJA8CKUa_29node115_flagged_address_lists5lists4SeenENtNtNtNtB19_4iter6traits8iterator8Iterator4nextB1R_",
+     "target": "0x513d8d0"
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 484,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrNtNtCsaW7xJA8CKUa_29node115_flagged_address_lists5lists4SeenENtNtNtNtB19_4iter6traits8iterator8Iterator4nextB1R_",
+     "target": "0x513d8d0"
+    },
+    {
+     "offset": 642,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsaW7xJA8CKUa_29node115_flagged_address_lists",
+     "target": "0x5963a10"
+    },
+    {
+     "offset": 730,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 762,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 770,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203b5020e38410e30420e28420e20420e18420e10410e08410ea001",
+   "lsda": "ffff011700e0030000e00308e00500e9041dde050086058001000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "b5613ff51252d7ca52581b8ec4a41002144514f994488ea895981644d225f3f5",
+   "body_sha256": "f5db8ffca478d5378197be674b671983390f7f9609ac791956f28b5ee489ce25",
+   "dependency": "rust-alloc",
+   "source_offset": 63
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsaW7xJA8CKUa_29node115_flagged_address_lists5entry8block_onNCNvB2_4body0EB4_",
+   "target": "0x2ae1690",
+   "basis": "different body: 705 bytes built, 4386 in the node"
+  },
+  {
+   "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsaW7xJA8CKUa_29node115_flagged_address_lists",
+   "target": "0x5963a10",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "target": "0x141e264",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtNtNtCsgEmfK2I1SDS_4core3net7ip_addr8Ipv4AddrNtNtCsaW7xJA8CKUa_29node115_flagged_address_lists5lists4SeenENtNtNtNtB19_4iter6traits8iterator8Iterator4nextB1R_",
+   "target": "0x513d8d0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_rjem_malloc",
+   "target": "0x6355830",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

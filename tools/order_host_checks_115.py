@@ -180,10 +180,29 @@ class Machine(cpu.Machine):
             count &= 63 if bits == 64 else 31
             if count == 0:
                 return value
-            res = ((value << count) | (value >> (bits - count))) & ((1 << bits) - 1)
-            self.flags = [bool(res & 1), self.flags[1], self.flags[2], None]
+            # A masked count past the operand width (byte/word rol) still
+            # rotates: the result takes the count modulo the width and
+            # CF is the LSB of the result. OF is defined only at count 1.
+            mask = (1 << bits) - 1
+            value &= mask
+            eff = count % bits
+            res = value if eff == 0 else ((value << eff) | (value >> (bits - eff))) & mask
+            carry = bool(res & 1)
+            of = bool(res >> (bits - 1)) ^ carry if count == 1 else None
+            self.flags = [carry, self.flags[1], self.flags[2], of]
             return res
-        return super().shift(kind, value, count, bits)
+        res = super().shift(kind, value, count, bits)
+        if res is not None and kind in (4, 5, 7) and (count & (63 if bits == 64 else 31)) == 1:
+            # OF is defined for a masked count of 1 (the shared evaluator
+            # leaves it unknown): shl MSB(result) xor CF, shr MSB of the
+            # original operand, sar 0.
+            if kind == 4:
+                self.flags[3] = bool(res >> (bits - 1)) ^ bool(self.flags[0])
+            elif kind == 5:
+                self.flags[3] = bool((value >> (bits - 1)) & 1)
+            else:
+                self.flags[3] = False
+        return res
 
     def xmm_source(self, operand):
         if operand[0] == "r":

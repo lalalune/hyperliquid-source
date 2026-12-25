@@ -168,8 +168,8 @@ def test_prefix_model_guards():
     print("ok: Python prefix input guards")
 
 
-def test_stop_on_greater_entry():
-    entries = [entry(b"aaa", 1), entry(b"bbb", 1), entry(b"ccc", 1)]
+def test_stop_on_equal_entry():
+    entries = [entry(b"ccc", 1), entry(b"bbb", 1), entry(b"aaa", 1)]
     it = MemtableIteratorSeekLoop(entries, target(b"bbb", 1))
     res = it.run()
     check("stop at equal user key, equal trailer", res.entry == 1)
@@ -187,11 +187,33 @@ def test_trailer_check():
     check("trailer above stops", res.entry == 0)
 
 
-def test_advance_past_smaller_entries():
-    entries = [entry(b"aaa", 1), entry(b"bbb", 1), entry(b"ddd", 1)]
-    it = MemtableIteratorSeekLoop(entries, target(b"ccc", 1))
-    res = it.run()
-    check("advance past smaller", res.entry == 2)
+def test_compare_operand_order_and_width():
+    # 0x5f09420 passes the target slice in rsi and 0x5f09424 the
+    # current slice in rdx; 0x5f09436/0x5f09490 advance only when
+    # that compare is negative, i.e. the target is below the entry.
+    entries = [entry(b"ddd", 1), entry(b"bbb", 1), entry(b"aaa", 1)]
+    res = MemtableIteratorSeekLoop(entries, target(b"ccc", 1)).run()
+    check("advance past greater, stop on smaller", res.entry == 1)
+    seen = []
+
+    def compare(a, b):
+        seen.append((a, b))
+        return -1 if a < b else int(a > b)
+
+    res = MemtableIteratorSeekLoop(entries, target(b"ccc", 1),
+                                   comparator=compare).run()
+    check("comparator gets (target, current)",
+          seen == [(b"ccc", b"ddd"), (b"ccc", b"bbb")] and res.entry == 1)
+    # The result is read as a signed dword (test %eax,%eax; jns).
+    one = [entry(b"aaa", 9), entry(b"aaa", 9)]
+    for raw, want, label in (
+            (0xFFFFFFFF, None, "eax all-ones advances"),
+            (0x80000000, None, "eax sign bit advances"),
+            (1 << 32, 0, "bits above eax read as equal"),
+            (0x7FFFFFFF, 0, "eax positive stops")):
+        res = MemtableIteratorSeekLoop(
+            one, target(b"aaa", 1), comparator=lambda a, b: raw).run()
+        check(label, res.entry == want)
 
 
 def test_probe_miss_and_skip():
@@ -213,7 +235,7 @@ def test_probe_miss_and_skip():
 def test_reader_report_and_initial_quirk():
     # Advance path with a failing reader: installs code, reports, and
     # the fill gate then returns (known predicate, code still set).
-    entries = [entry(b"aaa", 1), entry(b"bbb", 1)]
+    entries = [entry(b"ccc", 1), entry(b"bbb", 1)]
     it = MemtableIteratorSeekLoop(
         entries, target(b"bbb", 1), width=16,
         reader=lambda buf, w: 7)
@@ -227,6 +249,42 @@ def test_reader_report_and_initial_quirk():
     res = it.run()
     check("reader ok no report", res.reports == [])
     check("reader ok stops at entry", res.entry == 1)
+    # The code is tested through its low byte (0x5f09581, 0x5f09383).
+    res = MemtableIteratorSeekLoop(
+        entries, target(b"bbb", 1), width=16,
+        reader=lambda buf, w: 0x100).run()
+    check("zero low code byte is ok", res.reports == [] and res.entry == 1)
+
+
+def test_status_copy_detail_and_reposition():
+    entries = [entry(b"aaa", 1)]
+
+    def install(code, detail):
+        def refresh(state):
+            state.code, state.detail = code, detail
+        return refresh
+
+    # The copied detail is freed exactly when non-null, on both arms.
+    for code, detail in ((7, None), (7, "d"), (0, None), (0, "d")):
+        res = MemtableIteratorSeekLoop(
+            entries, target(b"aaa", 1), inner_start=1,
+            refresh=install(code, detail)).run()
+        check("copy detail free code=%d detail=%r" % (code, detail),
+              ("free-copy-detail" in res.calls) == (detail is not None))
+    # A code with a zero low byte is ok (cmpb at 0x5f09316).
+    res = MemtableIteratorSeekLoop(
+        entries, target(b"aaa", 1), refresh=install(0x100, None)).run()
+    check("zero low byte needs no status copy",
+          "status-copy" not in res.calls and res.entry == 0)
+
+    # 0x5f09353 stores the inner valid result after the +0x50 virtual.
+    def reposition(state):
+        state.pos = 0
+
+    res = MemtableIteratorSeekLoop(
+        entries, target(b"aaa", 1), inner_start=1,
+        reposition=reposition).run()
+    check("reposition reloads ready", res.ready is True and res.entry == 0)
 
 
 def test_unknown_predicate_polarity():
@@ -261,6 +319,22 @@ def test_perf_events():
     check("perf entry + fill counters",
           0x140 in res.perf_events and 0x0 in res.perf_events)
     check("perf timer destroyed", "timer-destroy" in res.calls)
+    # A zero start is unset (cmpq $0x0 at 0x5f0944b and 0x5f09753), and
+    # a zero +0x28 table pointer skips the probe (0x5f0911b).
+    for null in (None, 0, 1 << 64):
+        for start in (0, 1):
+            res = MemtableIteratorSeekLoop(
+                entries, target(b"aaa", 1), perf_level=3,
+                inner_start=start, table=null,
+                acquire=lambda t: null).run()
+            check("zero timer start is not destroyed",
+                  "timer-destroy" not in res.calls
+                  and "inner-seek" in res.calls)
+        res = MemtableIteratorSeekLoop(
+            entries, target(b"aaa", 1), perf_level=3,
+            table=([0] * 8, 8, 1), acquire=lambda t: null).run()
+        check("zero timer start on a probe miss",
+              res.ready is False and "timer-destroy" not in res.calls)
 
 
 def test_packet_checks():
@@ -329,11 +403,12 @@ def main():
     test_length_prefix()
     test_wrapped_prefix_reaches_trailer_compare()
     test_prefix_model_guards()
-    test_stop_on_greater_entry()
+    test_stop_on_equal_entry()
     test_trailer_check()
-    test_advance_past_smaller_entries()
+    test_compare_operand_order_and_width()
     test_probe_miss_and_skip()
     test_reader_report_and_initial_quirk()
+    test_status_copy_detail_and_reposition()
     test_unknown_predicate_polarity()
     test_perf_events()
     test_packet_checks()

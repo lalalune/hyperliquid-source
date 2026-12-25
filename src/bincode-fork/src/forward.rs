@@ -1,9 +1,8 @@
-//! Origin-prefixed #115 frames (writer 0x581f160). Use standard configuration.
-//! Decode is an offline inverse for the selected writer branches. Its tag
-//! consumption and budget are local policy, not a native receiver contract.
+//! Origin-prefixed #115 frames: writer 0x581f160, reader 0x2b6aea0, which names the type "Msg".
+//! Use standard configuration.
 use crate::{
-    Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl, Reader, Writer,
-    de::{BlockHeaderWire, BlockSignature, QuorumWire, TimeoutWire},
+    AllowedEnumVariants, Decode, DecodeError, DecoderImpl, Encode, EncodeError, EncoderImpl, Reader, Writer,
+    de::{BlockHeaderWire, BlockSignature, QuorumWire, TimeoutWire, decode_option, heartbeat},
 };
 
 #[derive(Debug, PartialEq, Eq)]
@@ -24,25 +23,18 @@ pub enum Body {
     Pair(BlockSignature, [u8; 20], [u8; 20], u32, u64),
 }
 
+/// #115 0x2b6aea0: origin (0x2cd7d20), then a compact u32 (0x2cd79c0) through the table at 0x604ba4.
 impl Decode for ForwardFrame {
     fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         let origin = Decode::decode(d)?;
-        let body = match d.read_u8()? {
+        // Each number is claimed on its own (0x2e41660, 0x2e41ae0, 0x2706b60, 0x2706fa0). Decoding
+        // them as one array would claim all of them before the first read.
+        let body = match d.read_u32()? {
             0 => Body::Opaque(d.decode_byte_vec()?),
             1 => Body::Timeout(Decode::decode(d)?),
             2 => Body::Header(Decode::decode(d)?, Decode::decode(d)?),
-            3 => Body::Vote(
-                Decode::decode(d)?,
-                Decode::decode(d)?,
-                Decode::decode(d)?,
-                Decode::decode(d)?,
-            ),
-            4 => Body::TimeoutVote(
-                Decode::decode(d)?,
-                Decode::decode(d)?,
-                Decode::decode(d)?,
-                Decode::decode(d)?,
-            ),
+            3 => Body::Vote(Decode::decode(d)?, Decode::decode(d)?, words(d)?, Decode::decode(d)?),
+            4 => Body::TimeoutVote(Decode::decode(d)?, Decode::decode(d)?, words(d)?, Decode::decode(d)?),
             5 => Body::Status(Decode::decode(d)?, Decode::decode(d)?),
             6 => Body::Pair(
                 Decode::decode(d)?,
@@ -51,10 +43,24 @@ impl Decode for ForwardFrame {
                 d.read_u32()?,
                 d.read_u64()?,
             ),
-            _ => return Err(DecodeError::Other("unsupported forward frame tag")),
+            found => {
+                return Err(DecodeError::UnexpectedVariant {
+                    type_name: "Msg",
+                    allowed: &AllowedEnumVariants::Range { min: 0, max: 6 },
+                    found,
+                });
+            }
         };
         Ok(Self { origin, body })
     }
+}
+
+fn words<R: Reader, const N: usize>(d: &mut DecoderImpl<R>) -> Result<[u64; N], DecodeError> {
+    let mut words = [0; N];
+    for word in &mut words {
+        *word = d.read_u64()?;
+    }
+    Ok(words)
 }
 
 impl Encode for ForwardFrame {
@@ -135,7 +141,7 @@ impl Decode for StatusWire {
             word_a4: d.read_u32()?,
             signed_80: d.read_i64()?,
             word_88: d.read_u64()?,
-            snapshot: Decode::decode(d)?,
+            snapshot: decode_option(d, heartbeat::SNAPSHOT)?,
         })
     }
 }
@@ -143,8 +149,8 @@ impl Decode for StatusWire {
 impl Decode for SnapshotWire {
     fn decode<R: Reader>(d: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         Ok(Self {
-            map_and_set: Decode::decode(d)?,
-            addresses: Decode::decode(d)?,
+            map_and_set: decode_option(d, heartbeat::STAKES)?,
+            addresses: decode_option(d, heartbeat::SET)?,
             values: Decode::decode(d)?,
         })
     }
