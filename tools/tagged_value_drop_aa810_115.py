@@ -180,7 +180,11 @@ def drop(value, heap, emit=None):
     def cleanup(effect):
         try:
             record(effect)
-        except Exception as second:
+        except CleanupPanic:
+            raise
+        except BaseException as second:
+            # A second unwind inside landing-pad cleanup reaches
+            # the panic-in-a-destructor shim whatever its type.
             raise CleanupPanic(PANIC_MESSAGE) from second
     if tag >= FIRST_PAIR_TAG:
         # Element addresses are qword pointer arithmetic: a
@@ -190,7 +194,11 @@ def drop(value, heap, emit=None):
         for i in range(c):
             try:
                 record(("twin", (base + PAIR_SIZE * i) & MASK64))
-            except Exception:
+            except BaseException:
+                # Landing-pad cleanup (remainder + dealloc) runs
+                # on every unwind: an emit raising
+                # KeyboardInterrupt/SystemExit skipped the rest
+                # of the buffer and its deallocation.
                 cleanup(("twin", (base + PAIR_SIZE * i
                          + ELEMENT_SIZE) & MASK64))
                 for j in range(i + 1, c):
@@ -203,7 +211,7 @@ def drop(value, heap, emit=None):
             try:
                 record(("twin", (base + PAIR_SIZE * i
                         + ELEMENT_SIZE) & MASK64))
-            except Exception:
+            except BaseException:
                 for j in range(i + 1, c):
                     cleanup(("twin", (base + PAIR_SIZE * j) & MASK64))
                     cleanup(("twin", (base + PAIR_SIZE * j
@@ -228,7 +236,7 @@ def drop(value, heap, emit=None):
             record(("self", a))
         except CleanupPanic:
             raise
-        except Exception:
+        except BaseException:
             # The ("self", a) effect is the recursive drop call
             # itself: a raise out of it is the box arm's recursion
             # raising, so the landing pad frees the 32-byte box
@@ -245,7 +253,7 @@ def drop(value, heap, emit=None):
             effects.extend(drop(child, heap, emit))
         except CleanupPanic:
             raise
-        except Exception:
+        except BaseException:
             cleanup(("dealloc", a, VALUE_SIZE))
             raise
         record(("dealloc", a, VALUE_SIZE))
@@ -254,7 +262,7 @@ def drop(value, heap, emit=None):
         for i in range(c):
             try:
                 record(("twin", (base + ELEMENT_SIZE * i) & MASK64))
-            except Exception:
+            except BaseException:
                 for j in range(i + 1, c):
                     cleanup(("twin", (base + ELEMENT_SIZE * j) & MASK64))
                 if a != 0:
