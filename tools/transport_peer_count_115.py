@@ -196,8 +196,9 @@ def decode(code, base, va):
         reg, rm = modrm()
         return done("mov", a=rm, b=("i", imm(2 if width == 2 else 4)), width=width)
     if 0xB8 <= opcode <= 0xBF:
-        value = int.from_bytes(window[pos:pos + (8 if width == 8 else 4)], "little")
-        pos += 8 if width == 8 else 4
+        # B8+rd: imm16 with 66, imm32 plain, imm64 with REX.W (width is 2/4/8)
+        value = int.from_bytes(window[pos:pos + width], "little")
+        pos += width
         return done("mov", a=("r", (opcode & 7) | ((rex & 1) << 3)), b=("i", value), width=width)
     if opcode == 0xB0 or opcode == 0xB1:
         return done("mov", a=("r", (opcode & 7) | ((rex & 1) << 3)), b=("i", imm(1) & 0xFF), width=1)
