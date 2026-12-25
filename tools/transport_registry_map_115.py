@@ -285,9 +285,9 @@ def decode(read, va):
         w = 1 if byte & 7 == 4 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish(GROUP1[byte >> 3], ("r", RAX), ("i", value), w)
-    if byte == 0x63 and wide:
+    if byte == 0x63:
         reg, rm = modrm()
-        return finish("movsxd", ("r", reg), rm, 8)
+        return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         rel = immediate(1)
         return finish("jcc", cc=byte & 15, target=va + pos + rel)
@@ -412,7 +412,7 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC6 and opsize:
+        if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
@@ -781,6 +781,8 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if code in (10, 11) and self.pf is None:
+            raise Halt("parity flag read after an instruction that leaves PF undefined")
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -862,6 +864,8 @@ class Machine:
 
     def step(self, row):
         op = row.op
+        if op in ("mul", "imul1", "imul2", "imul3", "div", "idiv"):
+            self.pf = None  # PF is undefined after mul/imul/div; jp/jnp must not read a stale value
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
@@ -1139,8 +1143,11 @@ class Machine:
                 self.put(("r", RAX), width, quotient)
                 self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
-            value = self.get(row.b, 4)
-            self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            if width == 8:
+                value = self.get(row.b, 4)
+                self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            else:
+                self.put(row.a, width, self.get(row.b, width))
         else:
             self.step_vector(row, op)
         return row.next
