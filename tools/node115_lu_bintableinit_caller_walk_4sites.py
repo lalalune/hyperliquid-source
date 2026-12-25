@@ -321,7 +321,7 @@ def _leb(data, off, signed):
             raise ValueError("truncated LEB128 at %d" % start)
         byte = data[off]
         off += 1
-        if shift == 63 and byte & 0x7E:
+        if shift == 63 and (byte not in (0x00, 0x7F) if signed else byte & 0x7E):
             raise ValueError("LEB128 overflows 64 bits at %d" % start)
         result |= (byte & 0x7F) << shift
         shift += 7

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Attempts on two staking bodies of node #115: compile reward.rs and lifecycle.rs, compare them with the target, check records.json.
+"""Attempts on two staking bodies of node #115: compile reward.rs, lifecycle.rs and lifecycle_bodies.rs, compare them with the target, check records.json.
 
   verify.py           compile, compare, and require the recorded numbers (rustc 1.95.0, cargo offline, llvm-objdump)
   verify.py --static  target side only: digest, size and the recorded call lists, no compiler
@@ -20,6 +20,7 @@ IMPORT = "-Cllvm-args=-import-instr-limit=82"
 CASES = {  # options: extra compiler options of the two steps that hold the body
     "reward": dict(start=0x422ABF0, end=0x422C320, symbol="BucketDecision3run", options=[]),
     "lifecycle": dict(start=0x3C3D480, end=0x3C3F412, symbol="lifecycle", options=["-Cllvm-args=-inline-threshold=200"]),
+    "lifecycle_bodies": dict(start=0x3C3D480, end=0x3C3F412, symbol="lifecycle", options=["-Cllvm-args=-inline-threshold=200"]),
 }
 REG = re.compile(r"%(?!rsp\b|xmm)(?:r|e)?(?:[a-d]x|[a-d]l|[sd]il?|bpl?|\d+)[dbwl]?\b")
 SLOT = re.compile(r"(?:0x[0-9a-f]+)?\(%rsp\)")

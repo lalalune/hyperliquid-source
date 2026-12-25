@@ -53,6 +53,20 @@ impl<K: Ord, V> L1Map<K, V> {
     }
 
     #[inline]
+    pub fn contains_key(&self, key: &K) -> bool {
+        match self {
+            Self::Small(rows) => rows.binary_search_by(|(k, _)| k.cmp(key)).is_ok(),
+            Self::Large(rows) => rows.contains_key(key),
+        }
+    }
+    #[inline]
+    pub fn last(&self) -> Option<(&K, &V)> {
+        match self {
+            Self::Small(rows) => rows.back().map(|(k, v)| (k, v)),
+            Self::Large(tree) => tree.last_key_value(),
+        }
+    }
+    #[inline]
     pub fn get(&self, key: &K) -> Option<&V> {
         match self {
             Self::Small(deque) => deque

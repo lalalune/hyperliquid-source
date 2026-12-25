@@ -1,0 +1,39 @@
+one asset
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+the three margin modes
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+a halted asset
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"isDelisted":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+all assets halted, and one of another DEX
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"isDelisted":true,"deployerFeeScale":"1.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"isDelisted":true,"marginMode":"noCross","deployerFeeScale":"1.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"isDelisted":true,"marginMode":"strictIsolated","deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+a Star DEX
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"growthMode":"enabled","deployerFeeScale":"5.0"},{"szDecimals":0,"name":"xyz:B","maxLeverage":49,"marginTableId":49,"onlyIsolated":true,"marginMode":"noCross","growthMode":"enabled","deployerFeeScale":"5.0"},{"szDecimals":8,"name":"xyz:C","maxLeverage":1,"marginTableId":1,"onlyIsolated":true,"isDelisted":true,"marginMode":"strictIsolated","growthMode":"enabled","deployerFeeScale":"5.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+table 50
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":50,"marginTableId":50,"deployerFeeScale":"1.0"},{"szDecimals":2,"name":"xyz:B","maxLeverage":3,"marginTableId":0,"deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+another collateral
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":235}
+a name with a quote
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:\"\\","maxLeverage":10,"marginTableId":10,"deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+the third DEX
+  meta xyz {"universe":[{"szDecimals":2,"name":"xyz:AA","maxLeverage":10,"marginTableId":10,"isDelisted":true,"deployerFeeScale":"1.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":0}
+  meta abc {"universe":[{"szDecimals":2,"name":"abc:Q","maxLeverage":10,"marginTableId":10,"growthMode":"enabled","deployerFeeScale":"5.0"},{"szDecimals":2,"name":"abc:P","maxLeverage":3,"marginTableId":3,"isDelisted":true,"growthMode":"enabled","deployerFeeScale":"5.0"}],"marginTables":[[50,{"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}]],"collateralToken":1}
+allPerpMetas, the entry of Main: {"universe":[{"szDecimals":5,"name":"BTC","maxLeverage":40,"marginTableId":40}],"collateralToken":0}
+marginTable 0: {"description":"","marginTiers":[]}
+marginTable 1: {"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":1}]}
+marginTable 49: {"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":49}]}
+marginTable 50: {"description":"","marginTiers":[{"lowerBound":"0.0","maxLeverage":50}]}
+marginTable 51: error 0x16a
+marginTable 4294967295: error 0x16a
+clearinghouseState of 0x0000000000000000000000000000000000000000 on xyz: {"marginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMarginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMaintenanceMarginUsed":"0.0","withdrawable":"0.0","assetPositions":[],"time":1738371600500}
+clearinghouseState of 0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e on abc: {"marginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMarginSummary":{"accountValue":"0.0","totalNtlPos":"0.0","totalRawUsd":"0.0","totalMarginUsed":"0.0"},"crossMaintenanceMarginUsed":"0.0","withdrawable":"0.0","assetPositions":[],"time":1738371600500}
+clearinghouseState of 0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e on q: error 0x156
+perpDexStatus of 0 units: {"totalNetDeposit":"0.0"}
+perpDexStatus of -122 units: {"totalNetDeposit":"-0.000122"}
+perpDexStatus of 5000000 units: {"totalNetDeposit":"5.0"}
+an unknown name: meta error 0x156, marginTable error 0x156
+control 0x2f18630=0x3, szDecimals and the margin mode are exchanged: rejected
+control 0x449d81c=0x7f, a new DEX has the fee settings of a Star DEX: rejected
+control 0x3c41bb9=0x93, the table of a new DEX is the built-in one of 51: rejected
+control 0x2f1855c=0xc0, the halted assets from another place: rejected
+control 0x2b9208f=0x64, the block time from another place: rejected
+control 0x297c44f=0x14, the table number from another place: rejected

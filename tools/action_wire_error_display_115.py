@@ -232,7 +232,12 @@ class Machine:
             elif op == 'movzx16':
                 r[d['reg']] = int.from_bytes(self.read(ea(st, d, va), 2), 'little')
             elif op == 'add_rr':
-                r[d['opd'][1]] = (r[d['opd'][1]] + r[d['reg']]) & M64
+                if d['opd'][0] == 'reg':
+                    r[d['opd'][1]] = (r[d['opd'][1]] + r[d['reg']]) & M64
+                else:
+                    a = ea(st, d, va)
+                    total = int.from_bytes(self.read(a, 8), 'little') + r[d['reg']]
+                    self.write(a, (total & M64).to_bytes(8, 'little'))
             elif op == 'add_i':
                 r[d['opd'][1]] = (r[d['opd'][1]] + d['imm']) & M64
             elif op == 'sub_i':
