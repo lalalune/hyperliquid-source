@@ -601,9 +601,14 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1)
-            self.flags['c'] = r & 1
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                if cnt == 1:
+                    self.flags['o'] = ((r >> (w - 1)) & 1) ^ (r & 1)
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
             v = self.get(ins.a, 32, nxt)
