@@ -484,6 +484,10 @@ def decode(read, va):
         if two in (0x58, 0x59, 0x5C, 0x5D, 0x5E, 0x5F) and rep and not repne:
             reg, rm = modrm(True)
             return finish({0x58: "addss", 0x59: "mulss", 0x5C: "subss", 0x5D: "minss", 0x5E: "divss", 0x5F: "maxss"}[two], ("x", reg), rm, 4)
+        if two in (0x54, 0x55, 0x56, 0x15) and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0x54: "andps", 0x55: "andnps", 0x56: "orps",
+                           0x15: "unpckhps"}[two], ("x", reg), rm, 16)
         if (two, last == 0x66) in vector and last not in (0xF2, 0xF3):
             reg, rm = modrm(True)
             return finish(vector[(two, last == 0x66)], ("x", reg), rm, 16)
@@ -565,6 +569,11 @@ def decode(read, va):
         if two in (0xA5, 0xAD):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd", rm, ("r", reg), width)
+        if two == 0xD7 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pmovmskb memory operand at %#x" % va)
+            return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
@@ -894,6 +903,9 @@ class Machine:
             self.stub(hook)
         elif op == "ret":
             return self.pop()
+        elif op == "pmovmskb":
+            data = self.xmm[row.b[1]].to_bytes(16, "little")
+            self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "set":
@@ -1299,6 +1311,26 @@ class Machine:
         elif op == "cvtsi2sd":
             value = self.get(row.b, row.width)
             self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
+        elif op in ("andps", "andnps", "orps", "unpckhps"):
+            # Packed-single logical ops and unpckhps, the no-prefix
+            # counterparts of andpd/andnpd/orpd/unpckhpd: bitwise
+            # over the full 128 bits, andnps complementing the
+            # destination first; unpckhps interleaves the high two
+            # single-precision lanes of destination and source.
+            right_vec = self.vector(row.b)
+            left_vec = self.xmm[row.a[1]]
+            if op == "andps":
+                self.xmm[row.a[1]] = left_vec & right_vec
+            elif op == "andnps":
+                self.xmm[row.a[1]] = (~left_vec & ((1 << 128) - 1)) & right_vec
+            elif op == "orps":
+                self.xmm[row.a[1]] = left_vec | right_vec
+            else:
+                self.xmm[row.a[1]] = (
+                    ((left_vec >> 64) & MASK[4])
+                    | ((right_vec >> 64) & MASK[4]) << 32
+                    | ((left_vec >> 96) & MASK[4]) << 64
+                    | ((right_vec >> 96) & MASK[4]) << 96)
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "andnpd":
