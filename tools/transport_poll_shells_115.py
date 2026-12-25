@@ -112,10 +112,11 @@ class Insn:
 def decode(code, va):
     """Decode one instruction of the subset that the two functions use."""
     p = 0
-    pfx66 = pf2 = lock = False
+    pfx66 = pf2 = pf3 = lock = False
     while code[p] in (0x66, 0xf2, 0xf3, 0xf0):
         pfx66 |= code[p] == 0x66
         pf2 |= code[p] == 0xf2
+        pf3 |= code[p] == 0xf3
         lock |= code[p] == 0xf0
         p += 1
     rex = 0
@@ -343,6 +344,14 @@ def decode(code, va):
             rm, reg = modrm()
             byte_check(rm)
             return done(('setb', 'setae', 'sete', 'setne', 'setbe', 'seta')[op2 - 0x92], 1, rm)
+        if 0xc8 <= op2 <= 0xcf:
+            # BSWAP r32/r64 (0F C8+rd, REX.B extends rd): the 66h
+            # r16 form has an undefined result and stays refused;
+            # REX.W overrides 66h to the 64-bit form.  LOCK/REP
+            # prefixes are not part of the encoding.
+            if osz == 2 or lock or pf2 or pf3:
+                raise ValueError('bswap form is outside the subset')
+            return done('bswap', osz, ('r', (op2 & 7) | (b << 3)))
         if op2 in (0x10, 0x11):
             rm, reg = modrm()
             width = 8 if pf2 else 16
@@ -630,6 +639,12 @@ class Machine:
                         'setbe': bool(self.flags & (CF | ZF)),
                         'seta': not self.flags & (CF | ZF)}[op]
                 self.put(ins.a, 1, 1 if cond else 0, nxt)
+            elif op == 'bswap':
+                # Byte-reverse; put() zero-extends the 32-bit form
+                # and flags are untouched.
+                v = self.get(ins.a, ins.size, nxt)
+                self.put(ins.a, ins.size,
+                         int.from_bytes(v.to_bytes(ins.size, 'little'), 'big'), nxt)
             elif op == 'xload':
                 width = ins.size
                 if ins.b[0] == 'm':

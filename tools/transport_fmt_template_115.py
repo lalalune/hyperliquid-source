@@ -348,6 +348,13 @@ class Decoder:
             if op2 == 0x1f:
                 pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
                 return done('nop', [], pos)
+            if 0xc8 <= op2 <= 0xcf:
+                # BSWAP r32/r64 (0F C8+rd, REX.B extends rd): the
+                # 66h r16 form has an undefined result and stays
+                # refused; REX.W overrides 66h to the 64-bit form.
+                require(opsz != 2, 'bswap r16 undefined')
+                r = (op2 & 7) | ((rex & 1) << 3)
+                return done('bswap', [('r', r, opsz)], pos)
         raise ValueError(f'undecodable byte {op:#x} at {va:#x}')
 
 
@@ -499,6 +506,13 @@ class Machine(eng.Machine):
         if old is None:
             raise eng.Unmodelled(f'read of unset xmm at {self.pc:#x}')
         self.xmm[dst[1]] = (old & ~(0xffff << shift)) | ((self.rd(src) & 0xffff) << shift)
+
+    def i_bswap(self, ops):
+        # Byte-reverse the operand; wr() zero-extends the 32-bit
+        # form and flags are untouched.
+        size = ops[0][2]
+        v = self.rd(ops[0])
+        self.wr(ops[0], int.from_bytes(v.to_bytes(size, 'little'), 'big'))
 
     def i_int3(self, ops):
         raise eng.Unmodelled(f'int3 at {self.pc:#x}')
