@@ -1,0 +1,59 @@
+0x18a1220 (172 bytes) and 0x23136f0 (162 bytes): maps at +0x80 and +0xa0, rows of 32 and 56 bytes
+0x5b1f110 (172 bytes) and 0x23136f0 (162 bytes): maps at +0x80 and +0xa0, rows of 32 and 56 bytes
+0x18a1220 (172 bytes) and 0x3029240 (397 bytes): maps at +0x80 and +0xa0, rows of 32 and 56 bytes
+0x4851ed0 (191 bytes) and 0x187d180 (191 bytes): 59 instructions, equal but for what they reach
+0x4851ed0 (191 bytes) and 0x1d961f0 (191 bytes): 59 instructions, equal but for what they reach
+0x487e6f0 (303 bytes) and 0x18aa740 (303 bytes): 88 instructions, equal but for what they reach
+0x487e6f0 (303 bytes) and 0x1db80f0 (303 bytes): 88 instructions, equal but for what they reach
+0x1a03ff0 (2078 bytes) and 0x32e36c0 (2078 bytes): 521 instructions, equal but for what they reach
+0x189f500 (56 bytes) and 0x30273d0 (56 bytes): 16 instructions, equal but for `mov rdi, qword ptr [rdi + 8]` / `add rdi, 8`
+0x1882570 (72 bytes) and 0x3009a80 (72 bytes): 20 instructions, equal but for `mov rdi, qword ptr [rdi + 0x28]` / `add rdi, 0x28`
+0x189e140 (206 bytes) and 0x3025e80 (209 bytes): the word by value and by address, then the same tag tests and frees
+0x5497eb0 (821 bytes) and 0x3c1ba40 (789 bytes): keys and Location (['b', 'n', 'e'], [(['serde_json', 'src', 'ser.rs'], 664, 42), (['serde_json', 'src', 'ser.rs'], 2022, 9), (['serde_json', 'src', 'ser.rs'], 2032, 9)])
+check passed: {
+ "windows": 4,
+ "bytes": 6355,
+ "raw_equal_windows": 4,
+ "raw_equal_bytes": 6355,
+ "fields": 120,
+ "placed": 120,
+ "predicted_independently": 33,
+ "read_from_115": 87,
+ "left_open": {},
+ "by_rule": {
+  "got-import": 5,
+  "got-peer-symbol": 4,
+  "got-window-symbol": 24,
+  "read": 87
+ },
+ "read_fields_also_checked_by": {
+  "body": 3,
+  "nothing else": 82,
+  "table": 2
+ },
+ "by_type": {
+  "GOTPCREL": 47,
+  "PC32": 18,
+  "PLT32": 55
+ },
+ "by_destination": {
+  ".data.rel.ro": 15,
+  ".rodata": 1,
+  "function": 55,
+  "got function": 42,
+  "got import": 5,
+  "jump table": 2
+ },
+ "fields_with_addend_other_than_-4": 1
+}
+self-test passed: {
+ "windows whose other bytes are the source's": 4,
+ "flipped code byte refused": 4,
+ "moved destination refused (function)": 25,
+ "refuted window left unfilled": 33,
+ "moved destination refused (predicted)": 33,
+ "moved destination refused (jump table)": 2,
+ "wrong relocation type refused": 30,
+ "shifted field offset refused": 30,
+ "moved witness refused": 10
+}
