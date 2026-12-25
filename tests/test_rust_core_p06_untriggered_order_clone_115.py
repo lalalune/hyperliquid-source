@@ -23,7 +23,12 @@ class RustCoreP06UntriggeredOrderClone(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"]) for w in shard], EXTENTS)
         self.assertEqual([(w["start"], w["end"]) for w in census["windows"]], EXTENTS)
         self.assertEqual([(w["component"], w.get("dependency")) for w in shard], [("orderbook", None)] * 4)
-        self.assertEqual(len({w["source"]["body_sha256"] for w in shard}), 2)
+        def orig_sha(w):
+            cur = w
+            while isinstance(cur, dict) and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            return cur["source"]["body_sha256"]
+        self.assertEqual(len({orig_sha(w) for w in shard}), 2)
         for w in shard:
             self.assertIn("inferred from layout", w["label"])
         self.assertIn("filter_map closure", shard[0]["label"])

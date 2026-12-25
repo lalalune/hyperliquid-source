@@ -215501,23 +215501,51 @@
       "end": 84912926,
       "target_body_sha256": "2d07670670545b5b57e4786f6d5656d00b90e51da14db5164d18530c70df5e87",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-l1map-try-collect/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 766,
-        "body_sha256": "6aa71f780e51590fe3d40686f8b48b591271580fecac497e1aa338e18f17d94f"
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 702763,
+        "length": 766,
+        "body_sha256": "48800aa2aba17c6706a2d92bb6f43f971c4b7ce17ca64c47039362011233a2f2"
       },
       "source_kind": "Rust core instantiation compiled by a first-party probe",
       "boundary_basis": "Complete #115 766-byte FDE; only direct call site 0x539c998, in an unregistered 44573-byte action handler (owner unresolved)",
-      "evidence": "research/work-items/RE-010-i3919-exchange-l1map-try-collect/bindings.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-l1map-try-collect/bindings.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          176,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-i3919-exchange-l1map-try-collect-dep-50fa820",
+        "label": "core::iter::adapters::try_process collecting Result<(String, 8-B value), E> into Result<L1Map<String, _>, E> (L1Map::from_iter inlined), core instantiation calling exchange L1Map row builder 0x4dbf670 (0x50fa820)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 84912160,
+        "end": 84912926,
+        "target_body_sha256": "2d07670670545b5b57e4786f6d5656d00b90e51da14db5164d18530c70df5e87",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-l1map-try-collect/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 766,
+          "body_sha256": "6aa71f780e51590fe3d40686f8b48b591271580fecac497e1aa338e18f17d94f"
+        },
+        "source_kind": "Rust core instantiation compiled by a first-party probe",
+        "boundary_basis": "Complete #115 766-byte FDE; only direct call site 0x539c998, in an unregistered 44573-byte action handler (owner unresolved)",
+        "evidence": "research/work-items/RE-010-i3919-exchange-l1map-try-collect/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-l1map-try-collect/bindings.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-l1map-global-std-callee-24b7100",
@@ -252688,21 +252716,49 @@
       "end": 84906410,
       "target_body_sha256": "4c1424a228d2afdaf39861b65d6224480058ebc0ec5da1eeb8aa0f4951ea3328",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-spot-collect/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 652,
-        "body_sha256": "e2a050bd7bc2f126b500c33c9d73f6dcd59c235f22179621d2c179e058fe97eb"
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 702513,
+        "length": 250,
+        "body_sha256": "d2b92763220763b9c53bc59f3415cbea36722ff58d16d3a9dc556b4507067589"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 FDE called at 0x5932c98, Rust 1.95.0 ThinLTO object with linked call targets distinguished by Map::try_fold book offsets",
-      "evidence": "research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          175,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3919-exchange-spot-collect-50f90b0",
+        "label": "Spot order notional try_process for books +0x4648 (0x50f90b0)",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 84906160,
+        "end": 84906410,
+        "target_body_sha256": "4c1424a228d2afdaf39861b65d6224480058ebc0ec5da1eeb8aa0f4951ea3328",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-spot-collect/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 652,
+          "body_sha256": "e2a050bd7bc2f126b500c33c9d73f6dcd59c235f22179621d2c179e058fe97eb"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 FDE called at 0x5932c98, Rust 1.95.0 ThinLTO object with linked call targets distinguished by Map::try_fold book offsets",
+        "evidence": "research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-spot-collect/bindings.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -252867,21 +252923,42 @@
       "end": 95574551,
       "target_body_sha256": "15e79877a9fb031725f14804b09b6e3c17c3a71b95eea3d0b577ab2839f60135",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-outcome-buffers/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 31,
-        "body_sha256": "e0b75d6b663059f59b952507ee36ecb51dd8f35ab2a1456f8500286ffe1f377a"
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 763781,
+        "length": 71,
+        "body_sha256": "15e79877a9fb031725f14804b09b6e3c17c3a71b95eea3d0b577ab2839f60135"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 FDE called at 0x5af394f, 0x5af515f, Rust 1.95.0 ThinLTO object with both allocator GOT slots bound",
-      "evidence": "research/work-items/RE-010-i3919-exchange-outcome-buffers/bindings.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-outcome-buffers/bindings.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3919-exchange-outcome-buffers-5b259d0",
+        "label": "Outcome handler pair buffers drop_in_place (0x5b259d0)",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95574480,
+        "end": 95574551,
+        "target_body_sha256": "15e79877a9fb031725f14804b09b6e3c17c3a71b95eea3d0b577ab2839f60135",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-outcome-buffers/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 31,
+          "body_sha256": "e0b75d6b663059f59b952507ee36ecb51dd8f35ab2a1456f8500286ffe1f377a"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 FDE called at 0x5af394f, 0x5af515f, Rust 1.95.0 ThinLTO object with both allocator GOT slots bound",
+        "evidence": "research/work-items/RE-010-i3919-exchange-outcome-buffers/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-outcome-buffers/bindings.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -256882,23 +256959,51 @@
       "end": 64035605,
       "label": "Question payload drop during registration",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-question-drop/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 520126,
         "length": 213,
-        "body_sha256": "5ee66f4d5cf08d1994982cbd81e69f43d00d9e81f726d81ab784e473bf8ec4d4"
+        "body_sha256": "e442020272eb0bfeda74e46b6a4b9e7af5c69e777ea4a8929d5dcbd0604c3b96"
       },
       "source_kind": "Rust 1.95.0 drop_in_place for independently modeled question payload",
       "boundary_basis": "Complete #115 FDE and STT_FUNC, apply via 0x2c5d28b and 0x3c07d17",
       "target_body_sha256": "6bbde7d5d177ef117fdc74b222d931a75c6eca9d13916cd89b2a2fee4b6b429f",
-      "evidence": "research/work-items/RE-010-i3919-exchange-question-drop/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-question-drop/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          123,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3919-question-drop-3d11a40",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 64035392,
+        "end": 64035605,
+        "label": "Question payload drop during registration",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-question-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 213,
+          "body_sha256": "5ee66f4d5cf08d1994982cbd81e69f43d00d9e81f726d81ab784e473bf8ec4d4"
+        },
+        "source_kind": "Rust 1.95.0 drop_in_place for independently modeled question payload",
+        "boundary_basis": "Complete #115 FDE and STT_FUNC, apply via 0x2c5d28b and 0x3c07d17",
+        "target_body_sha256": "6bbde7d5d177ef117fdc74b222d931a75c6eca9d13916cd89b2a2fee4b6b429f",
+        "evidence": "research/work-items/RE-010-i3919-exchange-question-drop/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-question-drop/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -259397,23 +259502,51 @@
       "end": 41385050,
       "label": "Exchange iterator record drop, 8 table entries, 648 B element",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-iter-records/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 171118,
         "length": 1226,
-        "body_sha256": "f49bd32a25352765add37375e94260ab2bb3f2a140623839dc0ab6e49b070a50"
+        "body_sha256": "40665d479ea6838fe2dfe0fd4462d671a3040446bd288cd3ab188ef389f864c7"
       },
       "source_kind": "Rust 1.95.0 exchange iterator record drop glue",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, E8 at 0x28247d0 and table",
       "target_body_sha256": "3e8cfc88c8b274b4fdf7b4a09d82954aed77744a502cdd357674c5b3e9534478",
-      "evidence": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          28,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3919-iter-records-2777790",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41383824,
+        "end": 41385050,
+        "label": "Exchange iterator record drop, 8 table entries, 648 B element",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-iter-records/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1226,
+          "body_sha256": "f49bd32a25352765add37375e94260ab2bb3f2a140623839dc0ab6e49b070a50"
+        },
+        "source_kind": "Rust 1.95.0 exchange iterator record drop glue",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, E8 at 0x28247d0 and table",
+        "target_body_sha256": "3e8cfc88c8b274b4fdf7b4a09d82954aed77744a502cdd357674c5b3e9534478",
+        "evidence": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -259425,23 +259558,51 @@
       "end": 41379850,
       "label": "Exchange iterator record drop, 8 table entries, 632 B element",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-iter-records/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 1226,
+        "offset": 169892,
         "length": 1226,
-        "body_sha256": "f1df150806dd4ce30c34758b0909df45ac15ddfbfa6a8100f49a141e88839a21"
+        "body_sha256": "61cc1f0524be88c83620b79c5a8d5ed5f7225b6a9e3f3cb76cc627823bf75404"
       },
       "source_kind": "Rust 1.95.0 exchange iterator record drop glue",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, E8 at 0x2822f90 and table",
       "target_body_sha256": "9d267db736c271c6f60d72b6385ba3a8af91272629dd0afb3e59fb4b26cdaa0e",
-      "evidence": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          27,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-i3919-iter-records-2776340",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41378624,
+        "end": 41379850,
+        "label": "Exchange iterator record drop, 8 table entries, 632 B element",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-iter-records/bodies.bin",
+          "encoding": "binary",
+          "offset": 1226,
+          "length": 1226,
+          "body_sha256": "f1df150806dd4ce30c34758b0909df45ac15ddfbfa6a8100f49a141e88839a21"
+        },
+        "source_kind": "Rust 1.95.0 exchange iterator record drop glue",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, E8 at 0x2822f90 and table",
+        "target_body_sha256": "9d267db736c271c6f60d72b6385ba3a8af91272629dd0afb3e59fb4b26cdaa0e",
+        "evidence": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-iter-records/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -262903,25 +263064,53 @@
       "target": "node115",
       "start": 46700080,
       "end": 46700664,
-      "evidence": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "label": "Spot payload drop_in_place with 648-byte entries",
       "boundary_basis": "Complete FDE, direct callers, STT_FUNC and matching unwind",
       "source_kind": "Rust 1.95.0 ThinLTO compiler drop glue",
       "source": {
-        "path": "research/work-items/RE-001-node115-residual-spot-cleanup/bodies.bin",
-        "offset": 0,
-        "length": 584,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "body_sha256": "aa6d7fe24ed6bf951ebc323207356b0c939cae55d52dbc6061dee049bcc05bef"
+        "offset": 191572,
+        "length": 584,
+        "body_sha256": "06aa99667af1ff08f6442102d2fdec19a87e130fb1beacbf4c1be4c8849ec19e"
       },
       "target_body_sha256": "7ddb398c1fdcc1f9f90feac17504ef07337a67c35cf35e2822522e03799243be",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          44,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-residual-spot-cleanup-2c89630",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 46700080,
+        "end": 46700664,
+        "evidence": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+        "label": "Spot payload drop_in_place with 648-byte entries",
+        "boundary_basis": "Complete FDE, direct callers, STT_FUNC and matching unwind",
+        "source_kind": "Rust 1.95.0 ThinLTO compiler drop glue",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-spot-cleanup/bodies.bin",
+          "offset": 0,
+          "length": 584,
+          "encoding": "binary",
+          "body_sha256": "aa6d7fe24ed6bf951ebc323207356b0c939cae55d52dbc6061dee049bcc05bef"
+        },
+        "target_body_sha256": "7ddb398c1fdcc1f9f90feac17504ef07337a67c35cf35e2822522e03799243be",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -262931,25 +263120,53 @@
       "target": "node115",
       "start": 48090096,
       "end": 48090680,
-      "evidence": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "label": "Spot payload drop_in_place with 648-byte entries [FDE twin of 0x2c89630, same eight bindings]",
       "boundary_basis": "Complete FDE, direct callers, STT_FUNC and matching unwind",
       "source_kind": "Rust 1.95.0 ThinLTO compiler drop glue",
       "source": {
-        "path": "research/work-items/RE-001-node115-residual-spot-cleanup/bodies.bin",
-        "offset": 0,
-        "length": 584,
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "body_sha256": "aa6d7fe24ed6bf951ebc323207356b0c939cae55d52dbc6061dee049bcc05bef"
+        "offset": 194934,
+        "length": 584,
+        "body_sha256": "571cfd9bfa23eecd5c904bee4119283820b731b2741ec0a32e2e8d441fdc45f5"
       },
       "target_body_sha256": "2e1a58cafa023393552de2b27557a0deb31965907c710e789993983702a17742",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          49,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-residual-spot-cleanup-2ddcbf0",
+        "component": "exchange",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 48090096,
+        "end": 48090680,
+        "evidence": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+        "label": "Spot payload drop_in_place with 648-byte entries [FDE twin of 0x2c89630, same eight bindings]",
+        "boundary_basis": "Complete FDE, direct callers, STT_FUNC and matching unwind",
+        "source_kind": "Rust 1.95.0 ThinLTO compiler drop glue",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-spot-cleanup/bodies.bin",
+          "offset": 0,
+          "length": 584,
+          "encoding": "binary",
+          "body_sha256": "aa6d7fe24ed6bf951ebc323207356b0c939cae55d52dbc6061dee049bcc05bef"
+        },
+        "target_body_sha256": "2e1a58cafa023393552de2b27557a0deb31965907c710e789993983702a17742",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-spot-cleanup/comparison.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

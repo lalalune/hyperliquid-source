@@ -1,0 +1,25 @@
+[package]
+name = "lockrec"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+lru = "=0.16.3"
+base = { path = "../RE-001-node115-lru-record-drop/base" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[patch.crates-io]
+lru = { path = "../RE-001-node115-lru-record-drop/vendor/lru-0.16.3" }
+hashbrown = { path = "../RE-001-node115-lru-record-drop/vendor/hashbrown-0.16.1" }
+allocator-api2 = { path = "../RE-001-node115-lru-record-drop/vendor/allocator-api2-0.2.22" }
+equivalent = { path = "../RE-001-node115-lru-record-drop/vendor/equivalent-1.0.3" }
+foldhash = { path = "../../../src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }

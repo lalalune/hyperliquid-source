@@ -1,0 +1,1197 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source_sha256": {
+  "Cargo.toml": "e3d86e26c91b8a17de807e0377ea18746369853655204f6ad5304d8406b3a6ae",
+  "Cargo.lock": "b1f786d0c680b2491f2a702dd5844539cefbbdbabeaf858df6464135bf2c3764",
+  "src/main.rs": "3ddb01919b6dbc81b35b939ea197de0169fcecea93841fea2dfcca456bab35e2",
+  "../RE-008-node115-alt-map-collects-5ba41c0/src/main.rs": "bd05e6066b903f20f7d9b58fbea93a5a070b07f0ce0030504889bce02eb1f2e5"
+ },
+ "got": {
+  "0x64df480": "0x6355830",
+  "0x64df498": "0x141e264",
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab"
+ },
+ "direct_callers": {
+  "0x451f2b6": "0x3db2850",
+  "0x534721a": "0x5b885c0",
+  "0x5348fea": "0x5b885c0",
+  "0x446cc32": "0x3d6d960",
+  "0x2e1bb59": "0x234c640",
+  "0x2cfd5f0": "0x2362050"
+ },
+ "controls": [
+  {
+   "edit": [
+    "side: Side,",
+    "side: u64,"
+   ],
+   "codegen_units": 16,
+   "absent_size": 721,
+   "edited_sizes": [
+    641,
+    641,
+    660,
+    1182
+   ]
+  },
+  {
+   "edit": [
+    "tag: NonZeroU32,",
+    "tag: u32,"
+   ],
+   "codegen_units": 4,
+   "absent_size": 1233,
+   "edited_sizes": [
+    769,
+    880,
+    1169,
+    1313,
+    1492
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 64694352,
+   "end": 64695534,
+   "role": "Vec<V>::from_iter over the 32-byte values of a ring-or-tree map with 20-byte keys",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter",
+   "source_body_sha256": "19219f51f1b0591761c4271e16b1e9fd3ff424e61fcc53175390ff4022478562",
+   "target_body_sha256": "13f7b7a8d40fa5e55c7259c65ababc888d474d7f440e3bc7e9084a76671f70fd",
+   "relocations": [
+    {
+     "offset": 146,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 322,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 338,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 663,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 807,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 906,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 951,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 983,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1031,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1112,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1139,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1147,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1153,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1164,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1172,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1178,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59789104
+    },
+    {
+     "role": "7raw_vec12handle_error",
+     "destination": 105772184
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59789104
+    },
+    {
+     "role": "reserve21do_reserve_and_handle",
+     "destination": 71031056
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59789104
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59789104
+    },
+    {
+     "role": "drop_in_place$LT$core..iter..adapters..map..Map$LT$set_collects..MapIntoIter",
+     "destination": 64541104
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "drop_in_place$LT$core..iter..adapters..map..Map$LT$set_collects..MapIntoIter",
+     "destination": 64541104
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "comparison": {
+    "bytes": 1182,
+    "raw_equal_bytes": 1119,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 1118,
+    "equal_non_relocation_bytes": 1118,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     146,
+     147,
+     148,
+     149,
+     322,
+     323,
+     324,
+     325,
+     338,
+     339,
+     340,
+     341,
+     663,
+     664,
+     665,
+     666,
+     807,
+     808,
+     809,
+     906,
+     907,
+     908,
+     909,
+     951,
+     952,
+     953,
+     954,
+     983,
+     984,
+     985,
+     986,
+     1031,
+     1032,
+     1033,
+     1034,
+     1112,
+     1113,
+     1114,
+     1115,
+     1139,
+     1140,
+     1141,
+     1142,
+     1147,
+     1148,
+     1149,
+     1150,
+     1153,
+     1154,
+     1155,
+     1156,
+     1164,
+     1165,
+     1166,
+     1167,
+     1172,
+     1173,
+     1174,
+     1175,
+     1178,
+     1179,
+     1180,
+     1181
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 0
+  },
+  {
+   "start": 95978944,
+   "end": 95979585,
+   "role": "Vec<20 B>::from_iter over one field of the 48-byte rows of a BTreeSet",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter",
+   "source_body_sha256": "410dd2228d5dad5c88161526cab5b3bcf06404628cae31135fee7415a97a8233",
+   "target_body_sha256": "9fe8391d07027a150238009025b85a6d4630c0e35bcaf37304d6d1f1e7fa452e",
+   "relocations": [
+    {
+     "offset": 54,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 76,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 279,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 375,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 443,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 485,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 501,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 535,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 551,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 585,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 593,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 615,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 637,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "7raw_vec12handle_error",
+     "destination": 105772184
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 85864192
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 85864192
+    },
+    {
+     "role": "reserve21do_reserve_and_handle",
+     "destination": 93731344
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 85864192
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 85864192
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 85864192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "comparison": {
+    "bytes": 641,
+    "raw_equal_bytes": 593,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 585,
+    "equal_non_relocation_bytes": 585,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     54,
+     55,
+     56,
+     76,
+     77,
+     78,
+     279,
+     280,
+     281,
+     282,
+     375,
+     376,
+     377,
+     378,
+     443,
+     444,
+     445,
+     446,
+     485,
+     486,
+     487,
+     488,
+     501,
+     502,
+     503,
+     535,
+     536,
+     537,
+     538,
+     551,
+     552,
+     553,
+     585,
+     586,
+     587,
+     593,
+     594,
+     595,
+     615,
+     616,
+     617,
+     618,
+     631,
+     632,
+     633,
+     637,
+     638,
+     639
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 1182
+  },
+  {
+   "start": 64412000,
+   "end": 64412721,
+   "role": "Vec<48 B>::from_iter over a BTreeSet",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter",
+   "source_body_sha256": "39e44a0f24f67bc7d98f31ff4d6fe5ed7b8bd6588eebf3afa3d2d503ee1c2226",
+   "target_body_sha256": "f903ebf74ef55e3dadbb098751d65e290dfcce6db35edb26bc2a44a46d87864f",
+   "relocations": [
+    {
+     "offset": 53,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 75,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 295,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 455,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 523,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 565,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 581,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 615,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 665,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 673,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 695,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 711,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 717,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "7raw_vec12handle_error",
+     "destination": 105772184
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59836864
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59836864
+    },
+    {
+     "role": "reserve21do_reserve_and_handle",
+     "destination": 71031056
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59836864
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59836864
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 59836864
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "comparison": {
+    "bytes": 721,
+    "raw_equal_bytes": 666,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 665,
+    "equal_non_relocation_bytes": 665,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     53,
+     54,
+     55,
+     56,
+     75,
+     76,
+     77,
+     78,
+     295,
+     296,
+     297,
+     298,
+     455,
+     456,
+     457,
+     458,
+     523,
+     524,
+     525,
+     565,
+     566,
+     567,
+     568,
+     581,
+     582,
+     583,
+     584,
+     615,
+     616,
+     617,
+     618,
+     631,
+     632,
+     633,
+     634,
+     665,
+     666,
+     667,
+     668,
+     673,
+     674,
+     675,
+     676,
+     695,
+     696,
+     697,
+     698,
+     711,
+     712,
+     713,
+     714,
+     717,
+     718,
+     719,
+     720
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 1823
+  },
+  {
+   "start": 37013056,
+   "end": 37013716,
+   "role": "Vec<(20 B, u64)>::from_iter over a BTreeSet of 20-byte keys with one captured word",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter",
+   "source_body_sha256": "eed6a61109f89cc14cb6014ff9fabd7e96b67720ddc2c36b59957e305cc99d06",
+   "target_body_sha256": "3e086f7a9fe710a471010682c7499e349425b2fdcc6906c3660332ac65aa3b58",
+   "relocations": [
+    {
+     "offset": 65,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 87,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 295,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 391,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 457,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 499,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 515,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 551,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 585,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 593,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 599,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 631,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 650,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 656,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "7raw_vec12handle_error",
+     "destination": 105772184
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38043536
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38043536
+    },
+    {
+     "role": "reserve21do_reserve_and_handle",
+     "destination": 36823120
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38043536
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38043536
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38043536
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "comparison": {
+    "bytes": 660,
+    "raw_equal_bytes": 609,
+    "relocation_bytes": 56,
+    "non_relocation_bytes": 604,
+    "equal_non_relocation_bytes": 604,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     65,
+     66,
+     67,
+     68,
+     87,
+     88,
+     89,
+     90,
+     295,
+     296,
+     297,
+     391,
+     392,
+     393,
+     457,
+     458,
+     459,
+     460,
+     499,
+     500,
+     501,
+     515,
+     516,
+     517,
+     518,
+     551,
+     552,
+     553,
+     585,
+     586,
+     587,
+     588,
+     593,
+     594,
+     595,
+     596,
+     599,
+     600,
+     601,
+     602,
+     631,
+     632,
+     633,
+     650,
+     651,
+     652,
+     653,
+     656,
+     657,
+     658,
+     659
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 2544
+  },
+  {
+   "start": 37101648,
+   "end": 37102881,
+   "role": "Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values, iterator drop inlined",
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter",
+   "source_body_sha256": "41b856e3aab7f85b0d5b63c24db810e15ccf5d025c2c699f9da23aac386955a6",
+   "target_body_sha256": "3829af83da3c7c5e8053c5afc69ebec03cc90589bf0a9417a66c582e1fbf1a8d",
+   "relocations": [
+    {
+     "offset": 139,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 344,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 406,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 439,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 469,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 793,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 961,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1011,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1047,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1119,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1127,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1180,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1188,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1207,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1223,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1229,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38032208
+    },
+    {
+     "role": "7raw_vec12handle_error",
+     "destination": 105772184
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38032208
+    },
+    {
+     "role": "_rjem_malloc",
+     "destination": 105772160
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38032208
+    },
+    {
+     "role": "reserve21do_reserve_and_handle",
+     "destination": 36823120
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38032208
+    },
+    {
+     "role": "drop_in_place$LT$core..iter..adapters..map..Map$LT$map_collects..MapIntoIter",
+     "destination": 36732432
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "IntoIter$LT$K$C$V$C$A$GT$10dying_next",
+     "destination": 38032208
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "comparison": {
+    "bytes": 1233,
+    "raw_equal_bytes": 1174,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 1169,
+    "equal_non_relocation_bytes": 1169,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     139,
+     140,
+     141,
+     344,
+     345,
+     346,
+     347,
+     406,
+     407,
+     408,
+     409,
+     439,
+     440,
+     441,
+     469,
+     470,
+     471,
+     472,
+     793,
+     794,
+     795,
+     961,
+     962,
+     963,
+     964,
+     1011,
+     1012,
+     1013,
+     1014,
+     1047,
+     1048,
+     1049,
+     1119,
+     1120,
+     1121,
+     1122,
+     1127,
+     1128,
+     1129,
+     1130,
+     1180,
+     1181,
+     1182,
+     1183,
+     1188,
+     1189,
+     1190,
+     1191,
+     1207,
+     1208,
+     1209,
+     1223,
+     1224,
+     1225,
+     1226,
+     1229,
+     1230,
+     1231,
+     1232
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "source_offset": 3204
+  }
+ ]
+}

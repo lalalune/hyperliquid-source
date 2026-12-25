@@ -11,10 +11,10 @@
 
 ## Result
 
-2,087 FDEs in 1,562 windows, 165,696 bytes; 65,652 bytes belong to first-party functions.
-1,650 of the functions have an exception table.
+2,233 FDEs in 1,687 windows, 177,112 bytes; 69,912 bytes belong to first-party functions.
+1,754 of the functions have an exception table.
 
-**23,296 of these bytes are computed link fields, not compiled content**; 142,400 are compiled. The windows have
+**24,880 of these bytes are computed link fields, not compiled content**; 152,232 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -132,13 +132,26 @@
 | `RE-008-node115-agy-consensus-b2/source/config_clone/main.rs 16` (156) | 1 | 84 |
 | `RE-008-i3926-action-wire-try-collect-l1map/probe.rs 16` (157) | 1 | 64 |
 | `RE-001-node115-snapshot-slice-2315b70/main.rs 16` (158) | 1 | 104 |
+| `RE-002-node115-state-tree-writers-c/harness` (159) | 82 | 6,492 |
+| `RE-002-node115-base-json-value-readers/harness` (160) | 6 | 504 |
+| `RE-002-node115-p11-l4-rmp-field-writers/harness` (161) | 1 | 56 |
+| `RE-001-node115-p06-rmp-pair-vec-visitor/probe` (162) | 9 | 844 |
+| `RE-009-node115-file-utils` (163) | 8 | 504 |
+| `RE-009-node115-abci-collection-state-writers/probe` (164) | 10 | 832 |
+| `RE-002-node115-btree-once-wave2-census/harness` (165) | 7 | 472 |
+| `RE-002-node115-p07-half-row-map-fold` (166) | 4 | 336 |
+| `RE-002-node115-p07-book-user-states/harness` (167) | 6 | 312 |
+| `RE-002-node115-vendored-p16-indexmap-retain/harness` (168) | 6 | 460 |
+| `RE-001-node115-l1map-rmp-visitors-evm/harness` (169) | 3 | 252 |
+| `RE-002-node115-render-children-fold/harness` (170) | 4 | 352 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
 ## Method
 
 [frames.py](frames.py) reads the objects that w1's `rebuild.py` keeps after two equal clean builds with an empty
-`CARGO_HOME`; their digests must be those in w1's `builds.tsv`. No `Cargo.lock` has a `registry+` entry.
+`CARGO_HOME`; their digests must be those in w1's `builds.tsv`. No build uses the registry:
+w1's README tells how harnesses whose committed `Cargo.lock` names it are built from vendored crates.
 
 A compiled function is bound to a registered window by its code only: same extent, equal bytes outside relocation
 fields (at least eight), only psABI relaxations, and every direct `E8`/`E9` field of the node reaching an FDE start, the

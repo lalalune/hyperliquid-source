@@ -67,7 +67,9 @@ not a recovered #115 build setting. The earlier
 dropped. No normalization, padding edits or operand placement. Helper bodies,
 LSDA contents and allocator semantics are outside this comparison; the
 helper identities rest on the call destinations only. The three rows are in
-candidate.json (a registry shard). RE-001-node115-copy-followup no longer lists
+candidate.json (a registry shard; two of them now use the placed bytes of
+RE-010-i3924-action-dispatch-relocations-wave2). replay.py writes and checks its
+own rows, before placement, in generated-candidate.json. RE-001-node115-copy-followup no longer lists
 0x560d850 as rejected.
 
 ## Evidence

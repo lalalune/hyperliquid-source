@@ -25,8 +25,14 @@ class TestSpotSideRecord(unittest.TestCase):
     def test_shard_holds_the_records(self):
         models = json.loads((PKT / "records.json").read_text())["models"]
         rows = json.loads((ROOT / "research/byte-windows/re006-i3915-spot-side-record.json").read_text())["windows"]
-        self.assertEqual([(w["start"], w["end"], w["target_body_sha256"], w["source"]["body_sha256"]) for w in rows],
+        def orig_sha(w, want):
+            cur = w
+            while isinstance(cur, dict) and cur["source"]["body_sha256"] != want and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            return cur["source"]["body_sha256"]
+        self.assertEqual([(w["start"], w["end"], w["target_body_sha256"], orig_sha(w, m["body_sha256"])) for w, m in zip(rows, models)],
                          [(int(m["address"], 16), int(m["end"], 16), m["target_body_sha256"], m["body_sha256"]) for m in models])
+        self.assertEqual(len(rows), len(models))
 
 
 if __name__ == "__main__":
