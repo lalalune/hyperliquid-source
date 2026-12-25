@@ -21,6 +21,7 @@ class ReplyConversion(unittest.TestCase):
         window, = [w for w in windows if w["start"] < 0x2B92721 and w["end"] > 0x2B92590]
         row, = json.loads((PACKET / "records.json").read_bytes())["records"]
         self.assertEqual(window["id"], row["id"])
-        self.assertEqual(window["source"]["body_sha256"], row["source_body_sha256"])
-        self.assertEqual(window["relocations"], dict(path=str(PACKET.relative_to(ROOT) / "records.json"),
-                                                     pointer=["records", 0, "relocations"]))
+        cand = window.get("prior_candidate", window)
+        self.assertEqual(cand["source"]["body_sha256"], row["source_body_sha256"])
+        self.assertEqual(cand["relocations"], dict(path=str(PACKET.relative_to(ROOT) / "records.json"),
+                                                   pointer=["records", 0, "relocations"]))

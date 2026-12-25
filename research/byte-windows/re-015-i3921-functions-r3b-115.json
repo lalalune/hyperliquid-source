@@ -1,113 +1,193 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-info-api-i3921-r3-2b807f0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 45615088,
-   "end": 45616759,
-   "label": "abstraction mode and vault, agent and class facts of one user (0x2b807f0)",
-   "target_body_sha256": "6d88d8c8ba2390a67f6d9a333f4e2ce2037d3c41daabdb3d58f769e76486a92d",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1671,
-    "body_sha256": "0f61f7785bcd3f145e3a912acb98f231ce46e454cee8866e25eaf84053ab7a16"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r3-2b91f90",
-   "component": "info-api",
-   "target": "node115",
-   "start": 45686672,
-   "end": 45688194,
-   "label": "clearinghouse state of one user on one venue (0x2b91f90)",
-   "target_body_sha256": "050c626385c66a7f015603a503b2efc3ae8930dc704066247ab1d883c0dd5956",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 1671,
-    "length": 1522,
-    "body_sha256": "763d9ac50e974fa574f3569643073b4c22000f27edc135c9fc57795e4417928f"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r3-2f063f0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 49308656,
-   "end": 49310498,
-   "label": "liquidation price of one position over the margin tiers (0x2f063f0)",
-   "target_body_sha256": "50233ee3830cb90b0f76e54c7cf42126a433c7d336db2ad929e9565b5bc88247",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 3193,
-    "length": 1842,
-    "body_sha256": "85bce31b9d34c81f79f6a59f48923b9ad139ea05f8a02126271a01ed687890b0"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-    "pointer": [
-     "models",
-     2,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r3-420db30",
-   "component": "info-api",
-   "target": "node115",
-   "start": 69262128,
-   "end": 69262984,
-   "label": "address of the deployer whose venue has a name and is past the pending state (0x420db30)",
-   "target_body_sha256": "aee78c5f947723105b8eeb6f62323923ea1200440265dcb9f8887bca70bc4b96",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 5035,
-    "length": 856,
-    "body_sha256": "06ef525aec597ea9b656d3bbf0799b80afad6f0d46fa5c7f7541391b17762b3e"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
-    "pointer": [
-     "models",
-     3,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-r3-2b807f0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 45615088,
+      "end": 45616759,
+      "label": "abstraction mode and vault, agent and class facts of one user (0x2b807f0)",
+      "target_body_sha256": "6d88d8c8ba2390a67f6d9a333f4e2ce2037d3c41daabdb3d58f769e76486a92d",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 247020,
+        "length": 1671,
+        "body_sha256": "6d88d8c8ba2390a67f6d9a333f4e2ce2037d3c41daabdb3d58f769e76486a92d"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-2b807f0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 45615088,
+        "end": 45616759,
+        "label": "abstraction mode and vault, agent and class facts of one user (0x2b807f0)",
+        "target_body_sha256": "6d88d8c8ba2390a67f6d9a333f4e2ce2037d3c41daabdb3d58f769e76486a92d",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1671,
+          "body_sha256": "0f61f7785bcd3f145e3a912acb98f231ce46e454cee8866e25eaf84053ab7a16"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r3-2b91f90",
+      "component": "info-api",
+      "target": "node115",
+      "start": 45686672,
+      "end": 45688194,
+      "label": "clearinghouse state of one user on one venue (0x2b91f90)",
+      "target_body_sha256": "050c626385c66a7f015603a503b2efc3ae8930dc704066247ab1d883c0dd5956",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 249170,
+        "length": 1522,
+        "body_sha256": "050c626385c66a7f015603a503b2efc3ae8930dc704066247ab1d883c0dd5956"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-2b91f90",
+        "component": "info-api",
+        "target": "node115",
+        "start": 45686672,
+        "end": 45688194,
+        "label": "clearinghouse state of one user on one venue (0x2b91f90)",
+        "target_body_sha256": "050c626385c66a7f015603a503b2efc3ae8930dc704066247ab1d883c0dd5956",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1671,
+          "length": 1522,
+          "body_sha256": "763d9ac50e974fa574f3569643073b4c22000f27edc135c9fc57795e4417928f"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r3-2f063f0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 49308656,
+      "end": 49310498,
+      "label": "liquidation price of one position over the margin tiers (0x2f063f0)",
+      "target_body_sha256": "50233ee3830cb90b0f76e54c7cf42126a433c7d336db2ad929e9565b5bc88247",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 346493,
+        "length": 1842,
+        "body_sha256": "50233ee3830cb90b0f76e54c7cf42126a433c7d336db2ad929e9565b5bc88247"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-2f063f0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 49308656,
+        "end": 49310498,
+        "label": "liquidation price of one position over the margin tiers (0x2f063f0)",
+        "target_body_sha256": "50233ee3830cb90b0f76e54c7cf42126a433c7d336db2ad929e9565b5bc88247",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 3193,
+          "length": 1842,
+          "body_sha256": "85bce31b9d34c81f79f6a59f48923b9ad139ea05f8a02126271a01ed687890b0"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r3-420db30",
+      "component": "info-api",
+      "target": "node115",
+      "start": 69262128,
+      "end": 69262984,
+      "label": "address of the deployer whose venue has a name and is past the pending state (0x420db30)",
+      "target_body_sha256": "aee78c5f947723105b8eeb6f62323923ea1200440265dcb9f8887bca70bc4b96",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 360480,
+        "length": 856,
+        "body_sha256": "aee78c5f947723105b8eeb6f62323923ea1200440265dcb9f8887bca70bc4b96"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-420db30",
+        "component": "info-api",
+        "target": "node115",
+        "start": 69262128,
+        "end": 69262984,
+        "label": "address of the deployer whose venue has a name and is past the pending state (0x420db30)",
+        "target_body_sha256": "aee78c5f947723105b8eeb6f62323923ea1200440265dcb9f8887bca70bc4b96",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 5035,
+          "length": 856,
+          "body_sha256": "06ef525aec597ea9b656d3bbf0799b80afad6f0d46fa5c7f7541391b17762b3e"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3b-115/records.json",
+          "pointer": [
+            "models",
+            3,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

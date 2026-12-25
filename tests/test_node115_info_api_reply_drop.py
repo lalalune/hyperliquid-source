@@ -25,7 +25,8 @@ class InfoApiReplyDropTest(unittest.TestCase):
         w, r = windows[0], doc["records"][0]
         self.assertEqual((w["start"], w["end"]), (0x2DDFA00, 0x2DDFA98))
         self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
-        self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+        cand = w.get("prior_candidate", w)
+        self.assertEqual(cand["source"]["body_sha256"], r["source_body_sha256"])
         self.assertEqual(w["component"], "info-api")
         self.assertIn("not reconciled", w["label"])
 
