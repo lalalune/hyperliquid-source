@@ -266,6 +266,7 @@ class Emu:
             raise EmuError('alu %s' % op)
         total &= mask
         self.zf = total == 0
+        self.pf = bin(total & 0xFF).count("1") % 2 == 0  # PF: even parity of low byte
         return total
 
     def call(self, target, ret):
