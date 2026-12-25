@@ -25,8 +25,8 @@ class Ledger(unittest.TestCase):
 
     def test_totals(self):
         table = rows()
-        self.assertEqual(len({r['start'] for r in table}), 246)
-        self.assertEqual(sum(int(r['bytes']) for r in table), 149919)
+        self.assertEqual(len({r['start'] for r in table}), 238)
+        self.assertEqual(sum(int(r['bytes']) for r in table), 148917)
         self.assertEqual({r['code'] for r in table}, {'raw'})
         self.assertFalse([r['start'] for r in table if r['unwind'] == 'open'])
         self.assertEqual(len((PACKET / 'unregistered.txt').read_text().split()), 1)

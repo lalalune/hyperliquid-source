@@ -21,6 +21,8 @@ use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::sub_accounts;
 use exchange::action_dispatch::vault::{self, FeeRoutes};
 use exchange::action_dispatch::withdraw::FeeShares;
+use exchange::clock::ExchangeTime;
+use exchange::halt_market::HaltedMarket;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_fill_margin::PerpFill;
 use exchange::perp_order_ids::PerpInsertion;
@@ -399,6 +401,24 @@ impl DerefMut for Venue {
 }
 
 impl Venue {
+    /// `0x2bee760` for a market of the main DEX: its orders are cancelled, and
+    /// its positions trade with the zero address at the mark price.
+    pub fn halt_market(&mut self, asset: u32, now: ExchangeTime) -> Result<(), String> {
+        let Self { ex, live, .. } = self;
+        let mut halted = Ok(HaltedMarket::default());
+        let close = |ex: &mut Exchange, asset| ex.close_halted_market(asset, now, &mut NoopOverflowSink, |_| {});
+        ex.halt_market(PerpAsset(asset.into()), now, close, |_, _, records| halted = records)
+            .map_err(|error| format!("halt: {error:?}"))?;
+        for (fill, applied) in &halted.map_err(|error| format!("halt: {error:?}"))?.fills {
+            ex.credit_perp_fill(&mut live.accounts, fill, applied, &mut NoopOverflowSink)
+                .map_err(|error| format!("perpetual fee credit: {error:?}"))?;
+            for side in 0..2 {
+                live.record(ex, fill, side)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Share a fee that was debited (`0x4482950`).
     pub fn pay_fee(&mut self, fee: u64, epoch: Option<&EpochSnapshot>) -> Result<(), String> {
         self.share_fee(FeeShares::split(fee, epoch).ok_or("a fee out of range")?)
@@ -484,7 +504,7 @@ impl Live {
         for (fill, settled) in &execution.sweep.fills {
             // 0x44896f0 updates both volumes and distributes the scaled
             // referral payment before the next order can quote a fee.
-            ex.credit_perp_fill(&mut self.accounts, fill, settled, &mut NoopOverflowSink)
+            ex.credit_perp_fill(&mut self.accounts, fill, &settled.applied, &mut NoopOverflowSink)
                 .map_err(|error| format!("perpetual fee credit: {error:?}"))?;
             for side in 0..2 {
                 self.record(ex, fill, side)?;

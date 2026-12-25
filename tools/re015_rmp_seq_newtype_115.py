@@ -735,13 +735,20 @@ class Machine:
                 res = self.flags_sub(0, a, size)
                 self.cf = a != 0
                 self.put(f["rm"], size, res, f, va)
-            elif kind == 4:
-                if size != 64:
-                    fail("unsupported mul width")
-                prod = self.regs[0] * a
-                self.regs[0], self.regs[2] = prod & M64, prod >> 64
-                self.cf = self.regs[2] != 0
-                self.of = self.cf  # unsigned mul: OF == CF; mul defines OF as CF
+            elif kind in (4, 5):  # mul/imul r/m: rdx:rax = rax * r/m at 16/32/64-bit
+                mask = (1 << size) - 1
+                x, y = self.regs[0] & mask, a
+                if kind == 5:  # imul: sign-extend both operands first
+                    x -= (x >> (size - 1)) << size
+                    y -= (y >> (size - 1)) << size
+                prod = x * y
+                self.set_reg(0, size, prod, f)
+                self.set_reg(2, size, prod >> size, f)
+                if kind == 4:
+                    self.cf = self.of = prod >> size != 0
+                else:  # CF/OF set iff the upper half is not the sign extension of the low half
+                    low = prod & mask
+                    self.cf = self.of = prod != low - ((low >> (size - 1)) << size)
             elif kind == 6:  # unsigned div of rdx:rax (or edx:eax) by r/m
                 if a == 0:
                     fail(f"divide by zero at {va:#x}")
@@ -752,6 +759,21 @@ class Machine:
                     fail(f"divide overflow at {va:#x}")
                 self.set_reg(0, size, q, f)
                 self.set_reg(2, size, r, f)
+                self.cf = self.of = None
+            elif kind == 7:  # idiv r/m: signed rdx:rax / r/m, truncating toward zero
+                if a == 0:
+                    fail(f"divide by zero at {va:#x}")
+                mask = (1 << size) - 1
+                num = ((self.regs[2] & mask) << size) | (self.regs[0] & mask)
+                num -= (num >> (2 * size - 1)) << (2 * size)
+                den = a - ((a >> (size - 1)) << size)
+                q = abs(num) // abs(den)
+                if (num < 0) != (den < 0):
+                    q = -q
+                if not (-(1 << (size - 1)) <= q < (1 << (size - 1))):
+                    fail(f"divide overflow at {va:#x}")
+                self.set_reg(0, size, q, f)
+                self.set_reg(2, size, num - q * den, f)
                 self.cf = self.of = None
             else:
                 fail(f"unsupported f7 form at {va:#x}")
@@ -936,15 +958,14 @@ class Machine:
             res = (a & -a).bit_length() - 1 if a else size
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
-        elif op == 0x0fef:
+        elif op == 0x0fef:  # pxor xmm, xmm/m128 (no alignment requirement on m128)
             rm = f["rm"]
-            if rm[0] != "r":
-                fail("pxor with a memory operand")
-            self.xmm[f["reg"]] ^= self.xmm[rm[1]]
-        elif op == 0x0f6e:
-            if not f["p66"] or f["rex"] & 8:
+            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            self.xmm[f["reg"]] ^= b
+        elif op == 0x0f6e:  # movd xmm, r/m32; with REX.W movq xmm, r/m64 (upper half zeroed)
+            if not f["p66"]:
                 fail(f"unsupported 0f6e form at {va:#x}")
-            self.xmm[f["reg"]] = self.get(f["rm"], 32, f, va)
+            self.xmm[f["reg"]] = self.get(f["rm"], 64 if f["rex"] & 8 else 32, f, va)
         elif op in (0x0f60, 0x0f76, 0x0ffb, 0x0f70, 0x0fc6):
             if not (f["p66"] or (op == 0x0f70 and f["f2"])):
                 fail(f"unsupported SSE form {op:#x} at {va:#x}")

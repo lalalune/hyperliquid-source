@@ -1,6 +1,6 @@
 # RE-011: caller- and data-backed function inventory of bridge in node #115
 
-**The count here is replaced** by [RE-011 bridge binary inventory](../RE-011-i3917-bridge-binary-inventory/README.md) (436
+**The count here is replaced** by [RE-011 bridge binary inventory](../RE-011-i3917-bridge-binary-inventory/README.md) (424
 functions). This packet counts what is registered under bridge, so it cannot show a function that nobody registered.
 
 - Component: `bridge` (issue #3917). The identity gate stays false.
@@ -39,14 +39,18 @@ verdict, and [summary.json](summary.json) holds the totals.
 
 ## Result
 
-| Set | Functions | Bytes | Compared (catalogue) |
+| Set | Functions | Bytes | Compared (registered bodies) |
 | --- | ---: | ---: | ---: |
-| A registered | 370 | 403,816 | 370 (135 raw-equal), 403,816 B |
-| **Counted** | **370** | **403,816** | **370** |
+| A registered | 386 | 481,470 | 386 (385 raw-equal), 481,470 B |
+| **Counted** | **386** | **481,470** | **386** |
 | open, only bridge callers | 0 | 0 | not counted |
 
-`total_function_windows` for bridge is 370: 135 raw-equal, 235 equal only outside relocation
-fields, 0 differing and 0 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+386 functions are registered under bridge without a library tag: 385 are raw-equal and `0x47daad0` is equal only outside its fields
+([the closing packet](../RE-011-i3917-bridge-identity-closure/README.md) says why). Rerun of 2026-12-25 after the relocation fields were filled and after the
+owner moves of `bc4b651261`. inventory.py now compares the registered bodies with #115 itself, because
+the committed catalogue can be older. The count in progress.json is that of the binary inventory, 424.
+
+The run before, on main `10aff042f7` after a catalogue run (#3929), gave 135 raw-equal and 235 equal only outside relocation fields:
 the previous count was 371. New counted rows: `0x36879a0`. No longer counted: `0x14ceb60`, `0x4de2150`,
 because they are now registered to another component or as a dependency, or are no longer reached only from counted rows.
 
@@ -55,8 +59,7 @@ The earlier runs, newest first. The previous count was 371. `raw_equal_bodies` 1
 `0x514ef40`, a tree step with the latency test of consensus inlined
 ([call targets](../RE-011-i3917-bridge-call-targets/README.md)).
 
-The compared counts read `research/catalogue/byte-coverage.json` after a local `make catalogue` on the commit in
-[offline.log](offline.log); the committed catalogue is regenerated on main by the central job.
+The commit of the last run is in [offline.log](offline.log).
 
 ## Checks that do not use the rules
 
@@ -67,11 +70,10 @@ moved by 4 bytes, and a row called C that has a Location or a caller outside the
 
 [checks.py](checks.py) uses the registry and earlier packets:
 
-- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 227 are A
-  here, 71 are registered under bridge with a dependency tag and 63 under other components. 4 are not counted; owners.tsv
-  leads or proves three of them elsewhere, and `0x36879a0` (2,943 B) is a bridge lead there that no rule here admits.
+- The 365 rows of [RE-011 bridge mapped inventory](../RE-011-node115-bridge-mapped-inventory/README.md): 192 are A
+  here. [offline.log](offline.log) lists where the others are registered now; most of those left with the owner moves of `bc4b651261`.
 - Every open function of issue #3917, and where it is now.
-- 67 A windows (43,934 B) have another owner in owners.tsv, mostly library copies that it gives to the crate or sysroot
+- 122 A windows (122,483 B) have another owner in owners.tsv, mostly library copies that it gives to the crate or sysroot
   by its Location, copy or drop-slot rule, the rest leads. They stay counted, as in RE-004.
 
 ## Owner fix made with this packet

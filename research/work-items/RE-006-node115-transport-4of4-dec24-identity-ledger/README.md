@@ -12,11 +12,11 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 
 | Pillar | Result |
 | --- | --- |
-| Functions | 246, 149,919 bytes; each is one complete FDE |
-| Code | all 246 registered bodies equal #115 in every byte; the last five were filled by commit d11e877685 |
-| Unwind | 246 of 246 records called equal by an unwind packet, digest recomputed here from #115 |
-| Direct branches out | 940, each to an FDE start or the PLT |
-| Data references | 915, of which 913 are inside a registered data window; **1 address has none** |
+| Functions | 238, 148,917 bytes; each is one complete FDE |
+| Code | all 238 registered bodies equal #115 in every byte; the last five were filled by commit d11e877685 |
+| Unwind | 238 of 238 records called equal by an unwind packet, digest recomputed here from #115 |
+| Direct branches out | 907, each to an FDE start or the PLT |
+| Data references | 909, of which 907 are inside a registered data window; **1 address has none** |
 
 ## What stays open
 
@@ -26,15 +26,14 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
   read-fields waves [1](../RE-006-node115-transport-4of4-dec24-read-fields-wave1/README.md) and
   [2](../RE-006-node115-transport-4of4-dec24-read-fields-wave2/README.md) are the blind part. **295 fields are still only read**; the last two also
   have 46 fields where the blind value was wrong.
-- **Owners.** 0x1505980 and 0x17409d0 are called only by foundation windows, 0x50df4c0 only by state writers of other
-  components. They are transport as copies of a transport function. If they moved, the 246 would become smaller.
+- **How a body was built.** The ledger compares bytes, not builds. 16 of the 238 bodies come from an edited library, an added
+  compiler pass or a library release that #115 contradicts; [the identity closure](../RE-012-i3911-transport-identity-closure/README.md) names them.
 - **Data.** [unregistered.txt](unregistered.txt) lists 0x64c6ef8, the vtable of tokio's parker. It holds only pointers, so no data
   window can cover it; [data wave 8](../RE-006-node115-transport-4of4-dec24-data-wave8/README.md) rebuilds it and compares its entries.
-- **Denominator.** This ledger lists the 246 functions registered to transport without a library tag. The
-  [list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) replaced the older count of 245 in
-  `research/progress.json` and has 248. The difference is two rows whose registry owner or tag it proposes to correct. Both are
-  complete as well: 0x2b698f0 (tagged `vendored-crates`) and 0x480c6f0 (foundation) are raw-equal in the registry, their unwind records are equal in
-  [unwind wave 6](../RE-006-node115-transport-4of4-dec24-unwind-wave6/README.md), and the seven data addresses that they name are in registered windows.
+- **Denominator.** 238 is also the count of the [list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) and of
+  `research/progress.json`. This table had 246 rows until the owner moves of commit bc4b651261 (2026-12-25): ten file reader and writer
+  closures left transport (0x15041b0, 0x1504280, 0x1505980, 0x17409d0, 0x26a4020, 0x26a40c0, 0x26a4140, 0x422eac0, 0x422ecc0, 0x50df4c0),
+  and 0x2b698f0 and 0x480c6f0, whose tag and owner were wrong, joined it.
 - The ledger checks where a direct branch goes, not that the function there is the right one. Indirect calls are not
   followed.
 

@@ -32,6 +32,7 @@ use crate::perp_deploy::{Deployment, network};
 use crate::perp_ledger::PerpLedger;
 use crate::quote_tokens::QuoteTokenState;
 use crate::spot_send::TokenIds;
+use crate::trades::Venue;
 use crate::user_vaults::Vaults;
 
 mod outcomes;
@@ -107,6 +108,9 @@ pub(crate) struct Targets<'a> {
     pub vaults: &'a Vaults,
     pub native: Option<usize>,
     pub chain: ChainName,
+    pub venue: &'a mut Venue,
+    /// Whether there are orders that do not name their market.
+    pub unnamed_orders: bool,
     pub now: ExchangeTime,
 }
 
@@ -320,7 +324,15 @@ impl Targets<'_> {
                 }
                 Ok(Ok(()))
             }
-            VoteKey::D(coin) => deployment?.halt_by_vote(text(coin), self.perps, self.now),
+            VoteKey::D(coin) => match deployment?.halt_by_vote(text(coin), self.perps, self.now)? {
+                Err(tag) => Ok(Err(tag)),
+                Ok(None) => Ok(Ok(())),
+                // #115 also cancels the TWAP and trigger orders of the market.
+                Ok(Some(_)) if self.unnamed_orders => {
+                    Err("a halt with TWAP or trigger orders, whose market is not stored, is not implemented".into())
+                }
+                Ok(Some(asset)) => self.venue.halt_market(asset, self.now).map(Ok),
+            },
             VoteKey::P(dex, on) => deployment?.disable_by_vote(text(dex), *on, self.now),
             VoteKey::G(coin, lift) => deployment?.fee_mode_by_vote(text(coin), *lift, self.perps),
             // `+0x338`, the names that the registration at `0x3c48b40` keeps for a deployer.

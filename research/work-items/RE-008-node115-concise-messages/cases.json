@@ -1,0 +1,56 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "Short forms of the consensus messages",
+  "issues": "#3926",
+  "notes": "The three functions make the short form of a consensus message: `0x57e7f20` for received messages, `0x57e82e0` for sent ones, `0x4e2bbb0` for a block in either. Names in the harness are descriptive, not recovered.\n\nWhat the node code shows:\n\n- **Block** (`0x4e2bbb0`, 0x130 bytes to 0xf8 bytes). It keeps the proposer, the time, the batch hashes by reference, the block hash and `parent round + 1`, which saturates at `u64::MAX`. The certificate is the parent's own QC. For a TC parent it is the extra QC if there is one, else the TC's high QC. The signers are reduced to addresses. A TC parent also gives the TC projection of `0x4e2a3c0`, inlined here.\n- **Received messages** (`0x57e7f20`). A transaction becomes its keccak-256 hash. A response keeps the request, the number of rows and the hash of the last row. Vote, beat and ack are kept by reference.\n- **Sent messages** (`0x57e82e0`). As above, but vote and ack also carry a copy of the validator address. A block with its batches becomes the batch hashes, the block's round and time, the length of its encoding and the sum of `32 + length` over its transactions. That sum saturates at `u64::MAX`.\n- The bundle is encoded only to learn its length. An encoding error is dropped and counts as length 0. The time of the encoding is measured and not used.\n\nLimits: `encode`, the signed-payload hash and `check` are stand-ins. The sorted map keeps up to 64 rows in the ring, as 0x4dbffc0 does (`cmp rdx, 0x40; jbe`), but its body here is not that function. Only the call sites are compared, and each is bound to a node address by that call site. In `0x57e82e0` the encoder is bound to `0x5822c50`; its element type is not established by this packet. `limited`, `others`, `discard_errors` and `keep` exist only to keep functions out of line. The source forms that gave equal code (`overflowing_add` in the sum, the validator read through a second match on the message) are one possible spelling, not a recovered one."
+ },
+ "bindings": {
+  "^_ZN5types9digest_of17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e8d40",
+  "^_ZN111_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter_nested\\.\\.SpecFromIterNested\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5acc370",
+  "^_ZN98_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$alloc\\.\\.vec\\.\\.spec_from_iter\\.\\.SpecFromIter\\$LT\\$T\\$C\\$I\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5ba6950",
+  "^_ZN5types6l1_map5build17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4dbffc0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cda910",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdad40",
+  "^_ZN5types5Block7concise17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e2bbb0",
+  "^_ZN5types2Tc7concise17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e2a3c0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN6server5codec6encode17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5822c50",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN4core3ptr42drop_in_place\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e1970",
+  "^_ZN4core3ptr47drop_in_place\\$LT\\$server\\.\\.codec\\.\\.EncodeError\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x57e1e70",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x4e2bbb0",
+   "build": "main",
+   "symbol": "^_ZN5types5Block7concise17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "types::Block::concise [probe names]"
+  },
+  {
+   "address": "0x57e7f20",
+   "build": "main",
+   "symbol": "^_ZN6server7message5InMsg7concise17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "server::message::InMsg::concise [probe names]"
+  },
+  {
+   "address": "0x57e82e0",
+   "build": "main",
+   "symbol": "^_ZN6server7message6OutMsg7concise17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "server::message::OutMsg::concise [probe names]"
+  }
+ ]
+}

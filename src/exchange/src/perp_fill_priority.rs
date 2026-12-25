@@ -152,7 +152,7 @@ impl Exchange {
                     let result = match &outcome {
                         PerpInsertion::Ready(execution) => {
                             for (fill, settled) in &execution.sweep.fills {
-                                ex.credit_perp_fill(gate.accounts, fill, settled, sink)?;
+                                ex.credit_perp_fill(gate.accounts, fill, &settled.applied, sink)?;
                             }
                             for removal in &execution.removals {
                                 maker_builders.remove(&removal.order.oid);

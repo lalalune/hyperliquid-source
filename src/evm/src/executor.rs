@@ -676,6 +676,8 @@ impl<'s> BlockExecutor<'s> {
             },
             origin: tx.caller,
             gas_price: effective_price,
+            blob_hashes: Vec::new(),
+            time_limit: None,
         };
 
         let (changes, receipt_parts) = {

@@ -1,0 +1,11 @@
+type	how	keys	starts
+SubAccount	read	master name sub_account_user	0x180f510 0x2f94620 0x47e6e30
+SubAccountTracker	read	user_to_sub_accounts sub_account_to_master	0x1828160 0x2fadfe0 0x4801510
+Vault	read	vault_user leader name description relationship allow_deposits leader_commission always_close_on_withdraw lockup_duration	0x285fdf0 0x443ddc0 0x4d60650
+UserState (4 elements)	read	vault_entry_time ownership net_ledger_chang last_deposit_time	0x18030a0 0x2f87570 0x47da3b0
+SubAccount	written	n s m	0x274bc70 0x274bfc0 0x274c270 0x366b500 0x366b850 0x366b9f0 0x4d6df50 0x4d6e0f0 0x4d6e440
+Ownership	written	f b	0x28ba5b0 0x44a6f30 0x4d7f170
+UserState (4 elements)	written	o n v l	0x28ba7f0 0x28baab0 0x28baef0 0x44a7170 0x44a7470 0x44a7740 0x4d7f3b0 0x4d7f660 0x4d7f960
+UserState (4 elements)	written	UserState ownership net_ledger_change	0x44dbab0
+Ownership	written	Ownership fraction basis	0x44e5c60
+VoteGlobalVaultModification	written	v n d c l p	0x28bbf10 0x28bc3c0 0x28bc5f0 0x28bcb00 0x44a87c0 0x44a8c70 0x44a8f20 0x4d806b0 0x4d80bc0 0x4d80e70 0x4d81320

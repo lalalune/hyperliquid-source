@@ -71,4 +71,5 @@ registered together with the vtable that ends there. `parts` in the records keep
     python3 -B $p/verify.py --rebuild       # 14 builds
     python3 -m unittest tests/test_transport_named_data_115.py
 
-[offline.log](offline.log) is the output of the first command.
+[offline.log](offline.log) is the output of the first two commands. The rebuild ran from start to end on 2026-12-25: all 18 recorded sections
+came out equal.

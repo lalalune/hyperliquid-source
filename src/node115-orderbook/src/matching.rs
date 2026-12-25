@@ -397,6 +397,13 @@ impl Book {
         self.owners.insert(user);
     }
 
+    /// Drop the user states at book `+0xe8`, once no order is left (`0x58f4bf8`).
+    /// The queues of reduce-only orders are part of them.
+    pub fn forget_owners(&mut self) {
+        self.owners.clear();
+        self.reduce_only_orders.clear();
+    }
+
     /// Whether `user` has an entry in the user states at book `+0xe8`.
     pub fn has_owner(&self, user: &UserAddress) -> bool {
         self.owners.contains(user)

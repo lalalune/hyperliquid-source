@@ -1,5 +1,6 @@
 start	role	owner	dependency	registered_component	registered_dependency
 0x1531e30	library	foundation	rust-core	foundation	rust-core
+0x15880c0	first-party	node-runtime	-	foundation	-
 0x1696780	glue	storage	rust-core	storage	-
 0x231f240	vendored	action-dispatch	vendored-crates	action-dispatch	vendored-crates
 0x2321f50	library	action-dispatch	rust-alloc	foundation	rust-alloc
@@ -17,15 +18,18 @@ start	role	owner	dependency	registered_component	registered_dependency
 0x2a47db0	first-party	info-api	-	info-api	-
 0x2a4dc20	first-party	evm-rpc	-	info-api	-
 0x2a4ea20	first-party	info-api	-	info-api	-
+0x2a50320	first-party	info-api	-	info-api	-
 0x2a50930	first-party	info-api	-	node-runtime	-
 0x2a998b0	glue	consensus	rust-core	node-runtime	rust-core
 0x2a9e0f0	glue	node-runtime	rust-core	node-runtime	-
 0x2a9fca0	glue	node-runtime	rust-core	node-runtime	-
+0x3593650	library	foundation	rust-alloc	foundation	rust-alloc
 0x3cec4e0	first-party	foundation	-	staking	-
 0x3d3a500	library	dex-registry	rust-core	foundation	rust-alloc
 0x3d71a60	library	abci	rust-alloc	abci	rust-alloc
 0x3dc21d0	library	risk	rust-alloc	foundation	rust-alloc
 0x3dd3990	library	foundation	rust-alloc	foundation	rust-alloc
+0x4351a50	first-party	l1-shared	-	l1-shared	-
 0x469eb80	first-party	risk	-	exchange	-
 0x4fc1c60	first-party	node-runtime	-	node-runtime	-
 0x4fc2970	first-party	consensus	-	consensus	-
@@ -43,6 +47,7 @@ start	role	owner	dependency	registered_component	registered_dependency
 0x5a3ede0	glue	node-runtime	rust-core	consensus	rust-core
 0x5a579d0	glue	node-runtime	rust-core	node-runtime	rust-core
 0x5a5c3f0	glue	node-runtime	rust-core	foundation	rust-core
+0x5a5c610	glue	node-runtime	rust-core	foundation	rust-core
 0x5a8ec60	library	node-runtime	rust-alloc	foundation	rust-alloc
 0x5b49490	library	action-wire	rust-alloc	action-wire	-
 0x5b58140	first-party	action-wire	-	action-wire	-

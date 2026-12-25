@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Decide for every candidate function of node #115 whether it belongs to vaults. See README.md.
 
-  inventory.py --write    inventory.tsv, open.tsv, moves.tsv and summary.json, with owner and compare state read from the registry
+  inventory.py --write    inventory.tsv, open.tsv, weak.tsv, moves.tsv and summary.json, with owner and compare state read from the registry
   inventory.py --check    decide again from the binary and compare; checks and corruption controls
 
-The binary is read as data and never run. The registry gives only the owner on main and the compare state. New code, MIT.
+The rules (R1 to R7) are those of RE-001-node115-ownership-rules. A weak row never changes an owner. The binary is read as data and never run.
+The registry gives only the owner on main and the compare state. New code, MIT.
 """
 import collections, csv, json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+ROOT = next(p for p in HERE.parents if (p / 'AGENTS.md').is_file())
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
-import features, rules  # noqa: E402,E401
+import bodykeys, features, rules  # noqa: E402,E401
 from spec import SPEC  # noqa: E402
 features.scan.CACHE = ROOT / 'work/vaults-binary-inventory/scan.pkl'
 
@@ -28,10 +29,14 @@ KEYS = [  # field or variant names that occur together only for one type of the 
 FIELDS = set('name description vault_user leader user_states create_time leader_commission is_closed relationship lockup_duration allow_deposits s n m f b o v l '
              'user_to_sub_accounts sub_account_to_master'.split())
 OWNERSHIP = 'ownershi'  # first eight bytes of the first field name of the user state of a Vault
+STATE_FIELDS = ('vault_entry_time', 'ownership', 'net_ledger_change', 'last_deposit_time')
 TAGGED = re.compile(r'(?:adjacently|internally) tagged enum (\w+)')
 LIMIT = 600
-COLUMNS = 'start end bytes decision evidence found_by paths users owner_on_main compare_state label_on_main'.split()
-KEY = COLUMNS[:8]
+VOTE = 'VoteGlobalVaultModification'  # action-wire: type-owners.tsv of RE-001-node115-function-owners, basis `holder` (read only inside VoteGlobalAction)
+CORE_CRATES = 'foundation/vendored-crates'
+PEER = {'transport', 'bridge', 'fees', 'action-wire'}  # another session owns these; no move to or from them without its yes
+COLUMNS = 'start end bytes decision rule strength evidence found_by paths users owner_on_main compare_state label_on_main'.split()
+KEY = COLUMNS[:10]
 
 
 def read(name):
@@ -44,8 +49,13 @@ def hand():
     for r in read('decisions.tsv'):
         for a in r['starts'].split():
             assert int(a, 16) not in out, a
-            out[int(a, 16)] = (r['decision'], r['paths'], r['reason'])
+            out[int(a, 16)] = (r['decision'], r['paths'], r['rule'], r['strength'], r['reason'])
     return out
+
+
+def key_rows():
+    """start -> (type, read or written, keys) from keys.tsv. The keys are looked for in the body each time (bodykeys.py)."""
+    return {int(a, 16): (r['type'], r['how'], r['keys'].split()) for r in read('keys.tsv') for a in r['starts'].split()}
 
 
 class Decider:
@@ -69,6 +79,10 @@ class Decider:
                         self.expects[u].add(a)
         self.state_text = {e for u in self.state for x in {u} | b.callees[u] for e in self.expects.get(x, ()) if 'UserState' in self.type_of[e]}
         self.kind = {}
+        self.keyed = key_rows()
+        for a, (t, how, keys) in self.keyed.items():
+            if not bodykeys.holds(b, a, how, keys):
+                raise SystemExit('%#x: keys.tsv says that %s are %s; the body does not show it' % (a, ' '.join(keys), how))
         # Serializers of vaults: they name the component by field names, and hold no derive text (only readers do).
         self.writers = {a for a in b.starts if self.own(a).startswith('uses the names of Vault: ') or self.own(a).startswith('uses the names of SubAccountTracker: ')}
 
@@ -103,6 +117,9 @@ class Decider:
             return 'names ' + ' '.join(sorted(types)) if types <= TYPES else ''
         if files:
             return 'every Location is in ' + ' '.join(sorted(files)) if all(f.startswith(FILES) for f in files) else ''
+        if a in self.keyed and self.keyed[a][0] != VOTE:
+            t, how, keys = self.keyed[a]
+            return '%s the keys of %s: %s' % ('compares its input with' if how == 'read' else 'writes', t, ' '.join(keys))
         if a in self.anchors:
             return 'anchor: ' + self.anchors[a]['what it does'] + ' (' + self.anchors[a]['packet that shows it'] + ')'
         expected = set().union(*(self.type_of[e] for e in self.expects[a])) if a in self.expects else set()
@@ -113,17 +130,26 @@ class Decider:
                 return 'visitor code with the expecting text of the user state of a Vault'
         names = set(self.b.names[a])
         for t, keys in KEYS:
-            if keys <= names:
+            # One-letter names are common: the serializer of a whole action enum holds D and U among dozens of others.
+            if keys <= names and (t != 'VaultSpotMode' or len(names) <= 10):
                 return 'uses the names of %s: %s' % (t, ' '.join(sorted(keys)))
-        if names == {OWNERSHIP}:
+        if OWNERSHIP in names and all(any(n in f for f in STATE_FIELDS) for n in names):
             return 'field reader of the user state of a Vault (key ownership)'
         return ''
+
+    def basis(self, a):
+        """Rule and strength of own(a)."""
+        said = self.own(a)
+        return ('R5a', 'strong') if said.startswith('every Location') else ('R4', 'strong') if said.startswith('anchor') else ('R1', 'strong')
 
     def core(self, a):
         return a not in self.hand and bool(self.own(a)) or a in self.hand and self.hand[a][0] == 'vaults' and self.hand[a][1] == 'any'
 
     def named(self, a):
-        return self.type_of[a] | self.files(a)
+        return self.type_of[a] | self.files(a) | ({VOTE} if self.vote(a) else set())
+
+    def vote(self, a):
+        return self.type_of[a] == {VOTE} or a in self.keyed and self.keyed[a][0] == VOTE
 
     def paths(self, a):
         """vaults: every path up the call graph first meets a function that names vaults. outside: none does."""
@@ -167,18 +193,19 @@ class Decider:
             found -= bad
 
     def field(self, a):
-        """The key that a serde serialize_field instance writes for a serializer of vaults, its only kind of caller. As in the bridge inventory."""
-        up, names = self.users(a), FIELDS & set(self.b.names[a])
-        return ' '.join(sorted(names)) if up and names and self.b.size[a] <= 407 and up <= self.writers else ''
+        """The one key that a serde serialize_field instance writes for a serializer of vaults, its only kind of caller. A longer key is stored in pieces."""
+        up, names = self.users(a), set(self.b.names[a])
+        keys = [f for f in FIELDS if names and all(n == f or len(n) >= 4 and n in f for n in names)]
+        return keys[0] if len(keys) == 1 and self.b.size[a] <= 407 and up and up <= self.writers else ''
 
     def population(self):
         core = {a for a in self.b.starts if self.core(a) or self.own(a)}
         proved = {a for a, v in self.hand.items() if v[0] == 'vaults'}
         mine = {a for a, (o, _) in self.owners.items() if o.split('/')[0] == 'vaults' and a in self.b.end}
-        return core | set(self.rules.why) | self.below(core | proved) | mine | set(self.hand)
+        return core | set(self.rules.why) | self.below(core | proved) | mine | set(self.hand) | set(self.keyed)
 
     def decide(self, a):
-        """-> decision, evidence, paths"""
+        """-> decision, rule, strength, evidence, paths"""
         where, named = self.paths(a)
         owner = self.owners.get(a, ('', ''))[0]
         name, _, tag = owner.partition('/')
@@ -187,34 +214,37 @@ class Decider:
         if named and where in ('outside', 'mixed'):
             ends += '; named users: ' + ' '.join(sorted(named)[:4])
         if a in self.hand:
-            decision, expected, reason = self.hand[a]
+            decision, expected, rule, strength, reason = self.hand[a]
             if expected not in ('any', where):
                 raise SystemExit('%#x: decisions.tsv says %s, the call graph says %s' % (a, expected, where))
-            return decision, reason, where
+            return decision, rule, strength, reason, where
         if self.core(a):
-            return 'vaults', self.own(a), where
+            return ('vaults', *self.basis(a), self.own(a), where)
+        if self.vote(a):
+            return 'other:action-wire', 'R1', 'strong', 'names %s or writes its keys; type-owners.tsv gives the type to action-wire, its only holder is VoteGlobalAction' % VOTE, where
         here = self.named(a)
+        library = 'library' if tag or name != 'vaults' else 'other:' + CORE_CRATES
         if self.field(a):
-            return 'vaults', 'serialize_field with the key %s written into it; only serializers of vaults call it' % self.field(a), where
+            return library, 'R2', 'strong', 'one-key field writer: it writes the key %s and hands the value on; only serializers of vaults call it' % self.field(a), where
         if tag:
-            return 'library', '%s code; ' % tag + ends, where
+            return 'library', 'R2', 'weak', '%s code; ' % tag + ends, where
         if name == 'vaults':
-            return ('vaults', ends, where) if where == 'vaults' and not here else ('undecided', ends, where)
+            return 'undecided', 'R7', 'weak', 'nothing in the body shows its owner, so it stays as on main; ' + ends + '. A type, key set or Location decides it', where
         if not name:
-            return 'undecided', 'no registered window; ' + ' '.join(sorted(here)[:4]) + '; ' + ends, where
+            return 'undecided', 'R7', 'weak', 'no registered window; ' + ' '.join(sorted(here)[:4]) + '; ' + ends, where
         why = self.rules.why.get(a, {})
         if here:
-            return 'other:' + name, 'names ' + ' '.join(sorted(here)[:4]) + '; ' + ends, where
+            return 'other:' + name, 'R7', 'weak', 'names ' + ' '.join(sorted(here)[:4]) + '; ' + ends, where
         if where == 'vaults':
-            return 'other:' + name, 'generic code of its owner that only vaults uses; it names no type, file or field of vaults', where
-        return 'other:' + name, 'names no type, file or field of vaults' + ('; it only passes the name ' + why['type-name'] if 'type-name' in why else '') + '; ' + ends, where
+            return 'other:' + name, 'R7', 'weak', 'only vaults uses it, which is a lead and no proof; it names no type, file or field of vaults', where
+        return 'other:' + name, 'R7', 'weak', 'names no type, file or field of vaults' + ('; it only passes the name ' + why['type-name'] if 'type-name' in why else '') + '; ' + ends, where
 
     def table(self):
         rows = []
         for a in sorted(self.population()):
-            decision, evidence, where = self.decide(a)
+            decision, rule, strength, evidence, where = self.decide(a)
             up = sorted(self.users(a))
-            rows.append(['%#x' % a, '%#x' % self.b.end[a], str(self.b.size[a]), decision, re.sub(r'\s+', ' ', evidence), ' '.join(sorted(self.rules.why.get(a, ()))) or
+            rows.append(['%#x' % a, '%#x' % self.b.end[a], str(self.b.size[a]), decision, rule, strength, re.sub(r'\s+', ' ', evidence), ' '.join(sorted(self.rules.why.get(a, ()))) or
                          ('registry' if self.owners.get(a, ('',))[0].startswith('vaults') else 'call graph'), where,
                          ' '.join('%#x' % x for x in up[:4]) + (' and %d more' % (len(up) - 4) if len(up) > 4 else '')])
         return rows
@@ -233,6 +263,7 @@ def registry():
 
 
 def counted(r):
+    """In the list: shown to be vaults, or registered there without anything that shows an owner (weak.tsv)."""
     return r['decision'] == 'vaults' or r['decision'] == 'undecided' and r['owner_on_main'] == 'vaults'
 
 
@@ -244,17 +275,29 @@ def group(rows, key):
     return dict(sorted(collections.Counter(r[key] or 'none' for r in rows).items()))
 
 
+def waits(r, new):
+    """The change needs the yes of the session that owns the other side."""
+    return bool({r['owner_on_main'].split('/')[0], new.split('/')[0]} & PEER)
+
+
+def mine_now(r):
+    return r['owner_on_main'] == 'vaults'
+
+
 def summarize(rows):
     count = [r for r in rows if counted(r)]
-    mine = [r for r in rows if r['owner_on_main'].split('/')[0] == 'vaults']
+    mine = [r for r in rows if mine_now(r)]
     left = [r for r in mine if not counted(r)]
-    new = [r for r in count if r['owner_on_main'].split('/')[0] != 'vaults']
+    new = [r for r in count if not mine_now(r)]
     states = collections.Counter(r['compare_state'] for r in count)
+    part = lambda x: {'functions': len(x), 'bytes': size(x)}  # noqa: E731
     return {'target_sha256': features.scan.SHA, 'functions_examined': len(rows), 'decisions': group(rows, 'decision'),
-            'owned': {'functions': len(count), 'bytes': size(count), 'states': dict(sorted(states.items())), 'undecided_among_them': [r['start'] for r in count if r['decision'] == 'undecided']},
-            'registered_under_vaults': {'functions': len(mine), 'bytes': size(mine), 'states': group(mine, 'compare_state')},
-            'registered_under_vaults_not_owned': {'functions': len(left), 'bytes': size(left), 'decisions': group(left, 'decision')},
-            'owned_but_registered_elsewhere': {'functions': len(new), 'bytes': size(new), 'owners': group(new, 'owner_on_main')},
+            'owned': part(count) | {'states': dict(sorted(states.items())), 'strength': {k: part([r for r in count if r['strength'] == k]) for k in ('strong', 'probable', 'weak')},
+                                    'undecided_among_them': [r['start'] for r in count if r['decision'] == 'undecided']},
+            'registered_under_vaults': part(mine) | {'states': group(mine, 'compare_state')},
+            'registered_under_vaults_with_a_library_tag_not_counted': [r['start'] for r in rows if r['owner_on_main'].startswith('vaults/')],
+            'registered_under_vaults_not_owned': part(left) | {'decisions': group(left, 'decision'), 'needs_the_other_session': part([r for r in left if waits(r, r['decision'].removeprefix('other:'))])},
+            'owned_but_registered_elsewhere': part(new) | {'owners': group(new, 'owner_on_main'), 'needs_the_other_session': part([r for r in new if waits(r, 'vaults')])},
             'owned_without_a_window': [r['start'] for r in count if r['compare_state'] == 'none'],
             'undecided_and_not_counted': [r['start'] for r in rows if r['decision'] == 'undecided' and not counted(r)]}
 
@@ -273,15 +316,31 @@ def still_open(rows):
 
 
 def moves(rows):
-    """Proposed owner changes. No window is moved by this packet."""
+    """Owner changes that a strong or probable row asks for. `now`: may be moved; `peer`: needs the yes of the session that owns the other side."""
     out = []
     for r in rows:
-        mine = r['owner_on_main'].split('/')[0] == 'vaults'
-        if counted(r) != mine or counted(r) and '/' in r['owner_on_main']:
-            to = 'vaults' if counted(r) else r['decision'].removeprefix('other:')
-            if r['owner_on_main']:
-                out.append([r['start'], r['bytes'], r['owner_on_main'], to, r['evidence']])
-    return text(['start', 'bytes', 'owner_on_main', 'proposed', 'evidence'], out)
+        if not r['owner_on_main'] or counted(r) == mine_now(r) or r['owner_on_main'].startswith('vaults/'):
+            continue
+        assert r['strength'] in ('strong', 'probable'), r['start']
+        to = 'vaults' if counted(r) else r['decision'].removeprefix('other:')
+        out.append([r['start'], r['bytes'], r['owner_on_main'], to, 'peer' if waits(r, to) else 'now', r['rule'], r['strength'], r['evidence']])
+    return text(['start', 'bytes', 'owner_on_main', 'proposed', 'scope', 'rule', 'strength', 'evidence'], out)
+
+
+def weak(rows):
+    """Counted functions whose owner nothing in the body shows. They stay as on main and prove nothing."""
+    return pick([r for r in rows if counted(r) and r['strength'] == 'weak'], ['start', 'bytes', 'owner_on_main', 'rule', 'evidence'])
+
+
+def differences(rows):
+    """effects.tsv of the ownership rules against this table: every function that either side gives to vaults and the other does not."""
+    ruled = {}
+    with (ROOT / 'research/work-items/RE-001-node115-ownership-rules/effects.tsv').open() as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            ruled[int(r['address'], 16)] = r['owner_under_rules']
+    here = {int(r['start'], 16) for r in rows if counted(r)}
+    there = {a for a, o in ruled.items() if o == 'vaults'}
+    return {'%#x' % a for a in here - there}, {'%#x' % a for a in there - here}
 
 
 def users_without_window(b, d, rows, registered):
@@ -305,6 +364,9 @@ def write():
     rows = read('inventory.tsv')
     (HERE / 'open.tsv').write_text(still_open(rows))
     (HERE / 'moves.tsv').write_text(moves(rows))
+    (HERE / 'weak.tsv').write_text(weak(rows))
+    for name, found in zip(('counted here, not there', 'counted there, not here'), differences(rows)):
+        print(name, len(found), ' '.join(sorted(found)))
     summary = summarize(rows) | {'users_of_owned_functions_without_a_window': users_without_window(b, d, rows, reg)}
     (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

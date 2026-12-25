@@ -26,6 +26,7 @@ use exchange::{
     funding_premium::{self, premium, Level, Market, Slot},
     funding_rate,
     funding_settlement_user::Timestamp,
+    halt_market::HaltedMarket,
     orchestrator::{Exchange, PerpDexClearinghouse},
     orderbook::{
         level_change_record::Record, matching::L2Level, tif_name_codec::Tif,
@@ -33,6 +34,8 @@ use exchange::{
     },
     perp_activation::PerpActivation,
     perp_batch::CancelledPerpOrder,
+    perp_fill_margin::PerpFill,
+    perp_fill_positions::AppliedPerpFill,
     perp_links::{PerpChildStatus, PerpClosings, PerpStoredClosing},
     perp_match_entry::MatchBands,
     perp_modify::{ModifyTarget, PerpModifyError},
@@ -106,6 +109,9 @@ const LINKED_PRICE_VECTORS: &str = include_str!("data/linked_prices_115.tsv");
 /// Orders with a parent, a peer or children, a copy of
 /// `research/work-items/RE-006-i3915-linked-orders/vectors.tsv`.
 const LINKED_VECTORS: &str = include_str!("data/linked_orders_115.tsv");
+/// Whole runs of the halt 0x54c9c70, from
+/// `research/work-items/RE-010-node115-halt-market-positions/verify.py`.
+const HALT_VECTORS: &str = include_str!("data/halt_market_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 /// The second market of `ISOLATED_VECTORS`. No order names it.
 const OTHER: PerpAsset = PerpAsset(1);
@@ -283,32 +289,29 @@ fn paid_lines(done: &PerpExecution) -> Vec<String> {
     out
 }
 
+fn fill_line(fill: &PerpFill, applied: &AppliedPerpFill) -> String {
+    let side = |i: usize| {
+        let s = &fill.sides[i];
+        // Side +0xb0 is the charge without the builder's amount.
+        let fee = applied.fees.charges[i]
+            .map_or("-".into(), |c| (c.net - c.builder_amount.unwrap_or(0) as i64).to_string());
+        format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
+    };
+    format!(
+        "fill {} {} {} {} {} {} {}",
+        side(0),
+        side(1),
+        fill.price,
+        fill.lots,
+        fill.notional,
+        clock(fill.time),
+        fill.taker_side.as_u8(),
+    )
+}
+
 fn fill_lines(done: &PerpExecution) -> Vec<String> {
-    let mut out: Vec<String> = done
-        .sweep
-        .fills
-        .iter()
-        .map(|(fill, settled)| {
-            let side = |i: usize| {
-                let s = &fill.sides[i];
-                // Side +0xb0 is the charge without the builder's amount.
-                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| {
-                    (c.net - c.builder_amount.unwrap_or(0) as i64).to_string()
-                });
-                format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
-            };
-            format!(
-                "fill {} {} {} {} {} {} {}",
-                side(0),
-                side(1),
-                fill.price,
-                fill.lots,
-                fill.notional,
-                clock(fill.time),
-                fill.taker_side.as_u8(),
-            )
-        })
-        .collect();
+    let fills = done.sweep.fills.iter();
+    let mut out: Vec<String> = fills.map(|(fill, settled)| fill_line(fill, &settled.applied)).collect();
     out.extend(paid_lines(done));
     out
 }
@@ -660,6 +663,11 @@ impl Replay {
                 return vec![];
             }
             "begin" => return self.begin(&f[1..]),
+            "halt" => return self.halt(),
+            "halted" => {
+                self.house().halted_perps.insert(ASSET);
+                return vec![];
+            }
             // `peer <order> <order>` and `child <parent> <child>...` write links.
             "peer" => {
                 *self.links(int(1)).1 = Some(int(2));
@@ -892,6 +900,36 @@ impl Replay {
             other => panic!("operation {other}"),
         };
         out.extend(self.state());
+        out
+    }
+
+    /// The records and the state after `0x54c9c70`.
+    fn halt(&mut self) -> Vec<String> {
+        let now = self.context.now;
+        let mut halted = HaltedMarket::default();
+        let close = |ex: &mut Exchange, asset| {
+            ex.close_halted_market(asset, now, &mut NoopOverflowSink, |e| panic!("{e:?}")).unwrap()
+        };
+        self.ex.halt_market(ASSET, now, close, |_, _, records| halted = records).unwrap();
+        let mut out = vec!["reply halt".to_owned()];
+        let HaltedMarket { orders, fills } = &halted;
+        out.extend(fills.iter().map(|(fill, applied)| fill_line(fill, applied)));
+        out.extend(closing_lines(&orders.removals, &orders.statuses, &orders.stored));
+        for (j, (fill, applied)) in fills.iter().enumerate() {
+            self.ex.credit_perp_fill(&mut self.accounts, fill, applied, &mut NoopOverflowSink).unwrap();
+            out.push(format!("event fill {j}"));
+            let mark = self.house().oracle_prices[0];
+            out.extend((0..2).map(|side| format!("event side {j} {side} {mark}")));
+        }
+        out.extend(self.state());
+        let house = self.house();
+        let markets: Vec<String> = house.halted_perps.iter().map(|asset| asset.0.to_string()).collect();
+        out.push(format!("halted {}", markets.join(",")));
+        for (who, account) in &house.funding.accounts {
+            // The entry value belongs to the caller of this crate.
+            let closed = |position: &&FundedPosition| position.size == 0;
+            out.extend(account.positions.values().filter(closed).map(|_| format!("entry {} 0", name(who))));
+        }
         out
     }
 
@@ -2326,6 +2364,33 @@ fn edited_begin_block_vectors_are_detected() {
         assert_ne!(edited[row], BEGIN_VECTORS.lines().nth(row).unwrap(), "{line}");
         let (_, failed) = differences(&(edited.join("\n") + "\n"));
         assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn a_halt_closes_orders_and_positions_as_the_target_does() {
+    let (operations, failed) = differences(HALT_VECTORS);
+    assert_eq!(operations, 218);
+    assert!(failed.is_empty(), "{} of {operations} operations differ\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_halt_vectors_are_detected() {
+    // A mark price, an order number, a status, a child that closes later, a queue and a halt.
+    for (scenario, from, to) in [
+        ("positions-higher-price", "> mark 50100", "> mark 50101"),
+        ("positions", "- B 103 600", "- B 104 600"),
+        ("orders", " 2 12", " 2 2"),
+        ("reduce-only", "halted 0", "reduce B 104\nhalted 0"),
+        ("halted-before", "> halted", "> day 16580630"),
+    ] {
+        let start = HALT_VECTORS.find(&format!("scenario {scenario} ")).unwrap();
+        let end = HALT_VECTORS[start + 1..].find("scenario ").map_or(HALT_VECTORS.len(), |i| start + 1 + i);
+        let part = &HALT_VECTORS[start..end];
+        assert!(differences(part).1.is_empty(), "{scenario}");
+        let edited = part.replacen(from, to, 1);
+        assert_ne!(edited, part, "{scenario}: {from}");
+        assert!(!differences(&edited).1.is_empty(), "{scenario}: {from}");
     }
 }
 
