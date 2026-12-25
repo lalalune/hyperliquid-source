@@ -94,7 +94,7 @@ class Machine:
         self.code, self.stubs = code, stubs
         self.r = [0] * 16
         self.x = [0] * 16
-        self.f = dict(z=0, s=0, c=0, o=0)
+        self.f = dict(z=0, s=0, c=0, o=0, p=0)
         self.m = {}
         self.rip = 0
         self.steps = 0
@@ -152,15 +152,14 @@ class Machine:
             self.f['c'] = self.f['o'] = 0
         self.f['z'] = int(res == 0)
         self.f['s'] = res >> (bits - 1) & 1
+        self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2  # PF: even parity of low byte
         return res
 
     def cond(self, cc):
         _require_fields('Fail')
         f = self.f
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], 0,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), f['z'] | int(f['s'] != f['o'])][cc >> 1]
-        if cc >> 1 == 5:
-            raise Fail('parity condition not modelled')
         return bool(v) != bool(cc & 1)
 
     # decoding helpers
@@ -391,6 +390,7 @@ class Machine:
                 self.f['o'] = int(bool(res >> (bits - 1) & 1) != bool(self.f['c']))
             self.f['z'] = int(res == 0)
             self.f['s'] = res >> (bits - 1) & 1
+            self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2
             return
         if b == 0xff:
             _, reg, op = self.modrm(rex)
@@ -399,6 +399,7 @@ class Machine:
                 bits = 8 * size
                 res = (v + 1) & ((1 << bits) - 1)
                 self.f['z'], self.f['s'] = int(res == 0), res >> (bits - 1) & 1
+                self.f['p'] = 1 - bin(res & 0xFF).count('1') % 2
                 self.f['o'] = int(res == 1 << (bits - 1))
                 self.write_rm(op, size, res)
                 return
