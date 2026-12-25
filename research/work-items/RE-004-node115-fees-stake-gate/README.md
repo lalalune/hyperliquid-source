@@ -1,8 +1,8 @@
 # Stake gate of an account, all three copies
 
-- Component: fees; dependencies: none. Issues: #3913 #3929.
+- Component: exchange; dependencies: none. Issues: #3919 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `38370c9a02`.
+- Base: `origin/main` `47af72b87d`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -30,6 +30,8 @@ In `0x2c59480` the fold over the user and the sub-accounts is inlined and calls 
 **Inferred.** All names, the meaning of the maps and amounts, the four categories behind the counter, and the variants of the error type (stand-ins that fix size, alignment, the free tag value and the drop glue). The bodies of `demand`, `free_balance` and `overflow` are placeholders; only their call sites are compared.
 
 **Build devices.** Codegen unit count, fillers (`f0`..`f3`, `w0` in `filler.rs`), other users of the maps, the fold and the lookups (`other.rs`, cfg `o0`..`o14`), inline attributes behind cfg names (`sa`, `si`, `vn`), a second start value for the fold, the owner map in a crate of its own (`owners`) and the allocator in another one (`outside`). They decide only what stays a function of its own and are no claim about the node's source.
+
+**Owner.** The callers are action-dispatch (`0x2962880`, `0x2c5f370`, `0x50a57e0`), exchange (`0x2c4fa30`, `0x55bd010`, `0x55daa20`) and assets (`0x2c57e90`, `0x55cdd30`) functions, none is a fees function; the category cursor `0x294ceb0` has the panic location l1/src/exchange/stake_requirement.rs:5:62. The cases are therefore registered as `exchange`. `src/exchange/src/stake_requirement.rs` has a readable reconstruction of `0x2c59480` (`check_stake_requirement`).
 
 ## What is compared
 
