@@ -89,6 +89,7 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
             key != option
                 && key != "gossip-bind"
                 && !(key == "gossip-release" && !sync)
+                && !(output.is_some() && key == "bootstrap-evm-bytes")
                 && !(option == "sync-gossip" && key == "data-dir")
                 && !(option == "verify-gossip" && (key == "tip-digest" || key == "checkpoint-root"))
         })
@@ -185,11 +186,34 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     let dry = cmd.flags.contains("dry-run");
     let selection = cmd.values.get("gossip-release").map(String::as_str);
     if let Some(output) = output {
+        // INFERRED #115 RE-012-peer-ingress. Only the operator can
+        // raise the local disk budget, never a peer or a saved receipt.
+        let evm_limit = match cmd.values.get("bootstrap-evm-bytes") {
+            None => bootstrap::DEFAULT_EVM_BYTES,
+            Some(value) => match value.parse::<u64>() {
+                Ok(n @ 1..=bootstrap::MAX_EVM_BYTES) => n,
+                _ => {
+                    eprintln!(
+                        "--bootstrap-evm-bytes expects 1 through {}",
+                        bootstrap::MAX_EVM_BYTES
+                    );
+                    return ExitCode::from(2);
+                }
+            },
+        };
         let first = cmd
             .flags
             .contains("verify-first-batch")
             .then_some(cmd.chain);
-        return match bootstrap::run(config, bind, Path::new(output), dry, selection, first) {
+        return match bootstrap::run(
+            config,
+            bind,
+            Path::new(output),
+            dry,
+            selection,
+            first,
+            evm_limit,
+        ) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("gossip bootstrap failed: {error}");
