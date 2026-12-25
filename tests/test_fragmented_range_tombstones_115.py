@@ -245,6 +245,28 @@ def test_cache_teardown():
           "not-ready teardown frees the array directly")
 
 
+def test_teardown_null_index_begin():
+    # The cache ctor zeroes +0xc0/+0xc8 (0x5f374ec) and +0xd0
+    # (0x5f374e1); teardown frees +0xc0 only when it is non-null
+    # (0x5f0a590 test %rbp,%rbp; 0x5f0a593 je 0x5f0a5a8).
+    for ready in (0, 1):
+        seen = []
+        cache = m.TombstoneCache(ready=ready)
+        cache.cleanable.fn = lambda a, b: seen.append("head")
+        trace = []
+        cache.teardown({}, trace)
+        check("free_index_array" not in trace,
+              "null index begin is never freed")
+        check(seen == ["head"] and trace[-1] == "delete_cache",
+              "null index begin still runs the rest of the teardown")
+        # An allocated array is freed, even once its end is reset.
+        cache = m.TombstoneCache(index_entries=[(5, 9)], ready=ready)
+        trace = []
+        cache.teardown({9: lambda arg: None}, trace)
+        check(trace.count("free_index_array") == 1,
+              "allocated index array is freed once")
+
+
 def test_build_iterator():
     owner = {"+0x10": "user_cmp", "+0x31": 0, "+0x60": "f60",
              "+0x6c": "f6c", "+0xa58": "rep", "+0xc58": "c58"}
@@ -444,6 +466,7 @@ def main():
     test_cleanable()
     test_release_tree()
     test_cache_teardown()
+    test_teardown_null_index_begin()
     test_build_iterator()
     test_host()
     test_native_width()

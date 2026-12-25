@@ -867,6 +867,8 @@ class Machine:
                 self.sf = bool(value & SIGN[width])
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            else:  # a zero count still clears the upper half of a 32-bit register
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "ror":
             bits = 8 * width
             count = self.get(row.b, 1) & (63 if width == 8 else 31)
