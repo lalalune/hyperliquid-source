@@ -317,10 +317,11 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
         let (status, reply) = ask(&shared, json!({"type": "webData3", "user": user}));
         let dexes = r#""perpDexStates":[{"totalVaultEquity":"0.0"},{"totalVaultEquity":"0.0"},{"totalVaultEquity":"0.0"}]}"#;
         assert!(status == 200 && reply.ends_with(dexes), "{status} {reply}");
-        // xyz:ZZ is strictly isolated on table 1, xyz:AA has no cross margin and table 50.
+        // xyz:ZZ is strictly isolated on table 1, xyz:AA has no cross margin and table 50. All are halted
+        // until their deployer resumes them (RE-007-i3920-new-asset-halted).
         let asset = |name: &str, table: u8, mode: &str| {
             format!(
-                r#"{{"szDecimals":2,"name":"{name}","maxLeverage":{table},"marginTableId":{table},"onlyIsolated":true,"marginMode":"{mode}","deployerFeeScale":"1.0"}}"#
+                r#"{{"szDecimals":2,"name":"{name}","maxLeverage":{table},"marginTableId":{table},"onlyIsolated":true,"isDelisted":true,"marginMode":"{mode}","deployerFeeScale":"1.0"}}"#
             )
         };
         let meta = |assets: &[String]| {
