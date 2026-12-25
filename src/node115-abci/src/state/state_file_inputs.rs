@@ -8,6 +8,7 @@
 use super::{
     named_checkpoint_typed::{
         LocusMisc, Restriction,
+        bridge::Bridge2,
         clearing::Clearinghouses,
         controls::{
             AbstractionCounters, BucketCounter, ExchangeCounters, LiquidationCounters,
@@ -20,12 +21,13 @@ use super::{
         exchange_misc,
         fees::{BolePool, BucketLimits, FeeDate, FeeRates, FeeTracker},
         spot_clearing::SpotClearinghouse,
-        stake::{EpochState, Staking},
+        stake::{CStaking, EpochState, Staking},
         timers::{NodeIp, PriorityTracker},
         vote_trackers::{HashSignatureTracker, Quorum},
     },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
     state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Layout, StateFile},
+    state_file_inputs_exchange::{project_bridge2, project_c_staking},
     state_file_inputs_locus::{project_locus_cls, project_locus_scl},
     state_gas_auctions::{EXCHANGE_GAS_AUCTIONS, GasAuction, read_gas_auctions},
     state_guards::{BucketGuard, EXCHANGE_BUCKET_GUARDS, EXCHANGE_ERR_DUR_GUARD, read_guards},
@@ -1569,14 +1571,21 @@ pub(super) fn path_at(path: &[u64], index: u64) -> Vec<u64> {
 
 /// Path-indexed leaf streams matching `#115` compact visitors.
 #[derive(Default)]
-pub(super) struct Sink(BTreeMap<Vec<u64>, Stream>);
+pub(super) struct Sink {
+    streams: BTreeMap<Vec<u64>, Stream>,
+    empty_branches: BTreeSet<Vec<u64>>,
+}
 
 impl Sink {
     pub(super) fn put(&mut self, path: &[u64], bytes: &[u8]) {
-        self.0
+        self.streams
             .entry(path.to_vec())
             .or_insert_with(Stream::new)
             .append(bytes);
+    }
+
+    pub(super) fn empty_branch(&mut self, path: &[u64]) {
+        self.empty_branches.insert(path.to_vec());
     }
 
     pub(super) fn word(&mut self, path: &[u64], val: u64) {
@@ -1592,7 +1601,7 @@ impl Sink {
     }
 
     pub(super) fn clock(&mut self, path: &[u64], t: DateTime) {
-        self.0
+        self.streams
             .entry(path.to_vec())
             .or_insert_with(Stream::new)
             .time(t);
@@ -1655,11 +1664,15 @@ impl Sink {
     }
 
     pub(super) fn finish(self) -> Node {
-        let leaves: Vec<_> = self
-            .0
+        let mut nodes: BTreeMap<Vec<u64>, Node> = self
+            .streams
             .into_iter()
             .filter_map(|(path, stream)| Some((path, stream.finish()?)))
             .collect();
+        for path in self.empty_branches {
+            nodes.entry(path).or_insert_with(|| Node::Nested(Vec::new()));
+        }
+        let leaves: Vec<_> = nodes.into_iter().collect();
         Node::Nested(sink_branch(&leaves, 0))
     }
 }
@@ -2019,11 +2032,12 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 19 additional
+    /// Extended projection covering the 32 base Exchange slots + 21 additional
     /// recovered Exchange slots (0 `locus` when all 16 Locus children are present,
-    /// 3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58 => 51/59)
-    /// and all 16/16 Locus children (6 base + 10 extended: 1 `cls`, 2 `scl`, 3 `ftr`,
-    /// 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc`).
+    /// 3, 6, 8, 9, 10, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57,
+    /// 58 => 53/59) and all 16/16 Locus children (6 base + 10 extended: 1 `cls`,
+    /// 2 `scl`, 3 `ftr`, 4 `ust`, 7 `uaR`, 8 `blp`, 10 `ctr`, 11 `uac`, 12 `vlt`,
+    /// 15 `msc`).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -2042,9 +2056,18 @@ impl StateFile<'_> {
                 decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[6]))?;
             out.slots[6] = Some(CaptureSlot::Value(project_sub_account_tracker(&tracker)));
         }
+        if let Some(bytes) = self.exchange.fields[8] {
+            let bridge: Bridge2 = decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[8]))?;
+            out.slots[8] = Some(CaptureSlot::Value(project_bridge2(&bridge)));
+        }
         if let Some(bytes) = self.exchange.fields[9] {
             let staking: Staking = decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[9]))?;
             out.slots[9] = Some(CaptureSlot::Value(project_staking(&staking)));
+        }
+        if let Some(bytes) = self.exchange.fields[10] {
+            let c_staking: CStaking =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[10]))?;
+            out.slots[10] = Some(CaptureSlot::Value(project_c_staking(&c_staking)));
         }
         if let Some(bytes) = self.exchange.fields[18] {
             let tracker: SpotTwapTracker =
