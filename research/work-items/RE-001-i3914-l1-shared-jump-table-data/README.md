@@ -4,9 +4,9 @@ RE-001 #3914 · Jump tables read by l1-shared code windows
 Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data and
 never run. Addresses are ELF virtual addresses.
 
-Claim (partial for the module data): eighteen `.rodata` jump-table sections, 12,192 B, are addressed only by registered
+Claim (partial for the module data): twenty-four `.rodata` jump-table sections, 12,312 B, are addressed only by registered
 l1-shared code windows, were not covered by any data window on main (checked 2026-12-23), and equal the cells computed
-from the case offsets of the compiled consumer. They are registered as 18 data windows in
+from the case offsets of the compiled consumer. They are registered as 24 data windows in
 `research/data-windows/fp-l1-shared-jump-tables.json`. No code window and no gate change.
 
 | Table | Cells | Bytes | Consumer | Consumer packet |
@@ -29,6 +29,19 @@ from the case offsets of the compiled consumer. They are registered as 18 data w
 | 0x5d0e1c..0x5d0e64 | 18 | 72 | 0x1ed1180 AgentTracker serde_json reader | RE-001-json-agent-1ed1180 (owned build) |
 | 0x7c0e9c..0x7c0ee4 | 18 | 72 | 0x40b9cd0 AgentTracker serde_json reader, second build | RE-001-json-agent-1ed1180 (trialselc build, replay names renamed) |
 | 0x7c0a90..0x7c0b08 | 30 | 120 | 0x4084aa0 serde_json deserialize_struct (trading state reader, Band 2) | RE-010-alt-trading-state-json-decoders (`--features alt_trading_json_decode/second`) |
+| 0x5d196c..0x5d1980 | 5 | 20 | 0x1f48870 RawSignatureTracker serde_json reader (first copy), dependency vendored-crates | RE-010-node115-signature-tracker-json |
+| 0x7bf520..0x7bf534 | 5 | 20 | 0x3f82010 RawSignatureTracker serde_json reader (second copy), dependency vendored-crates | RE-010-node115-signature-tracker-json |
+| 0x7bf50c..0x7bf520 | 5 | 20 | 0x3f80c30 RawSignatureTracker serde_json reader (second copy), dependency vendored-crates | RE-010-node115-signature-tracker-json |
+| 0x7bf5b8..0x7bf5cc | 5 | 20 | 0x3f83c50 RawSignatureTracker serde_json reader (second copy), dependency vendored-crates | RE-010-node115-signature-tracker-json |
+| 0x7bf5cc..0x7bf5e0 | 5 | 20 | 0x3f84de0 RawSignatureTracker serde_json reader (second copy), dependency vendored-crates | RE-010-node115-signature-tracker-json |
+| 0x7bf5e0..0x7bf5f4 | 5 | 20 | 0x3f86a60 RawSignatureTracker serde_json reader (second copy), dependency vendored-crates | RE-010-node115-signature-tracker-json |
+
+The six RawSignatureTracker reader tables (added 2026-12-24) take the `dependency: vendored-crates` tag of their
+consumer windows (the RE-010 packet counts none of those readers as first-party source), so they are not first-party
+data credit. [uncovered.py](uncovered.py) lists the tables addressed by registered l1-shared code windows that no data
+window covers: 10 of 251 before this addition, 4 after (0x797c7c of the linked pending-tree probe 0x35c0cf0, and three of
+0x5378220, whose candidate packet does not reach the #115 extent). `jt.py OBJDIR --only A,B` rebuild-compares only the
+named consumers and keeps the recorded rows of the others, after checking them against #115 again.
 
 Each consumer addresses several switch tables that the compiler emitted as one `.rodata` input section: one `lea` to
 its start and others (4 for the AgentTracker reader, 2 for each Hyperliquidity reader) to later cells. One data window
@@ -48,9 +61,9 @@ only and without registration, by [RE-001-i3914-l1-shared-jump-tables](../RE-001
 Two builds differ from their packet recipe only by an added `-C save-temps` (std_logic and the vote probe, which
 link their code), so that the relocatable objects are kept, and the p07 JSON build adds v0 mangling so that the
 instance is named (its census pairs by body); the recipes in consumers.json say so. Owners are the registry components
-of the consumer windows (all l1-shared, no dependency tag); if a consumer moves, its table should move with it.
+of the consumer windows (all l1-shared; only the six RawSignatureTracker JSON readers carry a dependency tag, vendored-crates); if a consumer moves, its table should move with it.
 
-Observed ([offline.log](offline.log)): 18 of 18 tables pair. Sixteen consumer bodies have 0 bytes differing outside relocation fields; 0x1ed1180 has 2,
+Observed ([offline.log](offline.log)): 24 of 24 tables pair. Twenty-two consumer bodies have 0 bytes differing outside relocation fields; 0x1ed1180 has 2,
 the linker relaxation of a GOTTPOFF load to `mov rbx, -1104` at 0x1ed22b0 that its packet already records (an
 object cannot hold the relaxed form), and 0x40b9cd0 has 10, the five such relaxations its packet records. Control (test): changing one case offset makes the placed cells differ from #115.
 

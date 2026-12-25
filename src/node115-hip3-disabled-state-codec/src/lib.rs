@@ -791,6 +791,46 @@ pub fn read_positioned_number(
     Err(NumberError::at(input, *cursor + usize::from(peek), code))
 }
 
+/// Discriminants in the unexpected-value callback, distinct from parser tags.
+#[derive(Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum UnexpectedNumberKind {
+    Unsigned = 1,
+    Signed = 2,
+    Float = 3,
+}
+
+/// Logical callback result. Line zero requests position repair.
+#[derive(Debug, PartialEq, Eq)]
+pub struct NumberDiagnostic<E> {
+    pub error: E,
+    pub line: usize,
+    pub column: usize,
+}
+
+/// Continue from NumberStart through the invalid-type callback. The callback
+/// receives the unchanged payload bits, including signed zero. Syntax and
+/// range failures bypass it and keep their original positions.
+pub fn diagnose_unit_number<E>(
+    input: &str,
+    cursor: &mut usize,
+    negative: bool,
+    invalid_type: impl FnOnce(UnexpectedNumberKind, u64) -> NumberDiagnostic<E>,
+) -> Result<NumberDiagnostic<E>, NumberError> {
+    use UnexpectedNumberKind as Kind;
+    let (kind, bits) = match read_positioned_number(input, cursor, negative)? {
+        UnitNumber::Unsigned(n) => (Kind::Unsigned, n),
+        UnitNumber::Signed(n) => (Kind::Signed, n as u64),
+        UnitNumber::Float(bits) => (Kind::Float, bits),
+        _ => unreachable!("numeric continuation returned an unfinished value"),
+    };
+    let mut result = invalid_type(kind, bits);
+    if result.line == 0 {
+        (result.line, result.column) = json_position(&input.as_bytes()[..*cursor]);
+    }
+    Ok(result)
+}
+
 fn read_scaled_number(input: &str, cursor: &mut usize, negative: bool) -> UnitNumber {
     let bytes = input.as_bytes();
     match read_unit_number(input, cursor, negative) {
@@ -901,3 +941,58 @@ const POWERS: [f64; 309] = [
     1e293, 1e294, 1e295, 1e296, 1e297, 1e298, 1e299, 1e300, 1e301, 1e302, 1e303, 1e304, 1e305,
     1e306, 1e307, 1e308,
 ];
+
+impl UnitDiagnostic {
+    /// Unpositioned invalid-type text for complete boolean and container
+    /// diagnostics. Value syntax errors and unfinished parses have no such text.
+    pub fn invalid_type_message(&self) -> Option<&'static str> {
+        match self {
+            Self::Boolean(true) => Some("invalid type: boolean `true`, expected unit"),
+            Self::Boolean(false) => Some("invalid type: boolean `false`, expected unit"),
+            Self::Sequence => Some("invalid type: sequence, expected unit"),
+            Self::Map => Some("invalid type: map, expected unit"),
+            Self::ExpectedValue | Self::NumberStart { .. } | Self::StringStart => None,
+        }
+    }
+}
+
+impl UnexpectedNumberKind {
+    /// Format an integer callback payload without allocating. A float (including
+    /// negative zero) needs the separate floating-point diagnostic formatter.
+    pub fn integer_type_message(&self, bits: u64) -> Option<impl core::fmt::Display> {
+        let signed = match self {
+            Self::Signed => true,
+            Self::Unsigned => false,
+            Self::Float => return None,
+        };
+        Some(core::fmt::from_fn(move |out| {
+            if signed {
+                write!(
+                    out,
+                    "invalid type: integer `{}`, expected unit",
+                    bits as i64
+                )
+            } else {
+                write!(out, "invalid type: integer `{bits}`, expected unit")
+            }
+        }))
+    }
+}
+
+impl UnexpectedNumberKind {
+    /// Render the numeric invalid-type callback for a JSON unit variant.
+    /// The parser rejects nonfinite numbers, but the callback itself accepts
+    /// any binary64 payload, including signed infinities and NaNs.
+    #[cfg(feature = "float-message")]
+    pub fn unit_type_message(&self, bits: u64) -> impl core::fmt::Display {
+        let integer = self.integer_type_message(bits);
+        core::fmt::from_fn(move |out| match &integer {
+            Some(message) => core::fmt::Display::fmt(message, out),
+            None => {
+                let mut buffer = zmij::Buffer::new();
+                let text = buffer.format(f64::from_bits(bits));
+                write!(out, "invalid type: floating point `{text}`, expected unit")
+            }
+        })
+    }
+}

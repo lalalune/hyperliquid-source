@@ -217,6 +217,16 @@ def main():
     check("shared-inline-field",
           destroy_object(obj(strings={0x3B8: shared_inline,
                                       0x00: shared_inline})), [])
+    # A child chain deeper than the interpreter recursion limit
+    # is a well-formed tree: validation and destroy walk it
+    # iteratively, innermost node deleted first.
+    deep = None
+    for depth in range(3000):
+        deep = Node("d%d" % depth, child=deep)
+    deletes = destroy_object(obj(t318=deep))
+    check("deep-child-chain", (len(deletes), deletes[0], deletes[-1]),
+          (3000, ("delete-node", "d0", 0x60),
+           ("delete-node", "d2999", 0x60)))
     print("checks pass (%d checks)" % len(CHECKS))
 
 

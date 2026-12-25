@@ -1,0 +1,263 @@
+{
+ "builds": {
+  "p1": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--features",
+    "p1",
+    "--config",
+    "profile.release.package.srv.codegen-units=3"
+   ]
+  },
+  "p2": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--features",
+    "p2",
+    "--config",
+    "profile.release.package.srv.codegen-units=4"
+   ]
+  },
+  "p3": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--features",
+    "p3",
+    "--config",
+    "profile.release.package.srv.codegen-units=2"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002: hyper 0.14.29 h1 dispatcher and h2 settings of the axum 0.6.20 server",
+  "issues": "#11389, #3929",
+  "notes": "Five functions of one server instance: `Http::serve_connection` (`0x2b12c50`), the h1 `Dispatcher::poll_inner` with `poll_loop` and the read, write and shutdown paths inlined (`0x2b018e0`, 15,139 bytes), `Dispatcher::poll_flush` (`0x2b01210`), `Conn::encode_head` (`0x2afda60`) and h2's `Settings::poll_send` for the server connection (`0x24a0f10`).\n\nThe harness is the application of [RE-002-node115-hyper-server-axum](../RE-002-node115-hyper-server-axum/README.md): a small axum 0.6.20 router served by hyper 0.14.29 (h2 0.3.26, tokio 1.53.1, tracing 0.1.41 with `log`, all from crates.io) with `into_make_service_with_connect_info::<SocketAddr>()`. The lockfile pins mio 1.2.5, socket2 0.6.5 and 0.5.7, signal-hook-registry 1.4.2 and pin-project-lite 0.2.18, the versions of the earlier tokio packets.\n\nBuild devices:\n\n* `srv/src/fill.rs` has filler functions of known sizes, one set for each cargo feature `p1` to `p3`. They are never called. With the unit count of `srv` (3, 4 and 2) they only steer which modules rustc merges into one codegen unit. The sizes were found by a search over a model of rustc's merge step; the wanted grouping comes from the order of the functions in the node, where the functions of a unit are contiguous and sorted by symbol name.\n* `0x2b018e0` also needs the tokio unit of the node: at `+0x2c62` the inlined `TcpStream::poll_shutdown` passes the `io::Error` by value to the copy of its drop glue at `0x5cdf710`. With mio 1.2.6, socket2 0.6.7 and signal-hook-registry 1.4.9 the same tokio 1.53.1 is divided differently, the drop glue takes a pointer and the function has 15,152 bytes.\n\nObserved: bytes, fields, strings, panic locations, call targets. Inferred: the generic arguments. The application in the harness is not the node's, and the fillers say nothing about the node's own code."
+ },
+ "bindings": {
+  "^_ZN2h25codec12framed_write24FramedWrite\\$LT\\$T\\$C\\$B\\$GT\\$5flush17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a71440",
+  "^_ZN2h25codec12framed_write16Encoder\\$LT\\$B\\$GT\\$6buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a6e0e0",
+  "^_ZN12tracing_core8metadata9MAX_LEVEL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fee60",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count18GLOBAL_PANIC_COUNT(\\.llvm\\.\\d+)?$": "0x6500090",
+  "^_ZN2h25proto7streams4send4Send25recv_stream_window_update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x248d390",
+  "^_ZN92_\\$LT\\$h2\\.\\.proto\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$core\\.\\.convert\\.\\.From\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$4from17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x17a25c0",
+  "^_ZN7tracing15__macro_support12__is_enabled17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cffdc0",
+  "^_ZN2h25proto7streams12flow_control11FlowControl15dec_send_window17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x17a5760",
+  "^_RNvXs8_NtNtNtCs[0-9A-Za-z]+_4core3fmt3num3impmNtB9_7Display3fmt(\\.llvm\\.\\d+)?$": "0x1688a20",
+  "^_ZN82_\\$LT\\$h2\\.\\.proto\\.\\.streams\\.\\.flow_control\\.\\.FlowControl\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24e8bf0",
+  "^_ZN12tracing_core8callsite15DefaultCallsite8register17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d000d0",
+  "^_ZN42_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a8d4e0",
+  "^_ZN2h25proto7streams4send4Send21apply_remote_settings10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f1840",
+  "^_ZN2h25proto7streams10prioritize10Prioritize26assign_connection_capacity17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a7ab90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync5mutex5futexNtB2_5Mutex14lock_contended(\\.llvm\\.\\d+)?$": "0x5c843b0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count17is_zero_slow_path(\\.llvm\\.\\d+)?$": "0x5c9f140",
+  "^syscall(\\.llvm\\.\\d+)?$": "syscall",
+  "^anon\\.[0-9a-f]+\\.100(\\.llvm\\.\\d+)?$": "0x6430908",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13expect_failed(\\.llvm\\.\\d+)?$": "0x1680bd0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_ZN4core3ptr137drop_in_place\\$LT\\$std\\.\\.sync\\.\\.poison\\.\\.PoisonError\\$LT\\$std\\.\\.sync\\.\\.poison\\.\\.mutex\\.\\.MutexGuard\\$LT\\$h2\\.\\.proto\\.\\.streams\\.\\.streams\\.\\.Inner\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24ac400",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN4core3ptr183drop_in_place\\$LT\\$std\\.\\.sync\\.\\.poison\\.\\.mutex\\.\\.MutexGuard\\$LT\\$h2\\.\\.proto\\.\\.streams\\.\\.buffer\\.\\.Buffer\\$LT\\$h2\\.\\.frame\\.\\.Frame\\$LT\\$hyper\\.\\.proto\\.\\.h2\\.\\.SendBuf\\$LT\\$bytes\\.\\.bytes\\.\\.Bytes\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24ae5e0",
+  "^_ZN4core3ptr99drop_in_place\\$LT\\$std\\.\\.sync\\.\\.poison\\.\\.mutex\\.\\.MutexGuard\\$LT\\$h2\\.\\.proto\\.\\.streams\\.\\.streams\\.\\.Inner\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24b6dd0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$3get17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2acb820",
+  "^_ZN5hyper7headers21connection_keep_alive17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6d650",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.99(\\.llvm\\.\\d+)?$": "0x6446258",
+  "^_ZN4http6header3map18HeaderMap\\$LT\\$T\\$GT\\$11try_insert217h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aca8e0",
+  "^_ZN5hyper5proto2h14role14encode_headers10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2068",
+  "^_ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$6encode17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e5ef30",
+  "^_ZN4core3ptr49drop_in_place\\$LT\\$http\\.\\.header\\.\\.map\\.\\.HeaderMap\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab3ff0",
+  "^_ZN79_\\$LT\\$hashbrown\\.\\.raw\\.\\.RawTable\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a030a0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN4core3ptr69drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$tracing\\.\\.span\\.\\.Inner\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2abc010",
+  "^_ZN4core3ptr49drop_in_place\\$LT\\$http\\.\\.extensions\\.\\.Extensions\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab3fa0",
+  "^_ZN4core3ptr40drop_in_place\\$LT\\$tracing\\.\\.span\\.\\.Span\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aafb00",
+  "^_ZN5hyper5proto2h12io21Buffered\\$LT\\$T\\$C\\$B\\$GT\\$10poll_flush17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e277c0",
+  "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$10poll_flush28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2a58",
+  "^_RNvXs7_NtNtCs[0-9A-Za-z]+_3std2io5errorNtB5_5ErrorNtNtCs[0-9A-Za-z]+_4core3fmt7Display3fmt(\\.llvm\\.\\d+)?$": "0x5ca84b0",
+  "^_ZN5hyper5proto2h14conn5State14try_keep_alive17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2affe80",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$12maybe_notify17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2afe020",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$10poll_flush10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2608",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24a7c50",
+  "^_ZN66_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.conn\\.\\.State\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e70480",
+  "^_ZN5hyper5error5Error14new_body_write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cca340",
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6def0",
+  "^_ZN5hyper6common4date10CachedDate5check17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6e600",
+  "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$10poll_flush17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2b01210",
+  "^_ZN109_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.iter\\.\\.Iter\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$4fold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2517130",
+  "^_ZN5hyper5proto2h12io17WriteBuf\\$LT\\$B\\$GT\\$10can_buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e22d60",
+  "^_ZN5hyper5proto2h16encode7Encoder14encode_and_end17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ccaca0",
+  "^_ZN5hyper5proto2h12io17WriteBuf\\$LT\\$B\\$GT\\$6buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e23040",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_4core3fmtbNtB5_7Display3fmt(\\.llvm\\.\\d+)?$": "0x16896b0",
+  "^_ZN5hyper5proto2h16encode7Encoder6encode17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ccc0a0",
+  "^_ZN95_\\$LT\\$axum\\.\\.routing\\.\\.route\\.\\.RouteFuture\\$LT\\$B\\$C\\$E\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.future\\.\\.future\\.\\.Future\\$GT\\$4poll17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2b71350",
+  "^_ZN4core3ptr113drop_in_place\\$LT\\$axum\\.\\.routing\\.\\.route\\.\\.RouteFuture\\$LT\\$hyper\\.\\.body\\.\\.body\\.\\.Body\\$C\\$core\\.\\.convert\\.\\.Infallible\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a981d0",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$11encode_head17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2afda60",
+  "^_ZN5hyper5proto2h14conn5State10close_read17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6fce0",
+  "^_ZN4core3ptr46drop_in_place\\$LT\\$hyper\\.\\.body\\.\\.body\\.\\.Sender\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab1e00",
+  "^_ZN5hyper4body4body6Sender10poll_ready17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e735f0",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$14poll_read_body17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2afeb00",
+  "^_ZN5hyper5proto2h12io21Buffered\\$LT\\$T\\$C\\$B\\$GT\\$5parse17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e2a450",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN5hyper4body4body4Body11new_channel17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e73410",
+  "^_ZN5hyper5proto2h12io21Buffered\\$LT\\$T\\$C\\$B\\$GT\\$21consume_leading_lines17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e2a2f0",
+  "^_ZN73_\\$LT\\$hyper\\.\\.body\\.\\.length\\.\\.DecodedLength\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6b000",
+  "^_ZN58_\\$LT\\$hyper\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e725e0",
+  "^_RNvXsi_NtNtNtCs[0-9A-Za-z]+_4core3fmt3num3impjNtB9_7Display3fmt(\\.llvm\\.\\d+)?$": "0x1689420",
+  "^_ZN5hyper5proto2h14conn5State15prepare_upgrade17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6ff80",
+  "^_ZN4http10extensions10Extensions6insert17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29f6410",
+  "^_ZN81_\\$LT\\$tokio\\.\\.sync\\.\\.oneshot\\.\\.Receiver\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cd9470",
+  "^_ZN126_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.dispatch\\.\\.Server\\$LT\\$S\\$C\\$hyper\\.\\.body\\.\\.body\\.\\.Body\\$GT\\$\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.dispatch\\.\\.Dispatch\\$GT\\$8recv_msg17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a6b880",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$10on_upgrade10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f25f0",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$24poll_drain_or_close_read10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f27b8",
+  "^_ZN5hyper5error5Error8new_body17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ccac00",
+  "^_ZN5hyper4body4body6Sender10send_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e73760",
+  "^_ZN15futures_channel4mpsc27BoundedSenderInner\\$LT\\$T\\$GT\\$8try_send17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e682f0",
+  "^_ZN87_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.conn\\.\\.KA\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.bit\\.\\.BitAndAssign\\$LT\\$bool\\$GT\\$\\$GT\\$13bitand_assign17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e70c10",
+  "^_ZN85_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$u20\\$as\\$u20\\$hyper\\.\\.proto\\.\\.h1\\.\\.Http1Transaction\\$GT\\$8on_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e61e70",
+  "^_ZN5hyper5proto2h14conn5State11close_write17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6fe30",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$14poll_read_head10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2ab8",
+  "^_ZN5hyper5proto2h12io21Buffered\\$LT\\$T\\$C\\$B\\$GT\\$17poll_read_from_io17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e29de0",
+  "^_ZN5hyper5error5Error13new_user_body17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cc9e30",
+  "^_ZN5hyper5error5Error4with17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cca7d0",
+  "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$9poll_loop10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2ad0",
+  "^_ZN52_\\$LT\\$\\$RF\\$mut\\$u20\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Pointer\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2afbe80",
+  "^shutdown(\\.llvm\\.\\d+)?$": "shutdown",
+  "^__errno_location(\\.llvm\\.\\d+)?$": "__errno_location",
+  "^_RNvMs5_NtNtCs[0-9A-Za-z]+_3std2io5errorNtB5_5Error4kind(\\.llvm\\.\\d+)?$": "0x5cdf1b0",
+  "^_ZN5hyper5error5Error22new_body_write_aborted17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e73c00",
+  "^_ZN5hyper5proto2h14conn5State5close17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e70110",
+  "^_ZN5hyper5error5Error6new_io17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e740c0",
+  "^_ZN5hyper5error5Error14new_incomplete17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e73b80",
+  "^_ZN5hyper5error5Error12new_shutdown17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e73ae0",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$13force_io_read28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2668",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_3std2io5errorNtB2_5ErrorNtNtCs[0-9A-Za-z]+_4core3fmt5Debug3fmt(\\.llvm\\.\\d+)?$": "0x5ca5610",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$22mid_message_detect_eof10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f27a0",
+  "^_ZN68_\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.conn\\.\\.Writing\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e70900",
+  "^_RNvNtCs[0-9A-Za-z]+_4core4cell22panic_already_borrowed(\\.llvm\\.\\d+)?$": "0x1680b70",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std6thread5local18panic_access_error(\\.llvm\\.\\d+)?$": "0x5c9d1c0",
+  "^_ZN4core3ptr42drop_in_place\\$LT\\$http\\.\\.response\\.\\.Parts\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab0600",
+  "^_ZN4core3ptr303drop_in_place\\$LT\\$core\\.\\.task\\.\\.poll\\.\\.Poll\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$\\$LP\\$hyper\\.\\.proto\\.\\.MessageHead\\$LT\\$http\\.\\.status\\.\\.StatusCode\\$GT\\$\\$C\\$http_body\\.\\.combinators\\.\\.box_body\\.\\.UnsyncBoxBody\\$LT\\$bytes\\.\\.bytes\\.\\.Bytes\\$C\\$axum_core\\.\\.error\\.\\.Error\\$GT\\$\\$RP\\$\\$C\\$core\\.\\.convert\\.\\.Infallible\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aad420",
+  "^_ZN4core3ptr44drop_in_place\\$LT\\$hyper\\.\\.body\\.\\.body\\.\\.Body\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab0e90",
+  "^_ZN4core3ptr121drop_in_place\\$LT\\$http_body\\.\\.combinators\\.\\.box_body\\.\\.UnsyncBoxBody\\$LT\\$bytes\\.\\.bytes\\.\\.Bytes\\$C\\$axum_core\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a9ac20",
+  "^_ZN4core3ptr44drop_in_place\\$LT\\$hyper\\.\\.error\\.\\.ErrorImpl\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e71b40",
+  "^_ZN4core3ptr79drop_in_place\\$LT\\$hyper\\.\\.proto\\.\\.MessageHead\\$LT\\$hyper\\.\\.proto\\.\\.RequestLine\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2abfdf0",
+  "^_ZN4core3ptr165drop_in_place\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.dispatch\\.\\.OptGuard\\$LT\\$http_body\\.\\.combinators\\.\\.box_body\\.\\.UnsyncBoxBody\\$LT\\$bytes\\.\\.bytes\\.\\.Bytes\\$C\\$axum_core\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aa3d80",
+  "^_ZN5hyper5proto2h26server27Server\\$LT\\$T\\$C\\$S\\$C\\$B\\$C\\$E\\$GT\\$3new17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2b09f70",
+  "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$18disable_keep_alive10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f2758",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN4core3ptr64drop_in_place\\$LT\\$hyper\\.\\.server\\.\\.tcp\\.\\.addr_stream\\.\\.AddrStream\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2dfded0",
+  "^_ZN4core3ptr232drop_in_place\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.dispatch\\.\\.Server\\$LT\\$axum\\.\\.extension\\.\\.AddExtension\\$LT\\$axum\\.\\.routing\\.\\.Router\\$C\\$axum\\.\\.extract\\.\\.connect_info\\.\\.ConnectInfo\\$LT\\$core\\.\\.net\\.\\.socket_addr\\.\\.SocketAddr\\$GT\\$\\$GT\\$\\$C\\$hyper\\.\\.body\\.\\.body\\.\\.Body\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aaacd0",
+  "^_ZN4core3ptr155drop_in_place\\$LT\\$hyper\\.\\.proto\\.\\.h1\\.\\.conn\\.\\.Conn\\$LT\\$hyper\\.\\.server\\.\\.tcp\\.\\.addr_stream\\.\\.AddrStream\\$C\\$bytes\\.\\.bytes\\.\\.Bytes\\$C\\$hyper\\.\\.proto\\.\\.h1\\.\\.role\\.\\.Server\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aa22b0",
+  "^_ZN4core3ptr42drop_in_place\\$LT\\$axum\\.\\.routing\\.\\.Router\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab04c0"
+ },
+ "cases": [
+  {
+   "address": "0x24a0f10",
+   "build": "p3",
+   "symbol": "^_ZN2h25proto8settings8Settings9poll_send17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "h2::proto::settings::Settings::poll_send",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN2h25proto8settings8Settings9poll_send10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f19a8",
+     "0x64f19c0"
+    ],
+    "^_ZN12tracing_core10dispatcher11get_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d004c0",
+    "^_ZN2h25proto7streams4send4Send21apply_remote_settings28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f1858",
+     "0x64f1870"
+    ],
+    "^_ZN67_\\$LT\\$h2\\.\\.frame\\.\\.stream_id\\.\\.StreamId\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x178e3c0",
+     "0x24e6ce0"
+    ]
+   }
+  },
+  {
+   "address": "0x2afda60",
+   "build": "p2",
+   "symbol": "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$11encode_head17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "hyper::proto::h1::conn::Conn<I,B,T>::encode_head",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN12tracing_core10dispatcher11get_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cffa10",
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cffff0",
+    "^_ZN4core3ptr40drop_in_place\\$LT\\$hyper\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2aaf970"
+   }
+  },
+  {
+   "address": "0x2b01210",
+   "build": "p2",
+   "symbol": "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$10poll_flush17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "hyper::proto::h1::dispatch::Dispatcher<D,Bs,I,T>::poll_flush",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN12tracing_core10dispatcher11get_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d004c0",
+    "^_ZN4core3ptr42drop_in_place\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2ab0780"
+   }
+  },
+  {
+   "address": "0x2b018e0",
+   "build": "p1",
+   "symbol": "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$10poll_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "hyper::proto::h1::dispatch::Dispatcher<D,Bs,I,T>::poll_inner",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN12tracing_core10dispatcher11get_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d004c0",
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e6f0d0",
+    "^_ZN4core3ptr40drop_in_place\\$LT\\$hyper\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x2aaf970",
+     "0x2e71950"
+    ],
+    "^_ZN4core3ptr42drop_in_place\\$LT\\$std\\.\\.io\\.\\.error\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x2ab0780",
+     "0x5cdf710"
+    ],
+    "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$10poll_write10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f2a70",
+     "0x64f2a88",
+     "0x64f2aa0"
+    ],
+    "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$18on_read_head_error10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f2770",
+     "0x64f2788"
+    ],
+    "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$14poll_read_head10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f2710",
+     "0x64f2728",
+     "0x64f2740"
+    ],
+    "^_ZN5hyper5proto2h18dispatch32Dispatcher\\$LT\\$D\\$C\\$Bs\\$C\\$I\\$C\\$T\\$GT\\$9poll_read10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f2ae8",
+     "0x64f2b00"
+    ],
+    "^_ZN5hyper5proto2h14conn21Conn\\$LT\\$I\\$C\\$B\\$C\\$T\\$GT\\$13poll_shutdown10__CALLSITE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x64f2680",
+     "0x64f2698"
+    ]
+   }
+  },
+  {
+   "address": "0x2b12c50",
+   "build": "p2",
+   "symbol": "^_ZN5hyper6server4conn13Http\\$LT\\$E\\$GT\\$16serve_connection17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "hyper::server::conn::Http<E>::serve_connection",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN12tracing_core10dispatcher11get_default17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d004c0"
+   }
+  }
+ ]
+}

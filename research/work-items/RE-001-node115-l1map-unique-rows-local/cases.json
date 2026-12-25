@@ -1,0 +1,35 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--bin",
+    "unique_rows"
+   ],
+   "target": "unique_rows"
+  }
+ },
+ "auto_readme": {
+  "title": "L1Map from unordered rows, called only from its own unit",
+  "issues": "#3906",
+  "notes": "`0x1506c80` builds the node's ordered map (`L1Map`) from unordered rows of 40 bytes: sort by the first 20 bytes, give up when two neighbours have the same\nkey, then keep the rows as a ring when there are at most 64 of them and as a tree when there are more. It has two callers, `0x150dc30` and `0x150df90`,\nthe `visit_map` and `visit_seq` of the JSON reader of this map; both turn the missing result into the error `duplicate key`.\n\nIt is the body of `0x4dbd710` (RE-001-node115-alt-l1map-bulk) without the last-but-one instruction `mov rax, rbx`, which returns the address of the result.\n\nWhy it is missing: LLVM's argument promotion takes the `sret` mark, and with it the returned address, from a function that is local to its object file and is\nonly called directly. The earlier harness took a function pointer to every instance. Here both callers are ordinary calls in the same module, and the function\nhas no `#[inline(never)]`: rustc 1.95 exports a reachable generic function with that attribute from a library crate, so it would not be local.\n\nObserved: row size, key length, the limit 64, the two callers and the panic-free path for duplicates. Inferred: all names; the second 20 bytes of a row could\nbe any value of that size without drop glue. Build devices: one codegen unit, a library crate with a small program that uses it (so that the sort is reached\nthrough the GOT as in the node), and two stand-in callers. The map type is `l1_map.rs` of RE-001-node115-alt-l1map-insert, unchanged.\n"
+ },
+ "bindings": {
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN136_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$\\$LP\\$K\\$C\\$V\\$RP\\$\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1533450",
+  "^_ZN5alloc11collections9vec_deque21VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$9shrink_to17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x152e610",
+  "^_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x14c6b40",
+  "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x152d870",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x1506c80",
+   "build": "main",
+   "symbol": "^_ZN17l1map_unique_rows16from_unique_rows17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "l1map_unique_rows::from_unique_rows [probe names]"
+  }
+ ]
+}

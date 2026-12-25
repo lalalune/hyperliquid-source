@@ -47,3 +47,40 @@ partition: list operations in another unit, but `block_on`, `CachedParkThread::b
 `chan::Rx::recv` in the closure's unit. That placement depends on the consensus crate's other modules,
 which are not reconstructed. Untried: moving the closure into a module sized like the consensus
 `in_msg` module, or a CGU merge simulation (`RE-012-node115-tcp-write-polls/cgusim.py`).
+
+## Inline-threshold and import-limit sweep (2026-12-24, negative)
+
+[inline-sweep.log](inline-sweep.log) relinks the same probe with `-Cllvm-args=-inline-threshold` on the probe crate
+(150, 225, 275, 350, 500) at 1, 3 and 4 codegen units, and at 3 and 4 units with threshold 275 and
+`-import-instr-limit` 150, 250, 400 and 800. None gives the #115 shape (2,760 B; receive chain inlined, list
+push and pop called):
+
+- 1 unit: the receive chain (`block_on`, `CachedParkThread::block_on`, `chan::Rx::recv`) is always inlined, as in #115, but
+  the list operations are too. Up to 225 the two sends stay out of line (3,418 and 3,396 B); at 275 they
+  are inlined with `Tx::find_block` called (3,922 B); 350 and 500 are in the log.
+- 3 and 4 units: `block_on` stays out of line at every threshold and every import limit; the import limit
+  changes nothing (686 B at 3 units, 888 B at 4 units with threshold 275).
+
+So the per-crate inline threshold that closed the metered sends
+([RE-006-i3911-transport-dec24-metered-sends](../../RE-006-i3911-transport-dec24-metered-sends/README.md)) does not explain
+this placement. The CGU-partition question above stays open.
+
+## Diagnostic: the #115 call partition at one unit (2026-12-24, partial)
+
+[outline.sh](outline.sh) relinks the probe at one codegen unit with tokio's `list::Tx::push` and `list::Rx::pop` marked
+`inline(never)` in a scratch copy of the vendored tokio (the vendored tree is not changed). Output in
+[outline.log](outline.log); [cmp_native.py](cmp_native.py) diffs normalized instructions (immediates and targets masked).
+
+- The closure body is 2,754 B against 2,760 B. It calls `Rx::pop` twice and `Tx::push`, and inlines
+  `block_on`, `CachedParkThread::block_on` and `chan::Rx::recv`: the #115 call partition.
+- Only 209 of 566 #115 instructions line up with the probe's 555. Register assignment differs throughout
+  (r13 against rbp for the TLS base, r12/r15 swapped), and the probe copies three capture words from rdi at entry
+  where #115 keeps rdi.
+- The probe's list instances are 123/96 B (push) and 422/465 B (pop), not #115's 488/517/510 B, because the attribute
+  also stops `find_block` from being inlined into push. So the attribute is a stand-in for the partition,
+  not the node's source.
+
+Inference: with the #115 call partition the closure body is within 6 bytes of #115. What is left is register allocation
+and the capture handling, not inlining. Open: a partition that gives this without the attribute, and the capture
+layout of the 152-byte closure.
+

@@ -1,0 +1,37 @@
+$ python3 -B research/work-items/RE-001-i3917-l1-tracker-signed-check/verify.py --write --before   (run before the registry row was added; same output lines as below except: Registry check passed before registration)
+$ python3 -B research/work-items/RE-001-i3917-l1-tracker-signed-check/verify.py
+RE-001-i3917-l1-tracker-signed-check node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+    Finished `release` profile [optimized] target(s) in 7.57s
+    Finished `release` profile [optimized] target(s) in 8.07s
+Registry check passed after registration
+rustc 1.95.0 (59807616e 2026-04-14) two clean offline locked builds agree
+0x3f0ed80 1362/1376 raw 1360/1360 outside RELA 1376 flips, 4 omissions, 4 redirects rejected
+
+Negative results (scratch exploration; the build flags differ only as stated):
+# scratch harness: copy of RE-011-i3917-bridge-deposit-report with has_signed appended (probe.full.rs); b.sh = cargo rustc --release --lib -- -Csave-temps [FLAGS] --emit=obj; od4.py = capstone diff, displacements masked
+$ variant v1, default import limit
+v1 target insns 350 probe 354 equal 137
+$ variant v2, default import limit
+v2 target insns 350 probe 356 equal 140
+$ variant v3, default import limit
+v3 target insns 350 probe 347 equal 294
+$ variant v4, default import limit
+v4 target insns 350 probe 350 equal 324
+$ variant v4, -Cllvm-args=-import-instr-limit=0
+lim0 target insns 350 probe 175 equal 48
+$ variant v4, -Cllvm-args=-import-instr-limit=20
+lim20 target insns 350 probe 202 equal 53
+$ variant v4, -Cllvm-args=-import-instr-limit=40
+lim40 target insns 350 probe 307 equal 55
+$ variant v4, -Cllvm-args=-import-instr-limit=50
+lim50 target insns 350 probe 289 equal 119
+$ variant v4, -Cllvm-args=-import-instr-limit=60
+lim60 target insns 350 probe 350 equal 348
+$ variant v4, -Cllvm-args=-import-instr-limit=70
+lim70 target insns 350 probe 350 equal 348
+$ variant v4, -Cllvm-args=-import-instr-limit=80
+lim80 target insns 350 probe 350 equal 348
+$ variant v4, -Cllvm-args=-import-instr-limit=100
+lim100 target insns 350 probe 350 equal 324
+$ variant v4, -Cllvm-args=-import-instr-limit=150
+lim150 target insns 350 probe 350 equal 324

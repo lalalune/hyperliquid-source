@@ -69,3 +69,81 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
 0x7c0e9c cells 18 placed from case offsets equals #115 True
 0x7c0a90 cells 30 placed from case offsets equals #115 True
 tables 18 bytes 12192
+
+Run of 2026-12-24 (l1-shared-lead run 9): six RawSignatureTracker serde_json readers added
+$ git rev-parse HEAD
+dbe26a87ccf068743ab734624dbc0b47dcbb2383
+$ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/uncovered.py   (shard as at HEAD)
+0x5d196c 1f48870:node115-re010-signature-tracker-json-1f48870
+0x797c7c 35c0cf0:node115-i3914-pending-tree-35c0cf0 35c0cf0:node115-i3914-pending-tree-35c0cf0
+0x7bf50c 3f80c30:node115-re010-signature-tracker-json-3f80c30
+0x7bf520 3f82010:node115-re010-signature-tracker-json-3f82010
+0x7bf5b8 3f83c50:node115-re010-signature-tracker-json-3f83c50
+0x7bf5cc 3f84de0:node115-re010-signature-tracker-json-3f84de0
+0x7bf5e0 3f86a60:node115-re010-signature-tracker-json-3f86a60
+0x922128 5378220:node115-l1-shared-vote-tracker-add-5378220
+0x9222ec 5378220:node115-l1-shared-vote-tracker-add-5378220
+0x922334 5378220:node115-l1-shared-vote-tracker-add-5378220
+tables 251 uncovered 10
+$ bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; objects copied to OBJDIR/stj-one, OBJDIR/stj-second (consumers.json build)
+$ sha256sum of the objects the six consumers were read from
+f961b6585fc9f5be55474101051e057d4071acdfc15be7f4f5bf2a9e53a15281  OBJDIR/stj-one/signature_tracker_json-91ff8d05d04c5f27.signature_tracker_json.18e261c96df6572a-cgu.00.rcgu.o
+5c08d0acfa3166c23ca6a147da7d30a9c48b3e9832604cdc64b4ca9589548b66  OBJDIR/stj-second/signature_tracker_json-080babf4d53eed26.signature_tracker_json.e96554856ae248a2-cgu.00.rcgu.o
+$ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py OBJDIR --only 0x1f48870,0x3f82010,0x3f80c30,0x3f83c50,0x3f84de0,0x3f86a60
+0x1a59020 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x534534 cells 492 equal True consumer non-reloc diffs 0
+0x1a5d780 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x53547c cells 468 equal True consumer non-reloc diffs 0
+0x3090750 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x677764 cells 468 equal True consumer non-reloc diffs 0
+0x4a22f10 _RINvMsi_NtCsjbu4i3Z5qfZ_9rmp_serde6decodeINtB6_12Deserializ lea 158 table 0x872588 cells 468 equal True consumer non-reloc diffs 0
+0x46f3fc0 _ZN16action_logic_std20e2b_chain_ext_config17h268acf73f8783e lea 9 table 0x7d92d4 cells 4 equal True consumer non-reloc diffs 0
+0x1553730 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 6 table 0x466d40 cells 4 equal True consumer non-reloc diffs 0
+0x1543ce0 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 17 table 0x466ca8 cells 22 equal True consumer non-reloc diffs 0
+0x57c3c90 _ZN36node115_stream_e2_logic_byte_matches31l1_shared_node_ro lea 17 table 0x935158 cells 22 equal True consumer non-reloc diffs 0
+0x57d5580 _ZN5round6locate28_$u7b$$u7b$closure$u7d$$u7d$17h706feb7015d lea 62 table 0x935244 cells 113 equal True consumer non-reloc diffs 0
+0x24a8b30 _ZN5round6locate28_$u7b$$u7b$closure$u7d$$u7d$17h706feb7015d lea 62 table 0x5ee50c cells 113 equal True consumer non-reloc diffs 0
+0x17f5f80 _RINvXsj_NtCs2hmRfj2XdxQ_9rmp_serde6decodeQINtB6_12Deseriali lea 316 table 0x4aa480 cells 266 equal True consumer non-reloc diffs 0
+0x2f7b110 _RINvXsj_NtCs2hmRfj2XdxQ_9rmp_serde6decodeQINtB6_12Deseriali lea 316 table 0x653994 cells 266 equal True consumer non-reloc diffs 0
+0x47cbfd0 _RINvXsj_NtCs2hmRfj2XdxQ_9rmp_serde6decodeQINtB6_12Deseriali lea 316 table 0x7efee4 cells 266 equal True consumer non-reloc diffs 0
+0x3fe4f20 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7bfd64 cells 5 equal True consumer non-reloc diffs 0
+0x40f88e0 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x7c153c cells 5 equal True consumer non-reloc diffs 0
+0x1ed1180 _RINvXs5_NtCs53vzif9jNTm_10serde_json2deQINtB6_12Deserialize lea 302 table 0x5d0e1c cells 18 equal True consumer non-reloc diffs 2
+0x40b9cd0 _RINvXs5_NtCskk5LeFTjg9r_10serde_json2deQINtB6_12Deserialize lea 302 table 0x7c0e9c cells 18 equal True consumer non-reloc diffs 10
+0x4084aa0 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$ lea 230 table 0x7c0a90 cells 30 equal True consumer non-reloc diffs 0
+0x1f48870 _RINvXs5_NtCsiiBtqrWs06_10serde_json2deQINtB6_12Deserializer lea 444 table 0x5d196c cells 5 equal True consumer non-reloc diffs 0
+0x3f82010 _RINvXs3_NtCs49IwwaSqzsk_10serde_core2deINtNtCsgEmfK2I1SDS_4 lea 444 table 0x7bf520 cells 5 equal True consumer non-reloc diffs 0
+0x3f80c30 _RINvXs3_NtCs49IwwaSqzsk_10serde_core2deINtNtCsgEmfK2I1SDS_4 lea 444 table 0x7bf50c cells 5 equal True consumer non-reloc diffs 0
+0x3f83c50 _RINvXs3_NtCs49IwwaSqzsk_10serde_core2deINtNtCsgEmfK2I1SDS_4 lea 444 table 0x7bf5b8 cells 5 equal True consumer non-reloc diffs 0
+0x3f84de0 _RINvXs3_NtCs49IwwaSqzsk_10serde_core2deINtNtCsgEmfK2I1SDS_4 lea 444 table 0x7bf5cc cells 5 equal True consumer non-reloc diffs 0
+0x3f86a60 _RINvXs3_NtCs49IwwaSqzsk_10serde_core2deINtNtCsgEmfK2I1SDS_4 lea 444 table 0x7bf5e0 cells 5 equal True consumer non-reloc diffs 0
+tables 24 equal 24 bytes 12312
+$ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/jt.py
+0x534534 cells 492 placed from case offsets equals #115 True
+0x53547c cells 468 placed from case offsets equals #115 True
+0x677764 cells 468 placed from case offsets equals #115 True
+0x872588 cells 468 placed from case offsets equals #115 True
+0x7d92d4 cells 4 placed from case offsets equals #115 True
+0x466d40 cells 4 placed from case offsets equals #115 True
+0x466ca8 cells 22 placed from case offsets equals #115 True
+0x935158 cells 22 placed from case offsets equals #115 True
+0x935244 cells 113 placed from case offsets equals #115 True
+0x5ee50c cells 113 placed from case offsets equals #115 True
+0x4aa480 cells 266 placed from case offsets equals #115 True
+0x653994 cells 266 placed from case offsets equals #115 True
+0x7efee4 cells 266 placed from case offsets equals #115 True
+0x7bfd64 cells 5 placed from case offsets equals #115 True
+0x7c153c cells 5 placed from case offsets equals #115 True
+0x5d0e1c cells 18 placed from case offsets equals #115 True
+0x7c0e9c cells 18 placed from case offsets equals #115 True
+0x7c0a90 cells 30 placed from case offsets equals #115 True
+0x5d196c cells 5 placed from case offsets equals #115 True
+0x7bf520 cells 5 placed from case offsets equals #115 True
+0x7bf50c cells 5 placed from case offsets equals #115 True
+0x7bf5b8 cells 5 placed from case offsets equals #115 True
+0x7bf5cc cells 5 placed from case offsets equals #115 True
+0x7bf5e0 cells 5 placed from case offsets equals #115 True
+tables 24 bytes 12312
+$ python3 research/work-items/RE-001-i3914-l1-shared-jump-table-data/uncovered.py   (after)
+0x797c7c 35c0cf0:node115-i3914-pending-tree-35c0cf0 35c0cf0:node115-i3914-pending-tree-35c0cf0
+0x922128 5378220:node115-l1-shared-vote-tracker-add-5378220
+0x9222ec 5378220:node115-l1-shared-vote-tracker-add-5378220
+0x922334 5378220:node115-l1-shared-vote-tracker-add-5378220
+tables 251 uncovered 4

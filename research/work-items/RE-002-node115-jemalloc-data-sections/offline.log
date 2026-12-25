@@ -1,0 +1,29 @@
+$ (host) grep "address sizes" /proc/cpuinfo | head -1
+address sizes	: 52 bits physical, 57 bits virtual
+
+$ negative control: jemalloc061-stats-prof built WITHOUT JEMALLOC_SYS_WITH_LG_VADDR, then RE-002-node115-jemalloc-source-link/rebuild.py
+#define LG_VADDR 57
+  exit=1
+    raise ValueError(why)
+ValueError: live input digest
+
+$ JEMALLOC_SYS_WITH_LG_VADDR=48 build; RE-002-node115-jemalloc-source-link/rebuild.py --output-dir: digests of its committed outputs
+b8849a4a3fbd2e57104fe46e81b39073fa0f42248068716f01ed51438786df9e  linked-code.bin
+9ddce9dd765b12be5022ce8f018349e0a49fc6a9a907956143dac467c640fbf0  linked-comparison.json
+  MANIFEST: b8849a4a3fbd2e57104fe46e81b39073fa0f42248068716f01ed51438786df9e  linked-code.bin
+  MANIFEST: 9ddce9dd765b12be5022ce8f018349e0a49fc6a9a907956143dac467c640fbf0  linked-comparison.json
+
+$ python3 research/work-items/RE-002-node115-jemalloc-data-sections/verify.py --jemalloc-dir <LG_VADDR=48 build>/out --toolchain <gcc13 bin>
+.data.rel.ro 0x64da480..0x64df248: 89 input sections, 966 R_X86_64_64 fields, each R_X86_64_RELATIVE in #115 with the linked addend; file bytes equal
+.data 0x64ffab0..0x64ffdf9: 49 input sections, 53 R_X86_64_64 fields, each R_X86_64_RELATIVE in #115 with the linked addend; file bytes equal
+  window node115-jemalloc-relro-64da480 .data.rel.ro 0x64da480 48 B, 1 inputs, 5 relocations {'pool': 5}, fill 8
+  window node115-jemalloc-relro-64df190 .data.rel.ro 0x64df190 184 B, 6 inputs, 21 relocations {'direct': 12, 'pool': 9}, fill 16
+  window node115-jemalloc-data-64ffab0 .data 0x64ffab0 841 B, 49 inputs, 53 relocations {'direct': 9, 'pool': 44}, fill 172
+uncovered runs with input bytes (windows): 3, 1073 B; zero alignment-fill runs between earlier windows (not registered): 65, 928 B
+a864cc0609a6e50cde4bda95519b02e351e10d9b99464e5df7a9166e4af40cc8 research/work-items/RE-002-node115-jemalloc-data-sections/compiled.bin
+6dd0643c8b427de2936b30a818b2d16b510b49bd48d0aeacc0b60eb8b0efe4db research/work-items/RE-002-node115-jemalloc-data-sections/records.json
+4d5bed6f00df5977e735364f304b79e7a14a5fe7da0322af02dce4c0e43d8ee4 research/data-windows/dep-native-libraries-jemalloc-data-sections.json
+OK
+
+$ python3 research/work-items/RE-002-node115-jemalloc-data-sections/verify.py
+offline {'windows': 3, 'bytes': 1073, 'relocations': 79}

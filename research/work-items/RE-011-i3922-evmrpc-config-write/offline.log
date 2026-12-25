@@ -31,70 +31,156 @@ $ tail -5 harness/Cargo.toml
 codegen-units = 16
 
 [profile.release.package.evm_rpc]
-codegen-units = 5
+codegen-units = 6
 
-$ (cd harness && CARGO_TARGET_DIR=$T/u5 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
-    Finished `release` profile [optimized] target(s) in 1m 00s
+$ sed -n "/^pub mod duration/,/^}/p" harness/evm_rpc/src/lib.rs
+pub mod duration {
+    use serde::{Deserialize, Serialize};
+    /// Seconds as f64. The node reader 0x17059e0 rejects non-finite or negative values with "invalid Duration" (0x452a10);
+    /// this is the impl that RE-002-i3929-elf-json-locations/probe.rs matches there. Its own module is a build device:
+    /// the newtype's Serialize then lands in another codegen unit (inference), and 0x175ef30 loads each f64 after the key
+    /// write as the node does. The module path in the node is unknown.
+    #[derive(Clone, Copy, Serialize)]
+    pub struct Duration(pub f64);
+    impl<'de> Deserialize<'de> for Duration {
+        fn deserialize<D: serde::Deserializer<'de>>(de: D) -> Result<Self, D::Error> {
+            let value = f64::deserialize(de)?;
+            if value.is_finite() && value >= 0.0 { Ok(Duration(value)) } else { Err(serde::de::Error::custom("invalid Duration")) }
+        }
+    }
+}
 
-$ nm -S $T/u5/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker" | sort -k4
-000000000005f700 0000000000000116 t _ZN3rmp6encode12write_marker17h640b2add4497aff6E.llvm.16732996317147762411
-000000000005f9d0 0000000000000451 t _ZN3rmp6encode3str9write_str17h3ad068c87d704970E
-00000000000d19c0 0000000000000214 t _ZN3rmp6encode3str9write_str17hd1a5d06801f9cc41E
-00000000000d1be0 00000000000004f6 t _ZN3rmp6encode3str9write_str17heb1441da01786a51E
-00000000000c5260 00000000000002e4 t _ZN4base1u13write_to_file17h14da6cc23cb74478E
-000000000005e0e0 00000000000002c0 T _ZN4base1u13write_to_file17h196ec96bfd0e95caE
-00000000000c5550 00000000000002e4 t _ZN4base1u13write_to_file17h5ae71112df3f5348E
-00000000000c5840 00000000000002e4 t _ZN4base1u13write_to_file17h6f9805a79a00f2afE
-000000000005db60 0000000000000189 t _ZN9rmp_serde6encode11write_named17hff652552fbfb0617E
+$ (cd harness && CARGO_TARGET_DIR=$T/u6 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 01s
 
-$ python3 match.py --generate $T/u5/release/deps --packet . | cut -c1-400
-0x16f0110 278 270 rmp 0.8.14 _ZN3rmp6encode12write_marker17h640b2add4497aff6E {"callee-equal": 2}
-0x16f03e0 1105 1057 rmp 0.8.14 _ZN3rmp6encode3str9write_str17h3ad068c87d704970E {"callee-equal": 11, "import-equal": 1}
-0x1740650 704 643 node115-base (first-party model) _ZN4base1u13write_to_file17h196ec96bfd0e95caE {"callee-differs": 6, "callee-equal": 3, "callee-not-in-build": 5, "data-equal": 2, "data-not-in-build": 1}
-3 windows, 2087 bytes, 1970 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-differs": 6, "callee-equal": 16, "callee-not-in-build": 5, "data-equal": 2, "data-not-in-build": 1, "import-equal": 1}
+$ nm -S $T/u6/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker|rmp6encode3dec9write_f64" | sort -k4
+000000000005c140 0000000000000116 t _ZN3rmp6encode12write_marker17hd9a1f2f1d348a3d6E.llvm.17160125395535660497
+00000000000d1fd0 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h1a95f9a8c2e25870E
+000000000005c260 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h2cf38b121b1bd880E
+000000000005c410 0000000000000451 t _ZN3rmp6encode3str9write_str17h80c50e12ca5109c3E
+00000000000d2180 00000000000004f6 t _ZN3rmp6encode3str9write_str17hb09461faf2315672E
+00000000000d2680 0000000000000214 t _ZN3rmp6encode3str9write_str17hb6739975207065edE
+00000000000c5a20 00000000000002e4 t _ZN4base1u13write_to_file17h4c39706769c3d889E
+00000000000c5d10 00000000000002e4 t _ZN4base1u13write_to_file17h68aef0073fafbdcaE
+00000000000c6000 00000000000002e4 t _ZN4base1u13write_to_file17hc983bb8354d0f206E
+000000000005e2d0 00000000000002c0 T _ZN4base1u13write_to_file17hf2178439278ad29eE
+00000000000610b0 000000000000021e t _ZN9rmp_serde6encode11write_named17h394feffb5872cf42E
+
+$ python3 match.py --generate $T/u6/release/deps --packet . | cut -c1-400
+0x16f0110 278 270 rmp 0.8.14 _ZN3rmp6encode12write_marker17hd9a1f2f1d348a3d6E {"callee-equal": 2}
+0x16f03e0 1105 1057 rmp 0.8.14 _ZN3rmp6encode3str9write_str17h80c50e12ca5109c3E {"callee-equal": 11, "import-equal": 1}
+0x1740650 704 643 node115-base (first-party model) _ZN4base1u13write_to_file17hf2178439278ad29eE {"callee-differs": 5, "callee-equal": 4, "callee-not-in-build": 5, "data-equal": 2, "data-not-in-build": 1}
+0x175ef30 542 486 rmp-serde 1.3.0 _ZN9rmp_serde6encode11write_named17h394feffb5872cf42E {"callee-equal": 10, "data-equal": 4}
+4 windows, 2629 bytes, 2456 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 5, "callee-equal": 27, "callee-not-in-build": 5, "data-equal": 6, "data-not-in-build": 1, "import-equal": 1}
 
 $ python3 match.py --packet . | cut -c1-400
-0x16f0110 278 270 rmp 0.8.14 _ZN3rmp6encode12write_marker17h640b2add4497aff6E {"callee-equal": 2}
-0x16f03e0 1105 1057 rmp 0.8.14 _ZN3rmp6encode3str9write_str17h3ad068c87d704970E {"callee-equal": 11, "import-equal": 1}
-0x1740650 704 643 node115-base (first-party model) _ZN4base1u13write_to_file17h196ec96bfd0e95caE {"callee-differs": 6, "callee-equal": 3, "callee-not-in-build": 5, "data-equal": 2, "data-not-in-build": 1}
-3 windows, 2087 bytes, 1970 raw-equal bytes, 0 raw-equal windows, 3 distinct bodies, references {"callee-differs": 6, "callee-equal": 16, "callee-not-in-build": 5, "data-equal": 2, "data-not-in-build": 1, "import-equal": 1}
+0x16f0110 278 270 rmp 0.8.14 _ZN3rmp6encode12write_marker17hd9a1f2f1d348a3d6E {"callee-equal": 2}
+0x16f03e0 1105 1057 rmp 0.8.14 _ZN3rmp6encode3str9write_str17h80c50e12ca5109c3E {"callee-equal": 11, "import-equal": 1}
+0x1740650 704 643 node115-base (first-party model) _ZN4base1u13write_to_file17hf2178439278ad29eE {"callee-differs": 5, "callee-equal": 4, "callee-not-in-build": 5, "data-equal": 2, "data-not-in-build": 1}
+0x175ef30 542 486 rmp-serde 1.3.0 _ZN9rmp_serde6encode11write_named17h394feffb5872cf42E {"callee-equal": 10, "data-equal": 4}
+4 windows, 2629 bytes, 2456 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 5, "callee-equal": 27, "callee-not-in-build": 5, "data-equal": 6, "data-not-in-build": 1, "import-equal": 1}
 
-NEGATIVE CONTROLS: the evm_rpc crate at codegen-units 4 and 6 (same sources; Cargo.toml restored afterwards)
+NEGATIVE CONTROLS (same sources; Cargo.toml and lib.rs restored afterwards)
 
-$ sed -i "/package.evm_rpc/{n;s/^codegen-units = .*/codegen-units = 4/}" harness/Cargo.toml && tail -1 harness/Cargo.toml
+$ sed -i '/package.evm_rpc/{n;s/^codegen-units = .*/codegen-units = 5/}' harness/Cargo.toml && tail -1 harness/Cargo.toml
+codegen-units = 5
+
+$ (cd harness && CARGO_TARGET_DIR=$T/u5 CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 00s
+
+$ nm -S $T/u5/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker|rmp6encode3dec9write_f64" | sort -k4
+000000000005e1d0 000000000000010b t _ZN3rmp6encode12write_marker17h640b2add4497aff6E
+000000000005e4e0 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h4809be4fa67aa0c2E
+00000000000d1fd0 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h6357f4c7f56a6852E
+000000000005e690 0000000000000451 t _ZN3rmp6encode3str9write_str17h3ad068c87d704970E
+00000000000d2180 0000000000000214 t _ZN3rmp6encode3str9write_str17hd1a5d06801f9cc41E
+00000000000d23a0 00000000000004f6 t _ZN3rmp6encode3str9write_str17heb1441da01786a51E
+00000000000c5a20 00000000000002e4 t _ZN4base1u13write_to_file17h14da6cc23cb74478E
+000000000005fbc0 00000000000002bf T _ZN4base1u13write_to_file17h196ec96bfd0e95caE
+00000000000c5d10 00000000000002e4 t _ZN4base1u13write_to_file17h5ae71112df3f5348E
+00000000000c6000 00000000000002e4 t _ZN4base1u13write_to_file17h6f9805a79a00f2afE
+000000000005e030 0000000000000198 t _ZN9rmp_serde6encode11write_named17hff652552fbfb0617E
+
+$ sed -i '/package.evm_rpc/{n;s/^codegen-units = .*/codegen-units = 4/}' harness/Cargo.toml && tail -1 harness/Cargo.toml
 codegen-units = 4
 
 $ (cd harness && CARGO_TARGET_DIR=$T/u4 CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
-    Finished `release` profile [optimized] target(s) in 53.65s
+    Finished `release` profile [optimized] target(s) in 1m 00s
 
-$ nm -S $T/u4/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker" | sort -k4
-000000000005c0f0 000000000000010b t _ZN3rmp6encode12write_marker17hd8db888121f63ea7E
-000000000005c5b0 0000000000000451 t _ZN3rmp6encode3str9write_str17h81529b042d92d89cE
-00000000000d1cb0 00000000000004f6 t _ZN3rmp6encode3str9write_str17h8747c7f65d3c55e2E
-00000000000d21b0 0000000000000214 t _ZN3rmp6encode3str9write_str17hd8f5399d69b8ab06E
-00000000000c5550 00000000000002e4 t _ZN4base1u13write_to_file17h141912d8a5f39cfcE
-00000000000c5840 00000000000002e4 t _ZN4base1u13write_to_file17h7e83681dd8eb8a74E
-000000000005d1b0 00000000000002c0 T _ZN4base1u13write_to_file17ha1a88df83b3d562cE
-00000000000c5b30 00000000000002e4 t _ZN4base1u13write_to_file17ha3c80413d3bc2579E
-0000000000060df0 0000000000000198 t _ZN9rmp_serde6encode11write_named17h960045e3b2220f09E
+$ nm -S $T/u4/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker|rmp6encode3dec9write_f64" | sort -k4
+0000000000059880 000000000000010b t _ZN3rmp6encode12write_marker17hd8db888121f63ea7E
+00000000000d1fe0 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h2d0a388d2de282a3E
+0000000000059b90 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417hde563273fad1e892E
+0000000000059d40 0000000000000451 t _ZN3rmp6encode3str9write_str17h81529b042d92d89cE
+00000000000d2190 00000000000004f6 t _ZN3rmp6encode3str9write_str17h8747c7f65d3c55e2E
+00000000000d2690 0000000000000214 t _ZN3rmp6encode3str9write_str17hd8f5399d69b8ab06E
+00000000000c5a30 00000000000002e4 t _ZN4base1u13write_to_file17h141912d8a5f39cfcE
+00000000000c5d20 00000000000002e4 t _ZN4base1u13write_to_file17h7e83681dd8eb8a74E
+000000000005a920 00000000000002c0 T _ZN4base1u13write_to_file17ha1a88df83b3d562cE
+00000000000c6010 00000000000002e4 t _ZN4base1u13write_to_file17ha3c80413d3bc2579E
+000000000005e8d0 0000000000000198 t _ZN9rmp_serde6encode11write_named17h960045e3b2220f09E
 
-$ sed -i "/package.evm_rpc/{n;s/^codegen-units = .*/codegen-units = 6/}" harness/Cargo.toml && tail -1 harness/Cargo.toml
+$ sed -i '/package.evm_rpc/{n;s/^codegen-units = .*/codegen-units = 6/}' harness/Cargo.toml && tail -1 harness/Cargo.toml
 codegen-units = 6
 
-$ (cd harness && CARGO_TARGET_DIR=$T/u6 CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
-    Finished `release` profile [optimized] target(s) in 54.92s
+CONTROL: variant.py plain-f64, 6 units
 
-$ nm -S $T/u6/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker" | sort -k4
-000000000005ea80 0000000000000116 t _ZN3rmp6encode12write_marker17hd9a1f2f1d348a3d6E.llvm.15981400335391223913
-000000000005ed50 000000000000046a t _ZN3rmp6encode3str9write_str17h80c50e12ca5109c3E
-00000000000d1bb0 00000000000004f6 t _ZN3rmp6encode3str9write_str17hb09461faf2315672E
-00000000000d20b0 0000000000000214 t _ZN3rmp6encode3str9write_str17hb6739975207065edE
-00000000000c5450 00000000000002e4 t _ZN4base1u13write_to_file17h4c39706769c3d889E
-00000000000c5740 00000000000002e4 t _ZN4base1u13write_to_file17h68aef0073fafbdcaE
-00000000000c5a30 00000000000002e4 t _ZN4base1u13write_to_file17hc983bb8354d0f206E
-000000000005dcf0 00000000000002c0 T _ZN4base1u13write_to_file17hf2178439278ad29eE
-000000000005daa0 0000000000000225 t _ZN9rmp_serde6encode11write_named17h394feffb5872cf42E
+$ cp harness/evm_rpc/src/lib.rs $T/lib.rs.keep && python3 variant.py plain-f64 && grep -n -E 'mod |struct |_limit:' harness/evm_rpc/src/lib.rs
+2:pub mod expensive_call_limiter {
+5:    /// Round 7: the node visitor is "struct EvmRpcConfig" (0x480dfc) with the four field names at 0x480e73, in this
+8:    pub struct EvmRpcConfig {
+10:        pub expensive_call_time_limit: f64,
+12:        pub get_logs_time_limit: f64,
+20:            max_concurrent_expensive_calls: 16, expensive_call_time_limit: 0.15,
+21:            max_concurrent_get_logs_calls: 16, get_logs_time_limit: 5.0 })
 
-$ tail -1 harness/Cargo.toml
-codegen-units = 5
+$ (cd harness && CARGO_TARGET_DIR=$T/plain-f64 CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 04s
+
+$ nm -S $T/plain-f64/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker|rmp6encode3dec9write_f64" | sort -k4
+000000000005ea20 0000000000000116 t _ZN3rmp6encode12write_marker17hd9a1f2f1d348a3d6E.llvm.15981400335391223913
+00000000000d1b30 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h1a95f9a8c2e25870E
+000000000005eb40 00000000000001a6 t _ZN3rmp6encode3dec9write_f6417h2cf38b121b1bd880E
+000000000005ecf0 000000000000046a t _ZN3rmp6encode3str9write_str17h80c50e12ca5109c3E
+00000000000d1ce0 00000000000004f6 t _ZN3rmp6encode3str9write_str17hb09461faf2315672E
+00000000000d21e0 0000000000000214 t _ZN3rmp6encode3str9write_str17hb6739975207065edE
+00000000000c5580 00000000000002e4 t _ZN4base1u13write_to_file17h4c39706769c3d889E
+00000000000c5870 00000000000002e4 t _ZN4base1u13write_to_file17h68aef0073fafbdcaE
+00000000000c5b60 00000000000002e4 t _ZN4base1u13write_to_file17hc983bb8354d0f206E
+000000000005dc90 00000000000002c0 T _ZN4base1u13write_to_file17hf2178439278ad29eE
+000000000005da40 0000000000000225 t _ZN9rmp_serde6encode11write_named17h394feffb5872cf42E
+
+$ cp $T/lib.rs.keep harness/evm_rpc/src/lib.rs && git status --short -- harness/evm_rpc/src/lib.rs
+ M harness/evm_rpc/src/lib.rs
+
+CONTROL: variant.py same-module, 6 units
+
+$ cp harness/evm_rpc/src/lib.rs $T/lib.rs.keep && python3 variant.py same-module && grep -n -E 'mod |struct |_limit:' harness/evm_rpc/src/lib.rs
+2:pub mod expensive_call_limiter {
+10:    pub struct Duration(pub f64);
+17:    /// Round 7: the node visitor is "struct EvmRpcConfig" (0x480dfc) with the four field names at 0x480e73, in this
+20:    pub struct EvmRpcConfig {
+22:        pub expensive_call_time_limit: Duration,
+24:        pub get_logs_time_limit: Duration,
+32:            max_concurrent_expensive_calls: 16, expensive_call_time_limit: Duration(0.15),
+33:            max_concurrent_get_logs_calls: 16, get_logs_time_limit: Duration(5.0) })
+
+$ (cd harness && CARGO_TARGET_DIR=$T/same-module CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+
+$ nm -S $T/same-module/release/tracker-harness | grep -E "write_named|4base1u13write_to_file17|rmp6encode3str9write_str|write_marker|rmp6encode3dec9write_f64" | sort -k4
+00000000000601d0 0000000000000116 t _ZN3rmp6encode12write_marker17hd9a1f2f1d348a3d6E.llvm.2628910775930056580
+00000000000d1e70 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h1a95f9a8c2e25870E
+00000000000602f0 00000000000001a1 t _ZN3rmp6encode3dec9write_f6417h2cf38b121b1bd880E
+00000000000604a0 0000000000000451 t _ZN3rmp6encode3str9write_str17h80c50e12ca5109c3E
+00000000000d2020 00000000000004f6 t _ZN3rmp6encode3str9write_str17hb09461faf2315672E
+00000000000d2520 0000000000000214 t _ZN3rmp6encode3str9write_str17hb6739975207065edE
+00000000000c58c0 00000000000002e4 t _ZN4base1u13write_to_file17h4c39706769c3d889E
+00000000000c5bb0 00000000000002e4 t _ZN4base1u13write_to_file17h68aef0073fafbdcaE
+00000000000c5ea0 00000000000002e4 t _ZN4base1u13write_to_file17hc983bb8354d0f206E
+000000000005de80 00000000000002c0 T _ZN4base1u13write_to_file17hf2178439278ad29eE
+000000000005dc10 0000000000000225 t _ZN9rmp_serde6encode11write_named17h394feffb5872cf42E
+
+$ cp $T/lib.rs.keep harness/evm_rpc/src/lib.rs && git status --short -- harness/evm_rpc/src/lib.rs
+ M harness/evm_rpc/src/lib.rs
 

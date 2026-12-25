@@ -2,10 +2,10 @@
 
 - **Target**: Linux x86-64 `hl-node` #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - **Component**: dex-registry (acceptance issue #3920; unwind tracking #11364)
-- **Registered**: 75 data windows over `.eh_frame` in
-  [dex-registry-unwind-eh-frame.json](../../data-windows/dex-registry-unwind-eh-frame.json): 84 FDEs, 6,088 bytes,
-  of which 5,284 are compiled bytes and 804 are filled link-field bytes (67 first-party FDEs, 17 of
-  dependency-tagged dex-registry windows). 33 exception tables (3,670 B) are extracted and checked, not
+- **Registered**: 81 data windows over `.eh_frame` in
+  [dex-registry-unwind-eh-frame.json](../../data-windows/dex-registry-unwind-eh-frame.json): 90 FDEs, 6,592 bytes,
+  of which 5,716 are compiled bytes and 876 are filled link-field bytes (67 first-party FDEs, 23 of
+  dependency-tagged dex-registry windows). 39 exception tables (3,796 B) are extracted and checked, not
   registered (as in RE-002).
 - **Static only**: the node is parsed. The harness crates are compiled, never linked or run.
 
@@ -15,7 +15,7 @@ Before this packet, 334 of the 576 first-party dex-registry `.text` windows and 
 had their FDE inside an `.eh_frame` data window ([offline.log](offline.log), `coverage.py`). The RE-002 unwind comparison
 lists most of the other packets as `not-built` or `other-build`, so its extraction does not reach them.
 
-`extract.py` runs thirteen dex-registry harness builds again with the flags their packets give:
+`extract.py` runs fifteen dex-registry harness builds again with the flags their packets give:
 
 | Build | RUSTFLAGS | Objects | Records kept |
 |---|---|---:|---:|
@@ -31,6 +31,8 @@ lists most of the other packets as `not-built` or `other-build`, so its extracti
 | RE-004-i3908-p02g-order-core-pretty | `-C save-temps`, `--target x86_64-unknown-linux-gnu` (its `census.py --rebuild`) | 153 | 20 |
 | RE-007-node115-container-drops | its `build.sh` (five probe crates, six codegen-unit contexts), objects of `OUT/objects` | 32 | 9 |
 | RE-012-node115-state-encoders | every configuration of its packet.json, built by its `engine.py` `build()` | 178 | 6 |
+| RE-007-node115-dex-registry-st1-cancel-twins | its verify.py `build(probe, patches)` for every probe of specs.json | 64 | 0 |
+| RE-010-node115-clearinghouse-row-collect | its verify.py `compile_sources()` | 22 | 6 |
 
 The serde-family-b builds are those of its `build.sh` and `builds.txt` without the linker override (`true`), a
 cross-build device that also stops the build scripts on a Linux host. The objects are taken before linking; the
@@ -38,15 +40,25 @@ final link of its binary fails on missing allocator symbols, which `extract.py` 
 
 A compiled function counts for a window when its record has the same compared fields as the node record (frame
 digest), its size is the window size, and its code is equal outside relocation fields (the matcher of
-RE-002-node115-unwind-data-windows/extract.py, unchanged). The builds overlap, so the 155 kept records name
-100 distinct starts; the first build in file order wins for a start. `register.py` leaves out 16 of them because another
+RE-002-node115-unwind-data-windows/extract.py, unchanged). The builds overlap, so the 161 kept records name
+106 distinct starts; the first build in file order wins for a start. `register.py` leaves out 16 of them because another
 packet already registered their bytes (RE-002-i11364-elf-layout-data-w3-unwind-rebuilds, 718950e695, registered 15
 of them, 7 of which this packet had registered first; those 7 windows are withdrawn here so no extent is counted
-twice), which leaves 84 FDEs. On main e7fa47f7ab, the third batch moves first-party coverage from 401 to 413 of
+twice), which leaves 90 FDEs. On main 1eb8059362 the row-collect build moves dependency coverage from 98 to 104 of 147
+(its six FDEs are rust-core and rust-alloc helpers); first-party coverage stays at 414 of 587. On main e7fa47f7ab, the third batch moves first-party coverage from 401 to 413 of
 586 windows and dependency coverage from 95 to 98 of 147. (A first run on 25d77be264, before the w3 packet, kept
 99 FDEs: offline.log.)
 On main at the second batch, first-party coverage went from 359 to 389 of 577 windows
 and dependency coverage from 66 to 80 of 146 (the first batch had moved first-party coverage from 334 to 359 of 576).
+
+**Negative result, st1 cancel twins.** The four FDE-less st1 windows have equal code in that build, but no record
+is kept. `cancel_user_orders` (0x2bf9910, 0x54dcfe0) differs only in padding: the object has 6 trailing DW_CFA_nop
+bytes against 2 in the node, i.e. it is the last FDE of its object (see `tools/unwind_compare_115.py`), and RE-002
+leaves such records out. `cancel_assets` (0x2c472c0, 0x55ac2e0) has different call-site ranges: in the node the
+range at +528 runs 66 bytes to landing pad +866, so the call to `cancel_user_orders` at +589 (0x55ac52d) unwinds into
+the cleanup that drops the locals at rsp+0x8 and rsp+0x20. In the probe that range is 11 bytes and the call at +589
+has no landing pad. So in the node a value with drop glue is still live across that call, and the probe source does
+not have it (observation from the two tables; which value it is has not been established).
 
 ## Method
 
