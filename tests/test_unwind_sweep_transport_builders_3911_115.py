@@ -18,8 +18,8 @@ class UnwindSweepTransportBuilders3911(unittest.TestCase):
 
     def test_rows_recheck(self):
         rows, _, totals = mod.sweep.check(self.target)
-        self.assertEqual(rows, 17)
-        self.assertEqual(totals["open.equal"]["windows"], 13)
+        self.assertEqual(rows, 21)
+        self.assertEqual(totals["open.equal"]["windows"], 17)
         self.assertEqual(sum(v["windows"] for v in totals.values()), rows)
 
     def test_negative_controls_rejected(self):

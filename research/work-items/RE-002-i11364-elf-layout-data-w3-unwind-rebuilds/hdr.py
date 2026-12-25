@@ -24,7 +24,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
-WAVES = (1, 2, 3, 4, 5)
+WAVES = (1, 2, 3, 4, 5, 6)
 
 
 def load(wave):

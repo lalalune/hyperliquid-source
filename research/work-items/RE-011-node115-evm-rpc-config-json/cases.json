@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [],
+   "units": 1
+  }
+ },
+ "auto_readme": {
+  "title": "JSON reader of the EVM RPC limits",
+  "issues": "#3922, #3907",
+  "notes": "Observed: 0x17080e0 (2,658 bytes) reads `struct EvmRpcConfig` from JSON text (serde_json, `StrRead`), as an array or an object. Fields in the order of the array: `max_concurrent_expensive_calls` (+0x8 of the result), `expensive_call_time_limit` (+0x10), `max_concurrent_get_logs_calls` (+0x18), `get_logs_time_limit` (+0x20). Word 0 of the result is the error flag. A missing field never gives an error: it takes 16, 0.15, 16 and 5.0. The two counts go through 0x1705bc0 and the two time limits through 0x17059e0, which refuses values below zero or not finite (\"invalid Duration\"). A repeated field is an error, an unknown field is skipped (0x16ff3c0).\nInferred: the names of the Rust types. The defaults are written as a default of the whole record; the code of the array form (default instead of `invalid length`) agrees with that. The unit of the time limits (seconds) is not visible in this function.\nHarness: one crate of our own; all other crates come from crates.io.\nBuild devices, none of which says anything about the build of the node:\n- One codegen unit.\n- Further records and values read with the same reader (`Other`, `Third`, `Duration`, counts, strings, vectors, a map), so that the shared helpers stay functions of their own.\n- Two users of the drop of `io::Error` in the module of the deserializer (`KeepIoDrop`), and the address of the reader taken once (`address`), so that it returns its result pointer.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the types of the other users."
+ },
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x16ffc80",
+  "^_RINvNvXs9_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9MapAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9MapAccess13next_key_seed12has_next_keyNtNtBa_4read7StrReadECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x17053a0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x1700a10",
+  "^_RINvNvXs7_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9SeqAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x1705620",
+  "^_RINvXs1a_NtNtCs[0-9A-Za-z]+_10serde_core2de5implsjNtB9_11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB1m_4read7StrReadEECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x1705bc0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x1700ad0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9MapAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9MapAccess10next_valueNtNtB18_11ignored_any10IgnoredAnyECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x16ff3c0",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_RINvXs_Cs[0-9A-Za-z]+_21evm_rpc_config_readerNtB5_8DurationNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB1X_4read7StrReadEEB5_(\\.llvm\\.\\d+)?$": "0x17059e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x1704360",
+  "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x173ed60",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE17peek_invalid_typeCs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x17006b0",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB6_7Display3fmtCs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x16c7ba0",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_21evm_rpc_config_reader(\\.llvm\\.\\d+)?$": "0x1742090",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtCs[0-9A-Za-z]+_21evm_rpc_config_reader12EvmRpcConfigNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB14_(\\.llvm\\.\\d+)?$": "0x1703df0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x17080e0",
+   "build": "main",
+   "symbol": "^_RINvXNvCs[0-9A-Za-z]+_21evm_rpc_config_readers_1__NtB5_12EvmRpcConfigNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB27_4read7StrReadEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "evm-rpc",
+   "label": "JSON reader of EvmRpcConfig (serde_json StrRead, array or object, four defaults)"
+  }
+ ]
+}

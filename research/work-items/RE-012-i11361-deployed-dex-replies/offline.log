@@ -6,8 +6,9 @@ same
 
 $ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- http_server deployment_tests
 test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
 test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
-test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 337 filtered out; finished in 10.71s
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 369 filtered out; finished in 5.92s
 
 $ bash research/work-items/RE-012-i11361-deployed-dex-replies/controls.sh
 control a divided size cap: rejected
@@ -17,3 +18,22 @@ control no row for Main: rejected
 control a created DEX refused as unknown: rejected
 control a coin of a created DEX refused: rejected
 control allPerpMetas with Main alone: rejected
+exit 0
+
+The same on this commit merged with main at aa94b05a5e:
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- http_server deployment_tests
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test result: ok. 92 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 6.88s
+
+$ bash research/work-items/RE-012-i11361-deployed-dex-replies/controls.sh
+control a divided size cap: rejected
+control caps in the order of the assets: rejected
+control the name of an asset of another DEX: rejected
+control no row for Main: rejected
+control a created DEX refused as unknown: rejected
+control a coin of a created DEX refused: rejected
+control allPerpMetas with Main alone: rejected
+exit 0

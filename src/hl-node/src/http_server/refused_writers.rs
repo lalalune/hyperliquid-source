@@ -8,11 +8,11 @@
 //! | account class (usage row +0x3c) | `0x2c767d0`, from the five abstraction actions |
 //! | exchange +0x7b8, +0x7b9 | `0x28cd7a0`, from a global vote |
 //! | `validator_l1_vote_tracker` (+0x4bc8) | `0x3691520`, from `validatorL1Vote` |
-//! | perp annotations (+0x4638) | `0x2c47660`, from `perpDeploy` |
 //! | borrow-lend reserves (+0x6c8) | `0x36a1330`, from a global vote |
 //! | token annotations (token row +0x80) | `0x2c543a0`, from `spotDeploy` |
 //!
-//! A block with one of these actions is refused, so each store stays as it was created.
+//! A block with one of these actions is refused, so each store stays as it was created. The
+//! replies about perp annotations (+0x4638) are here too; `setPerpAnnotation` writes them.
 
 use global_constants::ChainName;
 use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
@@ -84,8 +84,10 @@ pub(super) fn refused(
     }
 }
 
-/// The reply of a request that `refused` accepts, from the stores as they were created.
-pub(super) fn json(request: &InfoRequest) -> Option<String> {
+/// The reply of a request that `refused` accepts, from the stores as they were created. Only
+/// the perp annotations come from `deployment`.
+pub(super) fn json(request: &InfoRequest, deployment: Option<&Deployment>) -> Option<String> {
+    let annotations = || deployed_dexs::annotations(deployment);
     Some(match request {
         // `0x2a50320` -> `0x2ede720`. Every account has class 0 and both flags are clear.
         InfoRequest::UserAbstraction { .. } => {
@@ -96,9 +98,13 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         // `0x2666fe0` -> `0x2ef9dd0`.
         InfoRequest::ValidatorL1Votes => validator_l1_votes_json(&[]),
         // `0x297bfa0`, `0x2cf9fd0` and `0x2cfa1e0` over one annotation store.
-        InfoRequest::PerpAnnotation { .. } => annotation_opt_json(None),
-        InfoRequest::PerpCategories => perp_categories_json([]),
-        InfoRequest::PerpConciseAnnotations => perp_concise_annotations_json([]),
+        InfoRequest::PerpAnnotation { coin } => annotation_opt_json(annotations().get(coin)),
+        InfoRequest::PerpCategories => {
+            perp_categories_json(annotations().iter().map(|(coin, a)| (coin.as_str(), a.category.as_str())))
+        }
+        InfoRequest::PerpConciseAnnotations => {
+            perp_concise_annotations_json(annotations().iter().map(|(coin, a)| (coin.as_str(), a)))
+        }
         // `0x2a40320` (never an error, whatever the token) and `0x2cfa3f0`.
         InfoRequest::TokenAnnotation { .. } => annotation_opt_json(None),
         InfoRequest::TokenConciseAnnotations => token_concise_annotations_json([]),
