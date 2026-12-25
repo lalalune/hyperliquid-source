@@ -39,6 +39,11 @@ HISTOGRAM_FORWARD_MAX = 0x33  # only hist ids 0..0x33 are forwarded
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    # 0x606fbf9 / 0x606ff5f / 0x6070054: test %rdi,%rdi skips null 64-bit delegate pointers.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -426,14 +431,14 @@ class StatisticsImpl:
         # the counter moves or the seed advances.
         value = _exact(value, "ticker value")
         self._validate_store()
-        if self.delegate is not None and not callable(
+        if not _is_null_qword(self.delegate) and not callable(
                 getattr(self.delegate, "record_ticker", None)):
             raise ValueError("delegate has no record_ticker slot")
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
         counter = _exact(shard.tickers[ticker_id], "ticker counter")
         shard.tickers[ticker_id] = (counter + value) & MASK64
-        if self.delegate is not None:
+        if not _is_null_qword(self.delegate):
             self.delegate.record_ticker(ticker_id, value, cpu_count, seed)
         return True
 
@@ -455,13 +460,13 @@ class StatisticsImpl:
         value = _exact(value, "histogram value")
         self._validate_store()
         if hist_id <= HISTOGRAM_FORWARD_MAX \
-                and self.delegate is not None and not callable(
+                and not _is_null_qword(self.delegate) and not callable(
                     getattr(self.delegate, "record_histogram", None)):
             raise ValueError("delegate has no record_histogram slot")
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
         shard.records[hist_id].record(value)
-        if hist_id <= HISTOGRAM_FORWARD_MAX and self.delegate is not None:
+        if hist_id <= HISTOGRAM_FORWARD_MAX and not _is_null_qword(self.delegate):
             self.delegate.record_histogram(hist_id, value, cpu_count, seed)
         return True
 
