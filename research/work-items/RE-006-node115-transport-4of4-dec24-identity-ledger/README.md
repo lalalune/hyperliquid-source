@@ -13,22 +13,18 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
 | Pillar | Result |
 | --- | --- |
 | Functions | 246, 149,919 bytes; each is one complete FDE |
-| Code | 241 registered bodies equal #115 in every byte; 0x4773ef0 and 0x50df4c0 are equal once placed (raw-equal waves 9 and 7); **3 open** |
+| Code | 241 registered bodies equal #115 in every byte; the other 5 are equal once placed (raw-equal waves 7, 9 and 10), 3 fields of 0x4784130 being read from #115; none is open |
 | Unwind | 246 of 246 records called equal by an unwind packet, digest recomputed here from #115 |
 | Direct branches out | 940, each to an FDE start or the PLT |
 | Data references | 915, of which 913 are inside a registered data window; **1 address has none** |
 
 ## What stays open
 
-- **Code.** 0x1505980 and 0x17409d0 are registered with the closure of a reader, which is the wrong source. The `savep`
-  closure of [wave 9](../RE-006-node115-transport-4of4-dec24-raw-equal-wave9/README.md) is the right one: in both windows each of the
-  12 fields reaches the address that it reaches in 0x4773ef0, or a function with the same code. Which copy of the four
-  library functions is meant can only be read from #115, so they are not placed here. 0x4784130 has one
-  field whose value its registered source does not give, the caller Location at +528. The source in
-  [rate-buckets-call-once](../RE-006-node115-transport-4of4-dec24-rate-buckets-call-once/README.md) gives it.
-- **For the shard owners.** All five windows that are not `raw` have a source now: wave 9 for 0x4773ef0, 0x1505980 and
-  0x17409d0, wave 7 for 0x50df4c0, rate-buckets-call-once for 0x4784130. With these the engine of transport-relocations-final
-  should have no refuted or contradicted field left to skip; it has not been run on them.
+- **Code, for the shard owners.** The registry still has older bodies for five windows. The placed ones are in
+  [wave 7](../RE-006-node115-transport-4of4-dec24-raw-equal-wave7/README.md) (0x50df4c0),
+  [wave 9](../RE-006-node115-transport-4of4-dec24-raw-equal-wave9/README.md) (0x4773ef0) and
+  [wave 10](../RE-006-node115-transport-4of4-dec24-raw-equal-wave10/README.md) (0x1505980, 0x17409d0, 0x4784130). The registered
+  bodies of 0x1505980 and 0x17409d0 come from the closure of a reader, which is the wrong source.
 - **How the code is equal.** Of the 241 bodies most were filled by
   [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md), which read 1,633 fields from #115 and
   predicted 93. "Equal in every byte" is therefore not the same as "placed without reading" here. The raw-equal waves of
@@ -39,10 +35,10 @@ the columns are those of `RE-009-node115-storage-4of4-dec24-identity-ledger`, wh
   window can cover it; [data wave 8](../RE-006-node115-transport-4of4-dec24-data-wave8/README.md) rebuilds it and compares its entries.
 - **Denominator.** This ledger lists the 246 functions registered to transport without a library tag. The
   [list decided from the binary](../RE-012-i3911-transport-binary-inventory/README.md) replaced the older count of 245 in
-  `research/progress.json` and has 248. The difference is two rows whose registry owner or tag it proposes to correct:
-  0x2b698f0 (raw-equal, tagged `vendored-crates`) and 0x480c6f0 (foundation, equal outside relocation fields). Its third
-  addition, 0x4783530, is registered now
-  ([rate-exempt-closure](../RE-006-node115-transport-4of4-dec24-rate-exempt-closure/README.md)).
+  `research/progress.json` and has 248. The difference is two rows whose registry owner or tag it proposes to correct. Both are
+  complete as well: 0x2b698f0 (tagged `vendored-crates`) is raw-equal in the registry, 0x480c6f0 (foundation) is equal once placed in
+  [wave 11](../RE-006-node115-transport-4of4-dec24-raw-equal-wave11/README.md), their unwind records are equal in
+  [unwind wave 6](../RE-006-node115-transport-4of4-dec24-unwind-wave6/README.md), and the seven data addresses that they name are in registered windows.
 - The ledger checks where a direct branch goes, not that the function there is the right one. Indirect calls are not
   followed.
 
