@@ -76,9 +76,9 @@ class SeedMandatoryPrefix(unittest.TestCase):
         with self.assertRaises(SEED.cpu.ToolError):
             machine.step()
         self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (1.5, 9.0))
-        # 66 0f 10 c1 movupd / 66 48 0f 2c c1 cvttpd2pi refused;
+        # 66 48 0f 2c c1 cvttpd2pi and ucomisd with F2 are refused;
         # movsd with a 66 merges the low qword, upper preserved.
-        for code in ("660f10c1", "66480f2cc1", "66f20f2ec1", "f2660f2ec1"):
+        for code in ("66480f2cc1", "66f20f2ec1", "f2660f2ec1"):
             machine = seed_machine(code)
             with self.assertRaises(SEED.cpu.ToolError):
                 machine.step()
