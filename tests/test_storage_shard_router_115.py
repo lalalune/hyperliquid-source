@@ -34,7 +34,13 @@ class StorageShardRouterTest(unittest.TestCase):
                 and any(w["start"] < va + 1056 and va < w["end"] for va in STARTS)]
         self.assertEqual(sorted(w["start"] for w in rows), STARTS)
         wave = ITEMS / "RE-009-i3910-storage-relocations-wave4"
-        for path in (PACKET / "records.json", PACKET / "rebuilt.hex",
+        exact = ITEMS / "RE-009-i3910-shard-placement"
+        checked = json.loads((exact / "records.json").read_bytes())
+        final_code = (exact / "placed.bin").read_bytes()
+        final_records = {r["start"]: r for r in checked["records"]}
+        self.assertEqual(hashlib.sha256(final_code).hexdigest(), checked["placed_sha256"])
+        for path in (exact / "records.json", exact / "placed.bin",
+                     PACKET / "records.json", PACKET / "rebuilt.hex",
                      wave / "comparison.json", wave / "placed.bin"):
             self.assertEqual(registry["evidence_sha256"][str(path.relative_to(ROOT))],
                              hashlib.sha256(path.read_bytes()).hexdigest())
@@ -47,8 +53,12 @@ class StorageShardRouterTest(unittest.TestCase):
         code = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
         blob = (wave / "placed.bin").read_bytes()
         self.assertEqual(hashlib.sha256(blob).hexdigest(), placed["placed_sha256"])
-        for row in rows:
-            with self.subTest(window=row["id"]):
+        self.assertEqual(checked["target_sha256"], records["target_sha256"])
+        for live in rows:
+            with self.subTest(window=live["id"]):
+                row = live["prior_candidate"]
+                for key in ("id", "target", "start", "end", "component", "target_body_sha256"):
+                    self.assertEqual(live[key], row[key])
                 prior = row["prior_candidate"]
                 for key in ("id", "target", "start", "end", "component", "target_body_sha256"):
                     self.assertEqual(prior[key], row[key])
@@ -83,6 +93,27 @@ class StorageShardRouterTest(unittest.TestCase):
                 lo = current["source_offset"]
                 self.assertEqual(body, blob[lo:lo + 1056])
                 self.assertEqual(hashlib.sha256(body).hexdigest(), current["source_body_sha256"])
+
+                # The object bindings store effective RIP targets, including BUILD_MODE+24.
+                # Place the other 23 fields and require the new full, unmasked equality.
+                linked = final_records[live["start"]]
+                self.assertEqual(len(fields), 23)
+                self.assertEqual(linked["fields"], [list(item) for item in sorted(destinations.items())])
+                for off in fields:
+                    disp = destinations[off] - (live["start"] + off + 4)
+                    body[off:off + 4] = disp.to_bytes(4, "little", signed=True)
+                self.assertIsNone(live.get("relocations"))
+                self.assertEqual(linked["relocations"], [])
+                self.assertEqual(ROOT / live["evidence"], exact / "records.json")
+                self.assertEqual(ROOT / live["source"]["path"], exact / "placed.bin")
+                self.assertEqual(live["source"]["offset"], linked["source_offset"])
+                self.assertEqual(live["source"]["length"], 1056)
+                lo = linked["source_offset"]
+                self.assertEqual(body, final_code[lo:lo + 1056])
+                self.assertEqual(hashlib.sha256(body).hexdigest(), live["target_body_sha256"])
+                self.assertEqual(live["source"]["body_sha256"], live["target_body_sha256"])
+                self.assertEqual(linked["source_body_sha256"], linked["target_body_sha256"])
+                self.assertEqual(linked["target_body_sha256"], live["target_body_sha256"])
 
     def bound_record(self, row, path, doc):
         ref = row["relocations"]

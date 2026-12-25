@@ -1,0 +1,182 @@
+[
+ {
+  "row": {
+   "boundary_basis": "Complete node #115 ELF FDE, linked call or vtable slot from timestamp error, rustc 1.95.0 post-ThinLTO FUNC extent",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "end": 21805058,
+   "evidence": "research/work-items/RE-001-node115-foundation-time-errors/records.json",
+   "id": "node115-foundation-anyhow-14cb790",
+   "label": "anyhow object_drop for timestamp errors (0x14cb790)",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-time-errors/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "dd6bd8a502e6b666e2ec730f7a3b29d0246cc3c7a81303dca1f951c33fdd5920",
+    "encoding": "hex",
+    "offset": 487,
+    "path": "research/work-items/RE-001-node115-foundation-time-errors/rebuilt.hex"
+   },
+   "source_kind": "published-crate rebuild",
+   "start": 21804944,
+   "target": "node115",
+   "target_body_sha256": "719984bf31f7d220272f85ee6c4cc7cf9cab88a8efcba287f542e6f9fc20901f"
+  },
+  "shard": "research/byte-windows/dep-vendored-crates-05.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-node115-rust-tls-runtime-census harness rebuild (relocation-qualified match)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "end": 21805237,
+   "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+   "id": "node115-i3929-hse2-14cb850",
+   "label": "anyhow relocation-qualified match: _ZN6anyhow5error11object_drop17h3d14b872939c6e65E",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+    "pointer": [
+     "records",
+     12,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "a3d463ddfd972046858c6297f8c1e9ace9e44600c8bcbdc64f7762be176c7198",
+    "encoding": "binary",
+    "length": 101,
+    "offset": 2518,
+    "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin"
+   },
+   "source_kind": "published-crate rebuild",
+   "start": 21805136,
+   "target": "node115",
+   "target_body_sha256": "756b66bb5eda9cd046c613f69357872aa5ee213da9954a34341fecefaea26613"
+  },
+  "shard": "research/byte-windows.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "end": 23703474,
+   "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+   "id": "node115-fde-twin-169af40",
+   "label": "anyhow object_drop for timestamp errors (0x14cb790) [FDE twin of 0x14cb790; relocation destinations unverified]",
+   "prior_candidate": {
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "end": 23703474,
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "id": "node115-fde-twin-169af40",
+    "label": "anyhow object_drop for timestamp errors (0x14cb790) [FDE twin of 0x14cb790; relocation destinations unverified]",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      87,
+      "relocations"
+     ]
+    },
+    "source": {
+     "body_sha256": "dd6bd8a502e6b666e2ec730f7a3b29d0246cc3c7a81303dca1f951c33fdd5920",
+     "encoding": "hex",
+     "offset": 487,
+     "path": "research/work-items/RE-001-node115-foundation-time-errors/rebuilt.hex"
+    },
+    "source_kind": "published-crate rebuild (reused for an FDE twin)",
+    "start": 23703360,
+    "target": "node115",
+    "target_body_sha256": "19a0f441f555f45d40eee30fb55ef39c89c0eb7c82a6468bc3d294fdf42e8f66"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+    "pointer": [
+     "records",
+     349,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "9b998a4118c28cf9e3ca821547c6de229c0407eca0b53d0fbf08563e4e7951f4",
+    "encoding": "binary",
+    "length": 114,
+    "offset": 77826,
+    "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin"
+   },
+   "source_kind": "published-crate rebuild (reused for an FDE twin)",
+   "start": 23703360,
+   "target": "node115",
+   "target_body_sha256": "19a0f441f555f45d40eee30fb55ef39c89c0eb7c82a6468bc3d294fdf42e8f66"
+  },
+  "shard": "research/byte-windows/fde-twins-foundation.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Complete #115 .text FDE and compiler STT_FUNC, matched Rust diagnostic table. Unplaced fields.",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "end": 44047095,
+   "evidence": "research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json",
+   "id": "node115-anyhow-message-drops-2a01a40",
+   "label": "anyhow::ErrorImpl<MessageError<String>> object_drop 0x2a01a40",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "c9ce3c158c42dfd40866b6e9fcc5009537de675a2e4fc86fb0eeb250bc6001fa",
+    "encoding": "binary",
+    "length": 183,
+    "offset": 159,
+    "path": "research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/bodies.bin"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO release compiler output, unplaced",
+   "start": 44046912,
+   "target": "node115",
+   "target_body_sha256": "12f1194b625252b783a24c3b68609827c2891aee9fffe2766f767c9e4c91dba1"
+  },
+  "shard": "research/byte-windows.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "end": 82632242,
+   "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+   "id": "node115-fde-twin-4ecddc0",
+   "label": "anyhow object_drop for timestamp errors (0x14cb790) [FDE twin of 0x14cb790; relocation destinations unverified]",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "pointer": [
+     "records",
+     1219,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "dd6bd8a502e6b666e2ec730f7a3b29d0246cc3c7a81303dca1f951c33fdd5920",
+    "encoding": "hex",
+    "offset": 487,
+    "path": "research/work-items/RE-001-node115-foundation-time-errors/rebuilt.hex"
+   },
+   "source_kind": "published-crate rebuild (reused for an FDE twin)",
+   "start": 82632128,
+   "target": "node115",
+   "target_body_sha256": "ccab660e7c985f265d2224520eca7039f6bcea6e3702ba4be33409cbfa9ee71c"
+  },
+  "shard": "research/byte-windows/fde-twins-foundation.json"
+ }
+]

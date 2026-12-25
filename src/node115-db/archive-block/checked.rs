@@ -9,8 +9,8 @@ use crate::{
     },
 };
 use alloy_consensus::{
-    BlockBody, EMPTY_ROOT_HASH, EthereumTxEnvelope, EthereumTypedTransaction, Header, TxEip1559,
-    TxEip2930, TxEip4844, TxEip7702, TxLegacy,
+    BlockBody, EMPTY_ROOT_HASH, EthereumTxEnvelope, Header, Signed, TxEip1559, TxEip2930,
+    TxEip4844, TxEip7702, TxLegacy,
     proofs::{calculate_ommers_root, calculate_transaction_root, calculate_withdrawals_root},
 };
 use alloy_primitives::{Address, B256};
@@ -53,12 +53,14 @@ impl CheckedBlock {
 }
 
 // The archived signed pairs at 0x176efd0 carry no transaction hash.
+// #115 0x176d6c0 computes it before returning each signed envelope.
+// From<Signed<T>> materializes the hash through into_parts and caches it.
 // Represent the blob variant without a sidecar, as on the 0x3ef37d0 path.
 impl From<TransactionSignedWire> for SignedTransaction {
     fn from(value: TransactionSignedWire) -> Self {
         macro_rules! convert {
-            ($tx:ident, $variant:ident, $ty:ident, $($field:ident),*) => {
-                EthereumTypedTransaction::$variant($ty {
+            ($tx:ident, $ty:ident, $($field:ident),* $(; $extra:ident = $expr:expr)?) => {
+                Signed::new_unhashed($ty {
                     chain_id: $tx.chain_id,
                     nonce: $tx.nonce,
                     gas_limit: $tx.gas_limit,
@@ -66,15 +68,15 @@ impl From<TransactionSignedWire> for SignedTransaction {
                     value: $tx.value,
                     input: $tx.input,
                     $($field: $tx.$field,)*
-                })
+                    $($extra: $expr,)?
+                }, value.signature).into()
             };
         }
         match value.transaction {
-            TransactionWire::Legacy(t) => convert!(t, Legacy, TxLegacy, gas_price),
-            TransactionWire::Eip2930(t) => convert!(t, Eip2930, TxEip2930, gas_price, access_list),
+            TransactionWire::Legacy(t) => convert!(t, TxLegacy, gas_price),
+            TransactionWire::Eip2930(t) => convert!(t, TxEip2930, gas_price, access_list),
             TransactionWire::Eip1559(t) => convert!(
                 t,
-                Eip1559,
                 TxEip1559,
                 max_fee_per_gas,
                 max_priority_fee_per_gas,
@@ -82,7 +84,6 @@ impl From<TransactionSignedWire> for SignedTransaction {
             ),
             TransactionWire::Eip4844(t) => convert!(
                 t,
-                Eip4844,
                 TxEip4844,
                 max_fee_per_gas,
                 max_priority_fee_per_gas,
@@ -92,15 +93,13 @@ impl From<TransactionSignedWire> for SignedTransaction {
             ),
             TransactionWire::Eip7702(t) => convert!(
                 t,
-                Eip7702,
                 TxEip7702,
                 max_fee_per_gas,
                 max_priority_fee_per_gas,
-                access_list,
-                authorization_list
+                access_list;
+                authorization_list = t.authorization_list.into_iter().map(Into::into).collect()
             ),
         }
-        .into_envelope(value.signature)
     }
 }
 

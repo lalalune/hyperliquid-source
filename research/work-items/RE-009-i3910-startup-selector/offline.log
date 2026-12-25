@@ -1,0 +1,20 @@
+# SHA256 for logs used to extract test runs
+e98fe9c7a953c267a258ba8d6d4cf8a81998f43abb8cb8ed2927354cbcdbf160  linux31ckb.log
+dde53f58736f8b3bd2b3158fc050527c8a24bf6984d113d89e886e85e22084ca  linux32b.log
+adb8f7d85d63bf4fda4c3d2efb5b80576246d11d4399e83ce3860206d1684e72  native-32b.log
+# Precondition absent (pre32b.sha256)
+3b518cf66d02fe2ac5a207c7334ca55bfa2b07f18e10fecd42b1def9501be2f1  src/hl-node/src/cli/evm_checkpoint.rs
+e5b12de274a9edea217ea1be617aa455a3d7d28b7c95896205c8993f424af1db  src/hl-node/tests/native_receipt.rs
+# Precondition present (src32b.sha256)
+03a0a0926f184771eca34b6c0361c4b6edb7766d3c59ff06fd381ce6487d56c1  src/hl-node/src/cli/evm_checkpoint.rs
+e2256e87b8f94ce0e88abba2d613f59b69c64c21a4e9e7d0de28512cea9b46f4  src/hl-node/tests/native_receipt.rs
+# Static replay
+Python 3.12.14
+capstone 5.0.7 pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 node/src/gossip_config.rs:439:81
+PASS 0x46e992 called `Option::unwrap()` on a `None` value
+PASS unrelated unwrap at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/lifecycle.rs:251:14
+PASS 3467 selector bytes and no normal path to builder skipping or repeating selection
+Rejected 51 NOPs and 3 retargeted branches
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+PASS rustfmt --edition 2024 --check

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "node115-node115-rayon-user-rows-29fa060",
+    "component": "foundation",
+    "target": "node115",
+    "start": 44015712,
+    "end": 44016505,
+    "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<user_state::User,  (0x29fa060)",
+    "target_body_sha256": "1a87c9c60209a1c67abbc2c09bfcd0a13d75cfd0261b1c1d9a449191d1fbd60a",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rayon-user-rows/bodies.bin",
+      "encoding": "binary",
+      "offset": 4622,
+      "length": 793,
+      "body_sha256": "b30cb25c07ec76ecb1a3a162f1f650d0235479989ca7d79b45bb06659b88d246"
+    },
+    "source_kind": "Independent Rust 1.95.0 probe",
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-002-node115-rayon-user-rows/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-rayon-user-rows/records.json",
+      "pointer": [
+        "models",
+        4,
+        "fields"
+      ]
+    },
+    "dependency": "vendored-crates"
+  },
+  {
+    "id": "node115-node115-rayon-user-rows-29fb190",
+    "component": "foundation",
+    "target": "node115",
+    "start": 44020112,
+    "end": 44020905,
+    "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<user_state::User,  (0x29fb190)",
+    "target_body_sha256": "9a12ff4a722429dfe9bac91a6eef7910eda74c65553d49b0f486c59c54ca0b24",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rayon-user-rows/bodies.bin",
+      "encoding": "binary",
+      "offset": 5415,
+      "length": 793,
+      "body_sha256": "b30cb25c07ec76ecb1a3a162f1f650d0235479989ca7d79b45bb06659b88d246"
+    },
+    "source_kind": "Independent Rust 1.95.0 probe",
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-002-node115-rayon-user-rows/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-rayon-user-rows/records.json",
+      "pointer": [
+        "models",
+        5,
+        "fields"
+      ]
+    },
+    "dependency": "vendored-crates"
+  },
+  {
+    "id": "node115-node115-rayon-collect-joins-29fc240",
+    "component": "foundation",
+    "target": "node115",
+    "start": 44024384,
+    "end": 44025362,
+    "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<rayon_collect_join (0x29fc240)",
+    "target_body_sha256": "60fa001247197a8069a28fbe2f1555e9423f86eacd43131bf0bc44d08aa496dc",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rayon-collect-joins/bodies.bin",
+      "encoding": "binary",
+      "offset": 5496,
+      "length": 978,
+      "body_sha256": "06df1e4aeaa6d7234c218ac53562278f16af79d1ca43176a034e6fc84a792869"
+    },
+    "source_kind": "Independent Rust 1.95.0 probe",
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+    "evidence": "research/work-items/RE-002-node115-rayon-collect-joins/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-rayon-collect-joins/records.json",
+      "pointer": [
+        "models",
+        4,
+        "fields"
+      ]
+    },
+    "dependency": "vendored-crates"
+  },
+  {
+    "id": "node115-i3929-hse-35c3a40",
+    "label": "Rayon ListVecFolder::complete, 2064-byte layout at 0x35c3a40",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 56375872,
+    "end": 56376115,
+    "target_body_sha256": "7fbb9ebdf846cc9bdab228f8466a75f7eb80578fd45c9ded25cbe8d060573762",
+    "source": {
+      "path": "research/work-items/RE-002-rayon-list-complete/bodies.bin",
+      "encoding": "binary",
+      "offset": 1610,
+      "length": 243,
+      "body_sha256": "54084cbd70d34ae7a34ead7b1e44e764bc378fb7dc75e6d23132a96eae3daded"
+    },
+    "source_kind": "Rust 1.95.0 ThinLTO Rayon 1.10.0, 4 CGUs",
+    "boundary_basis": "Full .text FDE and STT_FUNC, CFI and LSDA. Linked bridges and local cleanup comparisons.",
+    "evidence": "research/work-items/RE-002-rayon-list-complete/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-rayon-list-complete/records.json",
+      "pointer": [
+        "records",
+        3,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "id": "node115-i3929-hse-35c3a40",
+      "label": "rayon unmatched same-extent candidate: _ZN102_$LT$rayon..iter..extend..ListVecFolder$LT$T$GT$$u20$as$u20$rayon..iter..plumbing..Folder$",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 56375872,
+      "end": 56376115,
+      "target_body_sha256": "7fbb9ebdf846cc9bdab228f8466a75f7eb80578fd45c9ded25cbe8d060573762",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 127054,
+        "length": 243,
+        "body_sha256": "e7c4b73f7097e94b9c3679c605e248834f5866c599d61f0657f18fdbb37d75c8"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-tokio-rayon-crossbeam-wave2-census harness rebuild (unmatched same-extent candidate)",
+      "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "pointer": [
+          "records",
+          1434,
+          "relocations"
+        ]
+      }
+    }
+  }
+]

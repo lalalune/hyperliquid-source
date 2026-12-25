@@ -1,0 +1,101 @@
+artifacts/node/115/hl-node: OK
+README.md: OK
+bodies.bin: OK
+harness/Cargo.lock: OK
+harness/Cargo.toml: OK
+harness/app/jem_shim.rs: OK
+harness/app/main.rs: OK
+harness/row/src/lib.rs: OK
+harness/row/src/put.rs: OK
+harness/serializer/lib.rs: OK
+harness/table/src/clock.rs: OK
+harness/table/src/lib.rs: OK
+harness/table/src/rocksdb.rs: OK
+offline.log: OK
+records.json: OK
+verify.py: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+Compiled sample a
+Compiled sample b
+split typed tracker
+da8fffde25e4c23e947ba31b4f9c96b8b488b068eae8852422758fe1124e8f72  lib.rs
+3bf56a96f0011ad5bab470ba1023bd65a345741e3a34a98d9a04e93492db044d  put.rs
+000000000001f210 t _RINvCsk1z1iR5HoCR_3row6recordAhj20_uNtNtB2_7archive5PlaceEB2_
+000000000001f440 t _RINvCsk1z1iR5HoCR_3row6recordAhj20_uyEB2_
+000000000001f660 t _RINvCsk1z1iR5HoCR_3row6recorduyNtNtB2_7archive5BlockEB2_
+0000000000020e00 T put_block
+0000000000021390 T put_height
+0000000000021ac0 T put_place
+0000000000025900 t _RINvMs4_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB6_5EntryAhj20_INtNtCsk1z1iR5HoCR_3row7tracker4RowsuEE14or_insert_withNCINvB1m_5entryNtNtB1o_7archive5PlaceB1d_uE0EB1o_
+0000000000025a60 t _RINvMs4_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB6_5EntryAhj20_INtNtCsk1z1iR5HoCR_3row7tracker4RowsuEE14or_insert_withNCINvB1m_5entryyB1d_uE0EB1o_
+0000000000025bc0 t _RINvMs4_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB6_5EntryuINtNtCsk1z1iR5HoCR_3row7tracker4RowsyEE14or_insert_withNCINvB1h_5entryNtNtB1j_7archive5BlockuyE0EB1j_
+reverse typed tracker
+c9dd62f7e6960dccbb0df8b231284ae61c778838588d2b5a09feb24535d06e9c  lib.rs
+3bf56a96f0011ad5bab470ba1023bd65a345741e3a34a98d9a04e93492db044d  put.rs
+000000000001f210 t _RINvCsk1z1iR5HoCR_3row6recordAhj20_uNtNtB2_7archive5PlaceEB2_
+000000000001f440 t _RINvCsk1z1iR5HoCR_3row6recordAhj20_uyEB2_
+000000000001f660 t _RINvCsk1z1iR5HoCR_3row6recorduyNtNtB2_7archive5BlockEB2_
+0000000000020e00 T put_block
+0000000000021390 T put_height
+0000000000021ac0 T put_place
+0000000000025900 t _RINvMs4_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB6_5EntryAhj20_INtNtCsk1z1iR5HoCR_3row7tracker4RowsuEE14or_insert_withNCINvB1m_5entryNtNtB1o_7archive5PlaceB1d_uE0EB1o_
+0000000000025a60 t _RINvMs4_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB6_5EntryAhj20_INtNtCsk1z1iR5HoCR_3row7tracker4RowsuEE14or_insert_withNCINvB1m_5entryyB1d_uE0EB1o_
+0000000000025bc0 t _RINvMs4_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB6_5EntryuINtNtCsk1z1iR5HoCR_3row7tracker4RowsyEE14or_insert_withNCINvB1h_5entryNtNtB1j_7archive5BlockuyE0EB1j_
+RE-009 #3910 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sealed prediction f3f742c10d277601fdf9ddc72bc3ed959b2e16429610a44593dd3a2294668020
+{'start': '0x57c49f0', 'bytes': 1840, 'raw_equal': 1723, 'outside_relocations': 1684, 'fields': 39, 'direct_evidence_fields': 38, 'direct_evidence_bytes': 1836, 'requires_layout': ['0x1ac', '0x1b0'], 'predicted_equal': 1840, 'swapped_mismatches': ['0x1ac', '0x1ad']}
+{'start': '0x57c5120', 'bytes': 1967, 'raw_equal': 1845, 'outside_relocations': 1807, 'fields': 40, 'direct_evidence_fields': 39, 'direct_evidence_bytes': 1963, 'requires_layout': ['0x191', '0x195'], 'predicted_equal': 1967, 'swapped_mismatches': ['0x191', '0x192']}
+CIE 0x103d604 raw 28 placed 32
+put_height.FDE 0x1376924 raw 73 placed 84
+put_height.LSDA 0x3cd85c raw 88 placed 88
+put_place.FDE 0x1376978 raw 73 placed 84
+put_place.LSDA 0x3cd8b4 raw 88 placed 88
+{'shifted_code_relocation': 79, 'code_bit_flip': 3807, 'swapped_entry': 2, 'eh_bit_flip': 376, 'eh_shift': 5}
+inputs 630 fdb2a7467e2600b2ffc6974f76b267773368bfb728620201b9332bad85ae5f9e
+put_height {'cases': 315, 'commits': 269, 'empty': 24, 'no_row': 18} ordinary-path fields 27 of 39
+put_place {'cases': 315, 'commits': 269, 'empty': 24, 'no_row': 18} ordinary-path fields 27 of 40
+matched body and allocation traces 630 41bd8d00feba90da9697a427c29d9c19e350e7cf0ad0fa8359765984f4893e66
+reject 0x57c49f0 0x57c4a22 xor 0x01 row gate: value vector
+reject 0x57c49f0 0x57c4a41 xor 0x01 tracking: tracking
+reject 0x57c49f0 0x57c4aca xor 0x01 key width: key width
+reject 0x57c49f0 0x57c4bc7 xor 0x01 count gate: different trace
+reject 0x57c49f0 0x57c4d22 xor 0x01 writer gate: different trace
+reject 0x57c49f0 0x57c4dcf xor 0x01 encoder edge: unmodelled call to 0x57d00af at 0x57c4dce
+reject 0x57c49f0 0x57c4e36 xor 0x01 batch slot: unmodelled indirect call at 0x57c4e34
+reject 0x57c49f0 0x57c4e64 xor 0x01 free size: free size
+reject 0x57c49f0 0x57c4e7e xor 0x01 count mask: different trace
+reject 0x57c49f0 0x57c4ead xor 0x20 skip mask: different trace
+reject 0x57c49f0 0x57c4f16 xor 0x80 format mask: different trace
+reject 0x57c49f0 0x57c4fc3 xor 0x01 submit edge: unmodelled call to 0x58287bf at 0x57c4fc2
+reject 0x57c5120 0x57c5152 xor 0x01 row gate: value vector
+reject 0x57c5120 0x57c516e xor 0x01 tracking: tracking
+reject 0x57c5120 0x57c51ea xor 0x01 key width: key width
+reject 0x57c5120 0x57c52dc xor 0x01 count gate: different trace
+reject 0x57c5120 0x57c542e xor 0x01 writer gate: different trace
+reject 0x57c5120 0x57c54f9 xor 0x01 encoder edge: unmodelled call to 0x5b5773f at 0x57c54f8
+reject 0x57c5120 0x57c5587 xor 0x01 batch slot: unmodelled indirect call at 0x57c5585
+reject 0x57c5120 0x57c55b4 xor 0x01 free size: free size
+reject 0x57c5120 0x57c55cb xor 0x01 count mask: different trace
+reject 0x57c5120 0x57c55fb xor 0x20 skip mask: different trace
+reject 0x57c5120 0x57c5666 xor 0x80 format mask: different trace
+reject 0x57c5120 0x57c573e xor 0x01 submit edge: unmodelled call to 0x58287c1 at 0x57c573d
+0x57c49f0 target 42 cases, 11 calls, 6 reached sized frees
+0x57c49f0 old 42 cases, 11 calls, 5 reached sized frees
+0x57c49f0 new 42 cases, 11 calls, 6 reached sized frees
+0x57c5120 target 42 cases, 11 calls, 6 reached sized frees
+0x57c5120 old 42 cases, 11 calls, 6 reached sized frees
+0x57c5120 new 42 cases, 11 calls, 6 reached sized frees
+rejected {'token': 252, 'bypass': 161, 'size': 36, 'batch': 79}
+synthetic cleanup runs 252, sha256 6625a256ad0e447c2db493cb401575b0916ad8c246df1d0946aff7b5d89d1c71
+f3f742c10d277601fdf9ddc72bc3ed959b2e16429610a44593dd3a2294668020  work/run/prediction.json
+4b4a3acd08636c5538fb08b629473dccdca19620e3802816fd1c910f87943478  work/run/comparison.json
+8ee23a1facb499a51f1050c6c59c1120be957518de1273a9bd2174b2e25c2d7c  work/run/instructions.tsv
+41bd8d00feba90da9697a427c29d9c19e350e7cf0ad0fa8359765984f4893e66  work/run/traces.tsv
+6625a256ad0e447c2db493cb401575b0916ad8c246df1d0946aff7b5d89d1c71  work/run/unwind.tsv

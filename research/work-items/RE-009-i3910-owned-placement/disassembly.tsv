@@ -1,0 +1,396 @@
+start	field_offset	pc	bytes	instruction	role	destination
+0x16961b0	151	0x1696244	488d0545ffffff	lea rax, [rip - 0xbb]	code.owner_display	0x1696190
+0x16961b0	163	0x1696250	488d3dd11bdbfe	lea rdi, [rip - 0x124e42f]	data.owner_template	0x447e28
+0x16961b0	170	0x1696257	488d157229d704	lea rdx, [rip + 0x4d72972]	data.owner_panic	0x6408bd0
+0x16961b0	181	0x1696263	ff154f94e404	call qword ptr [rip + 0x4e4944f]	got.panic_fmt	0x64df6b8
+0x16961b0	203	0x1696278	488d055a51defe	lea rax, [rip - 0x121aea6]	data.checkpoint	0x47b3d9
+0x16961b0	254	0x16962aa	660f6f15fe03dcfe	movdqa xmm2, xmmword ptr [rip - 0x123fc02]	data.first_byte	0x4566b0
+0x16961b0	262	0x16962b2	660f6f1d86c0dbfe	movdqa xmm3, xmmword ptr [rip - 0x1243f7a]	data.last_byte	0x452340
+0x16961b0	336	0x16962ff	e86c050000	call 0x1696870	code.simd_contains	0x1696870
+0x16961b0	344	0x1696304	660f6f1d34c0dbfe	movdqa xmm3, xmmword ptr [rip - 0x1243fcc]	data.last_byte	0x452340
+0x16961b0	352	0x169630c	660f6f159c03dcfe	movdqa xmm2, xmmword ptr [rip - 0x123fc64]	data.first_byte	0x4566b0
+0x16961b0	385	0x169632d	660f74057b03dcfe	pcmpeqb xmm0, xmmword ptr [rip - 0x123fc85]	data.first_byte	0x4566b0
+0x16961b0	393	0x1696335	660f740d03c0dbfe	pcmpeqb xmm1, xmmword ptr [rip - 0x1243ffd]	data.last_byte	0x452340
+0x16961b0	425	0x1696356	488d358550defe	lea rsi, [rip - 0x121af7b]	data.namespace	0x47b3e2
+0x16961b0	450	0x1696370	ff156aaee404	call qword ptr [rip + 0x4e4ae6a]	got.acquire	0x64e11e0
+0x16961b0	628	0x1696422	ff155890e404	call qword ptr [rip + 0x4e49058]	got._rjem_malloc	0x64df480
+0x16961b0	719	0x169647b	660f6f152d02dcfe	movdqa xmm2, xmmword ptr [rip - 0x123fdd3]	data.first_byte	0x4566b0
+0x16961b0	727	0x1696483	660f6f1db5bedbfe	movdqa xmm3, xmmword ptr [rip - 0x124414b]	data.last_byte	0x452340
+0x16961b0	984	0x1696587	e8e4020000	call 0x1696870	code.simd_contains	0x1696870
+0x16961b0	1039	0x16965bb	660f6f1d7dbddbfe	movdqa xmm3, xmmword ptr [rip - 0x1244283]	data.last_byte	0x452340
+0x16961b0	1047	0x16965c3	660f6f15e500dcfe	movdqa xmm2, xmmword ptr [rip - 0x123ff1b]	data.first_byte	0x4566b0
+0x16961b0	1104	0x16965ff	e86c020000	call 0x1696870	code.simd_contains	0x1696870
+0x16961b0	1141	0x1696621	660f6f1d17bddbfe	movdqa xmm3, xmmword ptr [rip - 0x12442e9]	data.last_byte	0x452340
+0x16961b0	1149	0x1696629	660f6f157f00dcfe	movdqa xmm2, xmmword ptr [rip - 0x123ff81]	data.first_byte	0x4566b0
+0x16961b0	1189	0x1696654	e817020000	call 0x1696870	code.simd_contains	0x1696870
+0x16961b0	1208	0x1696664	660f6f1dd4bcdbfe	movdqa xmm3, xmmword ptr [rip - 0x124432c]	data.last_byte	0x452340
+0x16961b0	1216	0x169666c	660f6f153c00dcfe	movdqa xmm2, xmmword ptr [rip - 0x123ffc4]	data.first_byte	0x4566b0
+0x16961b0	1245	0x169668c	e8df010000	call 0x1696870	code.simd_contains	0x1696870
+0x16961b0	1253	0x1696691	660f6f1da7bcdbfe	movdqa xmm3, xmmword ptr [rip - 0x1244359]	data.last_byte	0x452340
+0x16961b0	1261	0x1696699	660f6f150f00dcfe	movdqa xmm2, xmmword ptr [rip - 0x123fff1]	data.first_byte	0x4566b0
+0x16961b0	1310	0x16966cd	e89e010000	call 0x1696870	code.simd_contains	0x1696870
+0x16961b0	1343	0x16966ed	ff159d8de404	call qword ptr [rip + 0x4e48d9d]	got.handle_alloc_error	0x64df490
+0x16961b0	1358	0x16966fd	e87e000000	call 0x1696780	code.owner_inner_drop	0x1696780
+0x16961b0	1366	0x1696704	ff15b68de404	call qword ptr [rip + 0x4e48db6]	got.panic_in_cleanup	0x64df4c0
+0x16961b0	1389	0x169671b	ff157f8de404	call qword ptr [rip + 0x4e48d7f]	got._rjem_sdallocx	0x64df4a0
+0x16961b0	1397	0x1696724	e827a3d504	call 0x63f0a50	code.resume	0x63f0a50
+0x38b3830	64	0x38b386d	488d05dc34defd	lea rax, [rip - 0x221cb24]	code.ref_display	0x1696d50
+0x38b3830	76	0x38b3879	488d3510b2bb02	lea rsi, [rip + 0x2bbb210]	data.evm_writer_table	0x646ea90
+0x38b3830	83	0x38b3880	488d15d07fb8fc	lea rdx, [rip - 0x3478030]	data.empty_fmt	0x43b857
+0x38b3830	102	0x38b3894	ff1556bec202	call qword ptr [rip + 0x2c2be56]	got.fmt_write	0x64df6f0
+0x38b3830	141	0x38b38bb	ff1567d0c202	call qword ptr [rip + 0x2c2d067]	got.is_dir	0x64e0928
+0x38b3830	147	0x38b38c1	8b0d11c9c302	mov ecx, dword ptr [rip + 0x2c3c911]	data.mode	0x64f01d8
+0x38b3830	180	0x38b38e1	488d0508aef0ff	lea rax, [rip - 0xf51f8]	code.evm_display	0x37be6f0
+0x38b3830	202	0x38b38f7	488b057ae7c202	mov rax, qword ptr [rip + 0x2c2e77a]	got.shard_display	0x64e2078
+0x38b3830	214	0x38b3903	488d357a71b8fc	lea rsi, [rip - 0x3478e86]	data.slash_fmt	0x43aa84
+0x38b3830	230	0x38b3914	ff15cebdc202	call qword ptr [rip + 0x2c2bdce]	got.format_inner	0x64df6e8
+0x38b3830	257	0x38b392f	ff15f3cfc202	call qword ptr [rip + 0x2c2cff3]	got.is_dir	0x64e0928
+0x38b3830	278	0x38b3943	488d359e20bbfc	lea rsi, [rip - 0x344df62]	data.remove_name	0x4659e8
+0x38b3830	295	0x38b3956	e8d5dbcafd	call 0x1561530	code.retry_remove	0x1561530
+0x38b3830	327	0x38b3975	ff1525bbc202	call qword ptr [rip + 0x2c2bb25]	got._rjem_sdallocx	0x64df4a0
+0x38b3830	385	0x38b39af	ff15ebbac202	call qword ptr [rip + 0x2c2baeb]	got._rjem_sdallocx	0x64df4a0
+0x38b3830	409	0x38b39c6	488d3de1dbeefc	lea rdi, [rip - 0x311241f]	data.evm_fmt_error	0x7a15ae
+0x38b3830	416	0x38b39cd	488d0d04b1bb02	lea rcx, [rip + 0x2bbb104]	data.evm_fmt_table	0x646ead8
+0x38b3830	423	0x38b39d4	4c8d05e5b0bb02	lea r8, [rip + 0x2bbb0e5]	data.evm_fmt_location	0x646eac0
+0x38b3830	439	0x38b39e5	ff15b5bcc202	call qword ptr [rip + 0x2c2bcb5]	got.result_unwrap	0x64df6a0
+0x38b3830	448	0x38b39ed	488d05ccc7c302	lea rax, [rip + 0x2c3c7cc]	data.mode	0x64f01c0
+0x38b3830	465	0x38b39fe	488d3dd3c7c302	lea rdi, [rip + 0x2c3c7d3]	data.mode	0x64f01d8
+0x38b3830	472	0x38b3a05	488d0d44a8b402	lea rcx, [rip + 0x2b4a844]	data.mode_force_table	0x63fe250
+0x38b3830	479	0x38b3a0c	4c8d0565a8b402	lea r8, [rip + 0x2b4a865]	data.mode_once	0x63fe278
+0x38b3830	495	0x38b3a1d	ff15cdbfc202	call qword ptr [rip + 0x2c2bfcd]	got.futex_call	0x64df9f0
+0x38b3830	507	0x38b3a28	488d0591c7c302	lea rax, [rip + 0x2c3c791]	data.mode	0x64f01c0
+0x38b3830	524	0x38b3a39	488d3d98c7c302	lea rdi, [rip + 0x2c3c798]	data.mode	0x64f01d8
+0x38b3830	531	0x38b3a40	488d0d09a8b402	lea rcx, [rip + 0x2b4a809]	data.mode_force_table	0x63fe250
+0x38b3830	538	0x38b3a47	4c8d052aa8b402	lea r8, [rip + 0x2b4a82a]	data.mode_once	0x63fe278
+0x38b3830	554	0x38b3a58	ff1592bfc202	call qword ptr [rip + 0x2c2bf92]	got.futex_call	0x64df9f0
+0x38b3830	583	0x38b3a75	ff1525bac202	call qword ptr [rip + 0x2c2ba25]	got._rjem_sdallocx	0x64df4a0
+0x38b3830	631	0x38b3aa5	ff15f5b9c202	call qword ptr [rip + 0x2c2b9f5]	got._rjem_sdallocx	0x64df4a0
+0x38b3830	639	0x38b3aae	e83dab0400	call 0x38fe5f0	code.evm_input_drop	0x38fe5f0
+0x38b3830	647	0x38b3ab6	e895cfb302	call 0x63f0a50	code.resume	0x63f0a50
+0x38b3830	653	0x38b3abb	ff15ffb9c202	call qword ptr [rip + 0x2c2b9ff]	got.panic_in_cleanup	0x64df4c0
+0x38b3ad0	38	0x38b3af4	8b05dec6c302	mov eax, dword ptr [rip + 0x2c3c6de]	data.mode	0x64f01d8
+0x38b3ad0	95	0x38b3b2c	488d051d32defd	lea rax, [rip - 0x221cde3]	code.ref_display	0x1696d50
+0x38b3ad0	107	0x38b3b38	488d3551afbb02	lea rsi, [rip + 0x2bbaf51]	data.evm_writer_table	0x646ea90
+0x38b3ad0	114	0x38b3b3f	488d15117db8fc	lea rdx, [rip - 0x34782ef]	data.empty_fmt	0x43b857
+0x38b3ad0	130	0x38b3b50	ff159abbc202	call qword ptr [rip + 0x2c2bb9a]	got.fmt_write	0x64df6f0
+0x38b3ad0	162	0x38b3b70	ff15b2c4c202	call qword ptr [rip + 0x2c2c4b2]	got.ensure_dirs	0x64e0028
+0x38b3ad0	211	0x38b3ba1	ff15d9b8c202	call qword ptr [rip + 0x2c2b8d9]	got._rjem_malloc	0x64df480
+0x38b3ad0	282	0x38b3be9	e8e2b3f0ff	call 0x37befd0	code.evm_fold	0x37befd0
+0x38b3ad0	362	0x38b3c38	ff1542b8c202	call qword ptr [rip + 0x2c2b842]	got._rjem_malloc	0x64df480
+0x38b3ad0	468	0x38b3ca3	e88841ccff	call 0x3577e30	code.bulk_push	0x3577e30
+0x38b3ad0	538	0x38b3ce8	ff15b2b7c202	call qword ptr [rip + 0x2c2b7b2]	got._rjem_sdallocx	0x64df4a0
+0x38b3ad0	560	0x38b3cfe	ff157cb7c202	call qword ptr [rip + 0x2c2b77c]	got._rjem_malloc	0x64df480
+0x38b3ad0	587	0x38b3d19	ff15e9b7c202	call qword ptr [rip + 0x2c2b7e9]	got.memcpy	0x64df508
+0x38b3ad0	659	0x38b3d61	ff1519b7c202	call qword ptr [rip + 0x2c2b719]	got._rjem_malloc	0x64df480
+0x38b3ad0	725	0x38b3da3	ff15f7b6c202	call qword ptr [rip + 0x2c2b6f7]	got._rjem_sdallocx	0x64df4a0
+0x38b3ad0	733	0x38b3dac	e83fa80400	call 0x38fe5f0	code.evm_input_drop	0x38fe5f0
+0x38b3ad0	761	0x38b3dc6	488d05f3c3c302	lea rax, [rip + 0x2c3c3f3]	data.mode	0x64f01c0
+0x38b3ad0	783	0x38b3ddc	488d3df5c3c302	lea rdi, [rip + 0x2c3c3f5]	data.mode	0x64f01d8
+0x38b3ad0	790	0x38b3de3	488d0d66a4b402	lea rcx, [rip + 0x2b4a466]	data.mode_force_table	0x63fe250
+0x38b3ad0	797	0x38b3dea	4c8d0587a4b402	lea r8, [rip + 0x2b4a487]	data.mode_once	0x63fe278
+0x38b3ad0	813	0x38b3dfb	ff15efbbc202	call qword ptr [rip + 0x2c2bbef]	got.futex_call	0x64df9f0
+0x38b3ad0	825	0x38b3e06	488d3da1d7eefc	lea rdi, [rip - 0x311285f]	data.evm_fmt_error	0x7a15ae
+0x38b3ad0	832	0x38b3e0d	488d0dc4acbb02	lea rcx, [rip + 0x2bbacc4]	data.evm_fmt_table	0x646ead8
+0x38b3ad0	839	0x38b3e14	4c8d05a5acbb02	lea r8, [rip + 0x2bbaca5]	data.evm_fmt_location	0x646eac0
+0x38b3ad0	855	0x38b3e25	ff1575b8c202	call qword ptr [rip + 0x2c2b875]	got.result_unwrap	0x64df6a0
+0x38b3ad0	872	0x38b3e35	488d3ddcd7eefc	lea rdi, [rip - 0x3112824]	data.evm_unwrap	0x7a1618
+0x38b3ad0	879	0x38b3e3c	488d0db5acbb02	lea rcx, [rip + 0x2bbacb5]	data.evm_anyhow	0x646eaf8
+0x38b3ad0	886	0x38b3e43	4c8d05eea4bb02	lea r8, [rip + 0x2bba4ee]	data.evm_hub_location	0x646e338
+0x38b3ad0	902	0x38b3e54	ff1546b8c202	call qword ptr [rip + 0x2c2b846]	got.result_unwrap	0x64df6a0
+0x38b3ad0	920	0x38b3e66	ff1524b6c202	call qword ptr [rip + 0x2c2b624]	got.handle_alloc_error	0x64df490
+0x38b3ad0	943	0x38b3e7e	e84d20ac00	call 0x4375ed0	code.insertion	0x4375ed0
+0x38b3ad0	964	0x38b3e92	ff15f8b5c202	call qword ptr [rip + 0x2c2b5f8]	got.handle_alloc_error	0x64df490
+0x38b3ad0	982	0x38b3ea4	ff15eeb5c202	call qword ptr [rip + 0x2c2b5ee]	got.raw_vec_error	0x64df498
+0x38b3ad0	998	0x38b3eb4	ff15deb5c202	call qword ptr [rip + 0x2c2b5de]	got.raw_vec_error	0x64df498
+0x38b3ad0	1011	0x38b3ec1	ff153151c302	call qword ptr [rip + 0x2c35131]	got.driftsort_main	0x64e8ff8
+0x38b3ad0	1029	0x38b3ed4	e8378d0300	call 0x38ecc10	code.evm_vec_local	0x38ecc10
+0x38b3ad0	1037	0x38b3edb	ff15dfb5c202	call qword ptr [rip + 0x2c2b5df]	got.panic_in_cleanup	0x64df4c0
+0x38b3ad0	1058	0x38b3ef1	e81aaf0300	call 0x38eee10	code.evm_map_drop	0x38eee10
+0x38b3ad0	1073	0x38b3f00	e8db054d00	call 0x3d844e0	code.evm_vec_import	0x3d844e0
+0x38b3ad0	1081	0x38b3f07	ff15b3b5c202	call qword ptr [rip + 0x2c2b5b3]	got.panic_in_cleanup	0x64df4c0
+0x38b3ad0	1099	0x38b3f1a	e8f18c0300	call 0x38ecc10	code.evm_vec_local	0x38ecc10
+0x38b3ad0	1107	0x38b3f21	ff1599b5c202	call qword ptr [rip + 0x2c2b599]	got.panic_in_cleanup	0x64df4c0
+0x38b3ad0	1120	0x38b3f2f	e81c690300	call 0x38ea850	code.evm_hub_drop	0x38ea850
+0x38b3ad0	1128	0x38b3f36	ff1584b5c202	call qword ptr [rip + 0x2c2b584]	got.panic_in_cleanup	0x64df4c0
+0x38b3ad0	1160	0x38b3f56	ff1564b5c202	call qword ptr [rip + 0x2c2b564]	got.panic_in_cleanup	0x64df4c0
+0x38b3ad0	1186	0x38b3f70	ff152ab5c202	call qword ptr [rip + 0x2c2b52a]	got._rjem_sdallocx	0x64df4a0
+0x38b3ad0	1194	0x38b3f79	e872a60400	call 0x38fe5f0	code.evm_input_drop	0x38fe5f0
+0x38b3ad0	1202	0x38b3f81	e8cacab302	call 0x63f0a50	code.resume	0x63f0a50
+0x38b3ad0	1208	0x38b3f86	ff1534b5c202	call qword ptr [rip + 0x2c2b534]	got.panic_in_cleanup	0x64df4c0
+0x4524660	173	0x452470c	e8af52f4ff	call 0x44699c0	code.evm_guard	0x44699c0
+0x4524660	184	0x4524716	ff150c64fc01	call qword ptr [rip + 0x1fc640c]	got.rocksdb_block_based_options_create	0x64eab28
+0x4524660	273	0x452476f	ff15bb63fc01	call qword ptr [rip + 0x1fc63bb]	got.rocksdb_cache_create_lru	0x64eab30
+0x4524660	300	0x452478a	ff15f0acfb01	call qword ptr [rip + 0x1fbacf0]	got._rjem_malloc	0x64df480
+0x4524660	349	0x45247bb	ff157763fc01	call qword ptr [rip + 0x1fc6377]	got.rocksdb_block_based_options_set_block_cache	0x64eab38
+0x4524660	389	0x45247e3	ff1537d9fb01	call qword ptr [rip + 0x1fbd937]	got.cache_arc_release	0x64e2120
+0x4524660	409	0x45247f7	ff154363fc01	call qword ptr [rip + 0x1fc6343]	got.rocksdb_block_based_options_set_block_size	0x64eab40
+0x4524660	415	0x45247fd	ff155524fc01	call qword ptr [rip + 0x1fc2455]	got.rocksdb_options_create	0x64e6c58
+0x4524660	458	0x4524828	ff154a2bfc01	call qword ptr [rip + 0x1fc2b4a]	got.rocksdb_options_set_create_if_missing	0x64e7378
+0x4524660	472	0x4524836	ff150c63fc01	call qword ptr [rip + 0x1fc630c]	got.rocksdb_options_set_write_buffer_size	0x64eab48
+0x4524660	485	0x4524843	ff150763fc01	call qword ptr [rip + 0x1fc6307]	got.rocksdb_options_set_block_based_table_factory	0x64eab50
+0x4524660	547	0x4524882	e889a483ff	call 0x3d5ed10	code.open_cf	0x3d5ed10
+0x4524660	628	0x45248d2	ff15e006fc01	call qword ptr [rip + 0x1fc06e0]	got.rocksdb_options_destroy	0x64e4fb8
+0x4524660	638	0x45248dd	e8de010100	call 0x4534ac0	code.evm_options_drop	0x4534ac0
+0x4524660	660	0x45248f2	ff1528d8fb01	call qword ptr [rip + 0x1fbd828]	got.cache_arc_release	0x64e2120
+0x4524660	670	0x45248fc	ff155662fc01	call qword ptr [rip + 0x1fc6256]	got.rocksdb_block_based_options_destroy	0x64eab58
+0x4524660	695	0x4524915	ff1505d8fb01	call qword ptr [rip + 0x1fbd805]	got.cache_arc_release	0x64e2120
+0x4524660	723	0x4524930	488d3dfefa41fc	lea rdi, [rip - 0x3be0502]	data.blocks_error	0x944435
+0x4524660	730	0x4524937	488d150ac6f901	lea rdx, [rip + 0x1f9c60a]	data.blocks_location	0x64c0f48
+0x4524660	741	0x4524943	ff15c7c3fb01	call qword ptr [rip + 0x1fbc3c7]	got.begin_panic	0x64e0d10
+0x4524660	762	0x4524958	ff1532abfb01	call qword ptr [rip + 0x1fbab32]	got.handle_alloc_error	0x64df490
+0x4524660	774	0x4524963	488d3d762ff3fb	lea rdi, [rip - 0x40cd08a]	data.options_error	0x4578e0
+0x4524660	781	0x452496a	488d158fc5f901	lea rdx, [rip + 0x1f9c58f]	data.options_location	0x64c0f00
+0x4524660	792	0x4524976	ff1594c3fb01	call qword ptr [rip + 0x1fbc394]	got.begin_panic	0x64e0d10
+0x4524660	824	0x4524995	488d3d0cf32afc	lea rdi, [rip - 0x3d50cf4]	data.evm_open_unwrap	0x7d3ca8
+0x4524660	831	0x452499c	488d0d5da9f601	lea rcx, [rip + 0x1f6a95d]	data.evm_error_table	0x648f300
+0x4524660	838	0x45249a3	4c8d05b6a8f601	lea r8, [rip + 0x1f6a8b6]	data.evm_open_location	0x648f260
+0x4524660	854	0x45249b4	ff15e6acfb01	call qword ptr [rip + 0x1fbace6]	got.result_unwrap	0x64df6a0
+0x4524660	879	0x45249cd	ff155d61fc01	call qword ptr [rip + 0x1fc615d]	got.rocksdb_cache_create_lru	0x64eab30
+0x4524660	899	0x45249e0	488d3d49c5f901	lea rdi, [rip + 0x1f9c549]	data.cache_location	0x64c0f30
+0x4524660	905	0x45249e7	ff1543aefb01	call qword ptr [rip + 0x1fbae43]	got.option_unwrap	0x64df830
+0x4524660	914	0x45249ef	488d3d9abb27fc	lea rdi, [rip - 0x3d84466]	data.evm_missing	0x7a0590
+0x4524660	921	0x45249f6	488d152399f401	lea rdx, [rip + 0x1f49923]	data.evm_missing_location	0x646e320
+0x4524660	932	0x4524a02	ff1568adfb01	call qword ptr [rip + 0x1fbad68]	got.expect_failed	0x64df770
+0x4524660	975	0x4524a2d	ff15cdd6fb01	call qword ptr [rip + 0x1fbd6cd]	got.dir_arc_release	0x64e2100
+0x4524660	986	0x4524a38	ff1582aafb01	call qword ptr [rip + 0x1fbaa82]	got.panic_in_cleanup	0x64df4c0
+0x4524660	1012	0x4524a52	ff1548aafb01	call qword ptr [rip + 0x1fbaa48]	got._rjem_sdallocx	0x64df4a0
+0x4524660	1023	0x4524a5d	ff155505fc01	call qword ptr [rip + 0x1fc0555]	got.rocksdb_options_destroy	0x64e4fb8
+0x4524660	1036	0x4524a6b	e850000100	call 0x4534ac0	code.evm_options_drop	0x4534ac0
+0x4524660	1050	0x4524a78	ff15e260fc01	call qword ptr [rip + 0x1fc60e2]	got.rocksdb_cache_destroy	0x64eab60
+0x4524660	1088	0x4524a9e	ff157cd6fb01	call qword ptr [rip + 0x1fbd67c]	got.cache_arc_release	0x64e2120
+0x4524660	1101	0x4524aac	e80ffc0000	call 0x45346c0	code.evm_blocks_drop	0x45346c0
+0x4524660	1129	0x4524ac7	ff1533d6fb01	call qword ptr [rip + 0x1fbd633]	got.dir_arc_release	0x64e2100
+0x4524660	1137	0x4524ad0	e87bbfec01	call 0x63f0a50	code.resume	0x63f0a50
+0x4524660	1143	0x4524ad5	ff15e5a9fb01	call qword ptr [rip + 0x1fba9e5]	got.panic_in_cleanup	0x64df4c0
+0x4e33ef0	35	0x4e33f11	8b05c1c26b01	mov eax, dword ptr [rip + 0x16bc2c1]	data.mode	0x64f01d8
+0x4e33ef0	84	0x4e33f41	4c8b35d0c96a01	mov r14, qword ptr [rip + 0x16ac9d0]	got.static_config	0x64e0918
+0x4e33ef0	112	0x4e33f5d	488d052ce985fc	lea rax, [rip - 0x37a16d4]	code.config_display	0x1692890
+0x4e33ef0	124	0x4e33f69	488d35309b6601	lea rsi, [rip + 0x1669b30]	data.core_writer_table	0x649daa0
+0x4e33ef0	131	0x4e33f70	488d15c2fe60fb	lea rdx, [rip - 0x49f013e]	data.config_fmt	0x443e39
+0x4e33ef0	147	0x4e33f81	ff1569b76a01	call qword ptr [rip + 0x16ab769]	got.fmt_write	0x64df6f0
+0x4e33ef0	171	0x4e33f98	488d05b12d86fc	lea rax, [rip - 0x379d24f]	code.ref_display	0x1696d50
+0x4e33ef0	183	0x4e33fa4	488d35f59a6601	lea rsi, [rip + 0x1669af5]	data.core_writer_table	0x649daa0
+0x4e33ef0	190	0x4e33fab	488d15a57860fb	lea rdx, [rip - 0x49f875b]	data.empty_fmt	0x43b857
+0x4e33ef0	206	0x4e33fbc	ff152eb76a01	call qword ptr [rip + 0x16ab72e]	got.fmt_write	0x64df6f0
+0x4e33ef0	238	0x4e33fdc	ff1546c06a01	call qword ptr [rip + 0x16ac046]	got.ensure_dirs	0x64e0028
+0x4e33ef0	302	0x4e3401d	e84e193300	call 0x5165970	code.core_handles_map	0x5165970
+0x4e33ef0	349	0x4e3404b	ff152fb46a01	call qword ptr [rip + 0x16ab42f]	got._rjem_malloc	0x64df480
+0x4e33ef0	376	0x4e34066	ff159cb46a01	call qword ptr [rip + 0x16ab49c]	got.memcpy	0x64df508
+0x4e33ef0	456	0x4e340b6	ff15c4b36a01	call qword ptr [rip + 0x16ab3c4]	got._rjem_malloc	0x64df480
+0x4e33ef0	518	0x4e340f4	ff15a6b36a01	call qword ptr [rip + 0x16ab3a6]	got._rjem_sdallocx	0x64df4a0
+0x4e33ef0	543	0x4e3410d	ff158db36a01	call qword ptr [rip + 0x16ab38d]	got._rjem_sdallocx	0x64df4a0
+0x4e33ef0	555	0x4e3411a	e881994100	call 0x524daa0	code.core_dirs_drop	0x524daa0
+0x4e33ef0	592	0x4e3413e	ff154cb36a01	call qword ptr [rip + 0x16ab34c]	got.handle_alloc_error	0x64df490
+0x4e33ef0	604	0x4e34149	488d0570c06b01	lea rax, [rip + 0x16bc070]	data.mode	0x64f01c0
+0x4e33ef0	626	0x4e3415f	488d3d72c06b01	lea rdi, [rip + 0x16bc072]	data.mode	0x64f01d8
+0x4e33ef0	633	0x4e34166	488d0de3a05c01	lea rcx, [rip + 0x15ca0e3]	data.mode_force_table	0x63fe250
+0x4e33ef0	640	0x4e3416d	4c8d0504a15c01	lea r8, [rip + 0x15ca104]	data.mode_once	0x63fe278
+0x4e33ef0	656	0x4e3417e	ff156cb86a01	call qword ptr [rip + 0x16ab86c]	got.futex_call	0x64df9f0
+0x4e33ef0	668	0x4e34189	488d3d3f46aefb	lea rdi, [rip - 0x451b9c1]	data.core_fmt_error	0x9187cf
+0x4e33ef0	675	0x4e34190	488d0de1996601	lea rcx, [rip + 0x16699e1]	data.core_fmt_table	0x649db78
+0x4e33ef0	682	0x4e34197	4c8d0532996601	lea r8, [rip + 0x1669932]	data.core_fmt_location	0x649dad0
+0x4e33ef0	698	0x4e341a8	ff15f2b46a01	call qword ptr [rip + 0x16ab4f2]	got.result_unwrap	0x64df6a0
+0x4e33ef0	712	0x4e341b5	488d3da946aefb	lea rdi, [rip - 0x451b957]	data.core_unwrap	0x918865
+0x4e33ef0	719	0x4e341bc	488d0d159a6601	lea rcx, [rip + 0x1669a15]	data.core_anyhow	0x649dbd8
+0x4e33ef0	726	0x4e341c3	4c8d057e976601	lea r8, [rip + 0x166977e]	data.core_hub_location	0x649d948
+0x4e33ef0	742	0x4e341d4	ff15c6b46a01	call qword ptr [rip + 0x16ab4c6]	got.result_unwrap	0x64df6a0
+0x4e33ef0	770	0x4e341ef	488d0d7a475d01	lea rcx, [rip + 0x15d477a]	data.config_force_table	0x6408970
+0x4e33ef0	777	0x4e341f6	4c8d059b475d01	lea r8, [rip + 0x15d479b]	data.config_once	0x6408998
+0x4e33ef0	793	0x4e34207	ff15e3b76a01	call qword ptr [rip + 0x16ab7e3]	got.futex_call	0x64df9f0
+0x4e33ef0	812	0x4e3421a	ff1578b26a01	call qword ptr [rip + 0x16ab278]	got.raw_vec_error	0x64df498
+0x4e33ef0	832	0x4e3422f	e84ca84100	call 0x524ea80	code.core_dbs_drop	0x524ea80
+0x4e33ef0	865	0x4e3424f	ff156bb26a01	call qword ptr [rip + 0x16ab26b]	got.panic_in_cleanup	0x64df4c0
+0x4e33ef0	898	0x4e34271	e83ae10100	call 0x4e523b0	code.core_hub_drop	0x4e523b0
+0x4e33ef0	917	0x4e34283	ff1517b26a01	call qword ptr [rip + 0x16ab217]	got._rjem_sdallocx	0x64df4a0
+0x4e33ef0	925	0x4e3428c	e83fdf0100	call 0x4e521d0	code.core_input_drop	0x4e521d0
+0x4e33ef0	933	0x4e34294	e8b7c75b01	call 0x63f0a50	code.resume	0x63f0a50
+0x4e33ef0	939	0x4e34299	ff1521b26a01	call qword ptr [rip + 0x16ab221]	got.panic_in_cleanup	0x64df4c0
+0x4e33ef0	945	0x4e3429f	ff151bb26a01	call qword ptr [rip + 0x16ab21b]	got.panic_in_cleanup	0x64df4c0
+0x57c42d0	58	0x57c4307	488d05422aedfb	lea rax, [rip - 0x412d5be]	code.ref_display	0x1696d50
+0x57c42d0	70	0x57c4313	488d359ec8ce00	lea rsi, [rip + 0xcec89e]	data.dirs_writer_table	0x64b0bb8
+0x57c42d0	77	0x57c431a	488d153675c7fa	lea rdx, [rip - 0x5388aca]	data.empty_fmt	0x43b857
+0x57c42d0	93	0x57c432b	ff15bfb3d100	call qword ptr [rip + 0xd1b3bf]	got.fmt_write	0x64df6f0
+0x57c42d0	137	0x57c4358	e8b3e299ff	call 0x5162610	code.evm_owners_map	0x5162610
+0x57c42d0	194	0x57c4390	ff150ab1d100	call qword ptr [rip + 0xd1b10a]	got._rjem_sdallocx	0x64df4a0
+0x57c42d0	212	0x57c43a1	488d3d9e1e17fb	lea rdi, [rip - 0x4e8e162]	data.dirs_fmt_error	0x936246
+0x57c42d0	219	0x57c43a8	488d0d81c8ce00	lea rcx, [rip + 0xcec881]	data.dirs_fmt_table	0x64b0c30
+0x57c42d0	226	0x57c43af	4c8d0532c8ce00	lea r8, [rip + 0xcec832]	data.dirs_fmt_location	0x64b0be8
+0x57c42d0	242	0x57c43c0	ff15dab2d100	call qword ptr [rip + 0xd1b2da]	got.result_unwrap	0x64df6a0
+0x57c42d0	290	0x57c43f0	ff15aab0d100	call qword ptr [rip + 0xd1b0aa]	got._rjem_sdallocx	0x64df4a0
+0x57c42d0	310	0x57c4404	ff1596b0d100	call qword ptr [rip + 0xd1b096]	got._rjem_sdallocx	0x64df4a0
+0x57c42d0	318	0x57c440d	e83ec6c200	call 0x63f0a50	code.resume	0x63f0a50
+0x57c4420	52	0x57c4451	4c8b3dc0c4d100	mov r15, qword ptr [rip + 0xd1c4c0]	got.static_config	0x64e0918
+0x57c4420	80	0x57c446d	488d051ce4ecfb	lea rax, [rip - 0x4131be4]	code.config_display	0x1692890
+0x57c4420	92	0x57c4479	488d3538c7ce00	lea rsi, [rip + 0xcec738]	data.dirs_writer_table	0x64b0bb8
+0x57c4420	99	0x57c4480	488d15b2f9c7fa	lea rdx, [rip - 0x538064e]	data.config_fmt	0x443e39
+0x57c4420	115	0x57c4491	ff1559b2d100	call qword ptr [rip + 0xd1b259]	got.fmt_write	0x64df6f0
+0x57c4420	139	0x57c44a8	488d05a128edfb	lea rax, [rip - 0x412d75f]	code.ref_display	0x1696d50
+0x57c4420	151	0x57c44b4	488d35fdc6ce00	lea rsi, [rip + 0xcec6fd]	data.dirs_writer_table	0x64b0bb8
+0x57c4420	158	0x57c44bb	488d159573c7fa	lea rdx, [rip - 0x5388c6b]	data.empty_fmt	0x43b857
+0x57c4420	174	0x57c44cc	ff151eb2d100	call qword ptr [rip + 0xd1b21e]	got.fmt_write	0x64df6f0
+0x57c4420	252	0x57c451b	e8e03d9aff	call 0x5168300	code.core_owners_map	0x5168300
+0x57c4420	309	0x57c4553	ff1547afd100	call qword ptr [rip + 0xd1af47]	got._rjem_sdallocx	0x64df4a0
+0x57c4420	329	0x57c4566	488d3dd91c17fb	lea rdi, [rip - 0x4e8e327]	data.dirs_fmt_error	0x936246
+0x57c4420	336	0x57c456d	488d0dbcc6ce00	lea rcx, [rip + 0xcec6bc]	data.dirs_fmt_table	0x64b0c30
+0x57c4420	343	0x57c4574	4c8d056dc6ce00	lea r8, [rip + 0xcec66d]	data.dirs_fmt_location	0x64b0be8
+0x57c4420	359	0x57c4585	ff1515b1d100	call qword ptr [rip + 0xd1b115]	got.result_unwrap	0x64df6a0
+0x57c4420	387	0x57c45a0	488d0dc943c400	lea rcx, [rip + 0xc443c9]	data.config_force_table	0x6408970
+0x57c4420	394	0x57c45a7	4c8d05ea43c400	lea r8, [rip + 0xc443ea]	data.config_once	0x6408998
+0x57c4420	410	0x57c45b8	ff1532b4d100	call qword ptr [rip + 0xd1b432]	got.futex_call	0x64df9f0
+0x57c4420	461	0x57c45eb	ff15afaed100	call qword ptr [rip + 0xd1aeaf]	got._rjem_sdallocx	0x64df4a0
+0x57c4420	496	0x57c460e	ff158caed100	call qword ptr [rip + 0xd1ae8c]	got._rjem_sdallocx	0x64df4a0
+0x57c4420	504	0x57c4617	e834c4c200	call 0x63f0a50	code.resume	0x63f0a50
+0x57c6530	176	0x57c65df	e8dca12300	call 0x5a007c0	code.core_guard	0x5a007c0
+0x57c6530	187	0x57c65e9	ff153945d200	call qword ptr [rip + 0xd24539]	got.rocksdb_block_based_options_create	0x64eab28
+0x57c6530	277	0x57c6643	ff15e744d200	call qword ptr [rip + 0xd244e7]	got.rocksdb_cache_create_lru	0x64eab30
+0x57c6530	305	0x57c665f	ff151b8ed100	call qword ptr [rip + 0xd18e1b]	got._rjem_malloc	0x64df480
+0x57c6530	355	0x57c6691	ff15a144d200	call qword ptr [rip + 0xd244a1]	got.rocksdb_block_based_options_set_block_cache	0x64eab38
+0x57c6530	392	0x57c66b6	ff1564bad100	call qword ptr [rip + 0xd1ba64]	got.cache_arc_release	0x64e2120
+0x57c6530	413	0x57c66cb	ff156f44d200	call qword ptr [rip + 0xd2446f]	got.rocksdb_block_based_options_set_block_size	0x64eab40
+0x57c6530	419	0x57c66d1	ff158105d200	call qword ptr [rip + 0xd20581]	got.rocksdb_options_create	0x64e6c58
+0x57c6530	479	0x57c670d	ff15650cd200	call qword ptr [rip + 0xd20c65]	got.rocksdb_options_set_create_if_missing	0x64e7378
+0x57c6530	498	0x57c6720	ff152244d200	call qword ptr [rip + 0xd24422]	got.rocksdb_options_set_write_buffer_size	0x64eab48
+0x57c6530	517	0x57c6733	ff151744d200	call qword ptr [rip + 0xd24417]	got.rocksdb_options_set_block_based_table_factory	0x64eab50
+0x57c6530	578	0x57c6770	ff15aab9d100	call qword ptr [rip + 0xd1b9aa]	got.cache_arc_release	0x64e2120
+0x57c6530	780	0x57c683b	e820463d00	call 0x5b9ae60	code.collect_options	0x5b9ae60
+0x57c6530	800	0x57c684e	ff15ec8dd100	call qword ptr [rip + 0xd18dec]	got.from_utf8_lossy	0x64df640
+0x57c6530	830	0x57c686c	ff15a68ed100	call qword ptr [rip + 0xd18ea6]	got.spec_new_impl	0x64df718
+0x57c6530	926	0x57c68cb	488b05668ed100	mov rax, qword ptr [rip + 0xd18e66]	got.nul_error_display	0x64df738
+0x57c6530	941	0x57c68da	488d3584c0c6fa	lea rsi, [rip - 0x5393f7c]	data.path_error	0x432965
+0x57c6530	963	0x57c68f1	ff15f18dd100	call qword ptr [rip + 0xd18df1]	got.format_inner	0x64df6e8
+0x57c6530	1026	0x57c6930	ff156a8bd100	call qword ptr [rip + 0xd18b6a]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	1050	0x57c6948	ff15528bd100	call qword ptr [rip + 0xd18b52]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	1098	0x57c6978	ff15c29fd100	call qword ptr [rip + 0xd19fc2]	got.dir_builder	0x64e0940
+0x57c6530	1157	0x57c69b4	e8871f0600	call 0x5828940	code.open_raw	0x5828940
+0x57c6530	1205	0x57c69e3	ff15978ad100	call qword ptr [rip + 0xd18a97]	got._rjem_malloc	0x64df480
+0x57c6530	1232	0x57c69fe	ff15048bd100	call qword ptr [rip + 0xd18b04]	got.memcpy	0x64df508
+0x57c6530	1313	0x57c6a50	e87b9f4700	call 0x5c409d0	code.collect_cfs	0x5c409d0
+0x57c6530	1383	0x57c6a95	ff15058ad100	call qword ptr [rip + 0xd18a05]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	1470	0x57c6aec	ff15c6e4d100	call qword ptr [rip + 0xd1e4c6]	got.rocksdb_options_destroy	0x64e4fb8
+0x57c6530	1480	0x57c6af7	e8e4c40100	call 0x57e2fe0	code.core_options_drop	0x57e2fe0
+0x57c6530	1502	0x57c6b0c	ff150eb6d100	call qword ptr [rip + 0xd1b60e]	got.cache_arc_release	0x64e2120
+0x57c6530	1513	0x57c6b17	ff153b40d200	call qword ptr [rip + 0xd2403b]	got.rocksdb_block_based_options_destroy	0x64eab58
+0x57c6530	1540	0x57c6b32	ff15e8b5d100	call qword ptr [rip + 0xd1b5e8]	got.cache_arc_release	0x64e2120
+0x57c6530	1568	0x57c6b4d	488d3de1d817fb	lea rdi, [rip - 0x4e8271f]	data.blocks_error	0x944435
+0x57c6530	1575	0x57c6b54	488d15eda3cf00	lea rdx, [rip + 0xcfa3ed]	data.blocks_location	0x64c0f48
+0x57c6530	1586	0x57c6b60	ff15aaa1d100	call qword ptr [rip + 0xd1a1aa]	got.begin_panic	0x64e0d10
+0x57c6530	1607	0x57c6b75	ff151589d100	call qword ptr [rip + 0xd18915]	got.handle_alloc_error	0x64df490
+0x57c6530	1619	0x57c6b80	488d3d590dc9fa	lea rdi, [rip - 0x536f2a7]	data.options_error	0x4578e0
+0x57c6530	1626	0x57c6b87	488d1572a3cf00	lea rdx, [rip + 0xcfa372]	data.options_location	0x64c0f00
+0x57c6530	1637	0x57c6b93	ff1577a1d100	call qword ptr [rip + 0xd1a177]	got.begin_panic	0x64e0d10
+0x57c6530	1665	0x57c6baf	ff157b3fd200	call qword ptr [rip + 0xd23f7b]	got.rocksdb_cache_create_lru	0x64eab30
+0x57c6530	1686	0x57c6bc3	488d3d66a3cf00	lea rdi, [rip + 0xcfa366]	data.cache_location	0x64c0f30
+0x57c6530	1692	0x57c6bca	ff15608cd100	call qword ptr [rip + 0xd18c60]	got.option_unwrap	0x64df830
+0x57c6530	1704	0x57c6bd5	488d3d16f516fb	lea rdi, [rip - 0x4e90aea]	data.core_missing	0x9360f2
+0x57c6530	1711	0x57c6bdc	488d15959ece00	lea rdx, [rip + 0xce9e95]	data.core_missing_location	0x64b0a78
+0x57c6530	1722	0x57c6be8	ff15828bd100	call qword ptr [rip + 0xd18b82]	got.expect_failed	0x64df770
+0x57c6530	1762	0x57c6c11	e85aae3500	call 0x5b21a70	code.retained_drop	0x5b21a70
+0x57c6530	1792	0x57c6c2d	488b053c95d100	mov rax, qword ptr [rip + 0xd1953c]	got.io_error_debug	0x64e0170
+0x57c6530	1807	0x57c6c3c	488d350c6dc8fa	lea rsi, [rip - 0x53792f4]	data.mkdir_error	0x44d94f
+0x57c6530	1829	0x57c6c53	ff158f8ad100	call qword ptr [rip + 0xd18a8f]	got.format_inner	0x64df6e8
+0x57c6530	1868	0x57c6c7b	e8f0ac0100	call 0x57e1970	code.io_error_drop	0x57e1970
+0x57c6530	1909	0x57c6ca3	ff15d787d100	call qword ptr [rip + 0xd187d7]	got._rjem_malloc	0x64df480
+0x57c6530	1930	0x57c6cb8	ff15da87d100	call qword ptr [rip + 0xd187da]	got.raw_vec_error	0x64df498
+0x57c6530	1949	0x57c6ccb	ff15c787d100	call qword ptr [rip + 0xd187c7]	got.raw_vec_error	0x64df498
+0x57c6530	1974	0x57c6ce3	0f1005b4f816fb	movups xmm0, xmmword ptr [rip - 0x4e9074c]	data.null_handle	0x93659e
+0x57c6530	1985	0x57c6cee	0f10059bf816fb	movups xmm0, xmmword ptr [rip - 0x4e90765]	data.null_handle	0x936590
+0x57c6530	2048	0x57c6d2f	e82c87a1ff	call 0x51df460	code.dying_next	0x51df460
+0x57c6530	2078	0x57c6d4b	4c8b254e87d100	mov r12, qword ptr [rip + 0xd1874e]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2125	0x57c6d7c	e8df86a1ff	call 0x51df460	code.dying_next	0x51df460
+0x57c6530	2169	0x57c6da7	ff15f386d100	call qword ptr [rip + 0xd186f3]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2206	0x57c6dcd	e89eac3500	call 0x5b21a70	code.retained_drop	0x5b21a70
+0x57c6530	2251	0x57c6df9	ff15a186d100	call qword ptr [rip + 0xd186a1]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2292	0x57c6e21	488d3d9bf416fb	lea rdi, [rip - 0x4e90b65]	data.core_open_unwrap	0x9362c3
+0x57c6530	2299	0x57c6e28	488d0d219ece00	lea rcx, [rip + 0xce9e21]	data.core_error_table	0x64b0c50
+0x57c6530	2306	0x57c6e2f	4c8d055a9cce00	lea r8, [rip + 0xce9c5a]	data.core_open_location	0x64b0a90
+0x57c6530	2325	0x57c6e43	ff155788d100	call qword ptr [rip + 0xd18857]	got.result_unwrap	0x64df6a0
+0x57c6530	2414	0x57c6e9d	e8ceab3500	call 0x5b21a70	code.retained_drop	0x5b21a70
+0x57c6530	2425	0x57c6ea7	ff151386d100	call qword ptr [rip + 0xd18613]	got.panic_in_cleanup	0x64df4c0
+0x57c6530	2438	0x57c6eb5	e8b6aa0100	call 0x57e1970	code.io_error_drop	0x57e1970
+0x57c6530	2477	0x57c6edc	e88fab3500	call 0x5b21a70	code.retained_drop	0x5b21a70
+0x57c6530	2511	0x57c6efd	ff159d85d100	call qword ptr [rip + 0xd1859d]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2522	0x57c6f08	ff15b285d100	call qword ptr [rip + 0xd185b2]	got.panic_in_cleanup	0x64df4c0
+0x57c6530	2554	0x57c6f28	ff157285d100	call qword ptr [rip + 0xd18572]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2568	0x57c6f36	ff15bcb1d100	call qword ptr [rip + 0xd1b1bc]	got.rocksdb_close	0x64e20f8
+0x57c6530	2609	0x57c6f5f	ff153b85d100	call qword ptr [rip + 0xd1853b]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2636	0x57c6f7a	ff152085d100	call qword ptr [rip + 0xd18520]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2645	0x57c6f83	ff156fb1d100	call qword ptr [rip + 0xd1b16f]	got.rocksdb_close	0x64e20f8
+0x57c6530	2706	0x57c6fc0	ff153ab1d100	call qword ptr [rip + 0xd1b13a]	got.dir_arc_release	0x64e2100
+0x57c6530	2717	0x57c6fcb	ff15ef84d100	call qword ptr [rip + 0xd184ef]	got.panic_in_cleanup	0x64df4c0
+0x57c6530	2733	0x57c6fdc	e8cf17a8ff	call 0x52487b0	code.cf_map_drop	0x52487b0
+0x57c6530	2772	0x57c7002	ff159884d100	call qword ptr [rip + 0xd18498]	got._rjem_sdallocx	0x64df4a0
+0x57c6530	2782	0x57c700d	e80ee30100	call 0x57e5320	code.core_options_vec_drop	0x57e5320
+0x57c6530	2795	0x57c701a	e881e50100	call 0x57e55a0	code.core_descriptors_drop	0x57e55a0
+0x57c6530	2809	0x57c7027	ff158bdfd100	call qword ptr [rip + 0xd1df8b]	got.rocksdb_options_destroy	0x64e4fb8
+0x57c6530	2822	0x57c7035	e8a6bf0100	call 0x57e2fe0	code.core_options_drop	0x57e2fe0
+0x57c6530	2830	0x57c703c	ff157e84d100	call qword ptr [rip + 0xd1847e]	got.panic_in_cleanup	0x64df4c0
+0x57c6530	2842	0x57c7048	ff15123bd200	call qword ptr [rip + 0xd23b12]	got.rocksdb_cache_destroy	0x64eab60
+0x57c6530	2882	0x57c7070	ff15aab0d100	call qword ptr [rip + 0xd1b0aa]	got.cache_arc_release	0x64e2120
+0x57c6530	2902	0x57c7085	e876bb0100	call 0x57e2c00	code.core_blocks_drop	0x57e2c00
+0x57c6530	2930	0x57c70a0	ff155ab0d100	call qword ptr [rip + 0xd1b05a]	got.dir_arc_release	0x64e2100
+0x57c6530	2938	0x57c70a9	e8a299c200	call 0x63f0a50	code.resume	0x63f0a50
+0x57c6530	2944	0x57c70ae	ff150c84d100	call qword ptr [rip + 0xd1840c]	got.panic_in_cleanup	0x64df4c0
+0x1696780	14	0x169678c	8b05469ae504	mov eax, dword ptr [rip + 0x4e59a46]	data.mode	0x64f01d8
+0x1696780	39	0x16967a5	ff15f58ce404	call qword ptr [rip + 0x4e48cf5]	got._rjem_sdallocx	0x64df4a0
+0x1696780	52	0x16967b2	ff15e8a8e404	call qword ptr [rip + 0x4e4a8e8]	got.release	0x64e10a0
+0x1696780	81	0x16967cf	ff25cb8ce404	jmp qword ptr [rip + 0x4e48ccb]	got._rjem_sdallocx	0x64df4a0
+0x1696780	98	0x16967df	488d05da99e504	lea rax, [rip + 0x4e599da]	data.mode	0x64f01c0
+0x1696780	117	0x16967f2	488d3ddf99e504	lea rdi, [rip + 0x4e599df]	data.mode	0x64f01d8
+0x1696780	124	0x16967f9	488d0d507ad604	lea rcx, [rip + 0x4d67a50]	data.mode_force_table	0x63fe250
+0x1696780	131	0x1696800	4c8d05717ad604	lea r8, [rip + 0x4d67a71]	data.mode_once	0x63fe278
+0x1696780	147	0x1696811	ff15d991e404	call qword ptr [rip + 0x4e491d9]	got.futex_call	0x64df9f0
+0x1696780	176	0x169682e	ff156c8ce404	call qword ptr [rip + 0x4e48c6c]	got._rjem_sdallocx	0x64df4a0
+0x1696780	188	0x169683b	e8f0feffff	call 0x1696730	code.registration_drop	0x1696730
+0x1696780	196	0x1696842	ff15788ce404	call qword ptr [rip + 0x4e48c78]	got.panic_in_cleanup	0x64df4c0
+0x1696780	219	0x1696859	ff15418ce404	call qword ptr [rip + 0x4e48c41]	got._rjem_sdallocx	0x64df4a0
+0x1696780	227	0x1696862	e8e9a1d504	call 0x63f0a50	code.resume	0x63f0a50
+0x1560e30	40	0x1560e54	f00fb00d04f0f904	lock cmpxchg byte ptr [rip + 0x4f9f004], cl	data.names	0x64ffe60
+0x1560e30	92	0x1560e89	4c8d2510ad0800	lea r12, [rip + 0x8ad10]	code.ref_string_display	0x15ebba0
+0x1560e30	119	0x1560ea4	488d356700eefe	lea rsi, [rip - 0x111ff99]	data.separator	0x440f12
+0x1560e30	135	0x1560eb5	ff152de8f704	call qword ptr [rip + 0x4f7e82d]	got.format_inner	0x64df6e8
+0x1560e30	142	0x1560ebb	488d3da6eff904	lea rdi, [rip + 0x4f9efa6]	data.names	0x64ffe68
+0x1560e30	152	0x1560ec7	e86492fdff	call 0x153a130	code.insert	0x153a130
+0x1560e30	168	0x1560ed4	f00fb00d84eff904	lock cmpxchg byte ptr [rip + 0x4f9ef84], cl	data.names	0x64ffe60
+0x1560e30	191	0x1560eed	ff15a5e5f704	call qword ptr [rip + 0x4f7e5a5]	got.raw_vec_error	0x64df498
+0x1560e30	198	0x1560ef3	488d3d66eff904	lea rdi, [rip + 0x4f9ef66]	data.names	0x64ffe60
+0x1560e30	209	0x1560eff	ff15f3f2f704	call qword ptr [rip + 0x4f7f2f3]	got.lock	0x64e01f8
+0x1560e30	221	0x1560f0a	488d3d4feff904	lea rdi, [rip + 0x4f9ef4f]	data.names	0x64ffe60
+0x1560e30	226	0x1560f11	e82a8b0000	call 0x1569a40	code.guard	0x1569a40
+0x1560e30	246	0x1560f23	488d3d5568edfe	lea rdi, [rip - 0x11297ab]	data.duplicate	0x43777f
+0x1560e30	253	0x1560f2a	488d1507d5e904	lea rdx, [rip + 0x4e9d507]	data.duplicate_location	0x63fe438
+0x1560e30	264	0x1560f36	ff157ce7f704	call qword ptr [rip + 0x4f7e77c]	got.panic_fmt	0x64df6b8
+0x1560e30	271	0x1560f3c	488d3d1deff904	lea rdi, [rip + 0x4f9ef1d]	data.names	0x64ffe60
+0x1560e30	279	0x1560f45	ff15edfff704	call qword ptr [rip + 0x4f7ffed]	got.unlock	0x64e0f38
+0x1560e30	304	0x1560f5e	ff151ce5f704	call qword ptr [rip + 0x4f7e51c]	got._rjem_malloc	0x64df480
+0x1560e30	327	0x1560f75	ff158de5f704	call qword ptr [rip + 0x4f7e58d]	got.memcpy	0x64df508
+0x1560e30	390	0x1560fb4	ff15dee4f704	call qword ptr [rip + 0x4f7e4de]	got.raw_vec_error	0x64df498
+0x1560e30	405	0x1560fc1	f00fb00d97eef904	lock cmpxchg byte ptr [rip + 0x4f9ee97], cl	data.names	0x64ffe60
+0x1560e30	415	0x1560fce	e87dfae804	call 0x63f0a50	code.resume	0x63f0a50
+0x1560e30	422	0x1560fd3	488d3d86eef904	lea rdi, [rip + 0x4f9ee86]	data.names	0x64ffe60
+0x1560e30	430	0x1560fdc	ff1556fff704	call qword ptr [rip + 0x4f7ff56]	got.unlock	0x64e0f38
+0x1560e30	438	0x1560fe4	ff15d6e4f704	call qword ptr [rip + 0x4f7e4d6]	got.panic_in_cleanup	0x64df4c0
+0x1570bf0	36	0x1570c11	488d0588af0700	lea rax, [rip + 0x7af88]	code.ref_string_display	0x15ebba0
+0x1570bf0	63	0x1570c2c	488d35df02edfe	lea rsi, [rip - 0x112fd21]	data.separator	0x440f12
+0x1570bf0	79	0x1570c3d	ff15a5eaf604	call qword ptr [rip + 0x4f6eaa5]	got.format_inner	0x64df6e8
+0x1570bf0	91	0x1570c47	f00fb00d11f2f804	lock cmpxchg byte ptr [rip + 0x4f8f211], cl	data.names	0x64ffe60
+0x1570bf0	100	0x1570c51	488d3d10f2f804	lea rdi, [rip + 0x4f8f210]	data.names	0x64ffe68
+0x1570bf0	113	0x1570c60	e80b9efcff	call 0x153aa70	code.remove	0x153aa70
+0x1570bf0	127	0x1570c6b	f00fb015edf1f804	lock cmpxchg byte ptr [rip + 0x4f8f1ed], dl	data.names	0x64ffe60
+0x1570bf0	161	0x1570c8f	ff150be8f604	call qword ptr [rip + 0x4f6e80b]	got._rjem_sdallocx	0x64df4a0
+0x1570bf0	174	0x1570c9b	488d3dbef1f804	lea rdi, [rip + 0x4f8f1be]	data.names	0x64ffe60
+0x1570bf0	185	0x1570ca7	ff154bf5f604	call qword ptr [rip + 0x4f6f54b]	got.lock	0x64e01f8
+0x1570bf0	194	0x1570caf	488d3daaf1f804	lea rdi, [rip + 0x4f8f1aa]	data.names	0x64ffe60
+0x1570bf0	202	0x1570cb8	ff157a02f704	call qword ptr [rip + 0x4f7027a]	got.unlock	0x64e0f38
+0x1570bf0	220	0x1570cc9	488d0510bafeff	lea rax, [rip - 0x145f0]	code.string_display	0x155c6e0
+0x1570bf0	232	0x1570cd5	488d3db4e4edfe	lea rdi, [rip - 0x1121b4c]	data.missing	0x44f190
+0x1570bf0	239	0x1570cdc	488d1525d7e804	lea rdx, [rip + 0x4e8d725]	data.missing_location	0x63fe408
+0x1570bf0	250	0x1570ce8	ff15cae9f604	call qword ptr [rip + 0x4f6e9ca]	got.panic_fmt	0x64df6b8
+0x1570bf0	259	0x1570cf0	488d3d69f1f804	lea rdi, [rip + 0x4f8f169]	data.names	0x64ffe60
+0x1570bf0	267	0x1570cf9	ff153902f704	call qword ptr [rip + 0x4f70239]	got.unlock	0x64e0f38
+0x1570bf0	284	0x1570d08	f00fb00d50f1f804	lock cmpxchg byte ptr [rip + 0x4f8f150], cl	data.names	0x64ffe60
+0x1570bf0	293	0x1570d12	488d3d47f1f804	lea rdi, [rip + 0x4f8f147]	data.names	0x64ffe60
+0x1570bf0	301	0x1570d1b	ff151702f704	call qword ptr [rip + 0x4f70217]	got.unlock	0x64e0f38
+0x1570bf0	309	0x1570d23	ff1597e7f604	call qword ptr [rip + 0x4f6e797]	got.panic_in_cleanup	0x64df4c0
+0x1570bf0	335	0x1570d3d	ff155de7f604	call qword ptr [rip + 0x4f6e75d]	got._rjem_sdallocx	0x64df4a0
+0x1570bf0	343	0x1570d46	e805fde704	call 0x63f0a50	code.resume	0x63f0a50
+0x1569a40	15	0x1569a4d	ff25e574f704	jmp qword ptr [rip + 0x4f774e5]	got.unlock	0x64e0f38

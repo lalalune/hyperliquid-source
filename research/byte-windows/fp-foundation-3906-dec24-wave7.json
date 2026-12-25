@@ -226,22 +226,42 @@
    "end": 22033187,
    "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
    "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+    "path": "research/work-items/RE-009-i3910-db-publish/placed.bin",
     "encoding": "binary",
-    "offset": 7658,
+    "offset": 1209,
     "length": 915,
-    "body_sha256": "e467280238a43296f6361c9ef07b4ee363f370d72a404aa5d8a57fe2c73478e5"
+    "body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b"
    },
-   "source_kind": "first-party clean-room rebuild",
+   "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
    "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
-    "pointer": [
-     "records",
-     8,
-     "relocations"
-    ]
+   "evidence": "research/work-items/RE-009-i3910-db-publish/records.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-i3906-dec24-w7-1502f90",
+    "component": "foundation",
+    "target": "node115",
+    "label": "base file helpers, temporary path with its directory, falling back to /tmp (0x1502f90)",
+    "start": 22032272,
+    "end": 22033187,
+    "target_body_sha256": "89b1360e1f484dacf781433abed03f9cfcd27d9dba1ab871a997c72a626a5f3b",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/bodies.bin",
+     "encoding": "binary",
+     "offset": 7658,
+     "length": 915,
+     "body_sha256": "e467280238a43296f6361c9ef07b4ee363f370d72a404aa5d8a57fe2c73478e5"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+    "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-dec24-wave7/records.json",
+     "pointer": [
+      "records",
+      8,
+      "relocations"
+     ]
+    }
    }
   }
  ]

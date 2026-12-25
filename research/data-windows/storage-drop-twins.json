@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-3910-drop-twins-2823df0-fde",
+      "label": "B-tree bulk_push Vec::IntoIter FDE for 0x2823df0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "address": 18143820,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "71cb6506083c60312be83632bdf6d23e6df39a465d23f6c10797d3a2447dd575",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Complete Rust FDE bracketed by same-CIE outside records with placed CIE, text and LSDA offsets",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 84,
+        "body_sha256": "71cb6506083c60312be83632bdf6d23e6df39a465d23f6c10797d3a2447dd575"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-2823df0-lsda",
+      "label": "B-tree bulk_push Vec::IntoIter LSDA for 0x2823df0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "address": 2349040,
+      "size": 28,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "9613cf0cbac3159fc381e72cfe5569319ae41d36d3e2f4c94d7e73fef061851f",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Complete exception table with three alignment bytes bracketed by outside LSDAs",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 84,
+        "length": 28,
+        "body_sha256": "9613cf0cbac3159fc381e72cfe5569319ae41d36d3e2f4c94d7e73fef061851f"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-2823df0-header",
+      "label": "B-tree bulk_push Vec::IntoIter HEADER for 0x2823df0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "address": 12429852,
+      "size": 8,
+      "section": ".eh_frame_hdr",
+      "target_body_sha256": "836e1418b68286f450bc3c030d6b843c40c9699595cd28db56b957ff117f5b55",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Single data-relative search entry from sorted function starts and placed FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 112,
+        "length": 8,
+        "body_sha256": "836e1418b68286f450bc3c030d6b843c40c9699595cd28db56b957ff117f5b55"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-51c3190-fde",
+      "label": "Three-route aggregate FDE for 0x51c3190",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "address": 20106136,
+      "size": 60,
+      "section": ".eh_frame",
+      "target_body_sha256": "9825e414c628771078d99aa7b3322fd07417467cb639139440483cff0bd774c9",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Complete Rust FDE bracketed by same-CIE outside records with placed CIE, text and LSDA offsets",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 120,
+        "length": 60,
+        "body_sha256": "9825e414c628771078d99aa7b3322fd07417467cb639139440483cff0bd774c9"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-51c3190-lsda",
+      "label": "Three-route aggregate LSDA for 0x51c3190",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "address": 3755296,
+      "size": 40,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "6c4f2997bb97f809bd06e3992db58c9c6e63cc104004567da010d6ba02252422",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Complete exception table with three alignment bytes bracketed by outside LSDAs",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 180,
+        "length": 40,
+        "body_sha256": "6c4f2997bb97f809bd06e3992db58c9c6e63cc104004567da010d6ba02252422"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-51c3190-header",
+      "label": "Three-route aggregate HEADER for 0x51c3190",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "address": 12998812,
+      "size": 8,
+      "section": ".eh_frame_hdr",
+      "target_body_sha256": "a95ce33ef8e3dda72aaef916616d2396c7a36e1d3e527a5181b72dbc87ea42ed",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Single data-relative search entry from sorted function starts and placed FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 220,
+        "length": 8,
+        "body_sha256": "a95ce33ef8e3dda72aaef916616d2396c7a36e1d3e527a5181b72dbc87ea42ed"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-59cff90-fde",
+      "label": "B-tree bulk_push Vec::IntoIter FDE for 0x59cff90",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "address": 20563792,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "761f8bb26d09ce4768991ad8ffaf083b47be38eb358a369ba1480e95c2e15bf2",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Complete Rust FDE bracketed by same-CIE outside records with placed CIE, text and LSDA offsets",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 228,
+        "length": 84,
+        "body_sha256": "761f8bb26d09ce4768991ad8ffaf083b47be38eb358a369ba1480e95c2e15bf2"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-59cff90-lsda",
+      "label": "B-tree bulk_push Vec::IntoIter LSDA for 0x59cff90",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "address": 4065912,
+      "size": 28,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "9613cf0cbac3159fc381e72cfe5569319ae41d36d3e2f4c94d7e73fef061851f",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Complete exception table with three alignment bytes bracketed by outside LSDAs",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 312,
+        "length": 28,
+        "body_sha256": "9613cf0cbac3159fc381e72cfe5569319ae41d36d3e2f4c94d7e73fef061851f"
+      }
+    },
+    {
+      "id": "node115-storage-3910-drop-twins-59cff90-header",
+      "label": "B-tree bulk_push Vec::IntoIter HEADER for 0x59cff90",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "address": 13110180,
+      "size": 8,
+      "section": ".eh_frame_hdr",
+      "target_body_sha256": "1c3a45caddc0c7147d759ebd4a9b55dc5dd6b9844abe7804570d073c090f3ac1",
+      "evidence": "research/work-items/RE-009-i3910-drop-twins/metadata.json",
+      "source_kind": "Rust 1.95.0 unwind metadata placed from adjacent outside records",
+      "boundary_basis": "Single data-relative search entry from sorted function starts and placed FDE",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-drop-twins/frames.bin",
+        "encoding": "binary",
+        "offset": 340,
+        "length": 8,
+        "body_sha256": "1c3a45caddc0c7147d759ebd4a9b55dc5dd6b9844abe7804570d073c090f3ac1"
+      }
+    }
+  ]
+}

@@ -85,60 +85,80 @@
       }
     },
     {
-      "id": "node115-abci-zip-bridge-5b37320",
+      "boundary_basis": "Full Linux #115 FDE and previous Rust extent. Placed 6 fields using disjoint evidence with the caller and FDE hidden. No claim about every transitive callee.",
       "component": "abci",
       "dependency": "vendored-crates",
-      "target": "node115",
-      "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
-      "start": 95646496,
       "end": 95647211,
-      "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86",
-      "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
-      "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
-      "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
-        "encoding": "binary",
-        "offset": 322947,
-        "length": 715,
-        "body_sha256": "ac21baaa27293c928b2228a6df899bc6ed508c6347f823421b859fb92341c090"
-      },
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          378,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+      "id": "node115-abci-zip-bridge-5b37320",
+      "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
       "prior_candidate": {
-        "id": "node115-abci-zip-bridge-5b37320",
+        "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
         "component": "abci",
         "dependency": "vendored-crates",
-        "target": "node115",
-        "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
-        "start": 95646496,
         "end": 95647211,
-        "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86",
-        "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
-        "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
-        "source": {
-          "path": "research/work-items/RE-009-abci-zip-bridge/bodies.bin",
-          "encoding": "binary",
-          "offset": 0,
-          "length": 715,
-          "body_sha256": "0f9d86f2187f8396f1aceac2bb9cabb6a85f74625a1c50c5c95ad02b1796f34d"
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+        "id": "node115-abci-zip-bridge-5b37320",
+        "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
+        "prior_candidate": {
+          "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
+          "component": "abci",
+          "dependency": "vendored-crates",
+          "end": 95647211,
+          "evidence": "research/work-items/RE-009-abci-zip-bridge/census.json",
+          "id": "node115-abci-zip-bridge-5b37320",
+          "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
+          "relocations": {
+            "path": "research/work-items/RE-009-abci-zip-bridge/census.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "0f9d86f2187f8396f1aceac2bb9cabb6a85f74625a1c50c5c95ad02b1796f34d",
+            "encoding": "binary",
+            "length": 715,
+            "offset": 0,
+            "path": "research/work-items/RE-009-abci-zip-bridge/bodies.bin"
+          },
+          "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
+          "start": 95646496,
+          "target": "node115",
+          "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86"
         },
-        "evidence": "research/work-items/RE-009-abci-zip-bridge/census.json",
         "relocations": {
-          "path": "research/work-items/RE-009-abci-zip-bridge/census.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            378,
             "relocations"
           ]
-        }
-      }
+        },
+        "source": {
+          "body_sha256": "ac21baaa27293c928b2228a6df899bc6ed508c6347f823421b859fb92341c090",
+          "encoding": "binary",
+          "length": 715,
+          "offset": 322947,
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
+        "start": 95646496,
+        "target": "node115",
+        "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86"
+      },
+      "source": {
+        "path": "research/work-items/RE-009-i3910-mixed41/placed.bin",
+        "encoding": "binary",
+        "offset": 2086,
+        "length": 715,
+        "body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86"
+      },
+      "source_kind": "Earlier Rust compiler body with independently placed PC-relative references",
+      "start": 95646496,
+      "target": "node115",
+      "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86"
     },
     {
       "id": "node115-abci-txenv-41f8060",

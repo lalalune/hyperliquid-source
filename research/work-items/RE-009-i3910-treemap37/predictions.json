@@ -1,0 +1,288 @@
+{
+  "alternatives": [
+    {
+      "bytes_at_fields": [
+        "394c0300"
+      ],
+      "key": "insert",
+      "offsets": [
+        323
+      ],
+      "role": "vacant",
+      "sha256": "e5d496b565bd9f0dcfe09290b64fe2f37050e15def5a5a86704d2de290cf4cc2",
+      "substitute": "0x156eeb0"
+    },
+    {
+      "bytes_at_fields": [
+        "5453fa04"
+      ],
+      "key": "insert",
+      "offsets": [
+        128
+      ],
+      "role": "memcmp",
+      "sha256": "f042f6dd9d925e117f23a45cac16c0dabc3f8f23a82434a1372e2b5c7990d442",
+      "substitute": "0x64df508"
+    },
+    {
+      "bytes_at_fields": [
+        "5b52fa04"
+      ],
+      "key": "insert",
+      "offsets": [
+        241
+      ],
+      "role": "_rjem_sdallocx",
+      "sha256": "4c6e91e25f451aca17f1227bb5a64da818857dce2797226c21a18dc44f27f423",
+      "substitute": "0x64df480"
+    },
+    {
+      "bytes_at_fields": [
+        "2a3a0300"
+      ],
+      "key": "remove",
+      "offsets": [
+        258
+      ],
+      "role": "occupied",
+      "sha256": "187e200f7bf38b8ec3c69edb0aebd991297a583e7f3d542e26dc6ea14bd4a65c",
+      "substitute": "0x156e5a0"
+    },
+    {
+      "bytes_at_fields": [
+        "144afa04"
+      ],
+      "key": "remove",
+      "offsets": [
+        128
+      ],
+      "role": "memcmp",
+      "sha256": "baf94521d977117700fa3390789c6c3650325868becff9727c957cd2521d2912",
+      "substitute": "0x64df508"
+    },
+    {
+      "bytes_at_fields": [
+        "ee48fa04"
+      ],
+      "key": "remove",
+      "offsets": [
+        286
+      ],
+      "role": "_rjem_sdallocx",
+      "sha256": "a944f5a830dbee870bafe04b84ad00f0f6af68bc9b667455efa2c10364c45397",
+      "substitute": "0x64df480"
+    }
+  ],
+  "imports": {
+    "_rjem_malloc": {
+      "addend": "0x6355830",
+      "kind": "RELATIVE",
+      "slot": "0x64df480"
+    },
+    "_rjem_sdallocx": {
+      "addend": "0x635de30",
+      "kind": "RELATIVE",
+      "slot": "0x64df4a0"
+    },
+    "memcmp": {
+      "kind": "GLOB_DAT",
+      "slot": "0x64dfb50"
+    },
+    "memcpy": {
+      "kind": "GLOB_DAT",
+      "slot": "0x64df508"
+    }
+  },
+  "peers": {
+    "_rjem_malloc": {
+      "body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af",
+      "offsets": [],
+      "same_size": 546,
+      "size": 194,
+      "start": "0x6355830",
+      "unlinked_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+    },
+    "_rjem_sdallocx": {
+      "body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+      "offsets": [],
+      "same_size": 154,
+      "size": 165,
+      "start": "0x635de30",
+      "unlinked_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    "occupied": {
+      "body_sha256": "2e032dcd1e54548e8324957bd165db52ec0d0405e46bc206c210064bf09f49dd",
+      "offsets": [
+        35,
+        120,
+        155,
+        161,
+        170,
+        177,
+        188,
+        212,
+        220
+      ],
+      "same_size": 258,
+      "size": 224,
+      "start": "0x156eeb0",
+      "unlinked_sha256": "b3d09d72ed12c0348284ec3ba31fc7173f81a8e4614cd122ba9cdca69c17c721"
+    },
+    "recurse": {
+      "body_sha256": "2d2e342e92b6feaa1e714e3310f106278c43e45577bad97746d092beb4ebbbe6",
+      "offsets": [
+        138,
+        278,
+        414,
+        508,
+        775,
+        913,
+        992,
+        1145,
+        1207,
+        1594,
+        1882,
+        1941,
+        2229,
+        2252,
+        2264,
+        2285,
+        2297,
+        2304,
+        2315,
+        2336,
+        2348,
+        2355,
+        2371,
+        2383,
+        2396,
+        2414,
+        2423,
+        2429,
+        2447,
+        2456,
+        2462,
+        2471,
+        2483,
+        2492,
+        2504,
+        2510,
+        2528,
+        2607,
+        2623,
+        2707,
+        2723,
+        2742,
+        2750
+      ],
+      "same_size": 2,
+      "size": 2754,
+      "start": "0x1491d20",
+      "unlinked_sha256": "b03fc91d2125209e3a89d5ab599b079a47c1854e5e604152f165948999bf381e"
+    },
+    "tracking": {
+      "body_sha256": "03c2ce11ae33654213a4579169fc53d6c9a7d4b1b7f2395e6c89e0c9b69f2bfc",
+      "offsets": [
+        292,
+        510
+      ],
+      "same_size": 61,
+      "size": 653,
+      "start": "0x149dfc0",
+      "unlinked_sha256": "2e2960c559fe35e427b2221a765ff46837afe160f8fc23901a40907555bfadda"
+    },
+    "vacant": {
+      "body_sha256": "d2720d7c0f916ec5f153a46f36808b0993627ea02462ed0e51bb43f1fcfd6d71",
+      "offsets": [
+        88,
+        124,
+        268,
+        277,
+        284,
+        295,
+        336,
+        344
+      ],
+      "same_size": 84,
+      "size": 348,
+      "start": "0x156e5a0",
+      "unlinked_sha256": "1e9fa8cfdd76d71e209de67ca5c0339f9ec77835fe5190f04577a11d78b812d6"
+    }
+  },
+  "root_relocations": {
+    "insert": [
+      {
+        "addend": -4,
+        "destination": "0x64dfb50",
+        "displacement": 83515804,
+        "kind": 9,
+        "offset": 128,
+        "symbol": "memcmp"
+      },
+      {
+        "addend": -4,
+        "destination": "0x64df4a0",
+        "displacement": 83513979,
+        "kind": 9,
+        "offset": 241,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "addend": -4,
+        "destination": "0x156e5a0",
+        "displacement": 213801,
+        "kind": 4,
+        "offset": 323,
+        "symbol": "_RNvMs6_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_11VacantEntryNtNtBd_6string6StringNtNtB9_7set_val9SetValZSTE12insert_entryCs1OIPys32uZi_4sets"
+      }
+    ],
+    "remove": [
+      {
+        "addend": -4,
+        "destination": "0x64dfb50",
+        "displacement": 83513436,
+        "kind": 9,
+        "offset": 128,
+        "symbol": "memcmp"
+      },
+      {
+        "addend": -4,
+        "destination": "0x156eeb0",
+        "displacement": 213818,
+        "kind": 4,
+        "offset": 258,
+        "symbol": "_RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryNtNtBd_6string6StringNtNtB9_7set_val9SetValZSTE9remove_kvCs1OIPys32uZi_4sets"
+      },
+      {
+        "addend": -4,
+        "destination": "0x64df4a0",
+        "displacement": 83511566,
+        "kind": 9,
+        "offset": 286,
+        "symbol": "_rjem_sdallocx"
+      }
+    ]
+  },
+  "roots": {
+    "insert": "0x153a130",
+    "remove": "0x153aa70"
+  },
+  "second_hop": [
+    {
+      "destination": "0x1491d20",
+      "field": 88,
+      "peer": "recurse",
+      "role": "vacant"
+    },
+    {
+      "destination": "0x149dfc0",
+      "field": 35,
+      "peer": "tracking",
+      "role": "occupied"
+    }
+  ],
+  "sha256": {
+    "insert": "a6a1ef1037846a6f9b9ed912432a1879b40663870a45da059ca7b3f95ebfdef8",
+    "remove": "e85b98efd717ba0ab423acca2529c82d336fbeb401ded03bdbc773569757d256"
+  }
+}

@@ -1,0 +1,13 @@
+Darwin arm64 3.12.14 capstone 5.0.7 pyelftools 0.33
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+all four bodies, FDEs, LSDAs and header entries redacted together, both fills agree
+0x1d37f40  unlinked 1595  prior 1679  placed 1733 / 1733  metadata 180 / 180  rejected prior-mask alternatives 65
+0x3577e30  unlinked 1594  prior 1678  placed 1733 / 1733  metadata 180 / 180  rejected prior-mask alternatives 65
+0x4ce0120  unlinked 1594  prior 1678  placed 1733 / 1733  metadata 180 / 180  rejected prior-mask alternatives 65
+0x4d0be50  unlinked 1594  prior 1678  placed 1733 / 1733  metadata 180 / 180  rejected prior-mask alternatives 65
+comparison.json 117743 cb4bf74f340d25d829efb1de3b3b29f186f35b8e738d40761abd8feee4715a79
+placed.bin 6932 280c5e1e511a11ee35701b17abd700abe13d3a6c557d826e8d4aaab6fdffb168
+frames.bin 720 8f229edb4882aed97677b2397f7b033e556856d8a2e81e6d0069e05ff1fc0193
+raw bytes 6932 metadata 720 byte flips rejected 7652
+rejected invalid caller and helper edges, FDE and LSDA gap shifts, held-body witness,
+malformed RELA fields, opcode corruption, alternate cleanup groups, Arc slots and aliases

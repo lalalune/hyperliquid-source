@@ -1,0 +1,323 @@
+ 15:46:49 up 2 days, 18:51,  1 user,  load average: 4.48, 3.15, 3.06
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       294G  278G  3.5G  99% /home
+ NI PSR COMMAND
+ 17   0 bash
+Cpus_allowed_list:	0
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+pyelftools 0.33
+1999b2c752fa4c063900383a9354c578bb3d5aaae423db5b2ef105eac9544900  research/work-items/RE-002-node115-elf-root-shapes/root.rs
+c8f444968c92ad25b425f0162e233b89dc773e83b4a73b6a9fb95d4c8c28db25  research/work-items/RE-002-node115-elf-root-shapes/shapes.rs
+ac9fbe8fab98d06aa80578f1753c1b9267aad8af8dd29d25224e1a5a63363676  research/work-items/RE-002-node115-elf-root-shapes/build.sh
+9ca2f2b077b234ddeaabe5a8c7c824243d2861245f64795cc9ae69a01bdf195f  research/work-items/RE-002-node115-elf-root-shapes/replay.py
+
+running 3 tests
+test tests::arrays_add_their_length ... ok
+test tests::fields_have_one_child_each ... ok
+test tests::options_add_a_presence_word ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+c43fff0c8c6db093f71787076cdf37a1d846d1f45e933e4637de351159c5935a  research/work-items/RE-002-node115-elf-root-enums/root.rs
+eb53fb89c675bd02f80dd83a0ddf5b20a9a498ef991c2a82eda9403e30b16626  research/work-items/RE-002-node115-elf-root-enums/enums.rs
+3e0bb7f1f21ab575544067cff17cb6d66371cb895af4cbbbb2b38d074cb4f220  research/work-items/RE-002-node115-elf-root-enums/build.sh
+b4675f4ac22e2ef111e25b24e8f30ea673c5b39b5c374da326ca03147c9f9945  research/work-items/RE-002-node115-elf-root-enums/replay.py
+warning: unused import: `BlankWord`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:1:12
+  |
+1 | use root::{BlankWord, Error, Node, Status, Visit, Word, blank};
+  |            ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `NonZeroU32`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:3:16
+  |
+3 | use std::num::{NonZeroU32, NonZeroU64};
+  |                ^^^^^^^^^^
+
+warning: struct `Jemalloc` is never constructed
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:11:8
+   |
+11 | struct Jemalloc;
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `flags` is never used
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:13:4
+   |
+13 | fn flags(l: Layout) -> i32 {
+   |    ^^^^^
+
+warning: function `malloc` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:6:8
+  |
+6 |     fn malloc(size: usize) -> *mut u8;
+  |        ^^^^^^
+
+warning: function `mallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:7:8
+  |
+7 |     fn mallocx(size: usize, flags: i32) -> *mut u8;
+  |        ^^^^^^^
+
+warning: function `sdallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:8:8
+  |
+8 |     fn sdallocx(ptr: *mut u8, size: usize, flags: i32);
+  |        ^^^^^^^^
+
+warning: 7 warnings emitted
+
+warning: unused imports: `NonZeroU32` and `NonZeroU64`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:3:16
+  |
+3 | use std::num::{NonZeroU32, NonZeroU64};
+  |                ^^^^^^^^^^  ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `Jemalloc` is never constructed
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:11:8
+   |
+11 | struct Jemalloc;
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `flags` is never used
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:13:4
+   |
+13 | fn flags(l: Layout) -> i32 {
+   |    ^^^^^
+
+warning: function `malloc` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:6:8
+  |
+6 |     fn malloc(size: usize) -> *mut u8;
+  |        ^^^^^^
+
+warning: function `mallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:7:8
+  |
+7 |     fn mallocx(size: usize, flags: i32) -> *mut u8;
+  |        ^^^^^^^
+
+warning: function `sdallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:8:8
+  |
+8 |     fn sdallocx(ptr: *mut u8, size: usize, flags: i32);
+  |        ^^^^^^^^
+
+warning: 6 warnings emitted
+
+warning: unused import: `BlankWord`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:1:12
+  |
+1 | use root::{BlankWord, Error, Node, Status, Visit, Word, blank};
+  |            ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `NonZeroU32`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:3:16
+  |
+3 | use std::num::{NonZeroU32, NonZeroU64};
+  |                ^^^^^^^^^^
+
+warning: struct `Jemalloc` is never constructed
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:11:8
+   |
+11 | struct Jemalloc;
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `flags` is never used
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:13:4
+   |
+13 | fn flags(l: Layout) -> i32 {
+   |    ^^^^^
+
+warning: constant `CALLERS` is never used
+   --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:263:15
+    |
+263 |           const CALLERS: &[*const ()] = &[$($one as *const (), $two as *const ()),+];
+    |                 ^^^^^^^
+...
+266 | / callers! {
+267 | |     2 fields_2 group_2; 3 fields_3 group_3; 4 fields_4 group_4; 5 fields_5 group_5;
+268 | |     6 fields_6 group_6; 7 fields_7 group_7; 8 fields_8 group_8; 9 fields_9 group_9;
+269 | | }
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `callers` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `ENUMS` is never used
+   --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:231:15
+    |
+231 |           const ENUMS: &[*const ()] = &[$($fn as *const ()),+];
+    |                 ^^^^^
+...
+323 | / enums! {
+324 | |     root_plain2, size_plain2: Plain2, tag slot 0 {
+325 | |         0: V0();
+326 | |         1: V1();
+...   |
+844 | | }
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `enums` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `STRUCTS` is never used
+   --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:246:15
+    |
+246 |           const STRUCTS: &[*const ()] = &[$($fn as *const ()),+];
+    |                 ^^^^^^^
+...
+874 | / structs! {
+875 | |     root_word, size_word: One<Word>, 1 |x| [&[&x.0]];
+876 | |     root_list3, size_list3: One<List<[u64; 4], 0, 3>>, 1 |x| [&[&x.0]];
+877 | |     root_three, size_three: Three<Leaf<[u8; 1], 1>, Leaf<[u8; 1], 1>, Leaf<[u8; 20], 0>>, 3
+...   |
+884 | |         |x| [&x.each_ref().map(|i| i as &dyn Visit), &[&(x.len() as u64)]];
+885 | | }
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `structs` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: function `malloc` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:6:8
+  |
+6 |     fn malloc(size: usize) -> *mut u8;
+  |        ^^^^^^
+
+warning: function `mallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:7:8
+  |
+7 |     fn mallocx(size: usize, flags: i32) -> *mut u8;
+  |        ^^^^^^^
+
+warning: function `sdallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:8:8
+  |
+8 |     fn sdallocx(ptr: *mut u8, size: usize, flags: i32);
+  |        ^^^^^^^^
+
+warning: 10 warnings emitted
+
+warning: unused import: `BlankWord`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:1:12
+  |
+1 | use root::{BlankWord, Error, Node, Status, Visit, Word, blank};
+  |            ^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `NonZeroU32`
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:3:16
+  |
+3 | use std::num::{NonZeroU32, NonZeroU64};
+  |                ^^^^^^^^^^
+
+warning: struct `Jemalloc` is never constructed
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:11:8
+   |
+11 | struct Jemalloc;
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `flags` is never used
+  --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:13:4
+   |
+13 | fn flags(l: Layout) -> i32 {
+   |    ^^^^^
+
+warning: constant `CALLERS` is never used
+   --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:263:15
+    |
+263 |           const CALLERS: &[*const ()] = &[$($one as *const (), $two as *const ()),+];
+    |                 ^^^^^^^
+...
+266 | / callers! {
+267 | |     2 fields_2 group_2; 3 fields_3 group_3; 4 fields_4 group_4; 5 fields_5 group_5;
+268 | |     6 fields_6 group_6; 7 fields_7 group_7; 8 fields_8 group_8; 9 fields_9 group_9;
+269 | | }
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `callers` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `ENUMS` is never used
+   --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:231:15
+    |
+231 |           const ENUMS: &[*const ()] = &[$($fn as *const ()),+];
+    |                 ^^^^^
+...
+323 | / enums! {
+324 | |     root_plain2, size_plain2: Plain2, tag slot 0 {
+325 | |         0: V0();
+326 | |         1: V1();
+...   |
+844 | | }
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `enums` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: constant `STRUCTS` is never used
+   --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:246:15
+    |
+246 |           const STRUCTS: &[*const ()] = &[$($fn as *const ()),+];
+    |                 ^^^^^^^
+...
+874 | / structs! {
+875 | |     root_word, size_word: One<Word>, 1 |x| [&[&x.0]];
+876 | |     root_list3, size_list3: One<List<[u64; 4], 0, 3>>, 1 |x| [&[&x.0]];
+877 | |     root_three, size_three: Three<Leaf<[u8; 1], 1>, Leaf<[u8; 1], 1>, Leaf<[u8; 20], 0>>, 3
+...   |
+884 | |         |x| [&x.each_ref().map(|i| i as &dyn Visit), &[&(x.len() as u64)]];
+885 | | }
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `structs` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: function `malloc` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:6:8
+  |
+6 |     fn malloc(size: usize) -> *mut u8;
+  |        ^^^^^^
+
+warning: function `mallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:7:8
+  |
+7 |     fn mallocx(size: usize, flags: i32) -> *mut u8;
+  |        ^^^^^^^
+
+warning: function `sdallocx` is never used
+ --> /home/user/storage-1223/raycreate42/research/work-items/RE-002-node115-elf-root-enums/enums.rs:8:8
+  |
+8 |     fn sdallocx(ptr: *mut u8, size: usize, flags: i32);
+  |        ^^^^^^^^
+
+warning: 10 warnings emitted
+
+
+running 3 tests
+test tests::data_variants_own_their_slots ... ok
+test tests::helper_stops_at_the_first_error ... ok
+test tests::unit_variants_visit_their_index ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+shapes 60 compiler models
+shapes selected ['12', '16', '46', '47', '49', '51', '53', '55', '7', '9'] 1c86f05fdd7386cef76af47c2ec749705231874c5b9266a21b2fa9c67339db07
+enums 82 compiler models
+enums selected ['43', '72'] dbe72bd9dc7aafbb7c00235c701dfdc6d8fe2f2453ecb1c3aab74fdb1027c75e
+c6042adc820dbdde1b3aebdcb2e0a569ea50ccc5ae089cb49e2f793c70cfe89a

@@ -1,0 +1,34 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS compiler.json 5c0a82ec449d73f98ddccc7cd9811e79dadf4b336089e2a830802ec01bd3c5b0
+REJECT stock-allocator format_inner 404 bytes, expected 408
+REJECT swapped writer methods - String method matches: 0 candidates
+REJECT damaged middle literal - ordered three literal run: 0 candidates
+REJECT duplicate ordered literals - ordered three literal run: 2 candidates
+REJECT shifted source path - Location: 0 candidates
+REJECT absent Formatter::pad slot - pad GOT: 0 candidates
+PASS hidden 0x0 both complete functions eee9c3d9b98e5b9ab0699b1e88d61c482fad7e50cd62052a5b30c5fcb1ffb395
+PASS hidden 0xcc both complete functions eee9c3d9b98e5b9ab0699b1e88d61c482fad7e50cd62052a5b30c5fcb1ffb395
+PASS predictions.json eee9c3d9b98e5b9ab0699b1e88d61c482fad7e50cd62052a5b30c5fcb1ffb395
+PASS observed incoming operands {"dependency 0x141e3a0 call": 11, "storage 0x141e3a0 call": 43, "storage 0x141e3a0 mov": 4, "storage 0x24a7c50 lea": 14}
+PASS 0x141e3a0 format 11 fields, complete frame, exact bytes 408 aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe
+PASS 0x24a7c50 display 1 fields, complete frame, exact bytes 19 ee39af4608c746751f5c379dad7fe14ba0ddd0194b4c35c6ca5cbe0ab76502f0
+PASS summary {"byte_flips_rejected": 427, "compiler_relocations": 12, "exact_bytes": 427, "normalized_frames_equal": 2, "old_equal_bytes": 411, "old_mask_bytes": 16, "old_mask_controls": 4, "single_displacement_changes_rejected": 12, "target_bytes": 427, "windows": 2}
+PASS placed.bin 09e464c729fde7ffb457c558657786ef68323fa557beec92bec6caf564956742
+PASS comparison.json a2b4b8f3da55d94d7d6736700739e0ce2e1466052e77ae2d763890e1592bc16f
+PASS unchanged owners and complete prior candidates 2 9dbf2a1bd6b04786e77f5ec34caf7c4fde3232b2de074cd9af982699464bdd48
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+REJECT stock-allocator format_inner 404 bytes, expected 408
+REJECT swapped writer methods - String method matches: 0 candidates
+REJECT damaged middle literal - ordered three literal run: 0 candidates
+REJECT duplicate ordered literals - ordered three literal run: 2 candidates
+REJECT shifted source path - Location: 0 candidates
+REJECT absent Formatter::pad slot - pad GOT: 0 candidates
+PASS hidden 0x0 both complete functions eee9c3d9b98e5b9ab0699b1e88d61c482fad7e50cd62052a5b30c5fcb1ffb395
+PASS hidden 0xcc both complete functions eee9c3d9b98e5b9ab0699b1e88d61c482fad7e50cd62052a5b30c5fcb1ffb395
+PASS predictions.json eee9c3d9b98e5b9ab0699b1e88d61c482fad7e50cd62052a5b30c5fcb1ffb395
+PASS observed incoming operands {"dependency 0x141e3a0 call": 11, "storage 0x141e3a0 call": 43, "storage 0x141e3a0 mov": 4, "storage 0x24a7c50 lea": 14}
+PASS 0x141e3a0 format 11 fields, complete frame, exact bytes 408 aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe
+PASS 0x24a7c50 display 1 fields, complete frame, exact bytes 19 ee39af4608c746751f5c379dad7fe14ba0ddd0194b4c35c6ca5cbe0ab76502f0
+PASS summary {"byte_flips_rejected": 427, "compiler_relocations": 12, "exact_bytes": 427, "normalized_frames_equal": 2, "old_equal_bytes": 411, "old_mask_bytes": 16, "old_mask_controls": 4, "single_displacement_changes_rejected": 12, "target_bytes": 427, "windows": 2}
+PASS placed.bin 09e464c729fde7ffb457c558657786ef68323fa557beec92bec6caf564956742
+PASS comparison.json a2b4b8f3da55d94d7d6736700739e0ce2e1466052e77ae2d763890e1592bc16f
