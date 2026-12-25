@@ -512,10 +512,7 @@ class Machine:
                     self.setflags(r, size, cf, of)
                 else:
                     r = a
-                if n:
-                    # A zero count leaves the destination untouched, so a
-                    # 32-bit shift must not zero-extend the upper half.
-                    self.put(ins.rm, r, size)
+                self.put(ins.rm, r, size)  # also for count 0: a 32-bit register's upper half clears
             elif op == 'bswap':
                 self.put(('reg', ins.reg), int.from_bytes((self.regs[ins.reg] & m).to_bytes(size, 'little'), 'big'), size)
             elif op == 'cmov':

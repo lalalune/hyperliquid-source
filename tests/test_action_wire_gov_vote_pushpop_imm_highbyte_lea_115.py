@@ -15,8 +15,6 @@ decoder/interpreter shape with these defects:
   (POP r16 also clobbered the upper 48 bits).
 
 action_wire_vote_weight_writer_115 additionally:
-- A zero-count 32-bit shift/rol wrote the destination back at operand width,
-  zero-extending the upper half it must leave untouched.
 - CMOVcc/SETcc condition codes 0/1/12/13 (O/NO/L/GE) decoded but raised
   KeyError in cc(); parity codes 10/11 must refuse (PF is not modelled).
 """
@@ -182,10 +180,10 @@ class PushPop(unittest.TestCase):
 
 
 class VoteShiftZeroAndCc(unittest.TestCase):
-    def test_zero_count_shift_preserves_upper_half(self):
+    def test_zero_count_shift_clears_upper_half(self):
         for code in ("c1e000", "c1c000", "c1e800"):  # shl/rol/shr eax, 0
             machine = run(vote, code, {0: 0x1_00000001}, {"cf": True})
-            self.assertEqual(machine.regs[0], 0x1_00000001, code)
+            self.assertEqual(machine.regs[0], 1, code)
             self.assertTrue(machine.cf, code)
 
     def test_shift_one_still_zero_extends(self):
