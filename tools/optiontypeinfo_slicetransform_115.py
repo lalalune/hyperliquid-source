@@ -452,8 +452,10 @@ def create_host(out, config_options, name, dest, translator, registry,
         dict or its exact u64 element count at 0xc8(%rsp)); omitting it
         defaults to an empty options map (count 0).
     registry: the Registry the find 0x61c9d70 walks.
-    second_translator(intermediate, cfg, obj, cur) -> Status:
-        the second translator 0x609e2d0 (by contract).
+    second_translator(intermediate, cfg, obj, options) -> Status:
+        the second translator 0x609e2d0 (by contract), receiving the
+        translated options map (0x8(%rsp) -> 0xb0(%rsp)) as its fourth
+        argument (0x61ca9bc).
     error_status_builder(code, msg1, msg2) -> Status: the
         two-slice Status builder 0x61cf670 (by contract).
 
@@ -483,6 +485,7 @@ def create_host(out, config_options, name, dest, translator, registry,
             "(status, translated, options)")
     if len(raw_trans) == 2:
         trans_status, translated = raw_trans
+        options = {}
         option_count = 0
     else:
         trans_status, translated, options = raw_trans
@@ -509,7 +512,7 @@ def create_host(out, config_options, name, dest, translator, registry,
         intermediate = error_status_builder(
             3, b"Could not load SliceTransform", translated)
         return _normalize(out, intermediate, config_options, dest,
-                          second_translator)
+                          second_translator, options)
     if not callable(functor):
         raise ValueError("registered factory must be callable")
     obj_slot = {"obj": None}
@@ -525,29 +528,42 @@ def create_host(out, config_options, name, dest, translator, registry,
         else:
             intermediate = error_status_builder(
                 4, b"Could not load SliceTransform", translated)
+        # 0x61ca674 -> 0x61caa68 -> 0x61ca743..0x61ca74f: on a failed
+        # factory call, 0x58(%rsp) (unique_ptr<SliceTransform>) was
+        # never released; destroy any leftover object before _normalize.
+        leftover = obj_slot.get("obj")
+        obj_slot["obj"] = None
+        if leftover is not None:
+            destroy_fn = getattr(leftover, "destroy", None)
+            if callable(destroy_fn):
+                destroy_fn()
         return _normalize(out, intermediate, config_options, dest,
-                          second_translator)
+                          second_translator, options)
     if obj_slot["obj"] is None:
         intermediate = error_status_builder(
             4, b"Cannot make a shared SliceTransform from unguarded one ",
             translated)
         return _normalize(out, intermediate, config_options, dest,
-                          second_translator)
-    # Install: allocate a 0x18-byte control block with packed counts
-    # 0x100000001 and the _Sp_counted_ptr<const SliceTransform*>
-    # table, install {object, control} into dest, release the old
-    # dest control, and write an empty Status.
+                          second_translator, options)
+    # Install: release 0x58(%rsp) (0x61ca688), allocate a 0x18-byte
+    # control block with packed counts 0x100000001 and the
+    # _Sp_counted_ptr<const SliceTransform*> table, install
+    # {object, control} into dest, release the old dest control, and
+    # write an empty Status.
     old = dest.control
-    dest.obj = obj_slot["obj"]
+    new_obj = obj_slot["obj"]
+    obj_slot["obj"] = None
+    dest.obj = new_obj
     dest.control = CountedBase(use=1, weak=1, table=CONTROL_TABLE)
     if old is not None:
         old.release(True)
     intermediate = Status()
     return _normalize(out, intermediate, config_options, dest,
-                      second_translator)
+                      second_translator, options)
 
 
-def _normalize(out, intermediate, config_options, dest, second_translator):
+def _normalize(out, intermediate, config_options, dest, second_translator,
+               options=None):
     """The host's Status normalization branch (0x61ca7ae).
 
     Code 3 with config_options+1 set: reset to empty. Code 0:
@@ -568,8 +584,10 @@ def _normalize(out, intermediate, config_options, dest, second_translator):
     if code == 0:
         if not callable(second_translator):
             raise ValueError("second translator must be callable")
+        # 0x61ca9b8..0x61ca9c9: rdi=sret, rsi=config_options, rdx=*dest,
+        # rcx=0x8(%rsp) (&options_map at 0xb0(%rsp)), not a duplicate *dest.
         result = second_translator(intermediate, config_options, dest.obj,
-                                   dest.obj)
+                                   {} if options is None else options)
         return status_move(out, result)
     return status_move(out, intermediate)
 

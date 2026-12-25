@@ -9,6 +9,7 @@ pub mod add_tx;
 pub mod batch_lookup;
 pub mod certified;
 pub mod commit_step;
+pub mod event;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
@@ -625,6 +626,21 @@ impl HotStuffVoteState {
         rounds.leader_timer_enabled = false;
         rounds.clock = clock;
         rounds.secondary_timeout_flag = true; // 0x2e09adb, before the call at 0x2e09af3
+        self.attempt_proposal(rounds, context, stakes, proposers, last_proposed_round, rows)
+    }
+
+    /// The proposal attempt 0x2e13ea0 at the state clock. Without transactions it builds a block
+    /// only after the leader timer.
+    pub fn attempt_proposal<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+        last_proposed_round: &mut u64,
+        rows: Vec<ProposalBatch>,
+    ) -> (ProposalStep<P::Error>, Option<UnsignedProposal>) {
+        let clock = rounds.clock;
         let step = self.proposal_step(rounds, *last_proposed_round, context, stakes, proposers);
 
         // QC refresh can rearm the timer and clear +0x8d1 before 0x2e1522c.
@@ -971,9 +987,9 @@ impl HotStuffVoteState {
     /// Reconstructs `0x2e07a00` (`try_vote`) in exact native predicate order. The clock is
     /// `round_state.clock` (`state+0xb9c`); a vote updates the last voted round and the
     /// earliest vote time of `round_state`.
-    pub fn try_vote<P: BlockProposerProvider>(
+    pub fn try_vote<Q, P: BlockProposerProvider>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
     ) -> TryVoteOutcome<P::Error> {
@@ -989,9 +1005,9 @@ impl HotStuffVoteState {
 
     /// Use the physical batch collections instead of pre-resolved size maps.
     /// Availability alone never needs the backing object's size.
-    pub fn try_vote_from_store<P: BlockProposerProvider>(
+    pub fn try_vote_from_store<Q, P: BlockProposerProvider>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         store: &batch_lookup::BatchStore,
@@ -1007,9 +1023,9 @@ impl HotStuffVoteState {
         )
     }
 
-    fn vote_with_lookup<P: BlockProposerProvider, T>(
+    fn vote_with_lookup<Q, P: BlockProposerProvider, T>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
@@ -1239,7 +1255,7 @@ mod tests {
         // Packed times on 1970-01-01.
         let at = |secs, nanos| (PACKED_UNIX_EPOCH.0, secs, nanos);
 
-        let mut rs = RoundState::new(addr(1), 1);
+        let mut rs = RoundState::<u64>::new(addr(1), 1);
         rs.vote_pacing_enabled = true;
         rs.clock = at(10, 0);
         let mut vs = HotStuffVoteState::default();
