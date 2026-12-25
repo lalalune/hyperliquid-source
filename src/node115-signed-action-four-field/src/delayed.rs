@@ -679,6 +679,24 @@ mod tests {
     }
 
     #[test]
+    fn profile_unsigned_decimal_groups() {
+        // #115 formatter at 0x1689420 groups four digits below each quotient.
+        for (number, prefix) in [
+            (1000u64, &b"\xd9Z1000-"[..]),
+            (10001, b"\xd9[10001-"),
+            (10000000, b"\xd9^10000000-"),
+            (u64::MAX, b"\xd9j18446744073709551615-"),
+        ] {
+            let mut key = [0; 48];
+            key[..8].copy_from_slice(&number.to_le_bytes());
+            let mut bytes = Vec::new();
+            write_profile(&mut bytes, &key).unwrap();
+            assert!(bytes.starts_with(prefix));
+            assert_eq!(bytes.len(), usize::from(bytes[1]) + 2);
+        }
+    }
+
+    #[test]
     fn finalized_profile_leaf_bounds_and_format() {
         let mut record = [0u8; 40];
         record[0] = 0xb4;
