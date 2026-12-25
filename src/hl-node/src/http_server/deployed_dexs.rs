@@ -4,7 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dex_registry::registry::{PerpDexSlot, asset::AssetRecord, funding::FundingSetting};
+use dex_registry::registry::{
+    PerpDexSlot, asset::AssetRecord, deployer_fees::deployer_fees, funding::FundingSetting, tables::MarginTables,
+};
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3Schema};
 use dex_registry::sub_deployers::Hip3DeployAction as Action;
 use exchange::{annotation::Annotation, perp_caps::OpenInterest};
@@ -82,8 +84,8 @@ pub(crate) fn limits(slot: &PerpDexSlot<Market>) -> Option<PerpDexLimitsSnapshot
     })
 }
 
-/// The margin table `id` of a created DEX (`0x297c430`, `0x3c43150`). This engine refuses the action
-/// that adds tables.
+/// The margin table `id` of a created DEX (`0x297c430`, `0x3c43150`), or `None` for one that the
+/// deployer added.
 pub(crate) fn margin_table(id: u32) -> Option<MarginTableSnapshot> {
     if id > NEW_DEX_TABLE {
         return None;
@@ -94,10 +96,17 @@ pub(crate) fn margin_table(id: u32) -> Option<MarginTableSnapshot> {
 }
 
 /// The payload of `meta` for a created DEX (`0x2f18a60`), or `None` for a table that #115 would not
-/// find either.
+/// find either. Also `None` after `setDeployerFees`, a vote on the growth mode or `insertMarginTable`:
+/// the evidence for these replies has only the settings of a new DEX.
 pub(crate) fn meta(slot: &PerpDexSlot<Market>) -> Option<PerpMetaSnapshot> {
-    // The settings of single assets (row +0x3c0) come from an action that this engine refuses, so
-    // `0x449d7f0` gives one of its two defaults. A Star DEX has the word at +0x408.
+    let tables = match &slot.clearinghouse.house.metadata.tables {
+        MarginTables::Flat(rows) => rows.len(),
+        MarginTables::Tree(rows) => rows.len(),
+    };
+    if tables > 1 || !deployer_fees(&slot.metadata)?.is_empty() {
+        return None;
+    }
+    // No asset has settings of its own (row +0x3c0) here, so `0x449d7f0` gives one of its two defaults. A Star DEX has the word at +0x408.
     let star = matches!(slot.metadata, DexMetadata::Hip3 { ss: Some(_), .. });
     let (growth_mode, fee_scale) = if star { (PerpGrowthMode::Enabled, 5.0) } else { (PerpGrowthMode::Disabled, 1.0) };
     let market = &slot.clearinghouse;
@@ -110,7 +119,7 @@ pub(crate) fn meta(slot: &PerpDexSlot<Market>) -> Option<PerpMetaSnapshot> {
             max_leverage: table.margin_tiers.first().map_or(3, |tier| tier.max_leverage),
             margin_table_id: record.key,
             only_isolated: record.flag != 0,
-            is_delisted: market.halted.contains(&id),
+            is_delisted: market.halted().contains(&id),
             margin_mode: match record.flag {
                 0 => PerpMarginMode::Normal,
                 1 => PerpMarginMode::NoCross,

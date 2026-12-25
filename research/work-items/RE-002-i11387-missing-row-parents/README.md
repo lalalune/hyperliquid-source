@@ -3,7 +3,7 @@
 - Component ID: `RE-002` (public dependency lock, issue #11387).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Claim status: Locations, calls and manifests are observations. A parent is an inference from them.
-- Scope included: the 37 table rows that `RE-002-i11387-lock-feature-join` lists without a parent (`needed_by` empty).
+- Scope included: the table rows that `RE-002-i11387-lock-feature-join` lists without a parent (`needed_by` empty).
 - Scope excluded: the lock itself, features, crates without a panic Location.
 
 ## Result 1: all 95 absent rows must be in the lock
@@ -12,26 +12,35 @@ Each row's `z_vendor` directory is named by a Location that at least one functio
 sorting asked for in the previous round has one answer for these rows: none "cannot be linked". `src/hl-node/Cargo.lock`
 lacks them because the code that uses them is not reconstructed or not wired in. What was open is who brings them.
 
-## Result 2: the 37 rows without a parent (`rows.json`)
+## Result 2: the rows without a certain parent (`rows.json`)
+
+The first version of this packet had 37 such rows. With the manifests of neighbouring releases and the features of
+`RE-002-i11387-cfg-gate-features`, the join names a parent for nine more, and 28 are left (jsonrpsee-types is needed by jsonrpsee-core since both are fixed to 0.26.0):
 
 | Verdict | Rows | Crates |
 | --- | ---: | --- |
-| `known_crate` | 10 | alloy-consensus, alloy-eips, alloy-sol-types (alloy-evm); nybbles (alloy-trie); icu_normalizer (idna_adapter); icu_collections (icu_normalizer); curve25519-dalek-ng, sha2 0.9.9 (ed25519-consensus); hashbrown 0.16.1 (lru); socket2 0.5.7 (hyper 0.14.29) |
+| parent now in the join | 9 | alloy-consensus, alloy-eips, alloy-sol-types, alloy-trie, icu_collections, icu_normalizer, jsonrpsee-types, keccak-asm, nybbles |
+| `known_crate` | 6 | curve25519-dalek-ng, sha2 0.9.9 (ed25519-consensus); hashbrown 0.16.1 (lru); socket2 0.5.7 (hyper 0.14.29); **revm-inspector** (revm); **secp256k1 0.30** (alloy-consensus) |
 | `private_fork` | 6 | ark-bn254, aurora-engine-modexp, blst, ripemd, secp256k1 0.31 (revm-precompile fork); socket2 0.4.10 (hyper-fork) |
-| `first_party_code` | 9 | alloy-rpc-types-eth, jsonrpsee-core, jsonrpsee-types (`evm_rpc`); axum (`evm_rpc`, `info_server`); alloy-trie (`l1`); clap (`node`); log4rs (`base`); lz4_flex (`base`, `net_utils`, `node`); url (`base`, `evm_rpc`, `node`) |
-| `optional_only` | 2 | keccak-asm (alloy-primitives `asm-keccak`), primitive-types (ruint) |
-| `open` | 10 | alloy-evm, axum-extra, base64 0.20.0, blake3, bs58, ethers-core, lru, revm-inspector, secp256k1 0.30.0, sysinfo |
+| `first_party_code` | 7 | alloy-rpc-types-eth, jsonrpsee-core (`evm_rpc`); axum (`evm_rpc`, `info_server`); clap (`node`); log4rs (`base`); lz4_flex (`base`, `net_utils`, `node`); url (`base`, `evm_rpc`, `node`) |
+| `first_party_via` | 2 | **base64 0.20.0** (`evm_rpc`), **lru** (`base`) |
+| `optional_only` | 2 | bs58, primitive-types |
+| `open` | 5 | alloy-evm, axum-extra, blake3, ethers-core, sysinfo |
 
-- `known_crate` and `private_fork`: the parent's manifest always asks for the crate, or can ask for it and one function holds
-  Locations of both.
+- `known_crate` and `private_fork`: the parent's manifest always asks for the crate, or can ask for it and code that holds Locations
+  of the parent contains the crate's code or reaches it (`via`: through one function that has no Location of its own).
 - `first_party_code`: no such parent, and a function with a Location of that first-party crate also holds a Location of the
-  row's crate, or calls or loads a function that does. These nine are the candidates for direct dependencies of the first-party manifests.
-  This is not proof: code of a dependency is often inlined past its parent. Of the 58 rows with a known parent, 17 show first-party code too.
-- For `open` rows the function owner table (`RE-001-node115-function-owners`) and the callers of callers give leads only, not checked by
-  `parents.py`. secp256k1 0.30: `0x171f7e0`, `0x171fb30` and `0x1720370` reach it through `0x1436380` and `0x1756b90`, and one of the
-  three holds Locations of alloy-consensus and the reth-rpc-eth-types fork. The cached alloy-consensus 2.1.1 has secp256k1 `0.30` as an
-  optional dependency (#115 has 2.3.0, not cached). base64 0.20 is reached from `evm_rpc` code, ethers-core from action-wire and
-  bridge functions, lru from info-api, revm-inspector from evm, blake3 from abci.
+  row's crate, or calls or loads a function that does. These are the candidates for direct dependencies of the first-party manifests.
+  This is not proof: code of a dependency is often inlined past its parent. `first_party_via` is one step weaker.
+- **secp256k1 0.30:** `0x1720370` holds Locations of alloy-consensus and calls `0x1756b90`, which calls `0x14353b0` with the Locations of
+  secp256k1 0.30. alloy-consensus 2.1.1 and 2.5.0 both ask for it with `recovery`, `global-context` and `std`, and the global context is
+  in #115. A reth crate could ask for it as well; their manifests are not cached.
+- **revm-inspector:** alloy-evm 0.37.x always asks for `revm` 41, which always asks for revm-inspector 41. `revm` only
+  re-exports the other crates and has no Location. The lock of the node must list it.
+- **keccak-asm:** functions with alloy-trie and nybbles Locations (`0x141ff10`) contain its code, and below alloy-trie only alloy-primitives can
+  ask for it. So alloy-primitives has `asm-keccak`.
+- **lru:** `0x29cd450` (`base`) calls `0x2a5d0f0`, which calls `0x24a5e80`.
+- bs58 has only serde_with as a possible parent, with a feature that nothing shows, so it is as open as the last five.
 
 ## Result 3: one new parent and tighter releases
 
@@ -47,7 +56,7 @@ lacks them because the code that uses them is not reconstructed or not wired in.
 ## Method
 
 `parents.py` reads the Location records from `.rela.dyn` and `.data.rel.ro`, decodes every `.eh_frame` function and collects its Location
-references, direct calls, jumps and `lea` of function starts. `manifests.json` has the dependency tables of seven cached packages; their
+references, direct calls, jumps and `lea` of function starts. `manifests.json` has the dependency tables of eight cached packages; their
 SHA-256 values equal the checksums in lock files of this repository. Nothing was downloaded. alloy-evm is read from 0.37.1 and lru from
 0.16.3; the other candidate releases of these rows are not cached.
 
@@ -67,4 +76,4 @@ parent seen for socket2 0.4.10 changes with it.
 - Calls through vtables or other pointers in data are not followed.
 - The manifests of the two forks are those of their public bases.
 
-Next step: find the parents of the ten `open` rows, starting with the alloy-consensus `secp256k1` feature.
+Next step: the callers of alloy-evm, axum-extra and ethers-core, which are only reached through vtables.

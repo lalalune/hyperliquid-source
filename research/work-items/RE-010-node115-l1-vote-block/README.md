@@ -55,7 +55,8 @@ name, `SpotTokenInputs::reservations` in hl-node.
 - `src/hl-node/src/l1_votes.rs`: a signed block carries `validatorL1Vote`. The step takes the tracker, the validators,
   the stakes, the row limit and the signer set from the ledgers. The ledgers store the tracker, and the begin-block work
   prunes it.
-- `src/hl-node/src/perp_deploy/validator_votes.rs`: D and P on HIP-3 DEXes.
+- `src/hl-node/src/perp_deploy/validator_votes.rs`: D, P and G on HIP-3 DEXes. `DexRegistry::block_growth_mode` replays the G rows of
+  the `RE-010-node115-l1-vote-apply` table.
 - `src/hl-node/src/engine/deployment_tests/l1_votes.rs`: signed votes of three equal validators through
   `NodeEngine::apply_block`, with a checkpoint between the second and the third vote.
 
@@ -63,8 +64,9 @@ name, `SpotTokenInputs::reservations` in hl-node.
 | --- | --- |
 | Q | adds or removes the restricted user |
 | D, P | halt the markets of a HIP-3 DEX and set or clear its state byte |
+| G | blocks the growth mode of a HIP-3 market or lifts the block |
 | C | reserves the token name for the user |
-| D on the main DEX, G on a known coin, E past its first three checks | refuse the block: that state is not in hl-node |
+| D on the main DEX, E past its first three checks | refuse the block: that state is not in hl-node |
 | O | not planned, so a block with it is refused |
 
 The refusals of D, P, G and E that need no missing state are replies with the #115 tag.

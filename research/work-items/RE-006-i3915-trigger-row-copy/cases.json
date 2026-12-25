@@ -1,0 +1,25 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "flags": [],
+   "units": 16
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2427cf0",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_19node115_trigger_row6orders11trigger_row(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "copy of one stored trigger order with its order number [probe names]"
+  }
+ ]
+}

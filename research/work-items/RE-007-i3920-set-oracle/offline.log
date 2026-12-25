@@ -1,0 +1,114 @@
+$ python3 -B research/work-items/RE-007-i3920-set-oracle/verify.py
+table 0x60a7a8[2] = 0x2c4797b (payload-stage)
+table 0x60a848[2] = 0x2c48da7 (body)
+table 0x5fe5ac[2] = 0x294814a (admission selection 0x2947ff0)
+bytes 0x2c47b33 b109 permission action 9
+bytes 0x2c49ef3 0f84 body: Star tag
+bytes 0x4527c26 4983fc02 at most two mark lists
+bytes 0x2d19aa7 807c241601 price write: the one percent step for kind 1
+bytes 0x2bf2f95 ba02000000 risk step: seconds between updates
+bytes 0x2bf2f9d b90065cd1d risk step: and nanoseconds
+280 records: 0x156 7, 0x158 26, 0x178 4, 0x68 16, 0x7c 4, 0xb0 14, 0xf0 13, 0xf4 6, 0xf8 6, ok 197
+steps 14576130; 209 bodies ran (bodies.tsv)
+control 0x2c47b34:09->10     permission action 9 -> 16 (0x2c47b33)                              2/280 records change (granted, granted-others)
+control 0x2c47d67:10->0f     oracle count bound 10000 -> 9999 (0x2c47d63)                       1/280 records change (count-10000)
+control 0x2c47dc4:10->11     external count bound 10000 -> 10001 (0x2c47dc0)                    3/280 records change (count-10001-external, star-count-external, stranger-count-external)
+control 0x2c47eaa:10->0f     mark list count bound 10000 -> 9999 (0x2c47ea7)                    1/280 records change (count-lists-10000)
+control 0x2c49ef4:84->85     Star test je -> jne (0x2c49ef3)                                  227/280 records change (again, again-after-refusal, again-year-end, all-warnings)
+control 0x4527c29:02->03     mark lists 2 -> 3 (0x4527c26)                                      2/280 records change (marks-3, marks-3-and-bad-text)
+control 0x2d19a6d:85->84     daily band test, jne -> je (0x2d19a6c)                           193/280 records change (again, again-after-refusal, again-year-end, all-warnings)
+control 0x2d19aab:01->02     one percent step for the external price (0x2d19aa7)               41/280 records change (external-text, last-moved-far, last-zero-marked, mark-text)
+control 0x2d19b20:83->82     one percent step test jae -> jb (0x2d19b1f)                      182/280 records change (again, again-after-refusal, again-year-end, all-warnings)
+control 0x2bf2f96:02->03     time between updates 2.5 s -> 3.5 s (0x2bf2f95)                    3/280 records change (again, again-year-end, step-twice)
+control 0x2bf2f9e:00->01     time between updates one nanosecond more (0x2bf2f9d)               3/280 records change (again, again-year-end, step-twice)
+control 0x2bf30ad:87->83     update at the end of the interval refused, ja -> jae (0x2bf30ac)   3/280 records change (again, again-year-end, step-twice)
+dispatcher copy 0x55aca20: the same 280 records, 197 log records
+dispatcher copy 0x55b2720: the same 280 records, 0 log records
+oracle.tsv sha256 f7b1abf29e131d8e9c5fc432bf842d3f41c77940cf56c83d91d35e2a8504a84c
+bodies.tsv sha256 3a648aeae2093084b5257bfff28d23718ec21b50149dde8622075ce1067855d8
+OK: oracle.tsv re-derived from #115 bytes
+
+$ python3 -B research/work-items/RE-007-i3920-set-oracle/mutate.py
+unchanged: ok
+9999 entries                               detected assertion `left == right` failed: count-10000: 2026/100/40.000000005 xyz ~ 10000 entries ~ none ~ TEST=10.5 B=
+10001 entries                              detected assertion `left == right` failed: count-10001: 2026/100/40.000000005 xyz ~ 10001 entries ~ none ~ TEST=10.5 B=
+mark maps not counted                      detected assertion `left == right` failed: count-10001-marks: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64
+external coins looked up first             detected assertion `left == right` failed: coins-in-order: 2026/100/40.000000005 xyz ~ Q=1 ~ Y*97=1 ~ /BTC=1
+mark coins not looked up                   detected assertion `left == right` failed: coin-of-main: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~
+three mark maps                            detected assertion `left == right` failed: marks-3: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ - &
+2.499 s between updates                    detected assertion `left == right` failed: again: 2026/100/42.500000004 xyz ~ TEST=10.5 C=0.031 D=64000 B=2.26 ~ none ~
+2.501 s between updates                    detected assertion `left == right` failed: step-twice: 2026/100/42.500000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ B
+texts of 101 bytes                         detected assertion `left == right` failed: oracle-text: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=64000 B=2.3*99
+texts of 99 bytes                          detected assertion `left == right` failed: oracle-text: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=64000 B=2.3*98
+text length not checked                    detected assertion `left == right` failed: oracle-text: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=64000 B=2.3*99
+external texts read first                  detected assertion `left == right` failed: bad-oracle-and-external: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=640
+external price not required                detected assertion `left == right` failed: live-empty: 2026/100/40.000000005 xyz ~ - ~ none ~ -
+external price required when halted        detected assertion `left == right` failed: new-dex-empty: 2026/100/40.000000005 xyz ~ - ~ none ~ -
+number of marks before missing prices      detected assertion `left == right` failed: marks-3-and-missing: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=
+interval before the texts                  detected assertion `left == right` failed: too-soon-and-bad-text: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=64000
+interval not checked                       detected assertion `left == right` failed: again: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=64000 B=2.26 ~ none ~
+upper middle of two marks                  detected assertion `left == right` failed: mark-text: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ B=
+marks without the last trade               detected
+last trade in other units                  detected assertion `left == right` failed: plain: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ none ~
+marks not sorted                           detected assertion `left == right` failed: marks: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ B=2.26
+missing prices of halted assets reported   detected assertion `left == right` failed: new-dex-empty: 2026/100/40.000000005 xyz ~ - ~ none ~ -
+missing mark named as oracle               detected assertion `left == right` failed: mark-text: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ B=
+external label                             detected assertion `left == right` failed: external-text: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000
+no message for a missing external price    detected assertion `left == right` failed: external-text: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000
+factor of the band                         detected assertion `left == right` failed: range-0: 2026/100/40.000000005 xyz ~ TEST=10.5 C=0.031 D=64000 B=2.25 ~ none
+asset without the DEX                      detected assertion `left == right` failed: plain: 2026/100/40.000000005 xyz ~ TEST=10.5 B=2.25 C=0.031 D=64000 ~ none ~
+27/27 detected
+
+$ cargo +1.95.0 test -j3 --locked --offline --manifest-path src/action-dispatch/Cargo.toml --test deployer_oracle_115
+running 1 test
+test every_record_of_the_target_is_reproduced ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+$ cargo +1.95.0 test -j3 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib deployment_tests
+running 46 tests
+test engine::deployment_tests::a_market_of_a_created_dex_cannot_be_voted_to_its_cap ... ok
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::a_checkpoint_with_dexes_of_the_older_form_is_refused_by_name ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::l1_votes::a_block_is_refused_where_the_change_is_not_known ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::l1_votes::old_votes_leave_in_the_first_block_of_an_hour ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::l1_votes::votes_restrict_a_user_and_keep_a_token_name ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::oracle::new_prices_and_the_daily_roll_survive_a_restart ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::signed_annotations_are_answered_by_info_and_survive_restart ... ok
+test engine::deployment_tests::signed_deployer_fees_wait_a_minute_and_survive_restart ... ok
+test engine::deployment_tests::quote_token_cancels::a_disabled_quote_token_and_a_freeze_cancel_as_115 ... ok
+test engine::deployment_tests::signed_margin_table_ids_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_funding_values_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::token_actions::a_checkpoint_keeps_the_freeze_sets_beside_the_later_sections ... ok
+test engine::deployment_tests::signed_margin_modes_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::token_actions::freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token ... ok
+test engine::deployment_tests::token_actions::a_full_name_is_set_once_by_the_deployer ... ok
+test engine::deployment_tests::token_actions::a_staged_genesis_is_paid_and_prices_the_book ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::token_actions::a_frozen_user_cannot_send_receive_or_cancel ... ok
+test engine::deployment_tests::signed_margin_tables_can_be_used_by_the_assets_and_survive_restart ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::a_new_asset_is_halted_until_the_deployer_resumes_it ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test engine::deployment_tests::oracle::signed_oracle_updates_give_the_results_of_the_target ... ok
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 416 filtered out; finished in 31.31s

@@ -249,10 +249,7 @@ pub fn sign_withdrawal(
         return Err(Failure::AmountOutOfRange(usd));
     }
     let key = Key { user, nonce };
-    let payload = {
-        let request = Typed::RequestWithdrawal { user, destination, usd, nonce };
-        payload(&request, chain)
-    };
+    let payload = payload(&Typed::RequestWithdrawal { user, destination, usd, nonce }, chain);
     let signer = signing::signer(&signature, &payload).map_err(Failure::Recovery)?;
     if signer != *expected {
         return Err(Failure::SignerMismatch);

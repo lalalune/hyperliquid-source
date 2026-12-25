@@ -27,7 +27,7 @@ class VaultsFunctionInventory(unittest.TestCase):
         v = [r for r in self.rows if r['owner'] == 'vaults']
         self.assertEqual(len(v), 235)
         states = [r['state'] for r in v]
-        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('extent-mismatch'), states.count('uncompared')), (187, 45, 0, 3))
+        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('extent-mismatch'), states.count('uncompared')), (187, 48, 0, 0))
 
     def test_tag_52_selects_a_vault_even_if_the_inline_guard_is_registered_as_dex(self):
         sites = (0x2bef4a0, 0x54cb650, 0x54cb960)

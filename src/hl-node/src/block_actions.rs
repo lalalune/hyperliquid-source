@@ -238,6 +238,11 @@ impl ReplayLedger {
     pub(crate) fn charged(&self, user: &Address) -> u64 {
         self.usage.get(user).map_or(0, |usage| usage.weight)
     }
+
+    /// An admitted or expired action of `user` was charged.
+    pub(crate) fn has_usage(&self, user: &Address) -> bool {
+        self.usage.contains_key(user)
+    }
 }
 
 /// The statistics of deposits (`0x5aff7c0`) look a voter up in the same map,
@@ -777,6 +782,9 @@ impl Plan {
             && ledgers.perps.prices.refresh_is_due(block_time, now_ms);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
+            if let Some(deployment) = &mut ledgers.deployment {
+                deployment.roll_daily_prices(previous_ms, ledgers.replay.time_ms);
+            }
         }
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it, nor a key for a
@@ -1107,6 +1115,8 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
     trading.select_fees(&users, &ledgers.sub_accounts, level, now_ms)
 }
 
+const DAY_MS: u64 = 86_400_000;
+
 /// `0x5483850` does this work before the actions of the first block in each
 /// period. Staking withdrawals that are due go to the spot balance
 /// (`0x54bc780`). Its other parts act on state that is not kept here, or need
@@ -1143,6 +1153,12 @@ fn begin_block(
     // `0x2be5ce0`, the next step there.
     if let Some(votes) = &mut ledgers.l1_votes {
         votes.begin_block(time_ms, now);
+    }
+    // `0x2be5ebb`: the next one, if the previous block was on an earlier day.
+    if previous_ms / DAY_MS < time_ms / DAY_MS
+        && let Some(outcomes) = &mut ledgers.outcomes
+    {
+        outcomes.new_day();
     }
     // `0x54c03d3`: near the end, and on every path to the return. Nothing else
     // in this function reads what it changes.
@@ -1448,7 +1464,7 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::L1Vote(request) => {
-                let Staking { validators, delegations, epochs, chain, now, spot, .. } = &mut state.staking;
+                let Staking { validators, delegations, epochs, chain, now, spot, native_token, .. } = &mut state.staking;
                 let voters = l1_votes::Voters {
                     validators,
                     delegations,
@@ -1462,7 +1478,14 @@ impl Planned {
                     deployment: state.deployment.as_mut(),
                     outcomes: state.outcomes.as_mut(),
                     perps: state.perps,
-                    tokens: spot.tokens.len(),
+                    spot,
+                    ids: state.token_ids,
+                    books: state.books,
+                    quotes: state.quote_tokens.as_ref(),
+                    validators: state.l1_validators,
+                    vaults: state.vaults,
+                    native: *native_token,
+                    chain: state.chain,
                     now: perp_ledger::exchange_time(state.time_ms).ok_or("invalid vote clock")?,
                 };
                 let votes = state.l1_votes.as_mut().ok_or("unknown votes of the L1")?;

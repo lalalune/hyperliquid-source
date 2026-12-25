@@ -13,6 +13,17 @@ use std::collections::{BTreeMap, VecDeque};
 use std::mem::{offset_of, size_of};
 use std::process::Command;
 
+fn token_balance(map: &SmallMap<usize, TokenBalance>, token: usize) -> TokenBalance {
+    match map {
+        SmallMap::Small(rows) => rows
+            .iter()
+            .find(|(key, _)| *key == token)
+            .map(|(_, bal)| *bal)
+            .unwrap(),
+        SmallMap::Large(tree) => *tree.get(&token).unwrap(),
+    }
+}
+
 fn empty_clearinghouse() -> SpotClearinghouse {
     SpotClearinghouse {
         head: [0u8; 0x10],
@@ -85,27 +96,57 @@ fn spot_hold_release_large_map_exact_deduction_and_underflow_clamp() {
     );
 
     // Exact deduction: sz=12 * px=25 = 300 -> hold_wei becomes 200; total_wei & entry_ntl untouched.
+    // A one-row tree is below the L1Map demotion threshold (32), so entry
+    // converts the map back to the ring while still selecting token 7.
     sc.spot_hold_release(&user, 7, true, 12, 25);
     match &sc.user_states.get(&user).unwrap().balances {
-        SmallMap::Large(m) => {
-            let bal = m.get(&7).unwrap();
-            assert_eq!(bal.total_wei.0, 10_000);
-            assert_eq!(bal.hold_wei.0, 200);
-            assert_eq!(bal.entry_ntl, 999);
+        SmallMap::Small(rows) => {
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].0, 7);
+            assert_eq!(rows[0].1.total_wei.0, 10_000);
+            assert_eq!(rows[0].1.hold_wei.0, 200);
+            assert_eq!(rows[0].1.entry_ntl, 999);
         }
-        SmallMap::Small(_) => panic!("expected Large map"),
+        SmallMap::Large(_) => panic!("one-row tree must demote to the ring"),
     }
 
     // Underflow deduction: 200 - (21 * 10) -> clamps to 0; total_wei & entry_ntl still untouched.
     sc.spot_hold_release(&user, 7, false, 21, 10);
+    let bal = token_balance(&sc.user_states.get(&user).unwrap().balances, 7);
+    assert_eq!(bal.total_wei.0, 10_000);
+    assert_eq!(bal.hold_wei.0, 0);
+    assert_eq!(bal.entry_ntl, 999);
+
+    // A tree at the demotion floor stays Large and still deducts the requested token.
+    let mut large = BTreeMap::new();
+    for token in 0..32 {
+        large.insert(
+            token,
+            TokenBalance {
+                total_wei: Wei(10_000),
+                hold_wei: Wei(if token == 7 { 500 } else { 1 }),
+                entry_ntl: if token == 7 { 999 } else { 0 },
+            },
+        );
+    }
+    sc.user_states.insert(
+        user,
+        SpotUserState {
+            balances: SmallMap::Large(large),
+            rest: [1, 2, 3, 4, 5, 6],
+        },
+    );
+    sc.spot_hold_release(&user, 7, true, 12, 25);
     match &sc.user_states.get(&user).unwrap().balances {
         SmallMap::Large(m) => {
+            assert_eq!(m.len(), 32);
             let bal = m.get(&7).unwrap();
             assert_eq!(bal.total_wei.0, 10_000);
-            assert_eq!(bal.hold_wei.0, 0);
+            assert_eq!(bal.hold_wei.0, 200);
             assert_eq!(bal.entry_ntl, 999);
+            assert_eq!(m.get(&0).unwrap().hold_wei.0, 1);
         }
-        SmallMap::Small(_) => panic!("expected Large map"),
+        SmallMap::Small(_) => panic!("32-row tree must stay Large"),
     }
 }
 

@@ -91,6 +91,6 @@ Controls (`offline.log`):
 - The refresh is a stand-in, so this says when new marks arrive and not what they are.
 - The accounts given to the second part are inputs here. They are those that the market liquidations found
   (`RE-007-node115-i3916-market-liquidation`).
-- Nothing in `src/exchange` calls the two functions yet: the crate's `Exchange` does not hold a `PerpClearinghouseState`.
+- `Exchange::risk_step` calls the two functions (`RE-007-node115-i3916-risk-step-whole`).
 - Read, not interpreted, between the two parts: open interest and prices, and trigger orders for each book. The market
   liquidations after them are in the packet named above.

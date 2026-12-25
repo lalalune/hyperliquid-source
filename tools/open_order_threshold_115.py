@@ -385,7 +385,7 @@ def decode_one(code, i, va):
     if b == 0x98:
         return done('cdqe' if w else ('cbw' if p66 else 'cwde'), ())
     if b == 0x99:
-        return done('cqo' if w else 'cdq', ())
+        return done('cqo' if w else 'cwd' if p66 else 'cdq', ())
     if b == 0xeb:
         rel = imm(1)[1]
         return done('jmp', (('t', va + (i - start) + rel),))
@@ -847,29 +847,50 @@ class Machine:
                 self.wr(ops[0], b)
                 self.wr(ops[1], a)
             elif op == 'mul':
+                # One-operand mul is width-sized: the product lands in
+                # dx:ax / edx:eax / rdx:rax, so a 16/32-bit form must not
+                # keep the high half in rax or report CF/OF from rdx.
                 bits = ins.width
                 full = self.rd(ops[0]) * (self.regs[0] & ((1 << bits) - 1))
-                self.regs[0] = full & U64
-                self.regs[2] = full >> 64
-                self.cf = self.of = self.regs[2] != 0
+                lo, hi = full & ((1 << bits) - 1), full >> bits
+                if bits == 64:
+                    self.regs[0], self.regs[2] = lo, hi
+                elif bits == 32:
+                    self.regs[0], self.regs[2] = lo, hi
+                else:
+                    self.regs[0] = self.regs[0] & ~0xffff | lo
+                    self.regs[2] = self.regs[2] & ~0xffff | hi
+                self.cf = self.of = hi != 0
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
                 self.cf = self.of = v != signed(v & ((1 << ins.width) - 1), ins.width)
             elif op == 'imul1':
-                full = signed(self.rd(ops[0]), 64) * signed(self.regs[0], 64)
-                self.regs[0] = full & U64
-                self.regs[2] = (full >> 64) & U64
-                self.cf = self.of = full != signed(full & U64, 64)
+                bits = ins.width
+                full = signed(self.rd(ops[0]), bits) * signed(
+                    self.regs[0] & ((1 << bits) - 1), bits)
+                lo = full & ((1 << bits) - 1)
+                hi = (full >> bits) & ((1 << bits) - 1)
+                if bits == 16:
+                    self.regs[0] = self.regs[0] & ~0xffff | lo
+                    self.regs[2] = self.regs[2] & ~0xffff | hi
+                else:
+                    self.regs[0], self.regs[2] = lo, hi
+                self.cf = self.of = full != signed(lo, bits)
             elif op == 'not':
                 self.wr(ops[0], ~self.rd(ops[0]))
             elif op == 'cbw':
                 al = self.regs[0] & 0xFF
                 self.regs[0] = (self.regs[0] & ~0xFFFF) | (((al ^ 0x80) - 0x80) & 0xFFFF)
+            elif op == 'cwde':
+                self.regs[0] = signed(self.regs[0] & 0xffff, 16) & 0xffffffff
             elif op == 'cdqe':
                 self.regs[0] = signed(self.regs[0] & 0xffffffff, 32) & U64
             elif op == 'cqo':
                 self.regs[2] = U64 if self.regs[0] >> 63 else 0
+            elif op == 'cwd':
+                # 66 99: dx = sign-extended ax, upper bits of rdx preserved.
+                self.regs[2] = self.regs[2] & ~0xffff | (0xffff if self.regs[0] >> 15 & 1 else 0)
             elif op == 'cdq':
                 self.regs[2] = 0xffffffff if self.regs[0] >> 31 & 1 else 0
             elif op == 'neg':

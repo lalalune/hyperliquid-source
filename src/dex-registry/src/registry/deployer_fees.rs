@@ -1,7 +1,7 @@
 //! Raw 13 of the #115 deploy dispatcher `0x2c47660`: the fee scale and growth
 //! mode that a deployer sets per asset (RE-007-i3920-set-deployer-fees).
 
-use super::{asset::AssetMetadata, CoinListError, DexRegistry, RegistryError};
+use super::{asset::AssetMetadata, CoinListError, DexRegistry, Pdi, RegistryError};
 use crate::{
     disabled_record::Timestamp,
     metadata_reader::{read_fee_states, DeployerFeeState, GrowthMode, Stamp},
@@ -203,5 +203,157 @@ impl<C> DexRegistry<C> {
             *df = payload;
         }
         Ok(())
+    }
+
+    /// Vote `G` of the validators (`0x2913750`): `lift` takes the block of the
+    /// growth mode of one asset away, and otherwise the asset gets it.
+    pub fn block_growth_mode(&mut self, pdi: Pdi, index: usize, lift: bool) -> Result<(), DeployerFeeError> {
+        use DeployerFeeError as E;
+        let metadata = &mut self.get_mut(pdi).map_err(E::Registry)?.metadata;
+        let mut states = deployer_fees(metadata).ok_or(E::InvalidState)?;
+        let DexMetadata::Hip3 { ss, df, .. } = metadata else {
+            return Err(E::Registry(RegistryError::DexRegistrationMismatch));
+        };
+        if ss.is_some() {
+            return Err(E::StarDex);
+        }
+        let asset = pdi.0 as u64 * 10_000 + index as u64;
+        let old = states.iter().find(|&&(key, _)| key == asset).map_or(UNSET, |&(_, state)| state);
+        if lift == (old.gm == GrowthMode::Blocked) {
+            let gm = if lift { GrowthMode::Disabled } else { GrowthMode::Blocked };
+            // 0x448d090. Its `minsd` takes 3 for a value without an order, and
+            // the deployer no longer waits for the next change.
+            let fs = if old.fs < FEE_SCALE_MAX { old.fs } else { FEE_SCALE_MAX };
+            store(&mut states, asset, DeployerFeeState { fs, gm, lct: None });
+            *df = fee_payload(states).map_err(|_| E::InvalidState)?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod vote_tests {
+    use super::*;
+    use crate::disabled_state_codec::DisabledState;
+    use crate::metadata_reader::GrowthMode::{Blocked, Disabled, Enabled};
+    use crate::registry::asset::AssetRecord;
+    use crate::schema::{Hip3Limits, Hip3Schema, Hip3StarState, Hip3State, WireMode};
+
+    /// The table of `RE-010-node115-l1-vote-apply`: `0x2913750` and its two copies.
+    const CASES: &str = include_str!("../../../../research/work-items/RE-010-node115-l1-vote-apply/cases.tsv");
+    const TIME: Stamp = Stamp { year: 2026, ordinal: 1, secs: 0, nanos: 0 };
+
+    fn list(cell: &str, separator: char) -> impl Iterator<Item = &str> {
+        cell.split(separator).filter(|item| !matches!(*item, "" | "-"))
+    }
+
+    /// The states of one DEX in `row.asset=scale/mode/time`.
+    fn states(cell: &str, row: usize) -> Vec<(u64, DeployerFeeState)> {
+        let state = |item: &str| {
+            let (key, value) = item.split_once('=').unwrap();
+            let (dex, asset) = key.split_once('.').unwrap();
+            let [fs, gm, lct] = value.split('/').collect::<Vec<_>>().try_into().unwrap();
+            let gm = [Enabled, Disabled, Blocked][gm.parse::<usize>().unwrap()];
+            let state = DeployerFeeState { fs: fs.parse().unwrap(), gm, lct: (lct == "time").then_some(TIME) };
+            (dex.parse() == Ok(row)).then_some((asset.parse().unwrap(), state))
+        };
+        list(cell, ',').filter_map(state).collect()
+    }
+
+    /// `None` where a stored index is not that of the row. The registry keeps
+    /// no such row.
+    fn registry(dexes: &str, scales: &str) -> Option<DexRegistry<AssetMetadata>> {
+        let mut registry = DexRegistry::new();
+        for (at, dex) in dexes.split('|').enumerate() {
+            let [name, pdi, coins, fee] = dex.split(';').collect::<Vec<_>>().try_into().unwrap();
+            if pdi.parse() != Ok(at) {
+                return None;
+            }
+            let record = |name: &str| AssetRecord { name: name.into(), decimals: 2, key: 1, flag: 0 };
+            let assets = AssetMetadata { pdi: Pdi(at), records: list(coins, '+').map(record).collect() };
+            if at == 0 {
+                let main = DexMetadata::Main {
+                    asset_to_recent_oi: vec![],
+                    override_max_oi_per_second: vec![],
+                    reset_recent_oi_bucket_guard: Default::default(),
+                    assets_at_open_interest_cap: Default::default(),
+                };
+                registry.register_main(main, assets).unwrap();
+                continue;
+            }
+            let time = timestamp(TIME).unwrap();
+            let metadata = DexMetadata::Hip3 {
+                limits: Hip3Limits {
+                    total_oi_cap2: 1,
+                    oi_sz_cap_per_perp: 2,
+                    max_transfer_ntl2: 3,
+                    max_under_initial_margin_transfer_ntl2: 4,
+                    daily_px_range: 5.try_into().unwrap(),
+                    max_n_users_with_positions: 6,
+                },
+                schema: Box::new(Hip3Schema {
+                    name: name.into(),
+                    full_name: "Full".into(),
+                    deployer: [at as u8; 20],
+                    oracle_updater: None,
+                    fee_recipient: None,
+                    asset_to_oi_cap: Default::default(),
+                    sub_deployers: Default::default(),
+                }),
+                state: Hip3State {
+                    last_settlement_time: time,
+                    deploy_time: time,
+                    n_reserve_deployments_used: 0,
+                    disabled_state: DisabledState::Na,
+                    m: false,
+                },
+                backstop_liquidator_state: None,
+                ss: (fee == "fixed").then(|| {
+                    let mut out = vec![];
+                    Hip3StarState::default().encode_msgpack(WireMode::Map, &mut out);
+                    out
+                }),
+                df: fee_payload(states(scales, at)).unwrap(),
+            };
+            registry.register_hip3(metadata, assets).unwrap();
+        }
+        Some(registry)
+    }
+
+    #[test]
+    fn a_vote_on_the_growth_mode_agrees_with_the_interpreted_node() {
+        let mut replies = std::collections::BTreeMap::<String, usize>::new();
+        let mut skipped = vec![];
+        for line in CASES.lines().filter(|line| line.starts_with("G_")) {
+            let f: Vec<_> = line.split('\t').collect();
+            let [name, coin, lift, dexes, reply, before, after] = [0, 2, 3, 5, 8, 11, 12].map(|at| f[at]);
+            let coin = if coin == "-" { "" } else { coin };
+            let Some(mut registry) = registry(dexes, before) else {
+                skipped.push(name);
+                continue;
+            };
+            let vote = |registry: &mut DexRegistry<AssetMetadata>| {
+                let (pdi, found) = registry.coins_of_one_dex([coin].into_iter(), |row| row).map_err(DeployerFeeError::Coins)?;
+                registry.block_growth_mode(pdi, found[0], lift == "1")
+            };
+            let got = match vote(&mut registry) {
+                Ok(()) => "ok".to_owned(),
+                // The caller answers this for the main DEX.
+                Err(DeployerFeeError::Registry(RegistryError::DexRegistrationMismatch)) => "0x156".into(),
+                Err(DeployerFeeError::Coins(CoinListError::UnknownCoin(name))) => format!("0x68:{name}"),
+                Err(error) => format!("{:#x}", error.tag().unwrap()),
+            };
+            assert_eq!(got, reply, "{name}");
+            for (at, slot) in registry.slots.iter().enumerate() {
+                let mut got = deployer_fees(&slot.metadata).unwrap();
+                got.sort_by_key(|(asset, _)| *asset);
+                assert_eq!(got, states(after, at), "{name}");
+            }
+            *replies.entry(reply[..reply.len().min(5)].to_owned()).or_default() += 1;
+        }
+        let count = |reply: &str| replies.get(reply).copied();
+        let refused = ["0x156", "0x158", "0x1a1", "0x68:"].map(count);
+        assert_eq!((count("ok"), refused), (Some(96), [4, 2, 2, 8].map(Some)));
+        assert_eq!((replies.len(), skipped), (5, vec!["G_stored_pdi_main_0", "G_stored_pdi_other_row_0"]));
     }
 }

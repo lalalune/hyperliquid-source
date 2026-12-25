@@ -397,4 +397,47 @@ mod tests {
             [1, 50_002]
         );
     }
+
+    /// Observed in RE-009-i3923-vote-insert-emulation-115: 0x28aeac0 / 0x28b2f10 store a
+    /// repeated vote over the previous signature in both families, also after the height is
+    /// selected, and skip a different digest at a selected height without storing anything.
+    #[test]
+    fn repeated_vote_replaces_signatures_like_the_115_insert_body() {
+        let signed = |digest: &'static [u8; 32], signature: &'static [u8; 65]| DigestVote {
+            height: 7,
+            digest,
+            signature,
+        };
+        let mut t = Tracker::default();
+        let c = context(2, 1);
+        for (signature, tag) in [(&[3; 65], 3), (&[4; 65], 4)] {
+            assert_eq!(
+                t.record(signed(&[7; 32], signature), FIRST, &c, None),
+                Ok(false)
+            );
+            let stored = t.signatures(7, [7; 32]).unwrap();
+            assert_eq!(stored.by_key, BTreeMap::from([([1; 32], [tag; 65])]));
+            assert_eq!(stored.by_address, BTreeMap::from([(FIRST, [tag; 65])]));
+        }
+        assert_eq!(
+            t.record(signed(&[7; 32], &[5; 65]), SECOND, &c, None),
+            Ok(true)
+        );
+        assert_eq!(
+            t.record(signed(&[7; 32], &[6; 65]), FIRST, &c, None),
+            Ok(false)
+        );
+        let stored = t.signatures(7, [7; 32]).unwrap();
+        assert_eq!(
+            stored.by_key,
+            BTreeMap::from([([1; 32], [6; 65]), ([2; 32], [5; 65])])
+        );
+        assert_eq!(stored.by_address, BTreeMap::from([(FIRST, [6; 65])]));
+        assert_eq!(
+            t.record(signed(&[8; 32], &[6; 65]), FIRST, &c, None),
+            Ok(false)
+        );
+        assert!(t.signatures(7, [8; 32]).is_none());
+        assert_eq!(t.heights()[&7].candidates.len(), 1);
+    }
 }

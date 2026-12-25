@@ -1,7 +1,7 @@
 //! Localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
 //! and `/evm` EVM JSON-RPC (`evm-rpc`).
 
-mod active_asset_data;
+pub(crate) mod active_asset_data;
 mod web_data;
 mod block_overrides;
 pub(crate) mod deployed_dexs;
@@ -679,6 +679,8 @@ pub(crate) fn handle_info_request(
             UserRole::Agent { user } => UserRoleReply::Agent { user },
             UserRole::Vault => UserRoleReply::Vault,
             UserRole::SubAccount { master } => UserRoleReply::SubAccount { master },
+            UserRole::User => UserRoleReply::User,
+            UserRole::Missing => UserRoleReply::Missing,
         };
         return (200, "OK", reply.to_json());
     }
@@ -741,10 +743,13 @@ pub(crate) fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
-        InfoRequest::ActiveAssetData { coin, .. }
-            if coin.split_once(':').is_some_and(|(dex, _)| deployed(dex).is_some()) =>
+        InfoRequest::ActiveAssetData { user: User(user), coin }
+            if let Some(slot) = coin.split_once(':').and_then(|(dex, _)| deployed(dex)) =>
         {
-            return unanswered(wire_name, "only the main DEX is answered");
+            match active_asset_data::created_json(slot, *user, coin) {
+                Ok(json) => json,
+                Err(reason) => return unanswered(wire_name, &reason),
+            }
         }
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.

@@ -592,3 +592,144 @@ consensus windows no longer registered to consensus: 0
 0x57d4af0 0x57d557c library-instance consensus_callees 0 sysroot_only True callers 0x57f1d60 callees 
 0x5862980 0x5862cda library-instance consensus_callees 3 sysroot_only False callers 0x5a79730 callees 0x594bfe0,0x59539d0,0x59572b0
 0x5ba6950 0x5ba6e47 library-instance consensus_callees 0 sysroot_only True callers 0x4e2a3c0,0x4e2bbb0 callees 
+
+command (2026-12-25, main 90f415da69, adds decisions.tsv): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+ancestors-elsewhere 7 5782
+base-instance 3 3437
+caller-only 18 20141
+callers-elsewhere 6 5074
+decided-consensus 5 6019
+decided-elsewhere 14 26793
+inlined-into-other 2 32736
+library-instance 11 20996
+linked-elsewhere 1 2298
+other-source 9 83392
+owner-table 1 1151
+pool-literal 2 5726
+registered 772 390202
+source-path 18 141833
+std-inlined 2 8811
+type-strings 1 10812
+functions 872 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
+variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 20 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control std-inlined row with fewer consensus callees rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control decisions withheld rejected
+control pool literals withheld rejected
+
+command (byte coverage regenerated locally with make catalogue, which counts the two windows of RE-008-node115-block-bundle-check): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write
+decided-consensus 5 6019 compared 0 raw 0
+not-counted ancestors-elsewhere 7 5782 compared 0 raw 0
+not-counted base-instance 3 3437 compared 0 raw 0
+not-counted caller-only 1 2374 compared 0 raw 0
+not-counted callers-elsewhere 6 5074 compared 0 raw 0
+not-counted decided-elsewhere 14 26793 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted library-instance 11 20996 compared 0 raw 0
+not-counted linked-elsewhere 1 2298 compared 0 raw 0
+not-counted other-source 9 83392 compared 0 raw 0
+not-counted owner-table 1 1151 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 17 17767 compared 0 raw 0
+registered 772 390202 compared 771 raw 181
+source-path 18 141833 compared 0 raw 0
+std-inlined 2 8811 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 817 581170 compared 771 raw 181 normalized 590
+summary matches
+control foreign caller rejected
+
+after RE-008-node115-timeout-chain-join was registered (2026-12-25): inventory.py --write; total.py --write; inventory.py --self-test
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+decided-consensus 5 6019 compared 0 raw 0
+not-counted ancestors-elsewhere 7 5782 compared 0 raw 0
+not-counted base-instance 3 3437 compared 0 raw 0
+not-counted caller-only 1 2374 compared 0 raw 0
+not-counted callers-elsewhere 6 5074 compared 0 raw 0
+not-counted decided-elsewhere 14 26793 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted library-instance 11 20996 compared 0 raw 0
+not-counted linked-elsewhere 1 2298 compared 0 raw 0
+not-counted other-source 9 83392 compared 0 raw 0
+not-counted owner-table 1 1151 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 16 16787 compared 0 raw 0
+registered 772 390202 compared 771 raw 181
+source-path 18 141833 compared 0 raw 0
+std-inlined 2 8811 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 816 580190 compared 771 raw 181 normalized 590
+summary matches
+control foreign caller rejected
+rc 0
+
+ancestors-elsewhere 7 5782
+base-instance 3 3437
+caller-only 17 19161
+callers-elsewhere 6 5074
+decided-consensus 5 6019
+decided-elsewhere 14 26793
+inlined-into-other 2 32736
+library-instance 11 20996
+linked-elsewhere 1 2298
+other-source 9 83392
+owner-table 1 1151
+pool-literal 2 5726
+registered 772 390202
+source-path 18 141833
+std-inlined 2 8811
+type-strings 1 10812
+functions 871 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
+variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 20 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control std-inlined row with fewer consensus callees rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control decisions withheld rejected
+control pool literals withheld rejected
+rc 0

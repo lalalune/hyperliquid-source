@@ -1,0 +1,73 @@
+$ python3 -B research/work-items/RE-007-i3920-new-asset-halted/verify.py
+body 0x446bf60..0x446c1fa sha256 e83e3c8746fab981c774479891b55d95bcbc17ccdbf56e2e58119294199fe133
+body 0x3709480..0x370956c sha256 cc5a7904698a14ff8f800a11de9b66f0c00d174b1aad21d16ccf248b0ca352d2
+body 0x2bee760..0x2beecce sha256 e959b323f2b16943031867d38e42871d30bc6b85cafa648af2514ded3d39febb
+body 0x2c47660..0x2c4d2e9 sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+disable-new      ok ~ 0 1 2 3 | 1970/1/0.000000000 | 1
+halt-new         ok ~ 0 1 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 1 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 1 2 3 | 1970/1/0.000000000 | 1
+live-one         ok ~ 0 2 3 | 1970/1/0.000000000 | 0 ;; 0xf0 all assets must be halted before disabling dex ~ 0 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3602.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3602.000000000 | 1
+halt-again       ok ~ 0 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3601.000000000 | 0 ;; 0x7d ~ 0 1 2 3 | 2026/100/3601.000000000 | 0 ;; 0x7d ~ 0 1 2 3 | 2026/100/3601.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3601.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3601.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3601.000000000 | 1
+halt-again-live  ok ~ 0 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3601.000000000 | 0 ;; ok ~ 0 2 3 | 2026/100/3601.000000000 | 0 ;; 0x7d ~ 0 2 3 | 2026/100/3601.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3901.000000000 | 0
+halt-two         ok ~ 0 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 3 | 1970/1/0.000000000 | 0 ;; ok ~ 0 1 3 | 2026/100/3601.000000000 | 0 ;; 0x7d ~ 0 1 3 | 2026/100/3601.000000000 | 0 ;; 0xf0 all assets must be halted before disabling dex ~ 0 1 3 | 2026/100/3601.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3901.000000000 | 0 ;; ok ~ 0 1 2 3 | 2026/100/3901.000000000 | 1
+register-later   ok ~ 1 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 3 | 1970/1/0.000000000 | 0 ;; ok ~ - | 1970/1/0.000000000 | 0 ;; ok ~ 4 | 1970/1/0.000000000 | 0 ;; 0xf0 all assets must be halted before disabling dex ~ 4 | 1970/1/0.000000000 | 0 ;; ok ~ - | 1970/1/0.000000000 | 0 ;; ok ~ 4 | 2026/100/3604.000000000 | 0
+all-live         ok ~ 1 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 2 3 | 1970/1/0.000000000 | 0 ;; ok ~ 3 | 1970/1/0.000000000 | 0 ;; ok ~ - | 1970/1/0.000000000 | 0 ;; 0xf0 all assets must be halted before disabling dex ~ - | 1970/1/0.000000000 | 0 ;; ok ~ - | 1970/1/0.000000000 | 0
+disabled         ok ~ 0 1 2 3 | 1970/1/0.000000000 | 1 ;; 0x178 ~ 0 1 2 3 | 1970/1/0.000000000 | 1 ;; 0x178 ~ 0 1 2 3 | 1970/1/0.000000000 | 1 ;; 0x178 ~ 0 1 2 3 | 1970/1/0.000000000 | 1
+unknown          0x68 ~ 0 1 2 3 | 1970/1/0.000000000 | 0 ;; 0x68 ~ 0 1 2 3 | 1970/1/0.000000000 | 0
+10 sequences, 47 steps
+control the asset step does not insert (call 0x3709480 at 0x446c0b7)     10/10 sequences change (disable-new, halt-new, live-one, halt-again)
+control membership test of a halt, je -> jne (0x2bee816)                  5/10 sequences change (halt-new, live-one, halt-again, halt-again-live)
+control disableDex writes 2 (0x2c4b080)                                   6/10 sequences change (disable-new, halt-new, live-one, halt-again)
+dispatcher copy 0x55aca20: the same 10 sequences
+dispatcher copy 0x55b2720: the same 10 sequences
+oracle.tsv sha256 38d19d2231377d38a77755d661e52b9bcb966da893cfa60a5d4a696b7fa61bba
+OK: oracle.tsv re-derived from #115 bytes
+
+$ cargo +1.95.0 test -j3 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib deployment_tests
+running 46 tests
+test engine::deployment_tests::a_market_of_a_created_dex_cannot_be_voted_to_its_cap ... ok
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::a_checkpoint_with_dexes_of_the_older_form_is_refused_by_name ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::l1_votes::a_block_is_refused_where_the_change_is_not_known ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::l1_votes::old_votes_leave_in_the_first_block_of_an_hour ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::l1_votes::votes_restrict_a_user_and_keep_a_token_name ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::oracle::new_prices_and_the_daily_roll_survive_a_restart ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::signed_annotations_are_answered_by_info_and_survive_restart ... ok
+test engine::deployment_tests::signed_deployer_fees_wait_a_minute_and_survive_restart ... ok
+test engine::deployment_tests::quote_token_cancels::a_disabled_quote_token_and_a_freeze_cancel_as_115 ... ok
+test engine::deployment_tests::signed_margin_table_ids_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_funding_values_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::token_actions::a_checkpoint_keeps_the_freeze_sets_beside_the_later_sections ... ok
+test engine::deployment_tests::signed_margin_modes_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::token_actions::freezing_a_user_cancels_their_orders_in_the_pairs_of_the_token ... ok
+test engine::deployment_tests::token_actions::a_full_name_is_set_once_by_the_deployer ... ok
+test engine::deployment_tests::token_actions::a_staged_genesis_is_paid_and_prices_the_book ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::token_actions::a_frozen_user_cannot_send_receive_or_cancel ... ok
+test engine::deployment_tests::signed_margin_tables_can_be_used_by_the_assets_and_survive_restart ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::a_new_asset_is_halted_until_the_deployer_resumes_it ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test engine::deployment_tests::oracle::signed_oracle_updates_give_the_results_of_the_target ... ok
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 416 filtered out; finished in 31.31s

@@ -89,6 +89,14 @@ class Machine(cpu.Machine):
             return struct.unpack("<d", self.xmm[operand[1]][:8])[0]
         return struct.unpack("<d", struct.pack("<Q", self.load(self.address(operand), 8)))[0]
 
+    def x128(self, operand):
+        _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
+        if operand[0] == "r":
+            return self.xmm[operand[1]]
+        at = self.address(operand)
+        low, high = self.load(at, 8), self.load(at + 8, 8)
+        return None if low is None or high is None else struct.pack("<QQ", low, high)
+
     def two_byte(self, insn, key, bits, rexr, here):
         _require_fields(self, "image", "regs", "known", "mem", "xmm", "flags", "pc", "notes", "seen", "steps")
         data = self.image.data
@@ -107,16 +115,28 @@ class Machine(cpu.Machine):
             self.xmm[reg] = struct.pack("<d", res) + self.xmm[reg][8:]
             return
         if two == 0x10 and insn.rep == 0xf2:
+            # F2 0F 10 /r MOVSD xmm1, xmm2/m64: the register form merges
+            # the source low qword into the destination, preserving its
+            # upper qword; only the m64 load zeroes the upper qword.
             operand = self.operand(insn)
-            if operand[0] != "m":
-                raise cpu.ToolError("movsd register form")
-            self.xmm[reg] = struct.pack("<Q", self.load(self.address(operand), 8)) + bytes(8)
+            dest = self.xmm[reg]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+                self.xmm[reg] = None if src is None or dest is None else src[:8] + dest[8:]
+                return
+            value = self.load(self.address(operand), 8)
+            self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
             return
         if two == 0x7e and insn.wide16 and insn.rex & 8:
+            # 66 REX.W 0F 7E /r MOVQ r/m64, xmm: the m64 form stores the
+            # low qword of the xmm register to memory.
             operand = self.operand(insn)
-            if operand[0] != "r":
-                raise cpu.ToolError("movq to memory")
-            self.put(operand[1], 64, struct.unpack("<Q", self.xmm[reg][:8])[0])
+            dest = self.xmm[reg]
+            value = None if dest is None else struct.unpack("<Q", dest[:8])[0]
+            if operand[0] == "r":
+                self.put(operand[1], 64, value)
+            else:
+                self.store(self.address(operand), 8, value)
             return
         if two == 0x2e and insn.wide16:
             left, right = struct.unpack("<d", self.xmm[reg][:8])[0], self.xd(self.operand(insn))
@@ -132,9 +152,10 @@ class Machine(cpu.Machine):
                 self.put(reg, 64, int(value) & U64)
             return
         if two == 0x57 and insn.wide16:
-            if self.operand(insn) != ("r", reg):
-                raise cpu.ToolError("xorpd of two different registers")
-            self.xmm[reg] = bytes(16)
+            # 66 0F 57 /r XORPD xmm1, xmm2/m128: any source is valid;
+            # the result is the bitwise xor, zero only for equal operands.
+            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
             return
         if two == 0x28 and insn.wide16:
             operand = self.operand(insn)
@@ -142,9 +163,16 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = self.xmm[operand[1]]
                 return
         if two == 0x76 and insn.wide16:
-            if self.operand(insn) != ("r", reg):
-                raise cpu.ToolError("pcmpeqd of two different registers")
-            self.xmm[reg] = b"\xff" * 16
+            # 66 0F 76 /r PCMPEQD xmm1, xmm2/m128: each dword lane is
+            # all-ones when the two lanes are equal, else all-zeroes,
+            # for register and memory sources alike.
+            dest, src = self.xmm[reg], self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            else:
+                lanes = struct.unpack("<4I", dest), struct.unpack("<4I", src)
+                self.xmm[reg] = struct.pack("<4I", *(0xFFFFFFFF if a == b else 0
+                                                     for a, b in zip(*lanes)))
             return
         super().two_byte(insn, key, bits, rexr, here)
 

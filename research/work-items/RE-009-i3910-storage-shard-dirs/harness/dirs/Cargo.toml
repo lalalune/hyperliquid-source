@@ -1,0 +1,12 @@
+[package]
+name = "dirs"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+db = { path = "../../../RE-009-i3910-storage-checkpoint-group/harness/db" }
+
+[features]
+neg_reference = []

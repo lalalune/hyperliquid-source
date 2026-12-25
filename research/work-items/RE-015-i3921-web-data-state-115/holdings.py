@@ -52,9 +52,15 @@ class Run(W2.Run):
         mem.put_bytes(MARKS, b"".join((b"\0" * 0x20 + struct.pack("<Q", m)).ljust(0x60, b"\0") for m in marks))
         mem.put_bytes(V.DEXS + 0x148, struct.pack("<3Q", len(marks), MARKS, len(marks)))
         mem.put_bytes(V.DEXS + CAP_AT, bytes([c["cap"]]))
-        if bytes.fromhex(c["user"]) != V.USER:          # no account
+        holder = bytes.fromhex(c["user"])
+        if holder == b"\xff" * 20:                      # no account
             return
         self.account(c["cash"])
+
+        def find(m):
+            require(m.regs[X.RDI] == V.DEXS + 0x60, "the accounts of the DEX")
+            m.regs[X.RAX] = W2.ACCOUNT if m.memory.bytes_at(m.regs[X.RSI], 20) == holder else 0
+        self.m.calls[W2.FIND_ACCOUNT] = self.m.slots[W2.FIND_ACCOUNT] = find
         cap, head = max(len(held), 1), c["head"]        # a ring of 0x48-byte rows
         mem.put_bytes(ROWS, b"\0" * 0x48 * cap)
         for i, (asset, isolated, leverage, raw, size, *funding, entry, table) in enumerate(held):
@@ -76,11 +82,11 @@ class Run(W2.Run):
             cells[off + 0x20 * table:off + 0x20 * table + 0x20] = struct.pack("<4Q", 1, at, 0, 1)
         if c["reserved"]:                               # DEX +0xa8, one dense 0x70-byte row
             mem.put_bytes(RESERVED, (b"\0" * 0x48 + struct.pack("<Q", c["reserved"])).ljust(0x70, b"\0"))
-            mem.put_bytes(RESERVED + 0x58, V.USER)
+            mem.put_bytes(RESERVED + 0x58, holder)
             mem.write(V.DEXS + 0xA8 + 8, 8, RESERVED)
             mem.write(V.DEXS + 0xA8 + 0x10, 8, 1)
 
-    def spot(self, tokens, balances):
+    def spot(self, tokens, balances, holder=V.USER):
         mem = self.m.memory
         for i, (name, decimals) in enumerate(tokens):   # 0x158-byte rows
             text = name.encode()
@@ -93,7 +99,7 @@ class Run(W2.Run):
         if balances:                                    # exchange +0x3f0, one dense 0x70-byte row
             mem.put_bytes(BALANCES, b"".join(struct.pack("<4Q", *row) for row in balances))
             mem.put_bytes(HELD, struct.pack("<4Q", len(balances), BALANCES, 0, len(balances)).ljust(0x70, b"\0"))
-            mem.put_bytes(HELD + 0x58, V.USER)
+            mem.put_bytes(HELD + 0x58, holder)
             mem.write(V.EXCH + 0x3F0 + 8, 8, HELD)
             mem.write(V.EXCH + 0x3F0 + 0x10, 8, 1)
 
@@ -182,8 +188,13 @@ def cases():
         ("101 orders of the all-ones user", {"user": "ff" * 20, "orders": [order(i) for i in range(101)]}),
     ]
     rng = random.Random(3921)
-    return [(name, {**BASE, **c}) for name, c in out + [
-        (f"drawn {i}", drawn(rng, *((BUILT_IN, []) if i % 2 else (MARKETS, TABLES_OF)))) for i in range(48)]]
+    out += [(f"drawn {i}", drawn(rng, *((BUILT_IN, []) if i % 2 else (MARKETS, TABLES_OF)))) for i in range(48)]
+    for user in (V.ZERO, V.W.SPECIAL_USER):             # replaced: the reply has none of this
+        out.append((f"replaced user {user.hex()[:8]}", {
+            "user": user.hex(), "markets": BUILT_IN, "cash": 190_000_000, "reserved": 3_000_000, "tokens": TOKEN_ROWS,
+            "positions": [position(2, 1003, 10_000_000, leverage=7, markets=BUILT_IN)],
+            "balances": [[1, 12_345_678, 5_000, 987_654_321]]}))
+    return [(name, {**BASE, **c}) for name, c in out]
 
 
 def one(img, c, patches=None, dexs=1):
@@ -192,8 +203,10 @@ def one(img, c, patches=None, dexs=1):
     run.state(V.case(row=None, user=user))
     run.dex([(m[0].encode(), m[2], m[1]) for m in c["markets"]], [])
     run.holdings(c)
-    run.spot(c["tokens"], c["balances"])
-    run.orders(c["orders"], user)
+    run.spot(c["tokens"], c["balances"], user)
+    replaced = user in (V.ZERO, V.W.SPECIAL_USER)
+    run.orders(c["orders"], V.OTHER if replaced else user)
+    run.fill_cell(user)
     mem = run.m.memory
     if dexs > 1:                                        # rows that cannot be read as a DEX
         mem.put_bytes(V.DEXS + 0x510, b"\xE7" * 0x510 * (dexs - 1))
@@ -201,7 +214,7 @@ def one(img, c, patches=None, dexs=1):
     mem.put_bytes(W2.VALUE, b"\0" * 0x248)
     run.m.run(W2.READER, {X.RDI: W2.VALUE, X.RSI: V.EXCH, X.RDX: V.USER_AT})
     require(run.collected == 1 and W2.TAKE in run.m.seen, "orders collected once and cut")
-    if any(row[4] for row in c["positions"]):
+    if not replaced and any(row[4] for row in c["positions"]):
         require({0x2C7FD80, 0x2F063F0, 0x3BEB980, 0x446BDD0} <= run.m.seen, "position code reached")
     run.heap.live[W2.VALUE] = 0x248
     return V.W.reply(run, W2.REPLY_TAG, struct.pack("<Q", W2.VALUE))

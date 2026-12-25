@@ -769,8 +769,10 @@ class Machine:
             a = self.get(f["rm"], size, f, va)
             a = a - (1 << size) if a >> (size - 1) else a
             prod = a * f["imm"]
-            self.set_reg(f["reg"], size, prod & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            # CF = OF = the signed product does not fit the destination (SF/ZF/PF are undefined after imul).
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
             rm = f["rm"]
             if rm[0] == "r":

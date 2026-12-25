@@ -36,6 +36,9 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x232b210	0x232b364	340	registered		0	1
 0x232b370	0x232b4d2	354	registered		0	1
 0x2346b80	0x2346e98	792	registered		1	0
+0x234c640	0x234c8d4	660	registered		1	0
+0x2351d60	0x235214b	1003	registered		1	0
+0x23669d0	0x2366e17	1095	registered		1	0
 0x23c18b0	0x23c1926	118	registered		0	1
 0x23c2ed0	0x23c2faf	223	registered		0	3
 0x23c2fb0	0x23c3079	201	registered		0	2
@@ -51,7 +54,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x24b3f00	0x24b4061	353	registered		1	1
 0x24b4bc0	0x24b4be7	39	registered		0	1
 0x24b6d00	0x24b6dcb	203	registered		0	1
-0x24b7700	0x24b7916	534	registered		0	3
+0x24b7700	0x24b7916	534	registered		1	2
 0x24b7920	0x24b8a7f	4447	source-path	node/src/consensus/config.rs	0	2
 0x24cdad0	0x24cdb3f	111	registered		4	0
 0x24e8a80	0x24e8b33	179	registered		0	1
@@ -87,7 +90,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2786530	0x27865c1	145	registered		1	0
 0x27865d0	0x2786715	325	registered		1	0
 0x2786720	0x2786861	321	registered		1	0
-0x2786870	0x2786a19	425	registered		2	0
+0x2786870	0x2786a19	425	registered		1	1
 0x2786a20	0x2786d57	823	registered		1	0
 0x2786d60	0x2786e88	296	registered		1	0
 0x2880ab0	0x2880c01	337	registered		0	1
@@ -95,10 +98,12 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x288c150	0x288c269	281	registered		0	1
 0x288c270	0x288c37b	267	registered		0	1
 0x28aa050	0x28aa36e	798	registered		1	0
+0x28abdd0	0x28abee2	274	registered		1	0
 0x292c660	0x292c6a7	71	registered		1	3
 0x292d570	0x292d589	25	registered		0	1
 0x292dff0	0x292e221	561	registered		0	1
 0x2932d80	0x2932da7	39	registered		0	1
+0x294acb0	0x294af13	611	registered		1	0
 0x29af600	0x29af62f	47	registered		0	2
 0x29b0530	0x29b0549	25	registered		0	5
 0x29e8c00	0x29e8cbc	188	registered		0	1
@@ -109,6 +114,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x29f7280	0x29f7780	1280	registered	node/src/consensus/server.rs	1	0
 0x29f7780	0x29f7c0e	1166	registered	node/src/consensus/server.rs	1	0
 0x2a4fc50	0x2a5031f	1743	registered	node/src/consensus/server.rs	0	1
+0x2a59160	0x2a59828	1736	registered		0	1
 0x2a5ac50	0x2a5b247	1527	registered		0	1
 0x2a8d920	0x2a8d94f	47	registered		0	1
 0x2a931a0	0x2a93269	201	registered		2	9
@@ -122,10 +128,11 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2a95520	0x2a95b64	1604	registered		1	2
 0x2a96b10	0x2a96b99	137	registered		1	4
 0x2a96ba0	0x2a96c29	137	registered		0	3
+0x2a96f10	0x2a97398	1160	registered		1	0
 0x2a9a360	0x2a9a387	39	registered		0	1
 0x2a9a9d0	0x2a9aa9b	203	registered		1	0
 0x2a9dea0	0x2a9dec9	41	registered		0	1
-0x2a9eec0	0x2a9eef9	57	registered		1	1
+0x2a9eec0	0x2a9eef9	57	registered		2	0
 0x2a9f7c0	0x2a9f826	102	registered		1	0
 0x2a9fa30	0x2a9fa57	39	registered		0	1
 0x2aa2190	0x2aa21f4	100	registered		0	2
@@ -151,7 +158,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2abc340	0x2abc3e8	168	registered		2	3
 0x2abc3f0	0x2abc7a1	945	registered		2	1
 0x2abcca0	0x2abcce5	69	registered		0	1
-0x2abd2a0	0x2abd368	200	registered		1	1
+0x2abd2a0	0x2abd368	200	registered		2	0
 0x2ac0360	0x2ac03e9	137	registered		0	2
 0x2ac03f0	0x2ac04fe	270	registered		3	4
 0x2ac1e10	0x2ac1e99	137	registered		1	3
@@ -165,6 +172,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2ac6c80	0x2ac6d09	137	registered		0	3
 0x2ac8920	0x2ac8ab5	405	registered		2	0
 0x2ac9270	0x2ac92cf	95	registered		2	0
+0x2af6580	0x2af714c	3020	decided-consensus		1	1
 0x2af7150	0x2af77ee	1694	registered	node/src/consensus/execution_state.rs	0	1
 0x2af77f0	0x2af8bd3	5091	source-path	node/src/consensus/state.rs,node/src/consensus/timer.rs	0	2
 0x2af8be0	0x2af9c09	4137	source-path	node/src/consensus/server.rs	0	2
@@ -232,10 +240,12 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2d48550	0x2d4857f	47	registered		0	1
 0x2d48690	0x2d487b8	296	registered		1	1
 0x2db0090	0x2db01b1	289	registered		1	1
+0x2dd4310	0x2dd452d	541	registered		1	0
 0x2dd7a90	0x2dd7b19	137	registered		0	1
 0x2dd7b20	0x2dd7c2e	270	registered		0	3
 0x2dd84b0	0x2dd857b	203	registered		2	0
 0x2dd8f00	0x2dd9544	1604	registered		1	0
+0x2dd9aa0	0x2dd9f28	1160	registered		2	0
 0x2ddbc20	0x2ddbc47	39	registered		0	1
 0x2ddbc50	0x2ddbd1b	203	registered		2	0
 0x2ddbeb0	0x2ddbed7	39	registered		1	0
@@ -264,7 +274,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2e02be0	0x2e02cee	270	registered		2	0
 0x2e064e0	0x2e065c8	232	registered		3	1
 0x2e066f0	0x2e067bb	203	registered		2	1
-0x2e07a00	0x2e08745	3397	emulated-entry		2	0
+0x2e07a00	0x2e08745	3397	registered		2	0
 0x2e08750	0x2e089f4	676	registered		4	0
 0x2e08a00	0x2e08b90	400	registered		1	0
 0x2e08b90	0x2e098d2	3394	std-inlined	base/src/l1_map/entry.rs	1	0
@@ -284,6 +294,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x2e1b6b0	0x2e1da0e	9054	source-path	node/src/consensus/state.rs	0	2
 0x2e1da10	0x2e1f73c	7468	source-path	base/src/l1_map/entry.rs,node/src/consensus/mempool.rs	1	0
 0x2e1f740	0x2e1f9a5	613	registered		3	0
+0x2e1f9b0	0x2e1fe27	1143	registered		2	0
 0x2e1fe30	0x2e20047	535	registered	node/src/consensus/mempool.rs	2	0
 0x2e20050	0x2e20afe	2734	pool-literal		3	0
 0x2e20b00	0x2e210ef	1519	registered		3	0
@@ -370,8 +381,9 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x4dbf950	0x4dbfa71	289	registered		1	1
 0x4dbfa80	0x4dbfba6	294	registered		1	2
 0x4dbffc0	0x4dc00e1	289	registered		2	0
-0x4dc0200	0x4dc0321	289	registered		1	1
+0x4dc0200	0x4dc0321	289	registered		2	0
 0x4de0e50	0x4de1239	1001	registered		1	0
+0x4de2150	0x4de2556	1030	registered		1	0
 0x4de6640	0x4de6669	41	registered		1	0
 0x4de6670	0x4de6699	41	registered		1	0
 0x4de66a0	0x4de66c9	41	registered		1	0
@@ -386,6 +398,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x4df9c30	0x4df9fe1	945	registered		1	0
 0x4dfe2f0	0x4dfe3bb	203	registered		0	1
 0x4dfe6d0	0x4dff979	4777	source-path	node/src/consensus/execution_state.rs	0	1
+0x4dff980	0x4dffb62	482	decided-consensus		2	0
 0x4dffb70	0x4dffc35	197	registered		1	0
 0x4dffc40	0x4e00154	1300	registered		1	0
 0x4e00160	0x4e00690	1328	registered		1	0
@@ -409,7 +422,8 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x4e44c00	0x4e44e03	515	registered		2	0
 0x4e50d90	0x4e50e33	163	registered		0	3
 0x4ec7a00	0x4ec7b0c	268	registered		1	0
-0x4ec7ff0	0x4ec8167	375	registered	node/src/consensus/liner.rs	0	2
+0x4ec7b10	0x4ec7fe4	1236	decided-consensus		4	0
+0x4ec7ff0	0x4ec8167	375	registered	node/src/consensus/liner.rs	2	0
 0x4ec8170	0x4ec8345	469	registered		1	0
 0x4ec8350	0x4ec857c	556	registered		1	0
 0x4ec8580	0x4ec87cd	589	registered		0	1
@@ -444,6 +458,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x4f354e0	0x4f35569	137	registered		2	0
 0x4f35570	0x4f3565e	238	registered		1	0
 0x4f35760	0x4f358a1	321	registered		1	0
+0x4fadcc0	0x4fae0fb	1083	registered		1	0
 0x4fae100	0x4fae2e6	486	registered		1	0
 0x4faea70	0x4faeb8c	284	registered		0	3
 0x4faeb90	0x4faecf2	354	registered		0	1
@@ -451,11 +466,15 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x4faef80	0x4faf555	1493	registered	node/src/consensus/rpc.rs	2	0
 0x4faf560	0x4faf9c0	1120	registered	base/src/lu.rs,node/src/consensus/rpc.rs	0	2
 0x4faf9c0	0x4faffc1	1537	registered	net_utils/src/channel.rs,node/src/consensus/rpc.rs	1	0
+0x4fb4830	0x4fb4f79	1865	registered		2	0
 0x4fb5970	0x4fb5a4d	221	registered		1	0
 0x4fbb300	0x4fbb4b5	437	registered	node/src/consensus/rpc.rs	0	1
 0x4fbb4c0	0x4fbb62a	362	registered		0	1
 0x4fbbdc0	0x4fbbf49	393	registered	node/src/consensus/rpc.rs	0	1
+0x4fc2970	0x4fc2f29	1465	registered		0	2
+0x4fc6ad0	0x4fc7291	1985	registered		0	1
 0x4fc7980	0x4fc7f77	1527	registered		0	1
+0x4fc92c0	0x4fc999f	1759	registered		0	1
 0x5151060	0x5151298	568	registered		1	0
 0x51ad920	0x51ad939	25	registered		0	4
 0x51aef40	0x51aef9a	90	registered		0	1
@@ -486,6 +505,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x542cb90	0x542cc40	176	registered		1	0
 0x542d2c0	0x542d591	721	registered		2	3
 0x542d860	0x542db04	676	registered		2	2
+0x543d7a0	0x543daa4	772	decided-consensus		1	0
 0x543ec80	0x543ee47	455	registered		1	0
 0x547b120	0x547b326	518	registered		0	1
 0x5612bc0	0x5612dd5	533	registered		0	1
@@ -501,25 +521,29 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x563fda0	0x563fdfa	90	registered		0	2
 0x5641640	0x5641760	288	registered		0	1
 0x564b510	0x564b5e4	212	registered		1	0
+0x57bbfd0	0x57bc24c	636	registered		3	0
 0x57d1540	0x57d1587	71	registered		2	0
 0x57d15e0	0x57d1627	71	registered		2	2
 0x57d18d0	0x57d18e9	25	registered		0	1
 0x57d1ad0	0x57d1ae9	25	registered		0	4
 0x57d1b90	0x57d1ba9	25	registered		0	1
-0x57d6fe0	0x57d70ce	238	registered		0	1
+0x57d6fe0	0x57d70ce	238	registered		1	0
 0x57d9890	0x57d98c9	57	registered		1	0
 0x57d99a0	0x57d9a34	148	registered		0	1
 0x57dbf80	0x57dc0b0	304	registered		0	1
 0x57dd6f0	0x57dd74c	92	registered		0	1
 0x57e1e70	0x57e1eb3	67	registered		2	10
 0x57e1ec0	0x57e1f7c	188	registered		0	1
+0x57e22a0	0x57e2585	741	registered		1	0
+0x57e35b0	0x57e36e7	311	registered		0	2
 0x57e37e0	0x57e386a	138	registered		0	2
 0x57e3b00	0x57e3ba8	168	registered		1	0
 0x57e3bb0	0x57e3f61	945	registered		0	1
 0x57e44e0	0x57e4574	148	registered		0	2
 0x57e4580	0x57e46ba	314	registered		1	3
 0x57e5130	0x57e518e	94	registered		0	1
-0x57e5c90	0x57e5d5b	203	registered		0	1
+0x57e5c90	0x57e5d5b	203	registered		1	0
+0x57e7100	0x57e71ad	173	registered		4	0
 0x57e71b0	0x57e73c6	534	registered		1	0
 0x57e73d0	0x57e7715	837	registered	node/src/consensus/latency_samplers.rs	3	0
 0x57e8870	0x57e896d	253	registered		2	0
@@ -594,8 +618,10 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5960390	0x59608a8	1304	registered		2	0
 0x59608b0	0x5960987	215	registered		1	0
 0x5960990	0x5960b18	392	registered		1	0
+0x5961e40	0x596203d	509	decided-consensus		1	0
 0x59660c0	0x5966288	456	registered		1	0
 0x5966290	0x5966390	256	registered		1	0
+0x59664c0	0x596676b	683	registered		0	2
 0x5966770	0x59668c3	339	registered		2	0
 0x59668d0	0x5966a23	339	registered		4	4
 0x5966a30	0x5966b83	339	registered		4	2
@@ -607,6 +633,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x59674b0	0x59675d5	293	registered		2	0
 0x59676c0	0x59677ba	250	registered		0	2
 0x59677c0	0x59678b3	243	registered		0	2
+0x59678c0	0x5967b7f	703	registered		0	2
 0x5967b80	0x5967ca5	293	registered		2	0
 0x5967d90	0x5967e75	229	registered		1	0
 0x5967e80	0x5967f61	225	registered		1	0
@@ -620,6 +647,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x59f73d0	0x59f988b	9403	source-path	base/src/lu.rs,net_utils/src/tcp/tcp_client.rs,node/src/consensus/network.rs,node/src/consensus/rpc.rs	1	0
 0x5a2c270	0x5a2d1f4	3972	registered		0	2
 0x5a2e0b0	0x5a2e0df	47	registered		0	1
+0x5a2ee00	0x5a2ee3d	61	registered		1	0
 0x5a2f1b0	0x5a2f1c9	25	registered		1	15
 0x5a2f670	0x5a2f753	227	registered		1	0
 0x5a3a1e0	0x5a3a2be	222	registered		1	1
@@ -652,7 +680,6 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a442b0	0x5a44381	209	registered		1	0
 0x5a444e0	0x5a445ad	205	registered		1	0
 0x5a44740	0x5a447a1	97	registered		1	0
-0x5a44990	0x5a44a0c	124	registered		0	12
 0x5a44a60	0x5a44aa0	64	registered		1	0
 0x5a44eb0	0x5a44f9c	236	registered		1	0
 0x5a456b0	0x5a45719	105	registered		0	1
@@ -691,6 +718,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a5be80	0x5a5bf2b	171	registered		1	0
 0x5a5c2e0	0x5a5c3e5	261	registered		1	4
 0x5a5cf00	0x5a5d05f	351	registered		4	0
+0x5a5d950	0x5a5dbb9	617	registered		1	0
 0x5a71730	0x5a718db	427	registered		1	0
 0x5a718e0	0x5a719ef	271	registered		1	0
 0x5a719f0	0x5a71a92	162	registered		1	0
@@ -699,6 +727,7 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a71e20	0x5a71ed9	185	registered	node/src/consensus/heartbeat_tracker.rs	1	0
 0x5a71ee0	0x5a722ec	1036	registered	node/src/consensus/heartbeat_tracker.rs	1	0
 0x5a722f0	0x5a72356	102	registered		1	0
+0x5a72360	0x5a72578	536	registered	base/src/l1_map/entry.rs	1	0
 0x5a728d0	0x5a72a16	326	registered		0	1
 0x5a72eb0	0x5a758ec	10812	type-strings		0	1
 0x5a758f0	0x5a77000	5904	registered		0	1
@@ -712,9 +741,10 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5a7c7d0	0x5a7d380	2992	pool-literal	base/src/lu.rs	0	2
 0x5a7d380	0x5a7dcdb	2395	source-path	net_utils/src/channel.rs,node/src/consensus/server.rs	1	0
 0x5a7dce0	0x5a7e357	1655	registered	net_utils/src/channel.rs,node/src/consensus/server.rs	1	0
-0x5a7e540	0x5a7f395	3669	source-path	node/src/consensus/network.rs,node/src/consensus/server.rs	0	1
+0x5a7e540	0x5a7f395	3669	registered	node/src/consensus/network.rs,node/src/consensus/server.rs	0	1
 0x5a7f3a0	0x5a7f6e8	840	registered	node/src/consensus/server.rs	1	0
 0x5a7f6f0	0x5a8024b	2907	registered	node/src/consensus/network.rs	0	2
+0x5a8bec0	0x5a8c0e8	552	registered		0	5
 0x5aa79f0	0x5aa7ad3	227	registered		1	0
 0x5aa86a0	0x5aa9041	2465	registered		1	3
 0x5aa9320	0x5aa9445	293	registered		1	0
@@ -723,13 +753,15 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5aab740	0x5aab800	192	registered		1	0
 0x5aaba30	0x5aabae8	184	registered		1	0
 0x5ab72c0	0x5ab74c5	517	registered		1	0
+0x5acbdf0	0x5acc192	930	registered		1	0
+0x5acc6d0	0x5acc8b3	483	registered		1	0
 0x5ad7af0	0x5ad7c49	345	registered		1	0
 0x5afcf60	0x5afd175	533	registered		0	2
 0x5afd4b0	0x5afd6ab	507	registered		0	1
 0x5afe850	0x5afe99f	335	registered		0	2
 0x5afe9a0	0x5afebc4	548	registered		0	2
 0x5b09270	0x5b09289	25	registered		0	4
-0x5b0a910	0x5b0a9fe	238	registered		0	1
+0x5b0a910	0x5b0a9fe	238	registered		1	0
 0x5b0aa00	0x5b0ab01	257	registered		7	0
 0x5b0ef30	0x5b0efab	123	registered		1	0
 0x5b133d0	0x5b1340e	62	registered		6	0
@@ -740,12 +772,13 @@ start	end	size	class	sources	consensus_callers	other_callers
 0x5b19ab0	0x5b19b0a	90	registered		0	1
 0x5b19e30	0x5b19e8a	90	registered		0	2
 0x5b1a6c0	0x5b1a71a	90	registered		1	0
-0x5b1a940	0x5b1a99a	90	registered		1	0
+0x5b1a940	0x5b1a99a	90	registered		0	1
 0x5b1a9a0	0x5b1a9fa	90	registered		0	1
+0x5b22940	0x5b22a77	311	registered		0	2
 0x5b24e80	0x5b24fba	314	registered		3	7
 0x5b26c40	0x5b26dad	365	registered		1	0
 0x5b279e0	0x5b27ee4	1284	registered		1	0
-0x5b29300	0x5b293cb	203	registered		0	1
+0x5b29300	0x5b293cb	203	registered		1	0
 0x5b2b150	0x5b2b45b	779	registered	node/src/consensus/node_ips.rs	2	2
 0x5b2b460	0x5b2b4f3	147	registered		1	0
 0x5b2b500	0x5b2b5df	223	registered		0	1

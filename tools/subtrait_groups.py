@@ -101,6 +101,8 @@ def read(data: bytes, va: int, size: int) -> bytes:
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read requires exact bytes data and int va/size')
     for sec in sections(data):
+        if not (sec.get("flags", 2) & 2):
+            continue
         start = sec["address"]
         if start <= va and va + size <= start + sec["size"]:
             off = sec["offset"] + va - start

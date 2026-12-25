@@ -98,7 +98,8 @@ This compares behaviour. No Rust function was compared with the bytes of the nod
   total that is not zero, and that total, is read from the disassembly of `0x3914b40`.
 - The second set of a question (`+0x50`) is empty in all runs.
 - `State::register` leaves out tests of `0x3c07de0`, `0x3c08a60` and `0x3c09590` that a vote cannot fail after the earlier checks.
-- hl-node does not use it: it does not have the limits, counters and free tokens, and still refuses such a block.
+- hl-node uses it with the ledgers that [RE-010-node115-outcome-registration-ledger](../RE-010-node115-outcome-registration-ledger)
+  compares.
 - No progress gate is requested.
 
-Next question: which rows do the seven callees leave for these arguments, and which reader of a state file has `+0xd8` to `+0x2a8`?
+Next question: which reader of a state file has `+0xd8` to `+0x2a8`?

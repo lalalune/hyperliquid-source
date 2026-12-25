@@ -1,0 +1,8 @@
+$ python3 -B research/work-items/RE-001-i3925-vaults-relocation-placement/place.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "windows": 43, "placed_windows": 41, "placed_bytes": 82156, "fields": 1539, "destination_classes": {"BAD call": 3, "call: function start": 499, "call: plt": 31, "got slot": 385, "pc32: .data": 44, "pc32: .data.rel.ro": 255, "pc32: .rodata": 275, "pc32: function start": 47}, "predicted_confirmed": 0, "predicted_refuted": 1, "not_predicted": 1538}
+refuted, not filled: 0x3dda220 0x5b064c0
+left out, a destination is not compared: {"0x5597270": ["0x421b2e0"], "0x55976a0": ["0x421b2e0"], "0x55983f0": ["0x5490660", "0x55a03c0", "0x57cbe30"]}
+left to the exact-copy pipeline: 0x41ca680 0x4515ea0
+CONTROL one flipped byte outside the fields: rejected
+PLACE PASS
+rc=0

@@ -69,4 +69,5 @@ functions. [Results](offline.log).
 - `-import-instr-limit=40` stands in for the import decisions of the full
   program. It is not claimed as a node flag. The link leaves external symbols
   unresolved, and the linked library is not used.
-- Unwind records and the exception table were not compared.
+- Unwind records and the exception table are equal since the request is a temporary of its statement:
+  [comparison](../RE-011-i3917-bridge-unwind-rest/).

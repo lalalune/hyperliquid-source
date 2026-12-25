@@ -11,7 +11,7 @@ import verify
 lock = {}
 for package in tomllib.loads(Path(sys.argv[1]).read_text())["package"]:
     lock.setdefault(package["name"], set()).add(package["version"])
-want = sorted({tuple(line.split("\t")[1:3]) for line in verify.lines()})
+want = sorted({tuple(line.split("\t")[1:3]) for line in verify.lines() if "@" not in line})   # no path packages
 count = {"match": 0, "other version": 0, "missing": 0}
 for crate, version in want:
     have = sorted(lock.get(crate, ()))

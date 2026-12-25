@@ -239,9 +239,14 @@ def decode_one(code, i, va):
     """Decode the instruction at code[i]; raise EvidenceError on any unlisted encoding."""
     start = i
     p66 = rep = False
+    mand = None
     while code[i] in (0x66, 0xf2, 0xf3, 0x2e):
         p66 |= code[i] == 0x66
         rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
+        # For legacy SSE the mandatory prefix closest to the opcode wins:
+        # 66 f3 0f 10 is movss, f3 66 0f 10 is movupd.
+        if code[i] in (0x66, 0xf2, 0xf3):
+            mand = code[i]
         i += 1
     rex = code[i] if code[i] & 0xf0 == 0x40 else 0
     i += 1 if rex else 0
@@ -300,12 +305,20 @@ def decode_one(code, i, va):
     if b == 0x0f:
         b2 = code[i]
         i += 1
-        sse = {(0x10, False): 'movups', (0x10, True): 'movupd', (0x28, False): 'movaps', (0x28, True): 'movapd'}
+        sse = {(0x10, None): 'movups', (0x10, 0x66): 'movupd',
+               (0x28, None): 'movaps', (0x28, 0x66): 'movapd'}
         if b2 in (0x10, 0x11, 0x28, 0x29):
-            reg, rm = modrm(64 if rep else 128, True)
-            name = 'movsd' if rep == 'f2' else sse[b2 & 0xfe, p66]
+            if mand in (0xf2, 0xf3) and b2 in (0x28, 0x29):
+                raise EvidenceError(f'{va:#x}: f2/f3 prefix on 0f {b2:02x}')
+            if mand == 0xf3:
+                name, bits = 'movss', 32
+            elif mand == 0xf2:
+                name, bits = 'movsd', 64
+            else:
+                name, bits = sse[b2 & 0xfe, mand], 128
+            reg, rm = modrm(bits, True)
             x = ('x', reg | rr << 3)
-            return done(name, (x, rm) if not b2 & 1 else (rm, x), 64 if rep else 128)
+            return done(name, (x, rm) if not b2 & 1 else (rm, x), bits)
         if b2 == 0x1f:
             reg, rm = modrm(width)
             return done('nop', ())
@@ -650,11 +663,22 @@ class Machine:
             else:
                 self.store(self.ea(dst), 8, v[0])
                 self.store(self.ea(dst) + 8, 8, v[1])
-        elif op == 'movsd':
-            if ops[0][0] == 'x' and ops[1][0] == 'm':
-                self.xmm[ops[0][1]] = [self.load(self.ea(ops[1]), 8), 0]
+        elif op in ('movsd', 'movss'):
+            # Scalar forms: a memory load zeroes the upper bits, a register
+            # form merges only the low 64/32 bits (upper bits preserved),
+            # and a store writes only 8/4 bytes.
+            n = 8 if op == 'movsd' else 4
+            dst, src = ops
+            if dst[0] == 'x' and src[0] == 'm':
+                self.xmm[dst[1]] = [self.load(self.ea(src), n), 0]
+            elif dst[0] == 'x' and src[0] == 'x':
+                keep = ~((1 << (8 * n)) - 1)
+                self.xmm[dst[1]][0] = (self.xmm[dst[1]][0] & keep
+                                       | self.xmm[src[1]][0] & ~keep)
+            elif dst[0] == 'm' and src[0] == 'x':
+                self.store(self.ea(dst), n, self.xmm[src[1]][0])
             else:
-                raise Unmodelled(f'{ins.va:#x}: movsd form')
+                raise Unmodelled(f'{ins.va:#x}: {op} form')
         elif op in ('xorps', 'xorpd'):
             if ops[0] != ops[1]:
                 raise Unmodelled(f'{ins.va:#x}: xor of two registers')
