@@ -360,6 +360,20 @@ def main():
             check(True, "respelled element %s refused" % name)
         else:
             check(False, "respelled element %s accepted" % name)
+    # Deep child chain: _check_list/_destroy_list recursed one
+    # frame per child level, so a chain deeper than the
+    # recursion limit died with RecursionError instead of
+    # destroying deepest-first.
+    depth = 5000
+    root = None
+    for i in range(depth - 1, -1, -1):
+        root = Node("n%d" % i, child=root)
+    out = destroy_counted_and_range(
+        obj(counted=[element(trees={0x318: root, 0x2E8: None})]))
+    check(out == [("delete-node", "n%d" % i, 0x60)
+                  for i in range(depth - 1, -1, -1)],
+          "deep child chain destroys deepest first, every node")
+
     print("%d checks pass" % CHECKS[0])
 
 

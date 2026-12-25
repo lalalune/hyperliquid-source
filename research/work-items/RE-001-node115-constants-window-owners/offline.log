@@ -62,6 +62,50 @@
   },
   "visitor_paths_into_global_constants": []
  },
+ "price_key": [
+  {
+   "start": "0x25d67b0",
+   "kind_serializer": "0x22e3810",
+   "called_directly": true,
+   "names_written_by_kind_serializer": [
+    "ExternalPerp",
+    "Mark",
+    "Spot"
+   ],
+   "referrers_of_kind_serializer": [
+    "0x25d67b0"
+   ],
+   "paths": []
+  },
+  {
+   "start": "0x3671210",
+   "kind_serializer": "0x3d4d420",
+   "called_directly": true,
+   "names_written_by_kind_serializer": [
+    "ExternalPerp",
+    "Mark",
+    "Spot"
+   ],
+   "referrers_of_kind_serializer": [
+    "0x3671210"
+   ],
+   "paths": []
+  },
+  {
+   "start": "0x50bc2b0",
+   "kind_serializer": "0x5361090",
+   "called_directly": true,
+   "names_written_by_kind_serializer": [
+    "ExternalPerp",
+    "Mark",
+    "Spot"
+   ],
+   "referrers_of_kind_serializer": [
+    "0x50bc2b0"
+   ],
+   "paths": []
+  }
+ ],
  "base_helpers": [
   {
    "start": "0x15474d0",
@@ -190,11 +234,13 @@
 == unittest
 test_base_helpers (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_base_helpers) ... ok
 test_control_a_global_constants_reader_is_not_an_oracle_pool_reader (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_control_a_global_constants_reader_is_not_an_oracle_pool_reader) ... ok
+test_control_the_other_variant_serializer_does_not_write_oracle_kind_names (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_control_the_other_variant_serializer_does_not_write_oracle_kind_names) ... ok
 test_oracle_kind (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_oracle_kind) ... ok
+test_price_key_embeds_oracle_kind (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_price_key_embeds_oracle_kind) ... ok
 test_records_reproduce (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_records_reproduce) ... ok
 test_registry_components (tests.test_constants_window_owners_115.ConstantsWindowOwners115.test_registry_components) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 23.460s
+Ran 7 tests in 15.286s
 
 OK

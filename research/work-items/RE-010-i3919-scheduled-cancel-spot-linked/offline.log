@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-010-i3919-scheduled-cancel-spot-linked/verify.py
+7 runs match target.txt; the links do not change the result
+control 0x23f6af6 detected: the count of open orders goes down with each spot order; reply expire events perp 5 spot 4 twaps 0
+control 0x22f2205 detected: the spot books are swept; reply expire events perp 5 spot 0 twaps 0
+control 0x22f2261 detected: the last argument 0 skips the TWAPs; reply expire events perp 5 spot 4 twaps 1
+control 0x3c0db0a detected: the side of an order selects the token whose hold is released; reply expire events perp 5 spot 4 twaps 0
+
+$ cargo +1.95.0 test --offline --manifest-path src/hl-node/Cargo.toml --lib cancel
+running 9 tests
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test block_actions::tests::a_scheduled_cancel_of_spot_orders_needs_the_pairs ... ok
+test block_actions::tests::a_cancelled_spot_order_releases_what_it_holds ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test block_actions::tests::another_accounts_trigger_client_id_does_not_refuse_a_cancel ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 390 filtered out; finished in 0.20s
+
+$ one fault at a time in the Rust source, with the tests that then fail
+fault: the spot books are not swept: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders, block_actions::tests::a_scheduled_cancel_of_spot_orders_needs_the_pairs
+fault: orders with children stay: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders
+fault: base and quote token exchanged: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders, block_actions::tests::a_cancelled_spot_order_releases_what_it_holds
+fault: missing pairs do not refuse the block: block_actions::tests::a_scheduled_cancel_of_spot_orders_needs_the_pairs
+fault: a normal spot cancel keeps the hold: block_actions::tests::a_cancelled_spot_order_releases_what_it_holds

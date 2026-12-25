@@ -116,7 +116,10 @@ def _cleanup(events, site, operation):
         operation()
     except CleanupPanic:
         raise
-    except Exception as second:
+    except BaseException as second:
+        # A second unwind during cleanup is terminal whatever
+        # its type: a BaseException out of the release reached
+        # the same panic shim, it did not resume the first.
         events.append("cleanup panic %#x at %#x" % (PANIC_SHIM, site))
         raise CleanupPanic(PANIC_MESSAGE) from second
 
@@ -143,8 +146,11 @@ def _drop_slot(env, events, on_drop, *, unwinding):
                 on_drop(dtor)
             except CleanupPanic:
                 raise
-            except Exception:
+            except BaseException:
                 # 0x5a2f61b inline or 0x5a55ec5 in the slot drop.
+                # The pad releases +0x28 on every unwind: a
+                # destructor raising KeyboardInterrupt/SystemExit
+                # skipped the release entirely.
                 _cleanup(events, 0x5A55EDC if unwinding else 0x5A2F629, release)
                 raise
     release()
@@ -162,7 +168,12 @@ def _helper_arm(env, helper, arg, events, on_drop):
         verdict = helper(env, arg, events)
     except (CleanupPanic, HelperCleanupPanic):
         raise
-    except Exception:
+    except BaseException:
+        # Helper unwind drops the slot and poisons (state := 2)
+        # on every unwind type; a BaseException helper left the
+        # slot live and the state at 3, so the next resume
+        # re-entered the helper arm instead of the panicking
+        # guard. Terminal cleanup panics still bypass, above.
         events.append("drop slot +0x10 via %#x" % CLEANUP_SLOT)
         _cleanup(events, 0x5A2F65B,
                  lambda: _drop_slot(env, events, on_drop, unwinding=True))
@@ -176,7 +187,7 @@ def _helper_arm(env, helper, arg, events, on_drop):
         _drop_slot(env, events, on_drop, unwinding=False)
     except CleanupPanic:
         raise
-    except Exception:
+    except BaseException:
         _poison(env, events)
         raise
     env.state = 1

@@ -823,22 +823,42 @@
       "end": 82206923,
       "target_body_sha256": "cb72bf628da8668e5f792a89d7c521210a499feceec27e7f9d04f63fa06d36c9",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
         "encoding": "binary",
-        "offset": 9490,
+        "offset": 1251525,
         "length": 203,
-        "body_sha256": "35d4eb1709148e5b1f9b11ff26aaad824c7b962d39244924d447db8b681460a5"
+        "body_sha256": "cb72bf628da8668e5f792a89d7c521210a499feceec27e7f9d04f63fa06d36c9"
       },
       "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
       "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
-      "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
-        "pointer": [
-          "records",
-          29,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "prior_candidate": {
+        "id": "node115-sysroot-btree-sort-w1-4e66000",
+        "label": "core 1.95.0 _ZN4core5slice4sort6shared5pivot11median3_rec17haa513adc0623f8a7E",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 82206720,
+        "end": 82206923,
+        "target_body_sha256": "cb72bf628da8668e5f792a89d7c521210a499feceec27e7f9d04f63fa06d36c9",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 9490,
+          "length": 203,
+          "body_sha256": "35d4eb1709148e5b1f9b11ff26aaad824c7b962d39244924d447db8b681460a5"
+        },
+        "source_kind": "rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE and complete post-ThinLTO compiler function",
+        "evidence": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {

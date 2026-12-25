@@ -1,0 +1,118 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-set-leverage",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "070e60d3e1ac78a056632444febbf5d2ec26590a9760361be6977867fd845282",
+ "windows": [
+  {
+   "id": "node115-i3908-set-leverage-4203000",
+   "label": "Set the margin table and the leverage of a position, which is made if missing; an isolated one that stays isolated keeps its raw amount (0x4203000)",
+   "component": "assets",
+   "target": "node115",
+   "start": 69218304,
+   "end": 69219102,
+   "target_body_sha256": "298ca7d2e82c209fe18bea0fcb27624b24b5c812aad3b74253d2f385da51191d",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-set-leverage/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 798,
+    "body_sha256": "070e60d3e1ac78a056632444febbf5d2ec26590a9760361be6977867fd845282"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-set-leverage/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-set-leverage/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 47,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5store3map18L1Map$LT$K$C$V$GT$5entry17h2947c0cefea8fc4cE"
+   },
+   {
+    "offset": 105,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5store6assets29perp_default_leverage_420adb017he6047fa4c1162806E"
+   },
+   {
+    "offset": 276,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17had30d5418b9c71abE"
+   },
+   {
+    "offset": 501,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h57d1cd1a020b6966E"
+   },
+   {
+    "offset": 655,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN5store6resize17h6b2176b2cce08c85E"
+   },
+   {
+    "offset": 710,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN5store6notify15update_leverage17h651d45ea81859869E"
+   },
+   {
+    "offset": 753,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.ddf08c1a547fd6aa8fb224d5460863d7.1"
+   },
+   {
+    "offset": 760,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.ddf08c1a547fd6aa8fb224d5460863d7.2"
+   },
+   {
+    "offset": 771,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+   },
+   {
+    "offset": 788,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.de6d0dc4bde74c45caefcf13bb767911.12"
+   },
+   {
+    "offset": 794,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  760
+ ]
+}

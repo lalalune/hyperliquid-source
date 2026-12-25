@@ -192,6 +192,23 @@ def test_incref_wraps_as_a_dword():
     assert a.owners == 1 and b.owners == 0
 
 
+def test_zero_pointer_qwords():
+    # 0x5d5613c / 0x5d56161 / 0x5d561d4 / 0x5fe7256 test 64-bit pointers against 0.
+    for zero_ptr in (0, 1 << 64):
+        events = []
+        incref(zero_ptr, events)
+        release(zero_ptr, events)
+        assert events == [], events
+        dest = Dest(a1=zero_ptr, b1=zero_ptr, owner=zero_ptr)
+        got = []
+        new = apply(dest, ("a0", zero_ptr), ("b0", zero_ptr), Singleton(), got.append)
+        assert new is dest.owner
+        assert ("return_no_release",) in got
+        assert not any(ev[0] == "incref" for ev in got), got
+    _assert_raises(TypeError, lambda: incref(1, []))
+    _assert_raises(TypeError, lambda: release(1, []))
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

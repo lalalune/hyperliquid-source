@@ -27,8 +27,8 @@ fn bodies_match_the_target() {
     let (mut accepted, mut refused) = (0, 0);
     let mut wrong = vec![];
     for (permit, body, tag, detail, named) in rows() {
-        let got = SignedBody::decode(&body, permit)
-            .and_then(|b| Ok(b.named().ok_or(BodyError::MessagePack)?.into_owned()));
+        let got =
+            SignedBody::decode(&body, permit).and_then(|b| b.named().ok_or(BodyError::MessagePack));
         let same = match &got {
             Ok(bytes) => tag == 0x1a2 && *bytes == named,
             Err(error) => {

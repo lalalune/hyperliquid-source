@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use action_wire::eip712::ChainSelector;
 use action_wire::user::orders::{Cancel, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce};
-use action_wire::user::{encode_order, ContainerMode, DecodedMultiSig, SignedAction};
+use action_wire::user::{ContainerMode, DecodedMultiSig, SignedAction, SignedBody};
 use bincode_fork::{ByteVec, encode_to_vec, standard};
 use clearinghouse::margin_user_state::MarginTier;
 use exchange::perp_trade_limits::TradeTier;
@@ -2078,7 +2078,13 @@ fn compact_action_bodies_execute_like_their_named_form() {
     let named = OrderAction::Order { orders: orders.to_vec(), grouping: Grouping::Na, builder: None }
         .encode(ContainerMode::Map)
         .unwrap();
-    let compact = encode_order(&orders, Grouping::Na, None).unwrap();
+    let compact = SignedBody::write(&named).unwrap();
+    let mut array = vec![0];
+    array.extend(
+        OrderAction::Order { orders: orders.to_vec(), grouping: Grouping::Na, builder: None }
+            .encode(ContainerMode::Array)
+            .unwrap(),
+    );
     assert_eq!(compact.len(), 1 + 4 + 1 + 21 + 16);
     let time = ((BASE_UNIX_SECS + 1) as u64) * 1_000;
     let record = sign_l1_action_for_bundle(&trader, ChainSelector::Testnet, &named, time, None, false, None);
@@ -2114,7 +2120,7 @@ fn compact_action_bodies_execute_like_their_named_form() {
     packed.extend([0xc4, u8::try_from(compact.len()).unwrap()]);
     packed.extend(&compact);
 
-    for body in [&generic, &compact] {
+    for body in [&generic, &array, &compact] {
         let raw = bundle(body);
         let decoded = decode_signed_action_bundle(&raw, &curve).expect("body form");
         assert_eq!(decoded.actions().collect::<Vec<_>>(), [record]);
@@ -2130,7 +2136,7 @@ fn compact_action_bodies_execute_like_their_named_form() {
     }
 
     let mut states = vec![];
-    for (name, body) in [("named", &generic), ("compact", &compact)] {
+    for (name, body) in [("named", &generic), ("array", &array), ("compact", &compact)] {
         let (batch, _) = cluster.build_qc_chain(cluster.genesis_qc(), vec![vec![bundle(body)]], &[0, 1, 2]);
         let dir = TempDir::new(name);
         let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &dir.0).unwrap();
@@ -2155,6 +2161,7 @@ fn compact_action_bodies_execute_like_their_named_form() {
         ));
     }
     assert_eq!(states[0], states[1]);
+    assert_eq!(states[0], states[2]);
     assert!(
         matches!(&states[1].0[..], [ActionResult::Placed(rows)] if rows.iter().all(Result::is_ok)),
         "{states:?}"

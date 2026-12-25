@@ -19,20 +19,36 @@ use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
-    all_borrow_lend_reserve_states_json, annotation_opt_json, perp_categories_json, perp_concise_annotations_json,
+    all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
+    gossip_priority_auction_status_json, perp_categories_json, perp_concise_annotations_json,
     token_concise_annotations_json, validator_l1_votes_json,
 };
 
+use super::deployed_dexs;
 use crate::info_request::InfoRequest;
+use crate::perp_deploy::Deployment;
 use crate::perp_ledger::PerpLedger;
 use crate::sub_accounts::{ABSTRACTIONS, abstraction};
 
 /// Whether #115 answers `request` with status 500 and the body `null`: a DEX name that
-/// `0x446af70` does not find (Main is the only DEX here, and its name is empty), a custom
+/// `0x446af70` does not find (the name of Main is empty, the others are in `deployment`), a custom
 /// margin table that Main does not have, a coin that `0x297bfa0` (`perpAnnotation`) or the
 /// `activeAssetData` query `0x2b7ca30` does not resolve, or a token without a borrow-lend
 /// reserve (`0x2a40cc0`; no reserve exists here).
-pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedger) -> bool {
+pub(super) fn refused(
+    request: &InfoRequest,
+    chain: ChainName,
+    perps: &PerpLedger,
+    deployment: Option<&Deployment>,
+) -> bool {
+    let dexs = deployed_dexs::names(deployment);
+    let coin_refused = |coin: &str| {
+        let mut snapshot = InfoStateSnapshot::new(chain, 0, 0);
+        snapshot.perp_dexs = [vec![String::new()], dexs.clone()].concat();
+        snapshot.perp_dex_coins = deployed_dexs::coins(deployment);
+        snapshot.perp_universe = super::main_perp_meta_snapshot(perps).universe;
+        perp_coin_refused(&snapshot, coin)
+    };
     match request {
         // Peer admission precedes the path bound (0x29739f3) on both
         // snapshot variants. See RE-012-i11361-pair23-B-api-dispatch.
@@ -43,33 +59,23 @@ pub(super) fn refused(request: &InfoRequest, chain: ChainName, perps: &PerpLedge
         | InfoRequest::PerpsAtOpenInterestCap { dex }
         | InfoRequest::PerpDexLimits { dex }
         | InfoRequest::PerpDexStatus { dex }
-        | InfoRequest::SubAccounts { dex, .. } => dex_name_refused(&[], dex),
+        | InfoRequest::SubAccounts { dex, .. } => dex_name_refused(&dexs, dex),
         // Only the order collector bypasses lookup for ALL_DEXS (0x2b7c502).
         // See research/work-items/RE-012-i11361-dex-refusals.
         InfoRequest::OpenOrders { dex, .. } | InfoRequest::FrontendOpenOrders { dex, .. } => {
-            dex != "ALL_DEXS" && dex_name_refused(&[], dex)
+            dex != "ALL_DEXS" && dex_name_refused(&dexs, dex)
         }
         InfoRequest::MarginTable { dex, id } => {
-            dex_name_refused(&[], dex)
-                || (*id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id))
+            dex_name_refused(&dexs, dex)
+                || dex.is_empty() && (*id >= FIRST_CUSTOM_MARGIN_TABLE_ID && !perps.margin_tables.contains_key(id))
         }
-        InfoRequest::PerpAnnotation { coin } => {
-            let mut snapshot = InfoStateSnapshot::new(chain, 0, 0);
-            snapshot.perp_dexs = vec![String::new()];
-            snapshot.perp_universe = super::main_perp_meta_snapshot(perps).universe;
-            perp_coin_refused(&snapshot, coin)
-        }
+        InfoRequest::PerpAnnotation { coin } => coin_refused(coin),
         // Arm 12 splits `dex:coin`, looks the DEX up and resolves the coin
         // (`0x2b7ca30`, coin lookup `0x421a8b0` as in `perpAnnotation`), so an
         // unknown or over-long coin reaches the same error join: 500 `null`,
         // not an error object. With no markets loaded the arm stays on the
         // state-not-loaded reply, as before.
-        InfoRequest::ActiveAssetData { coin, .. } if !perps.markets.is_empty() => {
-            let mut snapshot = InfoStateSnapshot::new(chain, 0, 0);
-            snapshot.perp_dexs = vec![String::new()];
-            snapshot.perp_universe = super::main_perp_meta_snapshot(perps).universe;
-            perp_coin_refused(&snapshot, coin)
-        }
+        InfoRequest::ActiveAssetData { coin, .. } if !perps.markets.is_empty() => coin_refused(coin),
         InfoRequest::BorrowLendReserveState { .. } => true,
         _ => false,
     }
@@ -98,6 +104,12 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         InfoRequest::BorrowLendUserState { .. } => {
             BorrowLendUserStateSnapshot { health: Some(BorrowLendHealth::Healthy), ..Default::default() }.to_json()
         }
+        // `0x2a57250` -> `0x2f003b0`. Only VoteGlobalAction (`0x28cd7a0`, `0x538cd30`, `0x5397b50`)
+        // writes Exchange +0x38e0 / +0x4450. See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::GossipPriorityAuctionStatus => gossip_priority_auction_status_json(None),
+        // `0x2a37270` -> `0x2efbad0`. Only ValidatorL1VoteAction::ModifyAqav2 (`0x55c1110`,
+        // `0x55c1580`) inserts into Exchange +0x398. See RE-012-i11361-oi-cap-and-auction-replies.
+        InfoRequest::Aqav2InterestHistory { .. } => aqav2_interest_history_json(None),
         _ => return None,
     })
 }

@@ -12,7 +12,13 @@ is unknown and is not modelled.
 """
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 PACKED_SENTINEL = 0x100000001
+
+
+def _is_null_qword(value):
+    # 0x5d5613c / 0x5d56161 / 0x5d561d4 / 0x5fe7256: test %rax,%rax; je.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 DERIVED_TABLE = 0x64D08A8
 MIDDLE_TABLE = 0x64CF200
 OUTER_TABLE = 0x64C9830
@@ -54,7 +60,7 @@ def _validate_ref(ref, allow_new_object=False):
 
 
 def _validate_optional_ref(ref, allow_new_object=False):
-    return None if ref is None else _validate_ref(ref, allow_new_object)
+    return None if _is_null_qword(ref) else _validate_ref(ref, allow_new_object)
 
 
 def _validate_events(events):
@@ -73,7 +79,7 @@ def _validate_pair(pair):
 
 def incref(ref, events):
     _validate_events(events)
-    if ref is not None:
+    if not _is_null_qword(ref):
         name = _validate_ref(ref)
         # addl $0x1,0x8(%rax) at 0x5d56151, 0x5d56176 and 0x5d561e5
         # (and the lock addl arms): the count is a wrapping dword.
@@ -84,7 +90,7 @@ def incref(ref, events):
 def release(ref, events):
     """Shared release helper 0x5d350c0, simplified: decrement, destroy at zero."""
     _validate_events(events)
-    if ref is None:
+    if _is_null_qword(ref):
         return
     name = _validate_ref(ref, allow_new_object=True)
     if ref.owners == 0:
@@ -217,7 +223,7 @@ def apply(dest, src_a, src_b, singleton, emit):
     old_owner = dest.owner
     dest.view = new.sub
     dest.owner = new
-    if old_owner is not None:
+    if not _is_null_qword(old_owner):
         release(old_owner, events)
     else:
         events.append(("return_no_release",))
