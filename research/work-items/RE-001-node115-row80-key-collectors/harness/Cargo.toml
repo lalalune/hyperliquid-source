@@ -1,0 +1,12 @@
+[workspace]
+members = ["base_stub", "main_stub"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[profile.release.package.main_stub]
+codegen-units = 4
