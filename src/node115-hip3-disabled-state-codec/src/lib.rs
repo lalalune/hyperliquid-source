@@ -941,3 +941,17 @@ const POWERS: [f64; 309] = [
     1e293, 1e294, 1e295, 1e296, 1e297, 1e298, 1e299, 1e300, 1e301, 1e302, 1e303, 1e304, 1e305,
     1e306, 1e307, 1e308,
 ];
+
+impl UnitDiagnostic {
+    /// Unpositioned invalid-type text for complete boolean and container
+    /// diagnostics. Value syntax errors and unfinished parses have no such text.
+    pub fn invalid_type_message(&self) -> Option<&'static str> {
+        match self {
+            Self::Boolean(true) => Some("invalid type: boolean `true`, expected unit"),
+            Self::Boolean(false) => Some("invalid type: boolean `false`, expected unit"),
+            Self::Sequence => Some("invalid type: sequence, expected unit"),
+            Self::Map => Some("invalid type: map, expected unit"),
+            Self::ExpectedValue | Self::NumberStart { .. } | Self::StringStart => None,
+        }
+    }
+}
