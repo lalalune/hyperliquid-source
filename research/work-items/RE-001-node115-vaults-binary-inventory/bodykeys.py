@@ -36,7 +36,7 @@ def written(b, a):
     """Strings of the body that can be keys: one letter stored as a byte (MessagePack 0xa1 before it), and .rodata text passed by address with a
     length loaded within four instructions."""
     from capstone import x86 as X
-    code, out, short = decode(b, a), set(), False
+    code, out, pending = decode(b, a), set(), 0
 
     def size(i):
         if i.id == X.X86_INS_MOV and i.operands[0].type != X.X86_OP_REG or i.id not in (X.X86_INS_MOV, X.X86_INS_PUSH):
@@ -46,9 +46,11 @@ def written(b, a):
         if i.id == X.X86_INS_MOV and i.operands[0].type == X.X86_OP_MEM and i.operands[0].size == 1 and i.operands[1].type == X.X86_OP_IMM:
             c = i.operands[1].imm & 255
             if c == 0xa1:
-                short = True
-            elif short and LETTER.fullmatch(bytes([c])):
-                out.add(chr(c))
+                pending += 1
+            elif pending:
+                if LETTER.fullmatch(bytes([c])):
+                    out.add(chr(c))
+                pending -= 1
         if i.id == X.X86_INS_LEA and i.operands[1].mem.base == X.X86_REG_RIP:
             to = i.address + i.size + i.operands[1].mem.disp
             for j in code[max(0, k - 4):k + 5]:

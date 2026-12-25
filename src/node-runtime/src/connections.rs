@@ -21,7 +21,7 @@ pub use replay::{ReplayConnections, ReplayEncodeError, ReplaySchedule};
 pub use snapshot::{CachedGossipState, EvmKvsSource, GossipNext, GossipSession, GossipSnapshot};
 pub use startup::{
     AdmittedState, GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum,
-    StateVote,
+    StateVote, TryGossipStateRestore,
 };
 
 use core::fmt;

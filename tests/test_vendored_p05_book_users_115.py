@@ -1,9 +1,13 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
-PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-002-node115-vendored-p05-book-users"
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import unfilled  # noqa: E402
+PACKET = ROOT / "research/work-items/RE-002-node115-vendored-p05-book-users"
 
 
 def load(name, path):
@@ -52,7 +56,9 @@ class BookUserRowTests(unittest.TestCase):
     def test_shard_label(self):
         reg = load("p05_book_users_register", PACKET / "register.py")
         saved = reg.registered()
-        self.assertEqual(reg.SHARD.read_text(), json.dumps(saved, indent=1) + "\n")
+        live = json.loads(reg.SHARD.read_text())
+        live["windows"] = [unfilled(w) for w in live["windows"]]
+        self.assertEqual(live, saved)
         self.assertEqual([w["prior_candidate"] for w in saved["windows"]], reg.windows()["windows"])
         for w in saved["windows"]:
             self.assertEqual(w["component"], "orderbook")

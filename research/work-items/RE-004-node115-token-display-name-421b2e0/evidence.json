@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-token-display-name-421b2e0",
+  "issue": 3908,
+  "component": "assets",
+  "claim_status": "static-witness-and-compiled-comparison-with-documented-cold-tail-transposition",
+  "relocation_qualified": false,
+  "registered_in_byte_windows": false,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032,
+    "va_start": "0x421b2e0",
+    "va_end": "0x421b42b",
+    "bytes": 331,
+    "fde_index": 75798,
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "body_sha256": "c80e27f407762689d66de24f4964818a4014e2869a903a1b7edd8d1d0124dc41",
+    "got_slot": "0x64e5050",
+    "got_caller_count": 61,
+    "got_callers_sample": [
+      "0x2348591",
+      "0x234886c",
+      "0x2421263",
+      "0x26677ac",
+      "0x28b526a",
+      "0x2a80a72",
+      "0x2a89e6c",
+      "0x2a921d9",
+      "0x2be5847",
+      "0x2bfbc31",
+      "0x2bfc03b",
+      "0x2bfc319",
+      "0x2bfcf3f",
+      "0x2bfe99e",
+      "0x2c0287f"
+    ]
+  },
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "profile": "opt-level=3, overflow-checks=true, lto=thin, hl_assets_tokdisp_l1 codegen-units=256, tikv-jemallocator=0.6.0",
+    "symbol": "_ZN20hl_assets_tokdisp_l126token_display_name_421b2e017hb01e9a7210f06154E",
+    "bytes": 331,
+    "body_bin_sha256": "649d36d309345f6c6464e7a1ddf4dd61f80942b7bc46482f7c53057ef66e80bb",
+    "relocations": [
+      {
+        "offset": 34,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 98,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 110,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 124,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 202,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 221,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 291,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 297,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 311,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 327,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 331,
+    "raw_equal_bytes": 270,
+    "relocation_bytes": 44,
+    "non_relocation_bytes": 287,
+    "equal_non_relocation_bytes": 270,
+    "relocation_qualified": false,
+    "non_relocation_difference_offsets": [
+      61,
+      144,
+      277,
+      278,
+      279,
+      280,
+      281,
+      282,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      289,
+      290,
+      296
+    ],
+    "residual_explanation": "All 73 instructions, registers, stack frame (sub rsp,0x28), and 11 relocation slots match; the only residual is the transposition of two cold blocks at +0x114..+0x12d (target: unwrap_failed 13 B then mul-overflow 12 B; rebuild: mul-overflow 12 B then unwrap_failed 13 B) and the corresponding 1-byte jump displacements at +0x03d (jo) and +0x090 (jae)."
+  },
+  "external_witnesses": [
+    {
+      "offset": 34,
+      "kind": "GOT",
+      "slot": "0x64e5a60",
+      "target": "0x3c087b0",
+      "role": "outcome_of_token"
+    },
+    {
+      "offset": 98,
+      "kind": "GOT",
+      "slot": "0x64df6c8",
+      "target": "0x1689420",
+      "role": "core::fmt::num::Display::fmt(u64)"
+    },
+    {
+      "offset": 110,
+      "kind": "RODATA",
+      "slot": "0x430b45",
+      "target": "012bc000",
+      "role": "format!('+{idx}') template"
+    },
+    {
+      "offset": 124,
+      "kind": "GOT",
+      "slot": "0x64df6e8",
+      "target": "0x141e3a0",
+      "role": "alloc::fmt::format::format_inner"
+    },
+    {
+      "offset": 179,
+      "kind": "GOT",
+      "slot": "0x64df480",
+      "target": "0x6355830",
+      "role": "_rjem_malloc(name.len)"
+    },
+    {
+      "offset": 221,
+      "kind": "GOT",
+      "slot": "0x64df480",
+      "target": "0x6355830",
+      "role": "_rjem_malloc(4)"
+    },
+    {
+      "offset": 202,
+      "kind": "DYNSYM",
+      "slot": "0x64df508",
+      "target": "memcpy",
+      "role": "libc memcpy"
+    },
+    {
+      "offset": 279,
+      "kind": "LOCATION",
+      "slot": "0x64768d8",
+      "target": "l1/src/spot_meta.rs:119:33",
+      "role": "Option::unwrap panic location"
+    },
+    {
+      "offset": 285,
+      "kind": "GOT",
+      "slot": "0x64df830",
+      "target": "0x1680c10",
+      "role": "core::option::unwrap_failed"
+    },
+    {
+      "offset": 311,
+      "kind": "GOT",
+      "slot": "0x64df498",
+      "target": "0x141e264",
+      "role": "handle_error(name.len)"
+    },
+    {
+      "offset": 327,
+      "kind": "GOT",
+      "slot": "0x64df498",
+      "target": "0x141e264",
+      "role": "handle_error(4)"
+    }
+  ]
+}

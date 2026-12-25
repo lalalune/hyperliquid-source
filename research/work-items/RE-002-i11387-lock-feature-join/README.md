@@ -41,14 +41,14 @@ only bounds here before. All of their 42 features on and 7 off agree with the pr
 No requirement contradicts the version table. One row can shrink: const-oid is 0.9.2 to 0.9.6, because der 0.7
 needs `^0.9.2`. The table is not changed for it here.
 
-## Result 2: the 95 third-party packages of the lock (`join.json`, `lock_packages`)
+## Result 2: the 97 third-party packages of the lock (`join.json`, `lock_packages`)
 
 | Verdict | Packages |
 | --- | ---: |
-| `agrees`: the one release #115 can have | 36 |
+| `agrees`: the one release #115 can have | 38 |
 | `compatible`: in the range that #115 allows | 5 |
-| `must_change`: linked, another release is proven | 15 |
-| `unknown`: linked, no evidence names a release | 8 |
+| `must_change`: linked, another release is proven | 13 |
+| `unknown`: linked, no evidence names a release | 10 |
 | `agrees_host`, build time only | 5 |
 | `must_change_host`, build time only | 10 |
 | `unknown_host`, build time only | 16 |
@@ -63,7 +63,6 @@ needs `^0.9.2`. The table is not changed for it here.
 | log | 0.4.35 | 0.4.22 |
 | memchr | 2.8.2 | 2.7.4 |
 | mio | 1.2.5 | 1.2.2 |
-| openssl, openssl-sys | 0.10.73, 0.9.109 | 0.10.72, 0.9.107 |
 | pin-project-lite | 0.2.19 | 0.2.14 |
 | pin-utils | 0.1.1 | 0.1.0 |
 | serde_json | 1.0.152 | 1.0.151 |
@@ -80,9 +79,7 @@ package of the lock is built for Linux x86-64, and none of the 16 `unknown_host`
 
 Unknown (linked): cpufeatures 0.3.1 (#115 has 0.2.x), libz-sys, lz4-sys, rustc-hash 2.1.1, snap, strum, zerocopy, zstd-sys. Some come from first-party code, which this method cannot see.
 
-Of the twelve conflicts that `check_lock.py` reports, seven are must-change entries (const-hex, memchr, mio, openssl,
-openssl-sys, serde_json, socket2). The other five are not wrong pins: #115 has a further release of a crate
-that the lock holds once (secp256k1 0.30 and 0.31, secp256k1-sys 0.11, socket2 0.4.10 and 0.5.7).
+Of the ten conflicts that `check_lock.py` reports (after aligning `openssl 0.10.72` and `openssl-sys 0.9.107`), five are must-change entries (const-hex, memchr, mio, serde_json, socket2). The other five are not wrong pins: #115 has a further release of a crate that the lock holds once (secp256k1 0.30 and 0.31, secp256k1-sys 0.11, socket2 0.4.10 and 0.5.7).
 
 95 table rows are absent from the lock. For 67 a known crate of #115 needs them (`needed_by`). For 28 none
 does, so first-party code or a crate that is not in the table must bring them (sorted in `RE-002-i11387-missing-row-parents`).

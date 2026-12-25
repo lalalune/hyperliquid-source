@@ -23,7 +23,15 @@
     "research/work-items/RE-008-node115-c3926-expiry-entry/records.json": "2dddff96cd8cd4d9448aa69e83036d4aff2bef5b55b630178af8dbcc4c2ea3ec",
     "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex": "9e7063b07590135e5bc5050401d9a0034539366658551bc4a258d5841193afb4",
     "research/work-items/RE-008-node115-c3926-try-vote/records.json": "4cd190842aff2a4dd7883e04966a4e43d5e1eccc84bea35f89095d35072b2be0",
-    "research/work-items/RE-008-node115-c3926-try-vote/rebuilt.hex": "801e4a1d29ac82677e542b1038d00ea4bcf20b7c9d0e3bc357542046a435e67a"
+    "research/work-items/RE-008-node115-c3926-try-vote/rebuilt.hex": "801e4a1d29ac82677e542b1038d00ea4bcf20b7c9d0e3bc357542046a435e67a",
+    "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json": "2d364d99bfd19f172cc9c5cbbfcc86cd055b037933dbc276e02341ea47a6c07d",
+    "research/work-items/RE-008-node115-c3926-external-tx-workers/rebuilt.hex": "43d5dbf8f4d0f3383b1d5d7ae9d9b1b5d11697a879713cc5de6b0ebc449b0c95",
+    "research/work-items/RE-008-node115-c3926-config-constructor/records.json": "d367308ae8b63a6f6a1da5915e2cd38dacd0c8ae92841bab990380f4ede2f7aa",
+    "research/work-items/RE-008-node115-c3926-config-constructor/rebuilt.hex": "eb4f62533837f88d1a60397739fa31e375314c9111383b1092d07bea973be470",
+    "research/work-items/RE-008-node115-c3926-json-shortening/records.json": "489b339a820b8cafccf6fbe6b1288ce7d482a6e8864318cd3cec1ae18f7cf0e4",
+    "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex": "c7d061a80a0eaef6897464093974e877482c25b27911698823a7c383033dc1b2",
+    "research/work-items/RE-008-node115-c3926-epoch-signers/records.json": "3322ce7f61d07b98f898af9e2f3bcba34a1b0502a73aa0f6386d6b032b7b77e4",
+    "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex": "d3c41d7045c8e6d28b3d9549b5860498a81472cd03e93b807419c1680dfe28da"
   },
   "schema_version": 1,
   "windows": [
@@ -555,6 +563,168 @@
         "target": "node115",
         "target_body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0"
       }
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 94884736,
+      "evidence": "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json",
+      "id": "node115-c3926-external-tx-workers-5a7c7d0",
+      "label": "Consensus: start of the external-transaction workers (0x5a7c7d0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-external-tx-workers/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "4d3dbc8173ff6281a82ff0db6b9ac8b9f3c440af75b5deeefb979d148d54533f",
+        "encoding": "hex",
+        "length": 2992,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-external-tx-workers/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 94881744,
+      "target": "node115",
+      "target_body_sha256": "c749500280c83e8594cc4cfa1faae539d0823b84be6c3604a7032c61e620a360"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 38505087,
+      "evidence": "research/work-items/RE-008-node115-c3926-config-constructor/records.json",
+      "id": "node115-c3926-config-constructor-24b7920",
+      "label": "Consensus: configuration constructor (0x24b7920)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-config-constructor/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "42c1e6c6e7536bae46d7a201323655ab98ce8cd28c4202546f7a8f9e12215cd8",
+        "encoding": "hex",
+        "length": 4447,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-config-constructor/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 38500640,
+      "target": "node115",
+      "target_body_sha256": "89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 82608100,
+      "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+      "id": "node115-c3926-json-shorten-4ec7b10",
+      "label": "Consensus: shortening of a logged JSON value (0x4ec7b10)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "268ae256363f9449659fb1ffdbd37264ad786bd6191ff08b6921228d2d135e5c",
+        "encoding": "hex",
+        "length": 1236,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 82606864,
+      "target": "node115",
+      "target_body_sha256": "80c34f610189ad7c18bb0fc80e36c11353c7f0cd7a28f8b42a787defa7602ccc"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 88332964,
+      "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+      "id": "node115-c3926-json-object-loop-543d7a0",
+      "label": "Consensus: loop that rebuilds a logged JSON object (0x543d7a0)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "c2c577a1f9ea9b371026a5be8447e2949503ab5a59940615b70457c812a7cac5",
+        "encoding": "hex",
+        "length": 772,
+        "offset": 1236,
+        "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 88332192,
+      "target": "node115",
+      "target_body_sha256": "803db9dc0e7f0222a034c21e95467317399d5348138b0ca366555c6c367491bd"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 93724733,
+      "evidence": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+      "id": "node115-c3926-json-array-5961e40",
+      "label": "Consensus: logged JSON array shortened in place (0x5961e40)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-json-shortening/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "40e26d1cc0056db0c13e4a09a58f08d6c7aa7784dc56f5c5d5b24c542c6a6cea",
+        "encoding": "hex",
+        "length": 509,
+        "offset": 2008,
+        "path": "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 93724224,
+      "target": "node115",
+      "target_body_sha256": "5960e8c481702f86e115f41871104c397b852820d491973fa0d6f097a913db11"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 81787746,
+      "evidence": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
+      "id": "node115-c3926-epoch-signers-4dff980",
+      "label": "Consensus: weights and signers of one epoch for the execution state (0x4dff980)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "d769285957828ccd832bb4f7279f1483ac52a9ca7e84c1895412bdef7d752ee9",
+        "encoding": "hex",
+        "length": 482,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 81787264,
+      "target": "node115",
+      "target_body_sha256": "2b2be4ce18f751c37bbb8cf77d58070fb30c6d3be357787ee0a0d082530b02dc"
     }
   ]
 }

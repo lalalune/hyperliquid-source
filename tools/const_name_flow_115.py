@@ -253,9 +253,9 @@ def decode(read, va):
         w = 1 if byte & 7 == 4 else width
         value = immediate(1 if w == 1 else 2 if w == 2 else 4)
         return finish(GROUP1[byte >> 3], ("r", RAX), ("i", value), w)
-    if byte == 0x63 and wide:
+    if byte == 0x63:
         reg, rm = modrm()
-        return finish("movsxd", ("r", reg), rm, 8)
+        return finish("movsxd", ("r", reg), rm, width)
     if 0x70 <= byte <= 0x7F:
         if opsize and not wide:
             raise EvidenceError("66h jcc rel8 at %#x" % va)
@@ -286,6 +286,8 @@ def decode(read, va):
         return finish("nop")
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte in (0xF5, 0xF8, 0xF9):
+        return finish({0xF5: "cmc", 0xF8: "clc", 0xF9: "stc"}[byte], w=1)
     if byte == 0x99:
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
     if byte == 0xA8:
@@ -410,6 +412,11 @@ def decode(read, va):
                 raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrlw", 4: "psraw", 6: "psllw"}[reg & 7], rm, ("i", value), 16)
+        if two == 0x17 and last not in (0xF2, 0xF3):
+            reg, rm = modrm(True)
+            if rm[0] == "x":
+                raise EvidenceError("movhps register operand at %#x" % va)
+            return finish("movhpsout", rm, ("x", reg), 8)
         if two in (0x10, 0x11) and last == 0xF2:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -471,6 +478,12 @@ def decode(read, va):
         if two == 0x2A and last == 0xF2:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
+        if two == 0xC4 and last == 0x66:
+            reg, rm = modrm(True)
+            value = immediate(1) & 7
+            if rm[0] == "x":
+                rm = ("r", rm[1])
+            return finish("pinsrw", ("x", reg), rm, 16, target=value)
         if two == 0x2E and last == 0x66:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -939,6 +952,8 @@ class Machine:
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
             self.regs[RAX] = (self.regs[RAX] & MASK[2]) | (MASK[4] ^ MASK[2] if self.regs[RAX] & SIGN[2] else 0)
+        elif op in ("clc", "stc", "cmc"):
+            self.cf = (not self.cf) if op == "cmc" else op == "stc"
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "cwd":
@@ -1001,8 +1016,11 @@ class Machine:
         elif op == "ud2":
             raise Panicked("ud2 at %#x" % row.va)
         elif op == "movsxd":
-            value = self.get(row.b, 4)
-            self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            if width == 8:
+                value = self.get(row.b, 4)
+                self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
+            else:
+                self.put(row.a, width, self.get(row.b, width))
         else:
             self.step_vector(row, op)
         return row.next
@@ -1100,6 +1118,11 @@ class Machine:
                     lane = 0 if row.b[1] > 15 else (lane << row.b[1] & 0xFFFF if op == "psllw" else lane >> row.b[1])
                 lanes |= lane << shift
             self.xmm[row.a[1]] = lanes
+        elif op == "pinsrw":
+            shift = 16 * (row.target & 7)
+            self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
+        elif op == "movhpsout":
+            self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 

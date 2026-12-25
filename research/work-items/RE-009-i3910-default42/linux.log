@@ -1,0 +1,27 @@
+Fri Dec 25 03:33:06 PM UTC 2026
+6c8e49ef0dc774a5656a14251c907e4bd627f446
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+PASS 00/cc four withheld extents 813 bytes 30 fields 40b0f6f89823443b58b94dab6bba84b129b548f21c31ccaeeb596b42d26b9ac8
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two fills 40b0f6f89823443b58b94dab6bba84b129b548f21c31ccaeeb596b42d26b9ac8
+0x4350040 ET_REL, prior, new, fields, prior masks 487 487 547 16 16
+0x4350673 ET_REL, prior, new, fields, prior masks 61 69 73 3 1
+0x43543a0 ET_REL, prior, new, fields, prior masks 14 16 18 1 1
+0x4357b90 ET_REL, prior, new, fields, prior masks 135 159 175 10 10
+verified 813 bytes, 4 frames, 813 code flips, 960 field bits, 24 witness changes and 4 forbidden reads
+568072d8cdcccee126417669c498f99dbd90eda6b35981bec8dbf188bf152d83  work/receipt/default42/replacements.json
+Build from the fixed offline inputs
+    Finished `release` profile [optimized] target(s) in 27.47s
+1e8c2bdea73f1a9dd0529605a39a0f1e1f5c712f7d420523dad60933f8ffe2b0  <tree>/work/receipt/default42/rebuild/release/revm_bytecode_default_probe
+538da447ab3ba64ed64ec75196aab5750a63b8e7cdd50592d6c7cd72f30e7d80  work/receipt/default42/rebuild/release/deps/revm_bytecode_default_probe-52ddbfd825450373.uses-1d8609888bcd0c01.uses.2784f1ac5cdf37fd-cgu.0.rcgu.o.rcgu.o
+538da447ab3ba64ed64ec75196aab5750a63b8e7cdd50592d6c7cd72f30e7d80  research/work-items/RE-009-i3910-default34/compiler.bin
+Traceback (most recent call last):
+  File "<tree>/research/work-items/RE-009-i3910-default34/verify.py", line 181, in <module>
+    main()
+  File "<tree>/research/work-items/RE-009-i3910-default34/verify.py", line 147, in main
+    compare_native(args.build)
+  File "<tree>/research/work-items/RE-009-i3910-default34/compiler.py", line 161, in compare_native
+    require(dump(capture(raw)) == (HERE / "link.json").read_bytes(), "linked evidence drift")
+  File "<tree>/tools/unwind_compare_115.py", line 49, in require
+    raise ValueError(message)
+ValueError: linked evidence drift

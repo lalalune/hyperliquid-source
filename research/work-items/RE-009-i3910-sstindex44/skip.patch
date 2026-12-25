@@ -1,0 +1,37 @@
+--- reference.cc
++++ reference.cc
+@@ -166,6 +166,7 @@
+   check(iter->status());
+   require(handles.size() == props->num_data_blocks, "index count");
+ 
++  constexpr bool skip_filters = true;
+   unsigned hits = 0, skipped = 0, multiple = 0, q = 0;
+   for (const auto& key : queries) {
+     SequenceNumber snapshot = q++ % 2 ? 0 : kMaxSequenceNumber;
+@@ -175,7 +176,7 @@
+     string off = "-", size = "-";
+     if (iter->Valid()) {
+       auto v = iter->value();
+-      if (!v.first_internal_key.empty() &&
++      if (!skip_filters && !v.first_internal_key.empty() &&
+           BytewiseComparator()->Compare(key, ExtractUserKey(v.first_internal_key)) < 0) {
+         ++skipped;
+       } else {
+@@ -191,7 +192,7 @@
+     ro.fill_cache = false;
+     ro.verify_checksums = true;
+     observer->reads.clear();
+-    check(tr->Get(ro, lookup.internal_key(), &ctx, nullptr, false));
++    check(tr->Get(ro, lookup.internal_key(), &ctx, nullptr, skip_filters));
+     if (rows.count(key)) {
+       require(ctx.State() == GetContext::kFound && value.ToString() == rows.at(key),
+               id + " data hit " + hex(key));
+@@ -214,7 +215,7 @@
+             << off << " " << size << " " << hex(value) << " "
+             << (reads.empty() ? "-" : reads) << '\n';
+   }
+-  require(!first || skipped > 0, "first key skip");
++  require(skipped == 0, "first key skip");
+   std::cout << id << " v=" << version << " checksum=" << checksum << " session=" << session
+             << " host=" << opts.db_host_id << " block=" << table.block_size
+             << " restart=" << table.index_block_restart_interval

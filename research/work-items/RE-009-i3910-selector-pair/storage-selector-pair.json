@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-l4-selector-22b6070",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36397168,
+      "end": 36397589,
+      "label": "L4 snapshot key selector and collection into 208-byte entries",
+      "source_kind": "Independent Rust 1.95.0 snapshot conversion and ownership model",
+      "boundary_basis": "Whole #115 FDE and Rust STT_FUNC, .rela.text operands, CFI and LSDA",
+      "target_body_sha256": "62f10afa578c2c1341a8072868a89e585d3262ffe5bbde0c749e74ac0c84013b",
+      "evidence": "research/work-items/RE-009-i3910-selector-pair/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-selector-pair/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 421,
+        "body_sha256": "ec44835c4046952f6d39819356bbe556c3b325786a33b100cc0376f7501bc0d8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-selector-pair/records.json",
+        "pointer": [
+          "builds",
+          "wide",
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-api-l4-selector-22b6220",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36397600,
+      "end": 36398209,
+      "label": "L4 snapshot key selector and collection into 200-byte entries",
+      "source_kind": "Independent Rust 1.95.0 snapshot conversion and ownership model",
+      "boundary_basis": "Whole #115 FDE and Rust STT_FUNC, .rela.text operands, CFI and LSDA",
+      "target_body_sha256": "7cc090661776dbdb9e89660eff4629e708aefb0fbd41aeb2aa45dda6a59ee737",
+      "evidence": "research/work-items/RE-009-i3910-selector-pair/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-selector-pair/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 421,
+        "length": 609,
+        "body_sha256": "1dd7fc6fd06fa4449a81768afa9179efac01fb1c9ef108d7edf6a48c55e8a9f7"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-selector-pair/records.json",
+        "pointer": [
+          "builds",
+          "narrow",
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

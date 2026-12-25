@@ -19,7 +19,7 @@
     "missing_in_progress": [],
     "extra_in_progress": [],
     "missing_evidence_files": [],
-    "null_total_function_windows_count": 5,
+    "null_total_function_windows_count": 4,
     "invalid_identity_gates_without_denominator": [],
     "per_component": {
       "foundation": {
@@ -53,7 +53,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 28,
-        "total_function_windows": 135
+        "total_function_windows": 145
       },
       "transport": {
         "gates": {
@@ -63,8 +63,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 26,
-        "total_function_windows": 241
+        "evidence_count": 39,
+        "total_function_windows": 238
       },
       "consensus": {
         "gates": {
@@ -75,7 +75,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 23,
-        "total_function_windows": 795
+        "total_function_windows": 816
       },
       "node-runtime": {
         "gates": {
@@ -86,7 +86,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 26,
-        "total_function_windows": 891
+        "total_function_windows": 889
       },
       "abci": {
         "gates": {
@@ -97,7 +97,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 25,
-        "total_function_windows": 2387
+        "total_function_windows": 2410
       },
       "action-wire": {
         "gates": {
@@ -107,8 +107,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 35,
-        "total_function_windows": 4610
+        "evidence_count": 37,
+        "total_function_windows": 5919
       },
       "action-dispatch": {
         "gates": {
@@ -119,7 +119,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 20,
-        "total_function_windows": 778
+        "total_function_windows": 763
       },
       "exchange": {
         "gates": {
@@ -140,8 +140,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 16,
-        "total_function_windows": null
+        "evidence_count": 18,
+        "total_function_windows": 1807
       },
       "risk": {
         "gates": {
@@ -173,8 +173,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 35,
-        "total_function_windows": 421
+        "evidence_count": 38,
+        "total_function_windows": 488
       },
       "vaults": {
         "gates": {
@@ -184,8 +184,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 29,
-        "total_function_windows": 224
+        "evidence_count": 32,
+        "total_function_windows": 235
       },
       "bridge": {
         "gates": {
@@ -195,8 +195,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 42,
-        "total_function_windows": 340
+        "evidence_count": 53,
+        "total_function_windows": 424
       },
       "evm": {
         "gates": {
@@ -207,7 +207,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 21,
-        "total_function_windows": 646
+        "total_function_windows": 648
       },
       "staking": {
         "gates": {
@@ -217,8 +217,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 24,
-        "total_function_windows": 700
+        "evidence_count": 28,
+        "total_function_windows": 734
       },
       "dex-registry": {
         "gates": {
@@ -228,8 +228,8 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 31,
-        "total_function_windows": 588
+        "evidence_count": 34,
+        "total_function_windows": 622
       },
       "l1-shared": {
         "gates": {
@@ -251,7 +251,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 18,
-        "total_function_windows": 727
+        "total_function_windows": 736
       },
       "evm-rpc": {
         "gates": {
@@ -262,7 +262,7 @@
         },
         "passed_gates": 3,
         "evidence_count": 25,
-        "total_function_windows": 200
+        "total_function_windows": 194
       },
       "constants": {
         "gates": {
@@ -272,8 +272,8 @@
           "identity": true
         },
         "passed_gates": 4,
-        "evidence_count": 58,
-        "total_function_windows": 44
+        "evidence_count": 61,
+        "total_function_windows": 58
       }
     }
   },
@@ -286,7 +286,7 @@
       {
         "crate": "src/hl-node",
         "has_lock": true,
-        "packages": 442,
+        "packages": 445,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -314,7 +314,7 @@
       {
         "crate": "src/node115-db",
         "has_lock": true,
-        "packages": 15,
+        "packages": 16,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -328,7 +328,7 @@
       {
         "crate": "src/node-runtime",
         "has_lock": true,
-        "packages": 132,
+        "packages": 133,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -349,7 +349,7 @@
       {
         "crate": "src/node115-abci",
         "has_lock": true,
-        "packages": 29,
+        "packages": 30,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -419,7 +419,7 @@
       {
         "crate": "src/dex-registry",
         "has_lock": true,
-        "packages": 4,
+        "packages": 5,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -440,14 +440,14 @@
       {
         "crate": "src/evm",
         "has_lock": true,
-        "packages": 9,
+        "packages": 10,
         "external_sources": 0,
         "external_package_names": []
       },
       {
         "crate": "src/evm-rpc",
         "has_lock": true,
-        "packages": 20,
+        "packages": 21,
         "external_sources": 0,
         "external_package_names": []
       },
@@ -475,9 +475,9 @@
     ]
   },
   "all_top_level_src_locks": {
-    "top_level_cargo_crates": 400,
-    "with_lockfile": 400,
-    "zero_external_sources": 400,
+    "top_level_cargo_crates": 404,
+    "with_lockfile": 404,
+    "zero_external_sources": 404,
     "without_lockfile_count": 0,
     "without_lockfile": [],
     "with_external_sources_count": 0,
@@ -589,6 +589,9 @@
     "node115-command-construction/cstring",
     "node115-consensus",
     "node115-consensus-batch-floor",
+    "node115-consensus-mempool-prune",
+    "node115-consensus-mempool-prune/b",
+    "node115-consensus-mempool-prune/l",
     "node115-consensus-timer-conversion",
     "node115-context-encoder",
     "node115-cpu-quota",
@@ -603,9 +606,17 @@
     "node115-decimal96-normalize",
     "node115-dex-registry-book-refresh",
     "node115-dex-registry-book-refresh/b",
+    "node115-dex-registry-l1map-filter-keys",
+    "node115-dex-registry-l1map-filter-keys/b",
+    "node115-dex-registry-l1map-filter-keys/l",
     "node115-dex-registry-l1map-keys",
     "node115-dex-registry-l1map-keys/b",
     "node115-dex-registry-l1map-keys/l",
+    "node115-dex-registry-l1map-option-keys",
+    "node115-dex-registry-l1map-option-keys/b",
+    "node115-dex-registry-l1map-option-keys/l",
+    "node115-dex-registry-user-switch",
+    "node115-dex-registry-user-switch/base",
     "node115-digest-reference-handoff",
     "node115-digest-reference-handoff/quorum-line",
     "node115-digest-support-gate",
@@ -774,6 +785,7 @@
     "node115-position-transition",
     "node115-post-broadcast-targets",
     "node115-price-core",
+    "node115-price-core/timed",
     "node115-price-list-retain",
     "node115-priority-three",
     "node115-priority-three/book-ring-append",
@@ -861,6 +873,7 @@
     "node115-risk-outcome-pairs",
     "node115-risk-outcome-rmp",
     "node115-risk-position-readers",
+    "node115-risk-position-readers/connected",
     "node115-risk-position-readers/opaque",
     "node115-risk-question-add",
     "node115-risk-question-entry",
@@ -1096,6 +1109,7 @@
     "node115-command-construction/cstring",
     "node115-consensus",
     "node115-consensus-batch-floor",
+    "node115-consensus-mempool-prune",
     "node115-consensus-timer-conversion",
     "node115-context-encoder",
     "node115-cpu-quota",
@@ -1109,7 +1123,10 @@
     "node115-decimal96-conversion",
     "node115-decimal96-normalize",
     "node115-dex-registry-book-refresh",
+    "node115-dex-registry-l1map-filter-keys",
     "node115-dex-registry-l1map-keys",
+    "node115-dex-registry-l1map-option-keys",
+    "node115-dex-registry-user-switch",
     "node115-digest-reference-handoff",
     "node115-digest-reference-handoff/quorum-line",
     "node115-digest-support-gate",
@@ -1271,6 +1288,7 @@
     "node115-position-transition",
     "node115-post-broadcast-targets",
     "node115-price-core",
+    "node115-price-core/timed",
     "node115-price-list-retain",
     "node115-priority-three",
     "node115-priority-three/book-ring-append",
@@ -1338,6 +1356,7 @@
     "node115-risk-outcome-pairs",
     "node115-risk-outcome-rmp",
     "node115-risk-position-readers",
+    "node115-risk-position-readers/connected",
     "node115-risk-question-add",
     "node115-risk-question-entry",
     "node115-risk-question-json",
@@ -1467,7 +1486,7 @@
     "vaults"
   ],
   "nested_src_locks": {
-    "lockfiles": 57,
+    "lockfiles": 59,
     "with_external_sources": []
   },
   "release_requirements_count": 11,
@@ -1476,19 +1495,19 @@
       "id": "RR-01",
       "name": "First-party implementation",
       "status": "open",
-      "summary": "71/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 2/23 identity); 401/401 src/ dirs owned in research/components.json."
+      "summary": "71/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 2/23 identity); 405/405 src/ dirs owned in research/components.json."
     },
     {
       "id": "RR-02",
       "name": "Private forks and unassigned code",
       "status": "open",
-      "summary": "8/8 private z_forks reconstructed in src/, 368/382 Location-FDEs matched (RE-002-i3929-zforks-closure-and-license-audit); unmatched: 13 in hyper-fork, 1 in reth-rpc-eth-types."
+      "summary": "8/8 private z_forks reconstructed in src/, 376/382 Location-FDEs matched (RE-002-i3929-zforks-closure-and-license-audit); unmatched: 6 in hyper-fork."
     },
     {
       "id": "RR-03",
       "name": "Public dependencies and system libraries",
       "status": "open",
-      "summary": "src/hl-node/Cargo.lock has 0 external sources (243 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: none; hl-node needs the same 7/7 shared libraries as #115 (RE-012-i3929-hl-node-integrated-executable)."
+      "summary": "src/hl-node/Cargo.lock has 0 external sources (248 vendored manifests in src/); 27/27 core component lockfiles offline, external crates.io lock entries remain in: none; hl-node needs the same 7/7 shared libraries as #115 (RE-012-i3929-hl-node-integrated-executable)."
     },
     {
       "id": "RR-04",
@@ -1500,19 +1519,19 @@
       "id": "RR-05",
       "name": "Source and license closure",
       "status": "approved",
-      "summary": "Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, 503/522 first-party MIT manifests, 243/243 permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), 63/63 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs."
+      "summary": "Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, 513/535 first-party MIT manifests, 248/248 permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), 64/64 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs."
     },
     {
       "id": "RR-06",
       "name": "Integrated executable",
       "status": "approved",
-      "summary": "Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable); repeated with native RocksDB and OpenSSL: offline Rust 1.95.0 + LLD 22.1.2 build of 442 packages, 121 release test binaries (881 passed), 7/7 DT_NEEDED, 14/14 subcommands, restart, SIGKILL recovery and clean shutdown (0), corrupt lt_hashes.json refused (4)."
+      "summary": "Approved by verifier (20fc48bec2, refreshed 0b5f178f3a in RE-012-i3929-hl-node-integrated-executable): offline Rust 1.95.0 + LLD 22.1.2 thin-LTO/strip build of 443 packages (native RocksDB + OpenSSL), 146 release test binaries (1093 passed), 7/7 DT_NEEDED, 14/14 subcommands, 2 MiB EVM body 413, restart, SIGKILL recovery and clean shutdown (0), corrupt lt_hashes.json refused (4)."
     },
     {
       "id": "RR-07",
       "name": "Docker delivery",
       "status": "approved",
-      "summary": "Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery); repeated with native RocksDB and OpenSSL: two --no-cache --network=none linux/amd64 builds give the same hl-node and notices (63 packages + MIT + 7 Rust files), UID 10000, live /health+/info+/evm, SIGKILL recovery, and block sync between two containers."
+      "summary": "Approved by verifier (3eb5cd7ef7, refreshed ade514c595 in RE-012-i3929-hl-node-docker-delivery): two --no-cache --network=none linux/amd64 builds of 443 locked packages (thin-LTO/strip, 3 RocksDB shards + OpenSSL) give byte-identical hl-node and notices (64/64 vendored + 17/17 native + 7 Rust + MIT), UID 10000 read-only rootfs, 2 MiB EVM body 413, live HEALTHCHECK + /health+/info+/evm, SIGKILL recovery, and two-container trade+funding block sync."
     },
     {
       "id": "RR-08",
@@ -1524,13 +1543,13 @@
       "id": "RR-09",
       "name": "Synchronization and validation",
       "status": "partial",
-      "summary": "Partial: verifier 400ff1992b (RE-012-i3929-hl-node-sync-and-validation) covered 8 suites / 41 offline & loopback-process sync tests (0 remote, 6/6 negative controls), checkpoint bootstrap, local BLAKE3 root verification, corrupt rejection, and crash/restart recovery. RR-08 remains open; these local formats and roots do not establish synchronization with a #115 node."
+      "summary": "Partial: verifier 400ff1992b (refreshed 92d195d997 in RE-012-i3929-hl-node-sync-and-validation) covered 24 suites / 171 offline & loopback-process sync/validation tests (0 remote, 6/6 negative controls), checkpoint & state-file bootstrap, native RocksDB shards, gossip/QC sync, failover, corrupt rejection, and SIGKILL restart recovery. RR-08 remains open; local formats and roots do not establish synchronization with a #115 node."
     },
     {
       "id": "RR-10",
       "name": "APIs and operations",
       "status": "partial",
-      "summary": "Partial: verifier 400ff1992b (RE-012-i3929-hl-node-apis-and-operations) covered 11 suites / 30 local tests (0 remote, 6/6 negative controls) for /health, /info, /evm, persistence, resource limits, and fail-closed errors. RR-08 remains open; serving local state does not establish the required APIs and operations from #115-synchronized state."
+      "summary": "Partial: verifier 400ff1992b (refreshed 92d195d997 in RE-012-i3929-hl-node-apis-and-operations) covered 27 suites / 96 local API/ops/resilience tests (0 remote, 6/6 negative controls) for /health, 55/55 /info & 29/29 /evm routes (RE-012-i11361-request-inventory), 120-block RSS/disk telemetry, RLIMIT_FSIZE/EFBIG, persistence, startup/config/visor-state, and fail-closed errors. RR-08 remains open; serving local state does not establish the required APIs and operations from #115-synchronized state."
     },
     {
       "id": "RR-11",

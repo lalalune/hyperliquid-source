@@ -487,22 +487,42 @@
       "end": 41389727,
       "target_body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-drop-glue/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-helpers41/placed.bin",
         "encoding": "binary",
-        "offset": 258,
+        "offset": 1188,
         "length": 143,
-        "body_sha256": "cd840be0463d18d8dbd35d80765d91c0defa67ee105ce9d060bbfc47189c0301"
+        "body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59"
       },
-      "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All sixteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-helpers41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-rust-core-drop-glue-2778e10",
+        "label": "core (rustc 1.95.0) drop glue for the in-place collect guard over 0xc8-byte two-variant items (0x2778e10)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41389584,
+        "end": 41389727,
+        "target_body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 258,
+          "length": 143,
+          "body_sha256": "cd840be0463d18d8dbd35d80765d91c0defa67ee105ce9d060bbfc47189c0301"
+        },
+        "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -11065,20 +11085,48 @@
       "source_kind": "Rust 1.95.0 ThinLTO",
       "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
       "source": {
-        "path": "research/work-items/RE-004-fees-user-cleanup/bodies.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 8258,
         "length": 72,
-        "body_sha256": "1bc95cc0c4202b2f5f8f2bd08fa5313935087a36668c506fbfa3722d84c102c2"
+        "body_sha256": "9543d561ae2d837e5e87b45915049a3ccfcab5829b7f0b5ddb479358e09e78ba"
       },
-      "evidence": "research/work-items/RE-004-fees-user-cleanup/census.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-004-fees-user-cleanup/census.json",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          5,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fees-user-cleanup-1882570",
+        "target": "node115",
+        "component": "fees",
+        "dependency": "rust-core",
+        "label": "core drop_in_place of MessagePack Result for fee user pair",
+        "start": 25699696,
+        "end": 25699768,
+        "target_body_sha256": "01bf824a334ee0443583aed2f90237dba8d5bde9dc00a8ac8ff5853f5850d7b6",
+        "source_kind": "Rust 1.95.0 ThinLTO",
+        "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
+        "source": {
+          "path": "research/work-items/RE-004-fees-user-cleanup/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 72,
+          "body_sha256": "1bc95cc0c4202b2f5f8f2bd08fa5313935087a36668c506fbfa3722d84c102c2"
+        },
+        "evidence": "research/work-items/RE-004-fees-user-cleanup/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-004-fees-user-cleanup/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -11092,22 +11140,50 @@
       "source_kind": "Rust 1.95.0 ThinLTO",
       "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
       "source": {
-        "path": "research/work-items/RE-004-fees-user-collection/bodies.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 2378,
+        "offset": 167771,
         "length": 177,
-        "body_sha256": "206bf7e2e69c1a7612d6b9acd70cbb1373ae87ebc7e1198a3f8023b54d782713"
+        "body_sha256": "9636d70f4e6b025fa6423233a598cbfd55799aede53aacd6b0c53f436f5e2632"
       },
-      "evidence": "research/work-items/RE-004-fees-user-collection/census.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-004-fees-user-collection/census.json",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          2,
+          67,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fees-user-collection-2abf0b0",
+        "target": "node115",
+        "component": "fees",
+        "label": "core drop_in_place of replaced optional fee UserState",
+        "start": 44822704,
+        "end": 44822881,
+        "target_body_sha256": "290da96b4a4a9ddd54e02aa7158ebff9fddd2515cda84dd07f7bc71fa36a0f69",
+        "source_kind": "Rust 1.95.0 ThinLTO",
+        "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
+        "source": {
+          "path": "research/work-items/RE-004-fees-user-collection/bodies.bin",
+          "encoding": "binary",
+          "offset": 2378,
+          "length": 177,
+          "body_sha256": "206bf7e2e69c1a7612d6b9acd70cbb1373ae87ebc7e1198a3f8023b54d782713"
+        },
+        "evidence": "research/work-items/RE-004-fees-user-collection/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-004-fees-user-collection/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fees-user-iter-3009a80",
@@ -11121,20 +11197,48 @@
       "source_kind": "Rust 1.95.0 ThinLTO",
       "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
       "source": {
-        "path": "research/work-items/RE-004-fees-user-iter/bodies.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 187038,
         "length": 72,
-        "body_sha256": "298468f37bc6d8884646d296c1f25b81d30625b88f6f3a4a0539b65eadc595dd"
+        "body_sha256": "27c22bb9a2f249c0b9dcbf3d86222fcb0f4cb77bac252947e1fa8ef5785d46e9"
       },
-      "evidence": "research/work-items/RE-004-fees-user-iter/census.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-004-fees-user-iter/census.json",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          78,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fees-user-iter-3009a80",
+        "target": "node115",
+        "component": "fees",
+        "dependency": "rust-core",
+        "label": "core drop for MessagePack fee user pair with IO error at +40",
+        "start": 50371200,
+        "end": 50371272,
+        "target_body_sha256": "9a78a9cf8f992c5cd8a5597eb2021c945811c43eea60e036f19be203d799cc2f",
+        "source_kind": "Rust 1.95.0 ThinLTO",
+        "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
+        "source": {
+          "path": "research/work-items/RE-004-fees-user-iter/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 72,
+          "body_sha256": "298468f37bc6d8884646d296c1f25b81d30625b88f6f3a4a0539b65eadc595dd"
+        },
+        "evidence": "research/work-items/RE-004-fees-user-iter/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-004-fees-user-iter/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -11149,20 +11253,48 @@
       "source_kind": "Rust 1.95.0 ThinLTO",
       "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
       "source": {
-        "path": "research/work-items/RE-004-fees-user-iter/bodies.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 72,
+        "offset": 188372,
         "length": 397,
-        "body_sha256": "b9372ea44b40f30eabd6595e2a14507d5887bf38ce6d680dc395c4f6b6e9cc5d"
+        "body_sha256": "ee613502747162a2f9f44d25d0215556a1967e1f6c0f40f16b3a41a1824642c9"
       },
-      "evidence": "research/work-items/RE-004-fees-user-iter/census.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-004-fees-user-iter/census.json",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          83,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fees-user-iter-3029240",
+        "target": "node115",
+        "component": "fees",
+        "dependency": "rust-core",
+        "label": "core drop for fee UserState with two inlined L1Map drops",
+        "start": 50500160,
+        "end": 50500557,
+        "target_body_sha256": "2afbc372f99d1a91ecaef8f4f34451a5fe17b15ecc3f8a190b6b137e9bf0209b",
+        "source_kind": "Rust 1.95.0 ThinLTO",
+        "boundary_basis": "Full .text FDE and post-LTO STT_FUNC",
+        "source": {
+          "path": "research/work-items/RE-004-fees-user-iter/bodies.bin",
+          "encoding": "binary",
+          "offset": 72,
+          "length": 397,
+          "body_sha256": "b9372ea44b40f30eabd6595e2a14507d5887bf38ce6d680dc395c4f6b6e9cc5d"
+        },
+        "evidence": "research/work-items/RE-004-fees-user-iter/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-004-fees-user-iter/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {

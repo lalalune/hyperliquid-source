@@ -1,0 +1,41 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fixed e3c9734c851f5572e83ed603c51e3c7853e37078f067f060dafe813a243292d1 bodies, bytes, fields, hits (12, 5936, 183, 157)
+resolved +0xd3 0x51eb190 1623 -> 1625 link 0xdb750
+resolved +0x172 0x1629690 264 -> 261 link 0xf2380
+resolved +0x48a 0x57e3180 581 -> 620 link 0xd0470
+resolved +0x539 0x57e3180 581 -> 620 link 0xd0470
+earlier child matches retained {'0x51eb190': 38, '0x58287c0': 18, '0x5af60d0': 8, '0x4e3a980': 4, '0x57e1970': 5}
+before 1 windows, 1355 B, 29 fields: 9 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+after 1 windows, 1355 B, 29 fields: 13 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1355 B
+dependencies 11 windows, 4581 B, 154 fields: 51 code, 15 data, 0 table, 56 symbol, 6 location, 4 cell, 2 position, 0 callees, 20 other; every reference equal in 6 windows, 1065 B
+0x51eb190 38 / 41 open [('0x303', 'cell'), ('0x5ab', 'cell'), ('0x5ca', 'cell')]
+0x1629690 6 / 9 open [('0xdf', 'other'), ('0xe6', 'position'), ('0xfb', 'position')]
+0x57e3180 18 / 22 open [('0x29', 'other'), ('0x38', 'other'), ('0x66', 'other'), ('0x22d', 'other')]
+0x58287c0 18 / 18 open []
+0x5af60d0 8 / 18 open [('0x34', 'other'), ('0x66', 'other'), ('0x8c', 'other'), ('0xa6', 'other'), ('0xd1', 'other'), ('0xef', 'other'), ('0x115', 'other'), ('0x133', 'other'), ('0x159', 'other'), ('0x195', 'other')]
+0x4e3a980 4 / 10 open [('0x42', 'other'), ('0xc5', 'other'), ('0x13d', 'other'), ('0x163', 'cell'), ('0x177', 'other'), ('0x17f', 'other')]
+0x57e1970 5 / 5 open []
+0x57c48f0 11 / 11 open []
+0x5c842e0 16 / 16 open []
+0x141e264 2 / 2 open []
+0x1680cab 2 / 2 open []
+generic 0d78ae204ef4c0c5e2787d047258382621039cb4b0f04e7ca77ebf0fbe851c25 bodies, bytes, fields, hits (1, 1355, 29, 28)
+generic failed at [('0xd3', 1535)]
+original 8f804e6c75137dea9fbf08f28cbe04f6d1892ffc0eea8612c510673f80cc0946 bodies, bytes, fields, hits (1, 1355, 29, 27)
+original failed at [('0x225', 533), ('0x2f7', 533)]
+all 1355 bytes reproduced with caller poisoned and labels removed b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d
+rejected contradictory UTC witness
+rejected bad compiler byte
+rejected destination
+rejected body
+rejected external symbol
+rejected omitted edge
+rejected historical false positive
+release copies ['0xd0470', '0xe84a0', '0xef140'] other size 555 0xcb310
+rejected second local release
+rejected third local release
+rejected short release
+rejected alternate I/O destructor
+rejected UTC GOT type
+rejected linked mutation with refreshed hash
+PASS

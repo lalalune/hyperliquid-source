@@ -1,7 +1,7 @@
 //! Outgoing HTTPS/TLS connector backed by OpenSSL via `native-tls` and `tokio-native-tls`.
 //!
 //! Node #115 links `libssl.so.3` and `libcrypto.so.3` (`OPENSSL_3.0.0`) through
-//! `native-tls` 0.2.12, `tokio-native-tls` 0.3.1, `openssl` 0.10.73, `openssl-sys` 0.9.109,
+//! `native-tls` 0.2.12, `tokio-native-tls` 0.3.1, `openssl` 0.10.72, `openssl-sys` 0.9.107,
 //! and `openssl-probe` 0.1.5 (RE-002 #11387).
 
 use std::fmt;

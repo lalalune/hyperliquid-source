@@ -1,0 +1,16 @@
+[package]
+name="receipt-open"
+version="0.1.0"
+edition="2024"
+license="MIT"
+publish=false
+[[bin]]
+name="receipt-open"
+path="probe.rs"
+[dependencies]
+rocksdb = {version="=0.21.0", default-features=false}
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto="thin"
+overflow-checks=true
+[workspace]

@@ -1,0 +1,130 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+ 14:58:22 up 2 days, 18:03,  1 user,  load average: 1.57, 2.21, 2.03
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       294G  279G  3.1G  99% /home
+ NI PSR COMMAND
+ 17   0 bash
+Cpus_allowed_list:	0
+3bbcc841f3c17da4157336b422baf5be0b39482db6cfcd3f983f07454220b998  src/node115-db/Cargo.toml
+ae85e3194340e54d648e1e1e56a493918267e0076b0ba457585419cb8b78498a  src/node115-db/Cargo.lock
+1145176b38670dbd4ba04aaaf25be3b8e62092127d554cbb1450e87027d5ed16  src/node115-db/src/block_reader/block_contents.rs
+63c1258de47e6d926ff3729eca8ecdcfd056c8fa3643c66c1522315c400f4b2a  src/node115-db/src/block_reader/block_contents/lz4.rs
+11a904f6d258bc92ff99222377d4e8b8dceb9fbcdbe38f81b1ccbd7c35a8eadc  src/node115-db/tests/sst_lz4_block_reader.rs
+5277e3f15ff1ce1e9c7decb25cb0781692add0ef0be2103edfacdffb1239c400  research/work-items/RE-009-i3910-blocks41/expected.txt
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-db v0.1.0 (/home/user/storage-1223/blocks41/rust/src/node115-db)
+    Finished `test` profile [unoptimized] target(s) in 1.77s
+     Running tests/sst_block_trailer.rs (target/debug/deps/sst_block_trailer-17b1da69e6ee20f3)
+
+running 2 tests
+test checks_data_blocks_written_by_all_five_reference_checksum_modes ... ok
+test rejects_unknown_footer_codes_and_out_of_file_handles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_footer.rs (target/debug/deps/sst_footer-f8b9ef5faee59b76)
+
+running 3 tests
+test locates_blocks_from_both_published_rocksdb_footer_encodings ... ok
+test matches_reference_error_precedence_for_short_current_footers ... ok
+test rejects_invalid_table_identity_version_checksum_and_short_tails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_lz4_block_reader.rs (target/debug/deps/sst_lz4_block_reader-02a8473009f49ded)
+
+running 3 tests
+test lz4_needs_a_version_and_respects_the_allocation_bound ... ok
+test release_length_and_corruption_match_native_decoder ... ok
+test stored_frames_expand_like_native_plain_tables ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sst_snappy_block_reader.rs (target/debug/deps/sst_snappy_block_reader-2a26a5edfa09641f)
+
+running 3 tests
+test flagging_crc_mismatch_does_not_depend_on_decode_failure ... ok
+test reference_files_expand_to_the_reference_uncompressed_block ... ok
+test rejects_missing_trailer_unknown_codec_and_invalid_raw_snappy ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

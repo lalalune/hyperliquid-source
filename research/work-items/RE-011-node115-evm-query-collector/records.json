@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-evm-query-collector",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "operand_targets": {
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE#1": "0x231e050",
+    "_rjem_malloc#1": "0x64df480",
+    "_rjem_sdallocx#1": "0x64df4a0"
+  },
+  "callee_facts": {
+    "_rjem_malloc": "0x6355830",
+    "do_reserve_and_handle": "0x231e050",
+    "raw_vec12handle_error": "0x141e264",
+    "_rjem_sdallocx": "0x635de30",
+    "_Unwind_Resume": "0x63f0a50"
+  },
+  "records": [
+    {
+      "id": "node115-evm-query-collector-23759e0",
+      "label": "alloc (rustc 1.95.0) Vec<[u64; 4]>::from_iter over GenericShunt<array::IntoIter<Option<[u64; 4]>, 2>, Option<Infallible>>, called by the two-item EVM balance query (0x23759e0)",
+      "component": "evm",
+      "dependency": "rust-alloc",
+      "start": 37181920,
+      "end": 37182436,
+      "source_offset": 0,
+      "target_body_sha256": "0fee5d84c9c46678770bcf09f330119639966bdff5f5ac55d5e50fad1f9cc663",
+      "source_body_sha256": "64277875988f418fba6926809e5d359bb23edfc6d5a768f71d07799ad1a2e69f",
+      "relocations": [
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc#1"
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE#1"
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1"
+        },
+        {
+          "offset": 504,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx#1"
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume#1"
+        }
+      ],
+      "comparison": {
+        "bytes": 516,
+        "raw_equal_bytes": 496,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 496,
+        "equal_non_relocation_bytes": 496,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          71,
+          72,
+          73,
+          74,
+          302,
+          303,
+          304,
+          305,
+          474,
+          475,
+          476,
+          477,
+          504,
+          505,
+          506,
+          507,
+          512,
+          513,
+          514,
+          515
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

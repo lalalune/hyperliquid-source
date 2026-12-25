@@ -52,12 +52,19 @@ class TestOrderbookTwapAddTwins5a10870(unittest.TestCase):
         cmd = [sys.executable, "-B", str(VERIFY_PY), "--rebuild", "--controls"]
         if os.environ.get("HL_DOUBLE_BUILD", "1") != "0":
             cmd.append("--double-build")
-        before_bodies = (WORK_ITEM / "bodies.bin").read_bytes()
+        tracked = ["bodies.bin", "records.json", "comparison.json", "MANIFEST.sha256"]
+        before = {
+            name: ((WORK_ITEM / name).read_bytes(), (WORK_ITEM / name).stat().st_mtime_ns)
+            for name in tracked
+        }
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, f"verify --rebuild failed:\n{r.stdout}\n{r.stderr}")
         self.assertIn("REBUILD OK:", r.stdout)
         self.assertIn("1304/1322 B (98.64%) raw-equal", r.stdout)
-        self.assertEqual((WORK_ITEM / "bodies.bin").read_bytes(), before_bodies)
+        for name, (orig_bytes, orig_mtime) in before.items():
+            p = WORK_ITEM / name
+            self.assertEqual(p.read_bytes(), orig_bytes, f"{name} bytes modified by read-only --rebuild")
+            self.assertEqual(p.stat().st_mtime_ns, orig_mtime, f"{name} mtime modified by read-only --rebuild")
 
 
 if __name__ == "__main__":

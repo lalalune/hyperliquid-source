@@ -12,10 +12,11 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 from byte_progress import compare, digest, load_registry, require
 from elf_index import sections
 from fde_extents import eh_frame_records
+from replaced_rows import ReplacedRows
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["-Csave-temps", "-Crelocation-model=pie", "-Cllvm-args=-import-instr-limit=40", "--emit=obj"]
@@ -164,7 +165,8 @@ def audit(raw, built):
 
 
 def registry_check(report, before):
-    windows = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
+    registry = load_registry(ROOT)
+    windows = [w for w in registry["windows"] if w["target"] == "node115"]
     for start in CALLEES:
         require(len([w for w in windows if w["start"] == start]) == 1, "callee without a window")
     rec, = report["records"]
@@ -174,6 +176,9 @@ def registry_check(report, before):
     else:
         w, = hits
         require((w["start"], w["end"], w["component"]) == (rec["start"], rec["end"], "bridge"), "overlap")
+        # A later packet may replace the row with a better body, checked here against node 115.
+        w = ReplacedRows(ROOT, registry).pinned(w, lambda r: r["evidence"].startswith(f"research/work-items/{HERE.name}/"),
+                                                same=("id", "target", "start", "end", "target_body_sha256"))
         require(w["source"]["body_sha256"] == rec["source_body_sha256"]
                 and w["target_body_sha256"] == rec["target_sha256"], "registration drift")
     print("Registry check passed", "before" if before else "after", "registration")

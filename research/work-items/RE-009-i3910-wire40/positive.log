@@ -1,0 +1,113 @@
+     Running unittests lib.rs (target/debug/deps/node115_archive_block-3b6af23118ae26f8)
+
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/admission.rs (target/debug/deps/admission-05238ea244fc7a0a)
+
+running 8 tests
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test archive_conversion_returns_populated_transaction_hashes ... ok
+test archive_header_and_body_boundaries ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test x86_64_row_strides ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/archive_index.rs (target/debug/deps/archive_index-fa4168fbf0adb34d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/archive_submit.rs (target/debug/deps/archive_submit-a7dd5fd4b480ad97)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/binary_payload.rs (target/debug/deps/binary_payload-b1fa8c06ff20d8ce)
+
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_reader_emulation_115.rs (target/debug/deps/block_reader_emulation_115-f3a0bf48befc2050)
+
+running 1 test
+test decode_stored_and_checked_block_match_115_emulation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/encode.rs (target/debug/deps/encode-f56ee942cadafb0b)
+
+running 9 tests
+test authorization_parity_is_an_integer_in_both_input_shapes ... ok
+test both_precompile_map_sizes_write_sorted_pairs ... ok
+test every_transaction_variant_and_legacy_without_chain_id ... ok
+test fixed_width_quantities_and_signature_scalars_are_big_endian ... ok
+test named_row_matches_every_byte_and_rejects_partial_values ... ok
+test named_storage_preserves_hash_and_checked_admission ... ok
+test nonempty_access_list_and_receipt_options_keep_their_wire_keys ... ok
+test ommers_use_the_header_writer_and_withdrawals_use_fixed_width_quantities ... ok
+test precompile_failures_are_bare_strings ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/envelope.rs (target/debug/deps/envelope-6343637906d1bc28)
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/map_binary.rs (target/debug/deps/map_binary-6a3fb795a45f2b6e)
+
+running 3 tests
+test binary_elements_are_single_bytes_and_cannot_supply_a_pair ... ok
+test empty_binary_means_no_pairs_in_compact_and_named_archive_rows ... ok
+test readable_mode_and_scalar_rejections_report_the_target_description ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/payload.rs (target/debug/deps/payload-50e63bd418ea73e2)
+
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/reader_error.rs (target/debug/deps/reader_error-f9c58ca52d8f9df5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/variant_bytes.rs (target/debug/deps/variant_bytes-f0752ffc5959d863)
+
+running 1 test
+test archive_identifier_dispatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_archive_block
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

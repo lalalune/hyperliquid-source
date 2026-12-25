@@ -1,0 +1,17 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+callback 0x15689d0 raw 293 fixed 291 placed 331 of 331 candidates 1 of 70
+destructor 0x1569f30 raw 189 fixed 189 placed 209 of 209 candidates 34 of 114
+File-backed cell {"address": "0x64f0190", "callback": "0x15689d0", "decoy": "0x1568de0", "file_sha256": "58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf", "rela_sha256": "09cff1397ca87e4b3ca5f177e3450aaac9101263d65f68e163868214a445f186", "relocation_va": "0x15fb88", "size": 32}
+Simultaneous erasures 816 bytes each 00 cc
+Rejected {"173_byte_destructor": 1, "88_byte_frame": 1, "altered dynamic addend": 10, "alternate_conversion": 1, "argument callback substituted": 1, "callback .eh_frame byte": 84, "callback .eh_frame_hdr byte": 8, "callback .gcc_except_table byte": 20, "callback .text byte": 331, "cell .data byte": 32, "cell .rela.dyn byte": 24, "consumer displacement": 10, "destructor .eh_frame byte": 84, "destructor .eh_frame_hdr byte": 8, "destructor .gcc_except_table byte": 16, "destructor .text byte": 209, "field addend": 15, "field redirection": 15, "missing callback relocation": 1, "out-of-scope destructor call": 4, "removed dynamic slot": 10, "whole variant baseline": 1, "whole variant padding": 1}
+51f18779e9e305ab41db9242db99f78c2ddea5274b0f899fe64d2875dafe8c37 anchors.tsv
+2b4379c3b5d5bd2c6a8438273575663399e98d5bdda5b2bb7ed5dcc4e6309bf2 caller-sites.tsv
+88c2a09364ff8f780ffb0ac42fca7dc5e5ada6735757c7391bd2511d0eb3ef68 compared.tsv
+a89189053c84d2c68f3e459d3970bfbc745824c9c56ed345ab9288f90ccb783c consumers.tsv
+1b48ac7819515c827e49db81b8a19b250454a20ed8833d4a1b6ccde09013eae3 fields.tsv
+8e3d4b0206fd0e901a2b381b04e1197cbd54b6f216ba654d6b60f62b625645f7 inputs.sha256
+e72baa43eb767a5aed7276b1ac3a596b58c96fd5cc2191d62e824eaf41bd588c program.bin
+f47e6731f2e3dd148aca92ec77f97c327857c5d3573d891eb397777d7e7dd3cc records.json
+93f6eb866004a6a7aa3992e148ee2aa5f6eac8f638f409f0ebadbd749ced0842 slots.tsv
+f2ae8afcd61d7975a39f132d035331db8c111d8141b2f009ae3fd5404de973e3 unwind.bin
+PASS unmasked callback, selected destructor, paired unwind records, cell and dynamic relocation

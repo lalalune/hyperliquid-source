@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-006-node115-orderbook-perp-rest-match"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+from registry_history import packet_row  # noqa: E402
 spec = importlib.util.spec_from_file_location("obrest_census", PKT / "census.py")
 census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
@@ -60,7 +61,7 @@ class PerpRestMatch(unittest.TestCase):
 
     def test_registered(self):
         reg = census.load_registry(ROOT)["windows"]
-        rows = {w["id"]: w for w in reg if w["id"].startswith(census.PREFIX)}
+        rows = {w["id"]: packet_row(self, w, PKT.name) for w in reg if w["id"].startswith(census.PREFIX)}
         self.assertEqual(rows, {w["id"]: w for w in self.doc["windows"]})
 
 

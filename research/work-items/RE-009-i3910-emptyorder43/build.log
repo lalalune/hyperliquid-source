@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+2e69437c463af0ce2d362867ab5b9e76d3d2184711e6eb812d57cb50f399d518  probe.rs
+2ad9d4f419804becd987e70853df2331c9db6d3db09c905637ebf99fb8ddb68e  groups.rs
+d6664753428ed5d01adbac9d3693579086eb3586c4980a5b38d4b806bea8156d  sibling-a/probe.so
+9a0c45f473e99801a61275dbe7c48e5947fe8804cbbf8762f7b3dd26fd1260a2  sibling-a/full/probe
+701df5c6f0bb78187cda3047c3845abd964ba9484f4f0388759d4b99c98ce505  sibling-b/probe.so
+ebfa4c2eef02bc09054a3df94ce4fd13f41c69cf590cefc1541d7393b3bca932  sibling-b/full/probe
+eb61e11fbe1654308c7c10badbbe298e76602ecbaaa223ddec3855ef07efcf02  swap-a/probe.so
+cf08758bae476d5e0aa45899b3b5e9dbc9617081bfdd353c8b59c5889f2b7a25  swap-b/probe.so
+50f63d47fafb6775f88cf110f54652dee8f1752793d47f522bee8f306e554463  absent-a/probe.so
+50f63d47fafb6775f88cf110f54652dee8f1752793d47f522bee8f306e554463  absent-b/probe.so
+d8b2a3dabbb1a37167504c5c53be86247c1114b313e30df9a6f1f5014770ef69  late-a/probe.so
+d8b2a3dabbb1a37167504c5c53be86247c1114b313e30df9a6f1f5014770ef69  late-b/probe.so
+sibling 7 objects 2 differing bytes, shared link 2, PIE 22 including GNU build ID
+swap 7 objects 2 differing bytes, shared link 2
+absent 7 objects 0 differing bytes, shared link 0
+late 7 objects 0 differing bytes, shared link 0
+compiler.json 71f2e6847d3cfec120123f18fe52a1cd7319858ac27916e5618080ce70172073

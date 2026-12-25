@@ -81,9 +81,15 @@ def verify_registry() -> dict:
 
     shard = json.loads(SHARD_PATH.read_text())
     assert len(shard["windows"]) == len(doc["records"]) == 2
-    for i, (w, rec) in enumerate(zip(shard["windows"], doc["records"])):
+    rec_path = (PKT / "records.json").relative_to(ROOT).as_posix()
+    for i, (live_w, rec) in enumerate(zip(shard["windows"], doc["records"])):
+        assert (rec["start"], rec["end"]) == (live_w["start"], live_w["end"])
+        assert live_w["target_body_sha256"] == rec["target_body_sha256"]
+        w = live_w
+        while w.get("evidence") != rec_path and "prior_candidate" in w:
+            w = w["prior_candidate"]
         assert w["relocations"] == {
-            "path": (PKT / "records.json").relative_to(ROOT).as_posix(),
+            "path": rec_path,
             "pointer": ["records", i, "relocations"],
         }
         assert (rec["start"], rec["end"]) == (w["start"], w["end"])

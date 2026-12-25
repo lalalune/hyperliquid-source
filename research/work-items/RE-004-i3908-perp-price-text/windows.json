@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-perp-price-text",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "91e733cd31a21d9173ff427f0d5993e001184fc2a485a630aac8b1418d6de4ae",
+ "windows": [
+  {
+   "id": "node115-i3908-perp-price-text-28b5a70",
+   "label": "Perp price text as non-zero units: length limit 100, decimal parse, 6 - size decimals digits (0x28b5a70)",
+   "component": "assets",
+   "target": "node115",
+   "start": 42687088,
+   "end": 42687886,
+   "target_body_sha256": "6b6fd68f4bb634e1bebcc9375aecb42e7db7630208a5f859ad3a9ebe381a24d9",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-perp-price-text/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 798,
+    "body_sha256": "91e733cd31a21d9173ff427f0d5993e001184fc2a485a630aac8b1418d6de4ae"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-perp-price-text/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-perp-price-text/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-perp-price-text-518e370",
+   "label": "Perp price text as non-zero units: length limit 100, decimal parse, 6 - size decimals digits (0x518e370)",
+   "component": "assets",
+   "target": "node115",
+   "start": 85517168,
+   "end": 85517966,
+   "target_body_sha256": "eecf3ed0fbf63e5b0f2404f2a827edb2f90f2ad42947f12efe43195e8265ee00",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-perp-price-text/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 798,
+    "body_sha256": "91e733cd31a21d9173ff427f0d5993e001184fc2a485a630aac8b1418d6de4ae"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-perp-price-text/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-perp-price-text/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 60,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base5parse17haa09430ff3657eb8E"
+   },
+   {
+    "offset": 205,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base5scale17h4a171187191db4b3E"
+   },
+   {
+    "offset": 265,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr37drop_in_place$LT$base..err..L1Err$GT$17hf059102b85a74a25E"
+   },
+   {
+    "offset": 290,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 450,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 554,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr37drop_in_place$LT$base..err..L1Err$GT$17hf059102b85a74a25E"
+   },
+   {
+    "offset": 693,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 741,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.d9516ab32d6f88ba979c2db1b51df777.1"
+   },
+   {
+    "offset": 747,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 756,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.d9516ab32d6f88ba979c2db1b51df777.2"
+   },
+   {
+    "offset": 762,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   },
+   {
+    "offset": 786,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 794,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  746,
+  748
+ ]
+}

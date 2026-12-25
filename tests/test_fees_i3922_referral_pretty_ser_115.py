@@ -11,9 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-i3922-fees-referral-pretty-ser"
 DEPENDENCY_STARTS = set()
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from replaced_rows import unfilled  # noqa: E402
-
 
 class TestFeesReferralPrettySer115(unittest.TestCase):
     def test_manifest(self):
@@ -33,12 +30,19 @@ class TestFeesReferralPrettySer115(unittest.TestCase):
     def test_registry_entries(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         shard = json.loads((ROOT / "research/byte-windows/fp-fees.json").read_text())
-        starts = {rec["start"] for rec in records}
-        by_start = {w["start"]: w for w in (unfilled(x) for x in shard["windows"] if x["start"] in starts)
-                    if w["source"]["path"].startswith("research/work-items/" + PACKET.name)}
+        prefix = "research/work-items/" + PACKET.name
+        by_start = {}
+        for w in shard["windows"]:
+            cur = w
+            while cur:
+                if cur.get("source", {}).get("path", "").startswith(prefix):
+                    by_start[w["start"]] = (w, cur)
+                    break
+                cur = cur.get("prior_candidate")
         self.assertEqual(len(by_start), 2)
         for i, rec in enumerate(records):
-            w = by_start[rec["start"]]
+            live, w = by_start[rec["start"]]
+            self.assertEqual((live["end"], live["target_body_sha256"]), (rec["end"], rec["target_body_sha256"]))
             self.assertEqual((w["end"], w["source"]["offset"], w["source"]["length"]),
                              (rec["end"], rec["source_offset"], rec["length"]))
             self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])

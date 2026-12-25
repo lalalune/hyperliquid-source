@@ -1,0 +1,119 @@
+[
+ {
+  "row": {
+   "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "end": 21095736,
+   "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+   "id": "node115-thinlto-141e3a0",
+   "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+   "prior_candidate": {
+    "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "end": 21095736,
+    "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+    "id": "node115-thinlto-141e3a0",
+    "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+    "prior_candidate": {
+     "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+     "component": "foundation",
+     "dependency": "rust-alloc",
+     "end": 21095736,
+     "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+     "id": "node115-thinlto-141e3a0",
+     "label": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "relocations": {
+      "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+      "pointer": [
+       "records",
+       9,
+       "relocations"
+      ]
+     },
+     "source": {
+      "body_sha256": "ca67ed6f37290396b925cfacc9ae11b737d609217cf01c254103f42ff89a7a84",
+      "encoding": "binary",
+      "offset": 5954,
+      "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin"
+     },
+     "source_kind": "published-artifact",
+     "start": 21095328,
+     "target": "node115",
+     "target_body_sha256": "aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+     "pointer": [
+      "records",
+      1,
+      "relocations"
+     ]
+    },
+    "source": {
+     "body_sha256": "6a9cec26d536b7d0faa87d1a0bddfa98b20ed777bc0a7c2694dbc554d90f8327",
+     "encoding": "binary",
+     "length": 408,
+     "offset": 3233,
+     "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin"
+    },
+    "source_kind": "Rust ThinLTO external bindings",
+    "start": 21095328,
+    "target": "node115",
+    "target_body_sha256": "aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "0d4c9cc260596a671fbca32f544dacbf7e612cac43bcf4567a35556ea8304915",
+    "encoding": "binary",
+    "length": 408,
+    "offset": 3233,
+    "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin"
+   },
+   "source_kind": "Rust ThinLTO constant and helper references",
+   "start": 21095328,
+   "target": "node115",
+   "target_body_sha256": "aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe"
+  },
+  "shard": "research/byte-windows/dep-rust-alloc-01.json"
+ },
+ {
+  "row": {
+   "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for display_str",
+   "component": "abci",
+   "dependency": "rust-core",
+   "end": 38435939,
+   "evidence": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-compiled.json",
+   "id": "node115-abci-display-str-24a7c50",
+   "label": "Rust 1.95.0 core, capture string formatting (0x24a7c50)",
+   "relocations": {
+    "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-compiled.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c",
+    "encoding": "binary",
+    "length": 19,
+    "offset": 470,
+    "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-bodies.bin"
+   },
+   "source_kind": "published-artifact",
+   "start": 38435920,
+   "target": "node115",
+   "target_body_sha256": "ee39af4608c746751f5c379dad7fe14ba0ddd0194b4c35c6ca5cbe0ab76502f0"
+  },
+  "shard": "research/byte-windows/dep-rust-core-01.json"
+ }
+]

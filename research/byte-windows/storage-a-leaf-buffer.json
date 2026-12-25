@@ -9,24 +9,45 @@
       "start": 21081392,
       "end": 21081508,
       "label": "BufWriter::with_capacity with opaque 1912-byte writer (0x141ad30)",
-      "source_kind": "Independent Rust 1.95.0 standard BufWriter constructor, layout-only writer",
-      "boundary_basis": "Complete target FDE and source STT_FUNC/FDE; all four GOTPCREL calls bound separately; no writer methods credited",
+      "source_kind": "Rust 1.95.0 compiler text with all original fields placed from disjoint #115 code, tables and dynamic relocations",
+      "boundary_basis": "Full #115 FDE and compiler extent, raw comparison after withholding all 30 bodies together",
       "target_body_sha256": "1b2d755b37c398c46a5b2f27935ce567c06a44bf708f358afe245ad02a5379d9",
-      "evidence": "research/work-items/RE-009-i3910-a-leaf-buffer/records.json",
+      "evidence": "research/work-items/RE-009-i3910-other-drops/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-i3910-a-leaf-buffer/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-other-drops/placed.bin",
+        "encoding": "binary",
+        "offset": 7798,
         "length": 116,
-        "body_sha256": "c78b02a584b805725e71e80125b13982a73701e10e9d0f244a98df121a25c1bc"
+        "body_sha256": "1b2d755b37c398c46a5b2f27935ce567c06a44bf708f358afe245ad02a5379d9"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-a-leaf-buffer/records.json",
-        "pointer": [
-          "row",
-          "relocations"
-        ]
-      }
+      "prior_candidate": {
+        "id": "node115-storage-a-leaf-buffer-141ad30",
+        "component": "storage",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 21081392,
+        "end": 21081508,
+        "label": "BufWriter::with_capacity with opaque 1912-byte writer (0x141ad30)",
+        "source_kind": "Independent Rust 1.95.0 standard BufWriter constructor, layout-only writer",
+        "boundary_basis": "Complete target FDE and source STT_FUNC/FDE; all four GOTPCREL calls bound separately; no writer methods credited",
+        "target_body_sha256": "1b2d755b37c398c46a5b2f27935ce567c06a44bf708f358afe245ad02a5379d9",
+        "evidence": "research/work-items/RE-009-i3910-a-leaf-buffer/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-i3910-a-leaf-buffer/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 116,
+          "body_sha256": "c78b02a584b805725e71e80125b13982a73701e10e9d0f244a98df121a25c1bc"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3910-a-leaf-buffer/records.json",
+          "pointer": [
+            "row",
+            "relocations"
+          ]
+        }
+      },
+      "relocations": null
     }
   ]
 }

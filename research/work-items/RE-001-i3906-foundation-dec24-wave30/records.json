@@ -1,0 +1,73 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "case": "drop-limited-request",
+   "start": 94676528,
+   "end": 94676714,
+   "symbol": "_ZN4core3ptr108drop_in_place$LT$up..limited$LT$up..level4..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+   "source_offset": 0,
+   "source_body_sha256": "74c43e06087b8d17ac37393d99345ddbd799c3ccb59b5be27d9a58802722b628",
+   "target_body_sha256": "a6c5ba32348ed13b423b20ca315c4410d78923f42b593d71894083defea3bd6b",
+   "raw_equal_bytes": 164,
+   "relocation_bytes": 24,
+   "relocations": [
+    {
+     "offset": 28,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr86drop_in_place$LT$up..timer..Timeout$LT$up..level4..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$",
+     "target": "0x5a45c10",
+     "check": "NOT PROVEN: compiled callee has [263] bytes, destination 234 (Gated handle join: entry 0x5a45c10)"
+    },
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr64drop_in_place$LT$up..inner..run..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "target": "0x5a41000",
+     "check": "NOT PROVEN: compiled callee has [2186] bytes, destination 455 (Gossip RPC exchange future drop (0x5a41000))"
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr64drop_in_place$LT$up..inner..run..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "target": "0x5a41000",
+     "check": "NOT PROVEN: compiled callee has [2186] bytes, destination 455 (Gossip RPC exchange future drop (0x5a41000))"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr90drop_in_place$LT$up..timer..Timeout$LT$up..inner..run..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$",
+     "target": "0x5a44990",
+     "check": "NOT PROVEN: compiled callee has [142] bytes, destination 124 (same compiled body as node115-fp-re008-nested-arc-enum-drop-5a41a80 (0x5a41a80), but 1 of )"
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    },
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "_Unwind_Resume",
+     "check": "same import"
+    }
+   ]
+  }
+ ]
+}

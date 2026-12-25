@@ -1,0 +1,33 @@
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+forwarder compiler FDE 88 solo 84 with batch caller, same body and LSDA
+task table 0x6449510 spawn 0x2b3ddb0 poll 0x2e4b3d0 cleanup ['0x29ec2f0', '0x29ec150']
+stores ['0x57c49f0', '0x57c5120', '0x5828a30'] event drop 0x5b222f0
+state sidecars 26 27 28, kind 27 at +0x908, drop 0x51b2d90
+task table 0x6449510 spawn 0x2b3ddb0 poll 0x2e4b3d0 cleanup ['0x29ec2f0', '0x29ec150']
+stores ['0x57c49f0', '0x57c5120', '0x5828a30'] event drop 0x5b222f0
+state sidecars 26 27 28, kind 27 at +0x908, drop 0x51b2d90
+guarded 40 subject ranges 5193 bytes, 0xcc and 0x00 fills
+0x26985d0 398 raw 342 placed 398 fields 15 / 15 FDE 0x112ba40 LSDA 0x22ca24 compiler unwind True
+0x2698f40 394 raw 353 placed 394 fields 11 / 11 FDE 0x112bb24 LSDA 0x22caf0 compiler unwind True
+0x29b0880 227 raw 190 placed 227 fields 10 / 10 FDE 0x1161288 LSDA 0x248b70 compiler unwind True
+0x2a191e0 967 raw 857 placed 967 fields 28 / 28 FDE 0x116b1dc LSDA 0x2502f8 compiler unwind True
+0x2c7f720 227 raw 190 placed 227 fields 10 / 10 FDE 0x118e4c4 LSDA 0x270900 compiler unwind True
+0x51b2d90 153 raw 125 placed 153 fields 8 / 8 FDE 0x1329c7c LSDA 0x393aec compiler unwind True
+0x5b0a510 153 raw 127 placed 153 fields 8 / 8 FDE 0x13b30a0 LSDA 0x3f1798 compiler unwind True
+0x5b0d4b0 153 raw 127 placed 153 fields 8 / 8 FDE 0x13b3bbc LSDA 0x3f1bc4 compiler unwind True
+0x5b27940 153 raw 125 placed 153 fields 8 / 8 FDE 0x13b988c LSDA 0x3f3e88 compiler unwind True
+0x5b57740 274 raw 242 placed 274 fields 8 / 8 FDE 0xfd37b4 LSDA 0x0 compiler unwind True
+0x5b57860 406 raw 366 placed 406 fields 11 / 11 FDE 0x13be670 LSDA 0x3f70e8 compiler unwind True
+0x5b57a00 326 raw 280 placed 310 fields 9 / 13 FDE 0x13be6c4 LSDA 0x3f7118 compiler unwind True
+unique blocks drop 0x5b0a510 different writer family ['0x51b2d90', '0x51c8060']
+hidden constructor 0x5b57a00 text bytes 83719936 no outside use of either pair
+ambiguous 0x27 0x3c ['0x57c58d0', '0x57c6110'] 37 identical external references
+ambiguous 0x118 0x127 ['0x5b27940', '0x5b0d4b0'] 8 identical external references
+additional unwind records 12 bytes 704 before placement 631
+dispatch 0x5f2b14 28 bytes
+task reference 0x6445158 16 bytes
+task name 0x602780 17 bytes
+index field 0x93e2a0 5 bytes
+additional constants 4 bytes 66 before placement 38
+fields 134 / 138
+PASS {'bytes': 3831, 'raw_equal': 3324, 'placed_equal': 3815} residual ['0x27', '0x3c', '0x118', '0x127']

@@ -1,0 +1,27 @@
+Fri Dec 25 03:34:54 PM UTC 2026
+6c8e49ef0dc774a5656a14251c907e4bd627f446
+research/work-items/RE-002-node115-revm-bytecode-default/Cargo.toml: OK
+research/work-items/RE-002-node115-revm-bytecode-default/Cargo.lock: OK
+research/work-items/RE-002-node115-revm-bytecode-default/src/main.rs: OK
+research/work-items/RE-002-node115-revm-bytecode-default/uses/Cargo.toml: OK
+research/work-items/RE-002-node115-revm-bytecode-default/uses/src/lib.rs: OK
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+research/work-items/RE-002-node115-deps-wave-join/jem/Cargo.toml: OK
+e6482a03b677bddc362dfe74d4c4c5c0c989a01625d9f3f0866b8bc522612f50  <tree>/work/receipt/default42/orig-root/release/revm_bytecode_default_probe
+reproduced e6482a03b677bddc362dfe74d4c4c5c0c989a01625d9f3f0866b8bc522612f50 538da447ab3ba64ed64ec75196aab5750a63b8e7cdd50592d6c7cd72f30e7d80
+Python 3.12.3 Capstone 5.0.7 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+DEFAULT accesses 2. Forced callbacks 2. Linked slots 9
+Compared FDEs 17 bytes 1985 linked raw 1739 outside PC-relative fields 1725
+Outer callback references 14 of 16. Allocator ABI and unwind import remain separate.
+Outer vtable 40/40 raw, 24 direct, 2 independently predicted RELATIVE entries 0x43543a0 0x4350040
+Model states 7 changing edges 10
+Rejected 320 table bit flips and 9 other controls
+records.json 597ab3adfab0b81f6c107cd0a20e0bb4072179e4608efbf1659496592c69aaa6
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two fills 40b0f6f89823443b58b94dab6bba84b129b548f21c31ccaeeb596b42d26b9ac8
+0x4350040 ET_REL, prior, new, fields, prior masks 487 487 547 16 16
+0x4350673 ET_REL, prior, new, fields, prior masks 61 69 73 3 1
+0x43543a0 ET_REL, prior, new, fields, prior masks 14 16 18 1 1
+0x4357b90 ET_REL, prior, new, fields, prior masks 135 159 175 10 10
+verified 813 bytes, 4 frames, 813 code flips, 960 field bits, 24 witness changes and 4 forbidden reads
+Fri Dec 25 03:35:30 PM UTC 2026

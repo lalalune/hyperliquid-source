@@ -1,0 +1,45 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+hidden text and frame spans 32
+strictly ordered disjoint same-CIE LSDA addresses 47989
+0x3d9c4c0 extend shared FDE 0x12686e8 144 LSDA 0x30a7ec 56
+0x3d9d480 extend shared FDE 0x12689e0 144 LSDA 0x30a90c 56
+0x3d9da90 extend shared FDE 0x1268b08 144 LSDA 0x30a984 56
+0x3ebe630 bridge account FDE 0x126fccc 88 LSDA 0x30eea4 24
+0x3ebe950 bridge slot FDE 0x126fd24 88 LSDA 0x30eebc 24
+0x3ec15a0 bridge contract FDE 0x126fe78 88 LSDA 0x30ef4c 24
+0x43d7470 consume slot FDE 0x129f9cc 96 LSDA 0x337624 24
+0x43d7720 consume contract FDE 0x129fa2c 96 LSDA 0x33763c 24
+0x43d79b0 consume account FDE 0x129fa8c 96 LSDA 0x337654 24
+no outside E8/E9, RIP LEA, dynamic symbol or RELATIVE addend to a dispatcher
+reserve 0x43bd910 body 142 candidates 35
+list_drop 0x4591af0 body 160 candidates 1
+list_complete 0x35c3a40 body 243 candidates 1
+slot 0x3c29370 body 312 candidates 1
+expand 0x36c6100 body 398 candidates 1
+grow 0x43bd320 body 99 candidates 1
+account 0x3c29090 body 384 candidates 1
+contract 0x3c29210 body 351 candidates 1
+disjoint runtime {'tls': '0x5bbd780', 'registry': '0x64e4e70', 'accum': '0x647a740', 'overflow': '0x64df520', 'free': '0x64df4a0', 'memcpy': '0x64df508', 'reserve': '0x43bd910', 'resume': '0x63f0a50', 'cleanup': '0x64df4c0', 'message': '0x7a160f', 'slice': '0x646f030', 'panic': '0x64df6b8', 'list_drop': '0x4591af0', 'list_complete': '0x35c3a40', 'slot': '0x3c29370', 'expand': '0x36c6100', 'grow': '0x64e8c78', 'account': '0x3c29090', 'contract': '0x3c29210'}
+worker closure bridge {'account': {'worker': 62460672, 'join': 62441040, 'bridge': 65791536, 'job': 57805200, 'right': 56387120}, 'slot': {'worker': 62462112, 'join': 62415632, 'bridge': 65792336, 'job': 57768272, 'right': 56382416}, 'contract': {'worker': 62462928, 'join': 62429152, 'bridge': 65803680, 'job': 57802160, 'right': 56382848}}
+worker candidates 9 join candidates 3
+frozen code 6677 af96df046d2042e3b5fecb698d565f46f0fda5c69dbfb22e86db9f3705936a18
+frozen FDEs 984 6c1ce37d73cb6b2cbdd907874c7b75e3781b4c9098ea921bb5220daef1363ffc
+six dispatcher layouts 7e63a18d7cb61dea0d4947ab7ea49be9bc89c32cebe667bff40e94eb2ab99fe6
+conditional raw scanner/fold observations 9 order ('account', 'contract', 'slot')
+conditional two-site observations ['0x3d9c56c', '0x3d9d52c'] order ('account', 'contract', 'slot')
+conditional mismatches [6, 4, 4, 0, 6, 4] viable assignments [6, 2, 2, 2, 1, 1, 1, 1] invariant dispatcher bytes 2301
+rejected alternate bindings {'worker': 6, 'consume': 6, 'encoder': 6, 'reserve': 204, 'location': 2, 'lsda': 18}
+0x3d9c4c0 extend account raw 714 placed 766 / 769 predictions 14 mask 4
+0x3d9d480 extend contract raw 714 placed 766 / 769 predictions 14 mask 4
+0x3d9da90 extend slot raw 714 placed 766 / 769 predictions 14 mask 4
+0x3ebe630 bridge account raw 735 placed 790 / 790 predictions 14 mask 0
+0x3ebe950 bridge slot raw 735 placed 790 / 790 predictions 14 mask 0
+0x3ec15a0 bridge contract raw 735 placed 790 / 790 predictions 14 mask 0
+0x43d7470 consume slot raw 660 placed 688 / 688 predictions 7 mask 0
+0x43d7720 consume contract raw 628 placed 656 / 656 predictions 7 mask 0
+0x43d79b0 consume account raw 628 placed 656 / 656 predictions 7 mask 0
+holdout totals {'bytes': 6677, 'raw_equal': 6263, 'placed_equal': 6668, 'unmasked': 6665, 'placed_fields': 105, 'masked_fields': 3, 'frame_bytes': 984, 'lsda_input_bytes': 312}
+controls 6665 code changes rejected, 12 inside masks, 105 field shifts rejected, 984 FDE changes rejected
+placed.bin 6677 af96df046d2042e3b5fecb698d565f46f0fda5c69dbfb22e86db9f3705936a18
+unwind.bin 984 6c1ce37d73cb6b2cbdd907874c7b75e3781b4c9098ea921bb5220daef1363ffc
+records.json 51393 df213acab29725b40bf4c60b92cfcb84663d485b498188bc81a3e62434d0aabe
