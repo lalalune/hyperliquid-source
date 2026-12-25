@@ -185,9 +185,40 @@ class Decoder:
             if opsz == 2:
                 return done('mov', [('r', r, 2), ('i', struct.unpack_from('<H', c, pos)[0])], pos + 2)
             return done('mov', [('r', r, 4), ('i', struct.unpack_from('<I', c, pos)[0])], pos + 4)
-        if op in (0xa8, 0x3c, 0x2c):
-            mn = {0xa8: 'test', 0x3c: 'cmp', 0x2c: 'sub'}[op]
-            return done(mn, [('r', 0, 1), ('i', c[pos])], pos + 1)
+        if op in (0xa8, 0xa9) or op < 0x40 and op & 7 in (4, 5):
+            size = 1 if op in (0xa8,) or op & 7 == 4 else opsz
+            mn = 'test' if op in (0xa8, 0xa9) else \
+                ['add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'][op >> 3]
+            if size == 1:
+                return done(mn, [('r', 0, 1), ('i', c[pos])], pos + 1)
+            if size == 2:
+                imm = struct.unpack_from('<H', c, pos)[0]
+                return done(mn, [('r', 0, 2), ('i', imm)], pos + 2)
+            imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
+            return done(mn, [('r', 0, size), ('i', imm)], pos + 4)
+        if op in (0x86, 0x87):
+            size = 1 if op == 0x86 else opsz
+            pos, reg, rm, _ = self.modrm(pos, rex, size, 0)
+            r = reg8(reg, size)
+            if size == 1 and rm[0] == 'r':
+                reg8(rm[1], 1)
+            return done('xchg', [rm, r], pos)
+        if op in (0x98, 0x99):
+            return done('cbw' if op == 0x98 else 'cwd', [('r', 0, opsz)], pos)
+        if op in (0x68, 0x6a):
+            if op == 0x68:
+                imm = struct.unpack_from('<i', c, pos)[0] & MASK
+                return done('push', [('i', imm)], pos + 4)
+            imm = struct.unpack_from('<b', c, pos)[0] & MASK
+            return done('push', [('i', imm)], pos + 1)
+        if op == 0xc2:
+            return done('ret', [('i', struct.unpack_from('<H', c, pos)[0])], pos + 2)
+        if op == 0xfe:
+            pos, reg, rm, _ = self.modrm(pos, rex, 1, 0)
+            require(reg & 7 in (0, 1), 'fe group')
+            if rm[0] == 'r':
+                reg8(rm[1], 1)
+            return done('inc' if reg & 7 == 0 else 'dec', [rm], pos)
         if op == 0xf7 and (c[pos] >> 3) & 7 == 4:
             pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
             return done('mul', [rm], pos)
@@ -215,19 +246,37 @@ class Decoder:
             else:
                 imm = struct.unpack_from('<i', c, pos)[0] & ((1 << (8 * size)) - 1)
                 pos += 4
-            if op == 0xf6:
-                require(sub == 0, 'f6 group')
-                return done('test', [rm, ('i', imm)], pos)
-            mn = {0: 'add', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}[sub]
+            if op in (0xf6, 0xf7):
+                # group 3: only /0 test takes an immediate; the imm
+                # bytes read above belong to the next instruction for
+                # /2 not, /3 neg, /6 div, /7 idiv (mul /4 and imul /5
+                # are handled before this branch for f7; f6 /4, /5 here).
+                if sub == 0:
+                    return done('test', [rm, ('i', imm)], pos)
+                pos -= 1 if op == 0xf6 else 2 if size == 2 else 4
+                mn = {2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}.get(sub)
+                require(mn is not None, 'group 3 form')
+                if size == 1 and rm[0] == 'r':
+                    reg8(rm[1], 1)
+                return done(mn, [rm], pos)
+            mn = ['add', 'or', 'adc', 'sbb', 'and', 'sub', 'xor', 'cmp'][sub]
             return done(mn, [rm, ('i', imm)], pos)
-        if op in (0xc1, 0xd1):
-            pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
-            if op == 0xc1:
+        if op in (0xc0, 0xc1, 0xd0, 0xd1, 0xd2, 0xd3):
+            size = 1 if not op & 1 else opsz
+            pos, reg, rm, _ = self.modrm(pos, rex, size, 0)
+            if size == 1 and rm[0] == 'r':
+                reg8(rm[1], 1)
+            if op in (0xc0, 0xc1):
                 imm = c[pos]
                 pos += 1
+                count = ('i', imm)
+            elif op in (0xd0, 0xd1):
+                count = ('i', 1)
             else:
-                imm = 1
-            return done({4: 'shl', 5: 'shr'}[reg & 7], [rm, ('i', imm)], pos)
+                count = ('r', 1, 1)
+            mn = {4: 'shl', 5: 'shr', 7: 'sar'}.get(reg & 7)
+            require(mn is not None, 'shift form')
+            return done(mn, [rm, count], pos)
         if op == 0xff:
             pos, reg, rm, _ = self.modrm(pos, rex, 8 if (reg_peek := (c[pos] >> 3) & 7) in (2, 4) else opsz, 0)
             if reg_peek == 0:
@@ -236,6 +285,8 @@ class Decoder:
                 return done('dec', [rm], pos)
             if reg_peek == 2:
                 return done('call', [rm], pos)
+            if reg_peek == 6:
+                return done('push', [rm], pos)
             require(reg_peek == 4, 'ff group')
             return done('jmp', [rm], pos)
         if op == 0xe9 or op == 0xe8:
@@ -265,9 +316,17 @@ class Decoder:
             if p66 and op2 == 0xc4:
                 pos, reg, rm, _ = self.modrm(pos, rex, 2, 0)
                 return done('pinsrw', [('x', reg), rm, ('i', c[pos])], pos + 1)
-            if op2 in (0xb6, 0xb7):
-                pos, reg, rm, _ = self.modrm(pos, rex, 1 if op2 == 0xb6 else 2, 0)
-                return done('movzx', [('r', reg, opsz), rm], pos)
+            if op2 in (0xb6, 0xb7, 0xbe, 0xbf):
+                pos, reg, rm, _ = self.modrm(pos, rex, 1 if op2 in (0xb6, 0xbe) else 2, 0)
+                if op2 in (0xb6, 0xbe) and rm[0] == 'r':
+                    reg8(rm[1], 1)
+                return done('movzx' if op2 in (0xb6, 0xb7) else 'movsx',
+                            [('r', reg, opsz), rm], pos)
+            if 0x90 <= op2 <= 0x9f:
+                pos, reg, rm, _ = self.modrm(pos, rex, 1, 0)
+                if rm[0] == 'r':
+                    reg8(rm[1], 1)
+                return done('set' + CCS[op2 - 0x90], [rm], pos)
             if 0x40 <= op2 <= 0x4f:
                 pos, reg, rm, _ = self.modrm(pos, rex, opsz, 0)
                 return done('cmov' + CCS[op2 - 0x40], [('r', reg, opsz), rm], pos)
@@ -278,6 +337,130 @@ class Decoder:
 
 
 class Machine(eng.Machine):
+    def i_movsx(self, ops):
+        dst, src = ops
+        size = src[2] if src[0] == 'r' else src[1]
+        v = self.rd(src)
+        if v >> (8 * size - 1) & 1:
+            v -= 1 << (8 * size)
+        self.wr(dst, v)
+
+    def i_xchg(self, ops):
+        a, b = self.rd(ops[0]), self.rd(ops[1])
+        self.wr(ops[0], b)
+        self.wr(ops[1], a)
+
+    def i_cbw(self, ops):
+        size = ops[0][2]
+        src = size // 2
+        v = self.rd(('r', 0, src))
+        if v >> (8 * src - 1) & 1:
+            v -= 1 << (8 * src)
+        self.wr(('r', 0, size), v)
+
+    def i_cwd(self, ops):
+        size = ops[0][2]
+        sign = self.rd(('r', 0, size)) >> (8 * size - 1) & 1
+        self.wr(('r', 2, size), (1 << (8 * size)) - 1 if sign else 0)
+
+    def i_idiv(self, ops):
+        size = ops[0][2] if ops[0][0] == 'r' else ops[0][1]
+        bits = 8 * size
+        divisor = self.rd(ops[0])
+        if divisor >> (bits - 1) & 1:
+            divisor -= 1 << bits
+        if divisor == 0:
+            raise eng.Unmodelled(f'divide fault at {self.pc:#x}')
+        if size == 1:
+            dividend = self.rd(('r', 0, 2))
+            if dividend >> 15:
+                dividend -= 1 << 16
+        else:
+            dividend = (self.rd(('r', 2, size)) << bits) | self.rd(('r', 0, size))
+            if dividend >> (2 * bits - 1):
+                dividend -= 1 << (2 * bits)
+        q = abs(dividend) // abs(divisor)
+        if (dividend < 0) != (divisor < 0):
+            q = -q
+        rem = dividend - q * divisor
+        if not (-(1 << (bits - 1)) <= q < (1 << (bits - 1))):
+            raise eng.Unmodelled(f'divide fault at {self.pc:#x}')
+        if size == 1:
+            self.wr(('r', 0, 2), ((rem & 0xff) << 8) | (q & 0xff))
+        else:
+            self.wr(('r', 0, size), q)
+            self.wr(('r', 2, size), rem)
+        self.cf = self.of = self.zf = self.sf = None
+
+    def _signed_cc(self, cc):
+        sf, of, zf = self.flag('sf'), self.flag('of'), self.flag('zf')
+        return {'l': sf != of, 'ge': sf == of,
+                'le': zf or sf != of, 'g': not zf and sf == of}[cc]
+
+    def i_setl(self, ops):
+        self.wr(ops[0], int(self._signed_cc('l')))
+
+    def i_setge(self, ops):
+        self.wr(ops[0], int(self._signed_cc('ge')))
+
+    def i_setle(self, ops):
+        self.wr(ops[0], int(self._signed_cc('le')))
+
+    def i_setg(self, ops):
+        self.wr(ops[0], int(self._signed_cc('g')))
+
+    def shift(self, ops, kind):
+        # 64-bit mode masks the count to 6 bits at every operand width;
+        # the base evaluator masks to 31 below 64 bits.
+        bits = self.size(ops[0]) * 8
+        count = self.rd(ops[1]) & 63
+        if count == 0:
+            return
+        a = self.rd(ops[0])
+        if kind == 'shl':
+            raw = a << count
+            self.cf = bool(a >> (bits - count) & 1) if count <= bits else False
+        elif kind == 'shr':
+            raw = a >> count
+            self.cf = bool(a >> (count - 1) & 1) if count <= bits else False
+        else:
+            sa = a - (1 << bits) if a >> (bits - 1) else a
+            raw = sa >> count
+            self.cf = bool(sa >> (count - 1) & 1)
+        res = raw & ((1 << bits) - 1)
+        self.of = None
+        self.nz(res, bits)
+        self.wr(ops[0], res)
+
+    def i_imul1(self, ops):
+        size = ops[0][2] if ops[0][0] == 'r' else ops[0][1]
+        bits = 8 * size
+        a = self.rd(('r', 0, size))
+        b = self.rd(ops[0])
+        sa = a - (1 << bits) if a >> (bits - 1) else a
+        sb = b - (1 << bits) if b >> (bits - 1) else b
+        full = sa * sb
+        if size == 1:
+            self.wr(('r', 0, 2), full)
+        else:
+            self.wr(('r', 0, size), full)
+            self.wr(('r', 2, size), full >> bits)
+        self.cf = self.of = not (-(1 << (bits - 1)) <= full < (1 << (bits - 1)))
+        self.zf = self.sf = None
+
+    def i_ret(self, ops):
+        self.pc = self.load(self.regs[4], 8)
+        self.regs[4] += 8 + (ops[0][1] if ops else 0)
+
+    def i_push(self, ops):
+        # push imm / push r/m: the base handler only knows push r64.
+        if ops[0][0] == 'r' and ops[0][2] == 8:
+            return super().i_push(ops)
+        value = self.rd(ops[0]) & MASK
+        rsp = self.regs[4] - 8
+        self.regs[4] = rsp
+        self.store(rsp, 8, value)
+
     def i_movslq(self, ops):
         v = self.rd(ops[1])
         self.wr(ops[0], v | (MASK ^ 0xffffffff) if v >> 31 else v)
