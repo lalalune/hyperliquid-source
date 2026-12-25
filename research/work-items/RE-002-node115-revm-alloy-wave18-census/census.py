@@ -327,6 +327,28 @@ def repeats_own_window(row, mine, registered):
     return row.get('source_body_sha256') == body
 
 
+def follows_own_window(row, mine, registered):
+    """A later packet's row about one of this census's registered windows.
+
+    Packets that place relocations or read these bodies again list the window
+    under its id, or without one, at exactly its extent. It must state the
+    registered target digest or carry the registered or target body as hex.
+    Any other row is a claim of its own and still counts.
+    """
+    if mine is None or registered is None or registered['id'] != mine['id']:
+        return False
+    if row.get('id', mine['id']) != mine['id']:
+        return False
+    target = registered['target_body_sha256']
+    if 'target_body_sha256' in row:
+        return row['target_body_sha256'] == target
+    try:
+        body = bytes.fromhex(row['placed_hex'])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return sha(body) in (target, registered['source']['body_sha256'])
+
+
 def repeats_own_hex_rebuild(row, mine, registered):
     """An id-less peer row carrying both bodies as hex (RE-001 latency buckets).
 
@@ -533,6 +555,8 @@ def load_occupied_intervals():
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 if repeats_own_hex_rebuild(w, mine.get((s, e)), registered.get((s, e))):
+                    continue
+                if follows_own_window(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 if (s, e) in archived and w.get('source') == 1296:
                     continue

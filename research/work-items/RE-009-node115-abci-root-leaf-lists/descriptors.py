@@ -152,6 +152,12 @@ def locus_registration(kind, name, pointer, address, length, node):
     w, = (r for r in json.loads((ROOT / path).read_text())[field] if r['id'] == name)
     bounds = (w['start'], w['end'] - w['start']) if kind == 'byte' else (w['address'], w['size'])
     packet = 'research/work-items/RE-009-node115-abci-locus-enum-map/records.json'
+    if kind == 'byte' and w['evidence'] != packet:
+        # A later packet filled the relocation fields. Go back to the row of the Locus packet;
+        # every replacement above it is compared with node #115.
+        sys.path.insert(0, str(ROOT / 'tests'))
+        from replaced_rows import packet_rows
+        w, = packet_rows(ROOT, [w], packet.split('/')[2])
     raw = (ROOT / packet).read_bytes()
     if (bounds != (address, length) or (w['target'], w['component'], w.get('dependency')) != ('node115', 'abci', None)
             or w['target_body_sha256'] != digest(node.read(address, length))
