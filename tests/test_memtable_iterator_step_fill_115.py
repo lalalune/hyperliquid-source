@@ -430,6 +430,14 @@ def test_exact_callee_config_and_varint_bound():
     else:
         raise AssertionError("list reader result accepted")
     assert m.status == (0, 0, None) and m.reported == []
+    # Zero 64-bit old_detail pointer qword (0 or 1<<64) skips delete[] per 0x5f089ab.
+    for zero in (0, 1 << 64):
+        mz = base(width=8, initial_status=(0, 0, zero), reader=lambda: (0, 0, None))
+        mz.run()
+        assert "free_old_detail" not in mz.events
+    mnz = base(width=8, initial_status=(0, 0, 1), reader=lambda: (0, 0, None))
+    mnz.run()
+    assert "free_old_detail" in mnz.events
 
 
 if __name__ == "__main__":
