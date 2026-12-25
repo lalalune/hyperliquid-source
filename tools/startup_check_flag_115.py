@@ -135,6 +135,15 @@ def fixed(data, va, expect):
 
 
 def rip_target(data, va, prefix, length):
+    if type(prefix) is not bytes or type(length) is not int:
+        raise ValueError('rip target requires exact bytes prefix and int length')
+    # The rel32 immediately follows the prefix and ends the
+    # instruction, so length is exactly len(prefix) + 4: a longer
+    # length silently shifted the decoded target by the excess
+    # (the 7-byte lea at 0x150121e read with length 8 reported
+    # LAZY_CELL + 1), and a shorter one truncated the rel32.
+    if length != len(prefix) + 4:
+        raise ValueError('rip target length must be prefix plus rel32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')

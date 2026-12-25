@@ -126,6 +126,14 @@ LEAS = ((0x59edcf9, COLD_JOB), (0x5a34e74, NAME[0]),
 
 
 def rel32(data, va, opcode):
+    # Only call rel32 (e8) and jmp rel32 (e9) are one opcode byte
+    # plus a rel32 ending at va + 5: a rel8 branch such as je
+    # (74, at 0x59edc6e) ends at va + 2, and a two-byte jcc rel32
+    # (0f 85, at 0x59edc7e) ends at va + 6, so decoding either
+    # here read operand bytes as part of a shifted displacement.
+    # A float opcode (232.0) also alias-matched the e8 byte.
+    if type(opcode) is not int or opcode not in (0xe8, 0xe9):
+        raise ValueError('rel32 requires an exact e8/e9 opcode')
     raw = read_va(data, va, 5)
     if raw[0] != opcode:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -134,7 +142,12 @@ def rel32(data, va, opcode):
 
 def lea_rip(data, va):
     raw = read_va(data, va, 7)
-    if raw[1] != 0x8d or raw[0] not in (0x48, 0x4c):
+    # REX.W + 8d alone is any lea r64: only ModRM mod=00, r/m=101
+    # is RIP-relative with a trailing disp32. Without that check
+    # lea rcx, [rdx+0xb0] at 0x5a346d9 (ModRM 8a, mod=10) decoded
+    # as the bogus RIP target va + 7 + 0xb0.
+    if raw[1] != 0x8d or raw[0] not in (0x48, 0x4c) \
+            or raw[2] & 0xc7 != 0x05:
         raise ValueError(f'instruction at {va:#x} changed')
     return va + 7 + struct.unpack_from('<i', raw, 3)[0]
 
