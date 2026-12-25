@@ -1,0 +1,55 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawMutex9lock_slow": "0x5bb59d0",
+  "RawMutex11unlock_slow": "0x5bb5650",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^memcmp$": "memcmp",
+  "^memcpy$": "memcpy"
+ },
+ "cases": [
+  {
+   "address": "0x4fbba00",
+   "symbol": "c_4fbba00$",
+   "component": "consensus",
+   "label": "shared payload looked up by hash in a bounded store",
+   "bindings": {
+    "binary_search_by.*3get0": "0x57f5ee0",
+    "4sync16Arc.*9drop_slow": "0x5a8e7c0"
+   }
+  },
+  {
+   "address": "0x4fbbf50",
+   "symbol": "c_4fbbf50$",
+   "component": "foundation",
+   "label": "0x178-byte record looked up by hash in a bounded store",
+   "bindings": {
+    "binary_search_by.*3get0": "0x57fb730",
+    "4Body.*5clone$": "0x4fb4830",
+    "drop_in_place.*6Record": [
+     "0x4f2d880",
+     "0x4f30cd0"
+    ]
+   }
+  },
+  {
+   "address": "0x4fbd920",
+   "symbol": "r_4fbd920$",
+   "component": "foundation",
+   "label": "presence of an optional 0x28-byte state"
+  }
+ ]
+}
