@@ -50,9 +50,18 @@ window with that window:
 
 The three are 0x2771420, 0x36cbdb0 and 0x593f610 (707 bytes each). They reuse 0x44d3d10, the JSON writer of the deposit vote
 `{user, usd}` in `RE-011-i3917-bridge-withdrawal-json`. #115 loads the key `wei` at +222 and calls, at +238, a map entry writer of
-252 bytes (0x2597070, 0x46505b0, 0x507d0f0) where the deposit vote calls one of 258 bytes (0x4648c20). They write a row of
-`user_to_total_withdrawal`. Only the bytes outside the fields are the same. Their 54 fields stay open (`contradicted.json`) and
-their registry rows do not change: they need a compiled body with the right source.
+252 bytes (0x2597070, 0x46505b0, 0x507d0f0) where the deposit vote calls one of 258 bytes (0x4648c20). The only callers, 0x256a950,
+0x45f4900 and 0x500f350, step over 32-byte elements: these are the `CWithdrawal {user, wei}` rows of `queue` in the pending
+withdrawals of staking (`RE-001-node115-foundation-json-withdrawal-queue`), not bridge rows. Only the bytes outside the fields are
+the same. Their 54 fields stay open (`contradicted.json`) and their registry rows do not change: they need a compiled body with the
+right source.
+
+## A Location that is filled but not rebuilt
+
+0x2c3edb0 and its copy 0x559e320 (withdraw3) load a panic Location at +902: `l1/src/qtys/impl_ntl.rs` 6:1 in #115. The harness of
+`RE-001-i3925-vaults-withdraw3` has its own path there, and its callees are stand-ins. The two windows are raw-equal, but this field
+was read from #115 and the compiled object behind it differs. No other window has such a stated difference in its evidence
+(`RE-011-i3917-bridge-shared-rows-relocations-final`, which also compares the texts with the sources).
 
 The 27 rows with another callee body are open to the same doubt in a weaker form. The callees are drop glue, sequence writers and
 panic helpers of generic code, so the caller is the same generic function, probably for another element or writer type. The compiled body

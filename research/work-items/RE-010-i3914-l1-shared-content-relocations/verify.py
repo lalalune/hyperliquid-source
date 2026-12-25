@@ -268,7 +268,7 @@ def extract(target, windows, builds):
 
 def base_window(w):
     """The registration this packet started from."""
-    while "prior_candidate" in w and (w["source"]["path"].startswith(PACKET) or "relocations-wave" in w.get("evidence", "")):
+    while "prior_candidate" in w and (w["source"]["path"].startswith(PACKET) or re.search("relocations-(wave|final)", w.get("evidence", ""))):
         w = w["prior_candidate"]
     return w
 
