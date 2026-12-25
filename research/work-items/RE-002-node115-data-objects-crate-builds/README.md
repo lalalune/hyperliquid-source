@@ -143,3 +143,5 @@ scripts delete the objects.
   locations (27,840) and Rust vtables (30,152).
 
 Next question: which harness gives the functions behind the remaining jump tables an equal length?
+
+Registered elsewhere: `0x4527f0` by `node115-i3925-vaults-data-4527f0`, `0x4597b0` by `node115-i3925-vaults-data-4597b0`, `0x60d416` by `node115-i3925-vaults-data-60d416`, `0x60d41f` by `node115-i3925-vaults-data-60d41f`, `0x641cc1` by `node115-i3925-vaults-data-641cc1`, `0x641ccd` by `node115-i3925-vaults-data-641ccd`, `0x641cd3` by `node115-i3925-vaults-data-641cd3`, `0x641db0` by `node115-i3925-vaults-data-641db0`, `0x929d23` by `node115-i3925-vaults-data-929d23`, `0x929d2c` by `node115-i3925-vaults-data-929d2c`, `0x641d57` by `node115-i3925-vaults-data-641d57`, `0x7c1986` by `node115-i3925-vaults-data-7c1986`, `0x644181` by `node115-i3925-vaults-data-644181`, `0x7d2a5c` by `node115-i3925-vaults-data-7d2a5c`, `0x7d2a65` by `node115-i3925-vaults-data-7d2a65`. Another packet put the same function on main first, so this packet keeps its evidence without a window.

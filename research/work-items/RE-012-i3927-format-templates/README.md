@@ -38,3 +38,5 @@ python3 -m unittest tests.test_node_runtime_format_templates_115
 
 `--verify` also changes the first and the last byte of each template and notices all 332 changes. To build again: `--scan`
 (needs numpy), `--build DIR` (a new directory, rustc 1.95.0, no dependencies), `--register`. [offline.log](offline.log) has the output.
+
+Registered elsewhere: `0x4305c8` by `node115-dobj4-4305c8`, `0x4326ea` by `node115-dobj4-4326ea`, `0x433692` by `node115-dobj4-433692`, `0x4337e8` by `node115-dobj4-4337e8`, `0x43b947` by `node115-dobj4-43b947`, `0x43b956` by `node115-dobj4-43b956`, `0x43cb2c` by `node115-dobj4-43cb2c`, `0x440f30` by `node115-dobj4-440f30`, `0x440f3e` by `node115-dobj4-440f3e`, `0x446bca` by `node115-dobj4-446bca`. Another packet put the same function on main first, so this packet keeps its evidence without a window.
