@@ -118,7 +118,9 @@ class JsonEntryVariants(unittest.TestCase):
         for i, r in enumerate(self.doc['records']):
             w = self.reg[r['id']]
             self.assertEqual((w['start'], w['end'], w['component']), (r['start'], r['end'], 'foundation'))
-            original = w['prior_candidate'] if r['id'] in upgrades else w
+            original = w
+            while isinstance(original, dict) and original.get('evidence') != str((HERE / 'windows.json').relative_to(ROOT)) and 'prior_candidate' in original:
+                original = original['prior_candidate']
             self.check_candidate(original, i, r, HERE / 'windows.json', HERE / 'bodies.bin')
             b = by_symbol[(r['body'], r['mode'])]
             self.assertEqual((b['offset'], b['body_sha256'], b['stride']),
@@ -146,7 +148,10 @@ class JsonEntryVariants(unittest.TestCase):
                 self.assertEqual(hex(self.dest(r['start'], rel)), d['va'])
             if r['id'] in upgrades:
                 index, placed = upgrades.pop(r['id'])
-                self.check_placement(w, index, placed, r, self.src(b), target)
+                wave_row = w
+                while isinstance(wave_row, dict) and wave_row.get('evidence') != str((WAVE / 'comparison.json').relative_to(ROOT)) and 'prior_candidate' in wave_row:
+                    wave_row = wave_row['prior_candidate']
+                self.check_placement(wave_row, index, placed, r, self.src(b), target)
             total += len(target)
         self.assertFalse(upgrades)
         self.assertEqual(total, self.doc['summary']['bytes'])

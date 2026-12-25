@@ -27837,21 +27837,49 @@
       "end": 23136745,
       "target_body_sha256": "560f9d8e0ba6b3f66364938de994fba6d26124e6ea59b8f69752fd75c386b106",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 23783,
-        "body_sha256": "cfc2fa52f5acb053f47fd0e5e180be76dc7e2d84bece5f56de304b7df48d2879"
+        "offset": 38446,
+        "length": 681,
+        "body_sha256": "3f89d2156480e51cbc0a2f68842366c8293ab3bbfb59acee8fadb74f3a966306"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy; 1 psABI TLS sites)",
-      "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          50,
+          66,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-rust-tls-rt-rust-std-1610740",
+        "label": "std (rustc-1.95.0-sysroot) _RNvMs0_NtNtNtCsjrHSEGnQ3l9_3std4sync4mpmc5wakerNtB5_9SyncWaker6notify",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 23136064,
+        "end": 23136745,
+        "target_body_sha256": "560f9d8e0ba6b3f66364938de994fba6d26124e6ea59b8f69752fd75c386b106",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 23783,
+          "body_sha256": "cfc2fa52f5acb053f47fd0e5e180be76dc7e2d84bece5f56de304b7df48d2879"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy; 1 psABI TLS sites)",
+        "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "pointer": [
+            "records",
+            50,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -28684,21 +28712,49 @@
       "end": 37466974,
       "target_body_sha256": "52a342debb040ed30093b442ee3f81da5009e838fe71e94ef6c20bb2ba513dba",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 53765,
-        "body_sha256": "45263353b06f297bc4581a781f1e79b525ca0b79139e6d47fa1305e913fc2116"
+        "offset": 519965,
+        "length": 238,
+        "body_sha256": "bca375cf315ffa81759f07992ef48dadf10a25b0c97d91ae6fcc87d41a8d482d"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy; 1 psABI TLS sites)",
-      "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          109,
+          478,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-rust-tls-rt-rust-std-23bb270",
+        "label": "std (rustc-1.95.0-sysroot) _ZN136_$LT$std..collections..hash..map..HashMap$LT$K$C$V$C$S$GT$$u20$as$u20$core..iter..traits..",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 37466736,
+        "end": 37466974,
+        "target_body_sha256": "52a342debb040ed30093b442ee3f81da5009e838fe71e94ef6c20bb2ba513dba",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 53765,
+          "body_sha256": "45263353b06f297bc4581a781f1e79b525ca0b79139e6d47fa1305e913fc2116"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy; 1 psABI TLS sites)",
+        "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "pointer": [
+            "records",
+            109,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -30369,21 +30425,49 @@
       "end": 97172282,
       "target_body_sha256": "052dcbc6cfdfbcf306a4737074dd17cdde1aad5a1909a4b2ea902cc3992319f3",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 130788,
-        "body_sha256": "b2d3c3ffefbbff66f994bc352e47ab918ae9e742a8e1fb0d6123008e432685e4"
+        "offset": 5708526,
+        "length": 442,
+        "body_sha256": "b939c3dc09214cb71b1a621eeac45b7b27ad9cb511085e5d0576c5a2276949df"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy; 1 psABI TLS sites)",
-      "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          246,
+          5033,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-rust-tls-rt-rust-std-5cab980",
+        "label": "std (rustc-1.95.0-sysroot) _RNvXsp_NtNtCsjrHSEGnQ3l9_3std2io5stdioRNtB5_6StderrNtB7_5Write9write_fmt",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 97171840,
+        "end": 97172282,
+        "target_body_sha256": "052dcbc6cfdfbcf306a4737074dd17cdde1aad5a1909a4b2ea902cc3992319f3",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 130788,
+          "body_sha256": "b2d3c3ffefbbff66f994bc352e47ab918ae9e742a8e1fb0d6123008e432685e4"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy; 1 psABI TLS sites)",
+        "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "pointer": [
+            "records",
+            246,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -42831,23 +42915,51 @@
       "end": 74885485,
       "target_body_sha256": "b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 9116,
-        "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "encoding": "binary",
+        "offset": 3587488,
+        "length": 1501,
+        "body_sha256": "7daf889c0660318afa405bf60351d2a02b22c1bf595b8336323b95d152da98d1"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          10,
+          2831,
           "relocations"
         ]
       },
-      "dependency": "rust-std"
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-foundation-lock-acquire-476a390",
+        "label": "foundation lock acquisition LocalKey::with (0x476a390)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 74883984,
+        "end": 74885485,
+        "target_body_sha256": "b91c02037f5a291bc4b9fce6e1790a013ce2cb5ec1462b565c47d1362f704e6d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 9116,
+          "body_sha256": "3170a7b6612a1c3ae5bc379c8c5d2c474d66247c77b02c64d1d7dd17ee1ba027"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-lock-acquire/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-foundation-restart-15005d0",
@@ -46873,21 +46985,49 @@
       "source_kind": "Rust 1.95.0 ThinLTO std HashMap model, shared body",
       "boundary_basis": "Complete .text FDE with decoded indirect callers, RELATIVE slot and matched CFA",
       "target_body_sha256": "a74296b4271d3740b18d0ed0d8f57b9f87eb76aae12fd09d2c736f2e1929e5f4",
-      "evidence": "research/work-items/RE-001-node115-foldhash-growth/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-node115-foldhash-growth/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4227237,
         "length": 1430,
-        "body_sha256": "33f65dd9058637a56db088023751d8fe3d3fcd437bd3e3a53da85d22ee9ba1ed"
+        "body_sha256": "3d322e224e1770a3a76d75d12d7972cc6eadbee2db6050be4a79dfeeed72314a"
       },
       "relocations": {
-        "path": "research/work-items/RE-001-node115-foldhash-growth/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          1,
+          3335,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foldhash-growth-4efd680",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "start": 82826880,
+        "end": 82828310,
+        "label": "sysroot hashbrown reserve_rehash, foldhash, 64-byte buckets (0x4efd680)",
+        "source_kind": "Rust 1.95.0 ThinLTO std HashMap model, shared body",
+        "boundary_basis": "Complete .text FDE with decoded indirect callers, RELATIVE slot and matched CFA",
+        "target_body_sha256": "a74296b4271d3740b18d0ed0d8f57b9f87eb76aae12fd09d2c736f2e1929e5f4",
+        "evidence": "research/work-items/RE-001-node115-foldhash-growth/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foldhash-growth/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1430,
+          "body_sha256": "33f65dd9058637a56db088023751d8fe3d3fcd437bd3e3a53da85d22ee9ba1ed"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foldhash-growth/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
