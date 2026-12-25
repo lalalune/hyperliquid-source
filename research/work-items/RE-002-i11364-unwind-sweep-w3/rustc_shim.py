@@ -28,12 +28,23 @@ codegen = args and not any(a.startswith('--print') or a in ('-vV', '-Vv', '-V', 
 codegen = codegen and (emit is None or 'link' in emit or 'obj' in emit)
 if not codegen or option('--crate-type') == 'proc-macro' or option('--crate-name') == 'build_script_build':
     os.execv(real, [real, *args])
-began = time.time() - 1
-run = subprocess.run([real, *args, '-Csave-temps', '--cap-lints=allow'])
 folder = Path(option('--out-dir') or os.path.dirname(option('-o') or '') or '.')
+# Snapshot the output folder first: the old began=time-1 window copied
+# (and for .bc, deleted) files a previous rustc invocation in the same
+# folder had written in the last second, as if this invocation made them.
+before = {}
+if folder.is_dir():
+    for path in folder.iterdir():
+        try:
+            st = path.stat()
+        except OSError:
+            continue
+        before[path] = (st.st_mtime_ns, st.st_size)
+run = subprocess.run([real, *args, '-Csave-temps', '--cap-lints=allow'])
 for path in folder.iterdir() if folder.is_dir() else ():
     try:
-        if path.stat().st_mtime < began:
+        st = path.stat()
+        if before.get(path) == (st.st_mtime_ns, st.st_size):
             continue
         if path.suffix == '.o':
             blob = path.read_bytes()
