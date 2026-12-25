@@ -5,11 +5,11 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 20:54 UTC on [`0b1e7287e6`](https://github.com/lalalune/hyperliquid-source/commit/0b1e7287e6e339e630389099b0f669ac46ed9f42). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-25 20:56 UTC on [`1e0749845d`](https://github.com/lalalune/hyperliquid-source/commit/1e0749845dd674722e28d428fceca10065b80bb8). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 73/92 (79.35%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 76,756,649/83,719,936 bytes raw-equal (91.683%)**, +328,290 bytes since the previous update. Compared bytes: 78,530,235 (93.801%).
-- Unwind starts with a comparison window: 134,179/135,313 (99.16%). Commits on `main` in the last hour: 266.
+- **Byte identity of #115 `.text`: 76,756,649/83,719,936 bytes raw-equal (91.683%)**, +0 bytes since the previous update. Compared bytes: 78,530,235 (93.801%).
+- Unwind starts with a comparison window: 134,179/135,313 (99.16%). Commits on `main` in the last hour: 238.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
@@ -89,7 +89,7 @@ masking linked addresses. Another 2.6 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **88%** | 662 of 680 | 450 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **87%** | 730 of 756 | 834 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **87%** | 944 of 987 | 1,134 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 606 of 636 | 1,234 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **85%** | 607 of 637 | 1,239 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **82%** | 1,681 of 1,755 | 2,674 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **81%** | 619 of 675 | 967 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,189 of 1,363 | 3,432 KB |

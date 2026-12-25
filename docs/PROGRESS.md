@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 722,492 | 482 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 400,756 | 249 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 485,852 | 387 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,048,207 | 606 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,053,993 | 607 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 1,144,740 | 726 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 781,544 | 619 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 924,275 | 583 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 4/23 | 17.39% |
-| Target .text bytes compared | 78,530,235/83,719,936 | 93.80112% |
-| Target .text bytes raw-equal | 76,756,649/83,719,936 | 91.68264% |
-| Target .text bytes relocation-qualified | 78,482,052/83,719,936 | 93.74356% |
+| Target .text bytes compared | 78,536,021/83,719,936 | 93.80803% |
+| Target .text bytes raw-equal | 76,762,197/83,719,936 | 91.68927% |
+| Target .text bytes relocation-qualified | 78,487,838/83,719,936 | 93.75048% |
 | Non-.text file-backed bytes compared | 20,367,037/22,176,096 | 91.84230% |
 | Non-.text file-backed bytes raw-equal | 20,367,037/22,176,096 | 91.84230% |
-| Whole-ELF bytes compared | 98,897,272/105,896,032 | 93.39091% |
-| Whole-ELF bytes raw-equal | 97,123,686/105,896,032 | 91.71608% |
-| First-party .text bytes compared | 29,847,138/83,719,936 | 35.65117% |
-| Indexed unwind starts with a comparison window at the same address | 134,179/135,313 | 99.16194% |
+| Whole-ELF bytes compared | 98,903,058/105,896,032 | 93.39638% |
+| Whole-ELF bytes raw-equal | 97,129,234/105,896,032 | 91.72132% |
+| First-party .text bytes compared | 29,852,924/83,719,936 | 35.65808% |
+| Indexed unwind starts with a comparison window at the same address | 134,180/135,313 | 99.16268% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,176/17,278 | 99.41% |
@@ -130,11 +130,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,530,235/83,719,936 bytes (93.80112%). Raw-equal positions: 76,756,649/83,719,936 (91.68264%). Whole ELF reproduced: no.
+Compared .text: 78,536,021/83,719,936 bytes (93.80803%). Raw-equal positions: 76,762,197/83,719,936 (91.68927%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,367,037/22,176,096 bytes (91.84230%). Raw-equal positions: 20,367,037/22,176,096 (91.84230%).
 
-Of 135,313 node #115 unwind-index entries, 134,179 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,180 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91907,6 +91907,7 @@ Of 135,313 node #115 unwind-index entries, 134,179 start at the address of a com
 | [Install one system contract in the EVM state, with the wrapped HYPE slots (0x434d2c0)](../research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json) | `0x434d2c0..0x434d930` | audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified) | 1,648/1,648 (100.00%) |
 | [alloy-consensus 2.1.1 (vendored, unmodified) <EthereumTxEnvelope<TxEip4844> as From<Signed<EthereumTypedTransaction<TxEip4844>>>>::from (0x3ef3d40)](../research/work-items/RE-011-node115-evm-signed-envelope/records.json) | `0x3ef3d40..0x3ef45a1` | vendored licensed source rebuild (alloy-consensus 2.1.1) | 1,956/2,145 (91.19%) |
 | [recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x22def80)](../research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json) | `0x22def80..0x22e040d` | audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified) | 5,261/5,261 (100.00%) |
+| [recover_raw_transaction::<EthereumTxEnvelope<TxEip4844>>: EIP-2718 decoding and sender recovery (0x5ae6250, second copy)](../research/work-items/RE-011-node115-evm-raw-tx-recovery/records.json) | `0x5ae6250..0x5ae78ea` | independently authored Rust with vendored licensed sources (alloy-consensus 2.1.1, one documented change) | 5,548/5,786 (95.89%) |
 | [HyperEVM block callback cleanup model, original type unknown (second)](../research/work-items/RE-011-i3918-block-callback/records.json) | `0x4356090..0x43560ce` | rustc 1.95.0 ThinLTO unplaced compiler section | 58/62 (93.55%) |
 | [evm HyperEVM precompile 0x06 closure |i, g| bn254::run_add(i, ISTANBUL_ADD_GAS_COST, g) as PrecompileEthFn](../research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json) | `0x46e8790..0x46e879e` | audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified) | 14/14 (100.00%) |
 | [evm HyperEVM precompile 0x07 closure |i, g| bn254::run_mul(i, ISTANBUL_MUL_GAS_COST, g) as PrecompileEthFn](../research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json) | `0x46e7fe0..0x46e7fee` | audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified) | 14/14 (100.00%) |
