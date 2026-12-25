@@ -2548,6 +2548,7 @@ fn checkpoint_rejects_caps_outside_the_row_or_admissible_range() {
     }
 }
 
+#[cfg(test)]
 mod quote_token_cancels;
 mod token_records;
 mod token_actions;
