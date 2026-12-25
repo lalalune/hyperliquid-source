@@ -1,0 +1,83 @@
+{
+ "builds": {
+  "call": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg=a6",
+    "--cfg=a9",
+    "--cfg=c4",
+    "--cfg=c6",
+    "--cfg=g1",
+    "--cfg=q6"
+   ]
+  },
+  "reply": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": [
+    "--cfg=a6",
+    "--cfg=a9",
+    "--cfg=c4",
+    "--cfg=c6",
+    "--cfg=c8",
+    "--cfg=f1",
+    "--cfg=g1",
+    "--cfg=q6"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Row collectors of the call-result, batch and stake maps",
+  "issues": "#3906, #11390",
+  "notes": "More instances of the `Vec::from_iter` family of RE-001-node115-consuming-tree-pads (alloc of rustc 1.95.0), used when a hybrid map changes between ring and tree.\n\nObserved in the node code\n\n- 0x235db60 and 0x3dcd440 copy 0x58-byte rows out of a ring and drop the rows left over through 0x24abca0 and 0x452d3a0. These cleanups call entry +0x20 of a table at +0 with\n  (+0x18, +8, +0x10), and the same again for a table at +0x38 when the word at +0x28 is 0. That is the cleanup of `bytes::Bytes` in the key, and in a value with two variants of which one owns bytes.\n  The callers are `BTreeMap::from_iter` (0x239eff0, 0x3881700) for the precompile results (see RE-001-node115-l1map-insert-rows).\n- The two bodies differ in the landing pads only: 0x235db60 holds the cleanup of the source ring inline, 0x3dcd440 calls it (0x3d890f0).\n- 0x235c990 walks a tree with 32-byte keys at +0 and 72-byte values at +0x168 and ends early when the first word of a value is 1 << 63. Rows are 0x68 bytes. Four sites in three functions call it\n  (0x2db2090, 0x2e157c0, 0x2e210f0). The cleanup 0x2438380 releases a shared pointer at +0x38 and a vector of 0x168-byte records.\n\nNot solved: 0x236f6f0 (96-byte rows) is in the harness as `Stakes` and differs in the last landing pad only: the node reads the capacity of the source ring again after the\nrows are dropped, the build keeps it in a register. It is not registered.\n\nInferred: all names and field types; they are stand-ins with the size, the free tag and the kind of cleanup that the code shows. The value of 0x235c990 has an `inline(never)`\ndestructor that may unwind in place of 0x2438380.\n\nBuild devices: 2 builds of one crate with different unit counts; extra users of the same iterators and maps and filler functions behind the `--cfg` names in cases.json, found by a\nsearch over such sets and unit counts; two other row types; the global allocator in a crate of its own. They say nothing about the node's own calls."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValE10dying_nextB1h_(\\.llvm\\.\\d+)?$": "0x24444f0",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_13ring_row_pads6digestNtB4_3ValNtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4drop(\\.llvm\\.\\d+)?$": "0x2438380",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_13ring_row_pads(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1h_(\\.llvm\\.\\d+)?$": "0x2480e50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValNtNtBV_5alloc6GlobalEEB2H_(\\.llvm\\.\\d+)?$": "0x2434820",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValEEEB1o_(\\.llvm\\.\\d+)?$": "0x2300520",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque9into_iter8IntoIterTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtB1S_5ReplyEEEB1U_(\\.llvm\\.\\d+)?$": "0x3d890f0"
+ },
+ "cases": [
+  {
+   "address": "0x235c990",
+   "build": "call",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTAhj20_NtNtCs[0-9A-Za-z]+_13ring_row_pads6digest3ValEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map8IntoIterBV_B11_EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(btree_map::IntoIter): 32-byte key, 72-byte value",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x235db60",
+   "build": "call",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtBX_5ReplyEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBZ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(vec_deque::IntoIter): 88-byte rows of call input and reply",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtBK_5ReplyEEBM_(\\.llvm\\.\\d+)?$": "0x24abca0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtB1g_5ReplyEEEB1i_(\\.llvm\\.\\d+)?$": "0x2301250"
+   }
+  },
+  {
+   "address": "0x3dcd440",
+   "build": "reply",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtBX_5ReplyEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBZ_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter(vec_deque::IntoIter): 88-byte rows of call input and reply (second instance)",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeSTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtBK_5ReplyEEBM_(\\.llvm\\.\\d+)?$": "0x452d3a0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_13ring_row_pads4ring5InputNtB1g_5ReplyEEEB1i_(\\.llvm\\.\\d+)?$": "0x3d86600"
+   }
+  }
+ ]
+}

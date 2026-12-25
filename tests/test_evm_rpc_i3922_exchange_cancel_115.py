@@ -13,11 +13,16 @@ PACKET = ROOT / "research/work-items/RE-011-i3922-exchange-cancel"
 class ExchangeCancel(unittest.TestCase):
     def test_registration(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_bytes())
-        window, = [w for w in shard["windows"] if w["start"] == 0x174F420]
-        self.assertEqual(window["end"], 0x174F7A8)
+        live, = [w for w in shard["windows"] if w["start"] == 0x174F420]
+        self.assertEqual(live["end"], 0x174F7A8)
         evidence = (PACKET / "records.json").relative_to(ROOT).as_posix()
         row, = json.loads((ROOT / evidence).read_bytes())["records"]
-        self.assertEqual(window["target_body_sha256"], row["target_body_sha256"])
+        self.assertEqual(live["target_body_sha256"], row["target_body_sha256"])
+        window = live
+        while window["evidence"] != evidence and "prior_candidate" in window:
+            window = window["prior_candidate"]
+        self.assertEqual((window["start"], window["end"], window["target_body_sha256"]),
+                         (live["start"], live["end"], live["target_body_sha256"]))
         self.assertEqual(window["evidence"], evidence)
         self.assertEqual(window["relocations"], {"path": evidence, "pointer": ["records", 0, "relocations"]})
         body = (PACKET / "bodies.bin").read_bytes()

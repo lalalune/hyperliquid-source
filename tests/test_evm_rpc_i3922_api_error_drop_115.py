@@ -14,8 +14,14 @@ class ApiErrorDrop(unittest.TestCase):
     def test_registration(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-evm-rpc.json").read_bytes())
         evidence = (PACKET / "records.json").relative_to(ROOT).as_posix()
-        window, = [w for w in shard["windows"] if w["evidence"] == evidence]
-        self.assertEqual((window["start"], window["end"]), (0x17041E0, 0x170435B))
+        live, = [w for w in shard["windows"] if w["start"] == 0x17041E0]
+        self.assertEqual((live["start"], live["end"]), (0x17041E0, 0x170435B))
+        window = live
+        while window["evidence"] != evidence and "prior_candidate" in window:
+            window = window["prior_candidate"]
+        self.assertEqual(window["evidence"], evidence)
+        self.assertEqual((window["start"], window["end"], window["target_body_sha256"]),
+                         (live["start"], live["end"], live["target_body_sha256"]))
         rows = json.loads((ROOT / evidence).read_bytes())["records"]
         self.assertEqual([r["registered_here"] for r in rows], [True, False, False])
         self.assertEqual(window["target_body_sha256"], rows[0]["target_body_sha256"])
