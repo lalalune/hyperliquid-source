@@ -24,6 +24,33 @@ LEAS = ('488d3544b6ad00', '488d35b4b3ad00')
 CALLEE = 0x57d32a0
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Reading the pc= range out of a line without validating the rest
+    of the row also accepts garbage/CIE/non-FDE lines carrying pc=
+    text and rows whose offset/length/id/cie fields are garbage, so
+    a malformed frame line could enter the extent table or be
+    retained as native frame evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def require(condition, message):
     if type(condition) is not bool:
         raise ValueError('requirement condition must be exact bool')
@@ -106,9 +133,9 @@ def check_location(elf, relocations):
 
 
 def check_frames(frames):
-    rows = [(m[0], int(m[1], 16), int(m[2], 16))
-            for m in re.finditer(r'^.* FDE .*?pc=([0-9a-f]+)\.\.([0-9a-f]+).*$',
-                                 frames, re.M)]
+    rows = [(line, rng[0], rng[1])
+            for line in frames.splitlines()
+            for rng in [_fde_range(line)] if rng is not None]
     selected = []
     for lo, ref in zip(STARTS, REFS):
         matches = [r for r in rows if r[1] <= ref < r[2]]
