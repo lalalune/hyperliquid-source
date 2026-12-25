@@ -1,0 +1,37 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-012 #3927: Counted profiled read that copies a status record on a rayon pool (0x4fc4770)",
+  "issues": "#3927",
+  "notes": "The function is the closure that the profiled reader-writer lock with a call counter runs inside its outer lock scope 0x4f253f0. RDI is the result,\nRSI the closure environment {&lock, &owner, &call site}.\n\nObserved in the node code\n\n- The lock is the one of 0x4fc99a0 (RE-012-node115-node-runtime-profiled-locks-wave34): raw lock at +0x6a8, tracking at +0x28, sample flag at +0x6a0,\n  call counter at +0xb20, enabling byte at +0xb40, protected value of 0x470 bytes with a record pointer at +0x450.\n- With the guard held the operation runs on the pool at owner+0xb48: in place when the current worker belongs to it, through 0x59e8b20 from a worker\n  of another pool, through 0x4f09eb0 from a thread that is no worker.\n- It copies the record fields +0x10, +0x18, +0x28, +0x60 (12 bytes) and +0x10e8 (16 bytes) and then calls 0x1629690 for the last 12 bytes of the\n  0x40-byte result.\n- After the release: sample one in 50, report the overlap with a waiting writer to 0x4771f70, count the call through 0x4770c90 with wait and hold time.\n\nWhat the source shape had to say for equal bytes\n\n- The earlier candidate in the wave34 packet (1,770 bytes) differed in the test before the overlap report. There the report and the call counter were in\n  a helper that is always inlined, so their common successor became the last block and the instruction selector inverted the condition. With both in the\n  scope closure itself the successor precedes the report block and the test is the node's. The spelling of the condition does not matter.\n- The reader is bound to a local before the call site is copied; otherwise the two loads from the environment swap.\n\nThe model of the record, the owner and the result comes from the wave34 packet. Inferred: all names, the meaning of the fields, and that the 16 bytes at\n+0x10e8 are two floating-point numbers; the field types only reproduce the copies.\n\nBuild devices: `#[inline(never)]` on the outer scope and on the placeholders; the crate `sampler` for everything outside the reading crate.\nThe body is equal at 4, 8 and 16 codegen units and differs at 1 and 2.\n\nOpen: the callers of the scope and the bodies behind the two pool entries."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_RNvYNCNKNvNtCs[0-9A-Za-z]+_10rayon_core8registry19WORKER_THREAD_STATE0s_0INtNtNtCs[0-9A-Za-z]+_4core3ops8function6FnOnceTINtNtB1f_6option6OptionQIB1U_INtNtB1f_4cell4CellPNtB8_12WorkerThreadEEEEE9call_onceCs[0-9A-Za-z]+_17counted_pool_read(\\.llvm\\.\\d+)?$": "0x5a39880",
+  "^_ZN6chrono6offset3utc3Utc3now17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1629690",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler6finish17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4770c90",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^anon\\.[0-9a-f]+\\.0(\\.llvm\\.\\d+)?$": "0x64b7070",
+  "^_RINvMs2_NtNtCs[0-9A-Za-z]+_3std6thread5localINtB6_8LocalKeyNtNtCs[0-9A-Za-z]+_10rayon_core5latch9LockLatchE4withNCINvMs4_NtBY_8registryNtB1T_8Registry14in_worker_coldNCINvMNtBY_11thread_poolNtB2I_10ThreadPool7installNCNCNvNtCs[0-9A-Za-z]+_17counted_pool_read5reads9r_4fc477000NtNtB3y_5model6StatusE0B4n_E0B4n_EB3y_(\\.llvm\\.\\d+)?$": "0x4f09eb0",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvMNtB8_11thread_poolNtB1i_10ThreadPool7installNCNCNvNtCs[0-9A-Za-z]+_17counted_pool_read5reads9r_4fc477000NtNtB28_5model6StatusE0B2X_EB28_(\\.llvm\\.\\d+)?$": "0x59e8b20",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x4fc4770",
+   "build": "main",
+   "symbol": "^_RNCINvMNtCs[0-9A-Za-z]+_17counted_pool_read4lockINtB5_4LockNtNtB7_5model6EngineE12compute_readNtBW_6StatusNCNvNtB7_5reads9r_4fc47700E0B7_(\\.llvm\\.\\d+)?$",
+   "component": "node-runtime",
+   "label": "counted profiled read closure: status record copied on the rayon pool of the owner, with chrono Utc::now"
+  }
+ ]
+}
