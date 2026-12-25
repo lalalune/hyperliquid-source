@@ -430,3 +430,110 @@ fn keyed_ring_full_rejects_before_splice() {
     assert_eq!(state.header.length, 0);
     assert_eq!(state.level[32], 0);
 }
+
+impl OwnerState<'_> {
+    /// Keyed owner path after level maintenance, before tracking. The supplied
+    /// allocation is the sorted 24-byte deque at level +80, distinct from
+    /// the 32-byte tracking ring. Its address is represented by the slice.
+    pub fn place_deque(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        entries: &[[u8; 24]],
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if order[216..220] != 1u32.to_le_bytes() {
+            return None;
+        }
+        let cap = word(&self.level, 80) as usize;
+        let head = word(&self.level, 96) as usize;
+        let len = word(&self.level, 104) as usize;
+        if cap > entries.len() || len > cap || (cap != 0 && head >= cap) {
+            return None;
+        }
+        let query = (
+            core::cmp::Reverse(word(&order, 220) as u32),
+            word(&order, 240),
+        );
+        // 0x57f2e20 partitions at the first strictly greater composite key.
+        let at = |i: usize| &entries[(head + i) % cap];
+        let mut lo = 0;
+        let mut hi = len;
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            let row = at(mid);
+            if (core::cmp::Reverse(word(row, 8) as u32), word(row, 0)) <= query {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        let found = (lo < len).then(|| word(at(lo), 16));
+        self.place(book, frame, order, context, argument, found, output)
+    }
+}
+
+impl OwnerState<'_> {
+    /// Keyed tree representation at level +80. Resolve a node address to
+    /// its storage. Assumes a consistent sorted tree after level maintenance.
+    /// Only the first item is consumed, so retain an ancestor candidate
+    /// instead of materializing both ends of the temporary range.
+    pub fn place_tree<'n>(
+        &mut self,
+        book: crate::journal::Book,
+        frame: &mut InsertFrame<'_>,
+        order: Slot,
+        context: u64,
+        argument: [u8; 12],
+        resolve: impl Fn(u64) -> Option<&'n [u8]>,
+        output: &mut [u8],
+    ) -> Option<u64> {
+        if order[216..220] != 1u32.to_le_bytes() || word(&self.level, 80) != 1 << 63 {
+            return None;
+        }
+        let query = (
+            core::cmp::Reverse(word(&order, 220) as u32),
+            word(&order, 240),
+        );
+        let mut addr = word(&self.level, 88);
+        let mut found = None;
+        if addr != 0 {
+            let height = word(&self.level, 96);
+            // Even a binary tree with nonempty nodes needs more than
+            // u64::MAX keys at height 64.
+            if height >= 64 {
+                return None;
+            }
+            for depth in 0..=height {
+                let node = resolve(addr)?;
+                let count = u16::from_le_bytes(node.get(274..276)?.try_into().ok()?) as usize;
+                if count > 11 {
+                    return None;
+                }
+                let mut edge = count;
+                for i in 0..count {
+                    let key = (
+                        core::cmp::Reverse(word(node, 16 * i + 8) as u32),
+                        word(node, 16 * i),
+                    );
+                    if key > query {
+                        edge = i;
+                        found = Some(word(node, 184 + 8 * i));
+                        break;
+                    }
+                }
+                if depth != height {
+                    let at = 280 + 8 * edge;
+                    addr = u64::from_le_bytes(node.get(at..at + 8)?.try_into().ok()?);
+                    if addr == 0 {
+                        return None;
+                    }
+                }
+            }
+        }
+        self.place(book, frame, order, context, argument, found, output)
+    }
+}

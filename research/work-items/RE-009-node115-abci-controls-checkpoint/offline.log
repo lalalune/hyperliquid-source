@@ -1,0 +1,67 @@
+RE-009 #3923 controls, isolated overlay on 3ec973d625a1aced38545d4d46000651ed099323
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c8a7602074ad420c3ec798e7173f0f0af5a55dc8018babeb37bf7ccd4a35960a  research/work-items/RE-009-node115-abci-controls-checkpoint/verify.py
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+python3 -B research/work-items/RE-009-node115-abci-controls-checkpoint/verify.py
+RE-009-node115-abci-controls-checkpoint Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated-locus-10.rmp bytes 169 sha256 c4e2eabd798d078520dea53e61487a1e03a4fa10467638b781a04211c8174c02
+populated-locus-11.rmp bytes 327 sha256 822bd4368101ea2077f465562212a45857acad36a201da2c5dce11420d0ac671
+alternate-locus-10.rmp bytes 62 sha256 126c53355e4a623d9c33192b47c6a3b8a1aea92a9b087397d2c9dbe46542e310
+alternate-locus-11.rmp bytes 99 sha256 9d32c74b24e46bbff672c6e2ce2b8b24b7666574a66fddc54ba083fee3f2ee66
+Two-child Locus maps: 8 accepted in both orders, 8 duplicate keys rejected
+ctr boundaries {'canonical': 34, 'rewritten': 9, 'rejected': 40}
+uac boundaries {'canonical': 1, 'rewritten': 27, 'rejected': 36}
+4 fixture rewrites and 4 refused inputs plus 147 boundaries
+Each accepted value agreed across both named writers and retained all live words on re-read.
+Isolated crate with the two Locus fields and supplemental integration fixtures
+export CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+020f5efca5f87d03bbab580599e4f6210a3cf83c1aee525c93d59ab0c457393a  src/node115-abci/src/state/named_checkpoint_typed/controls.rs
+a444bb56ad265313a84d8cc4ab31609d86d672c5bd5d282809d4eeaea1e9b157  src/node115-abci/src/state/named_checkpoint_typed/exchange.rs
+4d29755346a1600788e6f9ed30b33b89a5d9ffcf52a5c94b4fe90eca74cd0a74  src/node115-abci/src/state/named_checkpoint_typed/wire.rs
+rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/controls.rs
+cargo +1.95.0 test --quiet --locked --offline --manifest-path src/node115-abci/Cargo.toml --lib state::named_checkpoint_typed::controls::tests -- --show-output
+
+running 3 tests
+...
+successes:
+
+successes:
+    state::named_checkpoint_typed::controls::tests::mutation_preserves_order_and_suppresses_defaults
+    state::named_checkpoint_typed::controls::tests::reader_words_and_two_named_writers_agree
+    state::named_checkpoint_typed::controls::tests::replay_rejects_rewritten_and_refused_inputs
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.01s
+
+Diagnostic headlines (5 warnings):
+      4 warning: hiding a lifetime that's elided elsewhere is confusing
+      1 warning: unexpected `cfg` condition name: `manual_codegen_check`
+cargo +1.95.0 test --quiet --locked --offline --manifest-path src/node115-abci/Cargo.toml --test named_checkpoint_typed -- --show-output
+
+running 12 tests
+............
+successes:
+
+successes:
+    all_known_groups_reencoded_after_replacement
+    every_truncation_and_corrupt_nested_values_fail
+    insertion_order_sparse_agent_records_and_nested_sets
+    interpreted_field_values_wrong_types_and_normalized_inputs
+    invalid_updated_maps_heaps_and_ordered_sets_fail_closed
+    mutable_values_obey_type_and_duration_constraints
+    nested_exchange_boundaries_match_both_writers_and_stay_scoped
+    nested_rate_stream_and_the_other_misc_record
+    strict_frame_order_aliases_aux_and_no_trailing_bytes
+    twap_heap_order_and_all_four_combinations_of_sparse_flags
+    values_keep_clock_width_nan_payload_set_order_and_sparse_defaults
+    writer_frames_and_explicit_boundary
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+Diagnostic headlines (5 warnings):
+      4 warning: hiding a lifetime that's elided elsewhere is confusing
+      1 warning: unexpected `cfg` condition name: `manual_codegen_check`
