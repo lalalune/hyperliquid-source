@@ -24,3 +24,9 @@ control default inlining, 16 units: 1342 B
 control threshold 100, 4 units: 1002 B, non-relocation diffs 0
 control threshold 100, 1 unit: mw_a calls no from_iter (inlined)
 functions 2, bytes 2004, raw-equal 1901, non-relocation diffs 0
+
+2026-12-24 rebind after src/node115-base/src/l1_map.rs gained pop_first/clear (commit 50a1188113):
+$ python3 -B research/work-items/RE-001-node115-dexreg-margin-table-raw-collect/verify.py --build
+rebuild equals rebuilt.hex (2 functions)
+0x5b81cc0 ok raw-equal 953/1002
+0x234eb30 ok raw-equal 948/1002
