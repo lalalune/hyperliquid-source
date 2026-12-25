@@ -1,4 +1,5 @@
 """Replay and negative controls for RE-011-node115-evm-seq-visitors."""
+import sys
 import hashlib
 import importlib.util
 import json
@@ -7,6 +8,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-011-node115-evm-seq-visitors'
 
 
@@ -57,7 +60,7 @@ class SeqVisitors(unittest.TestCase):
     def test_registered_rows_equal_the_packet(self):
         rows = {w['start']: w for w in self.census.byte_progress.load_registry(ROOT)['windows']}
         for w in self.doc['windows']:
-            row = rows[w['start']]
+            row, = packet_rows(ROOT, [rows[w['start']]], PACKET.name)
             self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency')),
                              (w['end'], w['body_sha256'], w['dependency']))
 

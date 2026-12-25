@@ -1,4 +1,5 @@
 """RE-009 #3923. Parallel funding mark collectors of node #115."""
+import sys
 import contextlib
 import hashlib
 import importlib.util
@@ -7,7 +8,10 @@ import json
 from pathlib import Path
 import unittest
 
-PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect"
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
+PACKET = ROOT / "research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect"
 SPEC = importlib.util.spec_from_file_location("funding_mark_proof", PACKET / "verify.py")
 proof = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(proof)
@@ -28,7 +32,9 @@ class FundingMarkCollect115(unittest.TestCase):
         raw, doc, shard = proof.assemble(self.node, self.windows, self.bodies)
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
         self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
-        self.assertEqual(shard, json.loads(proof.SHARD.read_text()))
+        live = json.loads(proof.SHARD.read_text())
+        live["windows"] = packet_rows(ROOT, live["windows"], PACKET.name)
+        self.assertEqual(shard, live)
 
     def test_each_copy_keeps_its_own_chain(self):
         records = {(r["role"], r["copy"]): r for r in json.loads((PACKET / "records.json").read_text())["records"]}

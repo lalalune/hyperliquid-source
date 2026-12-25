@@ -1,0 +1,46 @@
+$ python3 research/work-items/RE-011-i3917-bridge-settle-expired-relocations-final/rebuild.py --check
+check passed: {
+ "windows": 1,
+ "bytes": 4382,
+ "raw_equal_windows": 1,
+ "raw_equal_bytes": 4382,
+ "fields": 44,
+ "placed": 44,
+ "predicted_independently": 12,
+ "read_from_115": 32,
+ "left_open": {},
+ "by_rule": {
+  "got-import": 1,
+  "got-window-symbol": 10,
+  "plt": 1,
+  "read": 32
+ },
+ "read_fields_also_checked_by": {
+  "nothing else": 32
+ },
+ "by_type": {
+  "GOTPCREL": 11,
+  "PC32": 7,
+  "PLT32": 26
+ },
+ "by_destination": {
+  ".data.rel.ro": 4,
+  ".rodata": 3,
+  "function": 25,
+  "got function": 10,
+  "got import": 1,
+  "plt": 1
+ },
+ "fields_with_addend_other_than_-4": 0
+}
+$ python3 research/work-items/RE-011-i3917-bridge-settle-expired-relocations-final/rebuild.py --self-test
+self-test passed: {
+ "windows whose other bytes are the source's": 1,
+ "flipped code byte refused": 1,
+ "moved destination refused (function)": 25,
+ "refuted window left unfilled": 11,
+ "moved destination refused (predicted)": 12,
+ "wrong relocation type refused": 27,
+ "shifted field offset refused": 27,
+ "moved witness refused": 8
+}

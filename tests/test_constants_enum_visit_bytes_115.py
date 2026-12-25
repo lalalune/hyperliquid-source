@@ -4,8 +4,11 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-015-node115-enum-visit-bytes'
 SPEC = importlib.util.spec_from_file_location('re015_enum_visit_bytes_verify', PACKET / 'verify.py')
 verify = importlib.util.module_from_spec(SPEC)
@@ -84,7 +87,7 @@ class EnumVisitBytesTests(unittest.TestCase):
                     self.assertEqual(w[key], w['prior_candidate'][key])
                 w = w['prior_candidate']
             self.assertEqual((w['end'], w['component'], w['target_body_sha256']), (int(f['end'], 16), owner, f['node_sha256']))
-            self.assertEqual(w['source']['body_sha256'], f['ours_sha256'])
+            self.assertEqual(packet_row(w, PACKET.name)['source']['body_sha256'], f['ours_sha256'])
 
 
 if __name__ == '__main__':

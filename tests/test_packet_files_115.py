@@ -57,6 +57,19 @@ class PacketFiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not an aligned comparison"):
             packet_files.kept({**self.new, "comparison_mode": "extent-mismatch"}, self.old)
 
+    def test_a_partial_row_gives_way_only_to_a_complete_match(self):
+        partial = {**self.old, "comparison_mode": "extent-mismatch"}
+        self.new["prior_candidate"] = partial
+        self.assertEqual(packet_files.previous(self.new), partial)
+        with self.assertRaisesRegex(ValueError, "not an aligned comparison"):
+            packet_files.previous({**self.new, "comparison_mode": "extent-mismatch"})
+        body = bytearray(packet_files._cache["work/t/placed.bin"])
+        body[0] ^= 1  # outside every relocation field
+        packet_files._cache["work/t/placed.bin"] = bytes(body)
+        self.new["source"]["body_sha256"] = packet_files.digest(bytes(body))
+        with self.assertRaisesRegex(ValueError, "replaced by a body that differs"):
+            packet_files.previous(self.new)
+
     def test_lost_or_altered_history_is_refused(self):
         self.assertFalse(packet_files.kept(
             {k: v for k, v in self.new.items() if k != "prior_candidate"}, self.old))
