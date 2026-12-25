@@ -22,6 +22,7 @@ Path choice, exactly as the branch structure pins it:
 
 After _M_append, the result takes the returned string's representation.
 Both the heap transfer and the inline copy reset lhs to empty SSO.
+When lhs and rhs are the same object, that reset is rhs's state too.
 On insert, rhs moves into the result and lhs stays untouched.
 The imported library's growth policy is a separate model assumption.
 """
@@ -152,4 +153,9 @@ def concat(lhs, rhs):
     else:
         cap = _grown_capacity(lhs_capacity, total)
         result = make_string(lhs_bytes + rhs_bytes, cap, False)
-    return result, "append", empty_sso(), dict(rhs)
+    # 0x5d5abed..0x5d5abf8 reset the object _M_append returned, which
+    # is lhs. If rsi == rdx that is also rhs, so rhs is left empty.
+    # (The insert path cannot alias: it needs total > capacity(lhs)
+    # and total <= capacity(rhs).)
+    rhs_after = empty_sso() if rhs is lhs else dict(rhs)
+    return result, "append", empty_sso(), rhs_after
