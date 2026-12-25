@@ -49,6 +49,7 @@ both ways; each control must fail to match, and does.
 
 - What in the surrounding crate selects the 661 B or the 687 B form is not isolated; it is not the type.
 - A further one-field wrapper around the price gives the same bodies, so wrapper depth is not established here.
-- `src/node115-alt-trading-action-{de,}serialize` still declare the tuple. Many packets build from those crates, so the
-  change needs a rebuild of their registered windows.
-- Next question: which registered windows of those two crates change when `SetGlobalOracleKindMap` becomes an array.
+- `src/node115-alt-trading-action-deserialize` declares the array since 2026-12-25; the bodies its harness gives stay the
+  same ([log](../RE-010-alt-action-deserializers/source-edits-2026-12-25.log)).
+- `src/node115-alt-trading-action-serialize` still declares the tuple. Next question: which registered windows of its 14
+  layouts change with the array.
