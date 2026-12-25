@@ -248,7 +248,9 @@ impl Deployment {
             let rules = Admission {
                 prefix: &schema.name,
                 kind: network(chain) as u8,
-                require_flag: self.inputs.require_isolated,
+                // +0x42ae limits registration and mode changes. An asset can
+                // have normal margin from before it was set.
+                require_flag: false,
             };
             let checked = house
                 .check_asset(names, rules, &name, flag, 0)

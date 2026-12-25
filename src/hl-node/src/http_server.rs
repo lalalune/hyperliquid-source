@@ -3,6 +3,7 @@
 
 mod active_asset_data;
 mod block_overrides;
+pub(crate) mod deployed_dexs;
 #[cfg(test)]
 mod archive_tests;
 mod evm_call;
@@ -13,6 +14,8 @@ mod fee_history;
 mod evm_request_tests;
 #[cfg(test)]
 mod fee_history_rpc_tests;
+#[cfg(test)]
+mod inventory_tests;
 #[cfg(test)]
 mod perp_dex_limits_tests;
 #[cfg(test)]
@@ -56,8 +59,7 @@ use info_api::response::vault_summaries::{
     VaultSummary, creation_cutoff, select_vault_summaries, write_vault_summaries,
 };
 use info_api::router::{
-    HANDLE_REQUEST_RATE_LIMITER, HTTP_STATUS_INTERNAL_ERROR, HTTP_STATUS_TOO_MANY_REQUESTS,
-    INFO_HTTP_PATH, InfoRequestRateLimiter, RequestAccess, UserIp, check_request_access,
+    HTTP_STATUS_INTERNAL_ERROR, INFO_HTTP_PATH, RequestAccess, UserIp, check_request_access,
 };
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
@@ -152,16 +154,14 @@ struct ServerState {
     serve_evm_rpc: bool,
     evm_router: MethodRouter<&'static str>,
     evm_limiter: Mutex<ExpensiveCallLimiter>,
-    info_limiter: Mutex<InfoRequestRateLimiter>,
     vault_summaries: VaultSummaries,
-    started_at: Instant,
     shutdown: Arc<AtomicBool>,
 }
 
 /// The vault-summary cache of the #115 info handler (`C` at +0x708 of its
 /// state) and the wall clock its creation filter reads.
 /// See RE-012-i11361-vault-summaries.
-struct VaultSummaries {
+pub(crate) struct VaultSummaries {
     /// A build this engine cannot make keeps the vault count it was tried at.
     cache: Mutex<Result<Vec<VaultSummary>, (usize, &'static str)>>,
     now_ms: fn() -> u64,
@@ -257,8 +257,6 @@ impl LocalHttpServer {
             serve_evm_rpc: cfg.serve_evm_rpc,
             evm_router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(16, 16, 5.0, 5.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             shutdown: Arc::clone(&shutdown),
         });
         let stop_flag = Arc::clone(&shutdown);
@@ -562,24 +560,9 @@ fn dispatch_request(
         let content_type = content_type.as_deref();
         let body = body.as_deref().ok_or_else(|| info_request::refuse_long(content_type))?;
         let request = info_request::read(content_type, body)?;
+        // No peer has a request budget: #115 looks up the weight of the request (`0x2e3fc38`)
+        // and never reads it back. See RE-015-i3921-info-weight-unread-115.
         let user_ip = UserIp::from_peer(peer_ip);
-        let now_ms = state.started_at.elapsed().as_millis() as u64;
-        let elapsed_secs = t0.elapsed().as_secs_f64();
-        if let Err(rej) = state
-            .info_limiter
-            .lock()
-            .expect("info rate limiter lock")
-            .check_and_record(user_ip, request.kind(), now_ms, elapsed_secs)
-        {
-            return Ok((
-                HTTP_STATUS_TOO_MANY_REQUESTS,
-                "Too Many Requests",
-                format!(
-                    r#"{{"error":"rate limit exceeded","metric":"{HANDLE_REQUEST_RATE_LIMITER}","weight":{},"usedWeight":{},"budget":{}}}"#,
-                    rej.weight, rej.used_weight, rej.budget
-                ),
-            ));
-        }
         return Ok(handle_info_request(&request, user_ip.ip(), &state.engine, &state.vault_summaries));
     }
 
@@ -635,7 +618,7 @@ fn main_perp_meta_snapshot(perps: &crate::perp_ledger::PerpLedger) -> PerpMetaSn
     }
 }
 
-fn handle_info_request(
+pub(crate) fn handle_info_request(
     request: &InfoRequest,
     peer_ip: IpAddr,
     engine: &Arc<RwLock<NodeEngine>>,
@@ -681,7 +664,7 @@ fn handle_info_request(
     }
 
     // The error join `0x29754f8` of the service gives status 500 and `null` (`0x2e4a270`).
-    if refused_writers::refused(request, eng.chain(), eng.perps()) {
+    if refused_writers::refused(request, eng.chain(), eng.perps(), eng.deployment()) {
         return (HTTP_STATUS_INTERNAL_ERROR, "Internal Server Error", "null".to_string());
     }
     if let Some(json) = refused_writers::json(request) {
@@ -689,7 +672,30 @@ fn handle_info_request(
     }
 
     let wire_name = kind.as_wire_name();
+    let deployed = |dex: &str| eng.deployment().and_then(|deployment| deployment.dex(dex));
+    let has_deployed = eng.deployment().is_some_and(|deployment| deployment.hip3_dexes().next().is_some());
     let payload = match request {
+        // A DEX that `perpDeploy` created is known, so #115 does not refuse it. It has no trades
+        // here, so no orders. Its other state is not reconstructed.
+        InfoRequest::OpenOrders { dex, .. } | InfoRequest::FrontendOpenOrders { dex, .. } if deployed(dex).is_some() => {
+            "[]".to_owned()
+        }
+        InfoRequest::Meta { dex }
+        | InfoRequest::ClearinghouseState { dex, .. }
+        | InfoRequest::PerpsAtOpenInterestCap { dex }
+        | InfoRequest::PerpDexStatus { dex }
+        | InfoRequest::SubAccounts { dex, .. }
+        | InfoRequest::MarginTable { dex, .. }
+            if deployed(dex).is_some() =>
+        {
+            return unanswered(wire_name, "only the main DEX is answered");
+        }
+        InfoRequest::ActiveAssetData { coin, .. }
+            if coin.split_once(':').is_some_and(|(dex, _)| deployed(dex).is_some()) =>
+        {
+            return unanswered(wire_name, "only the main DEX is answered");
+        }
+        InfoRequest::AllPerpMetas if has_deployed => return unanswered(wire_name, "only the main DEX is answered"),
         // `0x2b7c760` -> writer `0x2f06da0`. A special status needs a post-only deadline,
         // which this engine does not have.
         InfoRequest::ExchangeStatus => exchange_status_json(None, eng.exchange_time_ms()),
@@ -880,10 +886,18 @@ fn handle_info_request(
         InfoRequest::PerpDexLimits { dex } if dex.is_empty() && !eng.perps().markets.is_empty() => {
             perp_dex_limits_json(None)
         }
+        InfoRequest::PerpDexLimits { dex } if deployed(dex).is_some() => {
+            perp_dex_limits_json(deployed(dex).and_then(deployed_dexs::limits).as_ref())
+        }
         // PerpLedger::with_exchange registers a single Main clearinghouse
         // for all loaded markets. Its row at 0x294b988 has the Main sentinel,
         // written as JSON null by 0x2eb4e63. See RE-012-i11361-main-perp-dexs.
-        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() => perp_dexs_json(&[None]),
+        // The created DEXes follow it (RE-012-i11361-deployed-dex-replies).
+        InfoRequest::PerpDexs if !eng.perps().markets.is_empty() || has_deployed => {
+            perp_dexs_json(&deployed_dexs::rows(
+                eng.deployment().into_iter().flat_map(crate::perp_deploy::Deployment::hip3_dexes),
+            ))
+        }
         // A bare count of tenths of a basis point, 0 if there is no approval (`0x2f01481`).
         InfoRequest::MaxBuilderFee { user: User(user), builder: User(builder) } => {
             eng.approved_builder_fee(user, builder).unwrap_or(0).to_string()
@@ -1480,8 +1494,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1523,8 +1535,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1687,8 +1697,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -1963,8 +1971,6 @@ mod tests {
             engine: Arc::new(RwLock::new(engine)),
             evm_router: router,
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(4, 4, 5.0, 5.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             serve_info: false,
             serve_evm_rpc: true,
             shutdown: Arc::new(AtomicBool::new(false)),
@@ -2097,7 +2103,7 @@ mod spot_meta_tests {
     }
 
     #[test]
-    fn info_route_enforces_user_ip_and_handle_request_rate_limiter() {
+    fn info_route_reads_the_socket_peer_and_has_no_request_budget() {
         let dir = std::env::temp_dir().join(format!("hl-info-rl-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir(&dir).unwrap();
@@ -2111,8 +2117,6 @@ mod spot_meta_tests {
             serve_evm_rpc: false,
             evm_router: MethodRouter::new(),
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::new(60, 60_000)),
-            started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
         let req = |body: &str| Request {
@@ -2122,15 +2126,14 @@ mod spot_meta_tests {
             body: Some(body.as_bytes().to_vec()),
         };
         let ip = |s: &str| s.parse::<IpAddr>().unwrap();
-        // Weight 60 (`perpDexs`) consumes client A's 60-unit budget; second call returns 429.
-        let r1 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
-        assert_ne!(r1.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        let r2 = dispatch_request(&req(r#"{"type":"perpDexs"}"#), ip("198.51.100.10"), &state).unwrap();
-        assert_eq!(r2.0, HTTP_STATUS_TOO_MANY_REQUESTS);
-        assert!(r2.2.contains(HANDLE_REQUEST_RATE_LIMITER));
-        // Distinct client IP B still passes rate limiter and gets 200 on exchangeStatus.
-        let r3 = dispatch_request(&req(r#"{"type":"exchangeStatus"}"#), ip("198.51.100.11"), &state).unwrap();
-        assert_eq!(r3.0, 200);
+        // 200 requests of weight 60 from one client in one instant: the reply never changes.
+        for body in [r#"{"type":"perpDexs"}"#, r#"{"type":"exchangeStatus"}"#] {
+            let first = dispatch_request(&req(body), ip("198.51.100.10"), &state).unwrap();
+            for _ in 0..200 {
+                let reply = dispatch_request(&req(body), ip("198.51.100.10"), &state).unwrap();
+                assert_eq!(reply.0, first.0);
+            }
+        }
         // A client that is not local gets the reply of a written file, and no file.
         let out = dir.join("referrers.json");
         let snapshot = serde_json::json!({
@@ -2165,8 +2168,6 @@ mod spot_meta_tests {
             serve_evm_rpc: false,
             evm_router: MethodRouter::new(),
             evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-            info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-            started_at: Instant::now(),
             shutdown: Arc::new(AtomicBool::new(false)),
         };
         let req = |body: &str| Request {

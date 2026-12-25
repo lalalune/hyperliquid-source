@@ -1,0 +1,103 @@
+$ python3 -B research/work-items/RE-007-i3920-set-margin-modes/verify.py
+collect the map keys                         0x2365db0..0x2366067   695 B sha256 a81ef6a1662c2bdcd8e9e7e412054565bdbfeeacbe977047e1ce2e3dbc145ae3
+collect the keys of a B-tree map             0x23865f0..0x2386807   535 B sha256 a1ddf03241b19883b329cf2d8e2dbfcaeb321e8e85494243327664c3a9471f6c
+B-tree map into_iter next                    0x2441910..0x2441cba   938 B sha256 7726cfd6dfbfd016ede47b9a5f8dcea7ceb0d18b506c40730f32fb3bfefc8725
+entry bound                                  0x24a4c50..0x24a4e5d   525 B sha256 c43bd9b73fb9bc5a478421acf470759219b3ebef010a8b65588c2d4423ce437e
+VecDeque insert at index                     0x24bd600..0x24bd70d   269 B sha256 c5741fd7f694303a86c159c9e30f68eb90a0990376d1635e3bd5740e0bddd783
+asset ring key search                        0x24c9340..0x24c9461   289 B sha256 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+VecDeque wrap copy                           0x24dba70..0x24dbce3   627 B sha256 443fdf275ae16b774cb90f15608df67fbae4181487619d3dc2065e6287a5150c
+apply                                        0x2c42360..0x2c425c3   611 B sha256 d43e7de8d3265b6173488db36d1e4e514e09c24328f5dc3d79a66f069c125790
+deploy dispatcher                            0x2c47660..0x2c4d2e9 23689 B sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+mode rules, coins to asset words             0x2c4e550..0x2c4eec4  2420 B sha256 0c7f3fd20f47a6e5bdbc9fe19f8a362f612e65d26e27854b7f87280d4a90e43d
+row of one coin                              0x2c66560..0x2c6672e   462 B sha256 5134293b86343d4f9968d309cb44aa2ffea6239d66eecf40ddcb274bd09b9bb6
+coin keys to one row (u8 value)              0x2c672c0..0x2c6759d   733 B sha256 7fc6e3fdc4f581b1685a6acb154af04fadd429187eab746764ac39683e6a34b4
+status drop (from 0x2c42360)                 0x2c94f00..0x2c9524a   842 B sha256 fd33c2119194292f54808ac97680d9cf79bc1f41a37e6084c3881338cc1b1ef1
+asset -> mode map insert                     0x2dc5cd0..0x2dc60f8  1064 B sha256 7ba0af90e9930af2d603b4779039a96008c0d735c1c2d5b45f97ea50c6d6292a
+asset word by coin (GOT 0x64e69b8)           0x421a8b0..0x421a9cc   284 B sha256 6f1a63aad6cfbcc1635d94d4cb57cd28153f4714301d3b23da4711bf1e8cc967
+':' char searcher next_match                 0x43cd290..0x43cd582   754 B sha256 d2b39ad6db4cb37ff8c8ed85af58cdc9ebcabd4eb0b4eae6973107ece404661b
+row by name (GOT 0x64e6a68)                  0x446af70..0x446b06e   254 B sha256 ea932113db77b2c0a07db6a3cb870d3b3a9ddf9c4254d9749b7516fc0dab20cd
+status drop                                  0x44e0810..0x44e0b5a   842 B sha256 e8c136eb7b8f24923666832f0e90775dc8a2d1b34ed125cf971b2042f8664646
+ring rank binary search                      0x4552d70..0x4553089   793 B sha256 8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd
+sub-deployer membership                      0x469e170..0x469e2d2   354 B sha256 8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4
+VecDeque grow (GOT 0x64e5de0)                0x57febf0..0x57fec88   152 B sha256 fbe7984acd35d0fc7673ba60ee3d87abe74b3716888ba509322ea4885c745035
+RawVec grow_one (GOT 0x64ebe70)              0x5962620..0x5962684   100 B sha256 f47d4c34699b1486156de23b7cc6043192e7e42994eed109d685f1103f981bdd
+RawVec finish_grow                           0x5963650..0x5963739   233 B sha256 2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896
+anchor 0x2c47b7f call 0x2c672c0 payload arm: all coins to one row
+anchor 0x294832a call 0x2c672c0 admission arm: the same
+anchor 0x2c48b0c call 0x24a4c50 body: entry bound
+anchor 0x2c48b98 call 0x2c4e550 body: mode rules
+anchor 0x2c48c1e call 0x2c42360 body: apply
+table 0x60a7a8[12] = 0x2c47b3a (payload-stage)
+table 0x60a848[12] = 0x2c48aac (body)
+table 0x5fe5ac[12] = 0x294831a (admission selection 0x2947ff0)
+string 0x60e345 'cross margin not supported'
+string 0x60e35f 'Cannot change normal margin mode to strict isolated or no cross margin mode'
+57 records: 0xe 20, 0xf:0x156 1, 0xf:0x158 2, 0xf:0x178 4, 0xf:0x68 5, 0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode 9, 0xf:0xf0 cross margin not supported 4, 0xf:0xf4 6, 0xf:0xf8 6
+steps 388648; instructions executed per body: 0x2365db0:134, 0x23865f0:49, 0x2441910:81, 0x24a4c50:26, 0x24bd600:72, 0x24c9340:90, 0x24dba70:49, 0x2c42360:90, 0x2c47660:473, 0x2c4e550:299, 0x2c66560:91, 0x2c672c0:159, 0x2c94f00:19, 0x2dc5cd0:58, 0x421a8b0:66, 0x43cd290:124, 0x446af70:55, 0x44e0810:19, 0x4552d70:95, 0x469e170:74, 0x57febf0:40, 0x5962620:24, 0x5963650:54
+control 0x2c47bc2:10->0d     permission action 16 -> 13 (0x2c47bc1)                2/57 records change (granted-16, granted-others)
+control 0x2c66578:64->65     coin bound 100 -> 101, group step (0x2c66575)         1/57 records change (coin-101)
+control 0x2c6740e:74->75     one-row compare je -> jne (0x2c6740e)                45/57 records change (n-to-0-flag-0, n-to-0-flag-1, n-to-1-flag-0)
+control 0x2c4e804:42->af     hip3_no_cross +0x42ae -> +0x42af (0x2c4e801)          4/57 records change (n-to-0-flag-0, c-to-0-flag-0, s-to-0-flag-0)
+control 0x2c4e7fa:75->74     mode 0 test jne -> je (0x2c4e7fa)                    10/57 records change (n-to-0-flag-1, n-to-1-flag-1, n-to-2-flag-1)
+control 0x2c4e846:74->75     mode nonzero test je -> jne (0x2c4e846)              11/57 records change (n-to-0-flag-0, n-to-1-flag-0, n-to-1-flag-1)
+control 0x2c4e856:84->85     stored mode zero je -> jne (0x2c4e855)               21/57 records change (n-to-1-flag-0, n-to-1-flag-1, n-to-2-flag-0)
+control 0x2c4e854:00->01     stored mode compared with 1 (0x2c4e850)              17/57 records change (n-to-1-flag-0, n-to-1-flag-1, n-to-2-flag-0)
+control 0x2c423fc:1c->1d     write +0x1c -> +0x1d (0x2c423f8)                     19/57 records change (c-to-0-flag-0, c-to-1-flag-0, c-to-1-flag-1)
+oracle.tsv sha256 ed6a9c33e9095fdb4b29373722bcd4ad0c1bf46e144462ff49807631d36da695
+OK: oracle.tsv re-derived from #115 bytes
+
+$ python3 -B research/work-items/RE-007-i3920-set-margin-modes/mutate.py
+unchanged: ok
+coin bound 99                      detected assertion `left == right` failed: coin-100
+coin bound 101                     detected assertion `left == right` failed: coin-101
+two DEXes accepted                 detected assertion `left == right` failed: two-dexes
+empty list accepted                detected assertion `left == right` failed: no-entries
+permission of another action       detected assertion `left == right` failed: granted-16
+no authorization                   detected assertion `left == right` failed: main
+authorization after the rules      detected assertion `left == right` failed: stranger-refused-mode
+no-cross setting ignored           detected assertion `left == right` failed: n-to-0-flag-1
+no-cross setting stops mode 1      detected assertion `left == right` failed: n-to-1-flag-1
+normal asset may change            detected assertion `left == right` failed: n-to-1-flag-0
+normal to normal refused           detected assertion `left == right` failed: n-to-0-flag-0
+strict isolated is fixed too       detected assertion `left == right` failed: s-to-1-flag-0
+first refusal by rule, not by entry detected assertion `left == right` failed: change-before-cross
+valid prefix written               detected assertion `left == right` failed: first-refused
+only the first entry written       detected assertion `left == right` failed: two
+15/15 detected
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/dex-registry/Cargo.toml   (this test, and totals of all suites)
+test entry_bound_comes_first ... ok
+test set_margin_modes_matches_node115_dispatcher ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+101 passed; 0 failed in all suites
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib   (deployment tests and result line)
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... ok
+test engine::deployment_tests::caps_on_main_and_a_wire_list_without_a_unique_key ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test engine::deployment_tests::corrupt_schema_and_noncanonical_tail_cannot_replace_live_rows ... ok
+test engine::deployment_tests::finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data ... ok
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... ok
+test engine::deployment_tests::canonical_checkpoint_still_requires_distinct_owners_and_valid_spot_indices ... ok
+test engine::deployment_tests::admission_resolves_two_hops_before_selection_and_keeps_the_original_caller ... ok
+test engine::deployment_tests::signed_register_spot_links_the_pair_and_persists_its_book ... ok
+test engine::deployment_tests::duplicate_unknown_and_unauthorized_attempts_keep_the_other_dex_unchanged ... ok
+test engine::deployment_tests::named_spot_quote_actions_share_the_checkpoint_and_collateral_map ... ok
+test engine::deployment_tests::dynamic_fee_at_the_bucket_edge_and_late_hold_rejection ... ok
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... ok
+test engine::deployment_tests::signed_token_late_fee_rejection_keeps_id_but_does_not_close_auction ... ok
+test engine::deployment_tests::signed_create_append_halt_disable_and_disk_reload ... ok
+test engine::deployment_tests::signed_fee_recipient_is_checked_and_survives_restart ... ok
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... ok
+test engine::deployment_tests::signed_margin_modes_apply_as_a_whole_and_survive_restart ... ok
+test engine::deployment_tests::signed_token_listing_fee_share_quote_and_dex_use_the_same_token ... ok
+test engine::deployment_tests::signed_reserve_exhaustion_and_testnet_asset_limit_survive_disk ... ok
+test engine::deployment_tests::last_permitted_pdi_and_first_refused_pdi_survive_restart ... ok
+test result: ok. 399 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.35s
+exit 0
+
+$ cargo +1.95.0 test -j4 --locked --offline --manifest-path src/hl-node/Cargo.toml --test block_actions   (result line)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+exit 0

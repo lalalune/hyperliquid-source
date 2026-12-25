@@ -1,19 +1,19 @@
-# 2026-12-25T02:22:40Z base 919a252c5f4, Linux x86-64, python 3.12.3
-# input: extract.py output of 25 harness builds (rustc 1.95.0; cargo --offline --locked or the packet's own recipe)
+# 2026-12-25T02:57:20Z base 9a913e9f6f3, Linux x86-64, python 3.12.3
+# input: extract.py output of 252 harness builds (rustc 1.95.0; cargo --offline --locked or the packet's own recipe)
 $ W5_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py  # import run 1
-489 tables (489 new), 20032 B; left out: {'meets a data window of another shard': 16, 'case offset outside the consumer': 11}
-02cabeb743c6c0a74f617a7b2d1053ebdf04d5539b84fcac001da3646c7e4995  research/data-windows/elf-layout-data-w5-jump-tables.json
-a1a1f5ffab1b39afc8830c297ee7c08b115e14fcd615edaf9b34fb88b0f7f89a  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
-8101236d83f74484620f058196f37ae253fb4b82221269a4c7265dfc337b0d52  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
-e992037e901e0f7088e1d2ef332df2675a098a33a84b8b62d7cd1c51fbd6d9a1  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+831 tables (50 new), 93656 B; left out: {'meets a data window of another shard': 69, 'case target outside every matched .text window': 6, 'meets another table of this packet': 2}
+88121e01e18ba9af7608d286416945d6f4d869d801836cfb71835a82eef136b6  research/data-windows/elf-layout-data-w5-jump-tables.json
+885d9018c2a04087bfdabfc21c19aee1a13fbc576f28d14d95119f5aaaa15d76  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+d2bbadf5497c7a2d74730bababdc19de968e23aefb29c9881ed9dce882c1368d  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+99b0a6b525d7139d0b5d794dbe77734ae97c9aca1790975519bab34effad2fea  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
 $ W5_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py  # import run 2, from the same committed state
-489 tables (489 new), 20032 B; left out: {'meets a data window of another shard': 16, 'case offset outside the consumer': 11}
-02cabeb743c6c0a74f617a7b2d1053ebdf04d5539b84fcac001da3646c7e4995  research/data-windows/elf-layout-data-w5-jump-tables.json
-a1a1f5ffab1b39afc8830c297ee7c08b115e14fcd615edaf9b34fb88b0f7f89a  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
-8101236d83f74484620f058196f37ae253fb4b82221269a4c7265dfc337b0d52  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
-e992037e901e0f7088e1d2ef332df2675a098a33a84b8b62d7cd1c51fbd6d9a1  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+831 tables (50 new), 93656 B; left out: {'meets a data window of another shard': 69, 'case target outside every matched .text window': 6, 'meets another table of this packet': 2}
+88121e01e18ba9af7608d286416945d6f4d869d801836cfb71835a82eef136b6  research/data-windows/elf-layout-data-w5-jump-tables.json
+885d9018c2a04087bfdabfc21c19aee1a13fbc576f28d14d95119f5aaaa15d76  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+d2bbadf5497c7a2d74730bababdc19de968e23aefb29c9881ed9dce882c1368d  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+99b0a6b525d7139d0b5d794dbe77734ae97c9aca1790975519bab34effad2fea  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --check
-489 committed tables (20032 B) verified against the node; files, shard and pins reproduce
+831 committed tables (93656 B) verified against the node; files, shard and pins reproduce
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --self-test
 accepted: uncorrupted control
 rejected: case offset moved by one byte: cells differ from the node
@@ -28,8 +28,8 @@ rejected: inner lea names another cell: an inner lea names another cell
 rejected: the same table twice: meets another table of this packet
 corruptions rejected, uncorrupted control accepted
 $ python3 tools/byte_window_overlaps.py
-elf-data-core-dec24-w1-section-7cb39e@research/data-windows/elf-data-core-dec24-w1.json [0x7cb39e,0x7cb3a4) overlaps node115-agy-storage-data-w4-7cb39e@research/data-windows/agy-storage-data-wave4.json [0x7cb39e,0x7cb3a4)
+exit 0
 $ python3 -m unittest tests.test_elf_layout_data_w5_jump_tables
-Ran 2 tests in 6.424s
+Ran 2 tests in 9.464s
 
 OK

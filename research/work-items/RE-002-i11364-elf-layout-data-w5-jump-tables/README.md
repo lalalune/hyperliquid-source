@@ -11,7 +11,7 @@
   `.text` windows with no non-relocation difference whose code has a rip-relative `lea` into `.rodata` that no data
   window covered when the plan ran.
 - Scope excluded: other `.rodata` objects of the same consumers (strings, constants, `Location` records), tables
-  with a case before the consumer's start (11 so far, whose compiled section holds code before the symbol), tables
+  with a case outside every matched `.text` window, tables
   that meet another shard's window, and any whole-section or whole-ELF claim.
 
 ## Why this packet
@@ -22,15 +22,27 @@ land in `.text` relative to the run start, and about 301 KB of those runs are ad
 [RE-007-i3916-risk-jump-tables](../RE-007-i3916-risk-jump-tables/README.md) register such tables one consumer at a
 time, for 34 tables. This packet uses their method on the harness builds of every packet with such consumers.
 
-## Result (wave 1)
+## Result (waves 1 to 3)
 
-| | Tables | Consumers | Bytes |
+| | Tables | Bytes | Builds read |
 |---|---:|---:|---:|
-| `.rodata` jump tables | 489 | see [summary.json](summary.json) | 20,032 |
+| wave 1 | 489 | 20,032 | 25 |
+| wave 2 (new tables) | 292 | 16,900 | 179 |
+| wave 3 (new tables) | 50 | 56,724 | 251 |
+| total | 831 | 93,656 | |
 
-Wave 1 read the objects of 25 builds: 23 harness crates in plan order and two packet recipes
-(`RE-002-node115-l1map-result-drop-glue/match.py --build` and `RE-005-i3912-spot-deploy-readers/build.sh`). Sixteen
-found tables meet a data window of another shard and are left out.
+Wave 1 read the objects of 23 harness crates in plan order and two packet recipes
+(`RE-002-node115-l1map-result-drop-glue/match.py --build` and `RE-005-i3912-spot-deploy-readers/build.sh`). Wave 2
+adds two parallel crate sweeps and `build.sh OUT [DEPS]` recipes of the planned packets (`work/w5_recipes.sh` in the
+worker checkout: run the recipe, then `extract.py --objects`). It also plans the copies of
+RE-001-node115-exact-copy-registration under the packet of their origin window. In the wave 2 import, 51 found
+tables meet a data window of another shard. 62 have a case before the consumer's start. Both groups are left out.
+
+Wave 3 accepts a case before the consumer's start when it lands in another matched `.text` window. These are
+large rmp_serde reader tables. The compiled section holds code before the consumer's symbol, and the node places
+that code as the window just before the consumer. The cells still come from the object and must equal the node.
+In wave 3, 69 found tables meet another shard's window. 6 have a case outside every matched window. Both groups are
+left out.
 
 ## Method
 
@@ -51,7 +63,7 @@ the function offset.
 [register.py](register.py) checks every record again against the node:
 
 - the consumer is still a matched `.text` window of the compiled size;
-- every case offset lies inside it;
+- every case target lies inside a matched `.text` window (the consumer's, or the window just before it);
 - the node consumer has a rip-relative `lea` at the recorded offset, and that `lea` names the table;
 - every inner `lea` names the table plus its cell byte;
 - the cells `S + case - T` equal the node;

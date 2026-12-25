@@ -196,7 +196,14 @@ value-dependent FDE, so the sweep alone did not settle `profile.codegen_units`.
 The [object order census](../RE-002-i11391-object-order/README.md) counts the code
 objects of four first-party crates from the order of their functions. `base` has 16;
 `l1`, `node` and `node-bin` have 16 or 17 at the strictest setting. This moves
-`profile.codegen_units` to inferred `16` for these crates. Dependencies were not counted.
+`profile.codegen_units` to inferred `16` for these crates.
+
+The [dependency unit order](../RE-002-i11391-dependency-unit-order/README.md) compares the
+function order of eight dependencies with builds at 23 unit counts. All 147 tokio pairs and
+all 89 chrono pairs stand in the order of the 16-unit build; no other count fits. A wildcard
+override for dependencies is therefore excluded. The other six crates do not decide.
+The same test excludes `debug = 2` and confirms opt-level 3, overflow checks, unwinding and
+no debug assertions for tokio and chrono. The new field `profile.debuginfo` records the first.
 
 The [link layout test](../RE-002-i11391-link-layout/README.md) links the
 harness with rust-lld under the inferred profile. With Cargo `strip =

@@ -432,15 +432,23 @@ def status_to_string(status):
     return names[code] + b": " + message
 
 
+def _c_bytes(value, name):
+    raw = _bytes(value, name)
+    nul = raw.find(b"\x00")
+    return raw if nul == -1 else raw[:nul]
+
+
 def caller_log_message(format_status_text, compatible_status_text):
     """The caller's error-log line: the format at 0x95e370 with
     the file at 0x960600 and the two Statuses' ToString results
     (built with 0x61cfed0)."""
+    # 0x5e61c16..0x5e61c3f passes c_str() (%r8, %r9) to %s formatting,
+    # which stops at the first NUL byte.
     return (CALLER_LOG_FORMAT
             % (CALLER_LOG_FILE,
-               _bytes(format_status_text, "format status text"),
-               _bytes(compatible_status_text,
-                      "compatible status text")))
+               _c_bytes(format_status_text, "format status text"),
+               _c_bytes(compatible_status_text,
+                        "compatible status text")))
 
 
 def caller_fetch_both(source):

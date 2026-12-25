@@ -317,7 +317,7 @@ def decode(read, va):
     if byte == 0x98:
         return finish("cdqe" if wide else "cwde")
     if byte == 0xA9:
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte == 0xA8:
         value = immediate(1)
@@ -332,7 +332,7 @@ def decode(read, va):
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
     if byte == 0x69:
         reg, rm = modrm()
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("imul3", ("r", reg), rm, width, target=value)
     if byte == 0x6B:
         reg, rm = modrm()
@@ -377,7 +377,7 @@ def decode(read, va):
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
         if kind == 0:
-            value = immediate(1 if w == 1 else 4)
+            value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
@@ -565,7 +565,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -993,8 +993,6 @@ class Machine:
             self.unsupported_flags.difference_update(("cf", "of"))
             self.unsupported_flags.update(("zf", "sf", "pf"))
         elif op == "imul3":
-            if width == 2:
-                raise Halt("unmodeled 16-bit immediate multiply encoding")
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
             left -= (left >> (bits - 1)) << bits
@@ -1056,6 +1054,15 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            bits = 8 * width
+            count = bits - source.bit_length() if source else bits
+            self.cf = source == 0
+            self.zf = count == 0
+            self.unsupported_flags.difference_update(("cf", "zf"))
+            self.unsupported_flags.update(("of", "sf", "pf"))
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             if width not in (4, 8):
                 raise Halt("unmodeled double-shift width")

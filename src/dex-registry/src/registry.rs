@@ -138,14 +138,7 @@ impl AssetRegistration {
         lookup: impl FnOnce(&Address) -> u8,
     ) -> Result<(), RegistryError> {
         if self.route == AssetRegistrationRoute::PrepareNew && self.deployer != [0; 20] {
-            let allowed = match lookup(&self.deployer) {
-                0 | 1 => true,
-                4 => flag_7b8 != 0,
-                _ => flag_7b9 != 0,
-            };
-            if !allowed {
-                return Err(RegistryError::RegistrationClassDenied);
-            }
+            check_account_class(lookup(&self.deployer), flag_7b8, flag_7b9)?;
         }
         Ok(())
     }
@@ -535,7 +528,10 @@ pub enum RegistryError {
     ReserveUnavailableForMain,
     /// 0xf0 "no reserve deployments remaining" (0x4529566).
     NoReserveDeploymentsRemaining,
-    /// The effective deployer class failed the creation check (0x180).
+    /// `setFeeRecipient` names an address without a user state, or a vault
+    /// (0x179 at 0x2c49b1d and 0x2c49b5e, "Invalid perp DEX fee recipient").
+    InvalidFeeRecipient,
+    /// The class of the new deployer or fee recipient is refused (0x180).
     RegistrationClassDenied,
     /// RegisterAsset found another non-migrated DEX for this address (0xf0).
     DeployerAlreadyRegistered,
@@ -570,6 +566,37 @@ pub const OI_CAP_MIN: u64 = 1_000_000;
 /// `cmp rcx, 0x64; jbe` at 0x2c4799d (payload arm) and `cmp r14, 0x65; jb`
 /// at 0x2c489db (raw 11 body).
 pub const SET_SUB_DEPLOYERS_MAX_LEN: usize = 100;
+
+/// Class gate of a creation's deployer and of a new fee recipient
+/// (0x2c4a755..0x2c4af9e): 0x180 unless the record byte +0x3c is 0 or 1, or
+/// the flag +0x7b8 (class 4) or +0x7b9 (any other) is set.
+fn check_account_class(class: u8, flag_7b8: u8, flag_7b9: u8) -> Result<(), RegistryError> {
+    let allowed = match class {
+        0 | 1 => true,
+        4 => flag_7b8 != 0,
+        _ => flag_7b9 != 0,
+    };
+    if allowed {
+        Ok(())
+    } else {
+        Err(RegistryError::RegistrationClassDenied)
+    }
+}
+
+/// What the exchange holds for the address that `setFeeRecipient` names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FeeRecipientAccount {
+    /// The address has a user state in the clearinghouse of any DEX, Main
+    /// included (0x2c493e2..0x2c494f3), or in the spot one (`0x3bfcf60`).
+    pub has_state: bool,
+    /// The address is a key of the vault map at +0xa18 (`0x2d9a810`).
+    pub is_vault: bool,
+    /// Byte +0x3c of its record from `0x2a8a770`.
+    pub class: u8,
+    /// State bytes +0x7b8 and +0x7b9.
+    pub flag_7b8: u8,
+    pub flag_7b9: u8,
+}
 
 /// Status the #115 deploy adapter `0x29467e0` returns when its account gate
 /// refuses the caller: out +0 = 0xf and this word at out +0x10
@@ -762,6 +789,40 @@ impl OiCapError {
             Self::CapBelowHalfOpenInterest => {
                 Some("Open interest cap must be at least half of the current open interest")
             }
+            _ => None,
+        }
+    }
+}
+
+/// Rejections of raw 12 (`setMarginModes`), see [`DexRegistry::set_margin_modes`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MarginModeError {
+    /// More than 10,000 entries (0x158 at 0x2c672e4).
+    TooManyEntries,
+    /// Coin longer than 100 bytes (0x158 at 0x2c6664c).
+    CoinTooLong,
+    /// No row has the name before the first `:` (0x156).
+    UnknownDex,
+    /// The row has no asset of exactly this name (0x68).
+    UnknownCoin(String),
+    /// No entry, or entries of two DEXes (0xf8 at 0x2c67410 and 0x2c674ea).
+    NotOneDex,
+    /// Main, a disabled row or a caller without the permission.
+    Registry(RegistryError),
+    /// Mode 0 while `hip3_no_cross` (+0x42ae) is set (0xf0 at 0x2c4edbe).
+    CrossNotSupported,
+    /// Another mode for an asset that has mode 0 (0xf0 at 0x2c4ea2e).
+    NormalModeFixed,
+}
+
+impl MarginModeError {
+    /// Owned message of the two 0xf0 rejections (0x60e345 and 0x60e35f).
+    pub fn message(&self) -> Option<&'static str> {
+        match self {
+            Self::CrossNotSupported => Some("cross margin not supported"),
+            Self::NormalModeFixed => Some(
+                "Cannot change normal margin mode to strict isolated or no cross margin mode",
+            ),
             _ => None,
         }
     }
@@ -1301,6 +1362,92 @@ impl<C> DexRegistry<C> {
             return Err(E::TooManyItems(changes.len()));
         }
         slot.metadata.set_sub_deployers(changes).map_err(E::Apply)
+    }
+
+    /// Raw 5 (`setFeeRecipient`) of the #115 deploy dispatcher `0x2c47660`
+    /// from its entry (RE-007-i3920-set-fee-recipient). The name bound, the
+    /// row lookup and the authorization (selector 11) come before any check of
+    /// the recipient. The recipient needs a user state and must not be a
+    /// vault. Its class counts only if it is not the zero address. Success
+    /// writes `Some(recipient)` to the schema (+0x99) and nothing else.
+    pub fn set_fee_recipient(
+        &mut self,
+        caller: &Address,
+        dex: &str,
+        recipient: Address,
+        account: FeeRecipientAccount,
+    ) -> Result<(), RegistryError> {
+        if dex.len() > 100 {
+            return Err(RegistryError::DexNameTooLong);
+        }
+        let pdi = self
+            .pdi_by_name(dex)
+            .ok_or(RegistryError::DexRegistrationMismatch)?;
+        self.authorize_hip3_action(pdi, Hip3DeployAction::SetFeeRecipient, caller)?;
+        if !account.has_state || account.is_vault {
+            return Err(RegistryError::InvalidFeeRecipient);
+        }
+        if recipient != [0; 20] {
+            check_account_class(account.class, account.flag_7b8, account.flag_7b9)?;
+        }
+        if let DexMetadata::Hip3 { schema, .. } = &mut self.slots[pdi.0].metadata {
+            schema.fee_recipient = Some(recipient);
+        }
+        Ok(())
+    }
+
+    /// Raw 12 (`setMarginModes`) of the #115 deploy dispatcher `0x2c47660`
+    /// from its entry (RE-007-i3920-set-margin-modes). `modes` holds each coin
+    /// once, in byte order, with the mode byte 0 (normal), 1 (no cross) or 2
+    /// (strict isolated). Every coin must exist, all in one DEX (`0x2c672c0`),
+    /// before the authorization (selector 16). `0x2c4e550` then tests the
+    /// entries in order, and `0x2c42360` writes the bytes only if all pass: an
+    /// asset can leave mode 0 for no other mode, and mode 0 is refused while
+    /// `hip3_no_cross` is set.
+    pub fn set_margin_modes(
+        &mut self,
+        caller: &Address,
+        modes: &[(&str, u8)],
+        hip3_no_cross: bool,
+        assets: impl Fn(&mut C) -> &mut AssetMetadata,
+    ) -> Result<(), MarginModeError> {
+        use MarginModeError as E;
+        if modes.len() > 10_000 {
+            return Err(E::TooManyEntries);
+        }
+        let mut selected = None;
+        let mut found = Vec::with_capacity(modes.len());
+        for &(coin, mode) in modes {
+            if coin.len() > 100 {
+                return Err(E::CoinTooLong);
+            }
+            let pdi = self.pdi_by_symbol(coin).ok_or(E::UnknownDex)?;
+            let index = assets(&mut self.slots[pdi.0].clearinghouse)
+                .records
+                .iter()
+                .position(|record| record.name == coin.as_bytes())
+                .ok_or_else(|| E::UnknownCoin(coin.to_owned()))?;
+            if *selected.get_or_insert(pdi) != pdi {
+                return Err(E::NotOneDex);
+            }
+            found.push((index, mode));
+        }
+        let pdi = selected.ok_or(E::NotOneDex)?;
+        self.authorize_hip3_action(pdi, Hip3DeployAction::SetMarginModes, caller)
+            .map_err(E::Registry)?;
+        let records = &mut assets(&mut self.slots[pdi.0].clearinghouse).records;
+        for &(index, mode) in &found {
+            if mode == 0 && hip3_no_cross {
+                return Err(E::CrossNotSupported);
+            }
+            if mode != 0 && records[index].flag == 0 {
+                return Err(E::NormalModeFixed);
+            }
+        }
+        for (index, mode) in found {
+            records[index].flag = mode;
+        }
+        Ok(())
     }
 
     /// Checks the caller's permission and the HIP-3 DEX state.

@@ -464,7 +464,7 @@ pub struct PerpClearinghouseState {
 }
 
 impl PerpClearinghouseState {
-    fn meta_for_asset(&self, asset: u64) -> Result<PerpAssetMeta, ClearinghouseFault> {
+    pub(crate) fn meta_for_asset(&self, asset: u64) -> Result<PerpAssetMeta, ClearinghouseFault> {
         let dex = asset / HIP3_PERP_ASSET_STRIDE as u64;
         let local = (asset % HIP3_PERP_ASSET_STRIDE as u64) as usize;
         if dex != self.dex_id {
@@ -476,7 +476,7 @@ impl PerpClearinghouseState {
             .ok_or(ClearinghouseFault::PerpMetaOutOfBounds { asset })
     }
 
-    fn oracle_mark(&self, asset: u64) -> Result<i64, ClearinghouseFault> {
+    pub(crate) fn oracle_mark(&self, asset: u64) -> Result<i64, ClearinghouseFault> {
         let local = (asset % HIP3_PERP_ASSET_STRIDE as u64) as usize;
         self.oracle_rows
             .get(local)
@@ -1450,7 +1450,7 @@ fn update_leverage_index_size(
     Ok(())
 }
 
-fn update_leverage_index_leverage(
+pub(crate) fn update_leverage_index_leverage(
     ch: &mut PerpClearinghouseState,
     user: &Address,
     asset: u64,
@@ -1472,7 +1472,7 @@ fn update_leverage_index_leverage(
     Ok(())
 }
 
-fn update_abs_size_and_exposure(
+pub(crate) fn update_abs_size_and_exposure(
     ch: &mut PerpClearinghouseState,
     user: &Address,
     asset: u64,
@@ -1503,6 +1503,272 @@ fn update_abs_size_and_exposure(
     };
     if old_szi != new_szi {
         update_leverage_index_size(ch, user, asset, new_szi)?;
+    }
+    Ok(())
+}
+
+/// `0x4485f03..0x4486207` and `0x42020f0`: mark the user touched, take `net` from the isolated
+/// balance of the position or from the cross balance, and create a missing position.
+pub(crate) fn debit_side_fee(
+    ch: &mut PerpClearinghouseState,
+    user: &Address,
+    asset: u64,
+    net: i64,
+    diags: &mut Vec<&'static str>,
+) -> Result<(), ClearinghouseFault> {
+    ch.touched_users.insert(*user);
+    let existed = ch
+        .accounts
+        .get(user)
+        .is_some_and(|a| a.positions.contains_key(&asset));
+    let default_pos = if existed {
+        None
+    } else {
+        Some(ch.position_or_default(None, asset)?)
+    };
+    let prev_nonzero = ch
+        .accounts
+        .get(user)
+        .map_or(0, PerpUserAccount::nonzero_position_count);
+
+    let (old_szi, new_lev) = {
+        let acc = ch.accounts.entry(*user).or_default();
+        let pos = acc
+            .positions
+            .entry(asset)
+            .or_insert_with(|| default_pos.expect("default materialized"));
+        if pos.is_isolated {
+            pos.raw_usd = match pos.raw_usd.checked_sub(net) {
+                Some(v) => v,
+                None => {
+                    diags.push("fee_iso_sat");
+                    pos.raw_usd.saturating_sub(net)
+                }
+            };
+        } else {
+            acc.cross_balance = match acc.cross_balance.checked_sub(net) {
+                Some(v) => v,
+                None => {
+                    diags.push("fee_cross_sat");
+                    acc.cross_balance.saturating_sub(net)
+                }
+            };
+        }
+        (pos.szi, pos.leverage)
+    };
+
+    update_abs_size_and_exposure(ch, user, asset, old_szi, old_szi, diags)?;
+    if !existed {
+        update_leverage_index_leverage(ch, user, asset, new_lev)?;
+    }
+
+    let post_nonzero = ch
+        .accounts
+        .get(user)
+        .map_or(0, PerpUserAccount::nonzero_position_count);
+    if prev_nonzero == 0 && post_nonzero != 0 {
+        ch.active_users.insert(*user);
+    } else if prev_nonzero != 0 && post_nonzero == 0 {
+        ch.active_users.remove(user);
+    }
+    Ok(())
+}
+
+/// `0x4472010`: move one side's position by `delta` at `price`.
+pub(crate) fn apply_trade_leg(
+    ch: &mut PerpClearinghouseState,
+    user: &Address,
+    asset: u64,
+    price: u64,
+    delta: i64,
+    net_fee: i64,
+    diags: &mut Vec<&'static str>,
+) -> Result<(), ClearinghouseFault> {
+    // Inside 0x4472010:
+    // 1) Oracle bounds check and +0x20 mark_px read (oracle.rs:433:18).
+    let mark_px = ch.oracle_mark(asset)?;
+
+    // 2) Pre-trade cross margin floor (0x44720dd..0x4472175).
+    let (pre_av, pre_req_cross_u64) = ch.cross_margin_totals(
+        ch.accounts.get(user),
+        MarginRequirement::Initial,
+        0,
+        diags,
+    )?;
+    let pre_req_cross = i64::try_from(pre_req_cross_u64)
+        .map_err(|_| ClearinghouseFault::NegativeMarginUsed(pre_req_cross_u64 as i64))?;
+    let pre_cross_avail = match pre_av.checked_sub(pre_req_cross) {
+        Some(v) => v,
+        None => {
+            diags.push("floor_avail_sat");
+            pre_av.saturating_sub(pre_req_cross)
+        }
+    }
+    .max(0);
+    let pre_cash = ch.accounts.get(user).map_or(0, |a| a.cross_balance);
+    let floor = match pre_cash.checked_sub(pre_cross_avail) {
+        Some(v) => v,
+        None => {
+            diags.push("floor_sub_sat");
+            pre_cash.saturating_sub(pre_cross_avail)
+        }
+    };
+
+    // 3) Snapshot pre-trade position & pre-trade maintenance/initial-or-backstop available margin.
+    let existed_before_trade = ch
+        .accounts
+        .get(user)
+        .is_some_and(|a| a.positions.contains_key(&asset));
+    let pos_before = ch.position_or_default(ch.accounts.get(user), asset)?;
+    let prev_nonzero_trade = ch
+        .accounts
+        .get(user)
+        .map_or(0, PerpUserAccount::nonzero_position_count);
+    let pre_maint = ch.available_margin(
+        ch.accounts.get(user),
+        pos_before.is_isolated,
+        asset,
+        MarginRequirement::Maintenance,
+        diags,
+    )?;
+    let inv_req = if pre_maint > 0 {
+        MarginRequirement::Initial
+    } else {
+        MarginRequirement::Backstop
+    };
+    let pre_inv = ch.available_margin(
+        ch.accounts.get(user),
+        pos_before.is_isolated,
+        asset,
+        inv_req,
+        diags,
+    )?;
+    let old_szi = ch
+        .accounts
+        .get(user)
+        .and_then(|a| a.positions.get(&asset))
+        .map_or(0, |p| p.szi);
+
+    // 4) Mark touched & execute 0x42040f0 -> 0x448bc30.
+    ch.touched_users.insert(*user);
+    let mut updated_pos = pos_before;
+    let new_cash = position_apply_trade(
+        &mut updated_pos,
+        price,
+        delta,
+        pre_cash,
+        floor,
+        mark_px as u64,
+        diags,
+    )?;
+
+    {
+        let acc = ch.accounts.entry(*user).or_default();
+        acc.cross_balance = new_cash;
+        acc.positions.insert(asset, updated_pos);
+    }
+
+    update_abs_size_and_exposure(
+        ch,
+        user,
+        asset,
+        old_szi,
+        updated_pos.szi,
+        diags,
+    )?;
+    if !existed_before_trade {
+        update_leverage_index_leverage(ch, user, asset, updated_pos.leverage)?;
+    }
+
+    // 5) Notional change & recent_oi (+0x380, Main DEX only, 0x4472574..0x447261f).
+    let new_abs = updated_pos
+        .szi
+        .checked_abs()
+        .ok_or(ClearinghouseFault::LotsOutOfSignedRange)?;
+    let old_abs = old_szi
+        .checked_abs()
+        .ok_or(ClearinghouseFault::LotsOutOfSignedRange)?;
+    let price_i =
+        i64::try_from(price).map_err(|_| ClearinghouseFault::NotionalChangeOverflow)?;
+    let ntl_change = (new_abs - old_abs)
+        .checked_mul(price_i)
+        .ok_or(ClearinghouseFault::NotionalChangeOverflow)?;
+    if ch.is_main_dex {
+        let oi = ch.recent_oi.entry(asset).or_default();
+        *oi = match oi.checked_add(ntl_change) {
+            Some(v) => v,
+            None => {
+                diags.push("recent_oi_sat");
+                oi.saturating_add(ntl_change)
+            }
+        };
+    }
+
+    // 6) Post-trade margin invariant check (0x4472620..0x44727fc).
+    let mut fee_adj = net_fee;
+    if old_szi != 0 {
+        let is_reducing = delta != 0 && (old_szi > 0) != (delta > 0);
+        let is_flipped = updated_pos.szi != 0 && (old_szi > 0) != (updated_pos.szi > 0);
+        if is_flipped {
+            let ratio = if delta == 0 {
+                0.0
+            } else {
+                (updated_pos.szi as f64) / (delta as f64)
+            };
+            fee_adj = finite_clamp_i64((fee_adj as f64) * ratio);
+            if pos_before.is_isolated {
+                fee_adj = fee_adj.max(0);
+            }
+        } else if is_reducing {
+            fee_adj = 0;
+        }
+    }
+    let post_inv = ch.available_margin(
+        ch.accounts.get(user),
+        pos_before.is_isolated,
+        asset,
+        inv_req,
+        diags,
+    )?;
+    match post_inv.checked_add(100) {
+        None => diags.push("post_inv_alert"),
+        Some(v) if v >= pre_inv => {}
+        Some(_) => {
+            let with_fee = match post_inv.checked_add(fee_adj) {
+                Some(v) => v,
+                None => {
+                    diags.push("post_inv_fee_sat");
+                    post_inv.saturating_add(fee_adj)
+                }
+            };
+            match with_fee.checked_add(100) {
+                None => diags.push("post_inv_alert"),
+                Some(adj) if pre_maint > 0 && adj < 0 => {
+                    let post_maint = ch.available_margin(
+                        ch.accounts.get(user),
+                        pos_before.is_isolated,
+                        asset,
+                        MarginRequirement::Maintenance,
+                        diags,
+                    )?;
+                    if post_maint > i64::MAX - 100 {
+                        diags.push("post_inv_alert");
+                    }
+                }
+                Some(_) => {}
+            }
+        }
+    }
+
+    // 7) Active users set update (0x44727fc..0x4472b0c).
+    let post_nonzero_trade = ch
+        .accounts
+        .get(user)
+        .map_or(0, PerpUserAccount::nonzero_position_count);
+    if prev_nonzero_trade == 0 && post_nonzero_trade != 0 {
+        ch.active_users.insert(*user);
+    } else if prev_nonzero_trade != 0 && post_nonzero_trade == 0 {
+        ch.active_users.remove(user);
     }
     Ok(())
 }
@@ -1549,62 +1815,7 @@ where
             let net = debit_i - rebate_i;
             *net_fee_slot = net;
 
-            // 0x4485f03..0x4486207: mark touched + 0x42020f0 fee debit & default position creation.
-            ch.touched_users.insert(user);
-            let existed = ch
-                .accounts
-                .get(&user)
-                .is_some_and(|a| a.positions.contains_key(&fill.asset));
-            let default_pos = if existed {
-                None
-            } else {
-                Some(ch.position_or_default(None, fill.asset)?)
-            };
-            let prev_nonzero = ch
-                .accounts
-                .get(&user)
-                .map_or(0, PerpUserAccount::nonzero_position_count);
-
-            let (old_szi, new_lev) = {
-                let acc = ch.accounts.entry(user).or_default();
-                let pos = acc
-                    .positions
-                    .entry(fill.asset)
-                    .or_insert_with(|| default_pos.expect("default materialized"));
-                if pos.is_isolated {
-                    pos.raw_usd = match pos.raw_usd.checked_sub(net) {
-                        Some(v) => v,
-                        None => {
-                            diags.push("fee_iso_sat");
-                            pos.raw_usd.saturating_sub(net)
-                        }
-                    };
-                } else {
-                    acc.cross_balance = match acc.cross_balance.checked_sub(net) {
-                        Some(v) => v,
-                        None => {
-                            diags.push("fee_cross_sat");
-                            acc.cross_balance.saturating_sub(net)
-                        }
-                    };
-                }
-                (pos.szi, pos.leverage)
-            };
-
-            update_abs_size_and_exposure(ch, &user, fill.asset, old_szi, old_szi, &mut diags)?;
-            if !existed {
-                update_leverage_index_leverage(ch, &user, fill.asset, new_lev)?;
-            }
-
-            let post_nonzero = ch
-                .accounts
-                .get(&user)
-                .map_or(0, PerpUserAccount::nonzero_position_count);
-            if prev_nonzero == 0 && post_nonzero != 0 {
-                ch.active_users.insert(user);
-            } else if prev_nonzero != 0 && post_nonzero == 0 {
-                ch.active_users.remove(&user);
-            }
+            debit_side_fee(ch, &user, fill.asset, net, &mut diags)?;
 
             // 0x448620f..0x44862df: fee_counter_a (+0x4a8) & distributor accumulation.
             for component in [
@@ -1644,192 +1855,7 @@ where
             i64::try_from(fill.lots).map_err(|_| ClearinghouseFault::LotsOutOfSignedRange)?;
         let delta = if side_idx == 0 { lots_i } else { -lots_i };
 
-        // Inside 0x4472010:
-        // 1) Oracle bounds check and +0x20 mark_px read (oracle.rs:433:18).
-        let mark_px = ch.oracle_mark(fill.asset)?;
-
-        // 2) Pre-trade cross margin floor (0x44720dd..0x4472175).
-        let (pre_av, pre_req_cross_u64) = ch.cross_margin_totals(
-            ch.accounts.get(&user),
-            MarginRequirement::Initial,
-            0,
-            &mut diags,
-        )?;
-        let pre_req_cross = i64::try_from(pre_req_cross_u64)
-            .map_err(|_| ClearinghouseFault::NegativeMarginUsed(pre_req_cross_u64 as i64))?;
-        let pre_cross_avail = match pre_av.checked_sub(pre_req_cross) {
-            Some(v) => v,
-            None => {
-                diags.push("floor_avail_sat");
-                pre_av.saturating_sub(pre_req_cross)
-            }
-        }
-        .max(0);
-        let pre_cash = ch.accounts.get(&user).map_or(0, |a| a.cross_balance);
-        let floor = match pre_cash.checked_sub(pre_cross_avail) {
-            Some(v) => v,
-            None => {
-                diags.push("floor_sub_sat");
-                pre_cash.saturating_sub(pre_cross_avail)
-            }
-        };
-
-        // 3) Snapshot pre-trade position & pre-trade maintenance/initial-or-backstop available margin.
-        let existed_before_trade = ch
-            .accounts
-            .get(&user)
-            .is_some_and(|a| a.positions.contains_key(&fill.asset));
-        let pos_before = ch.position_or_default(ch.accounts.get(&user), fill.asset)?;
-        let prev_nonzero_trade = ch
-            .accounts
-            .get(&user)
-            .map_or(0, PerpUserAccount::nonzero_position_count);
-        let pre_maint = ch.available_margin(
-            ch.accounts.get(&user),
-            pos_before.is_isolated,
-            fill.asset,
-            MarginRequirement::Maintenance,
-            &mut diags,
-        )?;
-        let inv_req = if pre_maint > 0 {
-            MarginRequirement::Initial
-        } else {
-            MarginRequirement::Backstop
-        };
-        let pre_inv = ch.available_margin(
-            ch.accounts.get(&user),
-            pos_before.is_isolated,
-            fill.asset,
-            inv_req,
-            &mut diags,
-        )?;
-        let old_szi = ch
-            .accounts
-            .get(&user)
-            .and_then(|a| a.positions.get(&fill.asset))
-            .map_or(0, |p| p.szi);
-
-        // 4) Mark touched & execute 0x42040f0 -> 0x448bc30.
-        ch.touched_users.insert(user);
-        let mut updated_pos = pos_before;
-        let new_cash = position_apply_trade(
-            &mut updated_pos,
-            fill.price,
-            delta,
-            pre_cash,
-            floor,
-            mark_px as u64,
-            &mut diags,
-        )?;
-
-        {
-            let acc = ch.accounts.entry(user).or_default();
-            acc.cross_balance = new_cash;
-            acc.positions.insert(fill.asset, updated_pos);
-        }
-
-        update_abs_size_and_exposure(
-            ch,
-            &user,
-            fill.asset,
-            old_szi,
-            updated_pos.szi,
-            &mut diags,
-        )?;
-        if !existed_before_trade {
-            update_leverage_index_leverage(ch, &user, fill.asset, updated_pos.leverage)?;
-        }
-
-        // 5) Notional change & recent_oi (+0x380, Main DEX only, 0x4472574..0x447261f).
-        let new_abs = updated_pos
-            .szi
-            .checked_abs()
-            .ok_or(ClearinghouseFault::LotsOutOfSignedRange)?;
-        let old_abs = old_szi
-            .checked_abs()
-            .ok_or(ClearinghouseFault::LotsOutOfSignedRange)?;
-        let price_i =
-            i64::try_from(fill.price).map_err(|_| ClearinghouseFault::NotionalChangeOverflow)?;
-        let ntl_change = (new_abs - old_abs)
-            .checked_mul(price_i)
-            .ok_or(ClearinghouseFault::NotionalChangeOverflow)?;
-        if ch.is_main_dex {
-            let oi = ch.recent_oi.entry(fill.asset).or_default();
-            *oi = match oi.checked_add(ntl_change) {
-                Some(v) => v,
-                None => {
-                    diags.push("recent_oi_sat");
-                    oi.saturating_add(ntl_change)
-                }
-            };
-        }
-
-        // 6) Post-trade margin invariant check (0x4472620..0x44727fc).
-        let mut fee_adj = *net_fee_slot;
-        if old_szi != 0 {
-            let is_reducing = delta != 0 && (old_szi > 0) != (delta > 0);
-            let is_flipped = updated_pos.szi != 0 && (old_szi > 0) != (updated_pos.szi > 0);
-            if is_flipped {
-                let ratio = if delta == 0 {
-                    0.0
-                } else {
-                    (updated_pos.szi as f64) / (delta as f64)
-                };
-                fee_adj = finite_clamp_i64((fee_adj as f64) * ratio);
-                if pos_before.is_isolated {
-                    fee_adj = fee_adj.max(0);
-                }
-            } else if is_reducing {
-                fee_adj = 0;
-            }
-        }
-        let post_inv = ch.available_margin(
-            ch.accounts.get(&user),
-            pos_before.is_isolated,
-            fill.asset,
-            inv_req,
-            &mut diags,
-        )?;
-        match post_inv.checked_add(100) {
-            None => diags.push("post_inv_alert"),
-            Some(v) if v >= pre_inv => {}
-            Some(_) => {
-                let with_fee = match post_inv.checked_add(fee_adj) {
-                    Some(v) => v,
-                    None => {
-                        diags.push("post_inv_fee_sat");
-                        post_inv.saturating_add(fee_adj)
-                    }
-                };
-                match with_fee.checked_add(100) {
-                    None => diags.push("post_inv_alert"),
-                    Some(adj) if pre_maint > 0 && adj < 0 => {
-                        let post_maint = ch.available_margin(
-                            ch.accounts.get(&user),
-                            pos_before.is_isolated,
-                            fill.asset,
-                            MarginRequirement::Maintenance,
-                            &mut diags,
-                        )?;
-                        if post_maint > i64::MAX - 100 {
-                            diags.push("post_inv_alert");
-                        }
-                    }
-                    Some(_) => {}
-                }
-            }
-        }
-
-        // 7) Active users set update (0x44727fc..0x4472b0c).
-        let post_nonzero_trade = ch
-            .accounts
-            .get(&user)
-            .map_or(0, PerpUserAccount::nonzero_position_count);
-        if prev_nonzero_trade == 0 && post_nonzero_trade != 0 {
-            ch.active_users.insert(user);
-        } else if prev_nonzero_trade != 0 && post_nonzero_trade == 0 {
-            ch.active_users.remove(&user);
-        }
+        apply_trade_leg(ch, &user, fill.asset, fill.price, delta, *net_fee_slot, &mut diags)?;
     }
 
     // 0x4486524..0x4486573: zero-fee volume counter (+0x4e8).

@@ -25,14 +25,19 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertIn("REJECTED k256 0x64f3cd8 flipped byte in GEN_LOOKUP_TABLE", proc.stdout)
         self.assertIn("REJECTED icu_normalizer_data 0x62b2ac flipped byte in uts46d_v1[0]", proc.stdout)
         self.assertIn("REJECTED alloy-consensus 0x22df45e flipped byte in fallback UnexpectedType(0)", proc.stdout)
+        self.assertIn("REJECTED alloy-sol-types 0x3897358 flipped byte in 3-topic jne check", proc.stdout)
+        self.assertIn("REJECTED futures-core 0x14fbd14 flipped byte in AtomicWaker::wake lock andq $-3", proc.stdout)
+        self.assertIn("REJECTED serde_path_to_error 0x5c5f130 flipped byte in Segment::fmt", proc.stdout)
+        self.assertIn("REJECTED httparse 0x2e5725e flipped byte in avx2->sse42 tail-call", proc.stdout)
+        self.assertIn("REJECTED mio 0x5ceedd0 flipped byte in epoll_wait i32::MAX clamp", proc.stdout)
         self.assertIn("131/131 directories", proc.stdout)
 
     def test_table_invariants_and_manifest(self):
         table = json.loads((WORK / "table.json").read_text())
         self.assertEqual(table["directories"], 131)
         self.assertEqual(table["summary"]["unknown"], 0)
-        self.assertEqual(table["summary"]["exact"], 82)
-        self.assertEqual(table["summary"]["range"], 49)
+        self.assertEqual(table["summary"]["exact"], 85)
+        self.assertEqual(table["summary"]["range"], 46)
         self.assertGreaterEqual(table["summary"]["total_published_releases_scored"], 7269)
 
         by_dir = {r["directory"]: r for r in table["rows"]}
@@ -63,8 +68,16 @@ class I11387CrateVersionTableTest(unittest.TestCase):
         self.assertNotIn("2.2.0", by_dir["alloy-eips"]["versions"])
         self.assertEqual(by_dir["smallvec"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
         self.assertEqual(by_dir["iana-time-zone"]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64")
-        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 20)
-        self.assertEqual(table["summary"]["range_open_code_diff"], 29)
+        self.assertEqual(by_dir["alloy-sol-types"]["versions"], ["1.6.1"])
+        self.assertNotIn("1.6.0", by_dir["alloy-primitives"]["versions"])
+        self.assertEqual(by_dir["futures-core"]["versions"], ["0.3.31"])
+        self.assertEqual(by_dir["serde_path_to_error"]["versions"], ["0.1.16", "0.1.17", "0.1.18", "0.1.19"])
+        self.assertEqual(by_dir["httparse"]["versions"], ["1.9.4"])
+        self.assertEqual(by_dir["mio"]["versions"], ["1.2.1", "1.2.2", "1.2.3", "1.2.4", "1.2.5", "1.2.6"])
+        for ind_dir in ("serde_path_to_error", "secp256k1", "openssl", "httpdate", "memchr", "crossbeam-epoch", "primitive-types", "mio", "parking_lot_core", "sha2"):
+            self.assertEqual(by_dir[ind_dir]["range_resolution"]["classification"], "proven_indistinguishable_on_linux_x86_64", ind_dir)
+        self.assertEqual(table["summary"]["range_proven_indistinguishable"], 30)
+        self.assertEqual(table["summary"]["range_open_code_diff"], 16)
         self.assertIn("net", by_dir["tokio"]["features"]["evidenced"])
         self.assertEqual(by_dir["tokio"]["features"]["closure"], "unrecovered")
         self.assertEqual(

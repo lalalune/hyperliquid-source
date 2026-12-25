@@ -21,6 +21,50 @@ pub struct VisorAbciState {
     pub wall_clock_time: NaiveDateTime,
 }
 
+/// The snapshot without the hourly line, as 0x5942b40 writes it.
+///
+/// 0x5942870 chooses rmp only for the exact ten-byte abci_state name.
+///
+/// # Errors
+/// If the staging file or the move fails. The staging file is then removed.
+pub fn write_visor_snapshot(
+    home: &str,
+    state: &VisorAbciState,
+    clock: impl FnOnce() -> NaiveDateTime,
+    draw: impl FnOnce() -> u32,
+) -> io::Result<()> {
+    let path = format!("{home}/hyperliquid_data/visor_abci_state.json");
+    let bytes = serde_json::to_vec_pretty(state)?;
+    ensure_dirs(&path).map_err(io::Error::other)?;
+    let name = generated_name(draw(), clock());
+    let mut tmp = format!("{home}/tmp/fu_write_string_to_file_tmp/{name}");
+    if ensure_dirs(&tmp).is_err() {
+        let fallback = format!("/tmp/{tmp}");
+        if ensure_dirs(&fallback).is_ok() {
+            tmp = fallback;
+        }
+    }
+    fs::write(&tmp, bytes)?;
+    let moved = (|| -> io::Result<()> {
+        ensure_dirs(&path).map_err(io::Error::other)?;
+        fs::metadata(&tmp)?;
+        // Preserve move semantics with literal paths. The target's shell
+        // dispatch and diagnostic output file remain outside this boundary.
+        let output = Command::new("mv").args(["--", &tmp, &path]).output()?;
+        if !output.status.success() {
+            return Err(io::Error::other(format!(
+                "mv {tmp}: {}",
+                String::from_utf8_lossy(&output.stderr)
+            )));
+        }
+        Ok(())
+    })();
+    if moved.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    moved
+}
+
 /// One rolling snapshot and the hourly history owned by the node.
 /// The caller supplies the resolved home, UTC clock and random word source.
 pub struct VisorStatePublisher<C, D> {
@@ -42,46 +86,12 @@ impl<C: FnMut() -> NaiveDateTime, D: FnMut() -> u32> VisorStatePublisher<C, D> {
         }
     }
 
-    /// 0x5942870 chooses rmp only for the exact ten-byte abci_state name.
-    fn replace_snapshot(&mut self, state: &VisorAbciState) -> io::Result<()> {
-        let path = format!("{}/hyperliquid_data/visor_abci_state.json", self.home);
-        let bytes = serde_json::to_vec_pretty(state)?;
-        ensure_dirs(&path).map_err(io::Error::other)?;
-        let name = generated_name((self.draw)(), (self.clock)());
-        let mut tmp = format!("{}/tmp/fu_write_string_to_file_tmp/{name}", self.home);
-        if ensure_dirs(&tmp).is_err() {
-            let fallback = format!("/tmp/{tmp}");
-            if ensure_dirs(&fallback).is_ok() {
-                tmp = fallback;
-            }
-        }
-        fs::write(&tmp, bytes)?;
-        let moved = (|| -> io::Result<()> {
-            ensure_dirs(&path).map_err(io::Error::other)?;
-            fs::metadata(&tmp)?;
-            // Preserve move semantics with literal paths. The target's shell
-            // dispatch and diagnostic output file remain outside this boundary.
-            let output = Command::new("mv").args(["--", &tmp, &path]).output()?;
-            if !output.status.success() {
-                return Err(io::Error::other(format!(
-                    "mv {tmp}: {}",
-                    String::from_utf8_lossy(&output.stderr)
-                )));
-            }
-            Ok(())
-        })();
-        if moved.is_err() {
-            let _ = fs::remove_file(&tmp);
-        }
-        moved
-    }
-
     /// The timestamp selecting the hourly file is sampled after the move.
     ///
     /// # Panics
     /// On a snapshot error (node/src/node.rs:914:42) or initial log open failure.
     pub fn publish(&mut self, state: &VisorAbciState) -> NaiveDateTime {
-        self.replace_snapshot(state).unwrap();
+        write_visor_snapshot(&self.home, state, &mut self.clock, &mut self.draw).unwrap();
         let now = (self.clock)();
         self.history
             .write_line(&now, |line| serde_json::to_writer(line, &(now, state)));

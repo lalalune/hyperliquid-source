@@ -27,7 +27,7 @@
 - **Verified `[profile.release]` flags**:
   - `opt-level = 3`
   - `overflow-checks = true` (proven by 50,151 `overflow_panic::*` call/jmp sites across 17,453 FDEs in `RE-002-node115-private-forks-provenance`, and validated by 92 first-party byte-census matches under `rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes`)
-  - `codegen-units = 16` (inferred for four first-party crates in the RE-002 build plan; not checked for the forks)
+  - `codegen-units = 16` (inferred for four first-party crates, tokio and chrono in the RE-002 build plan; not checked for the forks)
   - `lto = false` as originally recorded; **corrected to `lto = "thin"`** by [RE-002-i11391-lto-mode-pair](../RE-002-i11391-lto-mode-pair/README.md): only the LTO mode changed, thin reproduces 229/250 harness FDEs, `false` 7, off 2, fat 0
   - `panic = "unwind"`
 - **Offline source workspace & container delivery**:

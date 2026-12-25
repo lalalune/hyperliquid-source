@@ -18,6 +18,8 @@ use global_constants::ChainName;
 use node115_consensus::verification_primitives;
 use std::path::PathBuf;
 
+mod info;
+
 const START: u64 = 1_735_689_600_000;
 const CHAIN: ChainName = ChainName::Testnet;
 const OWNER: Address = [0x5d; 20];
@@ -506,6 +508,76 @@ fn admission_resolves_two_hops_before_selection_and_keeps_the_original_caller() 
 }
 
 #[test]
+fn signed_fee_recipient_is_checked_and_survives_restart() {
+    let home = Home::new("fee-recipient");
+    let mut node = home.engine();
+    let (user, stranger, vault) = ([0x31; 20], [0x32; 20], [0x33; 20]);
+    let set = |dex, fee_recipient| {
+        wire(PerpDeploy::SetFeeRecipient(FeeRecipient {
+            dex,
+            fee_recipient,
+        }))
+    };
+    let recipient = |node: &NodeEngine, name: &str| {
+        let row = node.deployment().unwrap().dex(name).unwrap();
+        let DexMetadata::Hip3 { schema, .. } = &row.metadata else {
+            unreachable!()
+        };
+        schema.fee_recipient
+    };
+    let create = |dex, coin| register(dex, coin, true);
+    apply(&mut node, OWNER, START, create("xyz", "xyz:NEW"), Applied);
+    apply(&mut node, OTHER, START + 1, create("abc", "abc:BTC"), Applied);
+    let abc = metadata(&node, "abc");
+    for known in [user, vault, [0; 20]] {
+        node.ledgers.spot.user_states.entry(known).or_default();
+    }
+    node.ledgers.vaults.insert(vault, OTHER, "test", false);
+    let classes = &mut node.ledgers.deployment.as_mut().unwrap().inputs.classes;
+    classes.extend([(user, 2), ([0; 20], 2)]);
+    let before = rows(&node);
+    for (index, (caller, body, tag)) in [
+        (OWNER, set("missing", user), 0x156),
+        (OWNER, set("", user), 0xf4),
+        // The caller is checked before the recipient, which is checked before
+        // its class.
+        (OTHER, set("xyz", stranger), 0xf4),
+        (OWNER, set("xyz", stranger), 0x179),
+        (OWNER, set("xyz", vault), 0x179),
+        (OWNER, set("xyz", user), 0x180),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        apply(&mut node, caller, START + 2 + index as u64, body, Rejected(tag));
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    // The class of the zero address is not read.
+    apply(&mut node, OWNER, START + 8, set("xyz", [0; 20]), Applied);
+    assert_eq!(recipient(&node, "xyz"), Some([0; 20]));
+    let inputs = &mut node.ledgers.deployment.as_mut().unwrap().inputs;
+    inputs.classes.insert(user, 1);
+    apply(&mut node, OWNER, START + 9, set("xyz", user), Applied);
+    let grant = SubDeployers {
+        dex: "xyz",
+        sub_deployers: vec![SubDeployer {
+            variant: Permission::Dex(DexPermission::SetFeeRecipient),
+            user: OTHER,
+            allowed: true,
+        }],
+    };
+    let grant = wire(PerpDeploy::SetSubDeployers(grant));
+    apply(&mut node, OWNER, START + 10, grant, Applied);
+    let mut node = home.reopen(node);
+    assert_eq!(recipient(&node, "xyz"), Some(user));
+    // The delegate can change it after the restart.
+    apply(&mut node, OTHER, START + 11, set("xyz", OTHER), Applied);
+    let node = home.reopen(node);
+    assert_eq!(recipient(&node, "xyz"), Some(OTHER));
+    assert_eq!(metadata(&node, "abc"), abc);
+}
+
+#[test]
 fn delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry() {
     let home = Home::new("delegate");
     let mut node = home.engine();
@@ -758,6 +830,8 @@ fn last_permitted_pdi_and_first_refused_pdi_survive_restart() {
         withdrawals: &l.withdrawals,
         delegations: &l.delegations,
         validators: &l.l1_validators,
+        main: &Default::default(),
+        vaults: &Default::default(),
     };
     let names = (0_u32..26_u32.pow(3))
         .map(|i| {
@@ -993,6 +1067,8 @@ fn finalized_links_and_all_subaccount_volumes_precede_unknown_spot_data() {
             withdrawals: &l.withdrawals,
             delegations: &l.delegations,
             validators: &l.l1_validators,
+            main: &Default::default(),
+            vaults: &Default::default(),
         };
         let request = Request::decode(&register("xyz", "xyz:X", true)).unwrap();
         d.apply(request, user, &block, &mut l.spot, None)
@@ -1406,6 +1482,83 @@ fn signed_caps_group_before_authorization_and_resolve_before_writing() {
         caps(&[("xyz:TWO", low)]),
         Rejected(0x178),
     );
+}
+
+#[test]
+fn signed_margin_modes_apply_as_a_whole_and_survive_restart() {
+    use MarginMode::{NoCross, Normal, StrictIsolated};
+    let home = Home::new("margin-modes");
+    let mut node = home.engine();
+    let set = |entries: &[(&'static str, MarginMode)]| {
+        wire(PerpDeploy::SetMarginModes(entries.to_vec()))
+    };
+    let modes = |node: &NodeEngine| {
+        let row = node.deployment().unwrap().dex("xyz").unwrap();
+        let records = &row.clearinghouse.house.metadata.assets.records;
+        records.iter().map(|r| r.flag).collect::<Vec<_>>()
+    };
+    apply(&mut node, OWNER, START, register("xyz", "xyz:ONE", true), Applied);
+    apply(&mut node, OWNER, START + 1, append("xyz:TWO", "8", None), Applied);
+    let normal = wire(PerpDeploy::RegisterAsset2(RegisterAsset2 {
+        max_gas: None,
+        asset_request: AssetRequest2 {
+            coin: "xyz:WIDE",
+            sz_decimals: 2,
+            oracle_px: "8",
+            margin_table_id: 50,
+            margin_mode: Normal,
+        },
+        dex: "xyz",
+        schema: None,
+    }));
+    apply(&mut node, OWNER, START + 2, normal, Applied);
+    apply(&mut node, OTHER, START + 3, register("abc", "abc:NEW", true), Applied);
+    assert_eq!(modes(&node), [2, 1, 0]);
+    node.ledgers
+        .perps
+        .markets
+        .push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 2,
+            margin_table: 1,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+    let before = rows(&node);
+    let refused: [(Address, &[(&str, MarginMode)], u16); 11] = [
+        (OWNER, &[], 0xf8),
+        (OWNER, &[("xyz:ONE", NoCross), ("abc:NEW", NoCross)], 0xf8),
+        (OWNER, &[("zzz:ONE", NoCross)], 0x156),
+        (OWNER, &[("BTC", Normal)], 0xf4),
+        (OWNER, &[("ETH", Normal)], 0x68),
+        (OTHER, &[("xyz:MISSING", NoCross)], 0x68),
+        (OTHER, &[("xyz:ONE", NoCross)], 0xf4),
+        (OWNER, &[("xyz:WIDE", NoCross)], 0xf0),
+        (OWNER, &[("xyz:WIDE", StrictIsolated)], 0xf0),
+        // The entry of xyz:ONE passes first, and is still not written.
+        (OWNER, &[("xyz:WIDE", NoCross), ("xyz:ONE", NoCross)], 0xf0),
+        (OWNER, &[("xyz:ONE", NoCross), ("xyz:ZERO", Normal)], 0x68),
+    ];
+    for (index, (caller, entries, tag)) in refused.into_iter().enumerate() {
+        apply(&mut node, caller, START + 4 + index as u64, set(entries), Rejected(tag));
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    let swap = set(&[("xyz:TWO", StrictIsolated), ("xyz:ONE", NoCross)]);
+    apply(&mut node, OWNER, START + 20, swap, Applied);
+    let mut node = home.reopen(node);
+    assert_eq!(modes(&node), [1, 2, 0]);
+    // The global setting stops a change to normal margin only.
+    let inputs = &mut node.ledgers.deployment.as_mut().unwrap().inputs;
+    inputs.require_isolated = true;
+    apply(&mut node, OWNER, START + 21, set(&[("xyz:TWO", Normal)]), Rejected(0xf0));
+    apply(&mut node, OWNER, START + 22, set(&[("xyz:TWO", NoCross)]), Applied);
+    let inputs = &mut node.ledgers.deployment.as_mut().unwrap().inputs;
+    inputs.require_isolated = false;
+    apply(&mut node, OWNER, START + 23, set(&[("xyz:ONE", Normal)]), Applied);
+    // From normal there is no way back.
+    apply(&mut node, OWNER, START + 24, set(&[("xyz:ONE", NoCross)]), Rejected(0xf0));
+    let node = home.reopen(node);
+    assert_eq!(modes(&node), [0, 1, 0]);
 }
 
 #[test]

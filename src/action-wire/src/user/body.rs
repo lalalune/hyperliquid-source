@@ -1,0 +1,718 @@
+//! Body of a signed action on the client block wire: one selector byte, then
+//! MessagePack, the compact order form or the packed MultiSig record.
+//! #115: selector 0x38d96c0, order 0x36ac420 with row 0x3be5340, MultiSig
+//! 0x3c262a0 with record reader 0x31fe860. Order writer: 0x37b97a0, row 0x3be5030.
+//! See RE-010-i3912-signed-action-body-forms for the vectors.
+use super::{
+    named::{rewrite, DecodedMultiSig, NamedAction},
+    orders::{
+        Builder, BuilderShare, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce,
+        TriggerKind,
+    },
+    ContainerMode, DataMode, L1Action, MultiSigEnvelope, MultiSigPayload,
+};
+use crate::Address;
+use std::borrow::Cow;
+
+const MAX_PRIORITY: u32 = 100_000_000;
+
+/// Rejections of 0x38d96c0 and its two compact readers.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BodyError {
+    /// No selector byte.
+    Empty,
+    Selector(u8),
+    /// The MessagePack reader failed. Its message is not modeled.
+    MessagePack,
+    /// One byte was needed and the input ended.
+    MissingByte,
+    /// A longer field was needed and the input ended.
+    Truncated,
+    Priority,
+    BuilderKind,
+    Price,
+    Size,
+    OrderType(u8),
+    /// A MultiSig action where the caller does not permit one.
+    MultiSigNotPermitted,
+}
+
+impl BodyError {
+    pub const fn tag(&self) -> u16 {
+        match self {
+            Self::Empty => 0x8b,
+            Self::Selector(_) => 0xb2,
+            Self::MessagePack => 0xc0,
+            Self::MissingByte => 0x82,
+            Self::Truncated => 0x83,
+            Self::Priority => 0xb5,
+            Self::BuilderKind => 0xb1,
+            Self::Price => 0x69,
+            Self::Size => 0x6a,
+            Self::OrderType(_) => 0x88,
+            Self::MultiSigNotPermitted => 0x121,
+        }
+    }
+}
+
+/// Rejections of the order writer 0x37b97a0.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrderBodyError {
+    Priority,
+    TooManyShares,
+}
+
+impl OrderBodyError {
+    pub const fn tag(self) -> u16 {
+        match self {
+            Self::Priority => 0xb6,
+            Self::TooManyShares => 0x13d,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SignedBody<'a> {
+    /// One framed MessagePack action. Bytes after it are not part of the body.
+    MessagePack(Cow<'a, [u8]>),
+    Order(OrderAction<'static>),
+    MultiSig(MultiSigRecord<'a>),
+}
+
+/// The five fields that #115 names `MultiSigVecData`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MultiSigRecord<'a> {
+    pub signature_chain_id_le: [u8; 32],
+    pub signatures: Vec<[u8; 65]>,
+    pub payload: MultiSigPayload,
+    /// `inner_custom_vec`, a complete body of its own. Never a MultiSig.
+    pub action: Box<SignedBody<'a>>,
+}
+
+impl<'a> SignedBody<'a> {
+    /// `permit_multi_sig` is set by the signed action reader 0x38d8420 and
+    /// clear for the body inside a MultiSig record.
+    pub fn decode(bytes: &'a [u8], permit_multi_sig: bool) -> Result<Self, BodyError> {
+        let (&selector, rest) = bytes.split_first().ok_or(BodyError::Empty)?;
+        Self::decode_form(selector, rest, permit_multi_sig)
+    }
+
+    /// `decode` for a selector byte that the caller has already split off.
+    pub fn decode_form(
+        selector: u8,
+        rest: &'a [u8],
+        permit_multi_sig: bool,
+    ) -> Result<Self, BodyError> {
+        match selector {
+            0 => {
+                let (action, multi_sig) = framed(rest).ok_or(BodyError::MessagePack)?;
+                if multi_sig && !permit_multi_sig {
+                    return Err(BodyError::MultiSigNotPermitted);
+                }
+                Ok(Self::MessagePack(Cow::Borrowed(action)))
+            }
+            1 => decode_order(rest).map(Self::Order),
+            // The flag is tested before the record is read.
+            2 if !permit_multi_sig => Err(BodyError::MultiSigNotPermitted),
+            2 => MultiSigRecord::decode(rest).map(Self::MultiSig),
+            _ => Err(BodyError::Selector(selector)),
+        }
+    }
+
+    /// The body that 0x36c5720 writes for one MessagePack action: an order in
+    /// the compact form, a MultiSig as a packed record around the body of its
+    /// own action, and every other action as a MessagePack array.
+    pub fn write(action: &[u8]) -> Option<Vec<u8>> {
+        if let Some(OrderAction::Order {
+            orders,
+            grouping,
+            builder,
+        }) = OrderAction::decode(action)
+        {
+            return encode_order(&orders, grouping, builder.as_ref()).ok();
+        }
+        let (selector, body) = if let Some(multi) = DecodedMultiSig::decode(action) {
+            let record = MultiSigEnvelope {
+                signature_chain_id_le: multi.signature_chain_id_le,
+                signatures: &multi.signatures,
+                payload: multi.payload,
+                msgpack_action: &Self::write(multi.action)?,
+            };
+            (2, record.record().ok()?)
+        } else {
+            let mode = ContainerMode::Array;
+            (0, rewrite(action, mode, DataMode::Binary, &mut [], false)?)
+        };
+        let mut out = vec![selector];
+        out.extend(body);
+        Some(out)
+    }
+
+    /// The named MessagePack action that #115 hashes for this body (0x2bce570).
+    /// `None` for a MessagePack action that is not modeled, or that the reader
+    /// refuses for one of the limits in `within_limits`.
+    pub fn named(&self) -> Option<Vec<u8>> {
+        match self {
+            Self::MessagePack(bytes) => {
+                let map = ContainerMode::Map;
+                rewrite(bytes, map, DataMode::Binary, &mut [], true).filter(|b| within_limits(b))
+            }
+            Self::Order(order) => order.encode(ContainerMode::Map).ok(),
+            Self::MultiSig(record) => MultiSigEnvelope {
+                signature_chain_id_le: record.signature_chain_id_le,
+                signatures: &record.signatures,
+                payload: record.payload,
+                msgpack_action: &record.action.named()?,
+            }
+            .encode()
+            .ok(),
+        }
+    }
+
+    fn into_owned(self) -> SignedBody<'static> {
+        match self {
+            Self::MessagePack(bytes) => SignedBody::MessagePack(Cow::Owned(bytes.into_owned())),
+            Self::Order(order) => SignedBody::Order(order),
+            Self::MultiSig(m) => SignedBody::MultiSig(MultiSigRecord {
+                signature_chain_id_le: m.signature_chain_id_le,
+                signatures: m.signatures,
+                payload: m.payload,
+                action: Box::new(m.action.into_owned()),
+            }),
+        }
+    }
+}
+
+/// Limits of the reader that the shared typed readers leave to their callers:
+/// every price and size is below 2^63 - 1, p is at most 100,000,000 and a
+/// leverage is not zero.
+fn within_limits(action: &[u8]) -> bool {
+    let word = |q: Quantity| q.atoms() < i64::MAX as u64;
+    let order = |o: &Order| {
+        let trigger = match o.order_type {
+            OrderType::Trigger { trigger_px, .. } => word(trigger_px),
+            OrderType::Limit(_) => true,
+        };
+        trigger && word(o.price) && word(o.size)
+    };
+    match OrderAction::decode(action) {
+        Some(OrderAction::Order {
+            orders, grouping, ..
+        }) => orders.iter().all(order) && !matches!(grouping, Grouping::P(p) if p > MAX_PRIORITY),
+        Some(OrderAction::Modify { modification, .. }) => order(&modification.order),
+        Some(OrderAction::BatchModify { modifies, .. }) => modifies.iter().all(|m| order(&m.order)),
+        Some(_) => true,
+        None => match DecodedMultiSig::decode(action) {
+            Some(multi) => within_limits(multi.action),
+            None => !matches!(
+                NamedAction::parse(action).and_then(|a| a.l1_action()),
+                Some(L1Action::UpdateUserLeverage { leverage: 0, .. })
+            ),
+        },
+    }
+}
+
+fn take<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], BodyError> {
+    let (head, rest) = bytes.split_first_chunk::<N>().ok_or(BodyError::Truncated)?;
+    *bytes = rest;
+    Ok(*head)
+}
+
+fn byte(bytes: &mut &[u8]) -> Result<u8, BodyError> {
+    let (&head, rest) = bytes.split_first().ok_or(BodyError::MissingByte)?;
+    *bytes = rest;
+    Ok(head)
+}
+
+/// 0x7fff_ffff_ffff_ffff is refused as well as every larger word.
+fn quantity(word: [u8; 8], error: BodyError) -> Result<Quantity, BodyError> {
+    let word = u64::from_be_bytes(word);
+    (word < i64::MAX as u64)
+        .then(|| Quantity::from_atoms(word))
+        .flatten()
+        .ok_or(error)
+}
+
+fn decode_order(mut bytes: &[u8]) -> Result<OrderAction<'static>, BodyError> {
+    let grouping = match u32::from_be_bytes(take(&mut bytes)?) {
+        0 => Grouping::Na,
+        1 => Grouping::NormalTpsl,
+        2 => Grouping::PositionTpsl,
+        n if n - 3 <= MAX_PRIORITY => Grouping::P(n - 3),
+        _ => return Err(BodyError::Priority),
+    };
+    let builder = match byte(&mut bytes)? {
+        0 => None,
+        kind @ (2 | 3) => {
+            let builder: Address = take(&mut bytes)?;
+            let fee = u64::from_be_bytes(take(&mut bytes)?);
+            let mut shares = Vec::new();
+            if kind == 3 {
+                let count = byte(&mut bytes)?;
+                if count == 0 {
+                    return Err(BodyError::BuilderKind);
+                }
+                for _ in 0..count {
+                    shares.push(BuilderShare {
+                        builder: take(&mut bytes)?,
+                        share: u64::from_be_bytes(take(&mut bytes)?),
+                    });
+                }
+            }
+            Some(Builder {
+                builder,
+                fee,
+                shares,
+            })
+        }
+        _ => return Err(BodyError::BuilderKind),
+    };
+    let mut orders = Vec::new();
+    while !bytes.is_empty() {
+        // Codes 4 to 7 are triggers and carry a price, so a row is never at odds
+        // with its flag here. 0x3be5340 alone also has errors 0x86 and 0x87.
+        let flags = *bytes.get(20).ok_or(BodyError::Truncated)?;
+        let len = 21 + 8 * usize::from(flags & 0x30 == 0x10) + 16 * usize::from(flags & 0x40 != 0);
+        let (row, rest) = bytes.split_at_checked(len).ok_or(BodyError::Truncated)?;
+        orders.push(decode_row(row, flags)?);
+        bytes = rest;
+    }
+    Ok(OrderAction::Order {
+        orders,
+        grouping,
+        builder,
+    })
+}
+
+fn decode_row(row: &[u8], flags: u8) -> Result<Order, BodyError> {
+    let mut bytes = row;
+    let asset = u32::from_be_bytes(take(&mut bytes)?);
+    let (price, size) = (take(&mut bytes)?, take(&mut bytes)?);
+    byte(&mut bytes)?;
+    // The trigger is checked before the two words that precede it.
+    let trigger = if matches!(bytes.len(), 8 | 24) {
+        Some(quantity(take(&mut bytes)?, BodyError::Price)?)
+    } else {
+        None
+    };
+    let cloid = if bytes.is_empty() {
+        None
+    } else {
+        Some(take::<16>(&mut bytes)?)
+    };
+    let price = quantity(price, BodyError::Price)?;
+    let size = quantity(size, BodyError::Size)?;
+    let code = flags >> 2 & 15;
+    let order_type = match (code, trigger) {
+        (1, None) => OrderType::Limit(TimeInForce::Alo),
+        (2, None) => OrderType::Limit(TimeInForce::Gtc),
+        (3, None) => OrderType::Limit(TimeInForce::Ioc),
+        (8, None) => OrderType::Limit(TimeInForce::FrontendMarket),
+        (9, None) => OrderType::Limit(TimeInForce::LiquidationMarket),
+        (4..=7, Some(trigger_px)) => OrderType::Trigger {
+            is_market: code & 1 == 0,
+            trigger_px,
+            tpsl: if code < 6 {
+                TriggerKind::TakeProfit
+            } else {
+                TriggerKind::StopLoss
+            },
+        },
+        _ => return Err(BodyError::OrderType(code)),
+    };
+    Ok(Order {
+        asset,
+        is_buy: flags & 1 != 0,
+        price,
+        size,
+        reduce_only: flags & 2 != 0,
+        order_type,
+        cloid,
+    })
+}
+
+/// Selector byte 1 and the order form, as written by 0x37b97a0 for the block
+/// observer. Bit 7 of a row flag is never set here and ignored by the reader.
+pub fn encode_order(
+    orders: &[Order],
+    grouping: Grouping,
+    builder: Option<&Builder>,
+) -> Result<Vec<u8>, OrderBodyError> {
+    let group = match grouping {
+        Grouping::Na => 0,
+        Grouping::NormalTpsl => 1,
+        Grouping::PositionTpsl => 2,
+        Grouping::P(n) if n <= MAX_PRIORITY => n + 3,
+        Grouping::P(_) => return Err(OrderBodyError::Priority),
+    };
+    let mut out = vec![1];
+    out.extend(u32::to_be_bytes(group));
+    if let Some(b) = builder {
+        out.push(if b.shares.is_empty() { 2 } else { 3 });
+        out.extend(b.builder);
+        out.extend(b.fee.to_be_bytes());
+        if !b.shares.is_empty() {
+            out.push(u8::try_from(b.shares.len()).map_err(|_| OrderBodyError::TooManyShares)?);
+            for share in &b.shares {
+                out.extend(share.builder);
+                out.extend(share.share.to_be_bytes());
+            }
+        }
+    } else {
+        out.push(0);
+    }
+    for order in orders {
+        let (code, trigger) = match order.order_type {
+            OrderType::Limit(TimeInForce::Alo) => (1, None),
+            OrderType::Limit(TimeInForce::Gtc) => (2, None),
+            OrderType::Limit(TimeInForce::Ioc) => (3, None),
+            OrderType::Limit(TimeInForce::FrontendMarket) => (8, None),
+            OrderType::Limit(TimeInForce::LiquidationMarket) => (9, None),
+            OrderType::Trigger {
+                is_market,
+                trigger_px,
+                tpsl,
+            } => (
+                5 - u8::from(is_market) + 2 * u8::from(tpsl == TriggerKind::StopLoss),
+                Some(trigger_px),
+            ),
+        };
+        out.extend(order.asset.to_be_bytes());
+        out.extend(order.price.atoms().to_be_bytes());
+        out.extend(order.size.atoms().to_be_bytes());
+        out.push(
+            u8::from(order.is_buy)
+                | u8::from(order.reduce_only) << 1
+                | code << 2
+                | u8::from(order.cloid.is_some()) << 6,
+        );
+        if let Some(px) = trigger {
+            out.extend(px.atoms().to_be_bytes());
+        }
+        out.extend(order.cloid.iter().flatten());
+    }
+    Ok(out)
+}
+
+/// One MessagePack value head, after the length checks. Strings that are not
+/// UTF-8 reach a visitor as bytes, like binary values.
+enum Head<'a> {
+    Uint(u64),
+    Int(i64),
+    Text(&'a str),
+    Bytes(&'a [u8]),
+    Array(usize),
+    Map(usize),
+    Ext,
+    Other,
+}
+
+/// Depth the reader starts with, before the record's own container.
+const DEPTH: usize = 32;
+
+/// The reader of 0x31fe860: rmp-serde 1.3 over a slice, with the visitors of
+/// the record types. Every failure is the same error, 0xc0.
+struct Pack<'a>(&'a [u8]);
+
+impl<'a> Pack<'a> {
+    fn take(&mut self, n: usize) -> Option<&'a [u8]> {
+        let (head, rest) = self.0.split_at_checked(n)?;
+        self.0 = rest;
+        Some(head)
+    }
+
+    fn number(&mut self, width: usize) -> Option<u64> {
+        let mut word = [0; 8];
+        word[8 - width..].copy_from_slice(self.take(width)?);
+        Some(u64::from_be_bytes(word))
+    }
+
+    fn head(&mut self) -> Option<Head<'a>> {
+        let marker = self.take(1)?[0];
+        let text = |bytes: &'a [u8]| match std::str::from_utf8(bytes) {
+            Ok(text) => Head::Text(text),
+            Err(_) => Head::Bytes(bytes),
+        };
+        Some(match marker {
+            0..=0x7f => Head::Uint(marker.into()),
+            0x80..=0x8f => Head::Map((marker & 15).into()),
+            0x90..=0x9f => Head::Array((marker & 15).into()),
+            0xa0..=0xbf => text(self.take((marker & 31).into())?),
+            0xc0 | 0xc2 | 0xc3 => Head::Other,
+            0xc1 => return None,
+            0xc4..=0xc6 => {
+                let n = self.number(1 << (marker - 0xc4))?;
+                Head::Bytes(self.take(usize::try_from(n).ok()?)?)
+            }
+            0xc7..=0xc9 => {
+                let n = self.number(1 << (marker - 0xc7))?;
+                self.take(usize::try_from(n).ok()?.checked_add(1)?)?;
+                Head::Ext
+            }
+            0xca | 0xcb => {
+                self.take(4 << (marker - 0xca))?;
+                Head::Other
+            }
+            0xcc..=0xcf => Head::Uint(self.number(1 << (marker - 0xcc))?),
+            0xd0..=0xd3 => {
+                let width = 1 << (marker - 0xd0);
+                let shift = 64 - 8 * width;
+                Head::Int(((self.number(width)? << shift) as i64) >> shift)
+            }
+            0xd4..=0xd8 => {
+                self.take((1 << (marker - 0xd4)) + 1)?;
+                Head::Ext
+            }
+            0xd9..=0xdb => {
+                let n = self.number(1 << (marker - 0xd9))?;
+                text(self.take(usize::try_from(n).ok()?)?)
+            }
+            0xdc | 0xdd => Head::Array(usize::try_from(self.number(2 << (marker - 0xdc))?).ok()?),
+            0xde | 0xdf => Head::Map(usize::try_from(self.number(2 << (marker - 0xde))?).ok()?),
+            0xe0..=0xff => Head::Int((marker as i8).into()),
+        })
+    }
+
+    /// Read and drop one value. Containers and extensions each use one level,
+    /// and the last level is an error.
+    fn skip(&mut self, depth: usize) -> Option<()> {
+        let items = match self.head()? {
+            Head::Array(n) => n,
+            Head::Map(n) => n.checked_mul(2)?,
+            Head::Ext => 0,
+            _ => return Some(()),
+        };
+        let depth = depth - 1;
+        if depth == 0 {
+            return None;
+        }
+        for _ in 0..items {
+            self.skip(depth)?;
+        }
+        Some(())
+    }
+
+    fn u8(&mut self) -> Option<u8> {
+        match self.head()? {
+            Head::Uint(n) => n.try_into().ok(),
+            Head::Int(n) => n.try_into().ok(),
+            _ => None,
+        }
+    }
+
+    fn u8s(&mut self, count: usize) -> Option<Vec<u8>> {
+        // The count is not trusted for an allocation.
+        (0..count).map(|_| self.u8()).collect()
+    }
+
+    /// `U256` through impl-serde: hex text with or without `0x`, or 1 to 32
+    /// big-endian bytes.
+    fn u256_le(&mut self) -> Option<[u8; 32]> {
+        let bytes = match self.head()? {
+            Head::Text(text) => {
+                let text = text.strip_prefix("0x").unwrap_or(text);
+                if text.is_empty() || text.len() > 64 {
+                    return None;
+                }
+                hex(text)?
+            }
+            Head::Bytes(bytes) if !bytes.is_empty() => bytes.to_vec(),
+            Head::Array(n) if n > 0 => self.u8s(n)?,
+            _ => return None,
+        };
+        if bytes.len() > 32 {
+            return None;
+        }
+        let mut word = [0; 32];
+        for (out, byte) in word.iter_mut().zip(bytes.iter().rev()) {
+            *out = *byte;
+        }
+        Some(word)
+    }
+
+    /// 40 hex characters in either case, with or without `0x`, or 20 bytes.
+    fn address(&mut self) -> Option<Address> {
+        match self.head()? {
+            Head::Text(text) => {
+                let text = text.strip_prefix("0x").unwrap_or(text);
+                let mut address = [0; 20];
+                if text.len() != 40 {
+                    return None;
+                }
+                // Blanks leave zeros at the end.
+                for (out, byte) in address.iter_mut().zip(hex(text)?) {
+                    *out = byte;
+                }
+                Some(address)
+            }
+            Head::Bytes(bytes) => bytes.try_into().ok(),
+            Head::Array(n) => self.u8s(n)?.try_into().ok(),
+            _ => None,
+        }
+    }
+
+    /// One field name or index. `None` inside is a field to skip.
+    fn field(&mut self, names: &[&str]) -> Option<Option<usize>> {
+        let name = match self.head()? {
+            Head::Text(text) => text.as_bytes(),
+            Head::Bytes(bytes) => bytes,
+            Head::Uint(n) => return Some(usize::try_from(n).ok().filter(|&n| n < names.len())),
+            _ => return None,
+        };
+        Some(names.iter().position(|n| n.as_bytes() == name))
+    }
+
+    /// A derived struct reader: an array of exactly the fields, or a map in any
+    /// order. A repeated field is an error and an unknown one is skipped.
+    fn structure(
+        &mut self,
+        names: &[&str],
+        depth: usize,
+        mut read: impl FnMut(&mut Self, usize) -> Option<()>,
+    ) -> Option<()> {
+        let count = match self.head()? {
+            Head::Array(n) if n == names.len() => {
+                return (0..n).try_for_each(|index| read(self, index));
+            }
+            Head::Map(n) => n,
+            _ => return None,
+        };
+        let mut seen = 0u8;
+        for _ in 0..count {
+            match self.field(names)? {
+                Some(index) if seen >> index & 1 == 0 => {
+                    seen |= 1 << index;
+                    read(self, index)?;
+                }
+                Some(_) => return None,
+                None => self.skip(depth)?,
+            }
+        }
+        (seen.count_ones() as usize == names.len()).then_some(())
+    }
+
+    fn signature(&mut self, depth: usize) -> Option<[u8; 65]> {
+        let mut signature = [0; 65];
+        self.structure(&["r", "s", "v"], depth, |pack, index| {
+            match index {
+                0 => signature[..32].copy_from_slice(&pack.u256_le()?),
+                1 => signature[32..64].copy_from_slice(&pack.u256_le()?),
+                _ => signature[64] = pack.u8()?,
+            }
+            Some(())
+        })?;
+        Some(signature)
+    }
+}
+
+/// impl-serde skips blanks between digits but counts them for the length and
+/// for the pairing, so a digit left without a partner is lost.
+fn hex(text: &str) -> Option<Vec<u8>> {
+    let mut bytes = Vec::with_capacity(32);
+    let (mut half, mut byte) = (text.len() % 2, 0u8);
+    for ch in text.bytes() {
+        if matches!(ch, b' ' | b'\r' | b'\n' | b'\t') {
+            continue;
+        }
+        byte = byte << 4 | (ch as char).to_digit(16)? as u8;
+        half += 1;
+        if half == 2 {
+            half = 0;
+            bytes.push(byte);
+        }
+    }
+    Some(bytes)
+}
+
+/// The first MessagePack value, and whether it is the MultiSig action.
+fn framed(bytes: &[u8]) -> Option<(&[u8], bool)> {
+    let mut pack = Pack(bytes);
+    pack.skip(DEPTH)?;
+    let action = &bytes[..bytes.len() - pack.0.len()];
+    let mut head = Pack(action);
+    let multi_sig = match head.head()? {
+        Head::Map(n) => {
+            let mut found = false;
+            for _ in 0..n {
+                let key = head.head()?;
+                if matches!(key, Head::Text("type")) {
+                    found = matches!(head.head()?, Head::Text("multiSig"));
+                    break;
+                }
+                if matches!(key, Head::Array(_) | Head::Map(_)) {
+                    return None;
+                }
+                head.skip(DEPTH)?;
+            }
+            found
+        }
+        Head::Array(n) if n > 0 => matches!(head.head()?, Head::Text("multiSig")),
+        _ => return None,
+    };
+    Some((action, multi_sig))
+}
+
+impl<'a> MultiSigRecord<'a> {
+    fn decode(bytes: &'a [u8]) -> Result<Self, BodyError> {
+        let mut record = (None, None, None, None, None);
+        let mut pack = Pack(bytes);
+        pack.structure(
+            &[
+                "signature_chain_id",
+                "multi_sig_user",
+                "signatures",
+                "outer_signer",
+                "inner_custom_vec",
+            ],
+            DEPTH - 1,
+            |pack, index| {
+                match index {
+                    0 => record.0 = Some(pack.u256_le()?),
+                    1 => record.1 = Some(pack.address()?),
+                    2 => {
+                        let count = match pack.head()? {
+                            Head::Array(n) => n,
+                            Head::Bytes([]) => 0,
+                            _ => return None,
+                        };
+                        let mut signatures = Vec::new();
+                        for _ in 0..count {
+                            signatures.push(pack.signature(DEPTH - 3)?);
+                        }
+                        record.2 = Some(signatures);
+                    }
+                    3 => record.3 = Some(pack.address()?),
+                    _ => {
+                        record.4 = Some(match pack.head()? {
+                            Head::Text(text) => Cow::Borrowed(text.as_bytes()),
+                            Head::Bytes(bytes) => Cow::Borrowed(bytes),
+                            Head::Array(n) => Cow::Owned(pack.u8s(n)?),
+                            _ => return None,
+                        });
+                    }
+                }
+                Some(())
+            },
+        )
+        .ok_or(BodyError::MessagePack)?;
+        // All five are set: the record reader has counted them.
+        let (Some(signature_chain_id_le), Some(user), Some(signatures), Some(signer), Some(inner)) =
+            record
+        else {
+            return Err(BodyError::MessagePack);
+        };
+        let action = match inner {
+            Cow::Borrowed(bytes) => SignedBody::decode(bytes, false)?,
+            Cow::Owned(bytes) => SignedBody::decode(&bytes, false)?.into_owned(),
+        };
+        Ok(Self {
+            signature_chain_id_le,
+            signatures,
+            payload: MultiSigPayload {
+                payload_multi_sig_user: user,
+                outer_signer: signer,
+            },
+            action: Box::new(action),
+        })
+    }
+}

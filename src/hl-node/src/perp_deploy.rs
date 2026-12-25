@@ -18,7 +18,7 @@ use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::disabled_state_codec::DisabledState;
 use dex_registry::registry::{
     self, AssetRegistration, AssetRegistrationRoute, CreationInputs, CreationNames, DexRegistry,
-    NewPair, Pdi, PerpDexSlot, RegisterAssetVariant, RegistrationAssetStep, RegistrationContext,
+    FeeRecipientAccount, MarginModeError, NewPair, Pdi, PerpDexSlot, RegisterAssetVariant, RegistrationAssetStep, RegistrationContext,
     RegistrationError, RegistrationFee, RegistryError,
     admission::{self, Admission, RegistrationFailure},
     asset::{AssetMetadata, AssetRecord},
@@ -28,6 +28,7 @@ use dex_registry::registry::{
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3StarState, Hip3State, WireMode};
 use dex_registry::sub_deployers::{Hip3DeployAction, SubDeployerChange};
 use exchange::clock::ExchangeTime;
+use exchange::orchestrator::PerpDexClearinghouse;
 use exchange::halt::{TAG_COIN_TOO_LONG, TAG_RECENT_SETTLEMENT, TAG_UNKNOWN_COIN, TAG_UNKNOWN_DEX};
 use exchange::stake_requirement::{
     Chain, Hip3DexStakeEntry, Hip3StakeStateTag, SpotQuoteTokenStakeEntry, StakeCheckOutcome,
@@ -45,6 +46,7 @@ use crate::register_asset_fee::{RegistrationCharge, pay_registration_fee};
 use crate::spot_deployment::{self, SpotMarketInputs};
 use crate::spot_token_deployment::{self, SpotTokenInputs};
 use crate::sub_accounts::{SubAccounts, moment};
+use crate::user_vaults::Vaults;
 
 mod checkpoint;
 
@@ -164,6 +166,9 @@ pub(crate) struct Block<'a> {
     pub withdrawals: &'a WithdrawalQueueState,
     pub delegations: &'a DelegationState,
     pub validators: &'a L1Validators,
+    /// Accounts and vaults as the earlier actions of the block left them.
+    pub main: &'a PerpDexClearinghouse,
+    pub vaults: &'a Vaults,
 }
 
 fn index_main(main: &mut House, perps: &PerpLedger) {
@@ -293,8 +298,10 @@ pub(crate) enum Request {
         halted: bool,
     },
     Disable(String),
+    FeeRecipient(String, Address),
     Delegate(String, Vec<SubDeployerChange>),
     OpenInterestCaps(BTreeMap<String, Option<u64>>),
+    MarginModes(BTreeMap<String, u8>),
 }
 
 #[derive(Debug)]
@@ -314,6 +321,27 @@ impl From<DexSchema<'_>> for Schema {
             star: s.is_star,
         }
     }
+}
+
+fn mode_byte(mode: MarginMode) -> u8 {
+    match mode {
+        MarginMode::Normal => 0,
+        MarginMode::NoCross => 1,
+        MarginMode::StrictIsolated => 2,
+    }
+}
+
+// The target's walks see the keys of a map in byte order. Until the outer
+// deserializer's duplicate handling is established, decline an ambiguous
+// wire list.
+fn unique<V>(entries: Vec<(&str, V)>) -> Option<BTreeMap<String, V>> {
+    let mut map = BTreeMap::new();
+    for (coin, value) in entries {
+        if map.insert(coin.to_owned(), value).is_some() {
+            return None;
+        }
+    }
+    Some(map)
 }
 
 impl Request {
@@ -340,11 +368,6 @@ impl Request {
             }
             PerpDeploy::RegisterAsset2(r) => {
                 let a = r.asset_request;
-                let mode = match a.margin_mode {
-                    MarginMode::Normal => 0,
-                    MarginMode::NoCross => 1,
-                    MarginMode::StrictIsolated => 2,
-                };
                 Self::Register {
                     dex: r.dex.into(),
                     max_gas: r.max_gas,
@@ -354,7 +377,8 @@ impl Request {
                         name: a.coin.as_bytes().to_vec(),
                         key: a.margin_table_id,
                         decimals: a.sz_decimals,
-                        flag: RegisterAssetVariant::RegisterAsset2.record_flag(mode),
+                        flag: RegisterAssetVariant::RegisterAsset2
+                            .record_flag(mode_byte(a.margin_mode)),
                     },
                 }
             }
@@ -363,17 +387,11 @@ impl Request {
                 halted: r.is_halted,
             },
             PerpDeploy::DisableDex(name) => Self::Disable(name.into()),
-            PerpDeploy::SetOpenInterestCaps(entries) => {
-                // The target's two walks see the keys of a map in byte
-                // order. Until the outer deserializer's duplicate handling
-                // is established, decline an ambiguous wire list.
-                let mut caps = BTreeMap::new();
-                for (coin, value) in entries {
-                    if caps.insert(coin.to_owned(), value).is_some() {
-                        return None;
-                    }
-                }
-                Self::OpenInterestCaps(caps)
+            PerpDeploy::SetFeeRecipient(r) => Self::FeeRecipient(r.dex.into(), r.fee_recipient),
+            PerpDeploy::SetOpenInterestCaps(entries) => Self::OpenInterestCaps(unique(entries)?),
+            PerpDeploy::SetMarginModes(entries) => {
+                let bytes = entries.into_iter().map(|(coin, mode)| (coin, mode_byte(mode)));
+                Self::MarginModes(unique(bytes.collect())?)
             }
             PerpDeploy::SetSubDeployers(d) => {
                 let mut changes = Vec::with_capacity(d.sub_deployers.len());
@@ -424,12 +442,27 @@ impl From<RegistryError> for Failure {
             DexRegistrationMismatch => TAG_UNKNOWN_DEX,
             RegistrationValueTooLarge => 0x154,
             RegistrationContextAbsent => 0x190,
+            InvalidFeeRecipient => 0x179,
             RegistrationClassDenied => 0x180,
             RegistrationOwnerMismatch | UnauthorizedDeployer => 0xf4,
             DexDisabled(_) => 0x178,
             RegistrationPriceClosed => 0x18c,
             RegistrationChargeUnaffordable => 0x18f,
             other => return Self::Refuse(format!("DEX registry: {other:?}")),
+        })
+    }
+}
+
+impl From<MarginModeError> for Failure {
+    fn from(error: MarginModeError) -> Self {
+        use MarginModeError::*;
+        Self::Tag(match error {
+            TooManyEntries | CoinTooLong => TAG_COIN_TOO_LONG,
+            UnknownDex => TAG_UNKNOWN_DEX,
+            UnknownCoin(_) => TAG_UNKNOWN_COIN,
+            NotOneDex => 0xf8,
+            CrossNotSupported | NormalModeFixed => 0xf0,
+            Registry(e) => return e.into(),
         })
     }
 }
@@ -507,14 +540,15 @@ impl Deployment {
         Ok((pdi, index.ok_or(TAG_UNKNOWN_COIN)?))
     }
 
-    // 0x2c66fe0 calls 0x2c66560 on each map key before the class
-    // check. A missing coin fails even if the caller lacks permission.
-    fn cap_pdi(&self, caps: &BTreeMap<String, Option<u64>>, block: &Block<'_>) -> Result<Pdi, u16> {
-        if caps.len() > 10_000 {
+    // 0x2c66fe0 (caps) and 0x2c672c0 (margin modes) call 0x2c66560 on each
+    // map key before the class check. A missing coin fails even if the caller
+    // lacks permission.
+    fn keyed_pdi<V>(&self, map: &BTreeMap<String, V>, block: &Block<'_>) -> Result<Pdi, u16> {
+        if map.len() > 10_000 {
             return Err(0x158);
         }
         let mut selected = None;
-        for coin in caps.keys() {
+        for coin in map.keys() {
             let (pdi, _) = self.coin(coin, block)?;
             if selected.is_some_and(|prior| prior != pdi) {
                 return Err(0xf8);
@@ -551,8 +585,11 @@ impl Deployment {
                 other => flag(other?),
             },
             Request::Halt { coin, .. } => flag(self.coin(coin, block)?.0),
-            Request::OpenInterestCaps(caps) => flag(self.cap_pdi(caps, block)?),
-            Request::Disable(name) | Request::Delegate(name, _) => flag(existing(name)?),
+            Request::OpenInterestCaps(caps) => flag(self.keyed_pdi(caps, block)?),
+            Request::MarginModes(modes) => flag(self.keyed_pdi(modes, block)?),
+            Request::Disable(name)
+            | Request::FeeRecipient(name, _)
+            | Request::Delegate(name, _) => flag(existing(name)?),
         };
         let mut trading = TradingState::default();
         std::mem::swap(&mut trading.users, &mut self.inputs.deployment_classes);
@@ -643,7 +680,11 @@ impl Deployment {
             ),
             Request::Halt { coin, halted } => self.halt(signer, block, spot, quotes, &coin, halted),
             Request::Disable(name) => self.disable(signer, &name),
+            Request::FeeRecipient(name, recipient) => {
+                self.set_fee_recipient(signer, block, spot, &name, recipient)
+            }
             Request::OpenInterestCaps(caps) => self.set_caps(signer, block, &caps),
+            Request::MarginModes(modes) => self.set_margin_modes(signer, block, &modes),
             Request::Delegate(name, changes) => self
                 .registry
                 .set_sub_deployers(&signer, &name, &changes)
@@ -914,13 +955,36 @@ impl Deployment {
         Ok(())
     }
 
+    fn set_fee_recipient(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        spot: &SpotClearinghouse,
+        name: &str,
+        recipient: Address,
+    ) -> Result<(), Failure> {
+        let (class, flag8, flag9) = self.inputs.class(recipient);
+        let account = FeeRecipientAccount {
+            // The HIP-3 markets of this engine have no users of their own.
+            has_state: block.main.funding.accounts.contains_key(&recipient)
+                || spot.user_states.contains_key(&recipient),
+            is_vault: block.vaults.get(&recipient).is_some(),
+            class,
+            flag_7b8: flag8.into(),
+            flag_7b9: flag9.into(),
+        };
+        self.registry
+            .set_fee_recipient(&signer, name, recipient, account)?;
+        Ok(())
+    }
+
     fn set_caps(
         &mut self,
         signer: Address,
         block: &Block<'_>,
         caps: &BTreeMap<String, Option<u64>>,
     ) -> Result<(), Failure> {
-        let pdi = self.cap_pdi(caps, block).map_err(Failure::Tag)?;
+        let pdi = self.keyed_pdi(caps, block).map_err(Failure::Tag)?;
         self.registry
             .authorize_hip3_action(pdi, Hip3DeployAction::SetOpenInterestCaps, &signer)?;
         // 0x2c490a3 resolves every entry before the map write at
@@ -944,6 +1008,23 @@ impl Deployment {
             })?;
         let entries: Vec<_> = resolved.into_iter().collect();
         self.registry.apply_open_interest_caps(&entries)?;
+        Ok(())
+    }
+
+    fn set_margin_modes(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        modes: &BTreeMap<String, u8>,
+    ) -> Result<(), Failure> {
+        // Main coins must resolve, so that they reach the refusal of Main.
+        let main = &mut self.registry.get_mut(Pdi::MAIN)?.clearinghouse.house;
+        index_main(main, block.perps);
+        let modes: Vec<_> = modes.iter().map(|(coin, &mode)| (coin.as_str(), mode)).collect();
+        // +0x42ae also stops the registration of a normal asset.
+        let no_cross = self.inputs.require_isolated;
+        self.registry
+            .set_margin_modes(&signer, &modes, no_cross, |market| &mut market.house.metadata.assets)?;
         Ok(())
     }
 

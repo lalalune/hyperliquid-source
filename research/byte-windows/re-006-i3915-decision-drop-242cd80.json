@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fp-orderbook-decision-drop-242cd80",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "core::ptr::drop_in_place::<Decision> (wide 0x128-byte-leg Decision, 0x242cd80)",
+      "start": 37932416,
+      "end": 37932648,
+      "target_body_sha256": "b4242de573e89835cb846933f59bfd37c171d34a0a02b6d8ff86c3cbbc2dd457",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-decision-drop-242cd80/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 232,
+        "body_sha256": "b4242de573e89835cb846933f59bfd37c171d34a0a02b6d8ff86c3cbbc2dd457"
+      },
+      "source_kind": "Independent rustc 1.95.0 clean-room probe (forbid(unsafe_code), deterministic double-build) with zero-peeking .rela.dyn .got placement",
+      "boundary_basis": "Complete #115 .eh_frame FDE (lsda=None), 232/232 B (100.00%) raw-equal with 0 surviving relocations; direct caller verified at 0x23f51d8",
+      "evidence": "research/work-items/RE-006-i3915-decision-drop-242cd80/records.json"
+    }
+  ]
+}

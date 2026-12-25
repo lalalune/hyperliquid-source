@@ -412,7 +412,7 @@ class Machine:
         self.lo, self.hi = lo, hi
         self.regs = [0] * 16
         self.regs[4] = STACK_TOP
-        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0}
+        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0}
         self.writes = {}
         self.fills = []
         self.trace = []
@@ -486,7 +486,8 @@ class Machine:
     # flags -----------------------------------------------------------
     def set_logic(self, r, bits):
         r &= (1 << bits) - 1
-        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0)
+        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0,
+                          pf=1 - bin(r & 0xff).count('1') % 2)
 
     def set_add(self, a, b, bits, sub, carry_in=0):
         m = (1 << bits) - 1
@@ -499,7 +500,8 @@ class Machine:
             r = full & m
             cf = int(full > m)
             of = int((~(a ^ b) & (a ^ r)) >> (bits - 1) & 1)
-        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of)
+        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of,
+                          pf=1 - bin(r & 0xff).count('1') % 2)
         return r
 
     def cond(self, cc):
@@ -508,12 +510,13 @@ class Machine:
             'o': f['of'], 'no': 1 - f['of'], 'b': f['cf'], 'ae': 1 - f['cf'],
             'e': f['zf'], 'ne': 1 - f['zf'], 'be': f['cf'] | f['zf'],
             'a': 1 - (f['cf'] | f['zf']), 's': f['sf'], 'ns': 1 - f['sf'],
+            'p': f['pf'], 'np': 1 - f['pf'],
             'l': int(f['sf'] != f['of']), 'ge': int(f['sf'] == f['of']),
             'le': f['zf'] | int(f['sf'] != f['of']),
             'g': 1 - (f['zf'] | int(f['sf'] != f['of'])),
         }
         if cc not in table:
-            raise Fault('parity condition unsupported')
+            raise Fault('bad condition')
         return table[cc]
 
     # external calls ---------------------------------------------------
