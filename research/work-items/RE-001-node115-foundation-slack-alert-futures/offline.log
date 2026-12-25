@@ -1,0 +1,8 @@
+$ rebuild.py --build DIR --write
+registered 6 windows, 1864 bytes
+{"bytes": 1864, "callees_equal_size": 10, "callees_other_size": 10, "callees_unsized": 12, "functions": 6, "literal_operands_equal": 2, "raw_equal_bytes": 1612}
+negative controls rejected: 5
+$ rebuild.py --build DIR   (second clean build)
+build reproduces the stored result
+{"bytes": 1864, "callees_equal_size": 10, "callees_other_size": 10, "callees_unsized": 12, "functions": 6, "literal_operands_equal": 2, "raw_equal_bytes": 1612}
+negative controls rejected: 5
