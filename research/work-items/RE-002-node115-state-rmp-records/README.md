@@ -2,7 +2,7 @@
 
 - Component: abci, fees, risk; dependencies: none. Issues: [3929, 3913, 3916, 3923].
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `e32e8bb9c3`.
+- Base: `origin/main` `d40ce4420b`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -53,8 +53,8 @@ The type library is that of RE-002-node115-state-tree-writers. The compared func
 - The positions are written by a separate function, so their type is declared in a module of its own.
 - In the fee state the four rates at `r`, and `b` and `n` of the trial, are plain records without an option tag: the optional fee state is
   0x80 bytes with its own tag. Dates are chrono's `NaiveDate`, written as text.
-- `r` of the fee user state is written straight from its 20 bytes through impl-serde 0.4.0 (0x2eabb50), without the `Address` newtype call that the
-  other user keys have.
+- `r` of the fee user state is an optional `Address`, flag at 0xc4 and bytes at 0xc5: the copies 0x5498990 and 0x54990e0 call the `Address` newtype
+  writer (0x52f15d0, 0x52f7bf0). In 0x28b6790 and 0x3c1c2d0 that call is inlined down to impl-serde 0.4.0's to_hex_raw (0x2eabb50).
 
 ## What decided the match
 
@@ -65,8 +65,10 @@ The type library is that of RE-002-node115-state-tree-writers. The compared func
   symbols, and three of the functions came out different in a checkout at another place.
 - `cmp byte [ser+0x1b], 0; je` or `cmp byte [ser+0x1b], 1; jne` before a key: rustc emits the block after the key first and the block of the key
   second. LLVM's jump threading, before the link step, moves the block of the key forward when the writer of the value is still a call there. When that writer was
-  already inlined, the order stays and the test becomes `cmp 0; je`. So the form of the test shows whether the value's writer is in the same codegen
-  unit as the record. In 0x28b6790 the map `m` has the second form, in 0x3c1c2d0 the first; the build `split` (map type in its own module) gives the one and
+  already inlined, the order stays and the test becomes `cmp 0; je`. The form is only a hint at the unit of the
+  value's writer: a writer in the record's own unit can still be a call before the link step (`S`), and a last field can have the first form although its
+  writer is in another unit (`T`, and `r` of the perpetual state). In build `split` the writers of `m` and `T` are in one unit, and the tests before
+  them still have different forms. In the copies with the borrowed writer the flag is at [ser+0xb] (0x3bfed80, 0x4d78c10). For `m` the two builds show the effect: in 0x28b6790 the map `m` has the second form, in 0x3c1c2d0 the first; the build `split` (map type in its own module) gives the one and
   `named` (`l1book`) the other.
 
 - 0x274db00 and 0x27596a0 call the writer of `D` as a function (0x2d57d40, 222 bytes, no other callers), the other copies build the iterator of the map in place.
@@ -100,8 +102,8 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `core::ptr::drop_in_place::<state_rmp::book::DailyScaledVlms>` | `0x45345b0` | core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..De (RE-002-node115-wave20-enum-link) | different body: 30 bytes built, 171 in the node |
 | `core::ptr::drop_in_place::<state_rmp::book::DailyScaledVlms>` | `0x4e514f0` | core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free (RE-001-i3906-foundation-relocations-wave4) | different body: 30 bytes built, 43 in the node |
 | `core::ptr::drop_in_place::<state_rmp::volumes::DailyScaledVlms>` | `0x26b1d10` | foundation node115-foundation-l1map-drop-w1-26b1d10 (RE-001-i3906-foundation-l1map-drops-wave1) | different body: 30 bytes built, 43 in the node |
-| `core::ptr::drop_in_place::<state_rmp::positions::PositionMap>` | `0x4534d30` | core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..De (RE-002-node115-collections-peer-relocations) | different body: 30 bytes built, 171 in the node |
 | `core::ptr::drop_in_place::<state_rmp::positions::PositionMap>` | `0x26b32d0` | foundation node115-foundation-l1map-drop-w1-26b32d0 (RE-001-i3906-foundation-l1map-drops-wave1) | different body: 30 bytes built, 43 in the node |
+| `core::ptr::drop_in_place::<state_rmp::positions::PositionMap>` | `0x4534d30` | core (rustc-1.95.0-sysroot) _ZN4core3ptr209drop_in_place$LT$hl_w20_unb_probe..De (RE-002-node115-collections-peer-relocations) | different body: 30 bytes built, 171 in the node |
 | `rmp::encode::str::write_str::<alloc::vec::Vec<u8>>` | `0x41c6610` | rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E (RE-002-node115-rmp-encode-link) | different body: 650 bytes built, 532 in the node |
 | `rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>` | `0x41c6110` | rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE (RE-002-node115-rmp-encode-link) | different body: 1101 bytes built, 1270 in the node |
 | `rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>` | `0x57cf860` | rmp (0.8.14) _ZN3rmp6encode3str9write_str17he1ebbe7c18acdf3dE (RE-002-node115-rmp-encode-link) | different body: 1101 bytes built, 1201 in the node |

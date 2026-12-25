@@ -2,7 +2,7 @@
 
 - Component: action-wire, exchange; dependencies: none. Issues: [3929, 3919, 3912].
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `6b7d68d08c`.
+- Base: `origin/main` `d40ce4420b`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -33,8 +33,11 @@ argument there. Its caller is 0x2a8b400 (the exchange record).
 0x3c24830 is reached only from the sequence writer 0x463b150, and that only from 0x3c25160, the writer of `CancelAction`: it writes one
 cancel, the asset `a` first and the order id `o` second, although the order id comes first in memory.
 
-Inferred: the type names, and the types of the fields whose writers are separate functions. Those are stand-ins (`Far`, `Seq`, `List`) with
-the size of the gap in the node's record; only the addresses of their writers are tied to the node. Both records are `repr(C)` in the node's
+Inferred: the type names, and the types of the fields whose writers are separate functions. Those are stand-ins (`Far`, `Seq`, `List`). For
+the spot state they have the size of the gap in the node's record; only the addresses of their writers are tied to the node. In the cancel row the node
+has a u32 asset at 8 in a row of 16 bytes (0x463b150 steps by 16, 0x4647740 loads a u32). The harness writes a list of 8 bytes in its place, because the
+writer of a u32 is inlined there (732 bytes). In the build `spot`, where the cancel row is only an extra user, the list has 24 bytes: with 8 bytes
+0x22e6ba0 comes out at 842 bytes. Both records are `repr(C)` in the node's
 memory order with a writer in the node's key order in the form of `derive(Serialize)`.
 
 ## What decided the match
@@ -58,7 +61,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | --- | --- | --- | --- |
 | `json_spot::parts::sequence::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, se` | `0x2546f80` | serde_json 1.0.154 PrettyFormatter collect_seq monomorph; element types are layo (RE-002-i3929-json-collect-seq-p10) | different body: 46 bytes built, 1653 in the node |
 | `<json_spot::parts::Far<108, 22> as serde_core::ser::Serialize>::serialize::<&mut serde_jso` | `0x2925f90` | assets struct serialize SpotMeta (RE-004-i3908-assets-relocations-wave2) | different body: 40 bytes built, 756 in the node |
-| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x4647740` | serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry (RE-002-node115-json-map-entry-integers-link) | different body: 678 bytes built, 263 in the node |
+| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x4647740` | serde_core 1.0.229: serde_core::ser::SerializeMap::serialize_entry (RE-002-node115-json-map-entry-integers-link) | different body: 630 bytes built, 263 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x259dbc0` | Serde JSON SerializeMap::serialize_entry entry24 [FDE twin of; relocation destin (RE-001-i3906-foundation-relocations-wave3) | different body: 1333 bytes built, 349 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x258fdd0` | Serde JSON SerializeMap::serialize_entry entry96 [FDE twin of; relocation destin (RE-001-i3906-foundation-relocations-wave3) | different body: 1333 bytes built, 358 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x25a5470` | serde_json (1.0.154) Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry, e (RE-001-i3906-foundation-relocations-wave3) | different body: 1333 bytes built, 344 in the node |
