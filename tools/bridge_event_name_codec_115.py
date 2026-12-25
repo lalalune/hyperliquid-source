@@ -233,6 +233,24 @@ def decode(image, va):
         if op == 0x8d and rm[0] == 'reg':
             raise Reject('lea register operand (mod=3, #UD) at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
+    elif not two and op in (0x86, 0x87):
+        # XCHG r/m, reg: swap the two operands at operand size (86h
+        # is the byte form, 87h follows 66h/REX.W); flags unchanged.
+        # Without REX, 86h reg/rm 4-7 is AH/CH/DH/BH, which this
+        # subset refuses on either side, like the 88h form above.
+        reg, rm, _ = modrm()
+        if op == 0x86:
+            kw['size'] = 1
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and rm[1] >= 4)):
+                raise Reject('legacy high-byte register at 0x%x' % va)
+        kw.update(op='xchg', reg=reg, rm=rm)
+    elif not two and 0x90 <= op <= 0x97:
+        # XCHG rAX, reg; operand size follows 66h/REX.W, flags
+        # unchanged.  90h without REX.B is NOP, not xchg eax, eax:
+        # it keeps bits 63:32 of rax, so it swaps at 64 bits here.
+        kw.update(op='xchg', reg=(op - 0x90) | (rex_b << 3), rm=('reg', 0))
+        if op == 0x90 and not rex_b:
+            kw['size'] = 8
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
         names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
@@ -461,6 +479,14 @@ class Machine:
                     r = {'xor': a ^ b, 'or': a | b, 'and': a & b}[op]
                     self.setflags(r, size)
                     self.put(dst, r, size)
+            elif op == 'xchg':
+                # Read both sides before writing either, so a
+                # register swapped with itself (or 90h) is a no-op;
+                # put() gives 32-bit zero-extension and 8/16-bit
+                # upper-bit preservation on both destinations.
+                a, b = self.get(ins.rm, size), self.regs[ins.reg] & m
+                self.put(ins.rm, b, size)
+                self.put(('reg', ins.reg), a, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
                     self.put(ins.rm, ins.imm, size)
