@@ -12,14 +12,15 @@
     "--cfg=gf",
     "--cfg=gj",
     "--cfg=gp",
-    "--cfg=gv"
+    "--cfg=gv",
+    "--cfg=hd"
    ]
   }
  },
  "auto_readme": {
   "title": "Rayon join, helper, registry and job code of the parallel pass over checked action groups",
   "issues": "#11389 #3923",
-  "notes": "The code runs `groups.into_par_iter().map(|g| prepare(engine, g)).collect::<Vec<_>>()`, where `prepare` runs a second parallel collect over\n`actions.par_iter().zip(rows).enumerate()`. The batch runner 0x22ed710 (RE-009-node115-abci-batch-runner-parallel) is one user of it.\n\n- 0x295b330 and 0x295dcf0: `Registry::in_worker_cold` and `Registry::in_worker_cross` of rayon-core 1.12.1 for the join over the groups.\n- 0x29fa980 and 0x29fb9e0: `bridge_producer_consumer::helper` over the groups and over the zipped rows of one group.\n- 0x2953e40: the join closure over the two halves of the groups.\n- 0x2a16bd0: `StackJob::execute` for a half of the inner join.\n\nObserved: 0x20-byte groups (a reference and a vector), 0x20-byte results (a reference and a vector of 144-byte rows), 112-byte results of a check with an owned error, the\ndrops of both halves of the join on the unwinding paths, call targets. Inferred: all names. The types are those of\nRE-009-node115-abci-batch-runner/probe/run.rs; `ext` and `ext_check` are stand-ins that are only called.\n\n**Build devices, not claims about the node.** Only the split into codegen units decides the rest. `src/glue.rs` steers it: fillers that compile to nothing keep modules apart or\nglue them together (rustc merges small units into the N largest, each into the one that shares the most `#[inline]` items). The `--cfg` parts `g*` choose fillers, `d*` add users of\ndrop glue. The set was found by `hlm search`; parts that the build does not name are left over from it.\n\nOpen in this family: the join 0x2953550 over the zipped rows comes close in this harness (equal length) but is not equal and is not registered here."
+  "notes": "The code runs `groups.into_par_iter().map(|g| prepare(engine, g)).collect::<Vec<_>>()`, where `prepare` runs a second parallel collect over\n`actions.par_iter().zip(rows).enumerate()`. The batch runner 0x22ed710 (RE-009-node115-abci-batch-runner-parallel) is one user of it.\n\n- 0x295b330 and 0x295dcf0: `Registry::in_worker_cold` and `Registry::in_worker_cross` of rayon-core 1.12.1 for the join over the groups.\n- 0x29fa980 and 0x29fb9e0: `bridge_producer_consumer::helper` over the groups and over the zipped rows of one group.\n- 0x2953e40 and 0x2953550: the join closures over the two halves of the groups and of the zipped rows of one group.\n- 0x2a16bd0: `StackJob::execute` for a half of the inner join.\n\nObserved: 0x20-byte groups (a reference and a vector), 0x20-byte results (a reference and a vector of 144-byte rows), 112-byte results of a check with an owned error, the\ndrops of both halves of the join on the unwinding paths, call targets. Inferred: all names. The types are those of\nRE-009-node115-abci-batch-runner/probe/run.rs; `ext` and `ext_check` are stand-ins that are only called.\n\n**Build devices, not claims about the node.** Only the split into codegen units decides the rest. `src/glue.rs` steers it: fillers that compile to nothing keep modules apart or\nglue them together (rustc merges small units into the N largest, each into the one that shares the most `#[inline]` items). The `--cfg` parts `g*` choose fillers, `d*` add users of\ndrop glue. The set was found by `hlm search`; parts that the build does not name are left over from it.\n\nThe join 0x2953550 needed one more user of the drop glue of `Status` in the unit of the join closure (part `hd`): the glue of `Result<(), Status>` then tests the tag in place\nand calls 0x29ec3c0, as in the node, instead of being called itself."
  },
  "bindings": {
   "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE6resizeCs[0-9A-Za-z]+_17rayon_group_joins(\\.llvm\\.\\d+)?$": "0x2d0ecc0",
@@ -80,9 +81,28 @@
   "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB6_9enumerate17EnumerateProducerINtNtB6_3zip11ZipProducerINtNtB8_5slice12IterProducerNtCs[0-9A-Za-z]+_17rayon_group_joins6ActionEINtNtB8_3vec13DrainProducerINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtB2H_6StatusEEEEINtNtB6_3map11MapConsumerINtNtNtB6_7collect8consumer15CollectConsumerNtB2H_7CheckedENCNvB2H_7prepare0EEB2H_(\\.llvm\\.\\d+)?$": "0x29fb9e0",
   "^_ZN10rayon_core5sleep5Sleep20wake_specific_thread17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0de0",
   "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc2520",
-  "^_ZN74_\\$LT\\$rayon_core\\.\\.unwind\\.\\.AbortIfPanic\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbf660"
+  "^_ZN74_\\$LT\\$rayon_core\\.\\.unwind\\.\\.AbortIfPanic\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbf660",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtNtCs[0-9A-Za-z]+_5rayon4iter7collect8consumer13CollectResultNtCs[0-9A-Za-z]+_17rayon_group_joins7CheckedENCINvNvNtB1W_8plumbing24bridge_producer_consumer6helperINtNtB1W_9enumerate17EnumerateProducerINtNtB1W_3zip11ZipProducerINtNtB1Y_5slice12IterProducerNtB2V_6ActionEINtNtB1Y_3vec13DrainProducerINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtB2V_6StatusEEEEINtNtB1W_3map11MapConsumerINtB1S_15CollectConsumerB2T_ENCNvB2V_7prepare0EEs_0E0B1P_ENtB5_3Job7executeB2V_(\\.llvm\\.\\d+)?$": "0x2a16bd0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCs[0-9A-Za-z]+_10rayon_core3job9JobResultINtNtNtNtCs[0-9A-Za-z]+_5rayon4iter7collect8consumer13CollectResultNtCs[0-9A-Za-z]+_17rayon_group_joins7CheckedEEEEB2U_(\\.llvm\\.\\d+)?$": "0x29eb3d0",
+  "^_RNvXs2_NtNtNtCs[0-9A-Za-z]+_5rayon4iter7collect8consumerINtB5_13CollectResultNtCs[0-9A-Za-z]+_17rayon_group_joins7CheckedENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1e_(\\.llvm\\.\\d+)?$": "0x233c100",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtNtNtCs[0-9A-Za-z]+_5rayon4iter7collect8consumer13CollectResultNtCs[0-9A-Za-z]+_17rayon_group_joins7CheckedENCINvNvNtB2u_8plumbing24bridge_producer_consumer6helperINtNtB2u_9enumerate17EnumerateProducerINtNtB2u_3zip11ZipProducerINtNtB2w_5slice12IterProducerNtB3t_6ActionEINtNtB2w_3vec13DrainProducerINtNtB4_6result6ResultuNtB3t_6StatusEEEEINtNtB2u_3map11MapConsumerINtB2q_15CollectConsumerB3r_ENCNvB3t_7prepare0EEs_0E0B2n_EEB3t_(\\.llvm\\.\\d+)?$": "0x29e4650",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBP_9enumerate17EnumerateProducerINtNtBP_3zip11ZipProducerINtNtBR_5slice12IterProducerNtCs[0-9A-Za-z]+_17rayon_group_joins6ActionEINtNtBR_3vec13DrainProducerINtNtB4_6result6ResultuNtB3q_6StatusEEEEINtNtBP_3map11MapConsumerINtNtNtBP_7collect8consumer15CollectConsumerNtB3q_7CheckedENCNvB3q_7prepare0EE0EB3q_(\\.llvm\\.\\d+)?$": "0x29f23a0"
  },
  "cases": [
+  {
+   "address": "0x2953550",
+   "build": "main",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtBY_9enumerate17EnumerateProducerINtNtBY_3zip11ZipProducerINtNtB10_5slice12IterProducerNtCs[0-9A-Za-z]+_17rayon_group_joins6ActionEINtNtB10_3vec13DrainProducerINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtB3A_6StatusEEEEINtNtBY_3map11MapConsumerINtNtNtBY_7collect8consumer15CollectConsumerNtB3A_7CheckedENCNvB3A_7prepare0EE0NCBR_s_0INtB63_13CollectResultB6I_EB7p_E0B3A_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::iter::enumerate::EnumerateProducer<rayon::iter::zip::ZipProducer<rayon::sl [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_17rayon_group_joins6StatusEBI_(\\.llvm\\.\\d+)?$": [
+     "0x2308120",
+     "0x29ec3c0"
+    ]
+   }
+  },
   {
    "address": "0x2953e40",
    "build": "main",

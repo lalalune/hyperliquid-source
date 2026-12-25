@@ -57,7 +57,11 @@ impl Producer for Prod {
     fn into_iter(self) -> Self::IntoIter { vec![self.0].into_iter() }
     fn split_at(self, i: usize) -> (Self, Self) { (Prod(i as u64), Prod(self.0)) }
     #[inline]
-    fn fold_with<F: Folder<u64>>(self, f: F) -> F { f.consume(for_plumbing(self.0)) }
+    fn fold_with<F: Folder<u64>>(self, f: F) -> F {
+        // A second user of the drop glue of `Status` in this unit: the glue around it is then inlined and calls it.
+        #[cfg(hd)] black_box(std::ptr::drop_in_place::<crate::Status> as *const ());
+        f.consume(for_plumbing(self.0))
+    }
 }
 pub struct Plumb(pub u64);
 impl ParallelIterator for Plumb {
@@ -69,7 +73,7 @@ pub fn extend(v: &mut BTreeSet<u64>, x: u64) { v.par_extend(Long(x)) }
 #[inline(never)]
 pub fn plumb(x: u64) { Plumb(x).for_each(|x| { black_box(x); }) }
 #[inline(never)]
-pub fn job(a: u64, b: u64) -> (u64, u64) { rayon::join(move || for_job(a), move || for_job(b ^ 1)) }
+pub fn job(a: u64, b: u64) -> (u64, u64) { rayon::join(move || { #[cfg(jd)] black_box(std::ptr::drop_in_place::<crate::Status> as *const ()); for_job(a) }, move || for_job(b ^ 1)) }
 #[inline(never)]
 pub fn heavy(x: u64) -> u64 { for_rows(x) }
 pub fn keep() {
