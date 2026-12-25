@@ -74,6 +74,13 @@ RE-004-node115-wei-two-leg-settle and RE-004-i3908-b5-prices-at-precision name t
 re-pointed them by hand). The order is now `strict` 0x4529a30, 0x5afb3b0, 0x5bd0470 and `differing` 0x54c8980, 0x55debb0,
 0x5a00b00, 0x5a00cc0 at records 0 to 3; `--check` requires it.
 
+Other packets have the same problem without being in that list. One that replaces a copy archives its registry
+row (`prior_candidate`), and that row names the record by index and the filled body by offset. By 2026-12-25 reruns
+had moved the records under 23 such rows, which now point at `RE-001-node115-exact-copy-archive`. So `--register` and
+`--fill` no longer move anything: a record keeps its index, a new one goes to the end, and `placed-*.bin` only
+grow. A record whose function another packet has taken stays too, marked `replaced`. It has no window and does
+not count in `summary` or in the tables here.
+
 ## Owners
 
 `owners.py` places each copy by its own evidence and falls back to the source window's owner only when there
