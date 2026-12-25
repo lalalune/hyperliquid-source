@@ -1,0 +1,146 @@
+tag	command
+clearinghouse-reader-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-007-node115-clearinghouse-reader main {}
+clearinghouse-reader-third	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-007-node115-clearinghouse-reader third {}
+i3929-elf-expected-relro	bash research/work-items/RE-002-i3929-elf-expected-relro/build.sh work/dx-i3929-elf-expected-r; mv work/dx-i3929-elf-expected-r {}/o
+wave20-rmp-serde-b-census-harness	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-005-node115-wave20-rmp-serde-b-census/harness/Cargo.toml
+wave20-rmp-serde-b-census-harness_c	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-005-node115-wave20-rmp-serde-b-census/harness_c/Cargo.toml
+exchange-backstop-orders-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-010-node115-exchange-backstop-orders main {}
+tcp-write-polls-h-timed	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-node115-tcp-write-polls/timed/Cargo.toml
+tcp-write-polls-h-cleanup-tail	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-node115-tcp-write-polls/cleanup-tail/Cargo.toml
+tcp-write-polls-h-body	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-node115-tcp-write-polls/body/Cargo.toml
+i3908-assets-json-struct-readers-wave2c-h-root	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-004-i3908-assets-json-struct-readers-wave2c/Cargo.toml
+dex-registry-identity-batch-12-h-harness	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-007-node115-dex-registry-identity-batch-12/harness/Cargo.toml
+deps-wave-requests-h-root	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-deps-wave-requests/Cargo.toml
+deps-wave-deployments-h-root	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-deps-wave-deployments/Cargo.toml
+method-response-h-harness	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-node115-method-response/harness/Cargo.toml
+alt-state-type-decoders-h-harness_state	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-alt-state-type-decoders/harness/state/Cargo.toml
+alt-state-type-decoders-h-harness_misc	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-alt-state-type-decoders/harness/misc/Cargo.toml
+alt-state-type-decoders-h-harness_evm	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-alt-state-type-decoders/harness/evm/Cargo.toml
+alt-state-type-decoders-h-harness_artifacts	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-alt-state-type-decoders/harness/artifacts/Cargo.toml
+part-vendored-crates-14-question-h-harness	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-part-vendored-crates-14-question/harness/Cargo.toml
+i3929-hyper-itoa-census-h-harness-hf	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-i3929-hyper-itoa-census/harness-hf/Cargo.toml
+i3929-hyper-itoa-census-h-harness-h1	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-i3929-hyper-itoa-census/harness-h1/Cargo.toml
+vendored-p05-ust-row-first	bash research/work-items/RE-002-node115-vendored-p05-ust-row-first/build.sh {}/o
+i3929-elf-tracing-events	bash research/work-items/RE-002-i3929-elf-tracing-events/build.sh dx-i3929-elf-tracing-ev; mv work/dx-i3929-elf-tracing-ev {}/o
+i3929-p01-crit-ignore-rmp	bash research/work-items/RE-002-i3929-p01-crit-ignore-rmp/build.sh {}/o
+locus-json-readers-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-010-node115-locus-json-readers main {}
+locus-json-readers-second	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-010-node115-locus-json-readers second {}
+vote-tracker-add-5378220	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-010-node115-vote-tracker-add-5378220/harness/Cargo.toml
+info-api-identity-batch-2	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-015-node115-info-api-identity-batch-2/harness/Cargo.toml
+foundation-p07-cgu4-slice-drops	bash research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/build.sh {}/o
+i3929-elf-http-errors	bash research/work-items/RE-002-i3929-elf-http-errors/build.sh dx-i3929-elf-http-error; mv work/dx-i3929-elf-http-error {}/o
+wave20-rmp-serde-c-census	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-005-node115-wave20-rmp-serde-c-census/harness/Cargo.toml
+alloc-p03-vote-next-candidate	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-alloc-p03-vote-next-candidate/probe/pr/Cargo.toml
+m-risk-b	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-007-node115-m-risk-b/Cargo.toml
+spot-deployer-check-main-u2	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-004-node115-spot-deployer-check main-u2 {}
+i3929-elf-bufmut-tables	bash research/work-items/RE-002-i3929-elf-bufmut-tables/build.sh {}/o
+state-value-reads-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-012-node115-state-value-reads main {}
+consensus-error-serialize	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-node115-consensus-error-serialize/harness/Cargo.toml
+abci-row-jobs-main-u5	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-abci-row-jobs main-u5 {}
+abci-row-jobs-main-u2	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-abci-row-jobs main-u2 {}
+abci-row-jobs-main-u4	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-abci-row-jobs main-u4 {}
+abci-row-jobs-main-u5-u2	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-abci-row-jobs main-u5-u2 {}
+alt-vote-maps	python3 -B research/work-items/RE-001-node115-alt-vote-maps/rebuild.py --build {}/o
+i3906-foundation-dec24-wave9	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-i3906-foundation-dec24-wave9/harness/Cargo.toml
+p08-book-drop	bash research/work-items/RE-001-node115-p08-book-drop/build.sh {}/o
+fam-a-type-drop-glue	bash research/work-items/RE-001-node115-fam-a-type-drop-glue/build.sh {}/o
+i3922-evm-rpc-parse-errors	bash research/work-items/RE-011-i3922-evm-rpc-parse-errors/build.sh {}/o
+consensus-referenced-helpers	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-node115-consensus-referenced-helpers/Cargo.toml
+content-compact-json-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-009-node115-content-compact-json main {}
+content-compact-json-list	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-009-node115-content-compact-json list {}
+native-libs-wave2-census-blake3-185	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/blake3-185/Cargo.toml
+native-libs-wave2-census-blst0317-portable	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/blst0317-portable/Cargo.toml
+native-libs-wave2-census-jemalloc061-stats-prof	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/jemalloc061-stats-prof/Cargo.toml
+native-libs-wave2-census-keccak-asm019	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/keccak-asm019/Cargo.toml
+native-libs-wave2-census-rocksdb0210	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/rocksdb0210/Cargo.toml
+native-libs-wave2-census-secp256k1sys0100-rec	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/secp256k1sys0100-rec/Cargo.toml
+native-libs-wave2-census-secp256k1sys0110-rec	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-native-libs-wave2-census/secp256k1sys0110-rec/Cargo.toml
+dispatch-low-row-guards	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-010-node115-dispatch-low-row-guards/Cargo.toml
+i3915-pointers	bash research/work-items/RE-006-i3915-pointers/build.sh {}/o
+l1map-rate-payload-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-001-node115-l1map-rate-payload main {}
+i3915-vtable	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-006-i3915-vtable/Cargo.toml
+vendored-p16-alt-instances	bash research/work-items/RE-002-node115-vendored-p16-alt-instances/build.sh {}/o
+openssl-probe-link-control	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-openssl-probe-link/control/Cargo.toml
+node-time-lock-directory	bash research/work-items/RE-012-node115-node-time-lock-directory/build.sh {}/o
+i3912-evm-set-record-clone	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-i3912-evm-set-record-clone/harness/Cargo.toml
+i3925-vaults-distribute-match	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-i3925-vaults-distribute-match/harness/Cargo.toml
+chain-awsname-decoders	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-015-node115-chain-awsname-decoders/harness/Cargo.toml
+tcp-reports-lz4-poll	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-node115-tcp-reports/lz4-poll/Cargo.toml
+tcp-reports-traffic-poll	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-node115-tcp-reports/traffic-poll/Cargo.toml
+ledger-delta-json	bash research/work-items/RE-010-node115-ledger-delta-json/build.sh {}/o
+connection-task-drops	bash research/work-items/RE-001-node115-connection-task-drops/build.sh {}/o
+i3922-router-callees-115	bash research/work-items/RE-011-i3922-router-callees-115/build.sh $PWD/{}/o
+i3927-node-runtime-dec24-wave41	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-i3927-node-runtime-dec24-wave41/harness/Cargo.toml
+i3929-p12-vote-action-pretty-json	python3 -B research/work-items/RE-002-i3929-p12-vote-action-pretty-json/rebuild.py --build {}/o
+indexmap-hashbrown-wave21-census-harness_hb16	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/hb16/Cargo.toml
+indexmap-hashbrown-wave21-census-harness_hb_mid	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/hb_mid/Cargo.toml
+indexmap-hashbrown-wave21-census-harness_hb_small	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/hb_small/Cargo.toml
+indexmap-hashbrown-wave21-census-harness_hb_tls	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/hb_tls/Cargo.toml
+indexmap-hashbrown-wave21-census-harness_im_large	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/im_large/Cargo.toml
+indexmap-hashbrown-wave21-census-harness_im_small	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/im_small/Cargo.toml
+indexmap-hashbrown-wave21-census-harness_mix	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-indexmap-hashbrown-wave21-census/harness/mix/Cargo.toml
+alloy-evm-tx-env	python3 -B research/work-items/RE-002-node115-alloy-evm-tx-env/rebuild.py --build {}/o
+evm-kvs-page-loop	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-node115-evm-kvs-page-loop/harness/Cargo.toml
+i3917-bridge-arbitrum-contract-registry-control	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/control/Cargo.toml
+i3917-bridge-arbitrum-contract-registry-lto	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/lto/Cargo.toml
+i3917-bridge-arbitrum-contract-registry-probe	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/probe/Cargo.toml
+i3912-upload-signer-quorum	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-i3912-upload-signer-quorum/harness/Cargo.toml
+gossip-config-loader	bash research/work-items/RE-012-node115-gossip-config-loader/build.sh {}/o
+info-api-identity-batch-6	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-015-node115-info-api-identity-batch-6/harness/Cargo.toml
+evm-identity-batch-4	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-node115-evm-identity-batch-4/harness/Cargo.toml
+i3912-binary-download	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-i3912-binary-download/harness/Cargo.toml
+serde-json-side-sequences	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-serde-json-side-sequences/probe/Cargo.toml
+abci-order-delay-main-u16	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-009-node115-abci-order-delay main-u16 {}
+json-price-key-element-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-json-price-key-element main {}
+gossip-error-ownership	bash research/work-items/RE-012-node115-gossip-error-ownership/build.sh {}/o
+fees-solvency-leaf-main-u8	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-004-node115-fees-solvency-leaf main-u8 {}
+cli-result-boundaries	bash research/work-items/RE-012-node115-cli-result-boundaries/build.sh {}/o
+evm-rpc-field-identifier-expecting-identity-raw-buffer	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/raw-buffer/Cargo.toml
+evm-rpc-field-identifier-expecting-identity-raw-custom	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/raw-custom/Cargo.toml
+evm-rpc-field-identifier-expecting-identity-raw-syntax	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/raw-syntax/Cargo.toml
+evm-rpc-field-identifier-expecting-identity-raw-type	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/raw-type/Cargo.toml
+evm-rpc-field-identifier-expecting-identity-raw-unexpected	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/raw-unexpected/Cargo.toml
+agy-consensus-b1	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-node115-agy-consensus-b1/source/rpc_cap/Cargo.toml
+i3922-forward-query	bash research/work-items/RE-011-i3922-forward-query/build.sh {}/o
+i3922-simulation-spawn	bash research/work-items/RE-011-i3922-simulation-spawn/build.sh {}/o
+reth-rpc-errors	bash research/work-items/RE-001-node115-reth-rpc-errors/build.sh {}/o
+staking-state-json-copy-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-008-node115-staking-state-json-copy main {}
+i3912-outcome-json-visit	bash research/work-items/RE-005-i3912-outcome-json-visit/build.sh {}/d deps && bash research/work-items/RE-005-i3912-outcome-json-visit/build.sh {}/o {}/d
+genesis-checks-main-u3	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-007-node115-genesis-checks main-u3 {}
+rmp-nonzero-byte-ext	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-002-node115-rmp-nonzero-byte-ext/probe/Cargo.toml
+revm-default-initializers	bash research/work-items/RE-001-node115-revm-default-initializers/build.sh {}/o
+i3911-b-forward-cgu-placement	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-012-i3911-b-forward/cgu-placement/Cargo.toml
+consensus-writer-depth	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-008-node115-consensus-writer-depth/Cargo.toml
+content-value-hashbrown-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-content-value-hashbrown main {}
+delayed-json-38aeb70	bash research/work-items/RE-001-delayed-json-38aeb70/build.sh dx-delayed-json-38aeb70; mv work/dx-delayed-json-38aeb70 {}/o
+info-child-orders-115	bash research/work-items/RE-012-info-child-orders-115/build.sh {}/o
+node-checkpoint-worker	bash research/work-items/RE-012-node115-node-checkpoint-worker/build.sh {}/o
+genesis-distribution-main	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-007-node115-genesis-distribution main {}
+i3922-evmrpc-config-write	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-i3922-evmrpc-config-write/harness/Cargo.toml
+revm-tx-conversion	bash research/work-items/RE-001-node115-revm-tx-conversion/build.sh {}/o
+i3914-evm-bn254-istanbul-thunks	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-i3914-evm-bn254-istanbul-thunks/Cargo.toml
+json-state-records-two	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-json-state-records two {}
+json-state-records-base	python3 -B research/work-items/RE-002-node115-data-objects-recipes/recipes.py --variant RE-002-node115-json-state-records base {}
+spot-register-55c4cc0	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-004-node115-spot-register-55c4cc0/harness/Cargo.toml
+oracle-px-fresh-38bb170	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-001-node115-oracle-px-fresh-38bb170/Cargo.toml
+i3908-token-info-push	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-004-i3908-token-info-push/Cargo.toml
+i3916-risk-vtables	bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-007-i3916-risk-vtables/crate/Cargo.toml
+config-median-user-state-readers-r	RUNS=first bash research/work-items/RE-002-node115-config-median-user-state-readers/build.sh {}
+action-register-1e0a620-r	bash research/work-items/RE-005-action-register-1e0a620/build.sh {}/o
+owned-tree-map-readers-r	bash research/work-items/RE-009-node115-owned-tree-map-readers/build.sh {}/o
+alt-state-misc-rpc-r	bash research/work-items/RE-008-alt-state-type-decoders/build.sh misc {} --features rpc
+bytes-visit-seq-perpmeta-u2-r	bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh {} 2
+serialization-unit-partitions-r	bash research/work-items/RE-005-node115-serialization-unit-partitions/build.sh {}
+exchange-misc-readers-r	bash research/work-items/RE-010-i3919-exchange-misc-readers/build.sh {}/o
+staking-link-tuple-p02-r	CARGO_TARGET_DIR={} CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked --features rmp --manifest-path research/work-items/RE-005-i3912-l1map-rmp-visitors-2/harness/Cargo.toml
+named-outcome-493b470-r	bash research/work-items/RE-005-named-outcome-493b470/build.sh {}/o
+oid-global-set-readers-r	bash research/work-items/RE-008-i3912-oid-global-set-readers/build.sh {}/o
+alt-pair-contexts-harness-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-008-alt-pair-contexts/harness/Cargo.toml
+deps-wave-deployments-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-002-node115-deps-wave-deployments/Cargo.toml
+info-api-identity-batch-11-harness-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml
+deps-wave-tasks-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-002-node115-deps-wave-tasks/Cargo.toml
+dex-registry-identity-batch-11-harness-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-007-node115-dex-registry-identity-batch-11/harness/Cargo.toml
+i3912-action-clone-harness-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-005-i3912-action-clone/harness/Cargo.toml
+i3908-p02g-order-core-pretty-harness-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-004-i3908-p02g-order-core-pretty/harness/Cargo.toml
+i3923-abci-rmp-serde-wave12-abci_rmp_harness-r	bash research/work-items/RE-002-node115-data-objects-crate-builds/plain.sh {} research/work-items/RE-009-i3923-abci-rmp-serde-wave12/abci_rmp_harness/Cargo.toml
+i3922-evm-rpc-server-macro-host	EXTRA_RUSTFLAGS=-Csymbol-mangling-version=v0 bash research/work-items/RE-002-node115-data-objects-host-builds/host.sh {} research/work-items/RE-011-i3922-evm-rpc-server-macro/Cargo.toml

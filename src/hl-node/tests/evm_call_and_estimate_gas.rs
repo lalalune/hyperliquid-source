@@ -637,7 +637,9 @@ fn eth_estimate_gas_searches_as_115_does_and_rejects_failures() {
         .set_contract(c_guard, hl_node::evm::keccak256(&code_guard), code_guard);
 
     let c_loop = [0x55u8; 20];
-    let code_loop = vec![0x5b, 0x60, 0x00, 0x56]; // JUMPDEST; PUSH1 0; JUMP
+    // JUMPDEST; LOG0 of 65,535 bytes; PUSH1 0; JUMP. It spends the gas in few steps: 30,000,000 gas of
+    // a loop without the log take a debug build longer than the time limit of 150 ms.
+    let code_loop = vec![0x5b, 0x61, 0xff, 0xff, 0x60, 0x00, 0xa0, 0x60, 0x00, 0x56];
     eng.evm_state_mut()
         .set_contract(c_loop, hl_node::evm::keccak256(&code_loop), code_loop);
 
