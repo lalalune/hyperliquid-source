@@ -40,6 +40,11 @@ MASK64 = (1 << 64) - 1
 SIGN64 = 1 << 63
 
 
+def _is_null_qword(value):
+    # 0x609dc7b / 0x5fcf5ad / 0x5fcdb5a / 0x5d2e770 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _u64(value):
     return value & MASK64
 
@@ -330,7 +335,7 @@ class SystemClockWrapper(Clock):
         flag = self.config_flag & 0xFF
         if flag <= 1 or self is other:
             return 1, ""
-        if other is None:
+        if _is_null_qword(other):
             return 0, ""
         # 0x609dc98 calls other->GetId() before 0x609dca7 calls this->GetId().
         theirs = other.call_slot(15)
@@ -348,7 +353,7 @@ class SystemClockWrapper(Clock):
         is null, install the default PosixClock via the accessor
         0x5fe2680 with shared_ptr refcounting, then call the base
         Configurable::PrepareOptions 0x6095e70."""
-        if self.target is None:
+        if _is_null_qword(self.target):
             self.target = default_clock_accessor()
         return Status(True)
 
@@ -358,9 +363,9 @@ class SystemClockWrapper(Clock):
         slot 14 is null, so a bare wrapper has no id of its own:
         the id comes from the wrapped clock's Name when one is
         installed (see the open unknown in the packet README)."""
-        if self.name is not None:
+        if not _is_null_qword(self.name):
             return _cstr(self.name)
-        if self.target is not None:
+        if not _is_null_qword(self.target):
             return self.target.call_slot(15)
         return ""
 
@@ -371,13 +376,13 @@ class SystemClockWrapper(Clock):
         returns False on miss without delegating to self.target."""
         if not name:
             return False
-        if _slot_value(_field(self, "vtable"), 14) is not None:
+        if not _is_null_qword(_slot_value(_field(self, "vtable"), 14)):
             own_name = self.call_slot(14)
-            if own_name is not None and _cstr(own_name) == name:
+            if not _is_null_qword(own_name) and _cstr(own_name) == name:
                 return True
-        if _slot_value(_field(self, "vtable"), 18) is not None:
+        if not _is_null_qword(_slot_value(_field(self, "vtable"), 18)):
             nick = self.call_slot(18)
-            if nick is not None and _cstr(nick) == name:
+            if not _is_null_qword(nick) and _cstr(nick) == name:
                 return True
         return False
 
@@ -390,7 +395,7 @@ class SystemClockWrapper(Clock):
         wrapped clock's serialization is emitted. The exact branch
         outcome is open; the model emits the wrapped identity when
         the target is present and is not the default clock."""
-        if self.target is None:
+        if _is_null_qword(self.target):
             return Status(True), prefix
         if self.target.call_slot(16, "DefaultClock"):
             return Status(True), prefix
@@ -404,7 +409,7 @@ class SystemClockWrapper(Clock):
         calls the 9th unconditionally when all 8 match."""
         chain = [self]
         node = self.target
-        while node is not None and len(chain) < 9:
+        while not _is_null_qword(node) and len(chain) < 9:
             chain.append(node)
             node = getattr(node, "target", None)
         return chain
