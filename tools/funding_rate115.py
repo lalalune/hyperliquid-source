@@ -159,7 +159,7 @@ class Insn:
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
-SHIFTS = {1: "ror", 4: "shl", 5: "shr", 7: "sar"}
+SHIFTS = {0: "rol", 1: "ror", 2: "rcl", 3: "rcr", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
@@ -875,6 +875,38 @@ class Machine:
             product = left * right
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
             self.put(row.a, width, product)
+        elif op in ("rol", "ror", "rcl", "rcr"):
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
+            value = self.get(row.a, width)
+            bits = 8 * width
+            if op in ("rol", "ror"):
+                rotate = count % bits
+                if op == "rol":
+                    result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+                else:
+                    result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+                new_cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+            else:
+                period = bits + 1
+                rotate = count % period
+                combined = value | (int(self.cf) << bits)
+                if rotate:
+                    if op == "rcl":
+                        combined = (combined << rotate | combined >> (period - rotate)) & ((1 << period) - 1)
+                    else:
+                        combined = (combined >> rotate | combined << (period - rotate)) & ((1 << period) - 1)
+                result = combined & MASK[width]
+                new_cf = bool(combined >> bits & 1)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = new_cf
+                if count == 1:
+                    if op in ("rol", "rcl"):
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result & (SIGN[width] >> 1))
+            self.put(row.a, width, result)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -986,19 +1018,6 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
-        elif op == "ror":
-            bits = 8 * width
-            count = self.get(row.b, 1) & (63 if width == 8 else 31)
-            value = self.get(row.a, width)
-            rotate = count % bits
-            result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
-            self.put(row.a, width, result)
-            if count:
-                # CF is the last bit rotated; OF is defined for count 1.
-                # SF/ZF/PF are not affected by rotates.
-                self.cf = bool(result & SIGN[width])
-                if count == 1:
-                    self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
