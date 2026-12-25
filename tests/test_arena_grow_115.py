@@ -1194,6 +1194,24 @@ def test_aux_finish_at_last_materialized_slot_leaks_no_chunk():
     test_map_growth_size_check_bad_alloc()
     test_map_growth_size_check_bad_array_new_length()
 
+def test_aux_check_wraps_for_a_node_ending_at_2_64():
+    # 0x605d04d: sub $0x10,%rax is a 64-bit subtract, so a finish
+    # node ending at 2**64 (finish.last qword 0) still takes the
+    # one-slot-left path at 0x605d054.
+    hooks, calls = make_hooks()[:2]
+    chunk = (1 << 64) - NODE_BYTES
+    arena = ArenaGrow(
+        hooks, map_address=MAP_ADDR, map_slots=[chunk, 0, 0],
+        start_cur=chunk, start_first=chunk, start_last=0,
+        finish_cur=chunk + 31 * 16, finish_first=chunk, finish_last=0)
+    arena.chunks[chunk] = {k * 16: (0xABC000 + k * 0x1000, 0x1000)
+                           for k in range(31)}
+    assert arena.grow(0x800) == REGION
+    assert ("new", NODE_BYTES) in calls
+    assert arena.finish_node == MAP_ADDR + 8
+    assert arena.finish_cur == arena.finish_first == 0x50000000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

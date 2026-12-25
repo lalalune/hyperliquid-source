@@ -205,34 +205,44 @@ def compare(source, target, relocations):
 def compare_data(source, target, relocations, dynamic_relocations, address):
     """Compare a file-backed data excerpt and validate every dynamic relocation slot.
 
-    Only zero-filled R_X86_64_RELATIVE words are currently accepted. Their target
-    addends are checked against the authenticated ELF's .rela.dyn entries; the
-    pinned evidence remains responsible for the pointed-to source/target semantics.
+    Zero-filled eight-byte R_X86_64_RELATIVE (kind 8) and named R_X86_64_64 (kind 1)
+    words are accepted. Relative addends and named symbol+addend pairs are checked
+    against the authenticated ELF's .rela.dyn/.dynsym/.dynstr entries; the pinned
+    evidence remains responsible for the pointed-to source/target semantics.
     """
     require(len(source) == len(target) and len(target) > 0, 'Unequal/empty data comparison extent')
     masks = set()
     recorded = set()
+    has_named_symbol = False
     for row in relocations:
         offset, width = row['offset'], row.get('width', 8)
         kind, addend = row.get('kind', row.get('type')), row['addend']
         require(type(offset) is int and type(width) is int and width == 8
-                and type(kind) is int and kind == 8 and type(addend) is int,
-                'Only recorded eight-byte R_X86_64_RELATIVE data fields are supported')
+                and type(kind) is int and kind in (1, 8) and type(addend) is int,
+                'Only recorded eight-byte R_X86_64_RELATIVE or named R_X86_64_64 data fields are supported')
         field = set(range(offset, offset + width))
         require(0 <= offset and offset + width <= len(target) and not masks & field,
                 'Overlapping/out-of-bounds data relocation field')
-        require(dynamic_relocations.get(address + offset) == (kind, addend),
-                'Data relocation differs from the authenticated .rela.dyn entry')
+        if kind == 8:
+            require(dynamic_relocations.get(address + offset) == (8, addend),
+                    'Data relocation differs from the authenticated .rela.dyn entry')
+        else:
+            symbol = row.get('symbol')
+            require(type(symbol) is str and len(symbol) > 0,
+                    'R_X86_64_64 data fields require a non-empty dynamic symbol name')
+            require(dynamic_relocations.get(address + offset) == (1, addend, symbol),
+                    'Data relocation differs from the authenticated .rela.dyn entry')
+            has_named_symbol = True
         require(source[offset:offset + width] == bytes(width)
                 and target[offset:offset + width] == bytes(width),
-                'Only zero-filled R_X86_64_RELATIVE data fields are supported')
+                'Only zero-filled R_X86_64_RELATIVE or named R_X86_64_64 data fields are supported')
         masks |= field
         recorded.add(offset)
     # Probe the window's own offsets: scanning every .rela.dyn slot per window dominated load_coverage.
     expected = {offset for offset in range(len(target)) if address + offset in dynamic_relocations}
     require(recorded == expected, 'Data window must record every dynamic relocation in its extent')
     differences = {i for i, (a, b) in enumerate(zip(source, target)) if a != b}
-    require(len(masks) < len(target), 'No comparable non-relocation data bytes')
+    require(len(masks) < len(target) or has_named_symbol, 'No comparable non-relocation data bytes')
     return {'bytes': len(target), 'raw_equal_bytes': len(target) - len(differences),
             'relocation_bytes': len(masks), 'non_relocation_bytes': len(target) - len(masks),
             'equal_non_relocation_bytes': len(target) - len(masks) - len(differences - masks),
@@ -395,13 +405,28 @@ def load_coverage(root, registry_path, components):
         rela = [s for s in all_sections if s['name'] == '.rela.dyn' and s['type'] == 4]
         require(len(rela) == 1 and rela[0]['size'] % 24 == 0,
                 'Expected one well-formed .rela.dyn section')
+        dynsym = [s for s in all_sections if s['name'] == '.dynsym' and s['type'] == 11]
+        dynstr = [s for s in all_sections if s['name'] == '.dynstr' and s['type'] == 3]
+        require(len(dynsym) == 1 and dynsym[0]['size'] % 24 == 0 and len(dynstr) == 1,
+                'Expected well-formed .dynsym and .dynstr sections')
+        ds_off, ds_sz = dynsym[0]['offset'], dynsym[0]['size']
+        dynstr_bytes = data[dynstr[0]['offset']:dynstr[0]['offset'] + dynstr[0]['size']]
         dynamic = {}
         for offset in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
             slot = int.from_bytes(data[offset:offset + 8], 'little')
             info = int.from_bytes(data[offset + 8:offset + 16], 'little')
             addend = int.from_bytes(data[offset + 16:offset + 24], 'little', signed=True)
             require(slot not in dynamic, 'Duplicate dynamic relocation slot')
-            dynamic[slot] = (info & 0xffffffff, addend)
+            r_type = info & 0xffffffff
+            if r_type == 1:
+                sym_idx = info >> 32
+                require(0 < sym_idx * 24 < ds_sz, 'R_X86_64_64 symbol index out of .dynsym bounds')
+                st_name = int.from_bytes(data[ds_off + sym_idx * 24:ds_off + sym_idx * 24 + 4], 'little')
+                end_name = dynstr_bytes.find(b'\x00', st_name)
+                require(0 <= st_name < end_name, 'Unterminated .dynsym symbol name')
+                dynamic[slot] = (1, addend, dynstr_bytes[st_name:end_name].decode('ascii'))
+            else:
+                dynamic[slot] = (r_type, addend)
         dynamic_relocations[name] = dynamic
         executable = [s for s in all_sections if s['flags'] & 2 and s['flags'] & 4 and s['type'] != 8]
         targets[name] = {**target, 'file_bytes': len(data), 'text_bytes': text[0]['size'],

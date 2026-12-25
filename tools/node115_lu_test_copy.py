@@ -53,8 +53,15 @@ def packet_copy(root, packet_rel, verifier_rel, tag):
         # unregistered records. Only the packet under test is mutated.
         for record in packet.parent.glob("*/records.json"):
             if record.parent != packet:
+                # The overlay symlink lives inside the isolated
+                # base, so a relative root spelling would make
+                # its target resolve relative to the symlink's
+                # directory in the base -- a dangling link to a
+                # sibling packet that is not there. Resolve the
+                # sibling packet to an absolute target first, as
+                # the hl-node image link below already does.
                 (base / packet_rel).with_name(record.parent.name).symlink_to(
-                    record.parent, target_is_directory=True
+                    record.parent.resolve(), target_is_directory=True
                 )
         image = Path("artifacts/node/115/hl-node")
         (base / image).parent.mkdir(parents=True)

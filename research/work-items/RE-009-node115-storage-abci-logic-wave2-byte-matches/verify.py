@@ -902,8 +902,13 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
                     continue
                 seen_paths.add(p)
                 d = json.loads(p.read_text(encoding="utf-8"))
-                for key in ("windows", "matches", "byte_matches", "compiled_matches"):
-                    items = d.get(key, [])
+                if isinstance(d, list):
+                    item_lists = [d]
+                elif isinstance(d, dict):
+                    item_lists = [d.get(key, []) for key in ("windows", "matches", "byte_matches", "compiled_matches")]
+                else:
+                    continue
+                for items in item_lists:
                     if not isinstance(items, list):
                         continue
                     for ew in items:

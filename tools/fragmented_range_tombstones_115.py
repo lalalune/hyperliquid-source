@@ -364,17 +364,32 @@ class Cleanable:
 # --- node-tree release (0x5f059b0) ----------------------------------------
 
 def release_tree(node, trace):
-    """Recursively release a tree of 0x28-byte nodes.
+    """Release a tree of 0x28-byte nodes.
 
     node is None or {"child": ..., "sibling": ...}; the order is
     child first, then the node, then the sibling.
+
+    The walk uses an explicit stack instead of Python recursion:
+    the recursive form died with RecursionError on a child (or
+    sibling) chain a few hundred nodes deep, releasing only the
+    prefix it reached before the limit, while the host walk has
+    no such depth bound.
     """
     _require_fields('release_tree')
-    if node is None:
-        return
-    release_tree(node.get("child"), trace)
-    trace.append(("node", node.get("name")))
-    release_tree(node.get("sibling"), trace)
+    # (node, expanded): an unexpanded node queues its own
+    # emit/sibling step under its child chain, so the order stays
+    # child subtree, node, sibling subtree at any depth.
+    stack = [(node, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if current is None:
+            continue
+        if expanded:
+            trace.append(("node", current.get("name")))
+            stack.append((current.get("sibling"), False))
+        else:
+            stack.append((current, True))
+            stack.append((current.get("child"), False))
 
 
 # --- the 0xe8-byte FragmentedRangeTombstoneListCache ----------------------

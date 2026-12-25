@@ -452,8 +452,10 @@ class StatisticsImpl:
         bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
         if bits == 0:
             return
-        # 0x6070b00..0x6070b18: loop rdx=1 while rdx < (1 << (shard_bits & 63))
-        limit = min(len(self.shards), 1 << (bits & 63))
+        # 0x6070af0..0x6070b18 is a do-while: shard 1 is zeroed before the
+        # first cmp %rax,%rdx / jb, which sees rdx=2. A nonzero dword with
+        # (shard_bits & 63) == 0 therefore still clears shard 1.
+        limit = min(len(self.shards), max(2, 1 << (bits & 63)))
         for idx in range(1, limit):
             self.shards[idx].tickers[tid] = 0
 

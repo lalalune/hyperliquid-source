@@ -14,20 +14,16 @@ sys.path.insert(0, str(PRIOR))
 import dispatch_calls as calls
 from dispatch_calls import data, need, sha
 
-SRC = data.ROOT/'src/node115-alt-trading-action-serialize/src'
 MODULES = {20: 'vote_global', 21: 'vote_global', 27: 'deploy', 68: 'deploy', 79: 'user'}
 
 
 def schema_source(module):
-    """Replay the source revision of the enum and MessagePack field reports."""
-    if module != 'deploy':
-        return (SRC/(module+'.rs')).read_text()
-    # deploy.rs as of 11a5cc8550. The live file has changed since; test_action_wire_payload_links_115
-    # checks that its enums and fields are still these.
-    source = (HERE/'deploy-11a5cc8550.rs').read_text()
-    need(sha(source.encode()) == 'dba0b3ca78eef0aff819c275aeb36cea54dfd76b8b06e35f2d09846a5784f367',
-         'historical deploy module')
-    return source
+    """The Rust module that the enum and MessagePack field reports were made from.
+
+    inputs/ holds the six modules as of 11a5cc8550. The live crate keeps
+    changing, so the payload-links test compares its schema with this one.
+    """
+    return (HERE/'inputs'/(module+'.rs')).read_text()
 
 
 def schema(symbols):
@@ -214,7 +210,7 @@ def unit_shape(image, start, helper):
 
 def signer(image, helper, refs):
     """CSigner selects its three arms with comparisons."""
-    source = (SRC/'user.rs').read_text().split('pub enum CSignerAction {', 1)[1].split('\n    }', 1)[0]
+    source = schema_source('user').split('pub enum CSignerAction {', 1)[1].split('\n    }', 1)[0]
     keys = re.findall(r'#\[serde\(rename = "(\w+)"\)\]', source)
     need(keys == ['unjailSelf', 'jailSelf', 'voteJail'], 'CSigner schema')
     result = []
