@@ -69,8 +69,8 @@ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.
 
 ## Limits
 
-- `hl-node` does not store the times, heights and bytes of steps 2 and 3, the reserve of the bridge, the DEX total or the
-  user totals. So it never gives `0x79`, or `0x28` for the switch. Without the fee at `+0x4c0` it refuses the block, as it
+- `hl-node` does not store the times and heights of step 2, the DEX total or the user totals. So it never gives `0x79`.
+  It has the bytes of step 3 and the reserve of the bridge since RE-011-i3917-bridge-reserve-vote. Without the fee at `+0x4c0` it refuses the block, as it
   does if something is left for the fee routes and the state has no trades.
 - The table lookups, `0x446bdd0`, the debit and credit of a balance, `0x4479590` and the user totals are stubs that
   record their arguments. Other packets cover them.

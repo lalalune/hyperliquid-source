@@ -61,8 +61,8 @@ and switches. 8 of 8 faults in the Rust code fail it.
 
 ## Results and limitations
 
-- `GlobalSettings` holds `dvpd` and `oaw`. The bridge crate has its own members of these names in `Bridge2State`, and
-  nothing joins the two yet. `hl-node` does not apply global votes, and its `withdraw3` does not look at the switch.
+- `GlobalSettings` holds `dvpd` and `oaw`. The bridge crate has its own members of these names in `Bridge2State`. `hl-node`
+  applies the votes to those, and its `withdraw3` looks at the switch, since RE-011-i3917-bridge-reserve-vote.
 - The value of `dvpd` in a new #115 state is still not known.
 - No progress gate changes.
 

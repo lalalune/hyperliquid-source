@@ -13,10 +13,10 @@ MUTANTS = [
     ("return Err(reject(0x158));", "return Err(reject(0xb0));"),
     ("Ok(value) if value < 0.0 => Err(reject(0x154)),", "Ok(value) if value < -0.75 => Err(reject(0x154)),"),
     ("Ok(value) if value < 0.0 => Err(reject(0x154)),", "Ok(value) if value < 0.0 => Ok(-value),"),
-    ("settings.oaw &= v;", "settings.oaw = v;"),
-    ("settings.oaw &= v;", ""),
-    ("self.end_state.latched = v;", "self.end_state.latched |= v;"),
-    ("V::BB(UpperBb::O(v)) => settings.oaw = v,", "V::BB(UpperBb::O(v)) => settings.oaw |= v,"),
+    ("*self.oaw &= v;", "*self.oaw = v;"),
+    ("*self.oaw &= v;", ""),
+    ("*self.latched = v;", "*self.latched |= v;"),
+    ("GlobalVote::BB(UpperBb::O(v)) => *self.oaw = v,", "GlobalVote::BB(UpperBb::O(v)) => *self.oaw |= v,"),
 ]
 
 

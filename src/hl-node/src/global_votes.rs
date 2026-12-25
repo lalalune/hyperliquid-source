@@ -1,15 +1,17 @@
 //! `VoteGlobalAction` (action arm 20) for its choices `G`, the last height of
-//! the chain, `Z`, a validator that is disabled or enabled again, and `aa`, the
-//! same for the IP of a node. Every other choice still refuses the block.
+//! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
+//! same for the IP of a node, and those on the bridge: `ccc`, `fff`, `BB(L)`
+//! and `BB(o)`. Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
-//! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. `Z` and
-//! `aa` also need the vote of one address of the list, and `G` does not
-//! (`0x2bf03e3`). The vote that decides removes every open proposal and stores
-//! the height (`0x28cf27a`, `0x2bee670`), also if the store then refuses it, or
-//! the member of the set (`0x28cea5c`, `0x28cebcf`). The evidence is in
-//! `research/work-items/RE-010-node115-exchange-global-vote`,
-//! `RE-012-i11360-scheduled-freeze` and `RE-012-i3927-node-disabler-votes`.
+//! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. All but
+//! `G` also need the vote of one address of the list (`0x2bf03e3`). The vote
+//! that decides removes every open proposal and stores the height (`0x28cf27a`,
+//! `0x2bee670`) or the value for the bridge (`0x28cd7a0`), also if the store
+//! then refuses it, or the member of the set (`0x28cea5c`, `0x28cebcf`). The
+//! evidence is in `research/work-items/RE-010-node115-exchange-global-vote`,
+//! `RE-012-i11360-scheduled-freeze`, `RE-012-i3927-node-disabler-votes`,
+//! `RE-011-i3917-bridge-switch-votes` and `RE-011-i3917-bridge-reserve-vote`.
 
 use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
@@ -17,8 +19,10 @@ use std::net::Ipv4Addr;
 use action_wire::Address;
 #[cfg(test)]
 use action_wire::user::ContainerMode;
-use action_wire::user::nested::global::GlobalVote;
-use exchange::global_actions::{GlobalActionError, membership, schedule_freeze};
+use action_wire::user::nested::global::{FffC, GlobalVote, UpperBb, VoteBbb, VoteFff};
+use bridge::Bridge2State;
+use bridge::state_rmp::StateR;
+use exchange::global_actions::{BridgeSwitches, GlobalActionError, membership, schedule_freeze};
 use exchange::global_vote::{GlobalVotes, Support, VoteError};
 use global_constants::ChainName;
 use node115_staking::SnapshotStore;
@@ -27,30 +31,59 @@ use crate::l1_validators::L1Validators;
 use crate::ledgers::{put, take};
 
 /// The choices that blocks take.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Choice {
+    /// `G`: the last height.
     Freeze(u64),
+    /// `ccc`: how many seconds a finished deposit waits for its statistics.
+    DepositWait(String),
+    /// `fff`: what `withdraw3` leaves in the bridge.
+    Reserve(StateR),
+    /// `BB(L)`: `withdraw3` stops.
+    StopWithdrawals(bool),
+    /// `BB(o)`: `withdraw3` goes on while it is stopped.
+    IgnoreStop(bool),
+    /// `Z`: a validator is disabled or enabled again.
     DisableValidator(Address, bool),
+    /// `aa`: the same for the IP of a node.
     DisableNodeIp(Ipv4Addr, bool),
 }
 
 impl Choice {
     /// `None` for the other choices.
     pub fn decode(action: &[u8]) -> Option<Self> {
-        match GlobalVote::decode(action)? {
-            GlobalVote::G(height) => Some(Self::Freeze(height)),
-            GlobalVote::Z((validator, disabled)) => Some(Self::DisableValidator(validator, disabled)),
-            GlobalVote::aa((ip, disabled)) => Some(Self::DisableNodeIp(ip, disabled)),
-            _ => None,
-        }
+        Some(match GlobalVote::decode(action)? {
+            GlobalVote::G(height) => Self::Freeze(height),
+            GlobalVote::ccc(vote) => Self::DepositWait(vote.t.to_owned()),
+            GlobalVote::fff(VoteFff::B) => Self::Reserve(StateR::B),
+            GlobalVote::fff(VoteFff::C(FffC { i, a })) => Self::Reserve(StateR::C { i, a }),
+            GlobalVote::BB(UpperBb::UpperL(stop)) => Self::StopWithdrawals(stop),
+            GlobalVote::BB(UpperBb::O(ignore)) => Self::IgnoreStop(ignore),
+            GlobalVote::Z((validator, disabled)) => Self::DisableValidator(validator, disabled),
+            GlobalVote::aa((ip, disabled)) => Self::DisableNodeIp(ip, disabled),
+            _ => return None,
+        })
     }
 
-    fn vote(self) -> GlobalVote<'static> {
+    fn as_vote(&self) -> GlobalVote<'_> {
         match self {
-            Self::Freeze(height) => GlobalVote::G(height),
-            Self::DisableValidator(validator, disabled) => GlobalVote::Z((validator, disabled)),
-            Self::DisableNodeIp(ip, disabled) => GlobalVote::aa((ip, disabled)),
+            Self::Freeze(height) => GlobalVote::G(*height),
+            Self::DepositWait(t) => GlobalVote::ccc(VoteBbb { t }),
+            Self::Reserve(StateR::B) => GlobalVote::fff(VoteFff::B),
+            Self::Reserve(StateR::C { i, a }) => GlobalVote::fff(VoteFff::C(FffC { i: *i, a: *a })),
+            Self::StopWithdrawals(stop) => GlobalVote::BB(UpperBb::UpperL(*stop)),
+            Self::IgnoreStop(ignore) => GlobalVote::BB(UpperBb::O(*ignore)),
+            Self::DisableValidator(validator, disabled) => GlobalVote::Z((*validator, *disabled)),
+            Self::DisableNodeIp(ip, disabled) => GlobalVote::aa((*ip, *disabled)),
         }
+    }
+}
+
+/// The words `i` and `a` of the member `r` of Bridge2.
+pub(crate) fn pair(r: &StateR) -> Option<(u64, u64)> {
+    match *r {
+        StateR::B => None,
+        StateR::C { i, a } => Some((i, a)),
     }
 }
 
@@ -85,6 +118,8 @@ pub(crate) struct Freeze {
     votes: GlobalVotes,
     /// `scheduled_freeze_height`, Exchange `+0x10e8`.
     pub height: Option<u64>,
+    /// Exchange `+0x37da`. A section of its own holds it in the ledger file.
+    pub withdrawals_stopped: bool,
 }
 
 type Row = (Vec<u8>, (Vec<[u8; 32]>, Vec<Address>));
@@ -108,14 +143,15 @@ impl Freeze {
             (proposal, Support { validators, listed: listed.into_iter().collect() })
         };
         let votes = GlobalVotes::from_proposals(take::<Vec<Row>>(input)?.into_iter().map(row));
-        Ok(Self { votes, height: take(input)? })
+        Ok(Self { votes, height: take(input)?, withdrawals_stopped: false })
     }
 
     #[cfg(test)]
     pub fn sample() -> Self {
         let support = Support { validators: [[88; 32], [89; 32]].into(), listed: [[90; 20]].into() };
         let proposal = GlobalVote::G(91).encode(ContainerMode::Map).expect("a short vote");
-        Self { votes: GlobalVotes::from_proposals([(proposal, support)]), height: Some(92) }
+        let votes = GlobalVotes::from_proposals([(proposal, support)]);
+        Self { votes, height: Some(92), withdrawals_stopped: true }
     }
 
     /// `Err` is a #115 tag. A success does not say whether the vote decided.
@@ -124,26 +160,36 @@ impl Freeze {
         &mut self,
         disabled: &mut DisabledNodes,
         validators: &L1Validators,
+        bridge: &mut Bridge2State,
         chain: ChainName,
         height: u64,
         signer: Address,
-        choice: Choice,
+        choice: &Choice,
     ) -> Result<(), u16> {
         let epoch = validators.epoch();
         let mut snapshots = SnapshotStore::new(epoch.as_ref().map_or(0, |epoch| epoch.epoch));
         epoch.into_iter().for_each(|epoch| snapshots.insert_snapshot(epoch));
-        let decided = self.votes.select(chain as u8, &snapshots, signer, &choice.vote());
-        let tag = |error: VoteError| error.status().expect("these votes are short");
+        let vote = choice.as_vote();
+        let decided = self.votes.select(chain as u8, &snapshots, signer, &vote);
+        let tag = |error: VoteError| error.status().expect("a decoded vote encodes");
         if !decided.map_err(tag)? {
             return Ok(());
         }
-        match choice {
-            Choice::Freeze(freeze) => schedule_freeze(&mut self.height, height, freeze)
-                .map_err(|error: GlobalActionError| error.status().expect("a refusal has a tag"))?,
-            Choice::DisableValidator(validator, on) => membership(&mut disabled.validators, validator, on),
-            Choice::DisableNodeIp(ip, on) => membership(&mut disabled.ips, ip, on),
-        }
-        Ok(())
+        let applied = match *choice {
+            Choice::Freeze(freeze) => schedule_freeze(&mut self.height, height, freeze),
+            Choice::DisableValidator(validator, on) => Ok(membership(&mut disabled.validators, validator, on)),
+            Choice::DisableNodeIp(ip, on) => Ok(membership(&mut disabled.ips, ip, on)),
+            _ => {
+                let latched = &mut self.withdrawals_stopped;
+                let mut reserve = pair(&bridge.r);
+                let (oaw, dvpd) = (&mut bridge.oaw, &mut bridge.dvpd);
+                let switches = BridgeSwitches { latched, oaw, dvpd, reserve: &mut reserve };
+                let applied = switches.apply(&vote).expect("the other choices are for the bridge");
+                bridge.r = reserve.map_or(StateR::B, |(i, a)| StateR::C { i, a });
+                applied
+            }
+        };
+        applied.map_err(|error: GlobalActionError| error.status().expect("a refusal has a tag"))
     }
 }
 
@@ -177,9 +223,10 @@ mod tests {
     }
 
     fn vote(state: &mut (Freeze, DisabledNodes), signer: Address, choice: Choice) -> Result<(), u16> {
-        let action = choice.vote().encode(ContainerMode::Map).unwrap();
-        assert_eq!(Choice::decode(&action), Some(choice));
-        state.0.vote(&mut state.1, &validators(), CHAIN, 5, signer, choice)
+        let action = choice.as_vote().encode(ContainerMode::Map).unwrap();
+        assert_eq!(Choice::decode(&action).as_ref(), Some(&choice));
+        let mut bridge = Bridge2State::new(CHAIN, [0; 20]);
+        state.0.vote(&mut state.1, &validators(), &mut bridge, CHAIN, 5, signer, &choice)
     }
 
     #[test]
@@ -204,7 +251,7 @@ mod tests {
         // The address first, then 40 and 70 of 100.
         let by_key = Choice::DisableValidator(validator, true);
         for (signer, expected) in [(listed, sets(&[], &[ip])), ([1; 20], sets(&[], &[ip])), ([2; 20], sets(&[validator], &[ip]))] {
-            assert_eq!(vote(&mut state, signer, by_key), Ok(()));
+            assert_eq!(vote(&mut state, signer, by_key.clone()), Ok(()));
             assert_eq!(state.1, expected);
         }
         // The other direction. A member that is not there is not refused.

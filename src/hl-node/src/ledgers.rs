@@ -15,6 +15,7 @@ use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouse, SpotTokenSpec, TokenGenesis,
 };
+use bridge::state_rmp::StateR;
 use evm::{EvmAccountRecord, EvmStateAdapter};
 use global_constants::ChainName;
 use node115_base::bucket_guard::BucketGuard;
@@ -608,6 +609,11 @@ impl Ledgers {
             self.freeze.encode(),
             crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
             self.disabled_nodes.encode(),
+            {
+                let mut out = Vec::new();
+                put(&mut out, (self.freeze.withdrawals_stopped, crate::global_votes::pair(&self.bridge.r)));
+                out
+            },
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -825,6 +831,11 @@ impl Ledgers {
         if !input.is_empty() {
             out.disabled_nodes = DisabledNodes::decode(input)?;
         }
+        if !input.is_empty() {
+            let (stopped, reserve): (bool, Option<(u64, u64)>) = take(input)?;
+            out.freeze.withdrawals_stopped = stopped;
+            out.bridge.r = reserve.map_or(StateR::B, |(i, a)| StateR::C { i, a });
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -976,6 +987,7 @@ mod tests {
         l.freeze = Freeze::sample();
         l.disabled_nodes.validators = [[93; 20]].into();
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
+        l.bridge.r = StateR::C { i: 95, a: 96 };
         l
     }
 
@@ -1104,12 +1116,20 @@ mod tests {
 
     /// The state before disabled nodes were stored.
     fn without_disabled_nodes() -> Ledgers {
-        Ledgers { disabled_nodes: DisabledNodes::default(), ..full() }
+        Ledgers { disabled_nodes: DisabledNodes::default(), ..without_withdrawal_votes() }
     }
 
     /// The state before votes on the freeze height were stored.
     fn without_freeze() -> Ledgers {
         Ledgers { freeze: Freeze::default(), ..without_disabled_nodes() }
+    }
+
+    /// The state before votes on `withdraw3` were stored.
+    fn without_withdrawal_votes() -> Ledgers {
+        let mut ledgers = full();
+        ledgers.freeze.withdrawals_stopped = false;
+        ledgers.bridge.r = StateR::B;
+        ledgers
     }
 
     /// The state before the statistics of deposit votes were stored.
@@ -1363,6 +1383,7 @@ mod tests {
             without_bridge_statistics(),
             without_freeze(),
             without_disabled_nodes(),
+            without_withdrawal_votes(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

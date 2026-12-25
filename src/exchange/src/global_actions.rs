@@ -4,7 +4,7 @@
 
 use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange, Address};
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
-use action_wire::user::nested::global::{GlobalVote, UpperBb};
+use action_wire::user::nested::global::{GlobalVote, UpperBb, VoteFff};
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 
@@ -54,6 +54,8 @@ pub struct GlobalSettings {
     pub oaw: bool, // +0xd84
     /// Bridge2 `dvpd`: how many seconds a finished deposit waits for its statistics.
     pub dvpd: f64, // +0xd60
+    /// Bridge2 `r`: its words `i`, which `withdraw3` leaves in the bridge, and `a`.
+    pub bridge_reserve: Option<(u64, u64)>, // +0xba0
     /// `scheduled_freeze_height`. The block at this height is the last one.
     pub freeze_height: Option<u64>, // +0x10e8
 }
@@ -129,6 +131,38 @@ fn seconds(text: &str) -> Result<f64, GlobalActionError> {
     }
 }
 
+/// Where a node keeps what the bridge votes change.
+pub struct BridgeSwitches<'a> {
+    /// `+0x37da` stops `withdraw3` unless `oaw` is set.
+    pub latched: &'a mut bool,
+    pub oaw: &'a mut bool,
+    pub dvpd: &'a mut f64,
+    pub reserve: &'a mut Option<(u64, u64)>,
+}
+
+impl BridgeSwitches<'_> {
+    /// `ccc`, `fff`, `BB(L)` and `BB(o)`. `None` for every other action.
+    pub fn apply(self, action: &GlobalVote<'_>) -> Option<Result<(), GlobalActionError>> {
+        match *action {
+            GlobalVote::ccc(ref vote) => return Some(seconds(vote.t).map(|delay| *self.dvpd = delay)),
+            GlobalVote::fff(VoteFff::B) => *self.reserve = None,
+            // 0x28d0d58: both words have the limit, and `i` is at most `a`.
+            GlobalVote::fff(VoteFff::C(ref c)) => match checked(c.i).and_then(|i| Ok((i, checked(c.a)?))) {
+                Ok((i, a)) if i > a => return Some(Err(reject(0x155))),
+                Ok(pair) => *self.reserve = Some(pair),
+                Err(error) => return Some(Err(error)),
+            },
+            GlobalVote::BB(UpperBb::UpperL(v)) => {
+                *self.latched = v;
+                *self.oaw &= v;
+            }
+            GlobalVote::BB(UpperBb::O(v)) => *self.oaw = v,
+            _ => return None,
+        }
+        Some(Ok(()))
+    }
+}
+
 /// `BTreeSet` insertion or removal, the whole effect of the arms for a named
 /// address, a validator (`Z`, 0x28cea5c) and a node IP (`aa`, 0x28cebcf).
 pub fn membership<T: Ord>(set: &mut BTreeSet<T>, item: T, present: bool) {
@@ -172,6 +206,17 @@ impl Exchange {
     ) -> Result<(), GlobalActionError> {
         use GlobalVote as V;
         let settings = &mut self.global_settings;
+        // The end of a block sets the same latch.
+        let latched = &mut self.end_state.latched;
+        let bridge = BridgeSwitches {
+            latched,
+            oaw: &mut settings.oaw,
+            dvpd: &mut settings.dvpd,
+            reserve: &mut settings.bridge_reserve,
+        };
+        if let Some(applied) = bridge.apply(action) {
+            return applied;
+        }
         match *action {
             V::y(v) => settings.spot_disabled = v,
             V::E(v) => settings.upper_e = v,
@@ -185,13 +230,6 @@ impl Exchange {
             V::jjj(v) => settings.tde = v,
             V::rrr(v) => settings.rrr = v,
             V::sss(v) => self.end_state.wrap_sends = v,
-            V::ccc(ref vote) => settings.dvpd = seconds(vote.t)?,
-            // The end of a block sets the same latch.
-            V::BB(UpperBb::UpperL(v)) => {
-                self.end_state.latched = v;
-                settings.oaw &= v;
-            }
-            V::BB(UpperBb::O(v)) => settings.oaw = v,
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
             V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
             V::D((who, present)) => membership(&mut settings.upper_d, who, present),

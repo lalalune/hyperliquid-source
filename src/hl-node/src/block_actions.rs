@@ -1233,7 +1233,7 @@ impl Planned {
             }
             Step::VoteGlobal(choice) => state
                 .freeze
-                .vote(state.disabled_nodes, state.l1_validators, state.chain, state.height, signer, choice)
+                .vote(state.disabled_nodes, state.l1_validators, state.bridge, state.chain, state.height, signer, &choice)
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::SubAccount(request) => {
                 match state.sub_accounts.run(state.venue, state.staking.spot, signer, state.time_ms, &request)? {
@@ -1287,7 +1287,8 @@ impl Planned {
             }
             Step::Withdraw3 { fee, request } => {
                 let (validators, bridge) = (&mut *state.l1_validators, &mut *state.bridge);
-                withdraw3::run(state.venue, bridge, validators, state.usd_sends, fee, signer, &request)?
+                let gate = (fee, state.freeze.withdrawals_stopped);
+                withdraw3::run(state.venue, bridge, validators, state.usd_sends, gate, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             step @ (Step::PerpDeploy(_) | Step::SpotDeploy(_) | Step::SpotToken(_)) => {
@@ -3447,6 +3448,21 @@ mod tests {
         assert_eq!(rounds(&ledgers), [(191, bridge::SignatureRound::default()), (192, signed)].into());
     }
 
+    /// Three validators with 40, 30 and 30 of 100 in the selected epoch 1.
+    fn three_validators() -> L1Validators {
+        let member = |(n, stake): (u8, u64)| {
+            let other = l1_validators::Profile { cold: [n; 20], stakes: [([0xd0; 20], stake)].into() };
+            ([n; 32], node115_staking::snapshot_publication::Member { signer: [n; 20], other })
+        };
+        let mut validators = L1Validators::sample();
+        let store = validators.store.as_mut().unwrap();
+        let mut snapshot = store.history[&182].clone();
+        snapshot.members = [(1, 40), (2, 30), (3, 30)].map(member).into();
+        store.history = [(1, snapshot)].into();
+        store.selected_epoch = 1;
+        validators
+    }
+
     /// `RE-011-i3917-bridge-settle-in-begin-block`: `0x54c0390` to the return of `0x5aff7c0`, on
     /// the state that the vote handlers of #115 left. The row is that of member 34.
     #[test]
@@ -3508,5 +3524,67 @@ mod tests {
             lowered += u32::from(row != charged);
         }
         assert_eq!((rows, lowered), (160, 36));
+    }
+
+    /// `RE-011-i3917-bridge-switch-votes` and the gate of `RE-011-node115-withdraw3`: the votes of
+    /// two thirds of the stake and an address of the list stop and allow `withdraw3`.
+    #[test]
+    fn global_votes_stop_withdrawals() {
+        let listed = exchange::global_vote::listed_addresses(ChainName::Testnet as u8)[0];
+        let mut ledgers = with_owner();
+        ledgers.l1_validators = three_validators();
+        ledgers.perps.balances = [(USER, 100_000_000)].into();
+        ledgers.bridge.bal = 100_000_000;
+        for user in [listed, [1; 20], [2; 20]] {
+            ledgers.spot.user_states.entry(user).or_default();
+        }
+        let mut now = START;
+        let mut round = |ledgers: &mut Ledgers, choice: Choice, last: ActionResult| {
+            now += 1_000;
+            let votes = [[1; 20], listed, [2; 20]].map(|voter| (voter, now, Step::VoteGlobal(choice.clone())));
+            assert_eq!(at(ledgers, now, votes.into()), [APPLIED, APPLIED, last], "{choice:?}");
+            now += 1_000;
+            let destination = crate::engine::format_hex_20(&OWNER);
+            let request = withdraw3::Request { destination, amount: "2".into(), time: now };
+            at(ledgers, now, vec![(USER, now, Step::Withdraw3 { fee: 0, request })]).remove(0)
+        };
+        let stopped = ActionResult::Rejected(0x28);
+        use bridge::state_rmp::StateR;
+        use Choice::{DepositWait, IgnoreStop, StopWithdrawals};
+        assert_eq!(round(&mut ledgers, StopWithdrawals(true), APPLIED), stopped);
+        assert_eq!(ledgers.bridge.pending_withdrawals.len(), 0);
+        assert_eq!(ledgers.perps.balances[&USER], 100_000_000);
+        // The exception is kept over a restart, and lifting the stop ends it.
+        assert_eq!(round(&mut ledgers, IgnoreStop(true), APPLIED), APPLIED);
+        let mut ledgers = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        assert!(ledgers.freeze.withdrawals_stopped && ledgers.bridge.oaw);
+        assert_eq!(round(&mut ledgers, StopWithdrawals(false), APPLIED), APPLIED);
+        assert!(!ledgers.freeze.withdrawals_stopped && !ledgers.bridge.oaw);
+        assert_eq!(round(&mut ledgers, StopWithdrawals(true), APPLIED), stopped);
+        assert_eq!(round(&mut ledgers, StopWithdrawals(false), APPLIED), APPLIED);
+        assert_eq!(round(&mut ledgers, DepositWait("1.5".into()), APPLIED), APPLIED);
+        assert_eq!(ledgers.bridge.dvpd, 1.5);
+        // The vote that decides gets the refusal of the value.
+        assert_eq!(round(&mut ledgers, DepositWait("-1".into()), ActionResult::Rejected(0x154)), APPLIED);
+        assert_eq!(ledgers.bridge.dvpd, 1.5);
+        assert_eq!(ledgers.bridge.pending_withdrawals.len(), 5);
+
+        // `RE-011-i3917-bridge-reserve-vote`: of the 90 USD left, `i` stays in the bridge.
+        let mut reserve = |i, a, last| round(&mut ledgers, Choice::Reserve(StateR::C { i, a }), last);
+        assert_eq!(reserve(88_000_001, 88_000_001, APPLIED), stopped);
+        assert_eq!(reserve(88_000_000, u64::MAX, ActionResult::Rejected(0x154)), stopped);
+        assert_eq!(reserve(88_000_000, 87_999_999, ActionResult::Rejected(0x155)), stopped);
+        assert_eq!(reserve(88_000_000, 90_000_000, APPLIED), APPLIED);
+        assert_eq!(reserve(88_000_000, 90_000_000, APPLIED), stopped);
+        let mut ledgers = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        assert_eq!(ledgers.bridge.r, StateR::C { i: 88_000_000, a: 90_000_000 });
+        assert_eq!(round(&mut ledgers, Choice::Reserve(StateR::B), APPLIED), APPLIED);
+
+        // Stake alone does not decide, nor does the list alone.
+        now += 1_000;
+        let vote = |voter| (voter, now, Step::VoteGlobal(StopWithdrawals(true)));
+        assert_eq!(at(&mut ledgers, now, vec![vote([1; 20]), vote([2; 20])]), [APPLIED, APPLIED]);
+        assert!(!ledgers.freeze.withdrawals_stopped);
+        assert_eq!(at(&mut ledgers, now + 1, vec![vote([4; 20])]), [ActionResult::Rejected(0x95)]);
     }
 }
