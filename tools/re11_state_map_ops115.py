@@ -105,6 +105,7 @@ class Mach(al.Machine):
         hb = size - 1
         self.of = (a >> hb) == (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def flags_sub(self, a, b, size):
@@ -113,10 +114,11 @@ class Mach(al.Machine):
         hb = size - 1
         self.of = (a >> hb) != (b >> hb) and (res >> hb) != (a >> hb)
         self.zf, self.sf = res == 0, bool(res >> hb)
+        self.pf = bin(res & 0xFF).count("1") % 2 == 0
         return res
 
     def cond(self, code, va):
-        if code < 10:
+        if code < 12:
             return super().cond(code, va)
         if self.of is None:
             fail(f"overflow flag read without a defining instruction at {va:#x}")
