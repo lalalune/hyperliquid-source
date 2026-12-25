@@ -67,12 +67,17 @@ def labels():
             for w in byte_progress.load_registry(ROOT)['windows'] if w.get('target') == 'node115'}
 
 
+# Storage when these records were made, since registered under foundation and abci: RE-009-i3910-disputed-owners.
+FORMER = {0x14ceaa0, 0x14ceac0, 0x15024a0, 0x15028f0, 0x1505a50, 0x1535fd0,
+          0x3ef3790, 0x3ef37b0, 0x430a290, 0x430a2b0, 0x4671620, 0x4671640}
+
+
 def storage():
-    """Starts of the registered first-party storage windows, and of the 61-byte function that was filed there."""
+    """Starts of the registered first-party storage windows, and of the functions that were filed there."""
     sys.path.insert(0, str(ROOT / 'tools'))
     import byte_progress
     return sorted({w['start'] for w in byte_progress.load_registry(ROOT)['windows'] if w.get('target') == 'node115'
-                   and w['component'] == 'storage' and not w.get('dependency')} | {0x5a2ee00})
+                   and w['component'] == 'storage' and not w.get('dependency')} | {0x5a2ee00} | FORMER)
 
 
 def table(target, records):
