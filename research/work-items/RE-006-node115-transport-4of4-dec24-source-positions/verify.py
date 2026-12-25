@@ -53,13 +53,76 @@ LAYOUT = {
     'codec-sampler': {'net_utils/src/tcp/lz4_stats.rs': [('#[unsafe(no_mangle)]\npub fn sample(', '#[derive(Hash', '', '',
                                                           [('update(o, 1, seconds, ', 'Location::caller()', 68, 18)])]},
 }
+# Programs of earlier packets: crate, {source: files as in LAYOUT}, more path prefixes that rustc sees, more flags.
+IMPL_READ, IMPL_WRITE = 'impl<S: AsyncRead + Unpin> Stream<S> {\n', 'impl<S: AsyncWrite + Unpin> Stream<S> {\n'
+TCP, NET, ITEMS = 'net_utils/src/tcp/', 'src/net-utils/src/', 'research/work-items/'
+EXACT = {TCP + 'tcp_stream.rs': [('    pub async fn read_exact(', '    /// 0x2b780d0 returns', IMPL_READ, '}', [('-> Result<usize> ', '{', 45, 80)])]}
+CONNECT = {TCP + 'tcp_stream.rs': [('    /// 0x5ab3b90 checks the saved', '}\n\n/// The optional', 'impl Stream<TcpStream> {\n', '}',
+                                    [('-> Result<Self> ', '{', 33, 60)])]}
+DROPS, SEMAPHORE = 'RE-012-i3911-exchange-future-drops/up/src/', 'RE-012-node115-ip-semaphore-constructor/'
+TRACKER = 'RE-012-i3911-rate-buckets-tracker-load-477dea0/harness'
+
+
+def block(first):
+    return {'base/src/u.rs': [(first + 'fn maybe_block_in_place<R>(', '\n\n', '', '', [('if blocking {\n        ', 'tokio::task::block_in_place(', 531, 9)])]}
+
+
+def decoder(name):
+    source = f'RE-012-node115-transport-{name}/src/'
+    return (T + 'raw-equal-wave4/harness/' + name, {ITEMS + source + 'main.rs': block('')}, ['../../../' + source], '')
+
+
+SHARED = {
+    'tcp-timed': (T + 'unwind-wave6/harness/tcp-timed', {NET + 'tcp/asynchronous.rs': EXACT}, [], ''),
+    'read-exact': (T + 'unwind-wave2/harness/async-greeting', {NET + 'tcp/asynchronous.rs': EXACT}, [], ''),
+    'chunk-write': (T + 'unwind-wave2/harness/chunk-write', {NET + 'tcp/asynchronous.rs': {
+        TCP + 'write.rs': [('    pub(super) async fn write_timed(', '    #[cfg(feature = "tcp-client")]\n    pub(super) async fn write_raw', IMPL_WRITE, '}',
+                            [('-> Result<()> ', '{', 15, 120)])]}}, [], ''),
+    'stream-connect': (T + 'data-wave1/harness/stream-connect', {NET + 'tcp/client.rs': CONNECT}, [], ''),
+    'connect': ('RE-006-node115-transport-unwind-closure-dec24/connect', {NET + 'tcp/client.rs': CONNECT}, [], ''),
+    'greeting': ('RE-006-node115-transport-unwind-closure-dec24/request-inlined', {ITEMS + DROPS + 'tcp.rs': {
+        TCP + 'tcp_stream.rs': [('    pub async fn read_exact(', '}\n\n\n#[repr(C)]\nstruct FrameRead', 'impl Stream {\n', '}',
+                                 [('-> Result<usize> ', '{', 45, 80), ('-> Result<(u32, u8)> ', '{', 50, 73)])],
+        TCP + 'write.rs': [('    pub async fn write_bincode<', '    pub fn read_bincode', 'impl Stream {\n', '}',
+                            [('description: &str) -> Result<()> ', '{', 11, 17)])],
+        TCP + 'read.rs': [('impl TcpRead<', None, '', '', [('description: &str) -> Result<D> ', '{', 19, 110)])]}},
+        [ITEMS + 'RE-012-i3911-gossip-request-inlined/up/src/../../../' + DROPS], ''),
+    'receive': (T + 'data-wave3/harness/receive-select', {NET + 'channel.rs': {
+        'net_utils/src/channel.rs': [('    pub async fn recv(&mut self)', '    /// For synchronous callers', 'impl<T> Receiver<T> {\n', '}',
+                                      [('-> Option<T> ', '{', 97, 47)])]}}, [], ''),
+    'ip-semaphore': (T + 'unwind-wave2/harness/ip-semaphore', {ITEMS + SEMAPHORE + 'net-utils/src/ip_semaphore.rs': {
+        'net_utils/src/ip_semaphore.rs': [
+            ('    /// 0x47710e0 returns', '    #[cfg(feature = "tokio-permits")]\n    #[inline(never)]\n    pub(crate) fn try_acquire_owned',
+             'impl Pool {\n', '}', [('per_ip_semaphores: ', 'PerIp::new(', 28, 35)])]}},
+        ['../../../../../' + ITEMS + SEMAPHORE + 'src/../net-utils/src/'], '--cfg node115_observer_layout'),
+    'local-semaphore': (T + 'data-wave7/harness/local-semaphore', {'src/node115-base/src/l1_map.rs': {
+        'base/src/l1_map/entry.rs': [('    #[inline(always)]\n    pub fn into_mut(self)', '    pub fn remove_entry',
+                                      "impl<'a, K: Ord, V> OccupiedEntry<'a, K, V> {\n", '}', [('map.get_mut(idx).', 'expect(', 64, 17)])]}}, [], ''),
+    'tracker': (TRACKER, {ITEMS + TRACKER + '/base/src/file_mod_time_tracker.rs': {
+        'base/src/file_mod_time_tracker.rs': [('    /// Load watched file', '    #[track_caller]\n    pub fn load(',
+                                               'impl<T: DeserializeOwned + Serialize> FileModTimeTracker<T> {\n', '}',
+                                               [('unwrap_or_else(move |error| {\n            ', 'report(', 119, 17)])]}}, ['base/src/'], ''),
+    'rate-charge': (T + 'read-fields-wave2/harness/rate-charge', {NET + 'rate_config.rs': {
+        'base/src/file_mod_time_tracker.rs': [('impl<S: MultiplierStore> LimitSource for TrackedMultiplier<S> {', '#[cfg(test)]\nmod reload_tests', '', '',
+                                               [('self.store.', 'report_with(', 62, 13)])]}}, [], ''),
+    'shared-encode': (T + 'data-wave3/harness/shared-encode', {NET + 'tcp/write.rs': block('pub(crate) ')}, [], ''),
+    'abci-decode': decoder('abci-decode'), 'consensus-decode': decoder('consensus-decode'),
+}
 WINDOWS = {**dict.fromkeys((0x4e44fd0, 0x4e462b0, 0x4e46b50, 0x4e47060, 0x4e47ca0, 0x4e45700), 'lock'), 0x4e47900: 'owned',
-           0x2b7a290: 'write-polls', 0x5ab5be0: 'write-polls', 0x4784e90: 'lz4-poll', 0x4781880: 'traffic-poll', 0x47855c0: 'codec-sampler'}
+           0x2b7a290: 'write-polls', 0x5ab5be0: 'write-polls', 0x4784e90: 'lz4-poll', 0x4781880: 'traffic-poll', 0x47855c0: 'codec-sampler',
+           0x2b698f0: 'tcp-timed', 0x5ab3a50: 'read-exact', 0x5ab6ce0: 'chunk-write', 0x2b782e0: 'stream-connect', 0x5ab3b90: 'connect',
+           0x2b780d0: 'greeting', 0x2b79e30: 'greeting', 0x2b7a140: 'greeting', 0x2ced6b0: 'receive', 0x47710e0: 'ip-semaphore',
+           0x476fb90: 'local-semaphore', 0x477dea0: 'tracker', 0x59db3a0: 'rate-charge',
+           **dict.fromkeys((0x2700cc0, 0x2701050, 0x27013e0, 0x2701770), 'shared-encode'), 0x26fe940: 'abci-decode', 0x27005e0: 'consensus-decode'}
 
 
-def lay_out(name, path, base):
+def layouts(name):
+    return [LAYOUT[name]] if name in LAYOUT else list(SHARED[name][1].values())
+
+
+def lay_out(files, path, base):
     """Replace a source file by its laid-out form; the files with the names of #115 go below `base`."""
-    text, files = layout.lay_out(path.read_text(), LAYOUT[name])
+    text, files = layout.lay_out(path.read_text(), files)
     path.write_text(text)
     for file, content in files.items():
         (base / file).parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +151,7 @@ def lock(name):
         source, made = out / 'source', out / 'made'
         shutil.copytree(HERE / 'harness/lock', source)
         made.mkdir()
-        lay_out(name, source / 'lib.rs', source)
+        lay_out(LAYOUT[name], source / 'lib.rs', source)
         flags = ['--edition=2024', '-Copt-level=3', '-Ccodegen-units=4', '-Coverflow-checks=yes', '-Csave-temps', '--check-cfg', 'cfg(owned)',
                  *(['--cfg', 'owned'] if name == 'owned' else []), '--out-dir', made, '-L', f'dependency={deps}']
         closure.run(['rustc', '+1.95.0', '--crate-name', 'blocking', '--crate-type', 'rlib', *flags, '-Cembed-bitcode=yes',
@@ -103,7 +166,7 @@ def write_polls(out, env):
     source = out / 'wire'
     source.mkdir()
     shutil.copy(POLLS, source / 'lib.rs')
-    lay_out('write-polls', source / 'lib.rs', source)
+    lay_out(LAYOUT['write-polls'], source / 'lib.rs', source)
     copied(WI / (T + 'lz4-release') / 'harness', out / 'probe', [(POLLS, source / 'lib.rs')])
     return build(out / 'probe', out, env, source)
 
@@ -114,7 +177,7 @@ def reporter(name):
         copied(WI / (T + 'unwind-wave4') / 'harness' / name, root)
         for part in ('boundary', 'model', 'src'):
             shutil.copytree(WI / 'RE-012-node115-tcp-reports' / name / part, root / part)
-        lay_out(name, root / 'model/src/lib.rs', root / 'model/src')
+        lay_out(LAYOUT[name], root / 'model/src/lib.rs', root / 'model/src')
         return build(root, out, env, root / 'model/src', 'model/src')
     return run
 
@@ -122,11 +185,44 @@ def reporter(name):
 def codec_sampler(out, env):
     root = out / 'probe'
     copied(WI / (T + 'codec-sampler') / 'harness', root)
-    lay_out('codec-sampler', root / 'recorder/lib.rs', root / 'recorder')
+    lay_out(LAYOUT['codec-sampler'], root / 'recorder/lib.rs', root / 'recorder')
     return build(root, out, env, root / 'recorder', 'recorder')
 
 
-PROGRAMS = {'lock': lock('lock'), 'owned': lock('owned'), 'write-polls': write_polls, 'lz4-poll': reporter('lz4-poll'),
+def mirror(root, copies):
+    """The checkout as links, with real copies of the crates and packets in `copies`. Sources are changed only there."""
+    for part in ('src', 'research/work-items'):
+        (root / part).mkdir(parents=True)
+        for path in (ROOT / part).iterdir():
+            if path.name in copies:
+                shutil.copytree(path, root / part / path.name)
+            else:
+                (root / part / path.name).symlink_to(path)
+
+
+def shared(name):
+    def run(out, env):
+        folder, sources, more, flags = SHARED[name]
+        root = out / 'mirror'
+        crate = root / ITEMS / folder
+        copies = {folder.split('/')[0], *(s.removeprefix(ITEMS).removeprefix('src/').split('/')[0] for s in sources)}
+        if name == 'greeting':
+            copies.add('RE-012-i3911-gossip-request-inlined')  # its #[path] to the source goes up from this folder
+        mirror(root, copies)
+        for source, files in sources.items():
+            lay_out(files, root / source, (root / source).parent)
+        if name == 'local-semaphore':  # as in data wave 7: this one function in a crate of its own
+            text = (ROOT / 'src/net-utils/src/ip_semaphore.rs').read_text()
+            start = text.index('#[inline(never)]\npub(crate) fn local_semaphore<')
+            (crate / 'src/window.rs').write_text(text[start:text.index('\n}\n', start) + 3])
+            (crate / 'Cargo.toml').write_text((crate / 'Cargo.toml').read_text().replace('@ROOT@', str(root)))
+        bases = [*((root / s).parent for s in sources), *(root / m if m.startswith(ITEMS) else m.rstrip('/') for m in more)]
+        prefixes = ' '.join(f"--remap-path-prefix={str(b).rstrip('/')}/=" for b in bases)
+        return [closure.cargo(crate, out / 'target', dict(env, RUSTFLAGS=f'-Csave-temps {flags} {prefixes}'))]
+    return run
+
+
+PROGRAMS = {**{name: shared(name) for name in SHARED}, 'lock': lock('lock'), 'owned': lock('owned'), 'write-polls': write_polls, 'lz4-poll': reporter('lz4-poll'),
             'traffic-poll': reporter('traffic-poll'), 'codec-sampler': codec_sampler}
 
 
@@ -194,7 +290,7 @@ def matched(image, folders, name):
                 for at, (kind, index, add) in sorted(obj.relocations(sec).items()):
                     if offset <= at < offset + size and kind == PC32:
                         found = compiled_location(obj, index, add + 4)
-                        if found and not found[0].startswith('/'):
+                        if found and found[0].startswith(OURS):
                             sites[str(at - offset)] = found
                 row = {'start': hex(start), 'bytes': size, 'program': name, 'fields': [list(f) for f in fields],
                        'masked_sha256': closure.sha(closure.masked(body, fields)), 'locations': sites}
@@ -236,7 +332,7 @@ def verdict(image, row):
                 f'{start:#x}+{a:#x}: branch to {to:#x}, not an FDE start')
     fields, want, out = {a for a, _ in row['fields']}, named(image, start), []
     require({int(a) for a in row['locations']} <= fields, f'{start:#x}: a Location without a relocation field')
-    placed = {(f, line, column) for f, parts in LAYOUT[row['program']].items() for p in parts for _, _, line, column in p[4]}
+    placed = {(f, line, column) for files in layouts(row['program']) for f, parts in files.items() for p in parts for _, _, line, column in p[4]}
     for a, (va, found) in sorted(want.items()):
         have = row['locations'].get(str(a))
         if tuple(found) in placed:

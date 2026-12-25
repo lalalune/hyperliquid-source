@@ -30,7 +30,10 @@ class SourcePositions(unittest.TestCase):
     def test_the_positions_are_those_the_closure_lists(self):
         closure = {r['address']: r for r in rows(ITEMS / 'RE-012-i3911-transport-identity-closure/locations.tsv')}
         ours = rows(PACKET / 'locations.tsv')
-        self.assertEqual((len(ours), sum(int(r['operands']) for r in ours)), (19, 61))
+        self.assertEqual((len(ours), sum(int(r['operands']) for r in ours)), (33, 97))
+        probe = {a for a, r in closure.items() if r['compiled'] == 'probe only'}
+        if probe:  # its owner may take the result over
+            self.assertLessEqual(probe, {r['address'] for r in ours})
         for r in ours:
             self.assertEqual([r[k] for k in ('path', 'line', 'column')], [closure[r['address']][k] for k in ('path', 'line', 'column')])
 
