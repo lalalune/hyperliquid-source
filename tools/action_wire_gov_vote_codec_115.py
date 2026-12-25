@@ -247,8 +247,6 @@ def decode(image, va):
                 raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x8d and rm[0] == 'reg':
             raise Reject('lea with register operand at 0x%x' % va)
-        if op == 0x63 and not w:
-            raise Reject('movsxd without REX.W at 0x%x' % va)
         kw.update(op=names[op], reg=reg, rm=rm, ext='to_reg' if to_reg else 'to_rm')
     elif not two and op in (0x83, 0x81, 0x80):
         reg, rm, sub = modrm()
@@ -476,7 +474,10 @@ class Machine:
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
-                self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                if size == 8:
+                    self.regs[ins.reg] = u64(sx(self.get(ins.rm, 4), 32))
+                else:
+                    self.put(('reg', ins.reg), self.get(ins.rm, size), size)
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
