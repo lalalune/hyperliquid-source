@@ -144,7 +144,7 @@ class Image:
         if type(data) is not bytes or (secs is not None and type(secs) is not list) or (fdes is not None and type(fdes) is not dict):
             raise ValueError('image requires exact bytes data, list secs and dict fdes')
         self.data = data
-        self.secs = secs if secs is not None else [s for s in sections(data) if s['type'] != 8 and s['address']]
+        self.secs = secs if secs is not None else [s for s in sections(data) if s['type'] != 8 and (s['flags'] & 2) and s['address']]
         self.fdes = fdes if fdes is not None else {r['start']: r for r in fde_extents(data)[1]}
 
     def patched(self, va, new):
