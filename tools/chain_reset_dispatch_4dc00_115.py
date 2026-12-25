@@ -23,6 +23,15 @@ class ModelError(ValueError):
 
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d4dc00 tests chain head (0x5d4dc2f), next link (0x5d4dc82), and
+    lookup result (0x5d4dcb9) with 64-bit test instructions."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _exact(value, name, mask):
     # Read a native field exactly: bool/float spellings never alias.
     if type(value) is not int:
@@ -134,7 +143,7 @@ def run(first_object, second_object, third_value, fourth_struct,
     # a malformed spelling is refused with no callee run and no node
     # torn down; inline strings never read their capacity slot.
     seen = set()
-    node = fourth_struct.head
+    node = _null_to_none(fourth_struct.head)
     while node is not None:
         if id(node) in seen:
             raise ModelError("cycle in chain")
@@ -144,12 +153,12 @@ def run(first_object, second_object, third_value, fourth_struct,
             _exact_shape(string, ChainString, "string")
             if not _inline_flag(string.inline):
                 _exact(string.capacity, "string capacity", MASK64)
-        node = node.next_node
+        node = _null_to_none(node.next_node)
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
 
-    node = fourth_struct.head
+    node = _null_to_none(fourth_struct.head)
     torn_down = set()
     while node is not None:
         # Dispose may swap the link/strings, so the shape it
@@ -172,7 +181,7 @@ def run(first_object, second_object, third_value, fourth_struct,
         node.string40.dispose(trace)
         node.string20.dispose(trace)
         trace.append(("delete-node", node, 0x60))
-        node = next_node
+        node = _null_to_none(next_node)
 
     fourth_struct.head = None  # the same +0x10 slot used to start the walk
     fourth_struct.field10 = 0
@@ -184,6 +193,7 @@ def run(first_object, second_object, third_value, fourth_struct,
     produced = produce(second_object)
     trace.append(("produce", second_object))
 
+    lookup_result = _null_to_none(lookup_result)
     if lookup_result is None:
         return 0, trace
     _exact_shape(lookup_result, LookupResult, "lookup result")
