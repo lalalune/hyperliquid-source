@@ -1,0 +1,350 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+const-hex-1.14.0.crate: OK
+rmp-0.8.14.crate: OK
+rmp-serde-1.3.0.crate: OK
+warning: patch `bitflags v2.13.2 (./src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling autocfg v1.5.1 (./src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (./src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling zmij v1.0.23 (./src/node-runtime/vendor/zmij-1.0.23)
+   Compiling node115-time-producer v0.1.0 (./src/node115-time-producer)
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling anyhow v1.0.86 (./src/node115-base/vendor/anyhow-1.0.86)
+   Compiling node115-checkpoint-clock-text v0.1.0 (./src/node115-checkpoint-clock-text)
+   Compiling node115-owned-cstring v0.1.0 (./src/node115-owned-cstring)
+   Compiling node115-nonce-ring v0.1.0 (./src/node115-nonce-ring)
+   Compiling node115-rng-refill v0.1.0 (./src/node115-rng-refill)
+   Compiling node115-rng-buffer-selection v0.1.0 (./src/node115-rng-buffer-selection)
+   Compiling node115-nonce-text v0.1.0 (./src/node115-nonce-text)
+   Compiling node115-command-construction v0.1.0 (./src/node115-command-construction)
+   Compiling node115-latency-ema-projection v0.1.0 (./src/node115-latency-ema-projection)
+   Compiling chrono v0.4.38 (./src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling node115-host-ip-gates v0.1.0 (./src/node115-host-ip-gates)
+   Compiling node115-billion-remainder v0.1.0 (./src/node115-billion-remainder)
+   Compiling node115-numeric-selector v0.1.0 (./src/node115-numeric-selector)
+   Compiling node115-ready-identity v0.1.0 (./src/node115-ready-identity)
+   Compiling node115-newline-requests v0.1.0 (./src/node115-newline-requests)
+   Compiling node115-file-write-lifecycle v0.1.0 (./src/node115-file-write-lifecycle)
+   Compiling node115-scalar-reduction v0.1.0 (./src/node115-scalar-reduction)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (./src/node115-byte-prefix-step-projection)
+   Compiling node115-stable-record-insertion v0.1.0 (./src/node115-stable-record-insertion)
+   Compiling node115-cpu-quota v0.1.0 (./src/node115-cpu-quota)
+   Compiling node115-daycount-date v0.1.0 (./src/node115-daycount-date)
+   Compiling node115-elf-build-id v0.1.0 (./src/node115-elf-build-id)
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-buffer-hash32 v0.1.0 (./src/node115-buffer-hash32)
+   Compiling node115-gated-byte-consume v0.1.0 (./src/node115-gated-byte-consume)
+   Compiling node115-timespec-difference v0.1.0 (./src/node115-timespec-difference)
+   Compiling node115-two-span-projection v0.1.0 (./src/node115-two-span-projection)
+   Compiling node115-u128-binary64 v0.1.0 (./src/node115-u128-binary64)
+   Compiling node115-wide-byte-select v0.1.0 (./src/node115-wide-byte-select)
+   Compiling node115-utf8-admission v0.1.0 (./src/node115-utf8-admission)
+   Compiling node115-recursive-directory-create v0.1.0 (./src/node115-recursive-directory-create)
+   Compiling node115-tagged-count v0.1.0 (./src/node115-tagged-count)
+   Compiling node115-iso-week-date v0.1.0 (./src/node115-iso-week-date)
+   Compiling node115-f64-powi-leaf v0.1.0 (./src/node115-f64-powi-leaf)
+   Compiling node115-shortstring-intern v0.1.0 (./src/node115-shortstring-intern)
+   Compiling node115-reverse-word256 v0.1.0 (./src/node115-reverse-word256)
+   Compiling node115-three-digit-decimal v0.1.0 (./src/node115-three-digit-decimal)
+   Compiling node115-json-string-scanner v0.1.0 (./src/node115-json-string-scanner)
+   Compiling node115-bounded-offset v0.1.0 (./src/node115-bounded-offset)
+   Compiling node115-json-error-position v0.1.0 (./src/node115-json-error-position)
+   Compiling node115-base v0.1.0 (./src/node115-base)
+    Finished `release` profile [optimized] target(s) in 12.40s
+    Removing aho-corasick v1.1.5
+    Removing base64 v0.20.0
+    Removing bindgen v0.65.1
+    Removing bitflags v1.3.2
+ Downgrading bytes v1.12.2 -> v1.11.1
+    Removing cexpr v0.6.0
+    Removing clang-sys v1.9.1
+    Removing glob v0.3.4
+    Removing lazy_static v1.5.1
+    Removing lazycell v1.3.0
+    Removing libloading v0.8.9
+    Removing minimal-lexical v0.2.1
+    Removing nom v7.1.3
+    Removing peeking_take_while v0.1.2
+    Removing prettyplease v0.2.37
+    Removing regex v1.13.2
+    Removing regex-automata v0.4.19
+    Removing rocksdb v0.21.0
+    Removing rustc-hash v1.1.0
+    Removing shlex v1.3.0
+note: pass `--verbose` to see 9 unchanged dependencies behind latest
+ Downgrading ruint v1.21.1 -> v1.20.0
+note: pass `--verbose` to see 10 unchanged dependencies behind latest
+ Downgrading const-hex v1.20.0 -> v1.14.0
+note: pass `--verbose` to see 11 unchanged dependencies behind latest
+a58b06f8a91b3ed273eed45c2560f0e81351590d01b07c512614b65d708a743c  Cargo.lock
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.16
+   Compiling syn v2.0.119
+   Compiling cpufeatures v0.3.2
+   Compiling paste v1.0.15
+   Compiling cfg-if v1.0.5
+   Compiling unicode-segmentation v1.14.0
+   Compiling convert_case v0.10.0
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling bytes v1.11.1
+   Compiling foldhash v0.2.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling unicode-xid v0.2.6
+   Compiling shlex v2.0.1
+   Compiling siphasher v1.0.5
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling phf_shared v0.13.1
+   Compiling cc v1.14.0
+   Compiling derive_more-impl v2.1.1
+   Compiling hashbrown v0.17.2
+   Compiling alloy-rlp v0.3.17
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling cpufeatures v0.2.17
+   Compiling equivalent v1.0.3
+   Compiling fastrand v2.5.0
+   Compiling radium v0.7.0
+   Compiling libc v0.2.191
+   Compiling ruint-macro v1.2.1
+   Compiling ruint v1.20.0
+   Compiling phf_generator v0.13.1
+   Compiling indexmap v2.15.0
+   Compiling const-hex v1.14.0
+   Compiling sha3 v0.11.0
+   Compiling derive_more v2.1.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling itoa v1.0.19
+   Compiling tap v1.0.1
+   Compiling wyz v0.5.1
+   Compiling alloy-primitives v1.7.3
+   Compiling phf_macros v0.13.1
+   Compiling funty v2.0.0
+   Compiling once_cell v1.21.4
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling revm-primitives v41.0.0
+   Compiling bitvec v1.1.1
+   Compiling phf v0.13.1
+   Compiling revm-bytecode v41.0.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 1m 53s
+ Downgrading itoa v1.0.19 -> v1.0.11
+note: pass `--verbose` to see 4 unchanged dependencies behind latest
+54d96dde1faeccc8cf78404a5c9ccda199121a8d5c6baf447c64027ce709fb27  Cargo.lock
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling ruint v1.21.1
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.154
+   Compiling serde_derive v1.0.230
+   Compiling itoa v1.0.11
+   Compiling memchr v2.8.4
+   Compiling node115-reward-entry v0.1.0 (./work/plan/json)
+    Finished `release` profile [optimized] target(s) in 13.13s
+Compile slot
+
+running 2 tests
+test slot_tests::layout ... ok
+test slot_tests::output ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Compile account
+
+running 3 tests
+test account_tests::account_layout ... ok
+test account_tests::all_field_subsets ... ok
+test account_tests::one_bit_from_empty ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Compile compact-only
+bitvec-1.1.1 ddcec3d12c579d40898fe0a9a358a803c23e9c52ca3c425707f81c9436211837
+revm-primitives-41.0.0 66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452
+revm-bytecode-41.0.0 e33493cf6d996e9242db4f2002caef48ec9aa8c4f3fff3b18aed10ef3942eec7
+Compile decode
+
+running 3 tests
+test tests::delegation_bounds ... ok
+test tests::original_and_padding ... ok
+test tests::visitor_inputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test immediate_tails ... ok
+test jump_bits_across_byte_boundaries ... ok
+test push_immediates_and_truncation ... ok
+test reserved_and_unallocated_empty_vectors ... ok
+test zero_and_stop ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Compile single
+Compile default
+Compile both

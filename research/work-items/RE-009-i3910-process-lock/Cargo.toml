@@ -1,0 +1,51 @@
+[workspace]
+
+[package]
+name = "storage-registration-link"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "storage-registration-link"
+path = "probe.rs"
+
+[features]
+node = ["node115-base/tokio-supervision"]
+jemalloc = ["dep:tikv-jemallocator"]
+
+[dependencies]
+node115-base = { path = "../../../src/node115-base" }
+node115-db = { path = "../../../src/node115-db", features = ["shared-arguments"] }
+tikv-jemallocator = { version = "=0.6.0", optional = true }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+futures-core = { path = "../../../src/net-utils/vendor/futures-core-0.3.34" }
+futures-task = { path = "../../../src/net-utils/vendor/futures-task-0.3.34" }
+futures-util = { path = "../../../src/net-utils/vendor/futures-util-0.3.31" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../src/net-utils/vendor/lock_api-0.4.14" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+once_cell = { path = "../../../src/node115-db/vendor/once_cell-1.21.4" }
+parking_lot = { path = "../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+pin-utils = { path = "../../../src/net-utils/vendor/pin-utils-0.1.1" }
+rustc-hash = { path = "../../../src/node115-base/vendor/rustc-hash-2.1.1" }
+scopeguard = { path = "../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../src/net-utils/vendor/smallvec-1.16.6" }
+tokio = { path = "../../../src/net-utils/vendor/tokio-1.53.1" }
+tracing = { path = "../../../src/node115-base/vendor/tracing-0.1.41" }
+tracing-core = { path = "../../../src/node115-db/vendor/tracing-core-0.1.36" }
+cc = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+shlex = { path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

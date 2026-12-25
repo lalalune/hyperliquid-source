@@ -1,0 +1,106 @@
+Linux x86-64, Boat 05, Python 3.12.3, GNU ld 2.42, GNU patch 2.7.6
+$ nice -n 18 taskset -c 14 bash "$p/build.sh" "$d/build"
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+patching file research/work-items/RE-009-node115-db-shard-guards/Cargo.lock
+patching file research/work-items/RE-009-node115-checkpoint-home-display/Cargo.lock
+patching file research/work-items/RE-009-node115-archive-index/Cargo.lock
+patching file research/work-items/RE-009-node115-current-evm-snapshot/Cargo.lock
+patching file research/work-items/RE-009-node115-current-evm-snapshot/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 1m 04s
+guards objects: 74
+    Finished `release` profile [optimized] target(s) in 3.82s
+display objects: 59
+    Finished `release` profile [optimized] target(s) in 56.89s
+tracker objects: 42
+    Finished `release` profile [optimized] target(s) in 27.30s
+archive objects: 146
+    Finished `release` profile [optimized] target(s) in 1m 18s
+original objects: 249
+    Finished `release` profile [optimized] target(s) in 16.49s
+joined objects: 256
+Cargo warning-line counts, including library dependency warnings
+guards 8 display 6 tracker 3 archive 309 original 306 joined 337
+$ nice -n 18 taskset -c 14 python3 -B "$p/review.py" "$d/build/objects" "$d/export"
+21e071d6898e95cbb177018c29aaaad6eca9f3501caef7c0e0b453dd21f2863d compiler.json
+bbaa58420f6a7ae34f8b745d2cc12d846054ed0461590a4acb3e01de8ee90970 control-compiler.json
+51a425b9b69fdd724afe8708aa421a879934f75d3629a4894f7e0fa0f6700f57 cells.json
+10 windows, 3329 B, 100 fields: 38 code, 16 data, 0 table, 40 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 9 windows, 2256 B
+e17faa9b4ab310f710266baab6d744c1274fbaf026ae830f3338a358dc4e8a6e records.json
+1 windows, 1073 B, 25 fields: 7 code, 7 data, 0 table, 5 symbol, 1 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+aedb8f29fb626482076320f004874a29aedd13a6ae3332cf03e579c18136b426 control-records.json
+Local Python 3.12.14, Capstone 5.0.7, Rust 1.95.0 Linux sysroot
+$ python3 -B "$p/stage.py" "$d/layout"
+$ (cd "$d/layout" && shasum -a 256 -c "$p/staged.sha256")
+./expecting.rs: OK
+./expecting_wave3.rs: OK
+./research/work-items/RE-009-i3910-a-tracker-name/Cargo.lock: OK
+./research/work-items/RE-009-i3910-a-tracker-name/Cargo.toml: OK
+./research/work-items/RE-009-i3910-a-tracker-name/lib.rs: OK
+./research/work-items/RE-009-i3910-a-tracker-name/probe.rs: OK
+./research/work-items/RE-009-i3910-marker-reference/base/Cargo.toml: OK
+./research/work-items/RE-009-i3910-marker-reference/base/src/fu.rs: OK
+./research/work-items/RE-009-i3910-marker-reference/base/src/lib.rs: OK
+./research/work-items/RE-009-i3910-marker-reference/db/src/db_hub.rs: OK
+./research/work-items/RE-009-i3910-marker-reference/db/src/rocks_db.rs: OK
+./research/work-items/RE-009-i3910-marker-reference/predicates/Cargo.toml: OK
+./research/work-items/RE-009-i3910-marker-reference/predicates/src/lib.rs: OK
+./research/work-items/RE-009-node115-archive-index/Cargo.lock: OK
+./research/work-items/RE-009-node115-archive-index/Cargo.toml: OK
+./research/work-items/RE-009-node115-archive-index/probe.rs: OK
+./research/work-items/RE-009-node115-archive-index/projection.rs: OK
+./research/work-items/RE-009-node115-checkpoint-home-display/Cargo.lock: OK
+./research/work-items/RE-009-node115-checkpoint-home-display/Cargo.toml: OK
+./research/work-items/RE-009-node115-checkpoint-home-display/probe.rs: OK
+./research/work-items/RE-009-node115-current-evm-snapshot/Cargo.lock: OK
+./research/work-items/RE-009-node115-current-evm-snapshot/Cargo.toml: OK
+./research/work-items/RE-009-node115-current-evm-snapshot/main.rs: OK
+./research/work-items/RE-009-node115-current-evm-snapshot/probe.rs: OK
+./research/work-items/RE-009-node115-current-evm-snapshot/snapshot.rs: OK
+./research/work-items/RE-009-node115-db-shard-guards/Cargo.lock: OK
+./research/work-items/RE-009-node115-db-shard-guards/Cargo.toml: OK
+./research/work-items/RE-009-node115-db-shard-guards/home.rs: OK
+./research/work-items/RE-009-node115-db-shard-guards/roots.rs: OK
+./research/work-items/original/Cargo.lock: OK
+./research/work-items/original/Cargo.toml: OK
+./research/work-items/original/main.rs: OK
+./research/work-items/original/probe.rs: OK
+./research/work-items/original/snapshot.rs: OK
+./src/node115-db/rocksdb-checkpoint/Cargo.toml: OK
+$ python3 -B "$p/review.py" "$d/local-objects" "$d/local-export"
+21e071d6898e95cbb177018c29aaaad6eca9f3501caef7c0e0b453dd21f2863d compiler.json
+bbaa58420f6a7ae34f8b745d2cc12d846054ed0461590a4acb3e01de8ee90970 control-compiler.json
+51a425b9b69fdd724afe8708aa421a879934f75d3629a4894f7e0fa0f6700f57 cells.json
+10 windows, 3329 B, 100 fields: 38 code, 16 data, 0 table, 40 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 9 windows, 2256 B
+e17faa9b4ab310f710266baab6d744c1274fbaf026ae830f3338a358dc4e8a6e records.json
+1 windows, 1073 B, 25 fields: 7 code, 7 data, 0 table, 5 symbol, 1 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+aedb8f29fb626482076320f004874a29aedd13a6ae3332cf03e579c18136b426 control-records.json
+$ python3 -B "$p/check.py"
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Compiler inputs agree with ten prior unplaced candidates including all RELA triples
+Both joint erasures agree for 100 fields in ten roots
+Decoded 762 instructions. All compiler fields and widths recovered.
+0x14ceaa0 raw 27 outside 27 of 27 fields 0 unwind equal
+0x14ceac0 raw 19 outside 19 of 19 fields 0 unwind equal
+0x1696b90 raw 332 outside 331 of 403 fields 18 unwind equal
+0x232e7d0 raw 485 outside 485 of 537 fields 13 unwind equal
+0x27731f0 raw 21 outside 21 of 25 fields 1 unwind equal
+0x38c2e00 raw 974 outside 973 of 1073 fields 25 unwind equal
+0x3c29090 raw 346 outside 344 of 384 fields 10 unwind equal
+0x3c29210 raw 297 outside 295 of 351 fields 14 unwind equal
+0x3c29370 raw 276 outside 272 of 312 fields 10 unwind equal
+0x59ff960 raw 168 outside 162 of 198 fields 9 unwind equal
+Full equality rejected 3329 byte flips and 20 length changes
+Final 10 windows, 3329 B, 100 fields: 38 code, 16 data, 0 table, 40 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 9 windows, 2256 B
+Original 1 windows, 1073 B, 25 fields: 7 code, 7 data, 0 table, 5 symbol, 1 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x1692ca0 raw 692 outside 685 of 841 fields 39 unwind equal
+0x1692ff0 raw 482 outside 476 of 560 fields 21 unwind equal
+BUILD_MODE initial 32 bytes agree. Unresolved callback sizes 46 and 47 versus 2364.
+verify.check rejected both wrapper promotions and 296 mutations {'destination': 100, 'removed': 100, 'data': 12, 'code': 38, 'symbol': 40, 'location': 3, 'cell': 3}
+PASS

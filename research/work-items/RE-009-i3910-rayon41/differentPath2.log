@@ -1,0 +1,49 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+b8a045878466c40fde8df227a2304d5f93788fcf79383e4f262ba1f114ebe896 Cargo.lock
+9ec8737514541728ad14ff8a9d69ab54707e9222f629f9ebac2107c2a876539c Cargo.toml
+9f03fad07a874a18803d23d7f0b7782fbd3e106be5b6b6982f2dd10c52674c7b local/rayon-1.10.0/src/iter/plumbing/mod.rs
+9745a26fb40473f06ff0d1a14d06b86801e3bd82f9db8d659b931fa3b5db21eb local/rayon-core-1.12.1/src/registry.rs
+145978321ca73ce613a11a51e36c09ac0f932ff69f286c7bfdcb3fb59eb11145 local/rayon-core-1.12.1/src/join/mod.rs
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rayon-core v1.12.1 (WORK/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-core-1.12.1)
+   Compiling libc v0.2.191
+   Compiling crossbeam-deque v0.8.5
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rayon v1.10.0 (WORK/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-1.10.0)
+   Compiling hashbrown v0.15.2
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.7.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling user-state v0.1.0 (WORK/research/work-items/RE-002-node115-rayon-user-rows/harness/user-state)
+   Compiling rayon_user_rows v0.1.0 (WORK/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 10.68s
+captured 2 whole ThinLTO objects

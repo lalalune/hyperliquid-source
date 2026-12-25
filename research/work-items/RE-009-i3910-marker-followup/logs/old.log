@@ -1,0 +1,128 @@
+Fri Dec 25 09:30:31 AM UTC 2026
+bash research/work-items/RE-009-i3910-marker-reference/build.sh work/old natural
+mode=natural
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 NumPy 2.3.5 Capstone 5.0.7
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+2eca4c72cc260aaf6bc4cfc8831b81b25be756f6d1d68a8d471e7cfe6e5e923b  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+10ec1e8cc5444db00c35f4e6d41de7b21e0899ee56113b395a14a5a9e044ec77  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+    Finished `release` profile [optimized] target(s) in 2m 25s
+65967494b3e7cc9cbf8652696cb53e5dbe09e5fe4723f8f007ecefd6379d936f  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+675380887c47e78c37f86c05fe17c16aecd2012c3a20a575385ff02838f1420d  work/old/natural/cargo.log
+python3 -B research/work-items/RE-009-i3910-marker-reference/check.py --folder work/old/results --binary work/old/target/release/marker-reference --capture natural
+natural 65967494b3e7cc9cbf8652696cb53e5dbe09e5fe4723f8f007ecefd6379d936f 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+/dev/vda1       294G  275G  7.1G  98% /home
+Fri Dec 25 09:33:09 AM UTC 2026
+bash research/work-items/RE-009-i3910-marker-reference/build.sh work/old untracked
+mode=untracked
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 NumPy 2.3.5 Capstone 5.0.7
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+2eca4c72cc260aaf6bc4cfc8831b81b25be756f6d1d68a8d471e7cfe6e5e923b  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+10ec1e8cc5444db00c35f4e6d41de7b21e0899ee56113b395a14a5a9e044ec77  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+    Finished `release` profile [optimized] target(s) in 2m 16s
+0636100fa9f0fe20f7f9dd089ed58c68b55a9232f6cb7e9bcf0ae023e1e9de9b  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+b31bf1b734a5ff17a899a135156db540f2034bddf3feb6e68a4a2314e12f3113  work/old/untracked/cargo.log
+python3 -B research/work-items/RE-009-i3910-marker-reference/check.py --folder work/old/results --binary work/old/target/release/marker-reference --capture untracked
+untracked 0636100fa9f0fe20f7f9dd089ed58c68b55a9232f6cb7e9bcf0ae023e1e9de9b 204 linked post-ThinLTO objects
+2 windows, 824 B, 32 fields: 13 code, 5 data, 0 table, 9 symbol, 1 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 1 windows, 264 B
+/dev/vda1       294G  275G  6.2G  98% /home
+Fri Dec 25 09:35:28 AM UTC 2026
+bash research/work-items/RE-009-i3910-marker-reference/build.sh work/old calibrated
+mode=calibrated
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 NumPy 2.3.5 Capstone 5.0.7
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+Position control only: db/src/db_hub.rs 62:41, 66:14, 68:14; base/src/fu.rs 256:23
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+1267a3d6b98551bca17247a9d82c72c5dd0bc0005c540d33010d17e782d4c45c  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+3b23aa4373b20177d4e8c143474f58e6499c2f01e67a01f1b87c51fa0f9c28cd  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+    Finished `release` profile [optimized] target(s) in 2m 01s
+d5df1bfa7ec54705dece7250e6203a0a8f73932b320f51b54e2ec03b4c3213b1  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+3e464146afb26c50c77e120fe852cdc83cabf3eb6e02755e692c48f5f1faafa2  work/old/calibrated/cargo.log
+python3 -B research/work-items/RE-009-i3910-marker-reference/check.py --folder work/old/results --binary work/old/target/release/marker-reference --capture calibrated
+calibrated d5df1bfa7ec54705dece7250e6203a0a8f73932b320f51b54e2ec03b4c3213b1 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 7 location, 6 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 392 B
+/dev/vda1       294G  276G  6.0G  98% /home
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 4 windows, 1793 B, 77 fields: 15 code, 11 data, 0 table, 16 symbol, 2 location, 6 cell, 3 position, 0 callees, 24 other; every reference equal in 0 windows, 0 B
+Native probe 4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+Root        bytes  object  linked  placed  fields  accepted  FDE/CIE/LSDA
+0x1692ca0 841 692 694 841 39 32 equal
+0x1692ff0 560 482 482 560 21 18 equal
+0x1696b10 128 107 107 128 6 5 equal
+0x1698c00 264 220 229 264 11 11 equal
+Placement rules {'unique': 52, 'restore path pair': 1, 'root assignment': 2, 'Once sibling': 10, 'marker users': 2, 'directory diagnostic': 1, 'adjacent text': 2, 'adjacent vtable': 2, 'location order': 3, 'receipt copy': 2}
+Startup cell 46 byte initializer vs 2364 bytes in #115
+Natural positions 66/77 accepted. No caller bytes added to the registry.
+Outside 0x16941f3 e8a8720000 -> 0x169b4a0
+Outside 0x1694298 e883dbffff -> 0x1691e20
+Outside 0x1694324 ff1566dde404 via 0x64e2090 -> 0x1698e30
+Outside 0x169707f ff155bb0e404 via 0x64e20e0 -> 0x5d341d0 rocksdb_checkpoint_object_create
+Outside 0x1696f11 ff15b9b1e404 via 0x64e20d0 -> 0x5d342b0 rocksdb_checkpoint_create
+Earlier fixture rejected the 115-byte helper at +0x46 and +0x5c outside all eight fields
+Untracked control lost two 7-byte LEAs and the parent's shard callee
+Position-informed control changed exactly 5 locations, 71/77 accepted
+Rejected 8 code edits, 12 unwind edits and all 154 shifted target and linked fields
+Rejected alternative 0x1436050 at 0x1692ca0+0x11c
+Rejected alternative 0x25d3e50 at 0x1692ff0+0x1c

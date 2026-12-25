@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-storage-revm-analyze-legacy-5bde030",
+      "label": "revm-bytecode 41.0.0 analyze_legacy reached from the Storage contract decoder (bitvec 1.1.1 with explicit capacity guard)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 96329776,
+      "end": 96331122,
+      "target_body_sha256": "fea7a7cea0f4cec232b740c0d3305c67f7c382d937f753cd07d57669e4815a5b",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-journal-legacy/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1346,
+        "body_sha256": "fea7a7cea0f4cec232b740c0d3305c67f7c382d937f753cd07d57669e4815a5b"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO dependency rebuild with an adapted bitvec Drop and 36 independently placed compiler relocations",
+      "boundary_basis": "Complete .text FDE, matching CIE and LSDA, two incoming calls through one R_X86_64_RELATIVE slot, full rustc function extent",
+      "evidence": "research/work-items/RE-009-i3910-journal-legacy/comparison.json"
+    }
+  ]
+}

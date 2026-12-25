@@ -228,14 +228,14 @@ fn exchange_and_rpc_shards_persist_repair_and_roll_back_natively() {
         k
     };
     assert!(engine.persistent_exchange_storage_get(&block1_key).is_some());
-    assert!(engine.persistent_rpc_storage_get(&eb_key).is_some());
-    assert_eq!(
-        engine.persistent_rpc_storage_get(&en_key),
-        Some(1u64.to_be_bytes().to_vec())
-    );
-    let mut expected_et = Vec::with_capacity(16);
-    expected_et.extend_from_slice(&1u64.to_be_bytes());
-    expected_et.extend_from_slice(&0u64.to_be_bytes());
+    let payload = engine.persistent_rpc_storage_get(&eb_key).unwrap();
+    let row = node115_archive_block::checked::CheckedArchiveRow::decode(&payload).unwrap();
+    let node115_archive_block::EvmBlockWire::Reth115(checked) = row.block;
+    assert_eq!(checked.hash().0, block1.hash);
+    assert_eq!(checked.body().transactions.len(), block1.transactions.len());
+    assert_eq!(row.receipts.len(), block1.receipts.len());
+    assert_eq!(engine.persistent_rpc_storage_get(&en_key), Some(vec![1]));
+    let expected_et = vec![0x92, 1, 0];
     assert_eq!(
         engine.persistent_rpc_storage_get(&et_key),
         Some(expected_et.clone())
@@ -261,6 +261,9 @@ fn exchange_and_rpc_shards_persist_repair_and_roll_back_natively() {
         let mut rpc = NativeShardKvStore::open(&dir.0, RocksDbShard::Rpc).unwrap();
         rpc.write_batch(&[
             put(&eb_key, b"corrupt-block"),
+            // A previous reconstruction wrote fixed-width index values.
+            put(&en_key, &1u64.to_be_bytes()),
+            put(&et_key, &[1u64.to_be_bytes(), 0u64.to_be_bytes()].concat()),
             put(b"Eb-rogue", b"stale"),
         ])
         .unwrap();
@@ -277,6 +280,7 @@ fn exchange_and_rpc_shards_persist_repair_and_roll_back_natively() {
         engine.persistent_rpc_storage_get(&eb_key),
         Some(saved_eb.clone())
     );
+    assert_eq!(engine.persistent_rpc_storage_get(&en_key), Some(vec![1]));
     assert_eq!(engine.persistent_rpc_storage_get(&et_key), Some(expected_et));
     assert_eq!(engine.persistent_rpc_storage_get(b"Eb-rogue"), None);
 

@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+pyelftools 0.33
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --crate-type=rlib --crate-name=jem_shim jem_shim.rs -o libjem_shim.rlib
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --crate-type=bin --crate-name=node168_pair --emit=obj --extern jem_shim=libjem_shim.rlib -o unlinked.o probe.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --crate-type=rlib --crate-name=jem_shim jem_shim.rs -o libjem_shim.rlib
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 --crate-type=bin --crate-name=node168_pair --emit=obj --extern jem_shim=libjem_shim.rlib -o unlinked.o probe.rs
+two equal ET_REL objects 8080 4dffb1cf9243d176b6136e5a1a6d458681002d515491a8e65530792c0b844512
+record 297 bytes 9 RELA 4f058d6c7be8b006f78dc6ceb011ed67f4df1e879f9cdd8901fd966ab3ccbaa9
+vector 119 bytes 4 RELA 75a93f1ab0f86d724445b34305607d7f4783f922ddb6ad24f872d2510d30cffc
+slice 103 bytes 4 RELA 396b13b2b4fc79817e7d39226de339c7f2f0bcbfbdc58d1ca61f76c69e0b122c
+compiler.json 23136e2bedd6d252edf350f4914981626a7db88521285bb88f4c52dd995c22c8

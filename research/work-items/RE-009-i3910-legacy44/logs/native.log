@@ -1,0 +1,120 @@
+6a3595c27bcad6bac0afb12716aae1453d65eedf578bce43b4c7ab1870ed9673  native.sh
+168482dfe129c8d93deff97974fbbc376a91675e59d932b67bb95afc6477634d  fixtures.py
+3e969149c9c9d47099017f2463f7214952eede0d72c12bcb00ffcd003736fea5  reference.cc
+6c7b46d96411fd9f2697d2e5cb27a0d09863a5a5b2f30657356d23ee1a2db74f  blocks.cc
+1143b5d5e2c1988b146d6fd509bda6812f9ba713c36d71978ba4fa5428d55f45  ffi.rs
+162b9eac9b088a668421374e258373051dfaf4426ba001e09b6a95352498bb01  cases.txt
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU ar (GNU Binutils for Ubuntu) 2.42
+aa034e46fb4b9ac6083d5d74c920e11f107b0a3a17a9e28532ad585e47c5524e  build.rs
+4fab9cf39160cd15fbd9fbc2fd637ee300002fa70e307f85e8a7e45c1e057906  zstd/lib/zstd.h
+78ea73622a5fee550ac7ffcafa32408122728a9be2c94cab35093a5558ce8e16  zstd/lib/decompress/zstd_decompress.c
+38bf812283d61f4cd1f6aea30f84b43317418257c4e6fc198b09b436bd484397  zstd/lib/decompress/zstd_ddict.c
+f7fdc32c64dfb0246e34bc82419ab3de4b570e529fd0c0eb5d7957fe85e41f2c  zstd/lib/decompress/zstd_decompress_block.c
+f49eb8023a90d3de925373bd9ee0d36ed46b26c529840b64220397446cd73795  zstd/lib/common/zstd_common.c
+90ecc3816d28da0e0537c610fe99209fb9603b1ecdb764bd1228a5226f5c7484  zstd/lib/legacy/zstd_legacy.h
+0d8f5a6157ff2460f72c9b77e32e045ed1738f12fc5d60833e528d303fe8b40c  libzstd.a
+1126 ZSTD_decodeFrameHeader.bin
+ 381 ZSTD_decompressBegin_usingDict.bin
+1524 ZSTD_decompressBlock_internal.bin
+4124 ZSTD_decompressMultiFrame.bin
+  24 ZSTD_decompress_usingDict.bin
+ 774 ZSTD_getFrameHeader_advanced.bin
+  14 ZSTD_isError.bin
+  10 ZSTD_versionNumber.bin
+7977 total
+17d167f6b22cc78f31bfc885350ff4dcad4c9ca59116e7f0748585d0ed18effd  ZSTD_decodeFrameHeader.bin
+e4f50cd5e07572a7251c0bee3f587330ae16f5312515d3cac065f03266e558d4  ZSTD_decompressBegin_usingDict.bin
+b17e1365ad2c45bdf5227d90cfd0a2e094ccf60defcabfa99c2a9433329367b4  ZSTD_decompressBlock_internal.bin
+94b64d4b40f6b5447d7d109ea5037133887262eabd81a6558d7926fc84cec32a  ZSTD_decompressMultiFrame.bin
+a0664e0a57917ba1724b036c0211ed29d080ddeee9dc04e76c1693508d19bdbf  ZSTD_decompress_usingDict.bin
+b7e8873972ab1b3dae324a85627b1242dfe6b214a1ab48e234a875ea77ca0206  ZSTD_getFrameHeader_advanced.bin
+8d9184c536b4c8562517d43c9ed7a8fd7c7e63a5cd0257753fae388b4361655d  ZSTD_isError.bin
+d462d4450984df585ed9f77e56658295f0ab03f9888441dd5b3b9fe1739af1ff  ZSTD_versionNumber.bin
+90ecc3816d28da0e0537c610fe99209fb9603b1ecdb764bd1228a5226f5c7484  zstd/lib/legacy/zstd_legacy.h
+cf06dc169b4087a6b5eeac0f78f0b3e7ce142ee5fe6b9572eabe6bb27241d75b  zstd/lib/legacy/zstd_v01.c
+51e06e92b87abe35f617d9e65c6f26b4b1b50485cda6bf34f5b23bb6e1727b13  zstd/lib/legacy/zstd_v01.h
+a210db6da6aaab0e80211389017cf8c48c1bedcbae2d735a020602898f00ee1e  zstd/lib/legacy/zstd_v02.c
+341dd36148b7080eae742bb21196740482c4d94a97024f47ad1e7c0f2bb20e6b  zstd/lib/legacy/zstd_v02.h
+22639c68b9d388f59f72f51dc70cef550978a7d5f914edda7b6485b3d7cb97d0  zstd/lib/legacy/zstd_v03.c
+e9d7ccc971055129a14e3b81f0e9494a638e3d9c0b4b36413252d6b3adc90cf2  zstd/lib/legacy/zstd_v03.h
+a80d9591ff3fc387a05e8e075713af9ad34596dc5c8681666346a716013a6e14  zstd/lib/legacy/zstd_v04.c
+c8c31b9db45c1b559688738f280331a5f3bce5b275cf4c71e8a41282f406134e  zstd/lib/legacy/zstd_v04.h
+bf49d25a3fa0a8d0274408b42889ac4cb553e5b84a139622db2c72aae14297d9  zstd/lib/legacy/zstd_v05.c
+6fb3be7f31544cee69cfb421d5bc6e34e72f4e2612b38cb38d47032a8531acdf  zstd/lib/legacy/zstd_v05.h
+351ed7aaf46e006dd5ee495066b60b4b1ce7aa0d89676412d60c0f06d706aa7a  zstd/lib/legacy/zstd_v06.c
+138728fdc9de7ebd5c7ffdf471b8b324cafa8e0ab638c6f4d9c048296cfe23ab  zstd/lib/legacy/zstd_v06.h
+20550b1b9253710f385618fa95373cef565c58517d3c3407289c21047f65dc9e  zstd/lib/legacy/zstd_v07.c
+b682d3dffc64564fdf6f19d67baece362a1b7075c0140a80ce54e17f79961b49  zstd/lib/legacy/zstd_v07.h
+ca09a08cf57d8422c0fd0722328844cf3a8ece039bed7acc74788cffe5513bab  zstd/lib/compress/zstd_compress.c
+a272361117eddbfe198f11e36228278ce46ff742251e85ace167e6a37c8407dc  obj/zstd_v01.c.o
+9e574e892f4f888a6be4a2a1300d6355cb48efba18ca9cb3d25db59892768bf0  obj/zstd_v02.c.o
+7f19c99104c8c6633618caf091987eab6b626fa0173dd335b8780a4e8daf1dfe  obj/zstd_v03.c.o
+205be1545745b2704698ccb8aef3adb238761bf3507db2b8c74570678da788ab  obj/zstd_v04.c.o
+111a2f8fd235dc5369d8abd3f2d7ecd2cabd1728df3d73131151d6580fae911a  obj/zstd_v05.c.o
+bb5b4849a1083c2183e81e2f705ddc7e30dc4ffebe3741f62f885068bb71d44b  obj/zstd_v06.c.o
+caf974d751a69641eb5652589ed29036d11f311cfa7934dac2a400bf3b22f13b  obj/zstd_v07.c.o
+6691ea30b78fb0fcdb5cd552d323b7bb28aa5914ccdb7d220bfdeb874021968b  obj/zstd_compress.c.o
+1b683201fafe509dfacb58b95e4bfc54c46b89e4f49d93f94a73c5ff25ff8dbb  obj/zstd_decompress.c.o
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+75a8156255106354cd3c4e9bdefa7c9bb4cd94627d1ddb8fa1f7768b096a4e25  libz.a
+311e9e4f44d6330807f9f90eab57c59e15c842e57c2aab29f17618b579f7c293  libbz2.a
+cfb74a3871df74ab98f28d86f901ca6297b17173ecbf9ee96c0758b7f97f50f1  liblz4.a
+e13021f285d0aef118e92a4c0782075915b62c69f1923f3a7b2dd54d412a53a7  libzstd.a
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+rustc 1.95.0 (59807616e 2026-04-14)
+7fc81dcdeee0a31a828cdefeab48d4acda96d80169a555caf4ba4ac663b70f84  inputs.txt
+zstd 10506
+Dict writer src=4096 magic=28b52ffd bytes=18
+CDict writer src=4096 magic=28b52ffd bytes=18
+static v1 compressed code=64
+static v1 partial-frame code=72
+static v2 compressed code=64
+static v2 partial-frame code=72
+static v3 compressed code=64
+static v3 partial-frame code=72
+static v4 compressed code=64
+static v4 partial-frame code=72
+static v5 compressed code=64
+static v5 partial-frame code=72
+static v6 compressed code=64
+static v6 partial-frame code=72
+size v6 fcs=23 inner=24 outer-code=20
+size v6 fcs=25 inner=24 outer-code=20
+static v7 compressed code=64
+static v7 partial-frame code=72
+size v7 fcs=23 inner=24 outer-code=20
+size v7 fcs=25 inner=24 outer-code=20
+direct legacy comparisons 238 size mismatches 4
+synthetic cases 314
+162b9eac9b088a668421374e258373051dfaf4426ba001e09b6a95352498bb01  10506.txt
+26e7f4d2e6567ffbee391b6df8574a0f37919f3d52f6bdbe6c1d02988974e7c6  10506-blocks.log
+PASS RocksDB 10506 legacy=2304 modern=24 errors-skipped=122
+zstd 10600
+Dict writer src=4096 magic=28b52ffd bytes=18
+CDict writer src=4096 magic=28b52ffd bytes=18
+static v1 compressed code=64
+static v1 partial-frame code=72
+static v2 compressed code=64
+static v2 partial-frame code=72
+static v3 compressed code=64
+static v3 partial-frame code=72
+static v4 compressed code=64
+static v4 partial-frame code=72
+static v5 compressed code=64
+static v5 partial-frame code=72
+static v6 compressed code=64
+static v6 partial-frame code=72
+size v6 fcs=23 inner=24 outer-code=20
+size v6 fcs=25 inner=24 outer-code=20
+static v7 compressed code=64
+static v7 partial-frame code=72
+size v7 fcs=23 inner=24 outer-code=20
+size v7 fcs=25 inner=24 outer-code=20
+direct legacy comparisons 238 size mismatches 4
+synthetic cases 314
+162b9eac9b088a668421374e258373051dfaf4426ba001e09b6a95352498bb01  10600.txt
+9b2aceaa478fcc06e129c21301ef8531c6e91da836124f49c4abba95d207438c  10600-blocks.log
+PASS RocksDB 10600 legacy=2304 modern=24 errors-skipped=122
+PASS Rust FFI zstd-sys 10600 accepted=192 rejected=122

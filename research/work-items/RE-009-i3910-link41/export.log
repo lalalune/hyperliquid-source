@@ -1,0 +1,37 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+EXPORT compiler.json 49421824a917af18d0124a1ef8c40a75cf0550cfb4f828af572b652845bae06a
+PASS 14 whole bodies withheld 0x0 71b22372580363849b1ec3d575a3e7fc21ea6fc64a56c48bbe70ec8c5bfbfdc6 a61c43734db9360e0d7cc4db906914f46798d482bd787a3675248c03d7c34bc5
+PASS 14 whole bodies withheld 0xcc 71b22372580363849b1ec3d575a3e7fc21ea6fc64a56c48bbe70ec8c5bfbfdc6 a61c43734db9360e0d7cc4db906914f46798d482bd787a3675248c03d7c34bc5
+REJECT wrong integer alias - usize and u64 GOT alias
+REJECT wrong shared stdout object - symbol transfer has 2 candidates
+REJECT wrong slice Location - guard matches libstd
+REJECT conflicting header writer - external agreement has 2 candidates
+REJECT wrong search helper - same pattern unit
+REJECT wrong Debug table - Debug table layout
+REJECT wrong vector mask - ASCII vector
+REJECT conflicting grow - external agreement has 2 candidates
+REJECT missing visitor control - visitor pair controls
+REJECT wrong iterator unwind - external agreement has 2 candidates
+REJECT broken map metadata - contiguous map and sequence metadata
+REJECT missing borrowed specialization - borrowed length writer has 0 candidates
+EXPORT first-prediction.json 71b22372580363849b1ec3d575a3e7fc21ea6fc64a56c48bbe70ec8c5bfbfdc6
+EXPORT prediction.json a61c43734db9360e0d7cc4db906914f46798d482bd787a3675248c03d7c34bc5
+PASS 0x1426dc0 foundation 446 => 470 equal 12 fields 15 alternatives rejected c0bcb2b6ef76aa7c1d7185727cee62be96891f16ec885b5a9a53142373c1f3ff
+PASS 0x21def40 foundation 136 => 158 equal 9 fields 40 alternatives rejected adf9aa25b14f2f894899531c65c9ae44de9d6d18b5f178cefd59138401d7ea48
+PASS 0x2823920 foundation 188 => 204 equal 9 fields 16 alternatives rejected c325c857ce47a0cbd48e59eaaceb2df214dc7d2f6052ab268cefba1ab3cfda64
+RETAIN first owned-writer disagreement 0x4199e30 [45, 46]
+PASS 0x4199e30 foundation 323 => 332 equal 4 fields 77 alternatives rejected 1ad79a02b2b64f52a5adaf6abf0831279bc038ca3f799c12c4e52ec95ad31293
+PASS 0x44e5db0 foundation 389 => 397 equal 9 fields 60 alternatives rejected 62d3dfefa278702edcc4e61e204fe0503ac445e946f539147d80119c932f8f71
+PASS 0x1531e30 foundation 1152 => 1186 equal 12 fields 18 alternatives rejected 821ebd827f11b805a276b21285b123a4e9bb7898f5d12caab998f6c0207de4e2
+PASS 0x159fca0 foundation 309 => 321 equal 3 fields 59 alternatives rejected ac11f05bed149a170fada78c896cfb163aa669eacdd14aa19f2e3b4132e66574
+PASS 0x241ec10 foundation 266 => 296 equal 8 fields 3 alternatives rejected f604e1c5a3c8b335500b6aabbe365a4db55c5e78a5a8e0136cebcb1d64113175
+PASS 0x270b640 foundation 80 => 102 equal 6 fields 82 alternatives rejected 5d213f1698f39896654ce4f57bc31ed76b42455f1030762a7dc31de8a85fff0a
+PASS 0x27151c0 foundation 120 => 140 equal 5 fields 81 alternatives rejected b406401392d81b7782a364deec3e274528a79f2eaa2c06adf068bc5df623cb64
+PASS 0x2722750 foundation 80 => 102 equal 6 fields 82 alternatives rejected 5bb615ac71c33ab5205b0c6569d8cedc767cf9d3101416b4ba2e93373c602341
+PASS 0x5c9b830 foundation 159 => 205 equal 14 fields 4 alternatives rejected 194a78f867c4de1e3d4d9ad04b1c06238c09b7daec8b3cad7dfbe38a02b13e7c
+PASS 0x5caa040 foundation 72 => 81 equal 3 fields 14 alternatives rejected 3333ed74e00ff44fcd1bc7575001e28e401113d8d1b3966e2f1c9cbc66e32df0
+PASS 0x5c3ed40 foundation 114 => 137 equal 7 fields 2 alternatives rejected 822e7f44d9a3c5391b5a8f213a5d81103c898933969f19625c6512c323806e8d
+PASS {"alternatives_rejected": 553, "byte_flips_rejected": 4131, "bytes": 4131, "compiler_frames": 4, "current_masked": 0, "displacements_rejected": 107, "extent_only": 2, "fields": 107, "first_equal": 4129, "peer_frames": 5, "prior_equal": 3834, "prior_masked": 340, "raw_equal": 4131, "remaining_old_fields": 85, "visitor_frames": 3, "windows": 14}
+EXPORT placed.bin af042c4c6c708514f923b64d99a7495a707fca8e291569de18a69a18c7a1e57f
+EXPORT comparison.json 85b1d0cda5d0dfed2c1ac41dd0407e7eac4eb5af662734cbf519a00ee20a81ca
+PASS unchanged owners with nested priors 1913f5a3c9cfe8f19ebb05b176fedb5a75ffa4d2163368f1f124d097d1a993b2

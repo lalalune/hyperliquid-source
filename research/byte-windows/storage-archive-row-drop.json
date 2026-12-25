@@ -8,25 +8,18 @@
       "start": 25840032,
       "end": 25840728,
       "label": "storage archive row drop: drop_in_place<CheckedArchiveRow> (EvmArchiveBlock<CheckedBlock, ReceiptWire, SystemTxWire, ReadPrecompileCalls, Address>); header Bytes, BlockBody, receipts loop, Vec<SystemTxWire> via 0x2327e80, L1Map VecDeque/BTreeMap arms; callers 0x196b426/0x196bb6e (storage MessagePack reader) (0x18a49a0)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust 1.95.0 object with references placed from disjoint callers, helper order and retained-use evidence",
       "target_body_sha256": "d4ae2cc4c63bd389792939ded21a318b4963697e8dd28a88160d27cd0dbd4cf5",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and Rust FUNC drop_in_place<EvmArchiveBlock<CheckedBlock, ...>> in an independent ThinLTO link of src/node115-db/archive-block; all 24 relocation fields bound to the same callees (emitted ELF relocations); one compiled body serves both copies, which differ in callees only.",
-      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
+      "boundary_basis": "Complete compiler STT_FUNC and node #115 FDE, CFI and LSDA checked from independently placed records",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
       "source": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-row-link/placed.bin",
         "encoding": "binary",
-        "offset": 3802,
+        "offset": 514,
         "length": 696,
-        "body_sha256": "f498b81a456c6028ca129f93b6e2af9e786babec0a4247580c507fa1d785fbc4"
+        "body_sha256": "d4ae2cc4c63bd389792939ded21a318b4963697e8dd28a88160d27cd0dbd4cf5"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          6,
-          "surviving_relocations"
-        ]
-      },
+      "relocations": null,
       "dependency": "rust-core",
       "prior_candidate": {
         "id": "node115-storage-archive-row-drop-18a49a0",
@@ -64,25 +57,18 @@
       "start": 41424960,
       "end": 41425656,
       "label": "storage archive row drop: drop_in_place<CheckedArchiveRow> (EvmArchiveBlock<CheckedBlock, ReceiptWire, SystemTxWire, ReadPrecompileCalls, Address>); header Bytes, BlockBody, receipts loop, Vec<SystemTxWire> via 0x2327e80, L1Map VecDeque/BTreeMap arms; callers 0x231bd40, 0x231bdff, 0x28262a0, 0x2827640 (0x2781840)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "Rust 1.95.0 object with references placed from disjoint callers, helper order and retained-use evidence",
       "target_body_sha256": "d132dd987358f02666e341e8968d15d4d2583f56a7011a934fd20796610ee8ff",
-      "boundary_basis": "Complete node #115 .eh_frame FDE and Rust FUNC drop_in_place<EvmArchiveBlock<CheckedBlock, ...>> in an independent ThinLTO link of src/node115-db/archive-block; all 24 relocation fields bound to the same callees (emitted ELF relocations); one compiled body serves both copies, which differ in callees only.",
-      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
+      "boundary_basis": "Complete compiler STT_FUNC and node #115 FDE, CFI and LSDA checked from independently placed records",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
       "source": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/placed.bin",
+        "path": "research/work-items/RE-009-i3910-row-link/placed.bin",
         "encoding": "binary",
-        "offset": 10249,
+        "offset": 1906,
         "length": 696,
-        "body_sha256": "4495b298bc28abb3aaabe2f9141e4c230628679166f9538cf6bc97ff2cb7873f"
+        "body_sha256": "d132dd987358f02666e341e8968d15d4d2583f56a7011a934fd20796610ee8ff"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
-        "pointer": [
-          "records",
-          16,
-          "surviving_relocations"
-        ]
-      },
+      "relocations": null,
       "dependency": "rust-core",
       "prior_candidate": {
         "id": "node115-storage-archive-row-drop-2781840",

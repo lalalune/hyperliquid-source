@@ -10,15 +10,15 @@
       "end": 92442491,
       "target_body_sha256": "b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d",
       "source": {
-        "path": "research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave6/placed.bin",
+        "path": "research/work-items/RE-009-i3910-archive-private-placement/placed.bin",
         "encoding": "binary",
-        "offset": 153,
+        "offset": 0,
         "length": 1355,
         "body_sha256": "b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d"
       },
-      "source_kind": "first-party clean-room rebuild with blind relocation placement (raw-equal-wave6); ten callee fields use identities from other packets, elimination or a near rule",
-      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks); every relocation field placed with the window blinded",
-      "evidence": "research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave6/records.json",
+      "source_kind": "Independent Rust 1.95.0 object with call fields placed from disjoint row writers, archive forwarder and child fingerprints",
+      "boundary_basis": "Complete compiler STT_FUNC and node #115 FDE, CFI and LSDA checked from independently placed records",
+      "evidence": "research/work-items/RE-009-i3910-archive-private-placement/records.json",
       "relocations": null,
       "prior_candidate": {
         "id": "node115-storage-3910-dec24-5828a30",
@@ -29,23 +29,16 @@
         "end": 92442491,
         "target_body_sha256": "b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d",
         "source": {
-          "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/placed.bin",
+          "path": "research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 37666,
+          "offset": 153,
           "length": 1355,
-          "body_sha256": "7d120f383e7e18f94ae33050ae9d84e1c30a46a0a38a415e80172c75e70174e1"
+          "body_sha256": "b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d"
         },
-        "source_kind": "first-party clean-room rebuild",
-        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-        "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
-        "relocations": {
-          "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
-          "pointer": [
-            "records",
-            45,
-            "surviving_relocations"
-          ]
-        },
+        "source_kind": "first-party clean-room rebuild with blind relocation placement (raw-equal-wave6); ten callee fields use identities from other packets, elimination or a near rule",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks); every relocation field placed with the window blinded",
+        "evidence": "research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave6/records.json",
+        "relocations": null,
         "prior_candidate": {
           "id": "node115-storage-3910-dec24-5828a30",
           "label": "Write a block under its height and update the row tracker (0x5828a30)",
@@ -55,22 +48,49 @@
           "end": 92442491,
           "target_body_sha256": "b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d",
           "source": {
-            "path": "research/work-items/RE-009-i3910-storage-dec24-block-write/bodies.bin",
+            "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/placed.bin",
             "encoding": "binary",
-            "offset": 0,
+            "offset": 37666,
             "length": 1355,
-            "body_sha256": "d4a13b317f86d44e5f540484576a5bc863dc258ffae32f009037473fb8bfa4b6"
+            "body_sha256": "7d120f383e7e18f94ae33050ae9d84e1c30a46a0a38a415e80172c75e70174e1"
           },
           "source_kind": "first-party clean-room rebuild",
           "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-          "evidence": "research/work-items/RE-009-i3910-storage-dec24-block-write/records.json",
+          "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-009-i3910-storage-dec24-block-write/records.json",
+            "path": "research/work-items/RE-009-i3910-storage-relocations-wave5/comparison.json",
             "pointer": [
               "records",
-              0,
-              "relocations"
+              45,
+              "surviving_relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-storage-3910-dec24-5828a30",
+            "label": "Write a block under its height and update the row tracker (0x5828a30)",
+            "component": "storage",
+            "target": "node115",
+            "start": 92441136,
+            "end": 92442491,
+            "target_body_sha256": "b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d",
+            "source": {
+              "path": "research/work-items/RE-009-i3910-storage-dec24-block-write/bodies.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "length": 1355,
+              "body_sha256": "d4a13b317f86d44e5f540484576a5bc863dc258ffae32f009037473fb8bfa4b6"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+            "evidence": "research/work-items/RE-009-i3910-storage-dec24-block-write/records.json",
+            "relocations": {
+              "path": "research/work-items/RE-009-i3910-storage-dec24-block-write/records.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            }
           }
         }
       }
