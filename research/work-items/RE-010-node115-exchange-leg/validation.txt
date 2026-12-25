@@ -152,3 +152,14 @@ concurrent source update. The unchanged helper command then passed twice.
 The previous scaling replay first refused the old source digest. Regeneration
 with --save changed only sources.current in scaling.json. The complete
 stream digests, baseline 642 differences and raw sample TSV stayed identical.
+
+== Review fix, 2026-12-23 (assets lead)
+python3 -B research/work-items/RE-010-node115-exchange-leg/identity.py --save; python3 -B research/work-items/RE-010-node115-exchange-leg/identity.py
+    Finished `release` profile [optimized] target(s) in 0.05s
+Two builds agree {'bytes': 299, 'raw_equal_bytes': 279, 'relocation_bytes': 20, 'non_relocation_bytes': 279, 'equal_non_relocation_bytes': 279, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [77, 78, 79, 80, 276, 277, 278, 279, 282, 283, 284, 285, 289, 290, 291, 292, 295, 296, 297, 298], 'non_relocation_difference_offsets': []}
+Corruptions rejected 11
+python3 -B research/work-items/RE-010-node115-exchange-leg/verify.py
+9 mutants detected, 737003 decoded steps
+Deque search raw equal 284/284. Guard 879 vs 465 bytes.
+python3 tools/panic_locations_115.py research/work-items/RE-010-node115-exchange-leg
+RE-010-node115-exchange-leg first-party locations 2 without harness code 0

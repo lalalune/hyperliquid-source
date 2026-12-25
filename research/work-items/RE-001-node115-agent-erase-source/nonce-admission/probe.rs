@@ -26,12 +26,21 @@ fn main() {
     let table = addresses[..19].try_into().unwrap();
     let mut state = decode(&[]);
     let mut counters = Counters::default();
+    let mut fixed = decode(&[]);
+    let mut fixed_counters = Counters::default();
     for line in io::stdin().lock().lines() {
         let line = line.unwrap();
         let mut f = line.split_whitespace();
         match f.next().unwrap() {
-            "S" => state = decode(&f.map(|x| x.parse().unwrap()).collect::<Vec<_>>()),
-            "R" => state = decode(&state.agents.linked.state.nonces[1].values),
+            "S" => {
+                let values: Vec<_> = f.map(|x| x.parse().unwrap()).collect();
+                state = decode(&values);
+                fixed = decode(&values);
+            }
+            "R" => {
+                state = decode(&state.agents.linked.state.nonces[1].values);
+                fixed = decode(&fixed.agents.linked.state.nonces[1].values);
+            }
             "A" => {
                 let mut n = || f.next().unwrap().parse::<u64>().unwrap();
                 let window = addresses[n() as usize];
@@ -42,6 +51,11 @@ fn main() {
                     n() as u32,
                 );
                 let result = counters.admit(&mut state, [0xab; 20], window, nonce, now, table);
+                // The two APIs share no mutable state. Only the reference gets the TSV table.
+                let actual = fixed_counters.admit_115(&mut fixed, [0xab; 20], window, nonce, now);
+                assert_eq!(actual, result);
+                assert_eq!(fixed_counters, counters);
+                assert_eq!(fixed, state);
                 let rows = &state.agents.linked.state.nonces;
                 assert_eq!(rows.len(), 2);
                 assert_eq!(rows[0].values, [3, 7]);

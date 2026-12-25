@@ -60,7 +60,14 @@ def main(argv):
                 continue
             if window['target'] != 'node115' or window['start'] != int(row['start'], 16) or window['end'] != int(row['end'], 16):
                 raise ValueError(row['id'] + ': extent differs')
-            crate, sym = defining_crate(window['label'])
+            named = window
+            crate, sym = defining_crate(named['label'])
+            while not (crate == 'alloc' and sym.startswith(row['symbol_prefix'])) and 'prior_candidate' in named:
+                # a later packet that equals every byte may relabel the row and keep the named one
+                if named['source']['body_sha256'] != named['target_body_sha256'] or named.get('relocations'):
+                    break
+                named = named['prior_candidate']
+                crate, sym = defining_crate(named['label'])
             if crate != 'alloc' or not sym.startswith(row['symbol_prefix']):
                 raise ValueError(row['id'] + ': label does not name the alloc item')
             if row['id'] in seen:

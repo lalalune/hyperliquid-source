@@ -1,0 +1,16 @@
+{
+ "id_prefix": "node115-p05-l1map-pair-drop-",
+ "shard": "research/byte-windows/dep-rust-core-p05-l1map-pair-drop.json",
+ "source_kind": "Rust drop glue of a probe struct holding two src/node115-base L1Map values, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2c94910": {
+   "instance": "core (rustc 1.95.0) drop_in_place of an Option of a struct holding two L1Map<[u8; 20], [u64; 9]> values (layout stand-in)",
+   "component": "node-runtime",
+   "dependency": "rust-core"
+  }
+ }
+}

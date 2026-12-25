@@ -10,6 +10,8 @@ the repository root:
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -162,6 +164,26 @@ def main():
     check("index read at qword width", result == "a1")
     check("callee sees masked index", calls == [("callee", "query", 1)])
 
+    # The entry load at 0x5d52b97 is (%rax,%rbx,8): the scaled
+    # offset wraps at 64 bits, dropping index bits 61-63. The
+    # callee still receives the unscaled index qword.
+    for high in (1 << 61, 1 << 62, 1 << 63, 7 << 61):
+        calls.clear()
+        result = fallback_lookup(
+            {"array_0xd10": ["a0", "a1", "a2"],
+             "default_0xd08": "default"},
+            "query", high + 1, callee_miss)
+        check("scaled index wraps to entry 1", result == "a1")
+        check("callee sees unscaled index",
+              calls == [("callee", "query", high + 1)])
+    try:
+        fallback_lookup({"array_0xd10": ["a0", "a1", "a2"],
+                         "default_0xd08": "default"},
+                        "query", (1 << 61) + 3, callee_miss)
+        check("wrapped out-of-range index raises", False)
+    except IndexError:
+        check("wrapped out-of-range index raises", True)
+
     # 9. Exact ints only: an int subclass masks through its
     # own __and__ (index), slips past the qword mask (query),
     # or passes as a non-null pointer slot (callee result).
@@ -302,6 +324,16 @@ def test_complex_spellings_refuse():
                                   "default_0xd08": 0j}, "q", 0, miss),
         lambda: fallback_lookup({"array_0xd10": ["x"],
                                   "default_0xd08": "d"}, 1 + 0j, 0,
+                                 lambda q, i: seen.append(q) or None),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, "q", 0,
+                                 lambda q, i: Decimal(0)),
+        lambda: fallback_lookup({"array_0xd10": [Fraction(1)],
+                                  "default_0xd08": "d"}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": [None],
+                                  "default_0xd08": Decimal(0)}, "q", 0, miss),
+        lambda: fallback_lookup({"array_0xd10": ["x"],
+                                  "default_0xd08": "d"}, Fraction(1), 0,
                                  lambda q, i: seen.append(q) or None),
     ]:
         try:

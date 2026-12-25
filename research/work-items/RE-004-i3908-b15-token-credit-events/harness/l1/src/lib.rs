@@ -3,6 +3,7 @@
 
 pub mod meta;
 pub mod reward;
+pub mod spot_meta;
 
 #[inline(never)]
 pub fn anchor_all() {

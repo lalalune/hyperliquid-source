@@ -21,3 +21,257 @@ zero words after a record {"objects": 3, "bytes": 24, "equal": 0, "exclusive_byt
 [{"fde": "0x545fa30", "size": 3826, "unequal_object_bytes": 264}, {"fde": "0x5180e40", "size": 3935, "unequal_object_bytes": 248}, {"fde": "0x5182b60", "size": 1202, "unequal_object_bytes": 248}, {"fde": "0x51f9c70", "size": 2858, "unequal_object_bytes": 248}, {"fde": "0x51fb4a0", "size": 2408, "unequal_object_bytes": 248}, {"fde": "0x55bd810", "size": 2225, "unequal_object_bytes": 248}, {"fde": "0x55be0d0", "size": 2225, "unequal_object_bytes": 248}, {"fde": "0x5a22c10", "size": 736, "unequal_object_bytes": 248}]
 $ python3 tools/run_tests.py --only tests/test_info_api_data_objects_115.py
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ git rev-parse --short=10 HEAD   (2026-12-23, source-implied tables)
+08add261ea
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/objects.py > research/work-items/RE-015-node115-info-api-data-objects/observations.json
+exit=0
+$ python3 -c (print summary and tables_implied_by_harness_source)
+{"objects": 623, "bytes": 18757, "equal": 6461, "exclusive_bytes": 15206, "unequal_bytes_all_code_users_registered": 8951, "unequal_bytes_without_code_user": 2546, "unequal_bytes_equal_in_info_packet": 572, "unequal_bytes_source_implied": 1320}
+{"packet": "research/work-items/RE-015-node115-info-api-identity-batch-9", "source": "harness/myinner/src/request.rs", "lengths": "0x641928", "weights": "0x618238", "names": "0x6460d58", "entries": 55, "lengths_equal": true, "weights_equal": true, "name_pointers_relocated": true, "names_equal": true, "pointer_words_zero": true}
+$ objects.py --source <request.rs with weight 20->21>   (control)
+{"lengths_equal": true, "weights_equal": false, "names_equal": true} source_implied=0
+$ objects.py --source <request.rs with name WebData2->WebDatb2>   (control)
+{"lengths_equal": true, "weights_equal": true, "names_equal": false} source_implied=0
+
+$ git rev-parse --short=10 HEAD   (2026-12-23, vtable slots)
+9961a5f68d
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/objects.py > research/work-items/RE-015-node115-info-api-data-objects/observations.json
+exit=0
+$ python3 -c (print vtable_slots of observations.json)
+{"vtables": 160, "bytes": 5128, "pointer_slots": 278, "pointer_slots_at_registered_window_start": 276, "pointer_slots_at_unmatched_candidate": 1, "plain_words": 363, "unregistered_targets": [["0x2cfe100", "0x6450450"]]}
+plain words by offset in the vtable: +0x0 43 (null drop slot), +0x8 160 (size), +0x10 160 (align); 85 of the 363 are zero (43 null drops, 42 zero sizes)
+pointer slot at an unmatched same-extent candidate: 0x29624c0 (node115-i3929-hse2-29624c0) in vtable 0x64411d8
+
+$ git rev-parse --short=10 HEAD   (2026-12-23, harness rerun)
+4664748e87
+$ CARGO_BIN=/usr/local/cargo/bin/cargo python3 -B research/work-items/RE-015-node115-info-api-data-objects/harness_rerun.py --build
+ia-b11 research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml 5s {"tag": "ia-b11", "objects": 119, "paired_compiled_functions": 544, "node_functions": 2643, "node_functions_with_data": {"equal": 391, "different": 514, "callee": 60, "open": 6}, "bytes": {"callee .data.rel.ro": 4352, "equal .data": 2441, "equal .data.rel.ro": 6336, "equal .rodata": 22352, "open .rodata": 112}}
+ia-w4 research/work-items/RE-011-i3921-info-api-json-responses-wave4-115/Cargo.toml 7s {"tag": "ia-w4", "objects": 131, "paired_compiled_functions": 559, "node_functions": 2846, "node_functions_with_data": {"equal": 531, "different": 581, "callee": 53, "open": 6}, "bytes": {"callee .data.rel.ro": 2496, "equal .data": 2451, "equal .data.rel.ro": 13256, "equal .rodata": 24920, "open .rodata": 112}}
+ia-w5 research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/Cargo.toml 7s {"tag": "ia-w5", "objects": 139, "paired_compiled_functions": 577, "node_functions": 2937, "node_functions_with_data": {"equal": 494, "different": 581, "callee": 53, "open": 6}, "bytes": {"callee .data.rel.ro": 2496, "equal .data": 2451, "equal .data.rel.ro": 13256, "equal .rodata": 24930, "open .rodata": 112}}
+ia-b10 research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.toml build:        let extra = unsafe { &mut (*self.map).extra_values[idx] };
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+help: try using a raw pointer method instead; or if this reference is intentional, make it explicit
+     |
+3010 |                 let extra = unsafe { &mut (&mut (*self.map).extra_values)[idx] };
+     |                                           +++++                         +
+
+warning: `http` (lib) generated 1 warning
+error: could not compile `http` (lib) due to 6 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/harness_rerun.py --collect
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/harness_rerun.py
+{
+ "harnesses": [
+  {
+   "tag": "ia-b11",
+   "manifest": "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml"
+  },
+  {
+   "tag": "ia-w4",
+   "manifest": "research/work-items/RE-011-i3921-info-api-json-responses-wave4-115/Cargo.toml"
+  },
+  {
+   "tag": "ia-w5",
+   "manifest": "research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/Cargo.toml"
+  }
+ ],
+ "mismatches": [],
+ "groups": [
+  {
+   "kind": "Rust vtable",
+   "verdict": "callee",
+   "status": "new",
+   "objects": 48,
+   "bytes": 1536,
+   "plain_bytes_rechecked": 768,
+   "pointer_slots": 96,
+   "pointer_slots_at_registered_window_start": 96
+  },
+  {
+   "kind": "Rust vtable",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 1,
+   "bytes": 32,
+   "plain_bytes_rechecked": 24,
+   "pointer_slots": 1,
+   "pointer_slots_at_registered_window_start": 1
+  },
+  {
+   "kind": "constant loaded by code",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 3,
+   "bytes": 48,
+   "plain_bytes_rechecked": 48
+  },
+  {
+   "kind": "function pointer table",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 3,
+   "bytes": 120,
+   "plain_bytes_rechecked": 0
+  },
+  {
+   "kind": "jump table",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 4,
+   "bytes": 704,
+   "not_rechecked_pc_relative_cells": 4
+  },
+  {
+   "kind": "panic location",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 1,
+   "bytes": 24,
+   "plain_bytes_rechecked": 16
+  },
+  {
+   "kind": "text, referenced",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 1,
+   "bytes": 4,
+   "plain_bytes_rechecked": 4
+  },
+  {
+   "kind": "text, referenced",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 4,
+   "bytes": 46,
+   "plain_bytes_rechecked": 46
+  }
+ ]
+}
+exit=0
+$ python3 -B research/work-items/RE-015-node115-info-api-data-objects/harness_rerun.py --file <harness_rerun.json with vtable 0x6441a28 hash set to zeros>   (control)
+mismatches ['0x6441a28']
+exit=1
+
+== 2026-12-23 harness rerun with batch 10 (--cap-lints=allow appended for ia-b10 only) ==
+$ CARGO_BIN=$(which cargo) python3 -B harness_rerun.py --build
+ia-b11 research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml  22s {"tag": "ia-b11", "objects": 119, "paired_compiled_functions": 544, "node_functions": 2643, "node_functions_with_data": {"equal": 391, "different": 514, "callee": 60, "open": 6}, "bytes": {"callee .data.rel.ro": 4352, "equal .data": 2441, "equal .data.rel.ro": 6336, "equal .rodata": 22352, "open .rodata": 
+ia-w4 research/work-items/RE-011-i3921-info-api-json-responses-wave4-115/Cargo.toml  8s {"tag": "ia-w4", "objects": 131, "paired_compiled_functions": 559, "node_functions": 2846, "node_functions_with_data": {"equal": 531, "different": 581, "callee": 53, "open": 6}, "bytes": {"callee .data.rel.ro": 2496, "equal .data": 2451, "equal .data.rel.ro": 13256, "equal .rodata": 24920, "open .rodata": 112}}
+ia-w5 research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/Cargo.toml  8s {"tag": "ia-w5", "objects": 139, "paired_compiled_functions": 577, "node_functions": 2937, "node_functions_with_data": {"equal": 494, "different": 581, "callee": 53, "open": 6}, "bytes": {"callee .data.rel.ro": 2496, "equal .data": 2451, "equal .data.rel.ro": 13256, "equal .rodata": 24930, "open .rodata": 112}}
+ia-b10 research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.toml --cap-lints=allow 11s {"tag": "ia-b10", "objects": 184, "paired_compiled_functions": 769, "node_functions": 3789, "node_functions_with_data": {"equal": 619, "different": 592, "callee": 45, "open": 6}, "bytes": {"callee .data": 632, "callee .data.rel.ro": 2568, "equal .data": 2451, "equal .data.rel.ro": 13368, "
+$ python3 -B harness_rerun.py --collect
+$ python3 -B harness_rerun.py
+{
+ "harnesses": [
+  {
+   "tag": "ia-b11",
+   "manifest": "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml"
+  },
+  {
+   "tag": "ia-w4",
+   "manifest": "research/work-items/RE-011-i3921-info-api-json-responses-wave4-115/Cargo.toml"
+  },
+  {
+   "tag": "ia-w5",
+   "manifest": "research/work-items/RE-011-i3921-info-api-json-responses-wave5-115/Cargo.toml"
+  },
+  {
+   "tag": "ia-b10",
+   "manifest": "research/work-items/RE-015-node115-info-api-identity-batch-10/harness/Cargo.toml"
+  }
+ ],
+ "mismatches": [],
+ "groups": [
+  {
+   "kind": "Rust vtable",
+   "verdict": "callee",
+   "status": "new",
+   "objects": 51,
+   "bytes": 1632,
+   "plain_bytes_rechecked": 816,
+   "pointer_slots": 102,
+   "pointer_slots_at_registered_window_start": 101
+  },
+  {
+   "kind": "Rust vtable",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 3,
+   "bytes": 104,
+   "plain_bytes_rechecked": 64,
+   "pointer_slots": 5,
+   "pointer_slots_at_registered_window_start": 5
+  },
+  {
+   "kind": "binary data, referenced",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 2,
+   "bytes": 880,
+   "plain_bytes_rechecked": 880
+  },
+  {
+   "kind": "constant loaded by code",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 3,
+   "bytes": 48,
+   "plain_bytes_rechecked": 48
+  },
+  {
+   "kind": "function pointer table",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 3,
+   "bytes": 120,
+   "plain_bytes_rechecked": 0
+  },
+  {
+   "kind": "jump table",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 4,
+   "bytes": 704,
+   "not_rechecked_pc_relative_cells": 4
+  },
+  {
+   "kind": "panic location",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 2,
+   "bytes": 48,
+   "plain_bytes_rechecked": 32
+  },
+  {
+   "kind": "string pointer table",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 1,
+   "bytes": 440,
+   "plain_bytes_rechecked": 0
+  },
+  {
+   "kind": "text, referenced",
+   "verdict": "equal",
+   "status": "already_equal_in_re002",
+   "objects": 1,
+   "bytes": 4,
+   "plain_bytes_rechecked": 4
+  },
+  {
+   "kind": "text, referenced",
+   "verdict": "equal",
+   "status": "new",
+   "objects": 59,
+   "bytes": 1572,
+   "plain_bytes_rechecked": 1572
+  }
+ ]
+}
+$ python3 -B harness_rerun.py --file tampered.json   (objects[0] compiled hash zeroed: control)
+rc=1 mismatches=['0x452990']
+$ slot and panic-location decode (scan.Node relocations)
+slot 0x6450468 of vtable 0x6450450 -> 0x2cfe100
+0x6451250 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+0x64614b0 /home/ubuntu/hl/code_Mainnet/z_vendor/http-0.2.12/src/header/map.rs 1228 35

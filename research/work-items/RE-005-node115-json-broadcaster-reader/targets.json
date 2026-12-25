@@ -1,0 +1,39 @@
+{
+ "objects": "json_broadcaster_115*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x3c13190",
+   "size": 910,
+   "symbol": "DelayedActionBroadcaster",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "label": "action-wire serde_json <DelayedActionBroadcaster as Deserialize>::deserialize (Evm(FixedBytes<32>) | Broadcaster(Address)), StrRead, unbounded_depth (0x3c13190)",
+   "context": "the broadcaster field reader of the JSON DelayedAction reader 0x3fd7b40 (RE-005-i3912-json-delayed-action); variant names Evm, Broadcaster at 0x5eac0a",
+   "call_sites": [
+    "0x3fd82b5",
+    "0x3fd8a33"
+   ],
+   "data_differs": {
+    "0x34a": "panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal",
+    "0x357": "panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal",
+    "0x364": "panic Location: file path length differs (#115 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/{read,de}.rs; harness the repository vendored path); line and column equal"
+   }
+  }
+ ],
+ "controls": [
+  {
+   "file": "Cargo.toml",
+   "old": "\"raw_value\", \"unbounded_depth\"",
+   "new": "\"raw_value\"",
+   "why": "serde_json without unbounded_depth (no disable_recursion_limit test)",
+   "min_lost": 1
+  },
+  {
+   "file": "Cargo.toml",
+   "old": "\"raw_value\", \"unbounded_depth\"",
+   "new": "\"unbounded_depth\"",
+   "why": "serde_json without raw_value (Deserializer fields at +0x30 instead of +0x48)",
+   "min_lost": 1
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import struct
 from pathlib import Path
 import sys
 import tempfile
@@ -184,6 +185,40 @@ class ExactTypeControls(unittest.TestCase):
                          (bm.build_mode_value, ('prog',))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
+
+    def test_relocation_addends_exact_operands(self):
+        class Secs(list):
+            pass
+        class Sec(dict):
+            pass
+        class Name(str):
+            pass
+        blob = struct.pack('<QQq', 0x1000, 8, 0x2000)
+        secs = [{'name': '.rela.dyn', 'offset': 0, 'size': 24}]
+        self.assertEqual(bm.relocation_addends(blob, secs),
+                         {0x1000: (8, 0x2000)})
+        self.assertEqual(bm.relocation_addends(blob, tuple(secs)),
+                         {0x1000: (8, 0x2000)})
+        bad_secs = [
+            Secs(secs),
+            [Sec(secs[0])],
+            [{'name': Name('.rela.dyn'), 'offset': 0, 'size': 24}],
+            [{'name': '.rela.dyn', 'offset': True, 'size': 24}],
+            [{'name': '.rela.dyn', 'offset': 0, 'size': True}],
+            [{'name': '.rela.dyn', 'offset': 0.0, 'size': 24}],
+            [{'name': '.rela.dyn', 'offset': 0, 'size': '24'}],
+            [{'name': '.rela.dyn', 'offset': -24, 'size': 24}],
+            [{'name': '.rela.dyn', 'offset': 0, 'size': -24}],
+            [{'name': '.rela.dyn', 'offset': 1, 'size': 24}],
+            [{'name': '.rela.dyn', 'offset': 0, 'size': 25}],
+            [{'name': '.rela.dyn', 'offset': 24, 'size': 24}],
+        ]
+        for bad in bad_secs:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                bm.relocation_addends(blob, bad)
+        for bad_data in (bytearray(blob), memoryview(blob)):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                bm.relocation_addends(bad_data, secs)
 
 if __name__ == '__main__':
     unittest.main()

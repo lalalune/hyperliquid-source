@@ -1,0 +1,180 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 69028976,
+  "end": 69029550,
+  "candidates": [
+    {
+      "symbol": "_ZN9rmp_serde6encode11write_named17h2f0dfa67d13e3071E",
+      "source_hex": "554157415641554154534881ec880000004989d54989fe4889742478c784248000000000040001c684248400000000488b46104839060f84ef01000049bf0000000000000080488b4e08c604019248ffc0488946104c897c242848c74424300100000048c744243800000000488d4424784889442440c744244802000000488d7c2410488d7424284c89eae800000000498d5f0448395c24100f85d8000000488b6c24284c8b6424404c39fd0f84980000008b542448498b3424488d7c2410e800000000488b4424104883f8020f85ed00000048896c24084c896c24704c897424684c8b6c24304c8b7424384d85f6743531ed666666662e0f1f840000000000410fb6542d00488d7c24104c89e6e80000000048395c24100f85df00000048ffc54939ee75da488b7424084885f6740b4c89ef31d2ff15000000004c897c24284c8b7424684c8b6c24704983c518488d7c24504c89ee4c89e2e8000000004c89fd48395c2450756c488d7424284c89f7e800000000eb34488b442420498946100f10442410410f1106488b6c2428488d046d000000004885c07410488b7c24304889ee31d2ff15000000004c89f04881c4880000005b415c415d415e415f5dc3488b4c24184c897c2450488944245848894c2460488b44246049894610488b442450498906488b44245849894608488d046d000000004885c074b0eb9e488b44242048894424600f104424100f294424504c8b7c24084c8b7424684c89fd48395c24500f843fffffffeba9ba010000004889f74889f34889c6e8000000004889de488b4310e9f2fdffff4889c3eb0d4889c3488b442428488944240848837c2408007e12488b7c2430488b74240831d2ff15000000004889dfe800000000",
+      "source_sha256": "9f2a4f79637458370a846128a36085245ef817f40335b765460110678229a062",
+      "length": 638,
+      "relocations": [
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h3aaed5ce468da8b1E"
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN3rmp6encode15write_array_len17hcf25d7ecaed91ca5E"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417hd6104a27cd6dea5bE"
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN14vault_pair_1151_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$vault_pair_115..CreateVault$GT$9serialize17h5e017d0008b4a7b3E"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h657600dc5e6b62e8E"
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2fcfa0758a2fd0b2E.llvm.6101114836482336297"
+        },
+        {
+          "offset": 626,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 634,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "exception_section": "ffff01177e46cf040086020dca0400ca0214cf0400de02a002000000",
+      "status": "extent-mismatch",
+      "variant": "Vec<u8> write_named, three retained tuples",
+      "import_instr_limit": 65,
+      "source_rs": "#![forbid(unsafe_code)]\nuse serde::{Serialize, Serializer};\nuse std::hint::black_box;\n\n#[global_allocator]\nstatic ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;\n\nstruct Bytes20([u8; 20]);\n\nimpl Serialize for Bytes20 {\n    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {\n        let mut text = [b'0'; 42];\n        text[1] = b'x';\n        const HEX: &[u8] = b\"0123456789abcdef\";\n        for (chunk, byte) in text[2..].chunks_exact_mut(2).zip(self.0) {\n            chunk[0] = HEX[(byte >> 4) as usize];\n            chunk[1] = HEX[(byte & 15) as usize];\n        }\n        s.serialize_str(std::str::from_utf8(&text).unwrap())\n    }\n}\n\n#[derive(Serialize)]\nstruct Creator(Bytes20);\n\n#[derive(Serialize)]\n#[serde(rename_all = \"camelCase\")]\nstruct CreateVault {\n    name: String,\n    description: String,\n    initial_usd: u64,\n    nonce: u64,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    max_usdc_fee: Option<u64>,\n}\n\nfn retain<T: Serialize>() {\n    black_box(rmp_serde::encode::write_named::<Vec<u8>,T> as fn(&mut Vec<u8>, &T) -> _);\n}\n\nfn main() {\n    retain::<(Creator, CreateVault)>();\n    retain::<(Creator, u64, u64)>();\n    retain::<(u64, u64, u64, u64)>();\n}\n"
+    },
+    {
+      "symbol": "_ZN9rmp_serde6encode11write_named17h0720d6bd73d5b314E",
+      "source_hex": "554157415641554154534883ec784889d34989fd48bd00000000000000804889742468c744247000040001c6442474004c8b3e488b46104939c70f84b00100004939c70f844c020000488b4e08c604019248ff461048896c241848c74424200100000048c744242800000000488d4424684889442430c7442438020000004889e7488d7424184889dae8000000004c8d75044c3934240f85d00000004c8b7c24184c8b6424304939ef0f84900000008b542438498b34244889e7e800000000488b04244883f8020f85c500000048895c24604c896c24584c8b6c2420488b5c24284885db742d31ed0f1f840000000000410fb6542d004889e74c89e6e8000000004c3934240f853d01000048ffc54839eb75dd4d85ff488b5c2460740e4c89ef4c89fe31d2ff150000000048bd000000000000008048896c24184c8b6c24584883c318488d7c24404889de4c89e2e8000000004989ef4c397424407549488d7424184c89efe800000000eb72488b442410498945100f100424410f1145004c8b7c24184a8d047d000000004885c0744eeb3c488b4c240848896c2440488944244848894c2450488b44245049894510488b44244049894500488b442448498945084a8d047d000000004885c07410488b7c24204c89fe31d2ff15000000004c89e84883c4785b415c415d415e415f5dc34989de488d0c004883f90941bf080000004c0f43f94889f3488b56084889e741b80100000041b9010000004889c64c89f9e800000000833c2401754a49896d0049c745080000000048b8030000002600000049894510eb96488b44241048894424500f1004240f294424404c89fd4c8b6c24584989ef4c397424400f84ecfeffffe930ffffff488b4424084889de488943084c893b488b43104c89f34939c70f85b4fdffffba01000000b90100000041b8010000004889f74989de4889f34c89fee8000000004889de4c89f3488b4610e984fdffff4889c3eb084889c34c8b7c24184a8d047d000000004885c07410488b7c24204c89fe31d2ff15000000004889dfe800000000",
+      "source_sha256": "0807e76be9af22242ed89c30c0f1d6cab8d21bb096eec763409b3ddbfe9f0130",
+      "length": 759,
+      "relocations": [
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17hd7465a1411f53fd3E"
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN3rmp6encode15write_array_len17h7838dd663047628eE"
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417ha5ed64186ea3d8cdE"
+        },
+        {
+          "offset": 295,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN14vault_pair_1151_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$vault_pair_115..CreateVault$GT$9serialize17h69ebc7484dc423cfE"
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h140859661b1fb623E"
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h93257a8fcdb54e67E.llvm.4939210653983903911"
+        },
+        {
+          "offset": 690,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2fcfa0758a2fd0b2E"
+        },
+        {
+          "offset": 747,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "sdallocx"
+        },
+        {
+          "offset": 755,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "exception_section": "ffff01177e41ca0500f6010bc50500bf0214ca0500d302a403000000",
+      "status": "extent-mismatch",
+      "variant": "to_vec_named, three retained tuples",
+      "import_instr_limit": 65,
+      "source_rs": "#![forbid(unsafe_code)]\nuse serde::{Serialize, Serializer};\nuse std::hint::black_box;\n\n#[global_allocator]\nstatic ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;\n\nstruct Bytes20([u8; 20]);\n\nimpl Serialize for Bytes20 {\n    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {\n        let mut text = [b'0'; 42];\n        text[1] = b'x';\n        const HEX: &[u8] = b\"0123456789abcdef\";\n        for (chunk, byte) in text[2..].chunks_exact_mut(2).zip(self.0) {\n            chunk[0] = HEX[(byte >> 4) as usize];\n            chunk[1] = HEX[(byte & 15) as usize];\n        }\n        s.serialize_str(std::str::from_utf8(&text).unwrap())\n    }\n}\n\n#[derive(Serialize)]\nstruct Creator(Bytes20);\n\n#[derive(Serialize)]\n#[serde(rename_all = \"camelCase\")]\nstruct CreateVault {\n    name: String,\n    description: String,\n    initial_usd: u64,\n    nonce: u64,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    max_usdc_fee: Option<u64>,\n}\n\nfn retain<T: Serialize>() {\n    black_box(rmp_serde::to_vec_named::<T> as fn(&T) -> _);\n}\n\nfn main() {\n    retain::<(Creator, CreateVault)>();\n    retain::<(Creator, u64, u64)>();\n    retain::<(u64, u64, u64, u64)>();\n}\n"
+    }
+  ]
+}

@@ -31,6 +31,8 @@ documented in the packet README.
 """
 
 U64_MAX = (1 << 64) - 1
+I64_MIN = -(1 << 63)
+I64_MAX = (1 << 63) - 1
 # (2**64 - 1) // 10, the overflow threshold the parser compares against.
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
@@ -130,6 +132,18 @@ def group_ratio(elements):
         f10 = _exact_int("f10", f10)
         f90 = _exact_int("f90", f90)
         f98 = _exact_int("f98", f98)
+        # Each field is a signed 64-bit value read out of the
+        # element struct. A value outside that range is a state
+        # no such field can spell, yet the wrapping sums below
+        # would mask it onto an honest in-range value (2**64
+        # onto a zero divisor, 2**64 + 4 onto 4), so refuse it
+        # instead of computing with the alias. In-range sums
+        # still wrap at 64 bits exactly as the binary's do.
+        for name, field in (("f10", f10), ("f90", f90), ("f98", f98)):
+            if field < I64_MIN or field > I64_MAX:
+                raise ValueError(
+                    "%s must be a signed 64-bit field value" % name
+                )
         numerator = (numerator + f90 + f98) & U64_MAX
         divisor = (divisor + f10) & U64_MAX
     if divisor == 0:

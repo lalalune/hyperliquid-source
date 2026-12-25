@@ -73,6 +73,53 @@ class StatusTest(unittest.TestCase):
         self.assertEqual(dst, m.Status.ok())
         self.assertEqual(freed, [m._state_id("old")])
 
+    def test_status_rejects_non_native_field_values(self):
+        class IntSubclass(int):
+            pass
+
+        class StrSubclass(str):
+            pass
+
+        bad = [
+            (True, 0, None), (IntSubclass(4), 0, None),
+            (-1, 0, None), (0x100000000, 0, None),
+            (4.0, 0, None), ("4", 0, None),
+            (4, True, None), (4, IntSubclass(1), None),
+            (4, -1, None), (4, 0x10000, None),
+            (4, 0, b"state"), (4, 0, StrSubclass("state")),
+            (4, 0, 123),
+        ]
+        for code, subcode, state in bad:
+            with self.assertRaises(ValueError, msg=(code, subcode, state)):
+                m.Status(code, subcode, state)
+        with self.assertRaises(ValueError):
+            m.Status.error("kBusy", "busy", subcode=0x10000)
+
+    def test_status_accepts_native_width_boundaries(self):
+        st = m.Status(0xFFFFFFFF, 0xFFFF, "edge")
+        img = st.image()
+        self.assertEqual(struct.unpack_from("<I", img, 0)[0], 0xFFFFFFFF)
+        self.assertEqual(struct.unpack_from("<H", img, 4)[0], 0xFFFF)
+        self.assertFalse(st.is_ok())
+
+    def test_move_rejects_mutated_fields_without_mutating(self):
+        dst = m.Status.error("kNotSupported", "old state")
+        src = m.Status.error("kInvalidArgument", "new state")
+        src.code = 0x100000000
+        freed = []
+        with self.assertRaises(ValueError):
+            m.move_status(dst, src, freed)
+        self.assertEqual((dst.code, dst.state), (3, "old state"))
+        self.assertEqual(src.state, "new state")
+        self.assertEqual(freed, [])
+
+        dst.state = b"old state"
+        src.code = 4
+        with self.assertRaises(ValueError):
+            m.move_status(dst, src, freed)
+        self.assertEqual(src.code, 4)
+        self.assertEqual(freed, [])
+
     def test_move_null_states_free_nothing(self):
         dst = m.Status.ok()
         src = m.Status.error("kBusy", None)
@@ -334,6 +381,19 @@ class BindingsTest(unittest.TestCase):
     def test_case_ledger_verifies(self):
         self.assertTrue(m.verify_cases())
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: m._state_id('x')), ('CODE', lambda: m.Status.error('kInvalidArgument', 'x')), ('struct', lambda: m.Status.ok().image()), ('CODE_NAME', lambda: m.Status.ok().as_dict()), ('json', lambda: m.verify_cases()), ('CASES', lambda: m.verify_cases()), ('Path', lambda: m._bin_path())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

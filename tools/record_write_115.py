@@ -74,6 +74,22 @@ RWLOCK_OK = (0, 0x10, 0x6E)
 STATS_ARM1 = 0x27
 STATS_ARM2 = 0x25
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _pinned(name, expected):
+    # MASK32/MASK64 are the native dword/qword widths,
+    # TRAILER_TYPE the built key's type byte and INLINE_LIMIT
+    # the heap-allocation threshold: rebound, lengths encode at
+    # the wrong width, trailers/inline verdicts lie and folds
+    # truncate; deleted, they crashed raw. Checked only where
+    # each is read.
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 # The seven ProtectionInfo validation messages (merged ground,
 # #2108: addresses and lengths pinned there).
 VALIDATE_MESSAGES = {
@@ -93,6 +109,7 @@ def varint_len(value):
     The encoder 0x61bd410 takes the value in esi, so it is
     read at dword width before measuring.
     """
+    _pinned("MASK32", (1 << 32) - 1)
     value &= MASK32
     n = 1
     while value >= 0x80:
@@ -108,6 +125,7 @@ def encode_varint32(value):
     window is 32-bit, so it is read at dword width (at most
     5 bytes out).
     """
+    _pinned("MASK32", (1 << 32) - 1)
     value &= MASK32
     out = bytearray()
     while True:
@@ -143,6 +161,7 @@ def decode_varint32(buf, pos, limit=None):
         byte = buf[i]
         i += 1
         if byte < 0x80:
+            _pinned("MASK32", (1 << 32) - 1)
             return ((result | (byte << shift)) & MASK32, i - pos)
         result |= (byte & 0x7F) << shift
         shift += 7
@@ -174,8 +193,14 @@ def _refuse_strided(value, name):
     # multi-dimensional one and reverse a reversed one, so the
     # built key / options fold would run over bytes that are not
     # adjacent in the caller's buffer.
+    # A wide-format view (cast('H') and friends) is 1-D and
+    # contiguous, but len() counts elements while bytes()
+    # spells twice as many bytes: the varint/inline/total
+    # arithmetic below would size a key shorter than the
+    # bytes actually built. Only byte views spell the buffer.
     if isinstance(value, memoryview) and (
-            value.ndim != 1 or not value.c_contiguous):
+            value.itemsize != 1 or value.ndim != 1
+            or not value.c_contiguous):
         raise ValueError("%s must be a contiguous byte buffer" % name)
 
 
@@ -184,15 +209,22 @@ def build_internal_key(key, tag, second=b""):
     bytes, whether the buffer is inline, and the varint
     length of the length prefix.
 
-    Layout: varint(len(key) + 8) + key + second + trailer,
+    Layout: varint(len(key) + len(second) + 8) + key + second + trailer,
     trailer = (tag << 8) | 0x16 as 8 little-endian bytes.
     Inline exactly when len(key) + len(second) + 13 <= 0xc8
     (the window compares len + 13 against 0xc8, heap-allocating
     with operator new above it).
     """
     _refuse_strided(key, "key")
+    if _is_null_qword(second):
+        second = b""
     _refuse_strided(second, "second")
-    prefix = encode_varint32(len(key) + 8)
+    _pinned("TRAILER_TYPE", 0x16)
+    _pinned("INLINE_LIMIT", 0xC8)
+    _pinned("MASK64", (1 << 64) - 1)
+    # 0x5eab0de..0x5eab10d: r13 = len(key), r12 = len(second) (0 if null),
+    # lea 0x8(%rdx,%r13,1),%esi encodes len(key) + len(second) + 8 (u32).
+    prefix = encode_varint32(len(key) + len(second) + 8)
     trailer = ((tag << 8) | TRAILER_TYPE) & MASK64
     buf = prefix + bytes(key) + bytes(second) + trailer.to_bytes(8, "little")
     inline = len(key) + len(second) + 13 <= INLINE_LIMIT
@@ -265,9 +297,16 @@ def resolve_value(direct, first_slice, second_slice, byte_in,
     hash(second, 0xd28aad72f49bd50b) ^ hash(bytes([byte]),
     0xa5155ae5e937aa16) ^ hash(qword as 8 LE bytes,
     0x77a00858ddd37f21). The value is stored truncated to
-    `width` (1/2/4/8 bytes) at out_slot, a bytearray slice
-    position; width 0 or outside {1, 2, 4, 8} stores nothing.
+    `width` (low 32 bits in {1, 2, 4, 8}) at out_slot, a bytearray slice
+    position; when u32(width) == 0 the binary returns immediately at
+    0x5f09eb2..0x5f09ebc before reading direct or invoking hash64;
+    other widths outside {1, 2, 4, 8} resolve without storing.
     Returns (resolved, stored_bytes)."""
+    _pinned("MASK32", (1 << 32) - 1)
+    width32 = width & MASK32
+    if width32 == 0:
+        return (0, 0)
+    _pinned("MASK64", (1 << 64) - 1)
     if direct is not None:
         resolved = direct & MASK64
     else:
@@ -280,10 +319,10 @@ def resolve_value(direct, first_slice, second_slice, byte_in,
             ^ hash64(qword_in.to_bytes(8, "little"),
                      SEED_SHIFTED_TRAILER)
         ) & MASK64
-    if width == 0 or width not in (1, 2, 4, 8):
+    if width32 not in (1, 2, 4, 8):
         return (resolved, 0)
-    out_slot[0:width] = resolved.to_bytes(8, "little")[:width]
-    return (resolved, width)
+    out_slot[0:width32] = resolved.to_bytes(8, "little")[:width32]
+    return (resolved, width32)
 
 
 def validate_record(buffer, key_capacity, protection_qword, hash64):
@@ -309,6 +348,7 @@ def validate_record(buffer, key_capacity, protection_qword, hash64):
         return (False, VALIDATE_MESSAGES["value_too_long"][1])
     key_payload = buffer[key_start:key_start + key_len - 8]
     value_payload = buffer[value_start:value_start + value_len]
+    _pinned("MASK64", (1 << 64) - 1)
     shifted = (trailer >> 8).to_bytes(8, "little")
     tag = bytes([trailer & 0xFF])
     fold = (
@@ -354,8 +394,8 @@ def record_write(out, owner, key, tag, options, direct, virt,
     None (the product-1 lookup reads the key from the
     built key's data pointer: varint prefix + key +
     trailer); check_a10(found_payload, slice_150) ->
-    proceed bool (slice_150 is the built key minus its
-    trailer: varint prefix + user key); bucket_for(slice_150)
+    proceed bool (slice_150 is the user key inside the built
+    key, without varint prefix or trailer); bucket_for(slice_150)
     -> bucket token dict {"rc": int, "locked": bool};
     dispatch(value, reported_len, options, direct) ->
     (code, reported_len, out_string_bytes);
@@ -394,6 +434,8 @@ def record_write(out, owner, key, tag, options, direct, virt,
     insert = virt["insert"]
     once = virt["once"]
     stats = virt.get("stats")
+    if _is_null_qword(stats):
+        stats = None
     release_a50 = virt.get("release_a50", lambda: None)
     lock = virt.get("lock", rwlock_wrlock)
     unlock = virt.get("unlock", rwlock_unlock)
@@ -404,14 +446,13 @@ def record_write(out, owner, key, tag, options, direct, virt,
                   else "key_build:heap")
     buf = built["bytes"]
     n = built["varint_len"]
-    # The -0x150 slice: the built key minus its 8-byte
-    # trailer (varint prefix + user key). It is the slice
-    # the bucket projection, the product-2 check, the
-    # arm-1 fold's fourth hash and the resolve's second
-    # slice all read. The -0x150 record is an out-parameter
-    # of the product-1 slot-0x30 call, overwritten with
-    # {data, total - 8} before any read.
-    slice_150 = buf[:n + len(key)]
+    # The -0x150 slice {-0x118, (-0x110) - (-0x118) - 8}: the
+    # builder stores the pointer past the varint prefix at +0x8
+    # (0x5eab118), so this is the bare user key. The product-2
+    # check (0x5f0fa65/0x5f0fa88) and the bucket projection
+    # (0x5f0fbd1/0x5f0fbd8) read it; arm 1 overwrites -0x150
+    # with the value slice before its own reads.
+    slice_150 = buf[n:n + len(key)]
     # The product-1 lookup reads the key from the built
     # key's data pointer: the whole built key.
     slice_full = bytes(buf)
@@ -428,7 +469,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
     # 2. Product-1 lookup.
     found = find_a50(slice_full)
     events.append("find_a50")
-    if found is None:
+    if _is_null_qword(found):
         write_status(out, STATUS_NOT_FOUND)
         epilogue(None)
         return ("not_found", events)
@@ -490,6 +531,11 @@ def record_write(out, owner, key, tag, options, direct, virt,
                 or reported_len < 0:
             raise ValueError("dispatch code/length must be exact "
                              "non-negative integers")
+        # 0x5f0fc34..0x5f0fc44 compare 32-bit %eax (dispatch code) and
+        # 0x5f0fcb0..0x5f0fcbe / 0x5f0fcf0 read 32-bit uint32_t -0x17c(%rbp).
+        _pinned("MASK32", (1 << 32) - 1)
+        code &= MASK32
+        reported_len &= MASK32
         _refuse_strided(out_string, "out_string")
         try:
             out_string = bytes(out_string)
@@ -531,19 +577,24 @@ def record_write(out, owner, key, tag, options, direct, virt,
             once()
             events.append("once")
             value_end = value_at + reported_len
+            # 0x5f0fd16/0x5f0fd08 rewrite the -0x150 slice to
+            # {value pointer, reported length} ahead of the fold
+            # and both resolve calls (rcx = &-0x150).
+            value_slice = bytes(record[value_at:value_end])
             if direct is not None:
+                _pinned("MASK64", (1 << 64) - 1)
                 fold = direct
                 for data, seed in (
                         ((tag & MASK64).to_bytes(8, "little"), SEED_SHIFTED_TRAILER),
                         ((trailer >> 8).to_bytes(8, "little"),
                          SEED_SHIFTED_TRAILER),
                         (bytes(options), SEED_VALUE),
-                        (bytes(slice_150), SEED_VALUE)):
+                        (value_slice, SEED_VALUE)):
                     fold ^= hash64(bytes(data), seed)
                 fold &= MASK64
                 events.append("fold")
                 resolved, _stored = resolve_value(
-                    fold, key, slice_150, 1, trailer >> 8,
+                    fold, key, value_slice, 1, trailer >> 8,
                     owner["width"],
                     memoryview(record)[value_end:value_end + 8],
                     hash64)
@@ -560,7 +611,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
             # Direct pointer null: the resolve helper runs its
             # own four-way fold (value pointer null).
             resolved, _stored = resolve_value(
-                None, key, slice_150, 1, trailer >> 8,
+                None, key, value_slice, 1, trailer >> 8,
                 owner["width"],
                 memoryview(record)[value_end:value_end + 8],
                 hash64)
@@ -570,6 +621,7 @@ def record_write(out, owner, key, tag, options, direct, virt,
 
         # code == 2: insert through 0x5f0e890.
         if direct is not None:
+            _pinned("MASK64", (1 << 64) - 1)
             fold2 = direct
             for data, seed in ((bytes(options), SEED_VALUE),
                                (bytes(out_string), SEED_VALUE)):

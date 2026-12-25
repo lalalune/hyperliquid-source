@@ -13,10 +13,15 @@ Window, in order:
 1. Entry zero-store: the object's array field (+0x00) is set to 0
    (0x5f0b431). This happens BEFORE allocation and is the fact the
    rest of the window turns on.
-2. Sizing: k = 3 and N = 8 when hardware_concurrency() returns 8 or
-   less (including 0); otherwise k is the smallest value >= 4 with
-   2**k >= the returned count, and N = 2**k. The log field
-   (object + 0x08) is set to k before allocation.
+2. Sizing: hardware_concurrency() returns a 32-bit dword in %eax,
+   which the window compares as a SIGNED 32-bit integer (cmp $8,%eax;
+   jle 0x5f0b5a0 at 0x5f0b447): signed int32(eax) <= 8 (including 0
+   and bit-31-set values 0x80000000..0xffffffff) gives k = 3 and
+   N = 8; for 9 <= int32(eax) <= 2**30, k is the smallest value >= 4
+   with 2**k >= int32(eax) and N = 2**k; for 2**30 < int32(eax) <=
+   0x7fffffff, the signed 32-bit shl/jl loop (0x5f0b450..0x5f0b45b)
+   wraps to -2**31 at cl=31 and 1 at cl=32 and never terminates. The
+   log field (object + 0x08) is set to k before allocation.
 3. Allocation: 16*N + 8 bytes (an 8-byte count header holding N,
    then N zeroed 16-byte entries). When N >> 59 is nonzero the
    window instead calls operator new with -1, which throws; that
@@ -63,21 +68,32 @@ class AllocationError(Exception):
 
 
 def size_for_hw(hw):
-    """(k, N) for a hardware_concurrency() return value.
+    """(k, N) for a hardware_concurrency() return value (%eax).
 
-    Mirrors the window's branches: hw <= 8 gives k = 3, N = 8;
-    otherwise k is the smallest value >= 4 with 2**k >= hw.
+    Mirrors 0x5f0b447..0x5f0b45b literally: %eax is read as a signed
+    32-bit integer (`cmp $0x8,%eax; jle 0x5f0b5a0`), so int32(hw) <= 8
+    (including 0 and 0x80000000..0xffffffff) gives (3, 8); for
+    9 <= int32(hw) <= 2**30, k is the smallest value >= 4 with
+    2**k >= int32(hw); for 2**30 < int32(hw) <= 0x7fffffff, the signed
+    32-bit `shl %cl,%esi; cmp %eax,%esi; jl` loop wraps at cl=31/32
+    and never terminates, which the model refuses with ValueError.
     """
     # hardware_concurrency() returns an unsigned integer: bool,
     # float (NaN would size as 16, inf would loop forever), str and
     # int-subclass spellings never alias that return value.
     if type(hw) is not int or hw < 0:
-        raise ValueError("hw must be an exact non-negative integer: %r"
-                         % (hw,))
-    if hw <= 8:
+        raise ValueError("hw must be an exact non-negative integer")
+    hw32 = hw & MASK32
+    if hw32 >= 0x80000000:
+        hw32 -= 1 << 32
+    if hw32 <= 8:
         return (3, 8)
+    if hw32 > (1 << 30):
+        raise ValueError(
+            "signed dword hardware_concurrency %d does not terminate" % hw32
+        )
     k = 4
-    while (1 << k) < hw:
+    while (1 << k) < hw32:
         k += 1
     return (k, 1 << k)
 
@@ -85,8 +101,7 @@ def size_for_hw(hw):
 def allocation_bytes(n):
     """Allocation size for N entries, or raise on the overflow guard."""
     if type(n) is not int or n < 0:
-        raise ValueError("n must be an exact non-negative integer: %r"
-                         % (n,))
+        raise ValueError("n must be an exact non-negative integer")
     if n >> 59:
         raise AllocationError("N %d overflows the size guard" % n)
     return 16 * n + 8
@@ -166,6 +181,11 @@ def _count(control, name):
     return value & MASK32
 
 
+def _is_null_qword(value):
+    # 0x5f0a212: test %rbx,%rbx; je 0x5f0a204 skips null entry control qwords.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _control(control):
     if not isinstance(control, Control):
         raise ValueError("control must be a Control")
@@ -173,10 +193,12 @@ def _control(control):
 
 
 def dispose_helper(control):
-    """The 0x5d35070 helper: dispose, weak decrement, maybe destroy."""
+    """The 0x5d35070 helper: dispose, then read/decrement weak, maybe destroy."""
     _control(control)
-    old_weak = _count(control, "weak")
+    _count(control, "weak")
     control.dispose()
+    # 0x5d3508a / 0x5d350b5 load/decrement 0xc(%rbx) AFTER 0x5d3507b _M_dispose().
+    old_weak = _count(control, "weak")
     control.weak = (old_weak - 1) & MASK32
     if old_weak == 1:
         control.destroy()
@@ -214,12 +236,12 @@ def release_table(table, single_threaded):
     for entry in table.entries:
         if type(entry) is not tuple or len(entry) != 2:
             raise ValueError("entry must be a (pointer, control) pair")
-        if entry[1] is not None:
+        if not _is_null_qword(entry[1]):
             _control(entry[1])
             _count(entry[1], "use")
             _count(entry[1], "weak")
     for _ptr, control in reversed(table.entries):
-        if control is None:
+        if _is_null_qword(control):
             continue
         release_entry(control, single_threaded)
 
@@ -229,8 +251,7 @@ def free_size(header_count):
     if type(header_count) is not int:
         # An int subclass overrides __and__ and spells the
         # header count the sized delete is computed from.
-        raise ValueError("header_count is not a qword: %r"
-                         % (header_count,))
+        raise ValueError("header_count is not a qword")
     return (16 * (header_count & MASK64) + 8) & MASK64
 
 

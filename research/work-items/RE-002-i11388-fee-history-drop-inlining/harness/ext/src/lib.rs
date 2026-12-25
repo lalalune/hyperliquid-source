@@ -43,10 +43,57 @@ pub fn fh_ext_drop_range(f: *mut u8) {
 }
 
 /// Three table handles (0x78 bytes; dropped out of line by 0x29e4c10 in #115).
+#[cfg(not(feature = "concrete_arc"))]
 #[repr(C)]
 pub struct Table {
     pub prefix: Vec<u8>,
     pub db: std::sync::Arc<dyn std::any::Any + Send + Sync>,
+}
+
+/// Round-5 variant: the layout of RE-008-node115-three-table-drop (prefix buffer, `Arc` of a
+/// concrete store whose `drop_slow` is instantiated in this crate, kind byte).
+#[cfg(feature = "concrete_arc")]
+pub struct Table {
+    pub prefix: Vec<u8>,
+    pub db: std::sync::Arc<PersistentShardKvStore>,
+    pub kind: DbKind,
+}
+
+#[cfg(feature = "concrete_arc")]
+#[derive(Clone, Copy)]
+pub enum DbKind {
+    A,
+    B,
+    C,
+}
+
+/// Placeholder store payload; its size and contents do not reach the probed functions.
+#[cfg(feature = "concrete_arc")]
+pub struct PersistentShardKvStore {
+    pub handle: [u64; 9],
+}
+
+#[cfg(feature = "concrete_arc")]
+#[no_mangle]
+#[inline(never)]
+pub fn fh_store_close(p: *mut PersistentShardKvStore) {
+    unsafe { (*p).handle[0] = 0 }
+}
+
+#[cfg(feature = "concrete_arc")]
+impl Drop for PersistentShardKvStore {
+    fn drop(&mut self) {
+        fh_store_close(self)
+    }
+}
+
+/// Instantiates `Arc::<PersistentShardKvStore>::drop_slow` here, so the probe crate calls it
+/// through a GOT slot, as #115 calls 0x1697b60 through 0x64e20f0.
+#[cfg(feature = "concrete_arc")]
+pub fn release(a: std::sync::Arc<PersistentShardKvStore>) -> usize {
+    let n = a.handle[0] as usize;
+    drop(a);
+    n
 }
 
 pub struct Tables {

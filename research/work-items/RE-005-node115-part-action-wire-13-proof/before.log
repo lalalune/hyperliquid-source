@@ -1,0 +1,29 @@
+
+running 3 tests
+test hex::tests::short_buffers_fail_before_any_write_even_if_digits_would_fit ... FAILED
+test hex::tests::empty_raw_input_fails_after_prefix_but_wrappers_handle_zero ... FAILED
+test hex::tests::exact_capacity_drops_only_the_first_high_zero_nibble ... ok
+
+failures:
+
+---- hex::tests::short_buffers_fail_before_any_write_even_if_digits_would_fit stdout ----
+
+thread 'hex::tests::short_buffers_fail_before_any_write_even_if_digits_would_fit' (492904) panicked at src/hex.rs:80:13:
+assertion `left == right` failed
+  left: [48, 120, 97]
+ right: [204, 204, 204]
+
+---- hex::tests::empty_raw_input_fails_after_prefix_but_wrappers_handle_zero stdout ----
+
+thread 'hex::tests::empty_raw_input_fails_after_prefix_but_wrappers_handle_zero' (492902) panicked at src/hex.rs:92:9:
+assertion failed: failure.is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hex::tests::empty_raw_input_fails_after_prefix_but_wrappers_handle_zero
+    hex::tests::short_buffers_fail_before_any_write_even_if_digits_would_fit
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

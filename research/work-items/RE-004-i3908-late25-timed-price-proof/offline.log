@@ -1,0 +1,54 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe4e99c [0x3be5790,0x3be59f9) 147 c217f35544cc6b78e0fb52dbdd5df293aba55d854c0037c31470326ca3b451c1
+FDE 0x11beda0 [0x2f055b0,0x2f05b67) 342 13e264c9c8633c6735e193a9cc8ee93f6107f9d1b26384758a84ea6b27150661
+0x2f05600 RELATIVE 0x64dffe8 -> 0x14c2c50
+0x2f0568c RELATIVE 0x64e6ac8 -> 0x3be5790
+0x3be57cb RELATIVE 0x64dffe8 -> 0x14c2c50
+3be57a1 66ba8c01 mov dx, 0x18c
+3be57aa 668913 mov word ptr [rbx], dx
+3be57f0 66ba8d01 mov dx, 0x18d
+3be589d 66bac400 mov dx, 0xc4
+3be59ec 48894b08 mov qword ptr [rbx + 8], rcx
+3be59f0 66baa201 mov dx, 0x1a2
+2f055df 488b06 mov rax, qword ptr [rsi]
+2f055ea 488b4608 mov rax, qword ptr [rsi + 8]
+2f055f6 488b5e30 mov rbx, qword ptr [rsi + 0x30]
+2f05639 493b5d28 cmp rbx, qword ptr [r13 + 0x28]
+2f0563d 0f83cf040000 jae 0x2f05b12
+2f0565e 4869cb58010000 imul rcx, rbx, 0x158
+2f05669 0fb6440849 movzx eax, byte ptr [rax + rcx + 0x49]
+2f0566e 488d1df3548cfd lea rbx, [rip - 0x273ab0d]
+2f05686 4c89e6 mov rsi, r12
+2f05689 4c89fa mov rdx, r15
+2f05692 0fb70424 movzx eax, word ptr [rsp]
+2f05696 488b742408 mov rsi, qword ptr [rsp + 8]
+2f056b0 488d0d29d973fd lea rcx, [rip - 0x28c26d7]
+2f05758 31c9 xor ecx, ecx
+2f0575a 4883bc249800000000 cmp qword ptr [rsp + 0x98], 0
+2f0576e f20f10942480000000 movsd xmm2, qword ptr [rsp + 0x80]
+2f05792 f20f5e0cc3 divsd xmm1, qword ptr [rbx + rax*8]
+2f05819 f20f5e942488000000 divsd xmm2, qword ptr [rsp + 0x88]
+2f0584f 488908 mov qword ptr [rax], rcx
+2f05852 f20f114008 movsd qword ptr [rax + 8], xmm0
+2f05857 48897010 mov qword ptr [rax + 0x10], rsi
+2f0585b f20f114818 movsd qword ptr [rax + 0x18], xmm1
+2f05879 3da2010000 cmp eax, 0x1a2
+2f05889 66480f6ece movq xmm1, rsi
+2f058aa f20f5e04c3 divsd xmm0, qword ptr [rbx + rax*8]
+2f058af b901000000 mov ecx, 1
+tag 0x18c 2f0569b 2f056a0 2f056e0 2f056e5 2f0572d 2f05732 2f05872 2f05877 2f05879 2f0587e 2f05758
+tag 0x18d 2f0569b 2f056a0 2f056e0 2f056e5 2f0572d 2f05732 2f05872 2f05877 2f05879 2f0587e 2f05758
+tag 0xc4 2f0569b 2f056a0 2f056a2 2f056a5 2f056aa 2f056b0 2f05758
+tag 0x1a2 2f0569b 2f056a0 2f056e0 2f056e5 2f0572d 2f05732 2f05872 2f05877 2f05879 2f0587e 2f05884
+table 0x6431fc 78278c02
+control below-floor redirected to price detected
+ELF divisors 256/256 c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09
+cargo +1.95.0 test --locked --offline --release -j1 --manifest-path src/node115-price-core/timed/Cargo.toml
+test binary64_divisors_and_unsigned_conversion ... ok
+test four_tags_and_token_selection ... ok
+test half_millisecond_edges_across_midnight ... ok
+test occupied_still_requires_bucket_then_metadata ... ok
+test priority_and_payload ... ok
+test zero_period_and_add_carry ... ok
+Rust vs ELF-scaled start/current/end 768/768 e5b6fcb8dee69aefb113df45bc0e71d7d65b0f4fd33aa40c02e706e9d954a127
+control decimal exponent 25 substitution detected

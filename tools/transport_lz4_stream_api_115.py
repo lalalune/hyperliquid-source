@@ -107,6 +107,8 @@ class Image:
         self.plt = self._plt_names()
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         _require_fields(self, "secs")
         for s in self.secs:
             if s['address'] and s['address'] <= va < s['address'] + s['size']:
@@ -410,7 +412,7 @@ class Machine:
         self.lo, self.hi = lo, hi
         self.regs = [0] * 16
         self.regs[4] = STACK_TOP
-        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0}
+        self.flags = {'zf': 0, 'sf': 0, 'cf': 0, 'of': 0, 'pf': 0}
         self.writes = {}
         self.fills = []
         self.trace = []
@@ -484,7 +486,8 @@ class Machine:
     # flags -----------------------------------------------------------
     def set_logic(self, r, bits):
         r &= (1 << bits) - 1
-        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0)
+        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=0, of=0,
+                          pf=1 - bin(r & 0xff).count('1') % 2)
 
     def set_add(self, a, b, bits, sub, carry_in=0):
         m = (1 << bits) - 1
@@ -497,7 +500,8 @@ class Machine:
             r = full & m
             cf = int(full > m)
             of = int((~(a ^ b) & (a ^ r)) >> (bits - 1) & 1)
-        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of)
+        self.flags.update(zf=int(r == 0), sf=r >> (bits - 1), cf=cf, of=of,
+                          pf=1 - bin(r & 0xff).count('1') % 2)
         return r
 
     def cond(self, cc):
@@ -506,12 +510,13 @@ class Machine:
             'o': f['of'], 'no': 1 - f['of'], 'b': f['cf'], 'ae': 1 - f['cf'],
             'e': f['zf'], 'ne': 1 - f['zf'], 'be': f['cf'] | f['zf'],
             'a': 1 - (f['cf'] | f['zf']), 's': f['sf'], 'ns': 1 - f['sf'],
+            'p': f['pf'], 'np': 1 - f['pf'],
             'l': int(f['sf'] != f['of']), 'ge': int(f['sf'] == f['of']),
             'le': f['zf'] | int(f['sf'] != f['of']),
             'g': 1 - (f['zf'] | int(f['sf'] != f['of'])),
         }
         if cc not in table:
-            raise Fault('parity condition unsupported')
+            raise Fault('bad condition')
         return table[cc]
 
     # external calls ---------------------------------------------------
@@ -633,6 +638,20 @@ class Machine:
                 res = (sv >> n) & mask
             if n:
                 self.set_logic(res, bits)
+                if op == 'shl':
+                    cf = bool(v >> (bits - n) & 1) if n <= bits else False
+                elif n <= bits:
+                    cf = bool(v >> (n - 1) & 1)
+                else:
+                    cf = op == 'sar' and bool(v >> (bits - 1) & 1)
+                self.flags['cf'] = int(cf)
+                if n == 1:
+                    if op == 'shl':
+                        self.flags['of'] = int(bool(res >> (bits - 1) & 1) != cf)
+                    elif op == 'shr':
+                        self.flags['of'] = int(bool(v >> (bits - 1) & 1))
+                    else:
+                        self.flags['of'] = 0
             self.write(ins.dst, bits, res)
             return nxt
         if op == 'cmov':
@@ -1094,6 +1113,12 @@ def write_lines(path, header, rows):
 
 
 def generate(out):
+    if not (type(out) is str or isinstance(out, Path)) or not str(out):
+        raise ToolError("generate requires an exact out path")
+    try:
+        str(out).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolError("generate requires an exact out path")
     binary = ROOT / NODE_PATH
     img = Image(binary.read_bytes())
     out.mkdir(parents=True, exist_ok=True)
@@ -1154,10 +1179,18 @@ def generate(out):
     return summary, measure
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True, type=Path)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     summary, measure = generate(args.out)
     print(json.dumps(measure, sort_keys=True))
     if measure['cases_agree'] != measure['cases'] or measure['negative_detected'] != measure['negative_controls']:

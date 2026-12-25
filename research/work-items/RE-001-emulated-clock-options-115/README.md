@@ -73,10 +73,12 @@ signature `...SC_PvE_E`, getter signature `...PKvPSA_E_E`).
 ### What the flags do
 
 `SleepForMicroseconds` (slot 23, `0x6025b40..0x6025b7f`) atomically
-increments the sleep-call counter at `+0x38`; if `mock_sleep`
-(`+0x49`) **or** `time_elapse_only_sleep` (`+0x48`) is set, it
-advances the emulated-time offset at `+0x40` (microseconds) by the
-requested duration; if `mock_sleep` is clear it also performs the
+increments the `u32` sleep-call counter at `+0x38` (`lock addl
+$0x1,0x38(%rdi)`); if `mock_sleep` (`+0x49`) **or**
+`time_elapse_only_sleep` (`+0x48`) is set, it sign-extends the
+32-bit `int` duration (`movslq %esi,%rax`) and advances the
+emulated-time offset at `+0x40` (microseconds) via `lock add
+%rax,0x40(%rdi)`; if `mock_sleep` is clear it also performs the
 real sleep by delegating to the wrapped clock's slot 23; if neither
 flag is set it delegates with no offset advance.
 

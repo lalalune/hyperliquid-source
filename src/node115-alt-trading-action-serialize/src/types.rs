@@ -405,13 +405,29 @@ pub struct ValidatorProfile {
     pub signer: Address,
 }
 
+// #115 formats the profile with `format!` and three arguments: decimal power and two address callbacks that
+// reach alternate lower hex (RE-005-i3912-validator-set-rmp, 0x57cb520 / 0x57cb780), not the impl-serde hex writer.
 impl Serialize for ValidatorProfile {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        let mut validator_hex = [0u8; 42];
-        let mut signer_hex = [0u8; 42];
-        let validator = crate::hex::to_hex_raw(&mut validator_hex, &self.validator.0.0, false);
-        let signer = crate::hex::to_hex_raw(&mut signer_hex, &self.signer.0.0, false);
-        s.serialize_str(&format!("{}-{}-{}", self.power, validator, signer))
+        s.serialize_str(&format!(
+            "{}-{}-{}",
+            self.power,
+            ProfileAddress(&self.validator),
+            ProfileAddress(&self.signer)
+        ))
+    }
+}
+
+/// `0x` and all 40 lowercase digits of an address, leading zeros kept.
+struct ProfileAddress<'a>(&'a Address);
+
+impl std::fmt::Display for ProfileAddress<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("0x")?;
+        for byte in (self.0).0 .0 {
+            write!(f, "{byte:02x}")?;
+        }
+        Ok(())
     }
 }
 

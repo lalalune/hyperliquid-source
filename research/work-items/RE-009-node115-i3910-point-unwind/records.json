@@ -1,0 +1,127 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build_sha256": "965d6c85c141a3e5849ab357e861d0022e3a524d261d2c7b307a6e927b3be80e",
+  "comparisons": [
+    {
+      "address": 18288636,
+      "byte_flips": 120,
+      "original_differences": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        17,
+        18,
+        19,
+        20
+      ],
+      "placed_hex": "74000000fc391300cc68920118030000042b590eff420e10420e18420e20420e28410e30440e800183068c058d048e038f020378010e30410e28420e20420e18420e10420e08420e800102640e30410e28420e20420e18420e10420e08460e8001440e30410e28420e20420e18420e10420e08410e800100",
+      "section": ".eh_frame",
+      "target_hex": "74000000fc391300cc68920118030000042b590eff420e10420e18420e20420e28410e30440e800183068c058d048e038f020378010e30410e28420e20420e18420e10420e08420e800102640e30410e28420e20420e18420e10420e08460e8001440e30410e28420e20420e18420e10420e08410e800100"
+    },
+    {
+      "address": 2451768,
+      "byte_flips": 92,
+      "original_differences": [],
+      "placed_hex": "ff9b55015055038205005f05fd04008d0105a50500c10108d50400c901fe010000c70305960400cc030b91040099040bcf0401a4046800008c05059f05019805058c0601b5050c920601f005148c060184061400007f000000000000",
+      "section": ".gcc_except_table",
+      "target_hex": "ff9b55015055038205005f05fd04008d0105a50500c10108d50400c901fe010000c70305960400cc030b91040099040bcf0401a4046800008c05059f05019805058c0601b5050c920601f005148c060184061400007f000000000000"
+    }
+  ],
+  "inputs": {
+    "research/work-items/RE-009-i3910-storage-snapshot-drops-wave2/jem_shim.rs": "0cf5fa5113e83d7257e55cf910aeee502beeac0e66aa2ddebdf0313ac3f40ef3",
+    "research/work-items/RE-009-node115-i3910-step2-a/point.rs": "c1b781945eff469091f99e345ae8f84d106e87c10df316d4ed4926d886fafded",
+    "research/work-items/RE-011-evm-archive-row-drop-230e6e0/roots.rs": "526ac6e9ecdfc06cf984c30fda6bd764e8344a416f9066835a645b9caacb28da",
+    "research/work-items/RE-011-evm-tx-collect-1768fe0/transactions.rs": "40f0e449fc045c26a466d5726005796841d64b3462622c28ae6ec61572a4b706",
+    "research/work-items/RE-011-node115-evm-block-node-176cc20/harness/hlevm/src/lib.rs": "a14d945a28a8fab92cbfc85ee05573d08359e69f62723829779d382f2a03899a",
+    "src/node115-base/vendor/anyhow-1.0.86/src/backtrace.rs": "ea40abc828b93d01272c2d9f4254502ed34934e8c86fc2eac883dd972a09d8b2",
+    "src/node115-base/vendor/anyhow-1.0.86/src/chain.rs": "e83ee788dc5bb6bebba64356b35abbd5b624f2449d47e3716d02b2473fb8e5c5",
+    "src/node115-base/vendor/anyhow-1.0.86/src/context.rs": "04e4b80b9f6d8163edc53455b98ab0c40cb9ad104bcf0c74f8075f22024471ab",
+    "src/node115-base/vendor/anyhow-1.0.86/src/ensure.rs": "9763f418b5397764549866c111ec6db3a7bdc4c30ad95c3bbfc56c5434ea8c09",
+    "src/node115-base/vendor/anyhow-1.0.86/src/error.rs": "a274234af662770340b237c9016beea2f94e7906f3fe69d0d78057929889f25b",
+    "src/node115-base/vendor/anyhow-1.0.86/src/fmt.rs": "adf4be906b29900153bfb4b767a6049d58697dc3bcce7dfbb85ca773f5de5b33",
+    "src/node115-base/vendor/anyhow-1.0.86/src/kind.rs": "febaac378b8bfca7b95a76c9bf9fbd8ccdfd0cc1a6277cdc109a2cda5763f16e",
+    "src/node115-base/vendor/anyhow-1.0.86/src/lib.rs": "1c774243700f38ccaced1609c9e37a25c01f5e8aa900b876aef206207d6e4846",
+    "src/node115-base/vendor/anyhow-1.0.86/src/macros.rs": "17fb103e68a5befa768857314c3ca4d81d1dacfea0738bbb9c7597a485243499",
+    "src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs": "4cb31d2f815b178daf951bfb94a1930383e056c0ca68d494603f45d8eea35d50",
+    "src/node115-base/vendor/anyhow-1.0.86/src/wrapper.rs": "4ffdf284d45fee90f11a48e59c493ed1114e1243903ceb265fa89cd4c8c0d338",
+    "src/node115-db/archive-block/async_reader.rs": "18435699bc18c94cbfd35fb2f96892a7803b0817bfc6f431c8cc8b3ca0788ff5",
+    "src/node115-db/vendor/once_cell-1.21.4/src/imp_cs.rs": "9eb73c340931f642664a8ee7a823af318c1118fab87b1aa63489e10a73c30945",
+    "src/node115-db/vendor/once_cell-1.21.4/src/imp_pl.rs": "9337fcbbfb80606de9f785f5e0f2d5ba513d7fd13918f90504bb24189831f877",
+    "src/node115-db/vendor/once_cell-1.21.4/src/imp_std.rs": "1c130f83be5c1360dfd379911f97797c1e4c730b845f465c8c2630467ca317d2",
+    "src/node115-db/vendor/once_cell-1.21.4/src/lib.rs": "9868277311543bf4a22463d41948af6e810feb40fdd7844d47893eeab1780215",
+    "src/node115-db/vendor/once_cell-1.21.4/src/race.rs": "4751464e8ccedb102097962a68d736de6f9434f78aa7761a1a03efd4a360c6c3"
+  },
+  "linker_sha256": "91ed5cecafb14d51a9687195e482fc71118892648024d4246b600902b749b4e8",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "source": {
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "cie_offset": 264,
+    "cie_refs": [
+      {
+        "addend": 0,
+        "kind": 2,
+        "offset": 283,
+        "symbol": "DW.ref.rust_eh_personality"
+      }
+    ],
+    "code_sha256": "56227b6a4f22aca89d9ac6914bbde29a1c32a7aa1c187805523cbb04c0d09d22",
+    "code_size": 792,
+    "frame_offset": 400,
+    "lsda": "ff9b55015055038205005f05fd04008d0105a50500c10108d50400c901fe010000c70305960400cc030b91040099040bcf0401a4046800008c05059f05019805058c0601b5050c920601f005148c060184061400007f000000000000",
+    "object_sha256": "007fca42a804648dbbc8710b9b11140c2c329a5a9bf9d5645329fe97d7a63783",
+    "pc": 44660944,
+    "raw": "740000008c00000000000000180300000400000000420e10420e18420e20420e28410e30440e800183068c058d048e038f020378010e30410e28420e20420e18420e10420e08420e800102640e30410e28420e20420e18420e10420e08460e8001440e30410e28420e20420e18420e10420e08410e800100",
+    "refs": [
+      {
+        "addend": 0,
+        "kind": 2,
+        "offset": 408,
+        "symbol": ".text._ZN4core3ptr113drop_in_place$LT$core..result..Result$LT$point_result..rows..BlockAndReceipts$C$point_result..ReaderError$GT$$GT$17h3e3b3de167d50374E"
+      },
+      {
+        "addend": 0,
+        "kind": 2,
+        "offset": 417,
+        "symbol": ".gcc_except_table._ZN4core3ptr113drop_in_place$LT$core..result..Result$LT$point_result..rows..BlockAndReceipts$C$point_result..ReaderError$GT$$GT$17h3e3b3de167d50374E"
+      }
+    ],
+    "symbol": ".text._ZN4core3ptr113drop_in_place$LT$core..result..Result$LT$point_result..rows..BlockAndReceipts$C$point_result..ReaderError$GT$$GT$17h3e3b3de167d50374E"
+  },
+  "witnesses": {
+    "0x2a978d0": {
+      "cie": 17028612,
+      "cie_raw": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "header": 12469652,
+      "left": {
+        "cie": 17028612,
+        "end": 18288636,
+        "pc": 44660544,
+        "raw": "54000000a439130094679201d80000000473590eff420e10420e18410e2083048e038f02025a0e18420e10420e08460e20590e18420e10420e08410e20450e18420e10420e08450e20450e18420e10420e08450e20000000",
+        "size": 216,
+        "table": 2451752,
+        "va": 18288548
+      },
+      "left_table": "ffff010a3505a301003a9e0100000000",
+      "predicted_table": 2451768,
+      "rejected_witness_changes": [
+        18288552,
+        2451752,
+        18288773
+      ],
+      "right": {
+        "cie": 17028612,
+        "end": 18288808,
+        "pc": 44661968,
+        "raw": "30000000743a1300546c9201a3000000040f590eff420e10420e18410e2083048e038f02024c0e18420e10420e08450e20000000",
+        "size": 163,
+        "table": 2451860,
+        "va": 18288756
+      },
+      "row": "908eef01bc255d00"
+    }
+  }
+}

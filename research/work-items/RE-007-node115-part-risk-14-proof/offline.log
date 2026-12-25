@@ -1,0 +1,36 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+source src/node115-open-interest-cap/tests/display.rs 332abbd05b2038c193be7fc6eb13ba26ae4ae66263055c46256e21f2e7aaa819
+FDE 0xcb1b08 0x150d0c0 51 instructions 11
+0x150d0dc 488d1574e7f2fe lea rdx, [rip - 0x10d188c] -> 0x43b857
+FDE 0xebc50c 0x447c620 420 instructions 101
+rustc 1.95.0 (59807616e 2026-04-14)
+Asset
+ET_REL .text._ZN53_$LT$display..Asset$u20$as$u20$core..fmt..Display$GT$3fmt17hdf2b4fe68f1a1ec4E 4883ec1848897c2408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+0x447c734 488b0555b90602 mov rax, qword ptr [rip + 0x206b955] -> 0x64e8090
+R_X86_64_RELATIVE 0x64e8090 -> 0x46f3b70
+helper 0x1688a20 77fd8d02bde3d6bf1b3f00d1bd2b58f15fef6e4081b45f7eec81cb07dafbd683 unique GOT 0x64e0270
+12 GOTPCREL _RNvXs8_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impmNtB9_7Display3fmt -4 f0c6de01
+31 PC32 .Lanon.0046027a3795140207a3ae9ca3a63982.0 -4 c47cd4fb
+helper 0x1680500 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561 unique GOT 0x64df6f0
+42 GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 52bbde01
+FDE 0xef8da4 0x46f3b70 51 instructions 11
+native 4883ec1848897c2408488b05f0c6de014889442410488b3e488b7608488d15c47cd4fb488d4c2408ff1552bbde014883c418c3
+registered differing offsets [12, 13, 14, 15, 31, 32, 33, 34] object raw 39 registered 43/51 predicted 51/51
+predicted FDE 24/24 shared CIE 0xca6ed8
+CIE equal, FDE object 140000001c000000000000003300000000440e206e0e0800 PC32 32 .text._ZN53_$LT$display..Asset$u20$as$u20$core..fmt..Display$GT$3fmt17hdf2b4fe68f1a1ec4E +0 native 14000000d01e2500c4ad7f033300000000440e206e0e0800 range and CFI equal
+rejected native bit flips at +12 +31 +42
+Amount
+ET_REL .text._ZN54_$LT$display..Amount$u20$as$u20$core..fmt..Display$GT$3fmt17he15d90021a538b08E 4883ec1848897c2408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+0x447c760 488b0501930602 mov rax, qword ptr [rip + 0x2069301] -> 0x64e5a68
+R_X86_64_RELATIVE 0x64e5a68 -> 0x44e5c20
+helper 0x1688740 267a5033e88a5afa05e65c657a6f1ffa528bc44d6dba292a2eb6b4be956b8728 unique GOT 0x64e0a78
+12 GOTPCREL _RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt -4 48aeff01
+31 PC32 .Lanon.0046027a3795140207a3ae9ca3a63982.0 -4 145cf5fb
+helper 0x1680500 1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561 unique GOT 0x64df6f0
+42 GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4 a29aff01
+FDE 0xec4720 0x44e5c20 51 instructions 11
+native 4883ec1848897c2408488b0548aeff014889442410488b3e488b7608488d15145cf5fb488d4c2408ff15a29aff014883c418c3
+registered differing offsets [12, 13, 14, 15, 31, 32, 33, 34] object raw 39 registered 43/51 predicted 51/51
+predicted FDE 24/24 shared CIE 0xca6ed8
+CIE equal, FDE object 1400000034000000000000003300000000440e206e0e0800 PC32 56 .text._ZN54_$LT$display..Amount$u20$as$u20$core..fmt..Display$GT$3fmt17he15d90021a538b08E +0 native 140000004cd82100f81462033300000000440e206e0e0800 range and CFI equal
+rejected native bit flips at +12 +31 +42

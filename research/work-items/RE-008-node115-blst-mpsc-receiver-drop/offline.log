@@ -1,0 +1,19 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-blst-mpsc-receiver-drop/verify.py --build
+0x161b4b0 30 B, non-relocation 18/18, 3 relocations: std (rustc 1.95.0) <std::sync::mpmc::Receiver<T> as Drop>::drop, instantiated by blst 0.3.17 multi-scalar multiplication (sync_channel in pippenger mult); flavor tag 0/1/2 tail-calls counter::Receiver::release of the array (383 B), list (130 B) and zero (230 B) channels (0x161b4b0)
+    +0xc code _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17hded53b700fc22033E -> 0x1619880 (383 B)
+    +0x15 code _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17hb41b3658748da52dE -> 0x1619700 (130 B)
+    +0x1a code _ZN3std4sync4mpmc7counter17Receiver$LT$C$GT$7release17h2af68509b698901bE -> 0x1619790 (230 B)
+PASS 1 windows, 30 B, 1 distinct bodies, 18 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-blst-mpsc-receiver-drop/verify.py --controls
+committed harness: 1/1 windows match
+control: no blst multi-scalar multiplication (Receiver<T> never instantiated): 0/1 windows still match; lost: 0x161b4b0

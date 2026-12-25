@@ -1,0 +1,76 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "node115": {
+  "start": 31703136,
+  "end": 31704866,
+  "insns": 374,
+  "direct_calls": [
+   "0x1d75420",
+   "0x1d76fd0",
+   "0x1d77cf0",
+   "0x1d93240",
+   "0x1da3190",
+   "0x1daeb80",
+   "0x1dbe700",
+   "0x1e3e040",
+   "0x1e3e180",
+   "0x243d6e0",
+   "0x246fa80",
+   "0x2cf1300",
+   "0x2cf8390",
+   "0x63f0a50"
+  ],
+  "caller_site": [
+   "0x1dd1300"
+  ]
+ },
+ "callees": {
+  "0x243d6e0": "BTreeMap<(Address, Time), SetValZST>::insert",
+  "0x1e3e180": "deserialize_str (Address, hex)",
+  "0x1e3e040": "Time element reader",
+  "0x1dbe700": "SeqAccess::has_next_element",
+  "0x1d77cf0": "Deserializer::end_seq",
+  "0x246fa80": "BTreeMap drop",
+  "0x2cf8390": "Error::fix_position"
+ },
+ "compiled": {
+  "size": 1704,
+  "insns": 370,
+  "sha256": "b982e8e1da7d6ab24733e09d978b95920dd976296290b76c61dfa79eb623d4f4"
+ },
+ "node115_size": 1730,
+ "ratio": 0.991935,
+ "hunks": [
+  {
+   "op": "insert",
+   "ours": [],
+   "node115": [
+    "movups xmm0,XMMWORD PTR [rsp+N]",
+    "movups xmm1,XMMWORD PTR [rsp+N]",
+    "movaps XMMWORD PTR [rsp+N],xmm1",
+    "movaps XMMWORD PTR [rsp+N],xmm0"
+   ],
+   "at_ours": 250,
+   "at_node115": 250
+  },
+  {
+   "op": "insert",
+   "ours": [],
+   "node115": [
+    "movaps XMMWORD PTR [rsp+N],xmm1"
+   ],
+   "at_ours": 254,
+   "at_node115": 258
+  },
+  {
+   "op": "delete",
+   "ours": [
+    "movaps XMMWORD PTR [rsp+N],xmm1"
+   ],
+   "node115": [],
+   "at_ours": 255,
+   "at_node115": 260
+  }
+ ],
+ "builds": 2
+}

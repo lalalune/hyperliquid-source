@@ -1,0 +1,13 @@
+[workspace]
+[package]
+name = "rpc-err"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+anyhow = {path="../anyhow-1.0.86"}
+lz4_flex = {path="../lz4_flex-0.11.6", default-features=false, features=["std","safe-encode","safe-decode","checked-decode"]}
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto="thin"
+overflow-checks=true
+codegen-units=16

@@ -40,16 +40,18 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(CliAction::Command(cmd)) => {
+            let mut wallet = None;
             if cmd.subcommand == Subcommand::RunValidator {
                 // The validator-only block of the #115 startup pollers runs
                 // before the startup future loads the gossip configuration
                 // (hl_node.rs:444..453, RE-012-i3927-poller-mode-partition).
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
-                hl_node::validator_config::validator_startup(
+                let (address, _) = hl_node::validator_config::validator_startup(
                     cmd.chain,
                     hl_node::validator_config::WriteFlags::from_settings(settings),
                     &global_constants::STATIC_CONFIG.cham_dir,
                 );
+                wallet = Some(address);
             }
             let health = workspace_health(cmd.chain);
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
@@ -59,7 +61,12 @@ fn main() -> ExitCode {
                     return code;
                 }
                 if let Some(dir) = cmd.values.get("data-dir") {
-                    match NodeEngine::open_or_restore(cmd.chain, Path::new(dir)) {
+                    // A dry run only reports height/root: inspect() reads the
+                    // checkpoint without changing data_dir, unlike
+                    // open_or_restore(), which creates the checkpoint dir,
+                    // recovers interrupted publishes, and resets the live
+                    // EVM store under a possibly running node.
+                    match NodeEngine::inspect(cmd.chain, Path::new(dir)) {
                         Ok(eng) => {
                             println!(
                                 "hl-node {} dry-run ok: chain={} subcommand={} replica_style={} serve_evm_rpc={} serve_info={} subsystems={} height={} abci_root={}",
@@ -97,7 +104,7 @@ fn main() -> ExitCode {
             if cmd.subcommand.uses_common_run_options()
                 && let Some(bind) = cmd.values.get("http-bind")
             {
-                return run_offline(&cmd, bind);
+                return run_offline(&cmd, bind, wallet);
             }
             match cmd.subcommand {
                 Subcommand::RunNonValidator | Subcommand::RunValidator => {
@@ -148,6 +155,15 @@ fn main() -> ExitCode {
                         }
                         return ExitCode::from(4);
                     }
+                    if !Path::new(path).is_dir() {
+                        // inspect() builds a genesis engine when no checkpoint
+                        // directory exists, so a missing input would otherwise
+                        // report a fabricated height-0 state as reachable.
+                        eprintln!(
+                            "error: check-reachability failed: {path}: no such state file or data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
                     match NodeEngine::inspect(cmd.chain, Path::new(path)) {
                         Ok(eng) => {
                             println!(
@@ -171,6 +187,15 @@ fn main() -> ExitCode {
                 Subcommand::TranslateAbciState => {
                     let in_fln = cmd.values.get("in-fln").expect("required in-fln");
                     let out_fln = cmd.values.get("out-fln").expect("required out-fln");
+                    if !Path::new(in_fln).is_dir() {
+                        // A missing path or a state file is not a local data
+                        // directory; inspect() would silently substitute a
+                        // genesis engine and write its summary instead.
+                        eprintln!(
+                            "error: translate-abci-state failed: {in_fln}: not a local data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
                     match NodeEngine::inspect(cmd.chain, Path::new(in_fln)) {
                         Ok(eng) => {
                             let summary = eng.state_summary_json();
@@ -196,6 +221,14 @@ fn main() -> ExitCode {
                 Subcommand::ComputeL4Snapshots => {
                     let path = cmd.values.get("abci-state-fln").expect("required abci-state-fln");
                     let out = cmd.values.get("out-fln").expect("required out-fln");
+                    if !Path::new(path).is_dir() {
+                        // As above: do not write an empty genesis snapshot
+                        // for a missing input or an unread state file.
+                        eprintln!(
+                            "error: compute-l4-snapshots failed: {path}: not a local data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
                     let options = L4SnapshotOptions {
                         include_users: cmd.flags.contains("include-users"),
                         include_trigger_orders: cmd.flags.contains("include-trigger-orders"),
@@ -221,6 +254,37 @@ fn main() -> ExitCode {
                         }
                     }
                 }
+                Subcommand::ComputeReferrerStates => {
+                    let path = cmd.values.get("abci-state-fln").expect("required abci-state-fln");
+                    let out = cmd.values.get("out-fln").expect("required out-fln");
+                    if !Path::new(path).is_dir() {
+                        // As above: no genesis snapshot for a missing input.
+                        eprintln!(
+                            "error: compute-referrer-states failed: {path}: not a local data directory"
+                        );
+                        return ExitCode::from(4);
+                    }
+                    let made = NodeEngine::inspect(cmd.chain, Path::new(path))
+                        .map_err(|err| err.to_string())
+                        .and_then(|eng| {
+                            eng.save_referrer_states(out)?;
+                            Ok(eng.latest_height())
+                        });
+                    match made {
+                        Ok(height) => {
+                            println!(
+                                "hl-node {} compute-referrer-states ok: chain={} height={height} out={out}",
+                                hl_node::cli::VERSION,
+                                health.chain,
+                            );
+                            ExitCode::SUCCESS
+                        }
+                        Err(err) => {
+                            eprintln!("error: compute-referrer-states failed: {err}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
                 Subcommand::PrintAddress => {
                     hl_node::wallet::print_address(cmd.key.as_deref());
                     ExitCode::SUCCESS
@@ -234,13 +298,87 @@ fn main() -> ExitCode {
                     }
                     ExitCode::from(3)
                 }
-                other => {
-                    eprintln!(
-                        "hl-node: validated arguments for {} (chain={}); offline execution only — live network/signing actions are disabled",
-                        other.as_str(),
-                        health.chain,
-                    );
+                sub @ (Subcommand::Delegate | Subcommand::StakingDeposit | Subcommand::StakingWithdrawal) => {
+                    use hl_node::user_signed_cli;
+                    let command = user_signed_cli::from_values(sub, &cmd.values, &cmd.flags)
+                        .expect("validated staking arguments");
+                    let chain = hl_node::send_signed::selector(cmd.chain);
+                    eprintln!("{}", user_signed_cli::run(cmd.key.as_deref(), command, chain));
                     ExitCode::from(3)
+                }
+                Subcommand::ApproveNonExpiringAgent => {
+                    use hl_node::approve_agent;
+                    let outcome = approve_agent::run(cmd.key.as_deref(), hl_node::send_signed::selector(cmd.chain));
+                    eprintln!("{}", outcome.stop_line);
+                    let time = chrono::Utc::now().naive_utc().format("%Y-%m-%dT%H:%M:%S%.3fZ");
+                    let program = hl_node::wallet::program_label();
+                    print!("{}", approve_agent::publisher_lines(time, program, &outcome.secret, outcome.agent));
+                    ExitCode::from(3)
+                }
+                Subcommand::ChangeValidatorProfile => {
+                    use hl_node::change_validator_profile;
+                    let change = change_validator_profile::from_values(&cmd.values, &cmd.flags)
+                        .expect("validated change-validator-profile arguments");
+                    let chain = hl_node::send_signed::selector(cmd.chain);
+                    match change_validator_profile::run(cmd.key.as_deref(), &change, chain) {
+                        Ok(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(3)
+                        }
+                        Err(line) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
+                }
+                Subcommand::SendSlackAlert => {
+                    use hl_node::send_slack_alert;
+                    let msg = cmd.values.get("msg").expect("required msg");
+                    match send_slack_alert::run(
+                        cmd.chain,
+                        &global_constants::STATIC_CONFIG.cham_dir,
+                        msg,
+                        send_slack_alert::read_regular,
+                        |path, bytes| {
+                            // The writers prepare the tracker's parent first
+                            // (inlined ensure_dirs, 0x1504f40/0x1504660), then
+                            // 0x15024a0 stages below the configured base.
+                            use node115_db::db_home::publish::{Staging, ensure_dirs, run_discarding};
+                            let path = std::path::Path::new(path);
+                            ensure_dirs(path)?;
+                            Staging::new(global_constants::STATIC_CONFIG.cham_dir.as_str())
+                                .write_bytes_to_file(bytes, path, &mut run_discarding)
+                        },
+                        std::thread::sleep,
+                    ) {
+                        Ok(()) => ExitCode::SUCCESS,
+                        Err(send_slack_alert::Failure::Panicked { location, error }) => {
+                            // The case runs on the main thread, whose OS id is the pid.
+                            let thread = std::thread::current();
+                            match send_slack_alert::panic_report(
+                                location,
+                                &error,
+                                thread.name().unwrap_or("<unnamed>"),
+                                u64::from(std::process::id()),
+                                std::env::var("RUST_BACKTRACE").ok().as_deref(),
+                                std::env::var("RUST_LIB_BACKTRACE").ok().as_deref(),
+                            ) {
+                                // lang_start_internal's catch: `mov ebx, 0x65` at 0x5c99f92.
+                                Ok(text) => {
+                                    eprint!("{text}");
+                                    ExitCode::from(101)
+                                }
+                                Err(line) => {
+                                    eprintln!("{line}");
+                                    ExitCode::from(4)
+                                }
+                            }
+                        }
+                        Err(send_slack_alert::Failure::Refused(line)) => {
+                            eprintln!("{line}");
+                            ExitCode::from(4)
+                        }
+                    }
                 }
             }
         }
@@ -310,7 +448,7 @@ fn load_gossip(cmd: &ParsedCommand) -> Result<Option<GossipConfigReloader>, Exit
 }
 
 #[cfg(unix)]
-fn run_offline(cmd: &ParsedCommand, bind: &str) -> ExitCode {
+fn run_offline(cmd: &ParsedCommand, bind: &str, signer: Option<[u8; 20]>) -> ExitCode {
     let bind_addr = match bind.parse() {
         Ok(addr) => addr,
         Err(error) => {
@@ -338,6 +476,7 @@ fn run_offline(cmd: &ParsedCommand, bind: &str) -> ExitCode {
     let node = OfflineNode {
         chain: cmd.chain,
         subcommand: cmd.subcommand.as_str(),
+        signer,
         data_dir: cmd.values.get("data-dir").map_or("hl/data", String::as_str).into(),
         bind_addr,
         serve_info: settings.serve_info,

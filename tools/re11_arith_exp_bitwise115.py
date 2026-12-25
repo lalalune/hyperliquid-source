@@ -65,6 +65,15 @@ def fail(message):
 
 
 # ---------------------------------------------------------------- ELF image
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
 class Image:
     def __init__(self, data, check=True):
         if check and hashlib.sha256(data).hexdigest() != SHA256:
@@ -86,6 +95,7 @@ class Image:
         self.text = next(s for s in self.secs if s["name"] == ".text")
 
     def import_name(self, slot):
+        _require_fields(self, 'secs', 'data', 'imports')
         dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
         dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
         name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
@@ -93,12 +103,14 @@ class Image:
         return self.data[dynstr["offset"] + name_off:end].decode("ascii")
 
     def section_of(self, va):
+        _require_fields(self, 'mapped')
         for addr, off, size, name in self.mapped:
             if addr <= va < addr + size:
                 return name, va - addr + off
         return None, None
 
     def read(self, va, size):
+        _require_fields(self, 'mapped', 'data')
         name, off = self.section_of(va)
         if name is None:
             fail(f"read outside file-backed sections at {va:#x}")
@@ -106,11 +118,13 @@ class Image:
 
     def word(self, va):
         """A relocated 8-byte word: the RELATIVE addend if present, else file bytes."""
+        _require_fields(self, 'relative', 'mapped', 'data')
         if va in self.relative:
             return self.relative[va]
         return struct.unpack("<Q", self.read(va, 8))[0]
 
     def code(self, va, size):
+        _require_fields(self, 'text', 'data')
         t = self.text
         if not (t["address"] <= va and va + size <= t["address"] + t["size"]):
             fail(f"code outside .text at {va:#x}")
@@ -204,15 +218,23 @@ def decode(code, va):
         p += 1
     elif op == 0x69:
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0x6b:
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
     elif op in (0x3d, 0x05):
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op in (0x04, 0x0c, 0x1c, 0x3c, 0x24):
         form["imm"] = code[p]
         p += 1
@@ -237,19 +259,27 @@ def decode(code, va):
         p += 1
     elif op in (0x81, 0xc7):
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
-            p += 4
+            if opsize == 16:
+                form["imm"] = struct.unpack_from("<h", code, p)[0]
+                p += 2
+            else:
+                form["imm"] = struct.unpack_from("<i", code, p)[0]
+                p += 4
     elif op == 0xa8:
         form["imm"] = code[p]
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -598,17 +628,21 @@ class Machine:
         elif op in (0xc1, 0xd1):
             count = (f["imm"] if op == 0xc1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            if kind == 0:  # rol: rotation is modulo the operand size, but CF is set
+                # whenever the masked count is nonzero -- a full turn (e.g. rol ax, 16)
+                # leaves the value unchanged yet CF = LSB of the result (Intel ROL).
+                eff = count % size
+                res = ((a << eff) | (a >> (size - eff))) & mask if eff else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = self.cf ^ bool(res >> (size - 1)) if count == 1 else None
+            elif kind in (4, 5, 7):
+                signed = a - (1 << size) if a >> (size - 1) else a
+                res = {4: (a << count) & mask, 5: a >> count, 7: signed >> count & mask}[kind]
+                if count:  # a zero count leaves every flag unchanged; CF is the last bit shifted out
+                    self.flags_logic(res, size)
+                    self.cf = bool((a >> (size - count)) & 1) if kind == 4 and count <= size else \
+                        bool(((a if kind == 5 else signed) >> (count - 1)) & 1) if kind != 4 else False
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -772,16 +806,19 @@ class Machine:
         elif op == 0xd3:
             count = self.regs[1] & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
+            signed = a - (1 << size) if a >> (size - 1) else a
             if kind == 4:
                 res = (a << count) & mask
             elif kind == 5:
                 res = a >> count
             elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
+                res = signed >> count & mask
             else:
                 fail(f"unsupported d3 form at {va:#x}")
-            if count:
+            if count:  # CF is the last bit shifted out, not the cleared logic-op carry
                 self.flags_logic(res, size)
+                self.cf = bool((a >> (size - count)) & 1) if kind == 4 and count <= size else \
+                    bool(((a if kind == 5 else signed) >> (count - 1)) & 1) if kind != 4 else False
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
@@ -873,6 +910,7 @@ class Machine:
             res = ((a << count) | (b >> (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count)) & 1)  # last bit shifted out of the destination
             self.put(f["rm"], 64, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
@@ -885,6 +923,7 @@ class Machine:
                 res = ((a >> count) | (b << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count)) & 1) if op == 0x0fa4 else bool((a >> (count - 1)) & 1)
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:

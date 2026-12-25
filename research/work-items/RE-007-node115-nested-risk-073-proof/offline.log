@@ -1,0 +1,34 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xebcca4 0x44868f0 3239 1524a3d4f7240b351793fb9044b864bc95124921e3a7f806ac5bcab4a55a91b6
+FDE 0xe07da4 0x37c1480 616 235399eff7bf55151b47a97dc8089dd7e33980f224b7061cfb5771818daec35f
+FDE 0xed01f0 0x45547e0 289 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+sz_of .text+0x9e R_X86_64_PLT32 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hd118c342e4fe9742E helper relocations=0
+sz_of 415653504889fb488934244c8bb7f00000004c89f048f7d87179488b8bf80000004885c90f84c1000000488b930001000031c0440fb789ba0000004589ca41c1e20349c7c0a8ffffff48c7c7ffffffff4f8d1c024983fba87426483b74f910410f97c34180db004983c0f848ffc74180fb0174dc450fb6cb4585c97460eb04904c89cf4883ea01725a488b8cf9c0000000eba0488dbbf00000004889e6e8000000004889c131c0f6c1017537483b9308010000732e4803930001000031c04c39f2490f43c64829c2488b83f800000048c1e204488d0c104883c108eb034c29c1488b014883c4085b415ec331c04883c4085b415ec3
+binary_search_by 488b47184885c00f8497000000488b17488b4f104531c04839d14c0f43c24c29c14829ca4989c14929d1767e4c8b47084d8b10488b3e4939fa0f97c01c000fb6c084c00f84c30000003dff0000000f85b900000031c94983f90174330f1f40004889c84c89ce48d1ee4801f14989ca49c1e2044b393c10480f47c84929f14983f90177dc4889c848c1e0044d8b14004939fa74044883d10031c04939fa0f95c04801cac331d231c9eb064801c84889c24829ca48c1e10448034f08b8010000004885d27459488b3631ff4883fa0174244989f84989d149d1e94c01cf4989fa49c1e2044a393411490f47f84c29ca4883fa0177dc4889fa48c1e20448393411750431c0eb044883d7004889fac348c1e1044c01c1b8010000004885d275a731d2c3
+helper raw equal 289
+peer fold raw differences [423, 424, 425, 580, 581, 582, 583, 586, 587, 588, 589, 593, 594, 595, 596, 599, 600, 601, 602, 606, 607, 608, 609, 612, 613, 614, 615] field bytes 28
+entry r15 0x448690b
+entry rbp 0x4486a44
+entry r11 0x4486b31 0x4486b77 0x4486c40
+fold input r11 0x4486f15 0x448715c 0x4487209 0x448743b input
+fold input r15 input
+fold input rsi 0x448728c 0x4487440
+probe 57 instructions 12 summaries
+('entry', ((('eq', ('load', 'map'), 9223372036854775808), False), (('eq', ('bit0', 'tag'), 0), False))) => 0
+('entry', ((('eq', ('load', 'map'), 9223372036854775808), False), (('eq', ('bit0', 'tag'), 0), True), (('ge', 'logical', ('load', ('+', 'map', 24))), False))) => ('load', ('+', ('+', ('load', ('+', 'map', 8)), ('*', ('-', ('+', 'logical', ('load', ('+', 'map', 16))), ('if', ('ge', ('+', 'logical', ('load', ('+', 'map', 16))), ('load', 'map')), ('load', 'map'), 0)), 16)), 8))
+('entry', ((('eq', ('load', 'map'), 9223372036854775808), False), (('eq', ('bit0', 'tag'), 0), True), (('ge', 'logical', ('load', ('+', 'map', 24))), True))) => 0
+('entry', ((('eq', ('load', 'map'), 9223372036854775808), True), (('eq', ('load', ('+', 'map', 8)), 0), False))) => ('node', (('load', ('+', 'map', 8)), ('load', ('+', 'map', 16)), 'key', 0))
+('entry', ((('eq', ('load', 'map'), 9223372036854775808), True), (('eq', ('load', ('+', 'map', 8)), 0), True))) => 0
+('node', ()) => ('scan', ('node', 'height', 'key', 0, ('load', ('+', 'node', 186)), ('*', ('load', ('+', 'node', 186)), 8), -88, -1))
+('scan', ((('eq', ('+', 'span', 'cursor'), -88), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 1), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 0), False), (('lt', 'height', 1), False))) => ('node', (('load', ('+', ('+', 'node', ('*', ('+', 'index', 1), 8)), 192)), ('-', 'height', 1), 'key', 0))
+('scan', ((('eq', ('+', 'span', 'cursor'), -88), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 1), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 0), False), (('lt', 'height', 1), True))) => 0
+('scan', ((('eq', ('+', 'span', 'cursor'), -88), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 1), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 0), True))) => ('load', ('-', 'node', ('+', 'cursor', -8)))
+('scan', ((('eq', ('+', 'span', 'cursor'), -88), False), (('eq', ('ordering8', 'key', ('load', ('+', ('+', 'node', ('*', 'index', 8)), 16))), 1), True))) => ('scan', ('node', 'height', 'key', 0, 'count', 'span', ('+', 'cursor', -8), ('+', 'index', 1)))
+('scan', ((('eq', ('+', 'span', 'cursor'), -88), True), (('lt', 'height', 1), False))) => ('node', (('load', ('+', ('+', 'node', ('*', 'count', 8)), 192)), ('-', 'height', 1), 'key', 0))
+('scan', ((('eq', ('+', 'span', 'cursor'), -88), True), (('lt', 'height', 1), True))) => 0
+size 63 instructions 265 bytes 12 summaries matched
+limit 56 instructions 223 bytes 12 summaries matched
+rejected truncated object in call displacement
+rejected size bound to adjacent word
+rejected limit bound to price spill

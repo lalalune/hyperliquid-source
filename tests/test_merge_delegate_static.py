@@ -146,11 +146,29 @@ class MergeDelegateTests(unittest.TestCase):
 
 import ast as _ast
 from pathlib import Path as _Path
+import struct as _struct
 import unittest as _ut
 
 
 class _B(bytes):
     pass
+
+
+def _load_slot_call():
+    # Extract require/_slot_call by AST: importing the verifier may
+    # run it against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "merge_delegate_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_slot_call"]
+    assert len(nodes) == 1
+    def _require(cond, msg):
+        if not cond:
+            raise ValueError(msg)
+    ns = {"struct": _struct, "require": _require,
+          "read": lambda data, site, n: (0, b"\xff\x15\x00\x00\x00\x00")}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "merge_delegate_static.py", "exec"), ns)
+    return ns
 
 
 class _S(str):
@@ -179,6 +197,48 @@ class PinExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["_pin"](*args)
         ns['_pin'](b'ab', 0, b'a', 'checked pin')
+
+
+class SlotCallExactTests(_ut.TestCase):
+    def test_slot_call_exact(self):
+        ns = _load_slot_call()
+        for args in [(bytearray(b'ab'), 0x1000, 0x1006, 'x'), (_B(b'ab'), 0x1000, 0x1006, 'x'), (b'ab', True, 7, 'x'), (b'ab', -5, True, 'x'), (b'ab', 0x1000, 0x1006, 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_slot_call"](*args)
+        ns["_slot_call"](b"ab", 0x1000, 0x1006, "checked slot call")
+
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('merge_delegate_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
 
 
 if __name__ == '__main__':

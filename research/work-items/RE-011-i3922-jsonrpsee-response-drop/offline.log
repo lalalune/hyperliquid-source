@@ -1,0 +1,47 @@
+rm: cannot remove '/home/user/tmp/evm-rpc-p01/rd/t1/release/deps': Directory not empty
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+
+$ grep -B1 -A1 codegen-units harness/Cargo.toml
+[profile.release]
+codegen-units = 16
+opt-level = 3
+--
+[profile.release.package.evmrpc]
+codegen-units = 1
+
+
+$ bash harness/setup.sh
+
+$ (cd harness && CARGO_TARGET_DIR=$T/t1 RUSTFLAGS="-C serror: could not compile `syn` (lib) due to 1 previous error
+--offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 18s
+
+$ python3 match.py --generate $T/t1/release/deps --packet . | cut -c1-330
+0x2310d60 197 170 core (rustc-1.95.0-sysroot) _ZN4core3ptr67drop_in_place$LT$jsonrpsee_types..response..Response$LT$u64$GT$$GT$17h1e8c37ca6b73ba3eE {"callee-equal": 1, "callee-not-in-build": 5, "data-not-in-build": 1}
+1 windows, 197 bytes, 170 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-equal": 1, "callee-not-in-build": 5, "data-not-in-build": 1}
+
+CONTROL: evmrpc at 9 units (the RE-011-i3922-forwarder-module-new setting)
+$ cp -r harness $T/h9 && sed -i "s/^codegen-units = 1$/codegen-units = 9/" $T/h9/Cargo.toml && grep -A1 package.evmrpc $T/h9/Cargo.toml
+[profile.release.package.evmrpc]
+codegen-units = 9
+
+$ (cd $T/h9 && CARGO_TARGET_DIR=$T/t9 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 1m 17s
+
+$ mkdir -p ../ZZ-ctl9 && cp match.py census.py packet.json ../ZZ-ctl9/ && (cd ../ZZ-ctl9 && python3 match.py --generate $T/t9/release/deps --packet . | cut -c1-330); rm -rf ../ZZ-ctl9
+0 windows, 0 bytes, 0 raw-equal bytes, 0 raw-equal windows, 0 distinct bodies, references {}
+
+$ python3 match.py --packet . | cut -c1-330
+0x2310d60 197 170 core (rustc-1.95.0-sysroot) _ZN4core3ptr67drop_in_place$LT$jsonrpsee_types..response..Response$LT$u64$GT$$GT$17h1e8c37ca6b73ba3eE {"callee-equal": 1, "callee-not-in-build": 5, "data-not-in-build": 1}
+1 windows, 197 bytes, 170 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-equal": 1, "callee-not-in-build": 5, "data-not-in-build": 1}
+
+
+$ python3 tools/register_census_delta.py research/work-items/RE-011-i3922-jsonrpsee-response-drop
+registered 1 windows from research/work-items/RE-011-i3922-jsonrpsee-response-drop
+
+$ overlaps.py
+148583 windows 0 overlaps

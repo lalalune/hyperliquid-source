@@ -1,0 +1,24 @@
+$ bash research/work-items/RE-001-node115-p06-zip-inner/build.sh $TMPDIR/zb
+56
+
+$ python3 -B research/work-items/RE-001-node115-p06-zip-inner/tools/packet.py research/work-items/RE-001-node115-p06-zip-inner --write --objects $TMPDIR/zb/objects --lib $TMPDIR/zb/lib
+objects 56 functions 419; free FDEs 1; hits 1 / 1142 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+
+$ python3 -B research/work-items/RE-001-node115-p06-zip-inner/tools/packet.py research/work-items/RE-001-node115-p06-zip-inner --rebuild --objects $TMPDIR/zb/objects
+rebuild: all 1 distinct compiled bodies reproduced
+
+$ python3 -B research/work-items/RE-001-node115-p06-zip-inner/tools/packet.py research/work-items/RE-001-node115-p06-zip-inner --check
+    1 functions   1142 bytes  foundation base::fu zip_inner (lz4 compression shell command)
+check: 1 functions, 1142 bytes, 1014 raw-equal, 0 differences outside 34 relocation fields
+operands: {'equal': 31, 'registered': 2, 'stand-in': 1} ; controls: 59 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+
+$ python3 research/work-items/RE-001-node115-p06-zip-inner/controls.py $TMPDIR/zb
+base size 1142 instructions 238 vs 238 bytes differing outside relocations 0
+borrow size 1160 instructions 238 vs 238 bytes differing outside relocations 738
+borrow-letcmd size 1130 instructions 238 vs 238 bytes differing outside relocations 871
+borrow-block size 1160 instructions 238 vs 238 bytes differing outside relocations 738
+helper-no-inline-attr size 1142 instructions 238 vs 238 bytes differing outside relocations 0
+base size 1142 instructions 238 vs 238 bytes differing outside relocations 0
+

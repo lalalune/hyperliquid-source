@@ -352,6 +352,28 @@ check("base-prepare-options" in
       w.prepare_options(Env(wrapped=Env()), options=None, holder=holder),
       "slot 5 always tail-calls the base PrepareOptions")
 
+# 0x5fd7594 / 0x5fd759b test the object pointers at +0x28 / +0x38, so
+# an emptied shared_ptr is filled like a missing one.
+src_a = SharedPtr("sa", ControlBlock(use=1, weak=1))
+src_b = SharedPtr("sb", ControlBlock(use=1, weak=1))
+stale = ControlBlock(use=1, weak=1)
+target = Env(wrapped=Env(sp_a=src_a, sp_b=src_b),
+             sp_a=SharedPtr(None, None), sp_b=SharedPtr(None, stale))
+w.prepare_options(target, options=None, holder=holder)
+eq(target.sp_a.obj, "sa", "slot 5 fills an empty sp_a")
+eq(target.sp_b.obj, "sb", "slot 5 fills a null-object sp_b")
+eq((src_a.control.use, src_b.control.use), (2, 2),
+   "slot 5 bumps both filled controls")
+check(stale.disposed and stale.destroyed,
+      "slot 5 releases the replaced control (0x5fd767c)")
+# 0x5fd7658: the same control block takes no count traffic.
+shared = ControlBlock(use=2, weak=1)
+target = Env(wrapped=Env(sp_a=SharedPtr("sa", shared)),
+             sp_a=SharedPtr(None, shared))
+w.prepare_options(target, options=None, holder=holder)
+eq((target.sp_a.obj, shared.use), ("sa", 2),
+   "slot 5 keeps the count for an identical control")
+
 # --- slot 12 SerializeOptions ----------------------------------------------
 
 w = CompositeEnvWrapper()
@@ -433,6 +455,22 @@ eq(events, ["holder-installed", "records-built:4", "tsu-built",
             "atexit-registered", "guard-released"],
    "holder init events in order")
 check(holder_obj.initialized, "holder is initialized after init")
+# 0x5fe2983 stores the final holder vtable over the CompositeEnv one.
+eq(holder_obj.env.vtable, 0x64CEA10, "holder ends on its own vtable")
+# 0x5fe291c test %rbx,%rbx: a null temp control is skipped.
+null_holder = DefaultHolder()
+eq(null_holder.initialize(SharedPtr("clock", ControlBlock(1, 1)),
+                          SharedPtr("fs", None))[0],
+   "holder-installed", "holder init skips a null temp control")
+# Counts are dwords: addl at 0x5fceb72, lea -0x1(%rax),%edx at 0x5fe294f.
+wide = ControlBlock(use=0xFFFFFFFF, weak=1)
+SharedPtr("w", wide).copy()
+eq(wide.use, 0, "copy wraps use at dword width")
+wide = ControlBlock(use=(1 << 32) + 1, weak=(1 << 32) + 1)
+eq(wide.counts, FRESH_COUNTS, "counts read as two dwords")
+wide = ControlBlock(use=(1 << 32) + 2, weak=1)
+release_with_prior_decrement(wide)
+eq(wide.use, 1, "temp release decrements at dword width")
 check(holder_obj.guard_released, "holder released the guard")
 check(holder_obj.atexit_registered, "holder registered __cxa_atexit")
 eq(holder_obj.records, ["record-0", "record-1", "record-2", "record-3"],
@@ -523,5 +561,46 @@ eq(_out, [], "slot 12 leaves out untouched on refusal")
 eq(_w.serialize_options([], Env(wrapped=Env(tag="x")), None,
                         lambda e, o: "<%s>" % e.tag),
    "base-serializationtarget=<x>", "slot 12 exact operands still work")
+
+# --- regression: SSO counts bytes, null buffers are not freed ---
+_v = OptionsVector()
+_v.append("\u00e9" * 8, 0, 0)
+check(_v.records[0]["heap"],
+      "16 UTF-8 bytes in 8 characters go to the heap (0x6099d5f)")
+check(not _v.buffer_freed, "first grow has no old buffer (0x6099a02)")
+_v.append("\u00e9" * 7, 0, 0)
+check(not _v.records[1]["heap"], "14 UTF-8 bytes stay inline")
+check(_v.buffer_freed, "second grow frees the old buffer")
+_v = OptionsVector()
+_v.destroy()
+check(not _v.buffer_freed, "destroy skips a null buffer (0x5fcf54e)")
+
+# Zero pointer qwords (0 and 1<<64) match test %reg,%reg / cmpq $0x0.
+for _np in (0, 1 << 64):
+    _sp = SharedPtr(_np, _np)
+    check(_sp.copy().control == _np, "SharedPtr.copy skips zero qword control")
+    eq(_sp.release(), [], "SharedPtr.release skips zero qword control")
+    eq(release_with_prior_decrement(_np), [], "release_with_prior_decrement skips zero qword (0x5fe291c)")
+    _ce = CompositeEnv.install(CompositeEnv(), _np, _np)
+    check(_ce.sp_a is None and _ce.sp_b is None, "install treats zero qword sp_a/sp_b as null")
+    _ce.sp_a = _np
+    _ce.sp_b = _np
+    _ce.dtor_d2()
+    _cw = CompositeEnvWrapper()
+    _cw.sp_c = _np
+    _cw.sp_a = _np
+    _cw.sp_b = _np
+    _cw.dtor_d2()
+    _src_a = SharedPtr("sa", ControlBlock(1, 1))
+    _src_b = SharedPtr("sb", ControlBlock(1, 1))
+    _wrapped_env = Env(sp_a=_src_a, sp_b=_src_b)
+    _holder = Env(wrapped=_wrapped_env)
+    _target = Env(wrapped=_np, sp_a=SharedPtr(_np, _np), sp_b=SharedPtr(_np, _np), sp_c=SharedPtr(_np, _np))
+    _ev = _cw.prepare_options(_target, None, holder=_holder)
+    check("wrapped-from-holder" in _ev and "sp-a-copied-in" in _ev and "sp-b-copied-in" in _ev,
+          "prepare_options treats zero qword pointers as null (0x5fd7594/0x5fd759b)")
+    _fcb = FactoryControlBlock(_np)
+    _fcb.dispose()
+    check(_fcb.disposed, "FactoryControlBlock.dispose skips zero qword managed pointer")
 
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)

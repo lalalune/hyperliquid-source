@@ -146,14 +146,16 @@ fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
         // deserialization, and unknown fields are ignored by the
         // variants that do not declare them.
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"coin":"BTC","venue":"hl","request":{{"type":"referrerStates"}},"outPath":"snap.bin"}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0,"dex":"","coin":"BTC","venue":"hl","request":{{"type":"referrerStates"}},"includeHeightInOutput":false,"outPath":"snap.bin"}}"#,
             kind.as_wire_name(),
             user_hex,
             builder_hex
         );
         let resp = srv.handle_post(loopback, req.as_bytes(), 0.005);
-        use InfoRequestKind::{FileSnapshot, WebData2, WebData3};
-        let status = if matches!(kind, FileSnapshot | WebData2 | WebData3) { 500 } else { 200 };
+        use InfoRequestKind::{BorrowLendReserveState, FileSnapshot, WebData2, WebData3};
+        // No reserve is seeded for token 0: the #115 query error (0x2a40cc0).
+        let refused = matches!(kind, BorrowLendReserveState | FileSnapshot | WebData2 | WebData3);
+        let status = if refused { 500 } else { 200 };
         assert_eq!(resp.status, status, "variant {:?} failed: {}", kind, resp.body);
         assert_eq!(srv.active_snapshot_readers(), 0);
         let metric = srv.last_metric.expect("metric recorded");
@@ -365,7 +367,7 @@ fn adversarial_localhost_gate_json_errors_and_elapsed_sanitization() {
     let local_v6 = IpAddr::V6(Ipv6Addr::LOCALHOST);
 
     // Another host gets the reply of a written file. This server writes none for a local one.
-    let snapshot = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"snap.bin"}"#;
+    let snapshot = br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"includeHeightInOutput":false,"outPath":"snap.bin"}"#;
     for (peer, status) in [(remote_v4, 200), (remote_v6, 200), (local_v6, 500)] {
         let resp = srv.handle_post(peer, snapshot, 0.001);
         assert_eq!((resp.status, resp.body == "null"), (status, status == 200), "{peer}");
@@ -384,17 +386,20 @@ fn adversarial_localhost_gate_json_errors_and_elapsed_sanitization() {
         assert_eq!(srv.last_metric.unwrap().sanitized_elapsed_secs, 0.0);
     }
 
-    // Malformed JSON, non-object, missing type, unknown variant, bad address -> 422
+    // Well-formed JSON that cannot decode as an InfoRequest.
     for bad_body in [
         &b"[]"[..],
-        &b"{}"[..],
-        &br#"{"type":"nonExistentInfoMethod"}"#[..],
-        &br#"{"type":"clearinghouseState"}"#[..],
-        &br#"{"type":"clearinghouseState","user":"0x1234"}"#[..],
-        &br#"{"type":"meta"} trailing"#[..],
+        b"{}",
+        b"null",
+        br#"{"type":"nonExistentInfoMethod"}"#,
+        br#"{"type":3}"#,
+        br#"{"type":"meta","type":"meta"}"#,
+        br#"{"type":"clearinghouseState"}"#,
+        br#"{"type":"clearinghouseState","user":"0x1234"}"#,
     ] {
         let resp = srv.handle_post(remote_v4, bad_body, 0.001);
-        assert_eq!(resp.status, 422, "body={:?} got={:?}", String::from_utf8_lossy(bad_body), resp);
+        assert_eq!(resp.status, 422, "{bad_body:?}");
+        assert_eq!(resp.body, "Failed to deserialize the JSON body into the target type");
         assert_eq!(srv.active_snapshot_readers(), 0);
     }
     let _ = InfoRequestKind::Meta;
@@ -491,7 +496,9 @@ fn required_numeric_fields_do_not_default_to_zero() {
             let req = format!(r#"{{"type":"{name}","{key}":{value}}}"#);
             // Parsed, not 422. A marginTable id >= 50 missing from the DEX's custom map is the
             // #115 query error 0x16a, answered 500 (RE-015-i3921-margin-table-refusal-115).
-            let want = if key == "id" && value == max { 500 } else { 200 };
+            // A token without a borrow-lend reserve is an error too (0x2a40cc0).
+            let refused = (key == "id" && value == max) || name == "borrowLendReserveState";
+            let want = if refused { 500 } else { 200 };
             assert_eq!(server.handle_post(peer, req.as_bytes(), 0.0).status, want, "{req}");
         }
     }
@@ -519,4 +526,58 @@ fn wide_token_does_not_alias_a_low_snapshot_key() {
     let miss = server.handle_post(peer, wide, 0.0);
     assert_eq!(miss.status, 200);
     assert_eq!(miss.body, "null");
+}
+
+#[test]
+fn info_http_body_uses_one_json_value() {
+    use info_api::request::parse_info_request_kind;
+    use info_api::router::InfoHttpRouter;
+
+    let peer = "192.0.2.1".parse().unwrap();
+    let mut router = InfoHttpRouter::new(seeded_info_server());
+    for body in [
+        &b""[..],
+        b"{",
+        b"nonsense",
+        br#"{"type":"meta""#,
+        br#"{"type":"meta",}"#,
+        br#"{"type":"meta","other":[1,]}"#,
+    ] {
+        let response = router.route("POST", "/info", peer, body, 0.0);
+        assert_eq!(response.status, 400, "{body:?}");
+        assert_eq!(response.body, "Failed to parse the request body as JSON");
+    }
+    let data = router.route("POST", "/info", peer, br#"{"type":3}"#, 0.0);
+    assert_eq!(data.status, 422);
+    assert_eq!(data.body, "Failed to deserialize the JSON body into the target type");
+
+    assert_eq!(router.server.total_requests, 7);
+    assert_eq!(router.server.active_snapshot_readers(), 0);
+
+    // A second value cannot supply a field. The
+    // standalone parser still requires a complete document.
+    let body = br#"{"type":"meta"} {"dex":null}"#;
+    assert!(parse_info_request_kind(body).is_err());
+    let expected = seeded_info_server().handle_post(peer, br#"{"type":"meta"}"#, 0.0);
+    let actual = router.route("POST", "/info", peer, body, 0.0);
+    assert_eq!(actual.status, 200);
+    assert_eq!(actual.body, expected.body);
+    assert_eq!(router.server.total_requests, 8);
+}
+
+#[test]
+fn syntax_position_stays_in_the_parser_diagnostic() {
+    use info_api::request::{parse_info_request_kind, RequestParseError};
+
+    // The wire response is fixed, even though the local caller can
+    // still locate the fault on the second line of a multi-line body.
+    let body = b"{\n  ?\n}";
+    assert!(matches!(
+        parse_info_request_kind(body),
+        Err(RequestParseError::Syntax { line: 2, column: 2, .. })
+    ));
+    let peer = "192.0.2.1".parse().unwrap();
+    let reply = seeded_info_server().handle_post(peer, body, 0.0);
+    assert_eq!(reply.status, 400);
+    assert_eq!(reply.body, "Failed to parse the request body as JSON");
 }

@@ -165,6 +165,19 @@ class RenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+
+class AbciStepObserverLogdirSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -207,3 +220,16 @@ class ExactReadBoundsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': 1.5})
         self.assertIn(b'"a": 1', packet.render({'a': 1}))
+
+
+class BindExactTypeControls(unittest.TestCase):
+    def test_bind_exact(self):
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.frame_starts([{'start': 0, 'end': 16}])(5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList())),
+                         (packet.bind, (bytes(64), ()))) :
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)

@@ -24,7 +24,9 @@ from byte_progress import require  # noqa: E402
 
 NODE = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 VARIANTS = ("base", "iil100", "icold45", "it250", "it225", "it100", "it300", "iil70", "iil50", "iil200",
-            "icc60", "icc90", "ihint480", "ihint205", "icold120", "bin-it180", "bin-it225", "bin-iil70")
+            "icc60", "icc90", "ihint480", "ihint205", "icold120", "bin-it180", "bin-it225", "bin-iil70",
+            "x-inline-instr-cost=7", "x-simplifycfg-sink-common=false", "x-force-import-all",
+            "x-rotation-max-header-size=4", "x-inline-call-penalty=25")
 KNOB = {"it": "inline-threshold", "iil": "import-instr-limit", "icc": "inline-cold-callsite-threshold",
         "ihint": "inlinehint-threshold", "icold": "inlinecold-threshold"}
 OUT = HERE / "knob-pairs.json"
@@ -38,6 +40,8 @@ SWEEP.UNITS = VARIANTS
 def flag(v):
     if v == "base":
         return ""
+    if v.startswith("x-"):
+        return f"-C llvm-args=-{v[2:]}"
     name = v[4:] if v.startswith("bin-") else v
     for pre in sorted(KNOB, key=len, reverse=True):
         if name.startswith(pre) and name[len(pre):].isdigit():

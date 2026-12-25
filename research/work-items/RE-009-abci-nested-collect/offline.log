@@ -1,0 +1,53 @@
+123f2dd732084f6c52458820f3b4208469aed027
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b0ea84894ac54d94a7ab05f9eddf1540443be91607d9d16195878b4bfa52ccbc  src/node115-abci/src/actions/prepare.rs
+d1ed5ce54216911b4c1d1a4893df69e6f9294bc859eb8291aebc85f2c55b32d3  research/work-items/RE-009-abci-nested-job/rows.rs
+0e13d44791c37dd3082b256acd5844738acbbd843c38c5c62ca769eca8af6041  research/work-items/RE-009-node115-abci-group-identity/linked.json
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Capstone 5.0.7
+006b8980 0000000000000038 00322258 FDE cie=0039672c pc=0000000005618890..0000000005618986
+006b89bc 0000000000000038 00322294 FDE cie=0039672c pc=0000000005618990..0000000005618a86
+006c059c 0000000000000040 00329e74 FDE cie=0039672c pc=000000000564b740..000000000564b8fe
+006c0674 0000000000000040 00329f4c FDE cie=0039672c pc=000000000564bc00..000000000564bdbe
+006cf874 0000000000000038 0033914c FDE cie=0039672c pc=00000000057c3a60..00000000057c3b2b
+006cf8b0 0000000000000038 00339188 FDE cie=0039672c pc=00000000057c3bc0..00000000057c3c8b
+00717bcc 000000000000002c 003814a4 FDE cie=0039672c pc=0000000005b5c2d0..0000000005b5c37b
+00717bfc 000000000000002c 003814d4 FDE cie=0039672c pc=0000000005b5c380..0000000005b5c42b
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+entry 0x564bc00 445 != 446, 16 operands, 9 jumps, 6 landing regions check_first
+route [['0x5618914', '0x564bc00'], ['0x564bcc8', '0x5b5c380'], ['0x5b5c3c0', '0x57c3bc0'], ['0x57c3c5e', '0x5b3c230'], ['0x5b3c490', '0x5921e20']]
+alternate 0x564b740 445 != 446, 16 operands, 9 jumps, 6 landing regions check_second
+route [['0x5618a14', '0x564b740'], ['0x564b808', '0x5b5c2d0'], ['0x5b5c310', '0x57c3a60'], ['0x57c3afe', '0x5b35f80'], ['0x5b361e0', '0x5921480']]
+entry 0x564bc00 445 != 446, 16 operands, 9 jumps, 6 landing regions check_first
+route [['0x5618914', '0x564bc00'], ['0x564bcc8', '0x5b5c380'], ['0x5b5c3c0', '0x57c3bc0'], ['0x57c3c5e', '0x5b3c230'], ['0x5b3c490', '0x5921e20']]
+alternate 0x564b740 445 != 446, 16 operands, 9 jumps, 6 landing regions check_second
+route [['0x5618a14', '0x564b740'], ['0x564b808', '0x5b5c2d0'], ['0x5b5c310', '0x57c3a60'], ['0x57c3afe', '0x5b35f80'], ['0x5b361e0', '0x5921480']]
+comparison.json 4a9df4f8e25e6ec622645c35ee55a2f4d2fda9efae1add0e1912a58d1564edeb
+
+[1/1] test_abci_nested_collect_115.py
+test_historical_and_recompiled_handoffs (test_abci_nested_collect_115.NestedCollectTests.test_historical_and_recompiled_handoffs) ... ok
+test_producer_reads_owned_length_and_callback_limit (test_abci_nested_collect_115.NestedCollectTests.test_producer_reads_owned_length_and_callback_limit) ... ok
+test_wrong_external_destinations (test_abci_nested_collect_115.NestedCollectTests.test_wrong_external_destinations) ... ok
+test_wrong_length_or_destination (test_abci_nested_collect_115.NestedCollectTests.test_wrong_length_or_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.544s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+running 5 tests
+test mixed_rows_keep_action_reference_index_and_first_error ... ok
+test iterator_returns_each_borrow_and_consumes_only_the_failed_group ... ok
+test no_check_for_empty_or_rejected_groups ... ok
+test unequal_lengths_fail_before_checking_any_item ... ok
+test unwind_releases_written_and_unconsumed_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

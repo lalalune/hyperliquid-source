@@ -38,7 +38,7 @@ def _unique_object(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("duplicate key in peer-comparison input: %r" % (key,))
+            raise ValueError("duplicate key in peer-comparison input")
         result[key] = value
     return result
 
@@ -46,7 +46,7 @@ def _unique_object(pairs):
 def _finite_float(text):
     value = float(text)
     if not math.isfinite(value):
-        raise ValueError("non-finite number in peer-comparison input: %r" % (text,))
+        raise ValueError("non-finite number in peer-comparison input")
     return value
 
 
@@ -63,7 +63,7 @@ def _loads(raw):
         raw,
         object_pairs_hook=_unique_object,
         parse_constant=lambda name: (_ for _ in ()).throw(
-            ValueError("non-JSON number in peer-comparison input: %r" % (name,))),
+            ValueError("non-JSON number in peer-comparison input")),
         parse_float=_finite_float,
     )
 
@@ -74,13 +74,13 @@ def _is_digest(value):
 
 def _address(value, what):
     if type(value) is not str or _ADDRESS.fullmatch(value) is None:
-        raise ValueError("%s is not a 0x address: %r" % (what, value))
+        raise ValueError("%s is not a 0x address" % what)
     return int(value, 16)
 
 
 def _count(value, what):
     if type(value) is not int or value < 0:
-        raise ValueError("%s is not a non-negative count: %r" % (what, value))
+        raise ValueError("%s is not a non-negative count" % what)
     return value
 
 
@@ -88,7 +88,7 @@ def _names(value, what):
     if (type(value) is not list
             or any(type(name) is not str or not name for name in value)
             or len(set(value)) != len(value)):
-        raise ValueError("%s is not a list of distinct names: %r" % (what, value))
+        raise ValueError("%s is not a list of distinct names" % what)
     return value
 
 
@@ -113,10 +113,15 @@ def validate_overlap(data):
     if type(data) is not dict:
         raise ValueError("overlap accounting is not a JSON object")
     _exact_keys(data, "overlap accounting")
-    if type(data.get("registry")) is not str or not data["registry"]:
+    # Corroboration is decided by the row listings alone, so an accounting
+    # may leave out the registry name, its window count and the row sizes.
+    # Whichever of them is present must still be right.
+    if "registry" in data and (type(data["registry"]) is not str
+                               or not data["registry"]):
         raise ValueError("overlap accounting names no registry")
-    _count(data.get("registry_node115_windows"),
-           "overlap registry_node115_windows")
+    if "registry_node115_windows" in data:
+        _count(data["registry_node115_windows"],
+               "overlap registry_node115_windows")
     packets = data.get("packets")
     if type(packets) is not list:
         raise ValueError("overlap accounting \"packets\" is not a list")
@@ -124,11 +129,11 @@ def validate_overlap(data):
     seen_items, seen_rows = set(), set()
     for packet in packets:
         if type(packet) is not dict:
-            raise ValueError("overlap packet is not an object: %r" % (packet,))
+            raise ValueError("overlap packet is not an object")
         _exact_keys(packet, "overlap packet")
         work_item = packet.get("work_item")
         if type(work_item) is not str or not work_item:
-            raise ValueError("overlap packet has no work_item: %r" % (packet,))
+            raise ValueError("overlap packet has no work_item")
         if work_item in seen_items:
             raise ValueError("duplicate overlap packet: %s" % work_item)
         seen_items.add(work_item)
@@ -147,19 +152,19 @@ def validate_overlap(data):
             bounds = entry.split("..")
             if len(bounds) != 2:
                 raise ValueError(
-                    "overlap packet %s net_new range is malformed: %r"
-                    % (work_item, entry))
+                    "overlap packet %s net_new range is malformed"
+                    % work_item)
             start = _address(bounds[0], "overlap net_new start")
             end = _address(bounds[1], "overlap net_new end")
             if end <= start:
                 raise ValueError(
-                    "overlap packet %s net_new range is empty: %r"
-                    % (work_item, entry))
+                    "overlap packet %s net_new range is empty"
+                    % work_item)
         total_bytes = registered = registered_bytes = 0
         for row in packet_rows:
             if type(row) is not dict:
                 raise ValueError(
-                    "overlap packet %s row is not an object: %r" % (work_item, row))
+                    "overlap packet %s row is not an object" % work_item)
             _exact_keys(row, "overlap packet %s row" % work_item)
             start = _address(row.get("start"),
                              "overlap packet %s row start" % work_item)
@@ -167,11 +172,13 @@ def validate_overlap(data):
                            "overlap packet %s row end" % work_item)
             if end <= start:
                 raise ValueError(
-                    "overlap packet %s row extent is empty: %r" % (work_item, row))
-            if row.get("size") != end - start or type(row.get("size")) is not int:
+                    "overlap packet %s row extent is empty" % work_item)
+            size = end - start
+            if "size" in row and (type(row["size"]) is not int
+                                  or row["size"] != size):
                 raise ValueError(
-                    "overlap packet %s row size disagrees with its extent: %r"
-                    % (work_item, row))
+                    "overlap packet %s row size disagrees with its extent"
+                    % work_item)
             exact = _names(row.get("registered_exact"),
                            "overlap packet %s registered_exact" % work_item)
             _names(row.get("registered_overlapping_other_extent", []),
@@ -180,16 +187,16 @@ def validate_overlap(data):
             for field in ("packet_raw_equal", "registered_raw_equal"):
                 if field in row and type(row[field]) is not bool:
                     raise ValueError(
-                        "overlap packet %s %s is not a boolean: %r"
-                        % (work_item, field, row[field]))
+                        "overlap packet %s %s is not a boolean"
+                        % (work_item, field))
             key = (work_item, start, end)
             if key in seen_rows:
-                raise ValueError("duplicate overlap row: %r" % (key,))
+                raise ValueError("duplicate overlap row")
             seen_rows.add(key)
-            total_bytes += row["size"]
+            total_bytes += size
             if exact:
                 registered += 1
-                registered_bytes += row["size"]
+                registered_bytes += size
             rows.append((work_item, start, end, exact))
         # A recorded summary that disagrees with its own rows would move
         # the corroboration counts without any row changing.
@@ -204,8 +211,8 @@ def validate_overlap(data):
         for field, value in expected.items():
             if field in packet and packet[field] != value:
                 raise ValueError(
-                    "overlap packet %s %s is %r, its rows say %r"
-                    % (work_item, field, packet[field], value))
+                    "overlap packet %s %s disagrees with its rows"
+                    % (work_item, field))
         if net_new is not None and len(net_new) != expected["net_new_windows"]:
             raise ValueError(
                 "overlap packet %s lists %d net_new ranges for %d "
@@ -222,7 +229,7 @@ def validate_overlap(data):
 
 def owned_bodies(root, prefix, registry=None):
     if not isinstance(prefix, str) or not prefix:
-        raise ValueError("owned-body prefix is not a non-empty string: %r" % (prefix,))
+        raise ValueError("owned-body prefix is not a non-empty string")
     if registry is None:
         root = Path(root)
         path = root / "research/byte-windows.json"
@@ -234,12 +241,12 @@ def owned_bodies(root, prefix, registry=None):
     owned = {}
     for window in registry["windows"]:
         if not isinstance(window, dict):
-            raise ValueError("byte registry window record is not an object: %r" % (window,))
+            raise ValueError("byte registry window record is not an object")
         window_id, target = window.get("id"), window.get("target")
         if not isinstance(window_id, str) or not window_id \
                 or not isinstance(target, str) or not target:
             raise ValueError(
-                "byte registry window record has no id/target: %r" % (window,))
+                "byte registry window record has no id/target")
         if target != "node115" or not window_id.startswith(prefix) \
                 or window.get("comparison_mode") == "extent-mismatch":
             continue
@@ -247,7 +254,7 @@ def owned_bodies(root, prefix, registry=None):
         if type(start) is not int or type(end) is not int \
                 or start < 0 or end <= start:
             raise ValueError(
-                "owned window %s has a malformed extent: %r" % (window_id, window))
+                "owned window %s has a malformed extent" % window_id)
         if (start, end) in owned:
             raise ValueError(
                 "two owned windows share interval [%#x, %#x): %s and %s"

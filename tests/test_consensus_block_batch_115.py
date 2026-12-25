@@ -265,5 +265,57 @@ class ExactHashInputs(unittest.TestCase):
                 fn(*args)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_fields_refuse_before_mutating(self):
+        # del mem.heap crashed reset() with AttributeError only
+        # after the stack had already been refilled.
+        mem = tool.Memory(None)
+        mem.stack[0] = 0
+        del mem.heap
+        with self.assertRaises(ValueError):
+            mem.reset()
+        self.assertEqual(mem.stack[0], 0)
+        mem = tool.Memory(None)
+        del mem.statics
+        with self.assertRaises(ValueError):
+            mem.read(tool.HEAP_BASE, 8)
+        mem = tool.Memory(None)
+        mem.write(tool.HEAP_BASE, 8, 0x1122334455667788)
+        self.assertEqual(mem.read(tool.HEAP_BASE, 8), 0x1122334455667788)
+
+
+class RangeGuardTests(unittest.TestCase):
+    def test_u64_and_hash_of_reject_out_of_range(self):
+        self.assertEqual(tool.u64(b"\x01" + bytes(7), 0), 1)
+        self.assertEqual(len(tool.hash_of((1 << 32) - 1)), 32)
+        for fn, args in ((tool.u64, (bytes(8), 1)), (tool.u64, (bytes(8), -1)),
+                         (tool.hash_of, (-1,)), (tool.hash_of, (1 << 32,))):
+            with self.assertRaisesRegex(ValueError, "range"):
+                fn(*args)
+
+
+class Surrogate1115Test(unittest.TestCase):
+    def test_refuses_malformed_input_1115(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.EvidenceError, "load_image"):
+            tool.load_image(tool.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tool.EvidenceError, "load_image"):
+            tool.load_image('')
+        with self.assertRaisesRegex(tool.EvidenceError, "load_image"):
+            tool.load_image(tool.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.EvidenceError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(tool.EvidenceError, "mismatch"):
+            tool.load_image(tool.BINARY, "0" * 64)
 if __name__ == "__main__":
     unittest.main()

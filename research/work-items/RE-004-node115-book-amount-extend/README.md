@@ -57,3 +57,7 @@ node115-foundation-map-search-45547e0 (dependency rust-alloc); it is not credite
 (RE = research/work-items/RE-004-node115-book-amount-extend.) Toolchain: rustc 1.95.0, opt-level=3,
 overflow-checks, lto=thin, codegen-units=256 for hl_bv_l1; only external crate tikv-jemallocator =0.6.0 (global
 allocator). Harness l1 source is forbid(unsafe_code) clean-room Rust under MIT.
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (bv.rs). It now reports the locations node 115 has: l1/src/asset/pdi.rs:32:14 (asset id encoding). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 1 complete first-party assets FDE(s) (518 B, raw_equal=491 B / 94.79%)). offline.log holds the build, the audit and the census rebuild.

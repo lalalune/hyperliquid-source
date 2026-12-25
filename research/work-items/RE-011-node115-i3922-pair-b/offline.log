@@ -1,0 +1,112 @@
+RE-011-node115-i3922-pair-b | #3922 | evm-rpc | node115 | offline
+$ git rev-parse HEAD origin/main
+ad09a43daae7968257e53642b9a83bf38569deaf
+9c8238245076173cb64643b9d5e19dc931df79d1
+$ uname -srm
+Linux 7.2.15-1-omarchy x86_64
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 --version
+Python 3.14.10
+$ python3 -B -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ grep -m1 "EVM JSON-RPC" docs/PROGRESS.md
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 195,259 | 165 |
+$ grep -E "174c7b0|174c930" research/work-items/RE-002-node115-unwind-comparison/open.tsv
+RE-011-i3922-evm-rpc-relocations-wave2-115	not-built	22	1780	2281	174c7b0 174c930 1751380 175ceb0 175d250 2a06710 2a1f3b0 2a21c70 2a23350 2a24be0 2a25500 2a25e50 2a267a0 2a28300 2a288e0 2a28c80 2a29310 2a29760 2a29d30 2a2b890 2a2c200 2a2f0d0
+$ D=research/work-items/RE-011-node115-i3922-pair-b W=work/i3922-pair-b
+Inputs from two earlier sequential clean builds (temporary paths omitted)
+$ bash "$D/build.sh" > "$W/a.path"
+$ bash "$D/build.sh" > "$W/b.path"
+$ a=$(cat "$W/a.path"); b=$(cat "$W/b.path")
+$ sha256sum < "$a"; sha256sum < "$b"; cmp "$a" "$b"
+87afbef93e8301476a7acc4e83d3f4caf09a78d22e8a54241f0b4ce24691f218  -
+87afbef93e8301476a7acc4e83d3f4caf09a78d22e8a54241f0b4ce24691f218  -
+PASS identical post-ThinLTO ELF objects
+$ python3 -B "$D/verify.py" "$a" > "$W/records.json"
+$ python3 -B "$D/verify.py" "$b" > "$W/replay.json"
+$ cmp "$W/records.json" "$W/replay.json"; cmp "$W/records.json" "$D/records.json"
+$ sha256sum "$D/records.json" "$W/records.json" "$W/replay.json"
+1e2bfbdcf69a7bb35d065d54d7495591cc18e6d745b1cc6665708893c7910618  research/work-items/RE-011-node115-i3922-pair-b/records.json
+1e2bfbdcf69a7bb35d065d54d7495591cc18e6d745b1cc6665708893c7910618  work/i3922-pair-b/records.json
+1e2bfbdcf69a7bb35d065d54d7495591cc18e6d745b1cc6665708893c7910618  work/i3922-pair-b/replay.json
+PASS both verifier runs and retained comparison agree
+node115-fp-i3922-forward-error-message-174c7b0 0x174c7b0 0x174c927 raw equal 351 -> 363 residual fields 6 -> 3
+FDE 0x107e890 equal LSDA 0x19cae4 25 logical bytes
+node115-fp-i3922-api-error-message-174c930 0x174c930 0x174cbbd raw equal 586 -> 605 residual fields 17 -> 12
+FDE 0x107e8d8 padding LSDA 0x19cb00 28 logical bytes
+0x480c99 29 bytes 1 placements raw equal
+0x480c7e 27 bytes 1 placements raw equal
+0x449bd4 28 bytes 1 placements raw equal
+0x480500 16 bytes 1 placements PC32 cells
+0x48089c 18 bytes 1 placements raw equal
+0x43b857 2 bytes 986 placements raw equal
+0x4401e1 14 bytes 1 placements raw equal
+0x4807c2 55 bytes 40 placements raw equal
+0x4808ae 12 bytes 4 placements raw equal
+0x480cd4 12 bytes 1 placements raw equal
+{'rodata_bytes': 213, 'unique_layout_bytes': 144, 'pc32_fields': 11, 'lsda_section_bytes': 56}
+overlap ['node115-serialization-diagnostics-43b857']
+REJECT format terminator 0xf9d 0 1 rodata bytes
+REJECT crossed message 0x243c 63 64 rodata bytes
+REJECT landing pad 0xe38 235 234 LSDA bytes
+REJECT CFA instruction 0x1577 16 17 frame program
+REJECT dispatch addend 0x27e8 50 113 rodata bytes
+REJECT code table 0x11ac 67 66 rodata bytes
+REJECT consumer opcode 0xb90 85 84 consumer
+$ readelf -Wr artifacts/node/115/hl-node | grep 64efa28
+00000000064efa28  0000000000000008 R_X86_64_RELATIVE                         5cad7b0
+$ objdump -d --start-address=0x174c7b0 --stop-address=0x174cbbd artifacts/node/115/hl-node | grep -E "lea .*%rip|174c959:|174c95d:|174c960:|174caeb:" | cut -d"<" -f1
+ 174c812:	48 8d 05 80 44 d3 fe 	lea    -0x12cbb80(%rip),%rax        # 480c99
+ 174c819:	48 8d 35 5e 44 d3 fe 	lea    -0x12cbba2(%rip),%rsi        # 480c7e
+ 174c879:	48 8d 35 54 d3 cf fe 	lea    -0x1302cac(%rip),%rsi        # 449bd4
+ 174c8d8:	48 8d 0d 41 49 cc 04 	lea    0x4cc4941(%rip),%rcx        # 6411220
+ 174c8df:	4c 8d 05 62 49 cc 04 	lea    0x4cc4962(%rip),%r8        # 6411248
+ 174c952:	48 8d 0d a7 3b d3 fe 	lea    -0x12cc459(%rip),%rcx        # 480500
+ 174c959:	48 63 14 81          	movslq (%rcx,%rax,4),%rdx
+ 174c95d:	48 01 ca             	add    %rcx,%rdx
+ 174c960:	ff e2                	jmp    *%rdx
+ 174c995:	4c 8d 3d 00 3f d3 fe 	lea    -0x12cc100(%rip),%r15        # 48089c
+ 174c9e7:	48 8d 05 f2 95 fd ff 	lea    -0x26a0e(%rip),%rax        # 1725fe0
+ 174c9f3:	48 8d 35 56 21 cc 04 	lea    0x4cc2156(%rip),%rsi        # 640eb50
+ 174c9fa:	48 8d 15 56 ee ce fe 	lea    -0x13111aa(%rip),%rdx        # 43b857
+ 174ca22:	48 8d 05 b7 fc ff ff 	lea    -0x349(%rip),%rax        # 174c6e0
+ 174ca2e:	48 8d 35 1b 21 cc 04 	lea    0x4cc211b(%rip),%rsi        # 640eb50
+ 174ca35:	48 8d 15 a5 37 cf fe 	lea    -0x130c85b(%rip),%rdx        # 4401e1
+ 174ca50:	48 8d 3d 6b 3d d3 fe 	lea    -0x12cc295(%rip),%rdi        # 4807c2
+ 174ca57:	48 8d 0d 9a 21 cc 04 	lea    0x4cc219a(%rip),%rcx        # 640ebf8
+ 174ca5e:	4c 8d 05 1b 21 cc 04 	lea    0x4cc211b(%rip),%r8        # 640eb80
+ 174ca7d:	4c 8d 3d 2a 3e d3 fe 	lea    -0x12cc1d6(%rip),%r15        # 4808ae
+ 174cae4:	48 8d 0d e9 41 d3 fe 	lea    -0x12cbe17(%rip),%rcx        # 480cd4
+ 174caeb:	8b 44 81 f8          	mov    -0x8(%rcx,%rax,4),%eax
+ 174cb09:	48 8d 35 c4 d0 cf fe 	lea    -0x1302f3c(%rip),%rsi        # 449bd4
+ 174cb6b:	48 8d 0d ae 46 cc 04 	lea    0x4cc46ae(%rip),%rcx        # 6411220
+ 174cb72:	4c 8d 05 cf 46 cc 04 	lea    0x4cc46cf(%rip),%r8        # 6411248
+
+Preliminary default-allocator variant (excluded from positive comparison)
+$ p=research/work-items/RE-011-i3922-api-error-message/harness
+$ mkdir -p "$W/link"
+$ rustc +1.95.0 --edition=2021 -C overflow-checks=yes -O --crate-name mylib --crate-type rlib "$p/mylib/src/lib.rs" -o "$W/libmylib.rlib"
+$ sed '/^#\[global_allocator\]/,+1d' "$p/mybin/src/main.rs" > "$W/main.rs"
+$ rustc +1.95.0 --edition=2021 -C overflow-checks=yes -O -C lto=thin -C codegen-units=1 -C save-temps --crate-name mybin "$W/main.rs" --extern mylib="$W/libmylib.rlib" --out-dir "$W/link"
+$ readelf -SW "$W"/link/mybin.mybin*.o | grep ' .text.rpc_'
+  [35] .text.rpc_174c7b0 PROGBITS        0000000000000000 0008e0 000170 00  AX  0   0 16
+  [38] .text.rpc_174c930 PROGBITS        0000000000000000 000a70 000286 00  AX  0   0 16
+$ objdump -s -j .gcc_except_table.rpc_174c7b0 -j .gcc_except_table.rpc_174c930 "$W"/link/mybin.mybin*.o
+
+work/i3922-pair-b/link/mybin.mybin.87ffd1e31c57fc81-cgu.0.rcgu.o:     file format elf64-x86-64
+
+Contents of section .gcc_except_table.rpc_174c7b0:
+ 0000 ffff0115 4618d002 005ec601 0000a402  ....F....^......
+ 0010 20c60200 c4022c00 00000000            .....,.....
+Contents of section .gcc_except_table.rpc_174c930:
+ 0000 ffff0118 c301ab01 e50400ee 02c90100  ................
+ 0010 00b70422 db0400d9 042d0000           ...".....-..

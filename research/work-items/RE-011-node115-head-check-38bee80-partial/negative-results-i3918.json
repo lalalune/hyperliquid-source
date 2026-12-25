@@ -1,0 +1,337 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x38bee80",
+  "bytes": 660
+ },
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14); harness profile of this packet (opt-level 3, overflow checks, thin LTO) unless stated",
+ "compare": "capstone mnemonic+operand lines with jump targets normalized to L, difflib ndiff +/- line count (verify.py shape())",
+ "builds": [
+  {
+   "id": "v01",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); (a && o == 64) & l.is_some()  [packet harness]",
+   "bytes": 655,
+   "diff_lines": 23
+  },
+  {
+   "id": "v02",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); a && o == 64 && l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "v03",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); if a && o == 64 { l.is_some() } else { false }",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "v04",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); matches!((a, o, l), (true, 64, Some(_)))",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "v05",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); l.is_some() && a && o == 64",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "v06",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); a & (o == 64) & l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "v07",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); (a && o == 64) && l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "v08",
+   "form": "word 2 via match small(..) { Some(_) => a && o == 64, None => false }",
+   "bytes": 663,
+   "diff_lines": 24
+  },
+  {
+   "id": "v09",
+   "form": "word 2 via small(..).map_or(false, |_| a && o == 64)",
+   "bytes": 663,
+   "diff_lines": 24
+  },
+  {
+   "id": "v10",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); a && o == 64 && matches!(l, Some(_))",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "m01",
+   "form": "match (addr, small(w1), small(w2)) { (true, Some(64), Some(_)) => true, _ => false }",
+   "bytes": 578,
+   "diff_lines": 29
+  },
+  {
+   "id": "m02",
+   "form": "a && small(w1) == Some(64) && small(w2).is_some()  (eager lets)",
+   "bytes": 581,
+   "diff_lines": 37
+  },
+  {
+   "id": "m03",
+   "form": "-> Option<()>: o = small(w1)?; if a && o == 64 { l.map(|_| ()) } else { None }",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "m04",
+   "form": "-> Option<()>: (a && o == 64).then_some(())?; l?; Some(())",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "m05",
+   "form": "-> Option<u8>: if a && o == 64 { l } else { None }",
+   "bytes": 660,
+   "diff_lines": 28
+  },
+  {
+   "id": "m06",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); if !a || o != 64 { return false } l",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "m07",
+   "form": "-> Result<(), ()> with ok_or(())?",
+   "bytes": 546,
+   "diff_lines": 38
+  },
+  {
+   "id": "m08",
+   "form": "let (a, o, l) = (...); matches!(..)",
+   "bytes": 578,
+   "diff_lines": 29
+  },
+  {
+   "id": "m09",
+   "form": "d.len() >= 96 && { match small(w1) { Some(o) => .., None => false } }",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "q1",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> u8: if a && o == 64 { l.is_some() as u8 } else { 0 }",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "q2",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> u8: (a && o == 64 && l.is_some()) as u8",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "q3",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> Option<E2> (two-variant enum)",
+   "bytes": 560,
+   "diff_lines": 30
+  },
+  {
+   "id": "q4",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> u8 via nested if",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "q5",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> Option<u8>: l.map(|_| 1)",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "q6",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> Option<bool>",
+   "bytes": 567,
+   "diff_lines": 35
+  },
+  {
+   "id": "q7",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> Option<()>: l.map(|_| ())",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "q8",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); -> Result<(), ()>",
+   "bytes": 546,
+   "diff_lines": 38
+  },
+  {
+   "id": "r1",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); let ok = a & (o == 64); ok && l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r2",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); let ok = (o == 64) & a; if ok { l.is_some() } else { false }",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r3",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); o == 64 && a && l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r4",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); (o == 64 && a) && l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r5",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); l.is_some() & (o == 64) & a",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r6",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); l.is_some() && o == 64 && a",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r7",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); let ok = a && o == 64; ok && l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r8",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); if !(a && o == 64) { return false } l.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "r9",
+   "form": "len>=96 guard; a=addr(d); let Some(o)=small(&d[32..64]) else {return false}; let l=small(&d[64..96]); (a, o == 64, l.is_some()) == (true, true, true)",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "s3",
+   "form": "small() as a for loop with early return",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "s4",
+   "form": "addr() as a for loop with early return",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "s5",
+   "form": "small() via w.iter().take(31).all(..)",
+   "bytes": 242,
+   "diff_lines": 179
+  },
+  {
+   "id": "s6",
+   "form": "small() via !any(|b| *b != 0)",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "s7",
+   "form": "addr() via !any(|b| b != 0)",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "s8",
+   "form": "addr() via position(|b| b != 0).is_none()",
+   "bytes": 650,
+   "diff_lines": 23
+  },
+  {
+   "id": "s9",
+   "form": "small() via split_at(31)",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "sa",
+   "form": "small() via all(..).then(|| w[31])",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "sb",
+   "form": "small()/addr() as while loops",
+   "bytes": 694,
+   "diff_lines": 259
+  },
+  {
+   "id": "t1",
+   "form": "addr() -> Option<&[u8]> (20 address bytes), a.is_some()",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "t2",
+   "form": "small() -> Result<u8, ()>",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "t3",
+   "form": "word 2 as usize compared <= 255",
+   "bytes": 663,
+   "diff_lines": 24
+  },
+  {
+   "id": "t4",
+   "form": "d.get(..96) instead of the length guard",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "t5",
+   "form": "o and l widened to usize",
+   "bytes": 649,
+   "diff_lines": 22
+  },
+  {
+   "id": "t6",
+   "form": "black_box(()) before returning the combined bool",
+   "bytes": 649,
+   "diff_lines": 22
+  }
+ ],
+ "profile_sweep": {
+  "forms": [
+   "m03",
+   "m06"
+  ],
+  "codegen_units": [
+   1,
+   2,
+   16
+  ],
+  "lto": [
+   "thin",
+   "fat",
+   "off"
+  ],
+  "builds": 18,
+  "result": "every build 649 bytes, 22 differing lines: the profile does not move the tail"
+ },
+ "observation": "Target tail (0x38bf0df..0x38bf113): the branch condition is addr_ok AND (byte 0x3f == 0x40) (test cl, dl; jne ret) and the returned value is the word-2 result (al). In every 649-byte build the branch is on addr_ok alone and the value is (o == 64) AND word-2 result (and al, dl; and al, cl). Source grouping of the final expression, return type (bool, u8, Option<()>, Result<(), ()>), helper form and the codegen-unit/LTO profile all canonicalize to the same grouping.",
+ "conclusion": "No byte match. Best 649 bytes / 22 differing lines versus the parked 655 / 23. No window is registered."
+}

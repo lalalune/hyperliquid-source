@@ -77,12 +77,12 @@ fn credit(s: &mut State, k: Address, x: i64) {
 fn scale(x: i64, r: f64) -> i64 {
     hl_num::finite_clamp(r * x as f64, i64::MIN as f64, i64::MAX as f64) as i64
 }
-fn quantity_overflow() {
-    unsafe { report(0, Location::caller()) }
-}
+#[path = "l1/src/qtys/mod.rs"]
+mod qtys;
+use qtys::impl_ntl::quantity_overflow;
 fn accumulate(x: i64, y: i64) -> i64 {
     x.checked_add(y).unwrap_or_else(|| {
-        unsafe { report(0, Location::caller()) };
+        qtys::total_overflow();
         x.saturating_add(y)
     })
 }

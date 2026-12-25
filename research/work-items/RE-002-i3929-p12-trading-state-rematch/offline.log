@@ -23,3 +23,11 @@ registered functions, bytes: 75 45128
 $ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py
 {"by_code": 11, "by_literals": 64, "bytes": 45128, "checked_operands": 182, "distinct_bodies": 27, "first-party bytes": 39690, "first-party functions": 52, "functions": 75, "raw_equal": 41376, "recorded_operands": 817, "vendored-crates bytes": 5438, "vendored-crates functions": 23}
 rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+(2026-12-22: rebuild.py evidence rule adds first-party bodies of 128+ bytes with one-letter immediate keys)
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py --build $TMPDIR/rb2 --write
+{"by_code": 17, "by_literals": 64, "bytes": 49868, "checked_operands": 187, "distinct_bodies": 30, "first-party bytes": 44430, "first-party functions": 58, "functions": 81, "raw_equal": 45853, "recorded_operands": 882, "vendored-crates bytes": 5438, "vendored-crates functions": 23}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 81 49868
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py
+{"by_code": 17, "by_literals": 64, "bytes": 49868, "checked_operands": 187, "distinct_bodies": 30, "first-party bytes": 44430, "first-party functions": 58, "functions": 81, "raw_equal": 45853, "recorded_operands": 882, "vendored-crates bytes": 5438, "vendored-crates functions": 23}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}

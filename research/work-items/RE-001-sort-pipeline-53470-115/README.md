@@ -113,9 +113,10 @@ sift-down, always against the same global.
   cursor advances from first + 1 while its element is less than
   the pivot, the high cursor retreats from last - 1 while the
   pivot is less than its element, and the cursors' elements are
-  swapped inline until they cross. After the partition the left
-  half recurses through the self-call at 0x5d4c682 and the right
-  half is processed by the tail loop back to 0x5d4c239.
+  swapped inline until they cross. After the partition the right
+  half `[cut, hi)` recurses through the self-call at 0x5d4c682 and
+  the left half `[lo, cut)` is processed by the tail loop back to
+  0x5d4c239.
 - Heapsort fallback: make_heap by sifting down from `(n - 2) / 2`
   to 0 through 0x5d4bce0, then sort_heap by swapping the root with
   the last element and sifting the new root down, until one element

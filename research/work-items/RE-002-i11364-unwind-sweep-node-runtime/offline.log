@@ -1,0 +1,476 @@
+# Raw log. OUT is a scratch directory (UNWIND_SWEEP_WORK) holding the ledger. The rustc/cargo phase ran detached at f0f08db722, the build.sh phase at b17a1d9dbf; --report, the recheck and coverage ran at the HEAD printed first. --open excludes this packet own results.tsv.
+$ git rev-parse --short HEAD
+ff11645bf7
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --open | head -1
+462 open node-runtime windows
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --rustc-open --cargo-open --jobs 2   (at f0f08db722)
+rustc-open: 96 standalone .rs files across open packets (jobs=2)
+  rustc progress: 96/96 (compiled=24, new_windows=12, new_equal=8)
+cargo-open: 98 unbuilt Cargo.toml crates (min_open=1, jobs=2)
+  [1/98] (11w RE-008-node115-artifact-map-readers) research/work-items/RE-008-node115-artifact-map-readers/harness: fn=3542 bound=11 +win=5 +eq=5 38s 
+  [2/98] (9w RE-012-i3927-node-runtime-first-party-logic-wave9) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness: fn=3385 bound=9 +win=9 +eq=0 37s 
+  [3/98] (9w RE-012-node115-node-runtime-p01-probes) research/work-items/RE-012-node115-node-runtime-p01-probes/harness: fn=3363 bound=12 +win=10 +eq=5 42s 
+  [4/98] (9w RE-012-node115-nested-timeout-drops) research/work-items/RE-012-node115-nested-timeout-drops: fn=702 bound=4 +win=9 +eq=9 2s 
+  [5/98] (7w RE-012-node115-node-runtime-drop-glue-wave17) research/work-items/RE-012-node115-node-runtime-drop-glue-wave17/model: fn=862 bound=17 +win=13 +eq=13 11s 
+  [6/98] (7w RE-012-node115-cli-structopt-derive) research/work-items/RE-012-node115-cli-structopt-derive/probe: fn=1421 bound=35 +win=19 +eq=17 9s 
+  [7/98] (6w RE-012-node115-node-runtime-drop-glue-wave16) research/work-items/RE-012-node115-node-runtime-drop-glue-wave16/model: fn=797 bound=13 +win=3 +eq=1 3s 
+  [8/98] (6w RE-002-node115-rust-core-p04-drops) research/work-items/RE-002-node115-rust-core-p04-drops/harness: fn=6495 bound=47 +win=12 +eq=12 43s 
+  [9/98] (6w RE-009-node115-indexed-artifact-typed) research/work-items/RE-009-node115-indexed-artifact-typed/harness: fn=912 bound=23 +win=13 +eq=13 7s 
+  [10/98] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe: fn=4389 bound=67 +win=4 +eq=0 21s 
+  [11/98] (5w RE-012-node115-node-runtime-drop-glue-wave18) research/work-items/RE-012-node115-node-runtime-drop-glue-wave18/model: fn=1043 bound=26 +win=6 +eq=6 4s 
+  [12/98] (5w RE-012-node115-runtime-low-snapshot-cleanup) research/work-items/RE-012-node115-runtime-low-snapshot-cleanup: fn=430 bound=6 +win=5 +eq=0 3s 
+  [13/98] (5w RE-012-node115-profiled-reads-01) research/work-items/RE-012-node115-profiled-reads-01/harness: fn=529 bound=17 +win=11 +eq=10 4s 
+  [14/98] (4w RE-008-node115-block-context-drop) research/work-items/RE-008-node115-block-context-drop/harness: fn=455 bound=9 +win=4 +eq=4 3s 
+  [15/98] (4w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness: fn=1019 bound=44 +win=54 +eq=54 9s 
+  [16/98] (4w RE-012-node115-node-runtime-builders-wave23) research/work-items/RE-012-node115-node-runtime-builders-wave23/model: fn=441 bound=10 +win=4 +eq=3 3s 
+  [17/98] (4w RE-012-node115-child-peers-status) research/work-items/RE-012-node115-child-peers-status/probe: fn=3350 bound=11 +win=4 +eq=4 33s 
+  [18/98] (4w RE-012-node115-profiled-locks-02) research/work-items/RE-012-node115-profiled-locks-02/harness: fn=547 bound=17 +win=8 +eq=6 2s 
+  [19/98] (3w RE-010-i3924-broadcast-recv) research/work-items/RE-010-i3924-broadcast-recv/harness: fn=503 bound=11 +win=7 +eq=6 3s 
+  [20/98] (3w RE-012-node115-agy-runtime-batch1) research/work-items/RE-012-node115-agy-runtime-batch1/model: fn=422 bound=11 +win=3 +eq=3 2s 
+  [21/98] (3w RE-012-node115-node-runtime-drop-glue-wave19) research/work-items/RE-012-node115-node-runtime-drop-glue-wave19/model: fn=549 bound=12 +win=1 +eq=0 3s 
+  [22/98] (3w RE-008-node115-consensus-sender-arc-drop-bytes) research/work-items/RE-008-node115-consensus-sender-arc-drop-bytes: fn=516 bound=6 +win=4 +eq=4 7s 
+  [23/98] (3w RE-012-node115-runtime-high-rpc-reply) research/work-items/RE-012-node115-runtime-high-rpc-reply/model: fn=456 bound=8 +win=3 +eq=3 3s 
+  [24/98] (3w RE-008-node115-artifact-map-decoders) research/work-items/RE-008-node115-artifact-map-decoders/harness/artifacts: fn=856 bound=16 +win=5 +eq=5 4s 
+  [25/98] (3w RE-012-node115-node-runtime-profiled-locks-wave34) research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/harness: fn=634 bound=20 +win=3 +eq=3 3s 
+  [26/98] (2w RE-012-node115-agy-runtime-batch2) research/work-items/RE-012-node115-agy-runtime-batch2/harness: fn=507 bound=8 +win=2 +eq=2 2s 
+  [27/98] (2w RE-012-node115-agy-runtime-batch3) research/work-items/RE-012-node115-agy-runtime-batch3/probe: fn=756 bound=25 +win=53 +eq=53 5s 
+  [28/98] (2w RE-012-node115-node-time-lock-directory) research/work-items/RE-012-node115-node-time-lock-directory/probe: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `anyhow`
+  [29/98] (2w RE-008-node115-optvec168-drop) research/work-items/RE-008-node115-optvec168-drop/harness: fn=427 bound=6 +win=0 +eq=2 3s 
+  [30/98] (2w RE-012-node115-node-runtime-gossip-config-wave30) research/work-items/RE-012-node115-node-runtime-gossip-config-wave30/model: fn=959 bound=17 +win=7 +eq=5 6s 
+  [31/98] (2w RE-012-i3927-node-runtime-first-party-logic-wave13) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave13/harness: fn=617 bound=11 +win=2 +eq=0 5s 
+  [32/98] (2w RE-012-node115-channel-forwarder-workers) research/work-items/RE-012-node115-channel-forwarder-workers/probe: fn=751 bound=9 +win=0 +eq=0 3s 
+  [33/98] (2w RE-012-node115-gossip-config-fallback-match) research/work-items/RE-012-node115-gossip-config-fallback-match/probe: fn=634 bound=14 +win=3 +eq=3 4s 
+  [34/98] (2w RE-012-node115-node-runtime-rejection-task) research/work-items/RE-012-node115-node-runtime-rejection-task/probe: fn=1893 bound=18 +win=1 +eq=1 13s 
+  [35/98] (2w RE-012-node115-runtime-high-nv-reject) research/work-items/RE-012-node115-runtime-high-nv-reject/model: fn=529 bound=12 +win=3 +eq=3 3s 
+  [36/98] (2w RE-012-node115-ip-overrides-bytes-seq) research/work-items/RE-012-node115-ip-overrides-bytes-seq/harness: fn=3524 bound=10 +win=6 +eq=6 32s 
+  [37/98] (2w RE-012-node115-gossip-exchange-drops) research/work-items/RE-012-node115-gossip-exchange-drops: fn=1526 bound=72 +win=55 +eq=52 12s 
+  [38/98] (2w RE-012-node115-gossip-reader-stack) research/work-items/RE-012-node115-gossip-reader-stack: fn=7506 bound=54 +win=6 +eq=2 46s 
+  [39/98] (2w RE-012-node115-ip-overrides-reader-p02) research/work-items/RE-012-node115-ip-overrides-reader-p02/harness: fn=820 bound=10 +win=0 +eq=0 3s 
+  [40/98] (2w RE-012-node115-transport-response-decode) research/work-items/RE-012-node115-transport-response-decode: fn=3760 bound=13 +win=2 +eq=2 39s 
+  [41/98] (2w RE-002-node115-json-record-writers) research/work-items/RE-002-node115-json-record-writers/harness: fn=1033 bound=13 +win=16 +eq=16 5s 
+  [42/98] (2w RE-012-node115-bundle-rmp) research/work-items/RE-012-node115-bundle-rmp/harness: fn=567 bound=11 +win=2 +eq=2 5s 
+  [43/98] (2w RE-012-node115-bundle-rmp) research/work-items/RE-012-node115-bundle-rmp/types: fn=0 bound=0 +win=0 +eq=0 0s error: failed to select a version for the requirement `serde
+  [44/98] (2w RE-011-i3922-forwarder-timeout-poll) research/work-items/RE-011-i3922-forwarder-timeout-poll/harness: fn=5062 bound=71 +win=18 +eq=17 19s 
+  [45/98] (1w RE-009-i3923-node-runtime-prdp-json-115) research/work-items/RE-009-i3923-node-runtime-prdp-json-115/probe: fn=1873 bound=8 +win=1 +eq=1 5s 
+  [46/98] (1w RE-010-i3924-log-fields-drop) research/work-items/RE-010-i3924-log-fields-drop/harness: fn=396 bound=7 +win=1 +eq=0 2s 
+  [47/98] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/artifacts: fn=858 bound=9 +win=0 +eq=0 3s 
+  [48/98] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/evm: fn=9848 bound=14 +win=1 +eq=0 29s 
+  [49/98] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/misc: fn=434 bound=6 +win=0 +eq=0 2s 
+  [50/98] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/state: fn=5713 bound=14 +win=3 +eq=3 61s 
+  [51/98] (1w RE-001-i3917-bridge-lower-bound-keys) research/work-items/RE-001-i3917-bridge-lower-bound-keys/probe: fn=472 bound=10 +win=4 +eq=4 7s 
+  [52/98] (1w RE-002-node115-alloc-p04-firewall-retain) research/work-items/RE-002-node115-alloc-p04-firewall-retain: fn=508 bound=8 +win=1 +eq=1 3s 
+  [53/98] (1w RE-007-node115-container-drops) research/work-items/RE-007-node115-container-drops/probe/pair: fn=453 bound=6 +win=0 +eq=0 4s 
+  [54/98] (1w RE-007-node115-container-drops) research/work-items/RE-007-node115-container-drops/probe/queue: fn=461 bound=8 +win=1 +eq=0 3s 
+  [55/98] (1w RE-007-node115-container-drops) research/work-items/RE-007-node115-container-drops/probe/rows: fn=444 bound=10 +win=11 +eq=11 3s 
+  [56/98] (1w RE-007-node115-container-drops) research/work-items/RE-007-node115-container-drops/probe/shared: fn=448 bound=6 +win=1 +eq=1 3s 
+  [57/98] (1w RE-007-node115-container-drops) research/work-items/RE-007-node115-container-drops/probe/writers: fn=440 bound=7 +win=1 +eq=0 3s 
+  [58/98] (1w RE-002-node115-rust-core-crate-drops) research/work-items/RE-002-node115-rust-core-crate-drops/probe: fn=1410 bound=13 +win=5 +eq=5 11s 
+  [59/98] (1w RE-012-node115-node-runtime-drop-glue-wave20) research/work-items/RE-012-node115-node-runtime-drop-glue-wave20/model: fn=582 bound=15 +win=4 +eq=1 3s 
+  [60/98] (1w RE-012-node115-node-runtime-drop-glue-wave21) research/work-items/RE-012-node115-node-runtime-drop-glue-wave21/model: fn=1229 bound=16 +win=2 +eq=1 4s 
+  [61/98] (1w RE-012-node115-node-runtime-engine-state-drop-wave26) research/work-items/RE-012-node115-node-runtime-engine-state-drop-wave26/model: fn=486 bound=8 +win=1 +eq=1 3s 
+  [62/98] (1w RE-001-i11390-p03-ipv4-set-debug-entries) research/work-items/RE-001-i11390-p03-ipv4-set-debug-entries/harness: fn=505 bound=6 +win=2 +eq=2 3s 
+  [63/98] (1w RE-005-node115-vecdeque-peer-size-encode) research/work-items/RE-005-node115-vecdeque-peer-size-encode/harness: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load manifest for workspace member `researc
+  [64/98] (1w RE-012-node115-node-runtime-stackjob-drop-wave27) research/work-items/RE-012-node115-node-runtime-stackjob-drop-wave27/model: fn=567 bound=8 +win=1 +eq=0 3s 
+  [65/98] (1w RE-012-i3927-node-runtime-first-party-logic-wave14) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/harness: fn=647 bound=15 +win=3 +eq=2 4s 
+  [66/98] (1w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners: fn=3687 bound=9 +win=2 +eq=0 47s 
+  [67/98] (1w RE-010-node115-address-map-drop) research/work-items/RE-010-node115-address-map-drop: fn=406 bound=8 +win=0 +eq=0 2s 
+  [68/98] (1w RE-012-node115-node-checkpoint-worker) research/work-items/RE-012-node115-node-checkpoint-worker/probe: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `anyhow`
+  [69/98] (1w RE-015-node115-enum-visit-bytes) research/work-items/RE-015-node115-enum-visit-bytes/harness: fn=577 bound=10 +win=4 +eq=4 5s 
+  [70/98] (1w RE-012-node115-node-runtime-msg-reencode-wave25) research/work-items/RE-012-node115-node-runtime-msg-reencode-wave25/model: fn=457 bound=8 +win=1 +eq=1 3s 
+  [71/98] (1w RE-012-node115-node-runtime-mark-verified-wave24) research/work-items/RE-012-node115-node-runtime-mark-verified-wave24/model: fn=510 bound=9 +win=1 +eq=1 4s 
+  [72/98] (1w RE-012-i3927-node-runtime-first-party-logic-wave4) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave4/harness: fn=544 bound=10 +win=1 +eq=0 2s 
+  [73/98] (1w RE-012-node115-home-node-gate) research/work-items/RE-012-node115-home-node-gate/model: fn=450 bound=7 +win=1 +eq=0 3s 
+  [74/98] (1w RE-012-node115-hl-node-arguments) research/work-items/RE-012-node115-hl-node-arguments/probe: fn=0 bound=0 +win=0 +eq=0 0s error: failed to get `anyhow` as a dependency of package `ba
+  [75/98] (1w RE-012-i3927-node-runtime-first-party-logic-wave7) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/harness: fn=487 bound=9 +win=1 +eq=0 2s 
+  [76/98] (1w RE-012-i3927-node-runtime-first-party-logic-wave6) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness: fn=480 bound=9 +win=1 +eq=0 2s 
+  [77/98] (1w RE-012-node115-gossip-spawn-wrapper) research/work-items/RE-012-node115-gossip-spawn-wrapper/model: fn=954 bound=8 +win=1 +eq=1 4s 
+  [78/98] (1w RE-012-node115-node-disabler-poll-match) research/work-items/RE-012-node115-node-disabler-poll-match/probe: fn=638 bound=11 +win=0 +eq=0 2s 
+  [79/98] (1w RE-012-node115-channel-forwarder-inlined) research/work-items/RE-012-node115-channel-forwarder-inlined/probe: fn=739 bound=20 +win=17 +eq=16 3s 
+  [80/98] (1w RE-012-node115-crash-height-drain-match) research/work-items/RE-012-node115-crash-height-drain-match/probe: fn=473 bound=7 +win=1 +eq=1 4s 
+  [81/98] (1w RE-008-i3916-indexed-node-metadata) research/work-items/RE-008-i3916-indexed-node-metadata: fn=902 bound=11 +win=1 +eq=1 3s 
+  [82/98] (1w RE-010-node115-thread-rng-shuffle) research/work-items/RE-010-node115-thread-rng-shuffle/harness: fn=530 bound=10 +win=3 +eq=2 5s 
+  [83/98] (1w RE-008-node115-evm-kvs-spawn-future-drop) research/work-items/RE-008-node115-evm-kvs-spawn-future-drop/harness: fn=424 bound=6 +win=1 +eq=1 10s 
+  [84/98] (1w RE-012-node115-node-runtime-file-keccak-p01) research/work-items/RE-012-node115-node-runtime-file-keccak-p01/harness: fn=527 bound=11 +win=1 +eq=1 3s 
+  [85/98] (1w RE-012-node115-gossip-rpc-deadline) research/work-items/RE-012-node115-gossip-rpc-deadline: fn=10 bound=2 +win=2 +eq=2 0s 
+  [86/98] (1w RE-012-node115-gossip-drain-drop) research/work-items/RE-012-node115-gossip-drain-drop/model: fn=548 bound=12 +win=1 +eq=1 2s 
+  [87/98] (1w RE-012-node115-gossip-waiter-drop) research/work-items/RE-012-node115-gossip-waiter-drop: fn=183 bound=2 +win=1 +eq=0 2s 
+  [88/98] (1w RE-012-node115-slow-engine-constructor) research/work-items/RE-012-node115-slow-engine-constructor: fn=9 bound=1 +win=2 +eq=0 0s 
+  [89/98] (1w RE-012-node115-third-json-readers) research/work-items/RE-012-node115-third-json-readers: fn=624 bound=10 +win=3 +eq=2 4s 
+  [90/98] (1w RE-012-node115-small-bodies-03) research/work-items/RE-012-node115-small-bodies-03/harness: fn=441 bound=8 +win=3 +eq=2 2s 
+  [91/98] (1w RE-012-i3912-node-port-accept) research/work-items/RE-012-i3912-node-port-accept/harness: fn=3511 bound=13 +win=3 +eq=3 34s 
+  [92/98] (1w RE-012-node115-gossip-config-loader) research/work-items/RE-012-node115-gossip-config-loader/probe: fn=680 bound=17 +win=2 +eq=2 2s 
+  [93/98] (1w RE-012-i3912-binary-download) research/work-items/RE-012-i3912-binary-download/harness: fn=717 bound=19 +win=7 +eq=7 5s 
+  [94/98] (1w RE-012-i3911-exchange-future-drops) research/work-items/RE-012-i3911-exchange-future-drops: fn=1392 bound=35 +win=27 +eq=27 10s 
+  [95/98] (1w RE-012-i3919-node-runtime-private-ip-table) research/work-items/RE-012-i3919-node-runtime-private-ip-table/probe: fn=401 bound=7 +win=1 +eq=1 2s 
+  [96/98] (1w RE-007-node115-serde-field-visitors) research/work-items/RE-007-node115-serde-field-visitors/harness: fn=18 bound=3 +win=4 +eq=4 0s 
+  [97/98] (1w RE-008-node115-vecdeque-entry-size-encode) research/work-items/RE-008-node115-vecdeque-entry-size-encode/harness: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load manifest for workspace member `researc
+  [98/98] (1w RE-002-i3922-tls-harness-unit-sweep) research/work-items/RE-002-i3922-tls-harness-unit-sweep/harness: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `hyper`
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --build-sh   (at b17a1d9dbf)
+build-sh: 45 packet build scripts
+  [sh 1/45] (8w RE-002-node115-rust-core-enum-drops) objects=11 fn=120 bound=14 +win=8 +eq=8 4s 
+  [sh 2/45] (4w RE-012-node115-quorum-jobs-565cfe0) objects=4 fn=18 bound=1 +win=0 +eq=0 0s exit 1: error: aborting due to 1 previous error
+  [sh 3/45] (3w RE-012-node115-greeting-pool-59ea8a0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 4/45] (3w RE-002-node115-rust-core-l1map-struct-drops) objects=11 fn=94 bound=6 +win=3 +eq=3 5s 
+  [sh 5/45] (3w RE-012-node115-priority-json-5260b00) objects=87 fn=1334 bound=11 +win=2 +eq=2 10s 
+  [sh 6/45] (3w RE-012-node115-replay-counter-5647da0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 7/45] (2w RE-012-node115-startup-sample-5accff0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 8/45] (2w RE-012-node115-node-time-lock-directory) objects=252 fn=6479 bound=48 +win=2 +eq=1 25s 
+  [sh 9/45] (2w RE-012-node115-greeting-install-5444fa0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 10/45] (2w RE-012-node115-height-jobs-5660430) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 11/45] (2w RE-012-node115-channel-forwarder-workers) objects=578 fn=13556 bound=113 +win=2 +eq=2 51s 
+  [sh 12/45] (2w RE-012-node115-node-runtime-rejection-task) objects=1082 fn=30235 bound=311 +win=5 +eq=5 63s 
+  [sh 13/45] (2w RE-012-node115-cli-structopt-derive) objects=744 fn=10824 bound=0 +win=0 +eq=0 101s 
+  [sh 14/45] (2w RE-012-node115-time-lock-readers-50dad90) objects=351 fn=14362 bound=151 +win=2 +eq=2 19s 
+  [sh 15/45] (2w RE-012-node115-replica-counter-5648a30) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 16/45] (2w RE-012-node115-greeting-readers-4fc0160) objects=1 fn=3 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 3 previous errors
+  [sh 17/45] (2w RE-001-foundation-ip-load-2c7e4d0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 18/45] (2w RE-001-node115-runtime-config-rmp) objects=265 fn=3202 bound=10 +win=6 +eq=6 25s 
+  [sh 19/45] (2w RE-012-node115-gossip-reader-stack) objects=189 fn=3043 bound=25 +win=3 +eq=3 23s 
+  [sh 20/45] (2w RE-012-i3911-gossip-request-polls) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 21/45] (2w RE-001-node115-gossip-connect-future-drop) objects=24 fn=435 bound=7 +win=2 +eq=2 2s 
+  [sh 22/45] (2w RE-002-node115-vendored-p05-priority-from-trait) objects=87 fn=1339 bound=12 +win=2 +eq=2 9s 
+  [sh 23/45] (2w RE-012-node115-node-error-release) objects=237 fn=3516 bound=16 +win=3 +eq=1 24s 
+  [sh 24/45] (1w RE-008-alt-state-type-decoders) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 25/45] (1w RE-012-node115-replica-arc-5a8b8e0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 26/45] (1w RE-007-node115-container-drops) objects=61 fn=589 bound=19 +win=6 +eq=6 92s 
+  [sh 27/45] (1w RE-012-node115-greeting-worker-59ebeb0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 28/45] (1w RE-012-node115-greeting-spin-5669160) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 29/45] (1w RE-012-node115-greeting-lock-56615f0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 30/45] (1w RE-012-node115-startup-join-15b0450) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 31/45] (1w RE-009-node115-i3910-step2-b) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: 
+  [sh 32/45] (1w RE-012-node115-node-checkpoint-worker) objects=253 fn=6541 bound=53 +win=8 +eq=8 20s 
+  [sh 33/45] (1w RE-001-node115-foundation-enum-stream-drop) objects=215 fn=3147 bound=7 +win=1 +eq=1 25s 
+  [sh 34/45] (1w RE-012-node115-home-node-gate) objects=23 fn=450 bound=7 +win=0 +eq=0 2s 
+  [sh 35/45] (1w RE-012-node115-node-runtime-rejection-poll) objects=539 fn=15133 bound=157 +win=1 +eq=1 30s 
+  [sh 36/45] (1w RE-012-node115-channel-forwarder-inlined) objects=1182 fn=27212 bound=227 +win=1 +eq=0 92s 
+  [sh 37/45] (1w RE-012-node115-gossip-reader-50db930) objects=355 fn=14527 bound=156 +win=2 +eq=2 18s 
+  [sh 38/45] (1w RE-001-node115-time-lock-json) objects=257 fn=3162 bound=6 +win=1 +eq=1 22s 
+  [sh 39/45] (1w RE-001-node115-driver-timing) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 40/45] (1w RE-012-node115-time-lock-worker-cleanup) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 41/45] (1w RE-012-node115-gossip-waiter-drop) objects=3 fn=17 bound=1 +win=0 +eq=0 1s 
+  [sh 42/45] (1w RE-012-node115-slow-engine-constructor) objects=2 fn=18 bound=1 +win=0 +eq=0 0s 
+  [sh 43/45] (1w RE-012-node115-third-json-readers) objects=252 fn=2460 bound=38 +win=3 +eq=4 10s 
+  [sh 44/45] (1w RE-002-node115-ip-overrides-node-ip-seq) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: /home/user/w/node-runtime-lead/research/work-items/R
+  [sh 45/45] (1w RE-001-node115-p08-small-drops) objects=14 fn=375 bound=21 +win=23 +eq=23 4s 
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --report
+REPORT: {
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 175,
+  "fde_bytes": 11880,
+  "lsda_bytes": 9602,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1688,
+  "lsda_bytes": 771,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py
+203 windows rechecked against #115 (0 no longer registered node-runtime)
+{
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 175,
+  "fde_bytes": 11880,
+  "lsda_bytes": 9602,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1688,
+  "lsda_bytes": 771,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/coverage.py
+windows 1164
+('dependency', True, 'equal') before 192 after 241
+('dependency', True, 'none') before 156 after 100
+('dependency', True, 'padding') before 14 after 21
+('first-party', True, 'call-site-ranges') before 2 after 3
+('first-party', True, 'equal') before 504 after 634
+('first-party', True, 'none') before 284 after 141
+('first-party', True, 'padding') before 12 after 24
+
+== 2026-12-24 ~23:59Z rerun (node-runtime-lead) after the dec24 wave packets landed; same ledger directory OUT
+$ git rev-parse --short HEAD
+639fb9bfef
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --open | head -1
+281 open node-runtime windows
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --rustc-open --cargo-open --jobs 2; UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --build-sh   (at 639fb9bfef)
+rustc-open: 5 standalone .rs files across open packets (jobs=2)
+  rustc progress: 5/5 (compiled=5, new_windows=1, new_equal=0)
+cargo-open: 97 unbuilt Cargo.toml crates (min_open=1, jobs=2)
+  [1/97] (9w RE-012-i3927-node-runtime-first-party-logic-wave9) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave9/harness/dep: fn=68 bound=1 +win=0 +eq=0 0s 
+  [2/97] (8w RE-002-node115-rust-core-p04-drops) research/work-items/RE-002-node115-rust-core-p04-drops/harness/up: fn=0 bound=0 +win=0 +eq=0 0s 
+  [3/97] (8w RE-012-i3927-node-runtime-dec24-wave19) research/work-items/RE-012-i3927-node-runtime-dec24-wave19/harness: fn=509 bound=18 +win=12 +eq=11 3s 
+  [4/97] (7w RE-012-node115-node-runtime-drop-glue-wave17) research/work-items/RE-012-node115-node-runtime-drop-glue-wave17/model/up: fn=0 bound=0 +win=0 +eq=0 7s 
+  [5/97] (6w RE-012-node115-node-runtime-drop-glue-wave16) research/work-items/RE-012-node115-node-runtime-drop-glue-wave16/model/up: fn=0 bound=0 +win=0 +eq=0 0s 
+  [6/97] (6w RE-012-i3927-node-runtime-dec24-wave1) research/work-items/RE-012-i3927-node-runtime-dec24-wave1/harness: fn=442 bound=9 +win=6 +eq=4 3s 
+  [7/97] (6w RE-012-i3927-node-runtime-dec24-wave2) research/work-items/RE-012-i3927-node-runtime-dec24-wave2/harness: fn=453 bound=12 +win=5 +eq=6 3s 
+  [8/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/acopy: fn=475 bound=7 +win=0 +eq=0 3s 
+  [9/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/addrs: fn=505 bound=8 +win=0 +eq=0 3s 
+  [10/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/addrs2: fn=467 bound=7 +win=0 +eq=0 2s 
+  [11/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/fx: fn=0 bound=0 +win=0 +eq=0 0s 
+  [12/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/keys: fn=0 bound=0 +win=0 +eq=0 0s 
+  [13/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/nrefs: fn=463 bound=7 +win=0 +eq=0 3s 
+  [14/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/oids: fn=470 bound=7 +win=0 +eq=0 2s 
+  [15/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/pairb: fn=572 bound=13 +win=4 +eq=4 3s 
+  [16/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/pairl: fn=0 bound=0 +win=0 +eq=0 0s 
+  [17/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/quads: fn=463 bound=7 +win=0 +eq=0 3s 
+  [18/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/refs: fn=464 bound=7 +win=0 +eq=0 3s 
+  [19/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/sets: fn=522 bound=8 +win=0 +eq=0 3s 
+  [20/97] (5w RE-001-i3917-bridge-selection-sets) research/work-items/RE-001-i3917-bridge-selection-sets/probe/support: fn=0 bound=0 +win=0 +eq=0 0s 
+  [21/97] (5w RE-012-node115-node-runtime-p01-probes) research/work-items/RE-012-node115-node-runtime-p01-probes/harness/dep: fn=0 bound=0 +win=0 +eq=0 0s 
+  [22/97] (4w RE-012-i3927-node-runtime-dec24-wave3) research/work-items/RE-012-i3927-node-runtime-dec24-wave3/harness: fn=474 bound=12 +win=8 +eq=6 3s 
+  [23/97] (3w RE-012-node115-node-runtime-drop-glue-wave19) research/work-items/RE-012-node115-node-runtime-drop-glue-wave19/model/up: fn=0 bound=0 +win=0 +eq=0 0s 
+  [24/97] (3w RE-012-i3927-node-runtime-dec24-wave8) research/work-items/RE-012-i3927-node-runtime-dec24-wave8/harness: fn=443 bound=8 +win=3 +eq=2 2s 
+  [25/97] (3w RE-012-i3927-node-runtime-dec24-wave18) research/work-items/RE-012-i3927-node-runtime-dec24-wave18/harness: fn=459 bound=11 +win=5 +eq=4 2s 
+  [26/97] (2w RE-012-node115-node-time-lock-directory) research/work-items/RE-012-node115-node-time-lock-directory/probe/base: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `anyhow`
+  [27/97] (2w RE-012-node115-node-time-lock-directory) research/work-items/RE-012-node115-node-time-lock-directory/probe/hl: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `anyhow`
+  [28/97] (2w RE-012-node115-node-time-lock-directory) research/work-items/RE-012-node115-node-time-lock-directory/probe/node: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `anyhow`
+  [29/97] (2w RE-012-node115-cli-structopt-derive) research/work-items/RE-012-node115-cli-structopt-derive/probe/base: fn=0 bound=0 +win=0 +eq=0 1s 
+  [30/97] (2w RE-012-node115-cli-structopt-derive) research/work-items/RE-012-node115-cli-structopt-derive/probe/hl: fn=4113 bound=35 +win=0 +eq=0 35s 
+  [31/97] (2w RE-012-node115-cli-structopt-derive) research/work-items/RE-012-node115-cli-structopt-derive/probe/node: fn=0 bound=0 +win=0 +eq=0 0s 
+  [32/97] (2w RE-012-node115-profiled-locks-02) research/work-items/RE-012-node115-profiled-locks-02/harness/sampler: fn=86 bound=2 +win=0 +eq=0 1s 
+  [33/97] (2w RE-012-i3927-node-runtime-dec24-wave4) research/work-items/RE-012-i3927-node-runtime-dec24-wave4/harness: fn=450 bound=8 +win=2 +eq=2 2s 
+  [34/97] (2w RE-012-i3927-node-runtime-dec24-wave5) research/work-items/RE-012-i3927-node-runtime-dec24-wave5/harness: fn=444 bound=9 +win=2 +eq=1 2s 
+  [35/97] (2w RE-012-i3927-node-runtime-dec24-wave6) research/work-items/RE-012-i3927-node-runtime-dec24-wave6/harness: fn=499 bound=12 +win=4 +eq=4 7s 
+  [36/97] (2w RE-012-i3927-node-runtime-dec24-wave12) research/work-items/RE-012-i3927-node-runtime-dec24-wave12/harness: fn=453 bound=9 +win=2 +eq=2 2s 
+  [37/97] (2w RE-012-i3927-node-runtime-dec24-wave14) research/work-items/RE-012-i3927-node-runtime-dec24-wave14/harness: fn=448 bound=5 +win=0 +eq=0 2s 
+  [38/97] (2w RE-012-i3927-node-runtime-dec24-wave15) research/work-items/RE-012-i3927-node-runtime-dec24-wave15/harness: fn=586 bound=7 +win=0 +eq=0 7s 
+  [39/97] (2w RE-012-i3927-node-runtime-dec24-wave17) research/work-items/RE-012-i3927-node-runtime-dec24-wave17/harness: fn=621 bound=10 +win=0 +eq=0 3s 
+  [40/97] (2w RE-012-i3927-node-runtime-dec24-wave20) research/work-items/RE-012-i3927-node-runtime-dec24-wave20/harness: fn=619 bound=14 +win=6 +eq=6 4s 
+  [41/97] (1w RE-010-i3924-broadcast-recv) research/work-items/RE-010-i3924-broadcast-recv/harness/ty: fn=0 bound=0 +win=0 +eq=0 0s 
+  [42/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/artifacts/b: fn=849 bound=9 +win=0 +eq=0 6s 
+  [43/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/artifacts/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [44/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/evm/b: fn=9830 bound=14 +win=0 +eq=0 32s 
+  [45/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/evm/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [46/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/evm/p: fn=0 bound=0 +win=0 +eq=0 0s 
+  [47/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/evm/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [48/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/misc/b: fn=429 bound=6 +win=0 +eq=0 2s 
+  [49/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/misc/base: fn=0 bound=0 +win=0 +eq=0 0s 
+  [50/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/misc/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [51/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/state/b: fn=5701 bound=14 +win=0 +eq=0 57s 
+  [52/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/state/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [53/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/state/serde_bytes: fn=0 bound=0 +win=0 +eq=0 0s error: current package believes it's in a workspace when it'
+  [54/97] (1w RE-008-alt-state-type-decoders) research/work-items/RE-008-alt-state-type-decoders/harness/state/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [55/97] (1w RE-012-node115-node-runtime-drop-glue-wave20) research/work-items/RE-012-node115-node-runtime-drop-glue-wave20/model/up: fn=0 bound=0 +win=0 +eq=0 0s 
+  [56/97] (1w RE-005-node115-vecdeque-peer-size-encode) research/work-items/RE-005-node115-vecdeque-peer-size-encode/harness/app: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load manifest for workspace member `researc
+  [57/97] (1w RE-005-node115-vecdeque-peer-size-encode) research/work-items/RE-005-node115-vecdeque-peer-size-encode/harness/fetch: fn=27 bound=0 +win=0 +eq=0 1s 
+  [58/97] (1w RE-012-node115-node-runtime-drop-glue-wave18) research/work-items/RE-012-node115-node-runtime-drop-glue-wave18/model/up: fn=0 bound=0 +win=0 +eq=0 0s 
+  [59/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave14) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave14/harness/dep: fn=15 bound=0 +win=0 +eq=0 0s 
+  [60/97] (1w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners/owner: fn=0 bound=0 +win=0 +eq=0 1s 
+  [61/97] (1w RE-009-i3910-evm-hub-owners) research/work-items/RE-009-i3910-evm-hub-owners/registry: fn=0 bound=0 +win=0 +eq=0 0s 
+  [62/97] (1w RE-012-node115-node-runtime-builders-wave23) research/work-items/RE-012-node115-node-runtime-builders-wave23/model/nb: fn=0 bound=0 +win=0 +eq=0 0s 
+  [63/97] (1w RE-012-node115-node-runtime-builders-wave23) research/work-items/RE-012-node115-node-runtime-builders-wave23/model/up: fn=0 bound=0 +win=0 +eq=0 0s 
+  [64/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave4) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave4/harness/error: fn=3 bound=0 +win=0 +eq=0 0s 
+  [65/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave4) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave4/harness/node_err_lib: fn=6 bound=0 +win=0 +eq=0 0s 
+  [66/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave4) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave4/harness/wallet_dep: fn=92 bound=3 +win=0 +eq=0 0s 
+  [67/97] (1w RE-012-node115-home-node-gate) research/work-items/RE-012-node115-home-node-gate/model/hl: fn=445 bound=7 +win=0 +eq=0 2s 
+  [68/97] (1w RE-012-node115-home-node-gate) research/work-items/RE-012-node115-home-node-gate/model/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [69/97] (1w RE-012-node115-home-node-gate) research/work-items/RE-012-node115-home-node-gate/model/node: fn=0 bound=0 +win=0 +eq=0 0s 
+  [70/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave7) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave7/harness/dep: fn=2 bound=0 +win=0 +eq=0 0s 
+  [71/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave6) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep: fn=6 bound=0 +win=0 +eq=0 0s 
+  [72/97] (1w RE-012-i3927-node-runtime-first-party-logic-wave6) research/work-items/RE-012-i3927-node-runtime-first-party-logic-wave6/harness/dep_box: fn=10 bound=0 +win=0 +eq=0 0s 
+  [73/97] (1w RE-012-node115-channel-forwarder-inlined) research/work-items/RE-012-node115-channel-forwarder-inlined/probe/base: fn=0 bound=0 +win=0 +eq=0 3s 
+  [74/97] (1w RE-012-node115-channel-forwarder-inlined) research/work-items/RE-012-node115-channel-forwarder-inlined/probe/hl: fn=3440 bound=20 +win=0 +eq=0 28s 
+  [75/97] (1w RE-012-node115-channel-forwarder-inlined) research/work-items/RE-012-node115-channel-forwarder-inlined/probe/net_utils: fn=0 bound=0 +win=0 +eq=0 0s 
+  [76/97] (1w RE-012-node115-channel-forwarder-inlined) research/work-items/RE-012-node115-channel-forwarder-inlined/probe/node: fn=0 bound=0 +win=0 +eq=0 0s 
+  [77/97] (1w RE-012-node115-profiled-reads-01) research/work-items/RE-012-node115-profiled-reads-01/harness/sampler: fn=5 bound=0 +win=0 +eq=0 0s 
+  [78/97] (1w RE-012-i3912-node-port-accept) research/work-items/RE-012-i3912-node-port-accept/harness/transport: fn=0 bound=0 +win=0 +eq=0 8s 
+  [79/97] (1w RE-012-i3912-release-records) research/work-items/RE-012-i3912-release-records/harness: fn=640 bound=11 +win=1 +eq=1 6s 
+  [80/97] (1w RE-012-node115-node-runtime-profiled-locks-wave34) research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34/harness/sampler: fn=21 bound=0 +win=0 +eq=0 0s 
+  [81/97] (1w RE-012-node115-info-server-serve-poll) research/work-items/RE-012-node115-info-server-serve-poll/harness: fn=7850 bound=83 +win=17 +eq=14 62s 
+  [82/97] (1w RE-012-node115-evm-kvs-batch-write) research/work-items/RE-012-node115-evm-kvs-batch-write/harness: fn=4099 bound=19 +win=2 +eq=2 39s 
+  [83/97] (1w RE-012-node115-computed-ips-collect) research/work-items/RE-012-node115-computed-ips-collect/probe: fn=417 bound=10 +win=2 +eq=2 2s 
+  [84/97] (1w RE-012-i3927-node-runtime-dec24-wave7) research/work-items/RE-012-i3927-node-runtime-dec24-wave7/harness: fn=806 bound=8 +win=2 +eq=2 2s 
+  [85/97] (1w RE-012-i3927-node-runtime-dec24-wave9) research/work-items/RE-012-i3927-node-runtime-dec24-wave9/harness: fn=462 bound=7 +win=0 +eq=1 2s 
+  [86/97] (1w RE-012-i3927-node-runtime-dec24-wave10) research/work-items/RE-012-i3927-node-runtime-dec24-wave10/harness: fn=535 bound=9 +win=1 +eq=1 2s 
+  [87/97] (1w RE-012-i3927-node-runtime-dec24-wave11) research/work-items/RE-012-i3927-node-runtime-dec24-wave11/harness: fn=443 bound=8 +win=2 +eq=2 2s 
+  [88/97] (1w RE-012-i3927-node-runtime-dec24-wave13) research/work-items/RE-012-i3927-node-runtime-dec24-wave13/harness: fn=818 bound=10 +win=4 +eq=4 4s 
+  [89/97] (1w RE-012-i3927-node-runtime-dec24-wave16) research/work-items/RE-012-i3927-node-runtime-dec24-wave16/harness: fn=509 bound=10 +win=2 +eq=2 6s 
+  [90/97] (1w RE-012-i3927-node-runtime-dec24-wave22) research/work-items/RE-012-i3927-node-runtime-dec24-wave22/harness: fn=701 bound=18 +win=7 +eq=7 2s 
+  [91/97] (1w RE-012-i3927-node-runtime-dec24-wave23) research/work-items/RE-012-i3927-node-runtime-dec24-wave23/harness: fn=575 bound=10 +win=0 +eq=0 2s 
+  [92/97] (1w RE-012-i3927-node-runtime-dec24-wave24) research/work-items/RE-012-i3927-node-runtime-dec24-wave24/harness: fn=721 bound=13 +win=0 +eq=0 4s 
+  [93/97] (1w RE-012-i3927-node-runtime-dec24-wave25) research/work-items/RE-012-i3927-node-runtime-dec24-wave25/harness: fn=658 bound=10 +win=0 +eq=0 2s 
+  [94/97] (1w RE-012-i3927-node-runtime-dec24-wave26) research/work-items/RE-012-i3927-node-runtime-dec24-wave26/harness: fn=722 bound=12 +win=1 +eq=1 3s 
+  [95/97] (1w RE-008-node115-vecdeque-entry-size-encode) research/work-items/RE-008-node115-vecdeque-entry-size-encode/harness/app: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load manifest for workspace member `researc
+  [96/97] (1w RE-008-node115-vecdeque-entry-size-encode) research/work-items/RE-008-node115-vecdeque-entry-size-encode/harness/fetch: fn=0 bound=0 +win=0 +eq=0 0s 
+  [97/97] (1w RE-002-i3922-tls-harness-unit-sweep) research/work-items/RE-002-i3922-tls-harness-unit-sweep/harness/alloc_dep: fn=2725 bound=0 +win=0 +eq=0 27s 
+build-sh: 18 packet build scripts
+  [sh 1/18] (3w RE-012-node115-greeting-pool-59ea8a0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 2/18] (3w RE-012-node115-replay-counter-5647da0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 3/18] (2w RE-012-node115-greeting-install-5444fa0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 4/18] (2w RE-012-node115-height-jobs-5660430) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 5/18] (2w RE-012-node115-replica-counter-5648a30) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 6/18] (2w RE-001-foundation-ip-load-2c7e4d0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 7/18] (1w RE-008-alt-state-type-decoders) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 8/18] (1w RE-012-node115-replica-arc-5a8b8e0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 9/18] (1w RE-012-node115-startup-sample-5accff0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 10/18] (1w RE-012-node115-greeting-worker-59ebeb0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 11/18] (1w RE-012-node115-greeting-spin-5669160) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 12/18] (1w RE-012-node115-greeting-lock-56615f0) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: error: aborting due to 2 previous errors
+  [sh 13/18] (1w RE-012-node115-startup-join-15b0450) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 14/18] (1w RE-009-node115-i3910-step2-b) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: 
+  [sh 15/18] (1w RE-001-node115-driver-timing) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 16/18] (1w RE-012-node115-time-lock-worker-cleanup) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 17/18] (1w RE-002-node115-ip-overrides-node-ip-seq) objects=0 fn=0 bound=0 +win=0 +eq=0 0s exit 1: research/work-items/R
+  [sh 18/18] (1w RE-002-node115-p05-l1map-pair-drop) objects=31 fn=447 bound=8 +win=1 +eq=1 4s 
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --report
+(summary.json as committed)
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py
+258 windows rechecked against #115 (0 no longer registered node-runtime)
+{
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 220,
+  "fde_bytes": 15228,
+  "lsda_bytes": 12331,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 33,
+  "fde_bytes": 2476,
+  "lsda_bytes": 1361,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/coverage.py
+windows 1169
+('dependency', True, 'equal') before 192 after 263
+('dependency', True, 'none') before 158 after 72
+('dependency', True, 'padding') before 14 after 29
+('first-party', True, 'call-site-ranges') before 2 after 3
+('first-party', True, 'equal') before 505 after 658
+('first-party', True, 'none') before 286 after 118
+('first-party', True, 'padding') before 12 after 26
+
+== 2026-12-25 --recipes run (node-runtime-lead), same ledger directory OUT
+$ git rev-parse --short HEAD
+9dd142982a
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --recipes   (verify.py with RECIPES, at 9dd142982a)
+  [recipe 1/6] (RE-001-foundation-ip-load-2c7e4d0) objects=648 fn=7608 bound=56 +win=11 +eq=12 51s 
+  [recipe 2/6] (RE-001-node115-driver-timing) objects=654 fn=15868 bound=200 +win=22 +eq=21 44s 
+  [recipe 3/6] (RE-012-i3911-gossip-request-polls) objects=370 fn=2786 bound=84 +win=2 +eq=2 18s 
+  [recipe 4/6] (RE-012-node115-greeting-install-5444fa0) objects=378 fn=5350 bound=59 +win=5 +eq=5 41s 
+  [recipe 5/6] (RE-012-node115-height-jobs-5660430) objects=298 fn=3965 bound=31 +win=11 +eq=10 35s 
+  [recipe 6/6] (RE-012-node115-time-lock-worker-cleanup) objects=275 fn=4036 bound=45 +win=10 +eq=10 25s 
+$ UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py --report
+REPORT: {
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 233,
+  "fde_bytes": 16292,
+  "lsda_bytes": 12989,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 34,
+  "fde_bytes": 2560,
+  "lsda_bytes": 1438,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/verify.py
+272 windows rechecked against #115 (0 no longer registered node-runtime)
+{
+ "improved.equal": {
+  "windows": 4,
+  "fde_bytes": 272,
+  "lsda_bytes": 48,
+  "under_8_literal_bytes": 0
+ },
+ "open.call-site-ranges": {
+  "windows": 1,
+  "fde_bytes": 84,
+  "lsda_bytes": 141,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 233,
+  "fde_bytes": 16292,
+  "lsda_bytes": 12989,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 34,
+  "fde_bytes": 2560,
+  "lsda_bytes": 1438,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-node-runtime/coverage.py
+windows 1174
+('dependency', True, 'equal') before 192 after 272
+('dependency', True, 'none') before 159 after 64
+('dependency', True, 'padding') before 14 after 29
+('first-party', True, 'call-site-ranges') before 2 after 3
+('first-party', True, 'equal') before 508 after 665
+('first-party', True, 'none') before 287 after 114
+('first-party', True, 'padding') before 12 after 27

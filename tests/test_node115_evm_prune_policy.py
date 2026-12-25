@@ -356,5 +356,28 @@ class CheckpointPolicyTests(unittest.TestCase):
         self.assertIn('no target execution',summary['limitations'])
 
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(subject.Image)
+        img.data = bytes(16)
+        img.secs = [dict(name='.text', type=1, flags=2, address=0x1000, size=16, offset=0)]
+        img._relocs = {0x1000: (8, 0x2000, 0)}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.relocation(0x1000), (0x2000, 0))
+        for field, call in (('secs', lambda i: i.offset(0x1000)),
+                            ('data', lambda i: i.read(0x1000, 4)),
+                            ('_relocs', lambda i: i.relocation(0x1000))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
 if __name__ == '__main__':
     unittest.main()

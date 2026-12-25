@@ -1,0 +1,8 @@
+$ census.py --register
+skipped {"not generic and a reference names something else": 2, "owner of the harness function unknown": 2}
+verified {"bytes": 21541, "bytes action-wire": 1859, "bytes foundation": 4619, "bytes rust-core": 69, "bytes vendored-crates": 14994, "distinct bodies": 20, "raw_equal_bytes": 19752, "references different": 6, "references equal": 360, "references open": 30, "references same function": 82, "replaced": 2, "windows": 22, "windows action-wire": 1, "windows foundation": 7, "windows rust-core": 1, "windows vendored-crates": 13}
+registered 20 new windows, replaced 2
+
+$ python3 -B census.py  # retained comparisons after integration
+skipped {"not generic and a reference names something else": 2, "owner of the harness function unknown": 2, "same body already compared on main": 3, "main has more raw-equal bytes": 2}
+verified {"bytes": 18521, "bytes action-wire": 1859, "bytes foundation": 2935, "bytes rust-core": 69, "bytes vendored-crates": 13658, "distinct bodies": 15, "raw_equal_bytes": 16969, "references different": 5, "references equal": 311, "references open": 23, "references same function": 76, "replaced": 4, "windows": 17, "windows action-wire": 1, "windows foundation": 4, "windows rust-core": 1, "windows vendored-crates": 11}

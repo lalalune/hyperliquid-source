@@ -1,0 +1,48 @@
+3.14.10 pyelftools 0.33
+Build 1
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+8aa52284f19af82200f61ae853aa8d85684f83d651cd6bd6d3fc80f4be8542b5  research/work-items/RE-005-node115-hip3-proxy-content/driver.rs
+d92ae539772a44ed67054d250d5d576d81c2c70551ed7a36058bc7e45db613ca  <build>/serde/src/private/ser.rs
+
+running 2 tests
+test tests::amount_is_wrapped_twice_before_writing ... ok
+test tests::proxy_suffixes_from_perp_wire ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Build 2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+8aa52284f19af82200f61ae853aa8d85684f83d651cd6bd6d3fc80f4be8542b5  research/work-items/RE-005-node115-hip3-proxy-content/driver.rs
+d92ae539772a44ed67054d250d5d576d81c2c70551ed7a36058bc7e45db613ca  <build>/serde/src/private/ser.rs
+
+running 2 tests
+test tests::amount_is_wrapped_twice_before_writing ... ok
+test tests::proxy_suffixes_from_perp_wire ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Both --build comparisons agree with comparison.log
+test_all_displacements_even_under_mask (tests.test_action_wire_hip3_proxy_content_115.ProxyContent.test_all_displacements_even_under_mask) ... ok
+test_field_writers_and_dispatch (tests.test_action_wire_hip3_proxy_content_115.ProxyContent.test_field_writers_and_dispatch) ... ok
+test_whole_functions (tests.test_action_wire_hip3_proxy_content_115.ProxyContent.test_whole_functions) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.448s
+
+OK

@@ -36,6 +36,10 @@ at level 1.
   through the #4239 std::map registries `0x6507260` / `0x6507220` /
   `0x65071e0`; a miss prints `unknown_<n>` from a cold block.
 - **Bool bytes** print `true` when non-zero, else `false`.
+- **Table-properties collectors** (line 62): each name is followed by
+  one `;` (`movb $0x3b` at `0x60b5e06`, or `ostream::put(0x3b)` at
+  `0x60b6450`), the last one included. `0x60b5e69..0x60b5ec2` copies
+  the whole stream buffer, so two collectors `A` and `B` print `A;B;`.
 - **Branches**: the scalar `Options.compression` line is logged only
   when `compression_per_level` is empty, otherwise one
   `compression[i]` line per element; `bottommost_compression` 0xff
@@ -128,3 +132,7 @@ verify test catalogue-check` could not be run here; the packet's own
 `verify.py` and the model tests were run instead. The binary used is
 the materialized `work/hl-node-115.bin` whose SHA-256 matches
 `provenance/artifacts.json`.
+
+## Log-level gate unsigned-byte width sync (`0x5fceda0`)
+
+`tools/options_dump_115.py::should_log` masks both `logger_level` (`%al`) and `message_level` (`%bpl`) to unsigned 8-bit bytes (`& 0xFF`) matching `0x5fcee45: cmp %bpl,%al; 0x5fcee48: ja 5fcee63`.

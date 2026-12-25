@@ -1,0 +1,54 @@
+{
+  "bindings": {
+    "Timespec3now": "0x5c842e0",
+    "Timespec12sub_timespec": "0x5c84210",
+    "RawRwLock16lock_shared_slow": "0x5bb1a60",
+    "RawRwLock18unlock_shared_slow": "0x5bb2110",
+    "sampler13sample_one_in": "0x1562120",
+    "sampler6record": "0x4771f70",
+    "sampler4MODE": "0x64f06c0",
+    "4lock6REPORT$": "0x64f01c0",
+    "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+    "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+    "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+    "panicking16panic_in_cleanup$": "0x1680cab",
+    "^_Unwind_Resume$": "0x63f0a50",
+    "^memcpy$": "memcpy",
+    "^_rjem_malloc$": "0x6355830",
+    "raw_vec12handle_error$": "0x141e264"
+  },
+  "cases": [
+    {
+      "address": "0x2a436e0",
+      "symbol": "^_RNC.*9r_2a436e0",
+      "component": "info-api",
+      "label": "profiled read closure on Lock<State6f0> returning Option<Val48>",
+      "bindings": {
+        "5model14reader_24a61a0$": "0x24a61a0"
+      }
+    },
+    {
+      "address": "0x2a3af70",
+      "symbol": "^_RNC.*9r_2a3af70",
+      "component": "info-api",
+      "label": "spotClearinghouseState profiled read closure returning ReplyA8",
+      "bindings": {
+        "5model15reader_spot_chs$": "0x296a390",
+        "13drop_in_place.*7ReplyA8": "0x29f4240"
+      }
+    },
+    {
+      "address": "0x237b7f0",
+      "symbol": "5Out40.*9from_iter",
+      "component": "info-api",
+      "dependency": "rust-alloc",
+      "label": "alloc Vec::from_iter mapping &[Dex510] to Vec<Out40> with &chain.f90",
+      "bindings": {
+        "sampler16map_dex_to_out40": "0x2f18a60",
+        "13drop_in_place.*5Out40": "0x2312820"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack reader of the margin table map, second copy",
+  "issues": "#3906",
+  "notes": "Observed: 0x596f890 is a `visit_map` that rmp-serde calls (0x496c5e0). It allocates at most 1 MiB for the rows (malloc through a slot), reads each key through 0x47a8990 as a newtype with the name `MarginTableId`, each value through 0x4b79c70 (the known decoder of the serde form of a margin table) and converts the value through 0x3896d80, which it reaches through a slot of the global offset table. When the vector is full it grows through `RawVec::grow_one` 0x43bc2f0, also called through a slot; the row is then stored inline. The rows go to `from_unique_rows` 0x4dbb260; its `None` gives the error \"duplicate key\". The landing pad of `grow_one` drops the row that could not be added.\nThe first copy 0x37426b0 (1,143 bytes, RE-001-node115-foundation-margin-table-rows) has the same calls. For a zero length hint it clears the capacity register (`xor r14d, r14d` at +0x62) before it stores it; here the clamped length hint in `r14` is stored directly, as at the start of the four readers of RE-001-node115-l1map-hinted-optional-rows.\nInferred: the names `MarginTable` and `take_table`. `MarginTableId` and the field names of the serde form are strings in the node.\nHarness: crate `t` holds the record and its conversion, adapted from RE-001-node115-foundation-margin-table-rows (this project), and one function that appends a row. The key type is in crate `family_b`, a copy of `l` of RE-005-i3912-l1map-rmp-visitors-2 (with its integer crate `u`); the map is crate `state_map_b`, a copy of `m2` of RE-001-node115-foundation-l1-map-serde-visitors. Both are copied unchanged into this harness and all other crates come from crates.io, so that the build does not depend on the path of the checkout. In `state_map_b` the helper that turns the length hint into an empty vector sits in another module than the visitor.\nBuild devices: `#[inline(never)]` on the conversion, and the function `append` in crate `t`. `RawVec::grow_one` is never inlined, so its instance for the row type is taken from the first crate that uses it; with `append` that is crate `t`, and the reader calls it through a slot as the node does. 16 codegen units (the default of cargo). In an earlier sweep the body was also equal at 14 and 32 units, not at 1, 2, 3, 4, 5, 6, 7, 8 and 12; the unit count is a build device and says nothing about the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers.\n"
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structNtNvXNvNtCs[0-9A-Za-z]+_8family_b5votessc_1__NtB2H_13MarginTableIdNtB1p_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x47a8990",
+  "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvNtCs[0-9A-Za-z]+_11margin_rows6margins_1__NtB1D_16MarginTableSerdeNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x4b79c70",
+  "^_ZN11margin_rows6margin11MarginTable10take_table17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3896d80",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc2f0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapNtNtCs[0-9A-Za-z]+_8family_b5votes13MarginTableIdNtNtCs[0-9A-Za-z]+_11margin_rows6margin11MarginTableE16from_unique_rowsCs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x4dbb260",
+  "^_RNvXso_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecTNtNtCs[0-9A-Za-z]+_8family_b5votes13MarginTableIdNtNtCs[0-9A-Za-z]+_11margin_rows6margin11MarginTableEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x5b4c610",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x4891b10",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_8family_b5votes13MarginTableIdNtNtCs[0-9A-Za-z]+_11margin_rows6margin11MarginTableEECs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x5948670",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_8family_b5votes13MarginTableIdNtNtCs[0-9A-Za-z]+_11margin_rows6margin11MarginTableEEECs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$": "0x594be80"
+ },
+ "cases": [
+  {
+   "address": "0x596f890",
+   "build": "main",
+   "symbol": "^_RINvXNvXNtCs[0-9A-Za-z]+_11state_map_b4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_8family_b5votes13MarginTableIdNtNtCs[0-9A-Za-z]+_11margin_rows6margin11MarginTableENtB11_7Visitor9visit_mapQINtNtCs[0-9A-Za-z]+_9rmp_serde6decode9MapAccessINtB4b_13ReadRefReaderShENtNtB4d_6config13DefaultConfigEECs[0-9A-Za-z]+_17l1map_margin_rows(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map<MarginTableId, MarginTable> MessagePack visit_map, second copy, length-hint helper [model names]"
+  }
+ ]
+}

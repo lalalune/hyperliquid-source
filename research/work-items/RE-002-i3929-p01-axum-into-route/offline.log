@@ -1,0 +1,97 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ bash research/work-items/RE-002-i3929-p01-axum-into-route/build.sh $TMPDIR/axr2
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling itoa v1.0.19
+   Compiling pin-project-lite v0.2.19
+   Compiling futures-core v0.3.34
+   Compiling bytes v1.12.2
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.15.0
+   Compiling libc v0.2.192
+   Compiling http v1.6.0
+   Compiling serde_core v1.0.230
+   Compiling futures-task v0.3.34
+   Compiling http-body v1.1.0
+   Compiling serde v1.0.230
+   Compiling slab v0.4.12
+   Compiling rustversion v1.0.23
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling sync_wrapper v1.0.3
+   Compiling tower-service v0.3.3
+   Compiling tower-layer v0.3.3
+   Compiling futures-util v0.3.34
+   Compiling http-body-util v0.1.5
+   Compiling mime v0.3.18
+   Compiling axum-core v0.5.6
+   Compiling tower v0.5.3
+   Compiling memchr v2.8.4
+   Compiling matchit v0.8.4
+   Compiling percent-encoding v2.3.2
+   Compiling axum v0.8.4
+   Compiling tikv-jemallocator v0.6.0
+   Compiling axroute v0.1.0 (/home/user/w/info-api-p01/research/work-items/RE-002-i3929-p01-axum-into-route)
+warning: fields `0`, `1`, `2`, and `3` are never read
+  --> main.rs:10:19
+   |
+10 | pub struct Shared(Arc<String>, Arc<Vec<u8>>, Arc<Vec<u64>>, u64);
+   |            ------ ^^^^^^^^^^^  ^^^^^^^^^^^^  ^^^^^^^^^^^^^  ^^^
+   |            |
+   |            fields in this struct
+   |
+   = help: consider removing these fields
+   = note: `Shared` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused `Router` that must be used
+  --> main.rs:33:5
+   |
+33 |     black_box(build(s, Arc::new(Vec::new())));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+   |
+33 |     let _ = black_box(build(s, Arc::new(Vec::new())));
+   |     +++++++
+
+warning: unused `Router` that must be used
+  --> main.rs:34:5
+   |
+34 |     black_box(control(Arc::new(String::new()), Arc::new(Vec::new()), Arc::new(Vec::new()), 5));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: use `let _ = ...` to ignore the resulting value
+   |
+34 |     let _ = black_box(control(Arc::new(String::new()), Arc::new(Vec::new()), Arc::new(Vec::new()), 5));
+   |     +++++++
+
+warning: `axroute` (bin "axroute") generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 28.04s
+$TMPDIR/axr2/release/deps
++ python3 research/work-items/RE-002-i3929-p01-axum-into-route/pack.py $TMPDIR/axr2/release/deps
+objects 91 functions 1149; free FDEs 135313; hits 3758 / 394555 B ; no contradicted reference 1985 / 330909 B ; every reference equal 1905 / 261428 B
+match 2dd6b50 127 B raw_equal 104 relocation fields 6 equal 4 differs 2 unverified 0
+  field +40 equal allocator _rjem_malloc
+  field +74 differs in data: callee core::ptr::drop_in_place<tower::util::map_future::MapFuture<axum::util::MapIntoResponse<ax: length 84 vs 5
+  field +96 equal callee _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+  field +109 differs callee core::ptr::drop_in_place<axroute::build::{{closure}}>: length 84 vs 192
+  field +117 equal plt _Unwind_Resume
+  field +123 equal callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+control at 2dd6ae0 {'fde_length': 110, 'relocation_qualified': True, 'raw_equal_bytes': 87}
+control _ZN4core3ops8function6FnOnce9call_once17h495c53dfaf286900E.llvm.4725596858562628210 110 False [4, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 52, 53, 54, 55, 56, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 83, 84, 85, 86, 87, 88, 89, 90, 91, 96, 97, 98, 99, 104, 105]
++ python3 tools/run_tests.py --only tests/test_node115_p01_axum_into_route.py
+
+[1/1] test_node115_p01_axum_into_route.py
+test_corruption (test_node115_p01_axum_into_route.P01AxumIntoRoute.test_corruption) ... ok
+test_negative_control (test_node115_p01_axum_into_route.P01AxumIntoRoute.test_negative_control) ... ok
+test_pins (test_node115_p01_axum_into_route.P01AxumIntoRoute.test_pins) ... ok
+test_window (test_node115_p01_axum_into_route.P01AxumIntoRoute.test_window) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.543s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

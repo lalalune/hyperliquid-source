@@ -1,0 +1,410 @@
+{
+  "utc": "2026-12-23T08:13:54Z",
+  "revision": "5bb6f37f16d317a06afd5f557338b4d76b24d21a",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs_sha256": {
+    "research/catalogue/byte-coverage.json": "6f9bde5c78524c3cd3b364d36f8a5bc11c31fc299b3ee4524912f233b2f6b4db",
+    "research/progress.json": "ad20e91979aae4dc620ec073a2d2e0c8db19d840edb26fea557c28cdfde02b23",
+    "README.md": "7cf92f56dd1b394df1a922e6c847b6b95313a9881d72b8c678466f1fce1aae45"
+  },
+  "full_scope_milestones": [
+    55,
+    102
+  ],
+  "registered_gates": [
+    70,
+    92
+  ],
+  "completed_modules": [
+    "constants"
+  ],
+  "first_party_raw_equal_bytes": 19974839,
+  "text_bytes": 83719936,
+  "text_statistics": {
+    "bytes": 71365075,
+    "raw_equal_bytes": 68367448,
+    "relocation_bytes": 3303345,
+    "non_relocation_bytes": 68061730,
+    "equal_non_relocation_bytes": 68057872,
+    "windows": 129811,
+    "raw_equal_windows": 70267,
+    "relocation_qualified_windows": 129708
+  },
+  "unwind_start_comparisons": [
+    129793,
+    135313
+  ],
+  "extent_mismatches": 57,
+  "prior_tracker_delta_bytes": 689883,
+  "components": {
+    "foundation": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 4803150,
+      "raw_equal_bytes": 4520739,
+      "relocation_bytes": 313103,
+      "non_relocation_bytes": 4490047,
+      "equal_non_relocation_bytes": 4490033,
+      "windows": 6269,
+      "raw_equal_windows": 257,
+      "relocation_qualified_windows": 6268
+    },
+    "serialization": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 101429,
+      "raw_equal_bytes": 101429,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 101401,
+      "equal_non_relocation_bytes": 101401,
+      "windows": 192,
+      "raw_equal_windows": 192,
+      "relocation_qualified_windows": 192
+    },
+    "storage": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 94988,
+      "raw_equal_bytes": 88507,
+      "relocation_bytes": 8264,
+      "non_relocation_bytes": 86724,
+      "equal_non_relocation_bytes": 86724,
+      "windows": 125,
+      "raw_equal_windows": 39,
+      "relocation_qualified_windows": 125
+    },
+    "transport": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 121463,
+      "raw_equal_bytes": 115236,
+      "relocation_bytes": 7463,
+      "non_relocation_bytes": 114000,
+      "equal_non_relocation_bytes": 114000,
+      "windows": 236,
+      "raw_equal_windows": 85,
+      "relocation_qualified_windows": 236
+    },
+    "consensus": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 305090,
+      "raw_equal_bytes": 281101,
+      "relocation_bytes": 26914,
+      "non_relocation_bytes": 278176,
+      "equal_non_relocation_bytes": 278176,
+      "windows": 714,
+      "raw_equal_windows": 179,
+      "relocation_qualified_windows": 714
+    },
+    "node-runtime": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 401844,
+      "raw_equal_bytes": 376627,
+      "relocation_bytes": 30956,
+      "non_relocation_bytes": 370888,
+      "equal_non_relocation_bytes": 370888,
+      "windows": 694,
+      "raw_equal_windows": 194,
+      "relocation_qualified_windows": 694
+    },
+    "abci": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 898041,
+      "raw_equal_bytes": 849949,
+      "relocation_bytes": 53239,
+      "non_relocation_bytes": 844802,
+      "equal_non_relocation_bytes": 844802,
+      "windows": 2334,
+      "raw_equal_windows": 529,
+      "relocation_qualified_windows": 2334
+    },
+    "action-wire": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 4329629,
+      "raw_equal_bytes": 4004728,
+      "relocation_bytes": 358452,
+      "non_relocation_bytes": 3971177,
+      "equal_non_relocation_bytes": 3970044,
+      "windows": 4503,
+      "raw_equal_windows": 1005,
+      "relocation_qualified_windows": 4502
+    },
+    "action-dispatch": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 674416,
+      "raw_equal_bytes": 655679,
+      "relocation_bytes": 22264,
+      "non_relocation_bytes": 652152,
+      "equal_non_relocation_bytes": 652152,
+      "windows": 674,
+      "raw_equal_windows": 33,
+      "relocation_qualified_windows": 674
+    },
+    "exchange": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1414355,
+      "raw_equal_bytes": 1352039,
+      "relocation_bytes": 68441,
+      "non_relocation_bytes": 1345914,
+      "equal_non_relocation_bytes": 1345906,
+      "windows": 1004,
+      "raw_equal_windows": 279,
+      "relocation_qualified_windows": 1003
+    },
+    "orderbook": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1687117,
+      "raw_equal_bytes": 1633982,
+      "relocation_bytes": 58015,
+      "non_relocation_bytes": 1629102,
+      "equal_non_relocation_bytes": 1628896,
+      "windows": 1429,
+      "raw_equal_windows": 645,
+      "relocation_qualified_windows": 1424
+    },
+    "risk": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 545409,
+      "raw_equal_bytes": 513055,
+      "relocation_bytes": 34268,
+      "non_relocation_bytes": 511141,
+      "equal_non_relocation_bytes": 510045,
+      "windows": 863,
+      "raw_equal_windows": 348,
+      "relocation_qualified_windows": 857
+    },
+    "assets": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 859945,
+      "raw_equal_bytes": 804476,
+      "relocation_bytes": 61188,
+      "non_relocation_bytes": 798757,
+      "equal_non_relocation_bytes": 798755,
+      "windows": 900,
+      "raw_equal_windows": 125,
+      "relocation_qualified_windows": 899
+    },
+    "fees": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 390446,
+      "raw_equal_bytes": 364259,
+      "relocation_bytes": 28436,
+      "non_relocation_bytes": 362010,
+      "equal_non_relocation_bytes": 362010,
+      "windows": 402,
+      "raw_equal_windows": 77,
+      "relocation_qualified_windows": 402
+    },
+    "vaults": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 306536,
+      "raw_equal_bytes": 303722,
+      "relocation_bytes": 2952,
+      "non_relocation_bytes": 303584,
+      "equal_non_relocation_bytes": 303584,
+      "windows": 214,
+      "raw_equal_windows": 185,
+      "relocation_qualified_windows": 214
+    },
+    "bridge": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 327626,
+      "raw_equal_bytes": 312949,
+      "relocation_bytes": 16384,
+      "non_relocation_bytes": 311242,
+      "equal_non_relocation_bytes": 311242,
+      "windows": 323,
+      "raw_equal_windows": 131,
+      "relocation_qualified_windows": 323
+    },
+    "evm": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 1049289,
+      "raw_equal_bytes": 989373,
+      "relocation_bytes": 63716,
+      "non_relocation_bytes": 985573,
+      "equal_non_relocation_bytes": 985573,
+      "windows": 591,
+      "raw_equal_windows": 171,
+      "relocation_qualified_windows": 591
+    },
+    "staking": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 935979,
+      "raw_equal_bytes": 896079,
+      "relocation_bytes": 43676,
+      "non_relocation_bytes": 892303,
+      "equal_non_relocation_bytes": 892303,
+      "windows": 674,
+      "raw_equal_windows": 252,
+      "relocation_qualified_windows": 674
+    },
+    "dex-registry": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 654946,
+      "raw_equal_bytes": 616902,
+      "relocation_bytes": 40467,
+      "non_relocation_bytes": 614479,
+      "equal_non_relocation_bytes": 614479,
+      "windows": 565,
+      "raw_equal_windows": 143,
+      "relocation_qualified_windows": 565
+    },
+    "l1-shared": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 772282,
+      "raw_equal_bytes": 731734,
+      "relocation_bytes": 43858,
+      "non_relocation_bytes": 728424,
+      "equal_non_relocation_bytes": 728424,
+      "windows": 552,
+      "raw_equal_windows": 51,
+      "relocation_qualified_windows": 552
+    },
+    "info-api": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 274961,
+      "raw_equal_bytes": 260663,
+      "relocation_bytes": 16020,
+      "non_relocation_bytes": 258941,
+      "equal_non_relocation_bytes": 258941,
+      "windows": 578,
+      "raw_equal_windows": 107,
+      "relocation_qualified_windows": 578
+    },
+    "evm-rpc": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": false
+      },
+      "bytes": 180416,
+      "raw_equal_bytes": 165163,
+      "relocation_bytes": 16120,
+      "non_relocation_bytes": 164296,
+      "equal_non_relocation_bytes": 164296,
+      "windows": 158,
+      "raw_equal_windows": 10,
+      "relocation_qualified_windows": 158
+    },
+    "constants": {
+      "gates": {
+        "mapped": true,
+        "built": true,
+        "behavior": true,
+        "identity": true
+      },
+      "bytes": 36755,
+      "raw_equal_bytes": 36448,
+      "relocation_bytes": 440,
+      "non_relocation_bytes": 36315,
+      "equal_non_relocation_bytes": 36315,
+      "windows": 45,
+      "raw_equal_windows": 38,
+      "relocation_qualified_windows": 45
+    }
+  },
+  "limitations": "The published catalogue at this revision measures registered comparisons. Whole-image equivalence, unassigned code and unreviewed behavior remain open. A covered unwind start is not a function boundary proof. No acceptance decisions are made by this report."
+}

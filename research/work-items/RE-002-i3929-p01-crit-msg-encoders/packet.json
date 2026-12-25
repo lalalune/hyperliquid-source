@@ -1,0 +1,53 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i3929-p01cm-",
+ "owners": [
+  {
+   "first_crate": "base",
+   "crate": "base crit-msg Ignore/BugAlertAck (first-party, serde_derive 1.0.229 expansion)",
+   "license": "MIT",
+   "dependency": null,
+   "symbol": "Ignore|BugAlertAck|CritMsgIgnores|BugAlertAcks"
+  },
+  {
+   "first_crate": "serde_json",
+   "crate": "serde_json 1.0.152",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "rmp_serde",
+   "crate": "rmp-serde 1.3.0",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "serde_core",
+   "crate": "serde_core 1.0.229",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "rmp",
+   "crate": "rmp 0.8.14",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "chrono",
+   "crate": "chrono 0.4.38",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x1509140": "Ignore { until: NaiveDateTime, required_matches: Vec<String> } Serialize into serde_json pretty Serializer<&mut Vec<u8>> (crit_msg_ignore.json)",
+  "0x1509820": "BugAlertAck { code_location: String, last_seen_before: NaiveDateTime } Serialize into serde_json pretty Serializer<&mut Vec<u8>> (bug_alert_ack.json)"
+ }
+}

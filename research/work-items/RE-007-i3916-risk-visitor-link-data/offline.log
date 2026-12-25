@@ -1,0 +1,18 @@
+RE-007 #3916 risk data from frozen visitor-link compiler output: commands and outputs, Linux x86-64, Python 3.12.3, 2026-12-23. No compiler runs.
+$ python3 research/work-items/RE-007-i3916-risk-visitor-link-data/frozen.py --write
+(same output as the check below; the check reproduces the written files)
+$ python3 research/work-items/RE-007-i3916-risk-visitor-link-data/frozen.py
+jump table candidates 9
+jump table covered 8
+jump table equal 9
+jump table other readers 0
+jump table registered 1
+jump table registered bytes 16
+literal candidates 128
+literal covered 42
+literal equal 127
+literal other readers 31
+literal registered 54
+literal registered bytes 790
+differs literal 0x7c8a4b 11 ['node115-fp-w5-risk-4228bf0']
+exit 0

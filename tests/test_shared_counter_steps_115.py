@@ -33,6 +33,34 @@ class SharedCounterStepsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(packet.main(['--out', tmp, '--check']), 0)
 
+    def test_tampered_pinned_constants_refused_2115(self):
+        # FIXED={}/REFERENCES=()/RELOCS={}/FRAMES={} returned
+        # the full counter report with that evidence dropped;
+        # CHAINS={} reported empty callers beside the
+        # runner-to-wrapper claim.
+        saved = (packet.FIXED, packet.REFERENCES, packet.RELOCS,
+                 packet.CHAINS, packet.FRAMES)
+        fields = ('FIXED', 'REFERENCES', 'RELOCS', 'CHAINS',
+                  'FRAMES')
+        try:
+            for field, bad in (('FIXED', {}), ('REFERENCES', ()),
+                               ('RELOCS', {}), ('CHAINS', {}),
+                               ('FRAMES', {})):
+                setattr(packet, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        packet.bind(b'not the pinned artifact', [])
+                finally:
+                    setattr(packet, field,
+                            saved[fields.index(field)])
+        finally:
+            (packet.FIXED, packet.REFERENCES, packet.RELOCS,
+             packet.CHAINS, packet.FRAMES) = saved
+        # Intact constants keep the original outcome.
+        result = packet.bind(self.data, self.fdes)
+        self.assertEqual(result['callers'], self.result['callers'])
+
     def _patch(self, va, new):
         sec = next(s for s in sections(self.data)
                    if s['type'] != 8 and s['address'] <= va < s['address'] + s['size'])
@@ -99,6 +127,23 @@ class ExactTypeControls(unittest.TestCase):
             packet.frame_of(fdes)(4101.5)
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.frame_of(fdes)(Va(0x1005))
+
+
+
+class FrameEntryExactTypeControls(unittest.TestCase):
+    def test_frame_of_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.frame_of([{'start': 0, 'end': 16}])(5), 0)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([EntryDict(start=0, end=16)])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([{'start': True, 'end': 16}])
+        with self.assertRaisesRegex(ValueError, 'exact'):
+            packet.frame_of([{'start': 0, 'end': True}])
 
 
 if __name__ == '__main__':

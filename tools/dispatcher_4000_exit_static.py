@@ -80,6 +80,7 @@ byte-identical snapshot whose path is replaced by
 
 import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -176,12 +177,34 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    # Native ELF64 widths (#115): a bool/int-subclass/float VA or
+    # length, a non-positive length, or a range wrapping past
+    # 2**64 previously resolved to a (possibly float) offset
+    # outside any file-backed section instead of failing closed.
+    if type(secs) is not list or type(va) is not int \
+            or type(length) is not int \
+            or not 0 <= va < 2 ** 64 \
+            or not 1 <= length <= 2 ** 64 - va:
+        raise ValueError("va_to_offset requires exact int va/length")
+    for sec in secs:
+        if type(sec) is not dict:
+            raise ValueError("va_to_offset requires exact dict sections")
+        for field, limit in (("type", 2 ** 32), ("address", 2 ** 64),
+                             ("offset", 2 ** 64), ("size", 2 ** 64)):
+            value = sec.get(field)
+            if type(value) is not int or not 0 <= value < limit:
+                raise ValueError(
+                    "va_to_offset requires exact native-width fields")
+        if sec["address"] + sec["size"] > 2 ** 64 \
+                or sec["offset"] + sec["size"] > 2 ** 64:
+            raise ValueError(
+                "va_to_offset requires exact native-width fields")
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
         if sec["address"] <= va and va + length <= sec["address"] + sec["size"]:
             return sec["offset"] + (va - sec["address"])
-    raise ValueError(f"VA {va:#x} (+{length}) is in no file-backed section")
+    raise ValueError("VA is in no file-backed section")
 
 
 def readelf_frames(snapshot):
@@ -1038,7 +1061,43 @@ def authenticate(data):
         raise ValueError("input is not the pinned node #115 capture")
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('dispatcher.objdump.txt', 'frames.txt', 'records.json', 'targets.objdump.txt'))
     data = Path(binary).read_bytes()
     authenticate(data)
     records, frames_text, targets_text, dispatcher_text = analyse(data)

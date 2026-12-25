@@ -80,7 +80,8 @@ def set_bit(mask, bit):
     bit = _exact(bit, "flag bit")
     if bit < 0:
         raise ValueError("flag bit must not be negative")
-    new = (mask | (1 << bit)) & MASK64
+    # 0x61b18ba: bts %rsi,%rdx masks the bit index modulo 64.
+    new = mask | (1 << (bit & 63))
     return new, 1 if new != mask else 0
 
 
@@ -88,6 +89,14 @@ def check_append_room(size, needed):
     """The length guard every append in the queries and the frame
     builder applies: remaining capacity must exceed the needed
     length, else __throw_length_error("basic_string::append")."""
+    # size/needed are string lengths: bool/float spellings passed
+    # the arithmetic, a negative size or needed length passed the
+    # guard outright, and a string crashed raw on the subtraction.
+    # Every sibling operand in this module is exact-gated.
+    size = _exact(size, "append size")
+    needed = _exact(needed, "append needed length")
+    if size < 0 or needed < 0:
+        raise ValueError("append lengths must not be negative")
     if MAX_STRING - size <= needed:
         raise LengthError(LENGTH_ERROR)
 
@@ -153,8 +162,8 @@ def gate(obj, tag):
     (and the out record zeroed). The gate mutates the throttle
     counter at obj+0x30 on the counter path."""
     _exact_obj(obj)
-    if type(tag) is not int:
-        raise ValueError("tag must be an exact integer")
+    # 0x61b1949: movzbl 0x0(%rbp),%edx reads tag as an unsigned byte.
+    tag = _byte(tag, "tag")
     if limit_check(obj):
         return False
     mask = TAG_MASK.get(tag)

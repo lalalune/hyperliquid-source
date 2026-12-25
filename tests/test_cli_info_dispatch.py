@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -103,3 +104,27 @@ class CliInfoDispatchPacketTests(unittest.TestCase):
             subject.compare(extra, self.recorded)
         with self.assertRaises(AssertionError):
             subject.require_digest('0' * 64, 'control')
+
+
+class LoadEvidenceFiniteNumberTests(unittest.TestCase):
+    def load(self, text):
+        with tempfile.NamedTemporaryFile(
+                'w', suffix='.json', delete=False, encoding='utf-8') as fh:
+            fh.write(text)
+            name = fh.name
+        try:
+            return subject.load_evidence(name)
+        finally:
+            Path(name).unlink()
+
+    def test_finite_float_is_accepted(self):
+        self.assertEqual(self.load('{"score": 1.5}'), {'score': 1.5})
+
+    def test_overflowing_numbers_are_refused(self):
+        # 1e999 is valid JSON syntax but decodes to inf, bypassing the
+        # NaN/Infinity constant refusal in load_evidence.
+        for text in ('{"score": 1e999}', '{"score": -1e999}',
+                     '{"score": NaN}', '{"score": Infinity}'):
+            with self.subTest(text=text):
+                with self.assertRaises(AssertionError):
+                    self.load(text)

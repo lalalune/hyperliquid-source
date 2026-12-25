@@ -1,0 +1,35 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde=13a2e2c lsda=3e4b7c body=5a3d650+128 sha256=38d1b84a39a3759016d4784a44303213b0abe7de63622d01224645a9641b3c2d
+fde=1391428 lsda=3db178 body=5963c70+1121 sha256=56bd4b50f5bbf59f37b9852483dd1a1473659e3496d66b855a519aae86b2da11
+fde=138c6ac lsda=3d91a8 body=59479a0+213 sha256=fa20b6b3539202b58ca6c0c99b1eb18bc7a6209e5f8362a2e29f3e556fd66a95
+5963f50 -> 64b6940 RELATIVE 44cbfc sync/broadcast.rs:1054:29
+5963f9d -> 64b6910 RELATIVE 434db3 util/wake_list.rs:35:9
+5963f8b -> 64b6928 RELATIVE 434db3 util/wake_list.rs:36:9
+candidate tokio-1.53.1/src/loom/std/parking_lot.rs aeac33379b7d0b4aa0a93eb8b23cb5d1dba2cb47a20f85dedc9f20f55908d20e
+candidate parking_lot-0.12.3/src/mutex.rs 77af07dd477ada09a63f31decf1fabe469db8af74b2a4317df5df418faf66266
+candidate parking_lot-0.12.3/src/raw_mutex.rs 4a79255673f47e167ce28d331c3b51f245017c7023e36c1c9b09baf00cc121c6
+candidate lock_api-0.4.14/src/mutex.rs 1487130ba159c9158623d58204b52531c0feaabcdea8e58c0740a29d4f33e5af
+5a3d6a5 5963e55 5947a30 -> GOT 64e01f8 RELATIVE 5bb59d0
+5963e45 5963f6b 5964015 5947a47 5947a67 -> GOT 64e0f38 RELATIVE 5bb5650
+5963e39 [5963e39,5963e3c) -> 596404f action=0
+5963ec5 [5963ec5,5963ec8) -> 5964023 action=0
+5963e45 [5963e3e,5963e5b) -> 5963fb1 action=0
+5963e55 [5963e3e,5963e5b) -> 5963fb1 action=0
+5963f5c [5963f3e,5963f71) -> 5964077 action=0
+5963f6b [5963f3e,5963f71) -> 5964077 action=0
+5947a1d [5947a1d,5947a23) -> 5947a4d action=0
+5a3d67b e8f065f2ff call 0x5963c70
+5963de9 f00fb00b lock cmpxchg byte ptr [rbx], cl
+5963e39 ff5008 call qword ptr [rax + 8]
+5963d14 f0410fb00e lock cmpxchg byte ptr [r14], cl
+5963e6c f00fb00b lock cmpxchg byte ptr [rbx], cl
+5963ec5 ff5008 call qword ptr [rax + 8]
+5963fe2 e8b939feff call 0x59479a0
+5963ff9 4084ed test bpl, bpl
+5964002 f00fb00b lock cmpxchg byte ptr [rbx], cl
+59479b6 f00fb05118 lock cmpxchg byte ptr [rcx + 0x18], dl
+5947a0c f00fb00b lock cmpxchg byte ptr [rbx], cl
+5947a54 f00fb00b lock cmpxchg byte ptr [rbx], cl
+REJECT full wake LSDA redirected to final wake pad 5964023
+REJECT cleanup mutex address shared+0x10 instead of shared+0x18
+PASS static guard handoff and cleanup edges

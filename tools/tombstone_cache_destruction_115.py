@@ -73,7 +73,7 @@ def _qword(name, value):
     # __and__, so a counter spelling 5 can read as the null qword
     # (skipping the atomic sub) and a depth n of 8 as empty.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -90,7 +90,7 @@ def _field(obj, name, label):
     try:
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     # Only an exact str key is the documented field: a
     # str-subclass key hash-equal to the field name was found by
     # ``name in state`` / ``state[name]``, so the model read a
@@ -98,13 +98,13 @@ def _field(obj, name, label):
     # never read them, and unrelated extra keys, stay unread.
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     return state[name]
 
 
 def _dword(name, value):
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return value & 0xFFFFFFFF
 
 
@@ -116,7 +116,7 @@ def _byte_flag(name, value):
     if type(value) is bool:
         return value
     if type(value) is not int:
-        raise ValueError("%s is not a flag byte: %r" % (name, value))
+        raise ValueError("%s is not a flag byte" % name)
     return bool(value & 0xFF)
 
 
@@ -126,6 +126,12 @@ def _gate(value):
     if isinstance(value, bool):
         return value
     return _qword("cache gate", value) != 0
+
+
+def _is_null_pointer(value):
+    # 0x5f061c2 (test %r12,%r12), 0x605e86b / 0x605e8b1 (test %rdi,%rdi)
+    # treat any pointer qword with low 64 bits zero as NULL.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def depth_limit(n):
@@ -181,7 +187,7 @@ class Cache:
 def dispose(cache, flag_set):
     """The 0x5f061b0 dispose. Returns the trace of observable steps."""
     trace = []
-    if _field(cache, "entries", "cache") is None:
+    if _is_null_pointer(_field(cache, "entries", "cache")):
         return ["return_null_list"]  # flag byte unread on this arm
     # Snapshot every slot this arm reads before mutating: a
     # deleted index/cleanable_head/invoked used to crash the
@@ -225,10 +231,11 @@ def unique_ptr_list_dtor(cache, flag_set):
 
 
 class WriteBufferManager:
-    """WriteBufferManager with the two counters and the cache gate."""
+    """WriteBufferManager with +0x00 gate, +0x10 memory_used, +0x18 second, and +0x20 cache gate."""
 
-    def __init__(self, first=0, second=0, has_cache=False):
+    def __init__(self, first=0, second=0, has_cache=False, memory_used=None):
         self.first = first
+        self.memory_used = first if memory_used is None else memory_used
         self.second = second
         self.has_cache = has_cache
         self.cache_freed = False
@@ -240,11 +247,15 @@ class WriteBufferManager:
             self.cache_freed = True
             self.stall_checked = True
             return "free_mem_with_cache"  # amount unread on this arm
+        # 0x606a8b0..0x606a8b8: mov (%rdi),%rax; test %rax,%rax; je 0x606a8a4;
+        # lock sub %rsi,0x10(%rdi) -- checks +0x00 gate, subtracts from +0x10.
         first = _qword("first counter",
                        _field(self, "first", "manager"))
         if first != 0:
+            used = _qword("memory_used counter",
+                          _field(self, "memory_used", "manager"))
             # Atomic sub at qword width; amount read only here.
-            self.first = (first - _qword("amount", amount)) & MASK64
+            self.memory_used = (used - _qword("amount", amount)) & MASK64
         self.stall_checked = True
         return "atomic_sub_first"
 
@@ -271,7 +282,7 @@ class AllocTracker:
     def done_allocating(self):
         """AllocTracker::DoneAllocating (0x605e860)."""
         manager = _field(self, "manager", "tracker")
-        if manager is None:
+        if _is_null_pointer(manager):
             return "no_manager"
         if _byte_flag("done", _field(self, "done", "tracker")):
             return "already_done"
@@ -288,7 +299,7 @@ class AllocTracker:
         if not _byte_flag("done", _field(self, "done", "tracker")):
             self.done_allocating()
         manager = _field(self, "manager", "tracker")
-        if manager is None:
+        if _is_null_pointer(manager):
             return "no_manager"
         if _byte_flag("freed", _field(self, "freed", "tracker")):
             return "already_freed"
@@ -319,17 +330,29 @@ class SharedPtrChain:
                       _field(self, "weak_count", "chain"))
         if use == 0 and weak == 0:
             return "already_released"
-        if use == 1 and weak == 1:
-            # Read the cache flag before zeroing the counts: a
-            # deleted flag_set used to crash after both counts
-            # were already cleared.
+        if use == 1:
+            # Read the cache flag before mutating counts so a
+            # deleted flag_set refuses cleanly with counts untouched.
             cache = _field(self, "cache", "chain")
             flag_set = _field(cache, "flag_set", "cache")
+            if weak == 1:
+                self.use_count = 0
+                self.weak_count = 0
+                trace = dispose(cache, flag_set=flag_set)
+                self.destroyed = True
+                return ["cache_dispose"] + trace + ["cache_destroy"]
+            # 0x5f0a2ca: cmp $0x1,%eax; je 0x5f0a310 -> jmp 0x5d35070:
+            # decrement use_count to 0, invoke _M_dispose, then reload
+            # and decrement weak_count (+0x0c); destroy iff old weak == 1.
             self.use_count = 0
-            self.weak_count = 0
+            self.weak_count = weak
             trace = dispose(cache, flag_set=flag_set)
-            self.destroyed = True
-            return ["cache_dispose"] + trace + ["cache_destroy"]
+            post_weak = _dword("weak_count", _field(self, "weak_count", "chain"))
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
+                self.destroyed = True
+                return ["cache_dispose"] + trace + ["cache_destroy"]
+            return ["cache_dispose"] + trace
         self.use_count = (use - 1) & 0xFFFFFFFF
         self.weak_count = weak
         return "decremented"
@@ -345,32 +368,92 @@ def rb_erase(nodes, node_size):
     # either helper frees. Refuse before the walk, so a refused
     # size erases nothing (an empty tree included).
     if type(node_size) is not int or node_size not in (0x30, 0x60):
-        raise ValueError("node_size is not a modelled node size: %r"
-                         % (node_size,))
-    freed = []
-
-    def erase(node):
+        raise ValueError("node_size is not a modelled node size")
+    # Validate the whole tree before freeing anything: a dict
+    # subclass can spell children/id through its own get() that
+    # it never held, a missing id crashed raw after the right
+    # subtree was already walked, a non-dict node crashed raw on
+    # .get, and a cycle recursed until RecursionError. Only
+    # exact dicts with an id and exact-dict/None children, seen
+    # once each, are nodes either helper frees.
+    seen = set()
+    stack = [nodes]
+    while stack:
+        node = stack.pop()
         if node is None:
-            return
-        erase(node.get("right"))
-        freed.append(node["id"])
-        erase(node.get("left"))
-
-    erase(nodes)
+            continue
+        if type(node) is not dict or "id" not in node \
+                or not set(node) <= {"id", "left", "right"}:
+            raise ValueError("node is not a modelled RB node")
+        if id(node) in seen:
+            raise ValueError("RB tree node seen twice (cycle/shared)")
+        seen.add(id(node))
+        stack.append(node.get("right"))
+        stack.append(node.get("left"))
+    freed = []
+    # Explicit stack instead of recursion: validation above
+    # already walks iteratively, but the erase itself recursed
+    # once per level, so a degenerate right (or left) chain a
+    # few hundred nodes deep -- a shape validation accepts --
+    # died with RecursionError after freeing only a prefix.
+    # (node, expanded) keeps the order right subtree, node,
+    # left subtree at any depth.
+    stack = [(nodes, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node is None:
+            continue
+        if expanded:
+            freed.append(node["id"])
+            stack.append((node.get("left"), False))
+        else:
+            stack.append((node, True))
+            stack.append((node.get("right"), False))
     return freed
 
 
 def destroy_flush_job_info(info):
-    """The 0x5ecd650 unique_ptr<FlushJobInfo> destructor: 13 strings,
+    """The 0x5ecd650 unique_ptr<FlushJobInfo> destructor: 14 strings,
     two maps at +0x2d0/+0x300 (0x60-byte nodes), one vector at +0x328
-    of 0x38-byte elements."""
+    of 0x38-byte elements.
+
+    ``strings`` and ``maps`` are given in member (ascending offset)
+    order; members are destroyed in reverse: the +0x328 vector
+    (elements first to last), the +0x300 then +0x2d0 map, the strings
+    from +0x2a0 down to +0x8, then the 0x340-byte delete."""
+    # Validate the whole shape before tracing: a non-dict info
+    # crashed with a raw AttributeError, a str strings/maps was
+    # iterated per character (disposing/erasing names that were
+    # never modelled), a non-str item crashed with a raw
+    # TypeError, and a str-subclass key was read as the
+    # documented field. Missing fields keep their defaults,
+    # extra keys stay unread, and vector_len keeps its qword
+    # masking.
+    if type(info) is not dict:
+        raise ValueError("flush job info must be an exact dict")
+    for field in ("strings", "maps", "vector_len"):
+        if any(key == field and type(key) is not str for key in info):
+            raise ValueError(
+                "flush job info field %s must use an exact str key"
+                % field)
+    strings = info.get("strings", [])
+    maps = info.get("maps", [])
+    if type(strings) is not list or type(maps) is not list or any(
+            type(name) is not str for name in strings + maps):
+        raise ValueError(
+            "flush job info strings/maps must be exact lists "
+            "of exact str names")
+    vector_len = _qword("vector_len", info.get("vector_len", 0))
     trace = []
-    for name in info.get("strings", []):
-        trace.append("dispose_string:" + name)
-    for name in info.get("maps", []):
-        trace.append("erase_map:" + name)
-    for i in range(_qword("vector_len", info.get("vector_len", 0))):
+    # 0x5ecd664..0x5ecd6bf: the +0x328 vector, elements ascending.
+    for i in range(vector_len):
         trace.append("destroy_vector_element:%d" % i)
+    # 0x5ecd6c4 (+0x300), then 0x5ecd730 (+0x2d0).
+    for name in reversed(maps):
+        trace.append("erase_map:" + name)
+    # 0x5ecd798 (+0x2a0) down to 0x5ecd956 (+0x8).
+    for name in reversed(strings):
+        trace.append("dispose_string:" + name)
     trace.append("delete_0x340")
     return trace
 
@@ -383,8 +466,19 @@ def memtable_dtor_order():
 def concurrent_arena_d1(arena):
     """ConcurrentArena D1 (0x5f10180): install the Arena vtable, call
     Arena::~Arena(this+0x60), operator delete[] on *(this+0x48)."""
+    # The arena is the documented plain dict holding the blocks
+    # pointer at +0x48: a non-dict crashes raw on .get, a dict
+    # subclass spells the pointer through its own get, a missing
+    # blocks field silently skips the delete[], and a bool/float/
+    # string spelling (False/0/"" included) is not the pointer
+    # operator delete[] receives. None and the null qword skip it.
+    if type(arena) is not dict or any(
+            type(key) is not str for key in arena) or \
+            set(arena) != {"blocks"}:
+        raise ValueError("arena must be an exact dict with a blocks field")
+    blocks = arena["blocks"]
     trace = ["install_arena_vtable", "arena_dtor"]
-    if arena.get("blocks") is not None:
+    if blocks is not None and _qword("blocks", blocks) != 0:
         trace.append("delete_array_blocks")
     return trace
 

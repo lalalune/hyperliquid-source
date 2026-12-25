@@ -1,0 +1,48 @@
+$ bash build.sh $TMPDIR/dpf
+ --> errm/src/tags.rs:6:18
+  |
+6 | pub struct V34 { s: Option<String>, x: Option<X> }
+  |            ---   ^                  ^
+  |            |
+  |            fields in this struct
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+  --> /home/user/w/foundation-p07/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+  --> /home/user/w/foundation-p07/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+12e9f5c5a08a402505434f94eaf5375fa236476d3502547846285dfea96c1198  objs/fd_probe-cgu.0.o
+c3a66c88c0b0536ae62bb5292c979b31bd6195317e869a9c0f9a1c920932367e  objs/fd_probe-cgu.1.o
+20a46c56e8e527b57b33bb03b22f409ca3317dc0d80dc17c0adf2999f693f296  objs/fd_probe-cgu.2.o
+f55d25c8ed3e0d95a8f2dc1d79c6e1a5a4238669a04029805309e9a08030ddeb  objs/fd_probe-cgu.3.o
+65a454bc58d139e861d3b2565ed4e60bccc6cd3c3745b8245f468a2d87e931ca  objs/fd_probe-cgu.4.o
+e1917748238b6819c0d687b0cb8f558cb317f5758e0825c269ed81cc2a87dd84  objs/fd_probe-cgu.5.o
+8f535aa47708fa84cf5d0915a9d3d54d0baa790d6c316e22312901acbc198440  objs/fd_probe-cgu.6.o
+$ python3 research/work-items/RE-001-node115-foundation-p07-decimal-pct/pack.py $TMPDIR/dpf
+windows 1 bytes 669 raw-equal 651 bodies 1 rejected 0
+
+$ bash variants/run.sh   (scale() source variants; diff = differing non-branch/call instruction lines vs #115 0x421e240..0x421e4dd)
+v1 lines 89 diff 79 sub rsp,0x118
+v2 lines 144 diff 0 sub rsp,0x118
+v3 lines 151 diff 80 sub rsp,0x158
+v4 lines 89 diff 79 sub rsp,0x118
+v5 lines 141 diff 71 sub rsp,0x118
+v6 lines 144 diff 4 sub rsp,0x148

@@ -67,13 +67,15 @@ Decision tree, stated literally:
     - group = accumulator+0xa98 entries [index] (24 bytes; +0x8 is
       the cursor, +0x10 the capacity end; +0x0 is never read here).
     - If cursor != capacity end: store the element at the cursor,
-      advance the cursor by 8, and increment element+0xb0 by 1.
+      advance the cursor by 8, and increment the dword at
+      element+0xb0 by 1 (addl at 0x5f78098, wrapping at 32 bits).
     - If cursor == capacity end: call the grow helper at 0x5d9ee20
       with (group entry, cursor, pointer to a slot holding the
       element) -- the callee is NOT modelled here, only its call
       site and arguments are recorded -- then increment
-      element+0xb0 by 1. The model extends the capacity by the
-      minimal amount that fits the append; the native grow amount
+      the dword at element+0xb0 by 1 (addl at 0x5f780b2). The model
+      extends the capacity by the minimal amount that fits the
+      append; the native grow amount
       is unknown and not claimed, so tests assert the appended
       items and the +0xb0 increment on the grow path, never the
       exact post-grow capacity.
@@ -85,6 +87,7 @@ dereferences or reads those locations without a check.
 """
 
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 KEY_MASK = 0x3FFFFFFFFFFFFFFF
 SLOT_STRIDE = 112
 
@@ -98,6 +101,12 @@ def _u64(value):
     if type(value) is not int:
         raise SlotLookupError("qword field must be an integer")
     return value & MASK64
+
+
+def _u32(value):
+    if type(value) is not int:
+        raise SlotLookupError("dword field must be an integer")
+    return value & MASK32
 
 
 def _byte(value):
@@ -117,13 +126,13 @@ def make_element(key=0, lo=0, hi=0, ref=0, flag=0):
     """Build an element dict in the layout above.
 
     key is the raw +0x8 value (masked by the lookup itself); lo/hi
-    are +0x80/+0x88; ref is +0xb0; flag is the +0xb5 byte.
+    are +0x80/+0x88; ref is the +0xb0 dword; flag is the +0xb5 byte.
     """
     return {
         "key": _u64(key),
         "lo": _u64(lo),
         "hi": _u64(hi),
-        "ref": _u64(ref),
+        "ref": _u32(ref),
         "flag": _byte(flag),
     }
 
@@ -235,7 +244,7 @@ def _append(acc, element, index):
     cap = _need(group, "cap")
     if type(cap) is not int:
         raise SlotLookupError("group capacity must be an integer")
-    ref = _u64(_need(element, "ref"))
+    ref = _u32(_need(element, "ref"))
     if len(items) > cap:
         # A negative capacity puts even an empty group's cursor
         # past its capacity end; it is not a growable group.
@@ -248,7 +257,8 @@ def _append(acc, element, index):
         # docstring) and append.
         group["cap"] = len(items) + 1
         items.append(element)
-    element["ref"] = (ref + 1) & MASK64
+    # addl $0x1,0xb0(%rbx) at 0x5f78098/0x5f780b2: a dword count.
+    element["ref"] = (ref + 1) & MASK32
     return "append"
 
 

@@ -1,0 +1,22 @@
+# RE-001 keyset filter collect: raw log (2026-12-22)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-alloc-keyset-filter-collect/build.py --build
+    Finished `release` profile [optimized] target(s) in 1m 34s
+bodies 2 bytes 666 lengths {'keyset_vec_collect': 365, 'keyset_find': 301}
+$ python3 research/work-items/RE-001-node115-alloc-keyset-filter-collect/build.py --register
+{
+ "windows": 2,
+ "bytes": 730,
+ "raw_equal_bytes": 682,
+ "by_probe": {
+  "keyset_vec_collect": 2,
+  "keyset_find": 0
+ },
+ "already_registered_controls": 2
+}
+$ python3 research/work-items/RE-001-node115-alloc-keyset-filter-collect/build.py --units-control   (codegen-units 3 negative control)
+    Finished `release` profile [optimized] target(s) in 1m 16s
+probe keyset_vec_collect: 0 symbols match ('14spec_from_iterINtB4_3VecRyE', '6keys_a0E')
+$ overlaps.py
+(end of overlaps.py output)

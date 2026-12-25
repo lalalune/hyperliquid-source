@@ -1,0 +1,57 @@
+{
+ "id_prefix": "node115-locus-state-drop-",
+ "shard": "research/byte-windows/dep-rust-core-locus-state-drop.json",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe struct, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x2ab4c70": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x190-byte fee tracker with the schedule drop inlined (field types of RE-004-fees-tracker-drop; element stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x2c9a340": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same fee tracker, another codegen-unit copy (element stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x2df9de0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same fee tracker, another codegen-unit copy (element stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x4df62a0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same fee tracker, another codegen-unit copy (element stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x5a4d410": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the same fee tracker, another codegen-unit copy (element stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x4de94a0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x27a8-byte exchange state (HyperEvm instance) with the 0xba0-byte locus drop inlined (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x563e6b0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x4e38-byte exchange state (block-building instance, 0x1710-byte locus) with the locus drop inlined (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x5a52a00": {
+   "instance": "core (rustc 1.95.0) drop of a by-value Box of the 0x4e38-byte exchange state with the locus drop inlined (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x5642360": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x42c8-byte block-building instance of the exchange state, locus drop out of line, no box free (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  }
+ },
+ "flip_step": 17
+}

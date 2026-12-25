@@ -1,0 +1,1359 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-ob-ptr-641ec70",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Slab (length, 0x641ec70)",
+      "section": ".data.rel.ro",
+      "address": 104983664,
+      "size": 16,
+      "target_body_sha256": "54ef5a64858d0465b92365d99e1cbbc3b7cc59016b8ccdb098e9ceb3bf57a796",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 752,
+        "length": 16,
+        "body_sha256": "54ef5a64858d0465b92365d99e1cbbc3b7cc59016b8ccdb098e9ceb3bf57a796"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of Slab, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-641ecb0",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Book (length, 0x641ecb0)",
+      "section": ".data.rel.ro",
+      "address": 104983728,
+      "size": 16,
+      "target_body_sha256": "54ef5a64858d0465b92365d99e1cbbc3b7cc59016b8ccdb098e9ceb3bf57a796",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 32,
+        "length": 16,
+        "body_sha256": "54ef5a64858d0465b92365d99e1cbbc3b7cc59016b8ccdb098e9ceb3bf57a796"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of Book, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-641f060",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TwapState (length, 0x641f060)",
+      "section": ".data.rel.ro",
+      "address": 104984672,
+      "size": 16,
+      "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 776,
+        "length": 16,
+        "body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapState, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-641f1d0",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "PerpData (length, 0x641f1d0)",
+      "section": ".data.rel.ro",
+      "address": 104985040,
+      "size": 16,
+      "target_body_sha256": "ba66c6291cb393c1384e3f1e6a227c3924d9e80a9bde32d02769cf1e956d6371",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 704,
+        "length": 16,
+        "body_sha256": "ba66c6291cb393c1384e3f1e6a227c3924d9e80a9bde32d02769cf1e956d6371"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of PerpData, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-641f960",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "std::collections::HashMap empty table (map, 0x641f960)",
+      "section": ".data.rel.ro",
+      "address": 104986976,
+      "size": 32,
+      "target_body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 464,
+        "length": 32,
+        "body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      },
+      "source_kind": "Rust 1.95.0 HashMap::new, RELA addends observed on #115, referents checked",
+      "boundary_basis": "two 16-byte loads from one 32-byte Rust HashMap empty table section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-ob-ptr-6421df8",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Level (length, 0x6421df8)",
+      "section": ".data.rel.ro",
+      "address": 104996344,
+      "size": 16,
+      "target_body_sha256": "e95c01597b1860cd16ff6fbe336d20ddc7140c64456b9452e02c300abe1e0fca",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 448,
+        "length": 16,
+        "body_sha256": "e95c01597b1860cd16ff6fbe336d20ddc7140c64456b9452e02c300abe1e0fca"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of Level, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6421e58",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "OrderCore (length, 0x6421e58)",
+      "section": ".data.rel.ro",
+      "address": 104996440,
+      "size": 16,
+      "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 640,
+        "length": 16,
+        "body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderCore, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6422118",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TwapState (length, 0x6422118)",
+      "section": ".data.rel.ro",
+      "address": 104997144,
+      "size": 16,
+      "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 776,
+        "length": 16,
+        "body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapState, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6422a30",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "std::collections::HashMap empty table (map, 0x6422a30)",
+      "section": ".data.rel.ro",
+      "address": 104999472,
+      "size": 32,
+      "target_body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 464,
+        "length": 32,
+        "body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      },
+      "source_kind": "Rust 1.95.0 HashMap::new, RELA addends observed on #115, referents checked",
+      "boundary_basis": "two 16-byte loads from one 32-byte Rust HashMap empty table section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-ob-ptr-642b0b8",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "ModifyWire (length, 0x642b0b8)",
+      "section": ".data.rel.ro",
+      "address": 105033912,
+      "size": 16,
+      "target_body_sha256": "3fd2283a59cf1aa476aeaa1a155222f94d8671e9a81bd9139eaaa2fe883e54a1",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 544,
+        "length": 16,
+        "body_sha256": "3fd2283a59cf1aa476aeaa1a155222f94d8671e9a81bd9139eaaa2fe883e54a1"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of ModifyWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          10,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6432948",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "serde_derive numeric field bound (2) (index, 0x6432948)",
+      "section": ".data.rel.ro",
+      "address": 105064776,
+      "size": 16,
+      "target_body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 80,
+        "length": 16,
+        "body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of serde_derive numeric field bound (2), RELA addends observed on #115, referents checked",
+      "boundary_basis": "Expected data paired with 16-byte str reference vtable and Rust derived field error",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-ob-ptr-6432968",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "OrderTypeWire (variants, 0x6432968)",
+      "section": ".data.rel.ro",
+      "address": 105064808,
+      "size": 32,
+      "target_body_sha256": "2e4b6a7e70e211b4745232f217d89e265b735b080a9331aa0962769945f8b0ac",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 672,
+        "length": 32,
+        "body_sha256": "2e4b6a7e70e211b4745232f217d89e265b735b080a9331aa0962769945f8b0ac"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderTypeWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          12,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6432998",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "OrderDescription (variants, 0x6432998)",
+      "section": ".data.rel.ro",
+      "address": 105064856,
+      "size": 352,
+      "target_body_sha256": "7785ea5e9c77b00c64cfbd2c16a304ddc1577b9077b92c16dd4b9c9f2cf8ca55",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 96,
+        "length": 352,
+        "body_sha256": "7785ea5e9c77b00c64cfbd2c16a304ddc1577b9077b92c16dd4b9c9f2cf8ca55"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderDescription, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6432af8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "CancelAction / CancelByCloidAction (fields, 0x6432af8)",
+      "section": ".data.rel.ro",
+      "address": 105065208,
+      "size": 32,
+      "target_body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 48,
+        "length": 32,
+        "body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of CancelAction / CancelByCloidAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          14,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-643e2d8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "ModifyAction (fields, 0x643e2d8)",
+      "section": ".data.rel.ro",
+      "address": 105112280,
+      "size": 48,
+      "target_body_sha256": "b47905a9e0c8cb24d13c5d15438af8ed0e66242fca437c9ea95e8f8ac39cdb08",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 496,
+        "length": 48,
+        "body_sha256": "b47905a9e0c8cb24d13c5d15438af8ed0e66242fca437c9ea95e8f8ac39cdb08"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of ModifyAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          15,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-643edf8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "TwapOrderAction (fields, 0x643edf8)",
+      "section": ".data.rel.ro",
+      "address": 105115128,
+      "size": 32,
+      "target_body_sha256": "ecf07d5880858cfcb8511924befd1092b21e5ab7c8d35a52c17472bdc30dc8c9",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 856,
+        "length": 32,
+        "body_sha256": "ecf07d5880858cfcb8511924befd1092b21e5ab7c8d35a52c17472bdc30dc8c9"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapOrderAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6440008",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "RetracementWire (variants, 0x6440008)",
+      "section": ".data.rel.ro",
+      "address": 105119752,
+      "size": 32,
+      "target_body_sha256": "79b55f099a6198c50d404aba3700e6618449aabe831105f59703993ba67098cd",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 720,
+        "length": 32,
+        "body_sha256": "79b55f099a6198c50d404aba3700e6618449aabe831105f59703993ba67098cd"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of RetracementWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          17,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6443960",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "TwapCancelAction (fields, 0x6443960)",
+      "section": ".data.rel.ro",
+      "address": 105134432,
+      "size": 64,
+      "target_body_sha256": "173913b82b42d9dfcbcf2b01c0d90e89c267011ee4a435e8bc1ef3990599378e",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 792,
+        "length": 64,
+        "body_sha256": "173913b82b42d9dfcbcf2b01c0d90e89c267011ee4a435e8bc1ef3990599378e"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapCancelAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          18,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6450d18",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "OrderAction (fields, 0x6450d18)",
+      "section": ".data.rel.ro",
+      "address": 105188632,
+      "size": 48,
+      "target_body_sha256": "56bd885a327530fcda0dbc562a05774fdede526ca2b7e789dcae8423b7951af2",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 592,
+        "length": 48,
+        "body_sha256": "56bd885a327530fcda0dbc562a05774fdede526ca2b7e789dcae8423b7951af2"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          19,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6450d48",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "serde_derive numeric field bound (3) (index, 0x6450d48)",
+      "section": ".data.rel.ro",
+      "address": 105188680,
+      "size": 16,
+      "target_body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 656,
+        "length": 16,
+        "body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of serde_derive numeric field bound (3), RELA addends observed on #115, referents checked",
+      "boundary_basis": "Expected data paired with 16-byte str reference vtable and Rust derived field error",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          20,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-ob-ptr-6450de8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "BatchModifyAction (fields, 0x6450de8)",
+      "section": ".data.rel.ro",
+      "address": 105188840,
+      "size": 32,
+      "target_body_sha256": "69e71905a379f294e14014bacbe04cf9d5cbb3ec93e93489c3ccfab7e0347031",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "69e71905a379f294e14014bacbe04cf9d5cbb3ec93e93489c3ccfab7e0347031"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of BatchModifyAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          21,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6464640",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TwapState (length, 0x6464640)",
+      "section": ".data.rel.ro",
+      "address": 105268800,
+      "size": 16,
+      "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 776,
+        "length": 16,
+        "body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapState, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          23,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6464f10",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "std::collections::HashMap empty table (map, 0x6464f10)",
+      "section": ".data.rel.ro",
+      "address": 105271056,
+      "size": 32,
+      "target_body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 464,
+        "length": 32,
+        "body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      },
+      "source_kind": "Rust 1.95.0 HashMap::new, RELA addends observed on #115, referents checked",
+      "boundary_basis": "two 16-byte loads from one 32-byte Rust HashMap empty table section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          24,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-ob-ptr-64685b8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "OrderAction (fields, 0x64685b8)",
+      "section": ".data.rel.ro",
+      "address": 105285048,
+      "size": 48,
+      "target_body_sha256": "56bd885a327530fcda0dbc562a05774fdede526ca2b7e789dcae8423b7951af2",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 592,
+        "length": 48,
+        "body_sha256": "56bd885a327530fcda0dbc562a05774fdede526ca2b7e789dcae8423b7951af2"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          25,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6475e50",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "serde_derive numeric field bound (2) (index, 0x6475e50)",
+      "section": ".data.rel.ro",
+      "address": 105340496,
+      "size": 16,
+      "target_body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 80,
+        "length": 16,
+        "body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of serde_derive numeric field bound (2), RELA addends observed on #115, referents checked",
+      "boundary_basis": "Expected data paired with 16-byte str reference vtable and Rust derived field error",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          26,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-ob-ptr-6475e90",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "CancelAction / CancelByCloidAction (fields, 0x6475e90)",
+      "section": ".data.rel.ro",
+      "address": 105340560,
+      "size": 32,
+      "target_body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 48,
+        "length": 32,
+        "body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of CancelAction / CancelByCloidAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          27,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6475eb0",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "ModifyAction (fields, 0x6475eb0)",
+      "section": ".data.rel.ro",
+      "address": 105340592,
+      "size": 48,
+      "target_body_sha256": "b47905a9e0c8cb24d13c5d15438af8ed0e66242fca437c9ea95e8f8ac39cdb08",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 496,
+        "length": 48,
+        "body_sha256": "b47905a9e0c8cb24d13c5d15438af8ed0e66242fca437c9ea95e8f8ac39cdb08"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of ModifyAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          28,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6475fc0",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "TwapOrderAction (fields, 0x6475fc0)",
+      "section": ".data.rel.ro",
+      "address": 105340864,
+      "size": 32,
+      "target_body_sha256": "ecf07d5880858cfcb8511924befd1092b21e5ab7c8d35a52c17472bdc30dc8c9",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 856,
+        "length": 32,
+        "body_sha256": "ecf07d5880858cfcb8511924befd1092b21e5ab7c8d35a52c17472bdc30dc8c9"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapOrderAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          29,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-647d3d0",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TwapState (length, 0x647d3d0)",
+      "section": ".data.rel.ro",
+      "address": 105370576,
+      "size": 16,
+      "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 776,
+        "length": 16,
+        "body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapState, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          30,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6483cc8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "BatchModifyAction (fields, 0x6483cc8)",
+      "section": ".data.rel.ro",
+      "address": 105397448,
+      "size": 32,
+      "target_body_sha256": "69e71905a379f294e14014bacbe04cf9d5cbb3ec93e93489c3ccfab7e0347031",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "69e71905a379f294e14014bacbe04cf9d5cbb3ec93e93489c3ccfab7e0347031"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of BatchModifyAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          31,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-648a798",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "OrderTypeWire (variants, 0x648a798)",
+      "section": ".data.rel.ro",
+      "address": 105424792,
+      "size": 32,
+      "target_body_sha256": "2e4b6a7e70e211b4745232f217d89e265b735b080a9331aa0962769945f8b0ac",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 672,
+        "length": 32,
+        "body_sha256": "2e4b6a7e70e211b4745232f217d89e265b735b080a9331aa0962769945f8b0ac"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderTypeWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          32,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-648a978",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "OrderDescription (variants, 0x648a978)",
+      "section": ".data.rel.ro",
+      "address": 105425272,
+      "size": 352,
+      "target_body_sha256": "7785ea5e9c77b00c64cfbd2c16a304ddc1577b9077b92c16dd4b9c9f2cf8ca55",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 96,
+        "length": 352,
+        "body_sha256": "7785ea5e9c77b00c64cfbd2c16a304ddc1577b9077b92c16dd4b9c9f2cf8ca55"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderDescription, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          33,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6491f48",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "TwapCancelAction (fields, 0x6491f48)",
+      "section": ".data.rel.ro",
+      "address": 105455432,
+      "size": 64,
+      "target_body_sha256": "173913b82b42d9dfcbcf2b01c0d90e89c267011ee4a435e8bc1ef3990599378e",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 792,
+        "length": 64,
+        "body_sha256": "173913b82b42d9dfcbcf2b01c0d90e89c267011ee4a435e8bc1ef3990599378e"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapCancelAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          34,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64929f8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "CancelAction / CancelByCloidAction (fields, 0x64929f8)",
+      "section": ".data.rel.ro",
+      "address": 105458168,
+      "size": 32,
+      "target_body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 48,
+        "length": 32,
+        "body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of CancelAction / CancelByCloidAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          35,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6492b68",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "RetracementWire (variants, 0x6492b68)",
+      "section": ".data.rel.ro",
+      "address": 105458536,
+      "size": 32,
+      "target_body_sha256": "79b55f099a6198c50d404aba3700e6618449aabe831105f59703993ba67098cd",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 720,
+        "length": 32,
+        "body_sha256": "79b55f099a6198c50d404aba3700e6618449aabe831105f59703993ba67098cd"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of RetracementWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          36,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-6499a68",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "TwapState (length, 0x6499a68)",
+      "section": ".data.rel.ro",
+      "address": 105486952,
+      "size": 16,
+      "target_body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 776,
+        "length": 16,
+        "body_sha256": "1f4a81df7ac47d62676760757944089a226294b1f30b429791470f217153d1a6"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapState, RELA addends observed on #115, referents checked",
+      "boundary_basis": "invalid_length call with Expected vtable for str reference and matching 16-byte Rust section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          38,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-649a358",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "std::collections::HashMap empty table (map, 0x649a358)",
+      "section": ".data.rel.ro",
+      "address": 105489240,
+      "size": 32,
+      "target_body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 464,
+        "length": 32,
+        "body_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+      },
+      "source_kind": "Rust 1.95.0 HashMap::new, RELA addends observed on #115, referents checked",
+      "boundary_basis": "two 16-byte loads from one 32-byte Rust HashMap empty table section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          39,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std"
+    },
+    {
+      "id": "node115-ob-ptr-64a1240",
+      "target": "node115",
+      "component": "risk",
+      "label": "ReferenceOracleKey (variants, 0x64a1240)",
+      "section": ".data.rel.ro",
+      "address": 105517632,
+      "size": 32,
+      "target_body_sha256": "01c84f606ffe38ee77bd47a06e5aaca8182c5ba6a3d4e6084c2ea05a0d7d4892",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 560,
+        "length": 32,
+        "body_sha256": "01c84f606ffe38ee77bd47a06e5aaca8182c5ba6a3d4e6084c2ea05a0d7d4892"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of ReferenceOracleKey, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          40,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a2be8",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "serde_derive numeric field bound (2) (index, 0x64a2be8)",
+      "section": ".data.rel.ro",
+      "address": 105524200,
+      "size": 16,
+      "target_body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 80,
+        "length": 16,
+        "body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of serde_derive numeric field bound (2), RELA addends observed on #115, referents checked",
+      "boundary_basis": "Expected data paired with 16-byte str reference vtable and Rust derived field error",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          41,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-ob-ptr-64a2bf8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "OrderTypeWire (variants, 0x64a2bf8)",
+      "section": ".data.rel.ro",
+      "address": 105524216,
+      "size": 32,
+      "target_body_sha256": "2e4b6a7e70e211b4745232f217d89e265b735b080a9331aa0962769945f8b0ac",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 672,
+        "length": 32,
+        "body_sha256": "2e4b6a7e70e211b4745232f217d89e265b735b080a9331aa0962769945f8b0ac"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderTypeWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          42,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a2d88",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "CancelAction / CancelByCloidAction (fields, 0x64a2d88)",
+      "section": ".data.rel.ro",
+      "address": 105524616,
+      "size": 32,
+      "target_body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 48,
+        "length": 32,
+        "body_sha256": "c39bc8acc6605d69dff961acd154afd5c319f154e3ab1ad9ba3a2dd6e940ef37"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of CancelAction / CancelByCloidAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          43,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a2da8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "ModifyAction (fields, 0x64a2da8)",
+      "section": ".data.rel.ro",
+      "address": 105524648,
+      "size": 48,
+      "target_body_sha256": "b47905a9e0c8cb24d13c5d15438af8ed0e66242fca437c9ea95e8f8ac39cdb08",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 496,
+        "length": 48,
+        "body_sha256": "b47905a9e0c8cb24d13c5d15438af8ed0e66242fca437c9ea95e8f8ac39cdb08"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of ModifyAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          44,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a3158",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "BatchModifyAction (fields, 0x64a3158)",
+      "section": ".data.rel.ro",
+      "address": 105525592,
+      "size": 32,
+      "target_body_sha256": "69e71905a379f294e14014bacbe04cf9d5cbb3ec93e93489c3ccfab7e0347031",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 32,
+        "body_sha256": "69e71905a379f294e14014bacbe04cf9d5cbb3ec93e93489c3ccfab7e0347031"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of BatchModifyAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          45,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a3268",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "RetracementWire (variants, 0x64a3268)",
+      "section": ".data.rel.ro",
+      "address": 105525864,
+      "size": 32,
+      "target_body_sha256": "79b55f099a6198c50d404aba3700e6618449aabe831105f59703993ba67098cd",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 720,
+        "length": 32,
+        "body_sha256": "79b55f099a6198c50d404aba3700e6618449aabe831105f59703993ba67098cd"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of RetracementWire, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_variant slice argument and count at reviewed visitor call, matching Rust VARIANTS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          46,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a6d68",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "TwapOrderAction (fields, 0x64a6d68)",
+      "section": ".data.rel.ro",
+      "address": 105540968,
+      "size": 32,
+      "target_body_sha256": "ecf07d5880858cfcb8511924befd1092b21e5ab7c8d35a52c17472bdc30dc8c9",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 856,
+        "length": 32,
+        "body_sha256": "ecf07d5880858cfcb8511924befd1092b21e5ab7c8d35a52c17472bdc30dc8c9"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapOrderAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          47,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64a6fd8",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "TwapCancelAction (fields, 0x64a6fd8)",
+      "section": ".data.rel.ro",
+      "address": 105541592,
+      "size": 64,
+      "target_body_sha256": "173913b82b42d9dfcbcf2b01c0d90e89c267011ee4a435e8bc1ef3990599378e",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 792,
+        "length": 64,
+        "body_sha256": "173913b82b42d9dfcbcf2b01c0d90e89c267011ee4a435e8bc1ef3990599378e"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of TwapCancelAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          48,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64b5bd0",
+      "target": "node115",
+      "component": "action-wire",
+      "label": "OrderAction (fields, 0x64b5bd0)",
+      "section": ".data.rel.ro",
+      "address": 105602000,
+      "size": 48,
+      "target_body_sha256": "56bd885a327530fcda0dbc562a05774fdede526ca2b7e789dcae8423b7951af2",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 592,
+        "length": 48,
+        "body_sha256": "56bd885a327530fcda0dbc562a05774fdede526ca2b7e789dcae8423b7951af2"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of OrderAction, RELA addends observed on #115, referents checked",
+      "boundary_basis": "unknown_field slice argument and count at reviewed visitor call, matching Rust FIELDS section",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          49,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-ptr-64b5c00",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "serde_derive numeric field bound (3) (index, 0x64b5c00)",
+      "section": ".data.rel.ro",
+      "address": 105602048,
+      "size": 16,
+      "target_body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-pointers/probe.bin",
+        "encoding": "binary",
+        "offset": 656,
+        "length": 16,
+        "body_sha256": "aac3412b982d59e3005410bbe62d22c7db67e165f63106a6e503fa9093b652db"
+      },
+      "source_kind": "Rust 1.95.0 derived Deserialize of serde_derive numeric field bound (3), RELA addends observed on #115, referents checked",
+      "boundary_basis": "Expected data paired with 16-byte str reference vtable and Rust derived field error",
+      "evidence": "research/work-items/RE-006-i3915-pointers/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-pointers/records.json",
+        "pointer": [
+          "records",
+          50,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}

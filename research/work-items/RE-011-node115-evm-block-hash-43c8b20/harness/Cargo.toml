@@ -1,0 +1,21 @@
+[package]
+name = "evm_block_hash_43c8b20"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["std", "asm-keccak"] }
+keccak-asm = "=0.1.6"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+
+[profile.release.package.evm_block_hash_43c8b20]
+codegen-units = 16

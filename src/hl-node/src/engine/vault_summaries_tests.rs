@@ -148,12 +148,25 @@ fn restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed() {
     assert_eq!((by_none.status_code, by_none.body.as_str()), (200, "[]"));
     assert_eq!(engine.read().unwrap().abci_state_root(), root);
 
+    // Parts 3 and 4 change vault fields at an unchanged vault count, for which
+    // #115 serves its cached build (`0x29694b4`). Each check therefore starts a
+    // server, whose startup build (`0x2504af0`) sees the changed state.
+    // RE-012-i11361-vault-summaries.
+    server.stop();
+    let fresh = |body: &str| {
+        let config = HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
+        let server = LocalHttpServer::start(Arc::clone(&engine), config).unwrap();
+        let reply = http_post(server.local_addr(), "/info", body).unwrap();
+        server.stop();
+        reply
+    };
+
     // 3. Child vault (`mode == 1`, no children) renders `{"type":"child"}`.
     {
         let mut eng = engine.write().unwrap();
         eng.ledgers.vaults.set_mode_for_test(&[0x20; 20], 1);
     }
-    let child_reply = send(&format!(
+    let child_reply = fresh(&format!(
         r#"{{"type":"vaultSummaries","leader":"{}"}}"#,
         format_hex_20(&leader_b)
     ));
@@ -172,19 +185,19 @@ fn restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed() {
 
     // 4a. Parent vault (`mode == 2`) even on unrelated leader_b must fail the whole query.
     engine.write().unwrap().ledgers.vaults.set_mode_for_test(&[0x20; 20], 2);
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
     engine.write().unwrap().ledgers.vaults.set_mode_for_test(&[0x20; 20], 0);
 
     // 4b. Lending-enabled vault fails closed.
     engine.write().unwrap().ledgers.vaults.set_borrow_lend_for_test(&[0x20; 20], true);
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
     engine.write().unwrap().ledgers.vaults.set_borrow_lend_for_test(&[0x20; 20], false);
 
     // 4c. Missing creation timestamp fails closed.
     engine.write().unwrap().ledgers.vaults.clear_created_for_test(&[0x20; 20]);
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
     engine.write().unwrap().ledgers.vaults.set_created_for_test(&[0x20; 20], moment(old_ms));
-    assert_eq!(send(&query_a).status_code, 200);
+    assert_eq!(fresh(&query_a).status_code, 200);
 
     // 4d. Open perp position on any vault fails closed.
     engine
@@ -195,7 +208,7 @@ fn restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed() {
         .as_mut()
         .unwrap()
         .hold([0x30; 20], 0, Held { size: 1, ..Held::default() });
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
     engine
         .write()
         .unwrap()
@@ -204,24 +217,23 @@ fn restored_vault_summaries_filter_by_leader_or_cutoff_and_fail_closed() {
         .as_mut()
         .unwrap()
         .hold([0x30; 20], 0, Held { size: 0, isolated_balance: 5, ..Held::default() });
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
     engine.write().unwrap().perps_mut().trading = Some(Trading::sample());
-    assert_eq!(send(&query_a).status_code, 200);
+    assert_eq!(fresh(&query_a).status_code, 200);
 
     // 4e. Missing cash balance fails closed.
     engine.write().unwrap().perps_mut().balances.remove(&[0x20; 20]);
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
     engine.write().unwrap().perps_mut().balances.insert([0x20; 20], -2_500_000);
 
     // 4f. Missing trading data fails closed.
     engine.write().unwrap().perps_mut().trading = None;
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
 
     // 4g. Missing Main clearinghouse fails closed while vaults are non-empty.
     engine.write().unwrap().perps_mut().markets.clear();
-    assert_eq!(send(&query_a).status_code, 500);
+    assert_eq!(fresh(&query_a).status_code, 500);
 
-    server.stop();
     drop(engine);
     let _ = std::fs::remove_dir_all(&dir);
 }

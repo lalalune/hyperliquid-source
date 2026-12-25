@@ -1,0 +1,65 @@
+{
+ "auto_readme": {
+  "title": "RE-010 #11389 #3929: functions of node #115 from the i3919-exchange-state-readers harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "fam_a_decode_bin-u6": {
+   "manifest": "../RE-010-i3919-exchange-state-readers/harness/Cargo.toml",
+   "package": "fam_a_decode_bin",
+   "target": "fam_a_decode_bin",
+   "cargo": [
+    "--bin",
+    "fam_a_decode_bin",
+    "--config",
+    "profile.release.package.allocator-api2.codegen-units=6",
+    "--config",
+    "profile.release.package.alt_u256.codegen-units=6",
+    "--config",
+    "profile.release.package.fam_a_decode.codegen-units=6",
+    "--config",
+    "profile.release.package.fam_a_decode_bin.codegen-units=6"
+   ],
+   "own_units": 6
+  }
+ },
+ "bindings": {
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$10peek_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75420",
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.MapAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.MapAccess\\$GT\\$13next_key_seed12has_next_key17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1db9350",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$12ignore_value17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75560",
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.SeqAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.SeqAccess\\$GT\\$17next_element_seed16has_next_element17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1dbe700",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77b70",
+  "^_ZN4core3ptr49drop_in_place\\$LT\\$serde_json\\.\\.error\\.\\.ErrorCode\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1daeb80",
+  "^_ZN10serde_json5error5Error12fix_position17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf8390",
+  "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf1300",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$17peek_invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d76fd0",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24a7c50",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e31fb0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr112drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.family\\.\\.InvalidRequest\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d97020",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN4core3ptr45drop_in_place\\$LT\\$fam_a_decode\\.\\.family\\.\\.Id\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1dae2f0"
+ },
+ "cases": [
+  {
+   "address": "0x1f91a70",
+   "build": "fam_a_decode_bin-u6",
+   "symbol": "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN12fam_a_decode6family1_82_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.family\\.\\.Id\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x2d11270",
+     "0x2d112c0"
+    ]
+   }
+  }
+ ]
+}

@@ -35,6 +35,12 @@ from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from foundation_millis import decode_export as _foundation_decode  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MEMCPY_SLOT = 0x64DF508
 
 PACKET_DIR = ROOT / 'research' / 'work-items' / 'RE-006-node115-inner-bodies'
@@ -117,6 +123,7 @@ _MNEM_RE = re.compile(
 
 
 def _last_writer(rows, reg, before, window=16):
+    _require_fields('_ALIASES', '_MNEM_RE', '_hx', 're')
     names = _ALIASES.get(reg, (reg,))
     addrs = [a for a in sorted(rows) if a < before][-window:]
     for addr in reversed(addrs):
@@ -153,10 +160,12 @@ def _last_writer(rows, reg, before, window=16):
 
 def _bindings(rows, call, regs=('rdi', 'rsi', 'rdx', 'rcx', 'r8', 'r9'),
               window=16):
+    _require_fields('_last_writer')
     return {reg: _last_writer(rows, reg, call, window) for reg in regs}
 
 
 def _slot_refs_all(rows):
+    _require_fields('_check_row', '_qword', 'struct')
     if type(rows) is not dict:
         raise ValueError('rows is not an exact dict')
     out = {}
@@ -177,11 +186,13 @@ def _slot_refs_all(rows):
 
 
 def _direct_calls(rows):
+    _require_fields('_e8_target', '_hx')
     return {_hx(a): _hx(_e8_target(rows, a)) for a in sorted(rows)
             if rows[a][1].startswith('call') and rows[a][0].startswith('e8')}
 
 
 def _memcpy_sites(rows):
+    _require_fields('MEMCPY_SLOT', '_last_writer', '_slot_refs', 're')
     calls, loads = _slot_refs(rows, MEMCPY_SLOT)
     out = set(calls)
     loadset = set(loads)
@@ -195,6 +206,7 @@ def _memcpy_sites(rows):
 
 
 def _memcpy_bindings(rows, call):
+    _require_fields('_bindings')
     binds = _bindings(rows, call, ('rdi', 'rsi', 'rdx'), 14)
     def simp(bind):
         if bind is None:
@@ -211,6 +223,7 @@ def _memcpy_bindings(rows, call):
 
 
 def _production(rows, disp, size, cutoff, since=None):
+    _require_fields('_hx', '_memcpy_bindings', '_memcpy_sites', '_stores')
     stores = [_hx(a) for a, d, b, _w, _t in _stores(rows)
               if b == 'rsp' and disp <= d < disp + size and a < cutoff
               and (since is None or a > since)]
@@ -237,6 +250,7 @@ def _prev_call(rows, cutoff):
 
 
 def _last_store(rows, disp, cutoff):
+    _require_fields('_hx', '_stores')
     cand = [(a, t) for a, d, b, _w, t in _stores(rows)
             if b == 'rsp' and d == disp and a < cutoff]
     if not cand:
@@ -248,6 +262,7 @@ def _last_store(rows, disp, cutoff):
 def _store_source_row(rows, store_addr):
     """The row that produced the value a store writes (its source register's
     last writer before the store), one level."""
+    _require_fields('_last_writer', 're')
     text = rows[store_addr][1]
     match = re.match(r'^mov\w*\s+%(\w+),', text)
     if not match:
@@ -257,6 +272,7 @@ def _store_source_row(rows, store_addr):
 
 
 def _inner_body(rows):
+    _require_fields('CURSOR_NEXT', 'DECODE', 'FALLBACK', 'MEMCPY_SLOT', 'SIBLING', '_direct_calls', '_hx', '_slot_refs_all', '_stores', 're')
     saves = {}
     for addr in sorted(rows)[:14]:
         match = re.match(r'^mov\s+%r(di|si|dx|cx|8|9),0x([0-9a-f]+)\(%rsp\)$',
@@ -340,6 +356,7 @@ def _inner_body(rows):
 
 
 def _inner_sites(caller, rows):
+    _require_fields('BODIES', 'INNER_OF_CALLER', 'RESULT_DISP', '_bindings', '_e8_target', '_hx', '_last_store', '_last_writer', '_production', '_store_source_row', 're')
     inner = INNER_OF_CALLER[caller]
     start, end, _e = BODIES[inner]
     result_disp = RESULT_DISP[caller]
@@ -411,6 +428,7 @@ def _inner_sites(caller, rows):
 
 
 def _helper(rows, name):
+    _require_fields('CONTEXT_REGS', 'QUERY_REGS', '_direct_calls', '_hx', '_memcpy_bindings', '_memcpy_sites', '_slot_refs_all', '_stores', 're')
     stores = _stores(rows)
     by_base = {}
     for addr, disp, base, width, _t in stores:
@@ -448,6 +466,7 @@ def _helper(rows, name):
 
 
 def _producer_site(rows, caller, call, helper, record_disp):
+    _require_fields('INSPECTORS', 'WRAPPER_TARGETS', '_bindings', '_e8_target', '_hx', '_last_store', '_last_writer', '_memcpy_bindings', '_memcpy_sites', '_prev_call', '_production', '_store_source_row', '_stores', 're')
     binds = _bindings(rows, call)
     site = {'caller': caller, 'call': _hx(call), 'helper': helper,
             'record_disp': record_disp, 'bindings': binds}
@@ -561,18 +580,21 @@ def _qword(value, label):
     # Native addresses/sizes are exact qwords: bool, int subclasses
     # (whose comparisons can spell a different value), floats and
     # out-of-width values must not alias a section bound or slot.
+    _require_fields('_MASK64')
     if type(value) is not int or not 0 <= value <= _MASK64:
         raise ValueError(f'{label} is not an exact qword: {value!r}')
     return value
 
 
 def _hx(value):
+    _require_fields('_MASK64')
     if type(value) is not int or not -(1 << 63) <= value <= _MASK64:
         raise ValueError(f'value is not an exact qword: {value!r}')
     return f'-0x{-value:x}' if value < 0 else f'0x{value:x}'
 
 
 def _check_data_secs(data, secs):
+    _require_fields('_MASK64', '_qword')
     if type(data) is not bytes:
         raise ValueError(f'data is not exact bytes: {type(data).__name__}')
     if type(secs) is not list:
@@ -591,6 +613,7 @@ def _check_data_secs(data, secs):
 
 
 def _section_bytes(data, secs, start, end):
+    _require_fields('_check_data_secs', '_qword')
     _check_data_secs(data, secs)
     _qword(start, 'start')
     _qword(end, 'end')
@@ -607,6 +630,7 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    _require_fields('_section_bytes', 'hashlib')
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
@@ -614,6 +638,7 @@ _LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+?)\s*(?:\t(.*))?$')
 
 
 def _decode(data, secs, start, end):
+    _require_fields('Path', '_LINE_RE', '_foundation_decode', '_section_bytes', 're', 'subprocess', 'tempfile')
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -671,6 +696,7 @@ def _check_pins_subset(rows, pins, what):
 
 
 def _rela_entries(data, secs):
+    _require_fields('_section_bytes', 'struct')
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -685,6 +711,7 @@ def _rela_entries(data, secs):
 
 
 def _dynsym_name(data, secs, index):
+    _require_fields('_check_data_secs', '_section_bytes', 'struct')
     _check_data_secs(data, secs)
     # Symbol index is the dword half of r_info; bool/negative/subclass
     # indices previously read entries before/outside .dynsym, and an
@@ -722,6 +749,7 @@ def _dynsym_name(data, secs, index):
 
 
 def _slot_fact(data, secs, relas, slot, want_type, want_sym=None):
+    _require_fields('_dynsym_name', '_hx', '_section_bytes', 'struct')
     hits = [e for e in relas if e[0] == slot]
     if len(hits) != 1:
         raise AssertionError(f'slot {_hx(slot)} has {len(hits)} relocations')
@@ -806,6 +834,7 @@ def _split_ops(text):
 
 
 def _base_mnem(mnem):
+    _require_fields('_STORE_BASES')
     if mnem in _STORE_BASES:
         return mnem
     if mnem and mnem[-1] in 'bwlq' and mnem[:-1] in _STORE_BASES:
@@ -814,6 +843,7 @@ def _base_mnem(mnem):
 
 
 def _store_width(mnem, base_mnem, src_tok):
+    _require_fields('_REG_WIDTH', '_XMM_STORES')
     if base_mnem in _XMM_STORES:
         return 16
     if mnem != base_mnem and mnem[-1] in 'bwlq':
@@ -827,6 +857,7 @@ def _store_width(mnem, base_mnem, src_tok):
 
 def _stores(rows):
     """All stores to memory: (addr, disp, base_reg, width, text)."""
+    _require_fields('_MEMFULL_RE', '_REG64', '_STORE_BASES', '_base_mnem', '_split_ops', '_store_width')
     out = []
     for addr in sorted(rows):
         _b, text = rows[addr]
@@ -847,11 +878,13 @@ def _stores(rows):
 
 
 def _rsp_stores_in(rows, lo, hi):
+    _require_fields('_hx', '_stores')
     return [[_hx(a), _hx(d)] for (a, d, b, _w, _t) in _stores(rows)
             if b == 'rsp' and lo <= d < hi]
 
 
 def _check_row(addr, row):
+    _require_fields('_qword')
     _qword(addr, 'row address')
     if type(row) is not tuple or len(row) != 2 \
             or type(row[0]) is not str or type(row[1]) is not str:
@@ -867,6 +900,7 @@ def _check_row(addr, row):
 
 def _slot_refs(rows, slot):
     """(ff15 call sites, register-load sites) referencing `slot`."""
+    _require_fields('_check_row', '_qword', 'struct')
     if type(rows) is not dict:
         raise ValueError('rows is not an exact dict')
     _qword(slot, 'slot')
@@ -885,6 +919,7 @@ def _slot_refs(rows, slot):
 
 
 def _binding_before(rows, reg, before, window=10):
+    _require_fields('_MEMFULL_RE', '_REG64', '_split_ops')
     addrs = [a for a in sorted(rows) if a < before][-window:]
     found = {}
     for addr in addrs:
@@ -936,6 +971,7 @@ def _fmt_bind(value):
 
 
 def _memcpy_args(rows, call_addr):
+    _require_fields('_binding_before', '_fmt_bind')
     return (_fmt_bind(_binding_before(rows, 'rdi', call_addr)),
             _fmt_bind(_binding_before(rows, 'rsi', call_addr)),
             _fmt_bind(_binding_before(rows, 'rdx', call_addr)))
@@ -944,6 +980,7 @@ def _memcpy_args(rows, call_addr):
 def _memcpy_census(rows):
     """All memcpy executions: ff15 slot calls + `call *%r14` rows (the
     slot pointer loaded into r14), as {site: [dst, src, size]}."""
+    _require_fields('MEMCPY_SLOT', '_hx', '_memcpy_args', '_slot_refs')
     calls, loads = _slot_refs(rows, MEMCPY_SLOT)
     sites = set(calls)
     for addr in sorted(rows):
@@ -959,6 +996,7 @@ def _memcpy_census(rows):
 
 
 def _e8_target(rows, addr):
+    _require_fields('_check_row', '_qword', 'struct')
     if type(rows) is not dict:
         raise ValueError('rows is not an exact dict')
     _qword(addr, 'call address')
@@ -974,6 +1012,7 @@ def _e8_target(rows, addr):
 
 
 def _frames(data):
+    _require_fields('BODIES', 'Path', 're', 'subprocess', 'tempfile')
     retained = {(start, end) for start, end, _e in BODIES.values()}
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
@@ -998,6 +1037,7 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    _require_fields('Path', 'subprocess', 'tempfile')
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -1020,6 +1060,7 @@ class PacketError(AssertionError):
 
 
 def _slot_resolution(data, secs, relas, slot):
+    _require_fields('PacketError', '_dynsym_name', '_hx', '_section_bytes', 'struct')
     hits = [e for e in relas if e[0] == slot]
     if len(hits) != 1:
         raise PacketError(f'slot {_hx(slot)} has {len(hits)} relocations')
@@ -1053,6 +1094,7 @@ EXPECTED_SLOT_FACTS = {'0x64df508': {'initialised_content': '0x0', 'rela_type': 
 
 
 def analyze(data):
+    _require_fields('BODIES', 'DIV_SLOT', 'EXPECTED_BODIES', 'EXPECTED_HELPERS', 'EXPECTED_INNER', 'EXPECTED_INNER_SITES', 'EXPECTED_SITES', 'EXPECTED_SLOT_FACTS', 'GATE_SLOT', 'INSPECTORS', 'MEMCPY_SLOT', 'NODE_SHA256', 'NODE_SIZE', 'PANIC_SLOT', 'PINNED_ROWS', 'PRODUCER_SITES', 'PacketError', 'UPSTREAM_MAIN', '_check_pins_subset', '_decode', '_digest', '_helper', '_hx', '_inner_body', '_inner_sites', '_producer_site', '_rela_entries', '_slot_resolution', 'fde_extents', 'hashlib', 'sections')
     if hashlib.sha256(data).hexdigest() != NODE_SHA256 \
             or len(data) != NODE_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
@@ -1129,6 +1171,7 @@ def analyze(data):
 
 
 def generate(data, out_dir):
+    _require_fields('BODIES', 'Path', '_body_export', '_export_name', '_frames', 'analyze', 'json')
     records = analyze(data)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -152,9 +152,12 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Prior packets (exact=False) record strings with control bytes
+        # and integers wider than 64 bits.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact:
         # This packet records no null/bool/float fact; those spellings
@@ -803,10 +806,24 @@ def _collect(obj, out, skipped, self_window):
                     items = v
                 elif isinstance(v, dict):
                     items = list(v.values())
+                elif type(v) is int:
+                    continue  # a recorded count claims no range
                 else:
                     skipped.append((k, v))
                     continue
+                # Some pinned prior packets list bare window names or range
+                # strings here; a name claims no range.
+                strings_only = all(type(e) is str for e in items)
                 for e in items:
+                    if strings_only and ".." not in e:
+                        continue
+                    if strings_only:
+                        r = parse_range_val(e)
+                        if r is None:
+                            skipped.append((k, e))
+                        elif r != self_window:
+                            out.append(r)
+                        continue
                     if not isinstance(e, dict):
                         skipped.append((k, e))
                         continue

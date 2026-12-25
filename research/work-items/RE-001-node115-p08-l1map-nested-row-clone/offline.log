@@ -1,0 +1,27 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD  (tree the search ran against)
+2ee21940b1d92de177e843848f8c6276956a9e92
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-nested-row-clone/rebuild.py --build $TMPDIR/nrc --write --discover
+{"functions": 1, "windows": 2, "bytes": 512, "relocation_fields": 12, "call_mut": {"windows": 2, "bytes": 512}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-nested-row-clone/rebuild.py   (stored bodies compared with the node again)
+{"functions": 1, "windows": 2, "bytes": 512, "relocation_fields": 12, "call_mut": {"windows": 2, "bytes": 512}}
+$ RUSTFLAGS="-Csymbol-mangling-version=v0 -Csave-temps" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 and =6 cargo +1.95.0 build --release --locked --bins (into $TMPDIR/nc1, nc6), then rebuild.run(..., discover=True) without writing (controls; at 6 units the closures are inlined and two other FDEs match, see the try-folds packet)
+    Finished `release` profile [optimized] target(s) in 50.71s
+cu=1 objects=45
+{"functions": 0, "windows": 0, "bytes": 0, "relocation_fields": 0} []
+    Finished `release` profile [optimized] target(s) in 45.04s
+cu=6 objects=60
+{"functions": 1, "windows": 2, "bytes": 1566, "relocation_fields": 16} ['0x4fdce00', '0x4fe18f0']
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-nested-row-clone/register.py --write
+windows 2 shard ok
+
+=== 2026-12-23: probe l1map_copies_nested_row_b12.rs added; 0x52346e0 (clone_subtree) left to rust-alloc-p05 via LEFT_TO_OTHERS in rebuild.py
+$ git rev-parse HEAD
+f75cce378d6903fc77e07bcc7d3a0f8dfd268b09
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-nested-row-clone/rebuild.py --build $TMPDIR/nrc --write --discover
+{"functions": 2, "windows": 3, "bytes": 766, "relocation_fields": 18, "call_mut": {"windows": 3, "bytes": 766}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-nested-row-clone/rebuild.py   (stored bodies compared with the node again)
+{"functions": 2, "windows": 3, "bytes": 766, "relocation_fields": 18, "call_mut": {"windows": 3, "bytes": 766}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-nested-row-clone/register.py --write
+windows 3 shard ok

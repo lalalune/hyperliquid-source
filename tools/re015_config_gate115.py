@@ -194,6 +194,10 @@ def require(condition, message):
         raise EvidenceError('require condition must be exact bool')
     if type(message) is not str:
         raise EvidenceError('require message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise EvidenceError('require message must be UTF-8 text') from None
     if not condition:
         raise EvidenceError(message)
 
@@ -551,8 +555,11 @@ def field_patterns(im, rows):
 
 
 def field_match(value, patterns):
-    if type(value) is not bytes or type(patterns) not in (list, tuple):
-        raise ValueError('field_match requires exact bytes value and exact list/tuple patterns')
+    if type(value) not in (bytes, bytearray) or type(patterns) not in (list, tuple):
+        raise ValueError('field_match requires exact bytes/bytearray value and exact list/tuple patterns')
+    for expected, tag in patterns:
+        if type(expected) is not bytes or len(expected) != 26 or type(tag) is not int:
+            raise ValueError('field_match patterns must be (exact 26-byte bytes, exact int tag)')
     if len(value) != 26:
         return None  # Outside the selected length arm.
     for expected, tag in patterns:
@@ -594,8 +601,11 @@ def chain_key_patterns(im, rows):
 
 
 def chain_key_match(value, patterns):
-    if type(value) is not bytes or type(patterns) not in (list, tuple):
-        raise ValueError('chain_key_match requires exact bytes value and exact list/tuple patterns')
+    if type(value) not in (bytes, bytearray) or type(patterns) not in (list, tuple):
+        raise ValueError('chain_key_match requires exact bytes/bytearray value and exact list/tuple patterns')
+    for name, tag in patterns:
+        if type(name) is not bytes or type(tag) is not int:
+            raise ValueError('chain_key_match patterns must be (exact bytes, exact int tag)')
     for name, tag in patterns:
         if len(value) == len(name) and value == name:
             return tag

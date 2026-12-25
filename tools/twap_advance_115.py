@@ -145,6 +145,8 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
@@ -632,6 +634,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -646,6 +649,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -734,12 +738,21 @@ class Machine:
             self.stub(hook)
             return self.pop()
         elif op == "imul1":
-            left = self.regs[RAX] - (1 << 64) if self.regs[RAX] & SIGN[8] else self.regs[RAX]
-            right = self.get(row.a, 8)
-            right = right - (1 << 64) if right & SIGN[8] else right
-            product = (left * right) & ((1 << 128) - 1)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            if left & SIGN[width]:
+                left -= 1 << bits
+            if right & SIGN[width]:
+                right -= 1 << bits
+            product = left * right
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not (-(1 << (bits - 1)) <= product < (1 << (bits - 1)))
         elif op == "jmp":
             return row.target
         elif op == "calli":
@@ -771,12 +784,24 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left, right = self.get(row.b, width), row.target & MASK[width]
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
@@ -787,7 +812,21 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif count <= bits:
+                    self.cf = bool(value >> (count - 1) & 1)
+                else:
+                    self.cf = op == "sar" and bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -801,18 +840,32 @@ class Machine:
         elif op == "cdqe":
             self.regs[RAX] = (self.regs[RAX] & MASK[4]) | (MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)
         elif op == "imul2":
-            self.put(row.a, width, self.get(row.a, width) * self.get(row.b, width))
+            bits = 8 * width
+            left, right = self.get(row.a, width), self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
+            product = left * right
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
+            self.put(row.a, width, product)
         elif op == "nop":
             pass
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -918,6 +971,8 @@ def user_id(number):
 
 
 def signed32(value):
+    if type(value) is not int:
+        raise ValueError('signed32 requires exact int value')
     value &= MASK[4]
     return value - (1 << 32) if value & SIGN[4] else value
 
@@ -954,6 +1009,8 @@ def unix_millis(moment):
 
 def saturate(value):
     """f64 to u64: NaN and infinities give 0, negatives 0, values above the top u64::MAX."""
+    if type(value) is not float:
+        raise ValueError('saturate requires exact float value')
     if value != value or value in (math.inf, -math.inf) or value <= 0.0:
         return 0
     return MASK[8] if value >= 18446744073709551616.0 else int(value)
@@ -968,6 +1025,8 @@ def duration_steps(duration):
 
 
 def round_half_away(value):
+    if type(value) is not float:
+        raise ValueError('round_half_away requires exact float value')
     whole = float(math.floor(abs(value))) if abs(value) < 4503599627370496.0 else abs(value)
     if abs(value) - whole >= 0.5:
         whole += 1.0
@@ -975,11 +1034,15 @@ def round_half_away(value):
 
 
 def fused(left, right, extra):
+    if type(left) is not float or type(right) is not float or type(extra) is not float:
+        raise ValueError('fused requires exact float operands')
     exact = fractions.Fraction(left) * fractions.Fraction(right) + fractions.Fraction(extra)
     return float(exact) if exact else 0.0
 
 
 def five_figures(size):
+    if type(size) is not int or not 0 <= size <= MASK[8]:
+        raise ValueError('five_figures requires exact int u64 size')
     unit = 1
     while size >= unit * 10 ** SIG_FIGS:
         unit *= 10
@@ -996,6 +1059,8 @@ def duration_steps(duration):
 
 
 def ceil_div(left, right):
+    if type(left) is not int or type(right) is not int or not 0 <= left <= MASK[8] or not 1 <= right <= MASK[8]:
+        raise ValueError('ceil_div requires exact int u64 operands with a positive divisor')
     return (left + right - 1) // right
 
 
@@ -1078,13 +1143,41 @@ def mc_time_add(secs, nanos, dsecs, dnanos):
 
 
 def mc_date_add(date, days):
-    """Contract of the chrono date add: packed ordinal arithmetic only."""
-    return (date + (days << 4)) & MASK[4]
+    """Contract of the chrono date add 0x16290d0: the packed date `days` calendar days on.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12. The
+    callee adds to the ordinal directly while the result stays inside the year
+    (0x16290fe) and otherwise recomputes the year and ordinal. It then also writes the
+    new year's flags to bits 0..3. The dates in this packet carry no flags, so this
+    model leaves those bits alone.
+    """
+    packed = signed32(date)
+    year, ordinal = packed >> 13, (packed >> 4) & 0x1FF
+    ordinal += days
+    # 146,097 days are 400 years: drop whole cycles first, because a carry can span billions of days.
+    cycles = (ordinal - 1) // 146097
+    year, ordinal = year + 400 * cycles, ordinal - 146097 * cycles
+    while True:
+        year_days = 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
+        if ordinal > year_days:
+            ordinal -= year_days
+            year += 1
+        elif ordinal < 1:
+            year -= 1
+            ordinal += 366 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 365
+        else:
+            break
+    return pack_date(year, ordinal, packed & 0xF)
 
 
 def mc_time_sub(now, moment):
-    """now - moment as (secs, nanos) with 0 <= nanos < 1e9; the day count uses the packed ordinal."""
-    span = ((signed32(now[0]) - signed32(moment[0])) >> 4) * DAY_UNIT + (now[1] - moment[1])
+    """now - moment as (secs, nanos) with 0 <= nanos < 1e9; the day count is calendar days.
+
+    The packed date holds the year above bit 13 and the ordinal in bits 4..12, so a
+    raw packed difference counts 512 days per year instead of 365/366. Convert each
+    date with days_from_ce first, as chrono's moment difference does.
+    """
+    span = (days_from_ce(now[0]) - days_from_ce(moment[0])) * DAY_UNIT + (now[1] - moment[1])
     total = span * NANOS + (now[2] - moment[2])
     return total // NANOS, total % NANOS
 
@@ -1157,79 +1250,79 @@ def _exact_case(case, variant):
     """
     def exact_int(value, name):
         if type(value) is not int:
-            raise ValueError("%s must be an exact int, got %r" % (name, value))
+            raise ValueError("%s must be an exact int" % name)
         return value
 
     def u64(value, name):
         exact_int(value, name)
         if not 0 <= value <= MASK[8]:
-            raise ValueError("%s must fit in u64, got %r" % (name, value))
+            raise ValueError("%s must fit in u64" % name)
         return value
 
     def u32(value, name):
         exact_int(value, name)
         if not 0 <= value <= MASK[4]:
-            raise ValueError("%s must fit in u32, got %r" % (name, value))
+            raise ValueError("%s must fit in u32" % name)
         return value
 
     def moment(value, name):
         if not isinstance(value, (tuple, list)) or len(value) != 3:
-            raise ValueError("%s must be a (date, secs, nanos) triple, got %r" % (name, value))
+            raise ValueError("%s must be a (date, secs, nanos) triple" % name)
         for at, word in enumerate(value):
             u32(word, "%s[%d]" % (name, at))
 
     def ring(value, name, at_end):
         if not isinstance(value, (tuple, list)) or len(value) != 4:
-            raise ValueError("%s must be (capacity, head, length, index), got %r" % (name, value))
+            raise ValueError("%s must be (capacity, head, length, index)" % name)
         capacity, head, length, index = (exact_int(word, "%s[%d]" % (name, at)) for at, word in enumerate(value))
         if capacity < 1:
-            raise ValueError("%s capacity must be at least 1, got %r" % (name, capacity))
+            raise ValueError("%s capacity must be at least 1" % name)
         if not 0 <= head < capacity:
-            raise ValueError("%s head must be inside the capacity, got %r" % (name, head))
+            raise ValueError("%s head must be inside the capacity" % name)
         if not 0 <= length <= capacity:
-            raise ValueError("%s length must fit the capacity, got %r" % (name, length))
+            raise ValueError("%s length must fit the capacity" % name)
         top = length if at_end else length - 1
         if not 0 <= index <= top:
-            raise ValueError("%s index %r is not a position the lookup can return for length %r" % (name, index, length))
+            raise ValueError("%s index is not a position the lookup can return for its length" % name)
 
     if variant != "" and variant not in VARIANTS:
-        raise ValueError("unknown variant %r" % (variant,))
+        raise ValueError("unknown variant")
     if _field(case, "lookup") not in ("found", "user_missing", "absent2", "beyond"):
-        raise ValueError("unknown lookup %r" % (_field(case, "lookup"),))
+        raise ValueError("unknown lookup")
     u64(_field(case, "oid"), "oid")
     exact_int(_field(case, "user"), "user")
     if not isinstance(_field(case, "date_none"), bool):
-        raise ValueError("date_none must be a bool, got %r" % (_field(case, "date_none"),))
+        raise ValueError("date_none must be a bool")
     ring(_field(case, "users"), "users", _field(case, "lookup") == "user_missing")
     ring(_field(case, "orders"), "orders", _field(case, "lookup") != "found")
     if _field(case, "lookup") == "user_missing" and _field(case, "users")[2] > 0x3F and _field(case, "family") not in (PERP, SPOT):
-        raise ValueError("family must be perp or spot on the promotion path, got %r" % (_field(case, "family"),))
+        raise ValueError("family must be perp or spot on the promotion path")
     moment(_field(case, "now"), "now")
     if _field(case, "carry") is not None:
         u64(_field(case, "carry"), "carry")
     if _field(case, "behind") is not None:
         if not isinstance(_field(case, "behind"), (tuple, list)) or len(_field(case, "behind")) != 2:
-            raise ValueError("behind must be a (whole, part) pair, got %r" % (_field(case, "behind"),))
+            raise ValueError("behind must be a (whole, part) pair")
         whole, part = _field(case, "behind")
         exact_int(whole, "behind[0]")
         if not -(1 << 63) <= whole <= (1 << 63) - 1:
-            raise ValueError("behind[0] must fit in i64, got %r" % (whole,))
+            raise ValueError("behind[0] must fit in i64")
         exact_int(part, "behind[1]")
         if not 0 <= part < NANOS:
-            raise ValueError("behind[1] must be a normalised nanos part, got %r" % (part,))
+            raise ValueError("behind[1] must be a normalised nanos part")
     order = _field(case, "order")
     for name in ("asset", "total", "executed", "counter"):
         u64(_field(order, name), "order." + name)
     for name in ("side", "reduce_only", "randomize"):
         exact_int(_field(order, name), "order." + name)
         if not 0 <= _field(order, name) <= 0xFF:
-            raise ValueError("order.%s must fit in a byte, got %r" % (name, _field(order, name)))
+            raise ValueError("order.%s must fit in a byte" % name)
     if isinstance(_field(order, "duration"), bool) or not isinstance(_field(order, "duration"), (int, float)):
-        raise ValueError("order.duration must be a number, got %r" % (_field(order, "duration"),))
+        raise ValueError("order.duration must be a number")
     if _field(order, "raw_duration") is not None:
         u64(_field(order, "raw_duration"), "order.raw_duration")
     if _field(order, "owner") is not None and (not isinstance(_field(order, "owner"), (bytes, bytearray)) or len(_field(order, "owner")) != 20):
-        raise ValueError("order.owner must be the 20-byte user id or None, got %r" % (_field(order, "owner"),))
+        raise ValueError("order.owner must be the 20-byte user id or None")
     moment(_field(order, "due"), "order.due")
 
 def spec_advance(case, constants, default, variant=""):

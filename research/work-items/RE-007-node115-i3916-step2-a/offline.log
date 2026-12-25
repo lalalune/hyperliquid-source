@@ -1,0 +1,139 @@
+$ python3 -B research/work-items/RE-007-node115-i3916-step2-a/build.py
+work/i3916-step2-a/pair-k6u9xp8j
+staged Cargo.toml (root normalized) and Cargo.lock a26f64caa192289afa31d3f9a54cd9cb5b8a3aebbbf64296313e9eac55a7cd61 256100f664645d7ccd720b701bfe35a37609be5c71509e31225b7af26ab477cd
+before 5f858489e323d194a2de488a835774343e1a7c9c63ff4af89bcc816ecf66c78a cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+before cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+prune adc812f18e127411b0c321c84cfb61dff021d1c216d54fe78c5f0d6e736374ff cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+prune cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+marks f1c20110502a2ea56e5fb4ad2c021723504bdd1adc19928300209efffdbb6359 cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+marks cases 0 stdout e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+staged Cargo.toml (root normalized) and Cargo.lock a26f64caa192289afa31d3f9a54cd9cb5b8a3aebbbf64296313e9eac55a7cd61 256100f664645d7ccd720b701bfe35a37609be5c71509e31225b7af26ab477cd
+before 5f858489e323d194a2de488a835774343e1a7c9c63ff4af89bcc816ecf66c78a cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+before cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+prune adc812f18e127411b0c321c84cfb61dff021d1c216d54fe78c5f0d6e736374ff cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+prune cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+marks f1c20110502a2ea56e5fb4ad2c021723504bdd1adc19928300209efffdbb6359 cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+marks cases 0 stdout e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+$ python3 -B research/work-items/RE-007-node115-i3916-step2-a/verify.py --pair work/i3916-step2-a/pair-k6u9xp8j --write
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (GCC) 16.2.1 20260810
+Python 3.14.10 Capstone 5.0.7
+RE-007-node115-i3916-step2-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 73eb63e2fdfedda0ee6f19f0279163ceaad502af
+two builds agree before 94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f linked e349dcab102c40636908a65fd56b5bed1b8ac4628ab2c8cba2fca695cad7d286
+two builds agree prune 94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f linked bb2eb206592002bccdf7a94d619801ed752b93f3366b67a4165cc8c6055b4613
+two builds agree marks 08d6528ba1cfe52439c8a4cf7a55edd5ef118d4767656638aaab0c23c555cdee linked d3178f0a75d699b4d5cf7cb44e09a4d9f3ff4e0a286704ece69288120a391cd7
+pairs 0 retained 0
+pairs 1 retained 1
+pairs 2 retained 1
+pairs 3 retained 1
+pairs 4 retained 2
+pairs 5 retained 2
+pairs 15 retained 5
+pairs 16 retained 6
+pairs 17 retained 6
+pairs 63 retained 21
+pairs 64 retained 22
+pairs 65 retained 22
+pairs 1025 retained 342
+0x2955920 raw 1354 / 1618, fixed 1345 / 1470, placed 1445 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+0x29fbe9d predicate 18 -> 20 / 20 raw, 20 flips rejected, 16 static input pairs
+0x2951590 raw 1354 / 1618, fixed 1345 / 1470, placed 1446 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+0x29fa41d predicate 18 -> 20 / 20 raw, 20 flips rejected, 16 static input pairs
+0x2951bf0 raw 1354 / 1618, fixed 1345 / 1470, placed 1445 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+each target rejected 37 field edits, 9 instruction edits, 4 LSDA edits, 5 bounds/relocation controls, wrong bridge and other result stride
+20/24-byte specialization differences ['0x404', '0x408', '0x646', '0x64a']
+bodies.bin 93bd2dcd3591edfb2f3905c738c078f83b59ccb3fa85700cf2a2606a1a839087
+records.json 8be421738d29ca267083be86bb52d8f989f17db5a746987657afe81ef4246c55
+candidates.json 3e91109332125685a62a2bb70ca7dd0d2fcb9395bd558db53769be1b5d4397f9
+$ python3 -B research/work-items/RE-007-node115-i3916-step2-a/verify.py --pair work/i3916-step2-a/pair-k6u9xp8j
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (GCC) 16.2.1 20260810
+Python 3.14.10 Capstone 5.0.7
+RE-007-node115-i3916-step2-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 73eb63e2fdfedda0ee6f19f0279163ceaad502af
+two builds agree before 94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f linked e349dcab102c40636908a65fd56b5bed1b8ac4628ab2c8cba2fca695cad7d286
+two builds agree prune 94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f linked bb2eb206592002bccdf7a94d619801ed752b93f3366b67a4165cc8c6055b4613
+two builds agree marks 08d6528ba1cfe52439c8a4cf7a55edd5ef118d4767656638aaab0c23c555cdee linked d3178f0a75d699b4d5cf7cb44e09a4d9f3ff4e0a286704ece69288120a391cd7
+pairs 0 retained 0
+pairs 1 retained 1
+pairs 2 retained 1
+pairs 3 retained 1
+pairs 4 retained 2
+pairs 5 retained 2
+pairs 15 retained 5
+pairs 16 retained 6
+pairs 17 retained 6
+pairs 63 retained 21
+pairs 64 retained 22
+pairs 65 retained 22
+pairs 1025 retained 342
+0x2955920 raw 1354 / 1618, fixed 1345 / 1470, placed 1445 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+0x29fbe9d predicate 18 -> 20 / 20 raw, 20 flips rejected, 16 static input pairs
+0x2951590 raw 1354 / 1618, fixed 1345 / 1470, placed 1446 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+0x29fa41d predicate 18 -> 20 / 20 raw, 20 flips rejected, 16 static input pairs
+0x2951bf0 raw 1354 / 1618, fixed 1345 / 1470, placed 1445 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+each target rejected 37 field edits, 9 instruction edits, 4 LSDA edits, 5 bounds/relocation controls, wrong bridge and other result stride
+20/24-byte specialization differences ['0x404', '0x408', '0x646', '0x64a']
+bodies.bin 93bd2dcd3591edfb2f3905c738c078f83b59ccb3fa85700cf2a2606a1a839087
+records.json 8be421738d29ca267083be86bb52d8f989f17db5a746987657afe81ef4246c55
+candidates.json 3e91109332125685a62a2bb70ca7dd0d2fcb9395bd558db53769be1b5d4397f9
+
+$ python3 -B research/work-items/RE-007-node115-i3916-step2-a/verify.py   (2026-12-23 re-run on another checkout; records.json now compared without the checkout-dependent linked_* and symbol fields)
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 Capstone 5.0.7
+staged Cargo.toml (root normalized) and Cargo.lock a26f64caa192289afa31d3f9a54cd9cb5b8a3aebbbf64296313e9eac55a7cd61 256100f664645d7ccd720b701bfe35a37609be5c71509e31225b7af26ab477cd
+before 5f858489e323d194a2de488a835774343e1a7c9c63ff4af89bcc816ecf66c78a cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+before cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+prune adc812f18e127411b0c321c84cfb61dff021d1c216d54fe78c5f0d6e736374ff cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+prune cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+marks f1c20110502a2ea56e5fb4ad2c021723504bdd1adc19928300209efffdbb6359 cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+marks cases 0 stdout e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+staged Cargo.toml (root normalized) and Cargo.lock a26f64caa192289afa31d3f9a54cd9cb5b8a3aebbbf64296313e9eac55a7cd61 256100f664645d7ccd720b701bfe35a37609be5c71509e31225b7af26ab477cd
+before 5f858489e323d194a2de488a835774343e1a7c9c63ff4af89bcc816ecf66c78a cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+before cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+prune adc812f18e127411b0c321c84cfb61dff021d1c216d54fe78c5f0d6e736374ff cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+prune cases 13 stdout 066e73541f3737b4495b1e8fe6514fe8e5bcb0e34f8a16555cc66465b04c4d7b
+marks f1c20110502a2ea56e5fb4ad2c021723504bdd1adc19928300209efffdbb6359 cargo +1.95.0 rustc -j1 --offline --locked --release --manifest-path Cargo.toml --bin recon -- -Csave-temps -Ccodegen-units=4
+build OK ['warning: creating a mutable reference to mutable static', 'warning: creating a shared reference to mutable static', 'warning: unexpected `cfg` condition value: `mipsel`', 'warning: unexpected `cfg` condition value: `powerpc64le`']
+marks cases 0 stdout e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+RE-007-node115-i3916-step2-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 73eb63e2fdfedda0ee6f19f0279163ceaad502af
+two builds agree before 94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f linked bd42ba357d0df8e1e6e3035f03f61fce4d2ecf38306aac7a0fb650ddd23a0510
+two builds agree prune 94c82a5037c5ac9bc4c4bade3c08a5235ef65acac0b766d1d2e75ecf58054f8f linked a8f6d1e5f7d78d9a354bc2d6c8db42a30cfc7fe00b270b40378450084dd49da2
+two builds agree marks 08d6528ba1cfe52439c8a4cf7a55edd5ef118d4767656638aaab0c23c555cdee linked c84895ec97929290cdfc05f0b1177bd01bd7b7cb1d709e8e749b508fc9b47f84
+pairs 0 retained 0
+pairs 1 retained 1
+pairs 2 retained 1
+pairs 3 retained 1
+pairs 4 retained 2
+pairs 5 retained 2
+pairs 15 retained 5
+pairs 16 retained 6
+pairs 17 retained 6
+pairs 63 retained 21
+pairs 64 retained 22
+pairs 65 retained 22
+pairs 1025 retained 342
+0x2955920 raw 1354 / 1618, fixed 1345 / 1470, placed 1445 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+0x29fbe9d predicate 18 -> 20 / 20 raw, 20 flips rejected, 16 static input pairs
+0x2951590 raw 1354 / 1618, fixed 1345 / 1470, placed 1446 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+0x29fa41d predicate 18 -> 20 / 20 raw, 20 flips rejected, 16 static input pairs
+0x2951bf0 raw 1354 / 1618, fixed 1345 / 1470, placed 1445 / 1618, CFG 56 branches, 30 calls, 19 LSDA rows, 37 fields
+each target rejected 37 field edits, 9 instruction edits, 4 LSDA edits, 5 bounds/relocation controls, wrong bridge and other result stride
+20/24-byte specialization differences ['0x404', '0x408', '0x646', '0x64a']
+bodies.bin 93bd2dcd3591edfb2f3905c738c078f83b59ccb3fa85700cf2a2606a1a839087
+records.json 610fcbb6e2263b397109b043d552cc0aa7d51768ec22b1504b5bc32f257674de
+candidates.json 6fcb91d9f5dccfae7afb98f6d98a5a169f4323c8b47f3888b0dccfdf0292abd3

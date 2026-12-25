@@ -44,7 +44,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 448)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 449)
         bound = {}
         for name in (
             'json-content-link',
@@ -175,8 +175,18 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             self.assertNotIn(uid, bound)
             bound[uid] = digest
             offset += length
+        # The vaults validator calls alloc::str::to_lowercase. The second
+        # allocation helper in the same build belongs to the storage census.
+        vaults = PACKET.parent / 'RE-010-node115-vaults-code-pair'
+        lowercase, = [r for r in json.loads((vaults / 'records.json').read_bytes())['records']
+                      if r['id'] == 'node115-thinlto-141cc40']
+        self.assertEqual((lowercase['source_offset'], lowercase['end'] - lowercase['start']), (0, 3233))
+        digest = hashlib.sha256((vaults / 'placed.bin').read_bytes()[:3233]).hexdigest()
+        self.assertEqual(digest, lowercase['source_body_sha256'])
+        self.assertNotIn(lowercase['id'], bound)
+        bound[lowercase['id']] = digest
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 437)
+        self.assertEqual(len(placed), 438)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

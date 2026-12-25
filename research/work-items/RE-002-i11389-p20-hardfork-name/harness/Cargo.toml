@@ -1,0 +1,19 @@
+[package]
+name = "hfn"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-hardforks = "=0.4.12"
+dyn-clone = "=1.0.20"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 4
+
+[workspace]

@@ -1,0 +1,26 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ for n in 1 2 4 8 32: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$n cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-001-node115-l1map-rmp-visitors-evm/harness, CARGO_TARGET_DIR outside the packet, RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0"); then a masked byte scan (relocation fields masked) of every visit_seq of the build against 0x5998880 (737 B) and 0x59986c0 (443 B); best two per build (scratch scanner, output copied from that run; no line = no same-size candidate)
+cgu 1
+0x5998880 737 diff 613 raw 61 alt_evm_decode_bin-fda97e4e1df1a0c2.alt_ _RINvXNvXsh_NtNtCsh35rrZJdG9J_10serde_core2de5implsINtNtCslNYArtu3iFV_5alloc3vec3VecpENtBb_11Deserialize11dese
+cgu 2
+cgu 4
+0x5998880 737 diff 0 raw 703 alt_evm_decode_bin-31b9f4a83a9ea1af.alt_ _RINvXNvXs5_NtCshbEmZZ7PU2e_14alt_evm_decode5stateINtB9_5L1MapppENtNtCsfATCkqYjG3R_10serde_core2de11Deserializ
+cgu 8
+0x5998880 737 diff 42 raw 661 alt_evm_decode_bin-b54458ebac920baa.alt_ _RINvXNvXs5_NtCsf1ynKSTTOuv_14alt_evm_decode5stateINtB9_5L1MapppENtNtCshAIcwXg8Ejt_10serde_core2de11Deserializ
+0x59986c0 443 diff 403 raw 17 alt_evm_decode_bin-b54458ebac920baa.alt_ _RINvXNvXs2Y_NtNtCshAIcwXg8Ejt_10serde_core2de5implsTppENtBc_11Deserialize11deserializeINtB3_12TupleVisitorNtN
+cgu 32
+0x5998880 737 diff 42 raw 661 alt_evm_decode_bin-b1bd112490be3416.alt_ _RINvXNvXs5_NtCs8sDsiYBZ14x_14alt_evm_decode5stateINtB9_5L1MapppENtNtCshjHTS3tFDjp_10serde_core2de11Deserializ
+0x59986c0 443 diff 403 raw 17 alt_evm_decode_bin-b1bd112490be3416.alt_ _RINvXNvXs2Y_NtNtCshjHTS3tFDjp_10serde_core2de5implsTppENtBc_11Deserialize11deserializeINtB3_12TupleVisitorNtN
+$ default build (16 units) of the same harness, same scan (output copied from that run)
+0x5998880 737 diff 42 raw 661 (rbx/r13 swapped in the row loop)
+$ python3 research/work-items/RE-001-i3912-l1map-rmp-evm-cgu4/visitors.py --write $CARGO_TARGET_DIR/release/deps   (4-unit build; run before registration; output copied from that run)
+2 windows 1839 bytes 1741 raw-equal 2 bodies 1 with all callee sizes equal {'registered': 71, 'operand': 0, 'no duplicate-key text': 0}
+$ python3 research/work-items/RE-001-i3912-l1map-rmp-evm-cgu4/visitors.py --register   (output copied from that run)
+registered 2 in research/byte-windows/foundation-l1map-rmp-visitors-evm-cgu4.json
+$ python3 research/work-items/RE-001-i3912-l1map-rmp-evm-cgu4/visitors.py --verify --rebuild $CARGO_TARGET_DIR/release/deps   (4-unit build)
+rebuild reproduces 2 windows; 9968 compiled functions
+2 windows 1839 bytes 1741 raw-equal 2 bodies 1 with all callee sizes equal {'registered': 71, 'operand': 0, 'no duplicate-key text': 0}
+$ windows (start, length, raw-equal, callee sizes equal/other/unknown, symbol)
+0x59807c0 1102 1038 [2, 5, 2] <<alt_evm_decode::state::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_evm_decode::state::UserUsd, alt_evm_decode::state::ValueState<alt_evm_decode::state::Validator, alt_evm_decode::state::CValidator, ()>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAcce
+0x5998880 737 703 [2, 0, 1] <<alt_evm_decode::state::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_evm_primitives::Uint<256: usize, 4: usize>, alt_evm_primitives::FixedBytes<32: usize>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_se

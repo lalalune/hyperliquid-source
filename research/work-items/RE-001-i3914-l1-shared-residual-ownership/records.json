@@ -2,16 +2,28 @@
  "schema_version": 1,
  "issue": 3914,
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "anchors": 248,
- "functions": 153,
+ "anchors": 373,
+ "functions": 243,
  "verdicts": {
   "abci": {
-   "functions": 1,
-   "bytes": 2239
+   "functions": 5,
+   "bytes": 4175
+  },
+  "abci/callers-owned": {
+   "functions": 4,
+   "bytes": 1936
   },
   "abci/own-location": {
    "functions": 1,
    "bytes": 2239
+  },
+  "action-wire": {
+   "functions": 11,
+   "bytes": 13246
+  },
+  "action-wire/callers-owned": {
+   "functions": 11,
+   "bytes": 13246
   },
   "assets": {
    "functions": 12,
@@ -26,12 +38,16 @@
    "bytes": 5949
   },
   "dependency": {
-   "functions": 25,
-   "bytes": 25557
+   "functions": 26,
+   "bytes": 26373
   },
   "dependency/library-callees": {
    "functions": 3,
    "bytes": 1323
+  },
+  "dependency/library-generic": {
+   "functions": 1,
+   "bytes": 816
   },
   "dependency/library-location": {
    "functions": 21,
@@ -50,8 +66,20 @@
    "bytes": 48
   },
   "exchange": {
-   "functions": 4,
-   "bytes": 82986
+   "functions": 9,
+   "bytes": 86441
+  },
+  "exchange/callee-location": {
+   "functions": 1,
+   "bytes": 1653
+  },
+  "exchange/callers-owned": {
+   "functions": 2,
+   "bytes": 888
+  },
+  "exchange/field-names": {
+   "functions": 2,
+   "bytes": 914
   },
   "exchange/inlined-callees": {
    "functions": 1,
@@ -61,61 +89,105 @@
    "functions": 3,
    "bytes": 36217
   },
+  "fees": {
+   "functions": 1,
+   "bytes": 221
+  },
+  "fees/named-string": {
+   "functions": 1,
+   "bytes": 221
+  },
   "foundation": {
+   "functions": 4,
+   "bytes": 1932
+  },
+  "foundation/library-generic": {
    "functions": 2,
-   "bytes": 1411
+   "bytes": 521
   },
   "foundation/own-location": {
    "functions": 2,
    "bytes": 1411
   },
   "l1-shared": {
-   "functions": 54,
-   "bytes": 115937
+   "functions": 116,
+   "bytes": 151263
+  },
+  "l1-shared/callers-owned": {
+   "functions": 5,
+   "bytes": 4124
+  },
+  "l1-shared/field-chain": {
+   "functions": 11,
+   "bytes": 6509
   },
   "l1-shared/field-names": {
-   "functions": 1,
-   "bytes": 524
+   "functions": 7,
+   "bytes": 5264
   },
   "l1-shared/file-bracket": {
-   "functions": 15,
-   "bytes": 18952
+   "functions": 1,
+   "bytes": 999
   },
   "l1-shared/named-string": {
-   "functions": 2,
-   "bytes": 12042
+   "functions": 7,
+   "bytes": 13516
   },
   "l1-shared/own-location": {
    "functions": 10,
    "bytes": 38828
   },
   "l1-shared/prior-packet": {
-   "functions": 10,
-   "bytes": 10108
+   "functions": 24,
+   "bytes": 28061
+  },
+  "l1-shared/private-callee": {
+   "functions": 3,
+   "bytes": 1568
   },
   "l1-shared/same-code-copy": {
-   "functions": 5,
-   "bytes": 13397
+   "functions": 6,
+   "bytes": 14067
   },
   "l1-shared/sole-caller-in-file": {
    "functions": 1,
    "bytes": 212
   },
+  "l1-shared/sole-caller-owned": {
+   "functions": 29,
+   "bytes": 14237
+  },
+  "l1-shared/static-reader": {
+   "functions": 3,
+   "bytes": 2904
+  },
   "l1-shared/tracker-run": {
-   "functions": 9,
-   "bytes": 21696
+   "functions": 8,
+   "bytes": 20796
   },
   "l1-shared/value-constants": {
    "functions": 1,
    "bytes": 178
   },
   "node-runtime": {
-   "functions": 1,
-   "bytes": 1045
+   "functions": 8,
+   "bytes": 2797
+  },
+  "node-runtime/callers-owned": {
+   "functions": 3,
+   "bytes": 574
   },
   "node-runtime/named-string": {
+   "functions": 5,
+   "bytes": 2223
+  },
+  "orderbook": {
    "functions": 1,
-   "bytes": 1045
+   "bytes": 253
+  },
+  "orderbook/named-string": {
+   "functions": 1,
+   "bytes": 253
   },
   "risk": {
    "functions": 1,
@@ -134,24 +206,24 @@
    "bytes": 1871
   },
   "unresolved": {
-   "functions": 46,
-   "bytes": 84059
+   "functions": 42,
+   "bytes": 81351
   },
   "unresolved/caller-only": {
    "functions": 1,
    "bytes": 572
   },
   "unresolved/field-names": {
-   "functions": 5,
-   "bytes": 3545
+   "functions": 3,
+   "bytes": 2631
   },
   "unresolved/inlined-location": {
    "functions": 8,
    "bytes": 51060
   },
   "unresolved/none": {
-   "functions": 32,
-   "bytes": 28882
+   "functions": 30,
+   "bytes": 27088
   }
  },
  "file_bracket_holdout": [

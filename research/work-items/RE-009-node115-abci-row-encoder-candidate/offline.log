@@ -1,0 +1,62 @@
+$ python3 verify.py --rebuild --self-test --listing
+rebuild: 1 bodies identical
+control rejected: flipped body byte: differing bytes changed at 0x3be5030
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x3be5040
+control rejected: dropped relocation: differing bytes changed at 0x3be5030
+control rejected: wrong callee size: callee at 0x3be5159
+control rejected: wrong callee: destination at 0x3be5159
+control rejected: duplicate window: duplicate window
+listing 0x3be5030: 167 differing bytes
+  +0x5f  node115: mov rbp, qword ptr [r14 + 0x10]          build: movzx eax, byte ptr [r14 + 0x36]
+  +0x63  node115: movzx eax, byte ptr [r14 + 0x36]         build: no instruction boundary here
+  +0x68  node115: mov byte ptr [rsp + 4], al               build: movzx eax, byte ptr [r14 + 0x24]
+  +0x6c  node115: movzx eax, byte ptr [r14 + 0x24]         build: no instruction boundary here
+  +0x71  node115: mov byte ptr [rsp + 7], al               build: mov r13d, dword ptr [r14 + 0x20]
+  +0x75  node115: mov r13d, dword ptr [r14 + 0x20]         build: mov rbp, qword ptr [r14 + 0x10]
+  +0x1a8  node115: je 0x1d2                                 build: je 0x1d6
+  +0x1b6  node115: jbe 0x225                                build: jbe 0x249
+  +0x1b8  node115: mov rcx, qword ptr [rsp + 0x20]          build: no instruction boundary here
+  +0x1bd  node115: bswap rcx                                build: no instruction boundary here
+  +0x1c0  node115: mov rax, qword ptr [rsp + 0x10]          build: no instruction boundary here
+  +0x1c5  node115: mov qword ptr [rax + rsi], rcx           build: no instruction boundary here
+  +0x1c9  node115: add rsi, 8                               build: mov qword ptr [rax + rsi], rcx
+  +0x1cd  node115: mov qword ptr [rsp + 0x18], rsi          build: add rsi, 8
+  +0x1d2  node115: test bpl, 1                              build: no instruction boundary here
+  +0x1d6  node115: je 0x200                                 build: test bpl, bpl
+  +0x1d8  node115: mov rax, qword ptr [rsp + 8]             build: no instruction boundary here
+  +0x1dd  node115: sub rax, rsi                             build: no instruction boundary here
+  +0x1e0  node115: cmp rax, 0xf                             build: sub rax, rsi
+  +0x1e4  node115: jbe 0x249                                build: no instruction boundary here
+  +0x1e6  node115: add r14, 0x25                            build: no instruction boundary here
+  +0x1ea  node115: mov rax, qword ptr [rsp + 0x10]          build: no instruction boundary here
+  +0x1ef  node115: movups xmm0, xmmword ptr [r14]           build: no instruction boundary here
+  +0x1f3  node115: movups xmmword ptr [rax + rsi], xmm0     build: no instruction boundary here
+  +0x1f7  node115: add rsi, 0x10                            build: no instruction boundary here
+  +0x1fb  node115: mov qword ptr [rsp + 0x18], rsi          build: no instruction boundary here
+  +0x200  node115: mov rcx, qword ptr [rsp + 0x18]          build: no instruction boundary here
+  +0x205  node115: mov rax, qword ptr [rsp + 0x28]          build: no instruction boundary here
+  +0x20a  node115: mov qword ptr [rax + 0x10], rcx          build: no instruction boundary here
+  +0x20e  node115: movups xmm0, xmmword ptr [rsp + 8]       build: no instruction boundary here
+  +0x213  node115: movups xmmword ptr [rax], xmm0           build: no instruction boundary here
+  +0x216  node115: add rsp, 0x78                            build: movups xmmword ptr [rax], xmm0
+  +0x21a  node115: pop rbx                                  build: no instruction boundary here
+  +0x21b  node115: pop r12                                  build: no instruction boundary here
+  +0x21d  node115: pop r13                                  build: pop rbx
+  +0x21f  node115: pop r14                                  build: no instruction boundary here
+  +0x221  node115: pop r15                                  build: no instruction boundary here
+  +0x223  node115: pop rbp                                  build: no instruction boundary here
+  +0x224  node115: ret                                      build: pop r15
+  +0x225  node115: lea rdi, [rsp + 8]                       build: no instruction boundary here
+  +0x22a  node115: mov edx, 8                               build: no instruction boundary here
+  +0x22f  node115: mov ecx, 1                               build: no instruction boundary here
+  +0x234  node115: mov r8d, 1                               build: no instruction boundary here
+  +0x23a  node115: call 0x7d88e0                            build: no instruction boundary here
+  +0x23f  node115: mov rsi, qword ptr [rsp + 0x18]          build: no instruction boundary here
+  +0x244  node115: jmp 0x1b8                                build: no instruction boundary here
+  +0x24e  node115: mov edx, 0x10                            build: mov edx, 8
+  +0x268  node115: jmp 0x1e6                                build: jmp 0x1bc
+action-wire: 1 windows, 776 bytes, 544 raw-equal, 167 bytes differ outside relocation fields (same extent, not byte-identical)
+calls: 3, of which 3 reach a callee this build also reproduces
+callees not reproduced here: 
+relocation fields on reordered bytes (not masked, counted as differing): 1 0x3be526e

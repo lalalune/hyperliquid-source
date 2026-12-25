@@ -1,6 +1,7 @@
 //! Method-specific continuation after the separately credited JsonRpcResult
 //! decoder. This module does not parse arbitrary JSON or operate a transport.
 pub mod collect;
+pub mod expected;
 pub mod member;
 pub mod select;
 pub mod value;

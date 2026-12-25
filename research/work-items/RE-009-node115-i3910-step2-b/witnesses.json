@@ -1,0 +1,462 @@
+{
+  "0x141e264": {
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "end": 21095033,
+    "evidence": "research/work-items/RE-001-node115-reserve-growth/comparison.json",
+    "id": "node115-std-141e264",
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "start": 21095012,
+    "target_body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+  },
+  "0x141e3a0": {
+    "component": "foundation",
+    "dependency": "rust-alloc",
+    "end": 21095736,
+    "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+    "id": "node115-thinlto-141e3a0",
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "start": 21095328,
+    "target_body_sha256": "aa4d4d0611c533e38c65e1577c0426b5163846c01225556743d4d4345cadd1fe"
+  },
+  "0x1680cab": {
+    "component": "foundation",
+    "dependency": "rust-core",
+    "end": 23596223,
+    "evidence": "research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json",
+    "id": "node115-std-1680cab",
+    "shard": "research/byte-windows/dep-rust-core-01.json",
+    "start": 23596203,
+    "target_body_sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"
+  },
+  "0x1681e60": {
+    "component": "foundation",
+    "dependency": "rust-core",
+    "end": 23600761,
+    "evidence": "research/work-items/RE-002-node115-std-float-link/linked-comparison.json",
+    "id": "node115-float-core-1681e60",
+    "shard": "research/byte-windows/dep-rust-core-01.json",
+    "start": 23600736,
+    "target_body_sha256": "8a90c5d6381cb31e7c35b642e9e12852181f751e0fd95c46b000930b27619260"
+  },
+  "0x1681e80": {
+    "component": "foundation",
+    "dependency": "rust-core",
+    "end": 23600793,
+    "evidence": "research/work-items/RE-002-node115-std-panic-alias-link/linked-comparison.json",
+    "id": "node115-std-1681e80",
+    "shard": "research/byte-windows/dep-rust-core-01.json",
+    "start": 23600768,
+    "target_body_sha256": "d3e235b445fb7b5451049676754231f05ace1fdf255e55a113b4c4405e556a39"
+  },
+  "0x1697b60": {
+    "component": "storage",
+    "dependency": "rust-alloc",
+    "end": 23690489,
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "id": "node115-sysroot-storage-native-1697b60",
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "start": 23690080,
+    "target_body_sha256": "e66541c0331f4cc6c0c9b607c6d1b704cc9dc2e23c6d3b19dc3de837915e36f2"
+  },
+  "0x230e6e0": {
+    "component": "foundation",
+    "dependency": "rust-core",
+    "end": 36759819,
+    "evidence": "research/work-items/RE-011-evm-archive-row-drop-230e6e0/census.json",
+    "id": "node115-evm-archive-row-drop-230e6e0",
+    "shard": "research/byte-windows/dep-rust-core-02.json",
+    "start": 36759264,
+    "target_body_sha256": "413516f7b76d92a36c9d891187ffa5e82ad2a60223611e6b903f8144db9133ad"
+  },
+  "0x24a7c50": {
+    "component": "abci",
+    "dependency": "rust-core",
+    "end": 38435939,
+    "evidence": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-compiled.json",
+    "id": "node115-abci-display-str-24a7c50",
+    "shard": "research/byte-windows/dep-rust-core-01.json",
+    "start": 38435920,
+    "target_body_sha256": "ee39af4608c746751f5c379dad7fe14ba0ddd0194b4c35c6ca5cbe0ab76502f0"
+  },
+  "0x29b0880": {
+    "component": "storage",
+    "end": 43714915,
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "id": "node115-fp-storage-archive-join-error-29b0880",
+    "prior_candidate": {
+      "boundary_basis": "Complete ELF FDE, point and range archive calls, live Rust FUNC and verified operands",
+      "component": "storage",
+      "end": 43714915,
+      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "id": "node115-fp-storage-archive-join-error-29b0880",
+      "label": "Archive blocking worker join diagnostic (0x29b0880)",
+      "prior_candidate": {
+        "boundary_basis": "Complete ELF FDE, point and range archive calls, live Rust FUNC and verified operands",
+        "component": "storage",
+        "end": 43714915,
+        "evidence": "research/work-items/RE-009-node115-archive-join-error/records.json",
+        "id": "node115-fp-storage-archive-join-error-29b0880",
+        "label": "Archive blocking worker join diagnostic (0x29b0880)",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-archive-join-error/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "d88cf7a7b39b5cf3fe326b3ac73955b5fefad9b63c6e422d7bee6ca247ca480c",
+          "encoding": "hex",
+          "offset": 0,
+          "path": "research/work-items/RE-009-node115-archive-join-error/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43714688,
+        "target": "node115",
+        "target_body_sha256": "be7da734d3d4ec8b551b8c30cda8cec4ec4a4bede4157a518598b1dba2a7e10f"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          76,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "f1c9ed48ca410d950d1986838362da42bbbe52ebc6afeafd7f114611a5f6a5e2",
+        "encoding": "binary",
+        "length": 227,
+        "offset": 35040,
+        "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 43714688,
+      "target": "node115",
+      "target_body_sha256": "be7da734d3d4ec8b551b8c30cda8cec4ec4a4bede4157a518598b1dba2a7e10f"
+    },
+    "shard": "research/byte-windows.json",
+    "start": 43714688,
+    "target_body_sha256": "be7da734d3d4ec8b551b8c30cda8cec4ec4a4bede4157a518598b1dba2a7e10f"
+  },
+  "0x29e25b0": {
+    "component": "foundation",
+    "dependency": "rust-core",
+    "end": 43918903,
+    "evidence": "research/work-items/RE-002-node115-wave20-alloc-panic-link/linked-comparison.json",
+    "id": "node115-w20-unattributed-a-29e25b0",
+    "shard": "research/byte-windows/dep-rust-core-02.json",
+    "start": 43918768,
+    "target_body_sha256": "0df886312bff429a9a179a443fc9b3b6d8c41a577cab55c410fcbca66858268d"
+  },
+  "0x29e7380": {
+    "component": "storage",
+    "dependency": "rust-core",
+    "end": 43938923,
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "id": "node115-rust-core-storage-archive-joins-29e7380",
+    "prior_candidate": {
+      "boundary_basis": "Complete ELF FDE, archive reader poll, error and cleanup calls, live Rust FUNC and verified operands",
+      "component": "storage",
+      "dependency": "rust-core",
+      "end": 43938923,
+      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "id": "node115-rust-core-storage-archive-joins-29e7380",
+      "label": "Drop range future (0x29e7380)",
+      "prior_candidate": {
+        "boundary_basis": "Complete ELF FDE, archive reader poll, error and cleanup calls, live Rust FUNC and verified operands",
+        "component": "storage",
+        "dependency": "rust-core",
+        "end": 43938923,
+        "evidence": "research/work-items/RE-009-node115-archive-joins/records.json",
+        "id": "node115-rust-core-storage-archive-joins-29e7380",
+        "label": "Drop range future (0x29e7380)",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-archive-joins/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "00a91f57ddcb6e2c29d50c1bb3108aac5aeebde51af4084d25133fdc226c9cf8",
+          "encoding": "hex",
+          "offset": 1202,
+          "path": "research/work-items/RE-009-node115-archive-joins/rebuilt.hex"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "start": 43938688,
+        "target": "node115",
+        "target_body_sha256": "8b1cd9ab22d6f5795e819052742554fd307dd3f5e282bd7f4ac122d14a701de2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          78,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "804db3978a8382d8e3c4731e5d9547682150698549790bee5f69d2facf14e58e",
+        "encoding": "binary",
+        "length": 235,
+        "offset": 35502,
+        "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "start": 43938688,
+      "target": "node115",
+      "target_body_sha256": "8b1cd9ab22d6f5795e819052742554fd307dd3f5e282bd7f4ac122d14a701de2"
+    },
+    "shard": "research/byte-windows.json",
+    "start": 43938688,
+    "target_body_sha256": "8b1cd9ab22d6f5795e819052742554fd307dd3f5e282bd7f4ac122d14a701de2"
+  },
+  "0x29ec150": {
+    "component": "storage",
+    "dependency": "rust-core",
+    "end": 43958703,
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "id": "node115-rust-core-storage-archive-joins-29ec150",
+    "prior_candidate": {
+      "boundary_basis": "Complete ELF FDE, archive reader poll, error and cleanup calls, live Rust FUNC and verified operands",
+      "component": "storage",
+      "dependency": "rust-core",
+      "end": 43958703,
+      "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+      "id": "node115-rust-core-storage-archive-joins-29ec150",
+      "label": "Drop range join future (0x29ec150)",
+      "prior_candidate": {
+        "boundary_basis": "Complete ELF FDE, archive reader poll, error and cleanup calls, live Rust FUNC and verified operands",
+        "component": "storage",
+        "dependency": "rust-core",
+        "end": 43958703,
+        "evidence": "research/work-items/RE-009-node115-archive-joins/records.json",
+        "id": "node115-rust-core-storage-archive-joins-29ec150",
+        "label": "Drop range join future (0x29ec150)",
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-archive-joins/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "166be7f10f45dc46c4694849bd26daebebb1eb791c06af3f9f4d2d59bdcdf12b",
+          "encoding": "hex",
+          "offset": 1532,
+          "path": "research/work-items/RE-009-node115-archive-joins/rebuilt.hex"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "start": 43958608,
+        "target": "node115",
+        "target_body_sha256": "d78f7ffa0d100f43eed16860cdcc10700ab9c1cffc0c3d785c6ff3640c167e0d"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          79,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "4db54e31f70c985a1ea725b013d74e04576ea6e08cec5bd04332d6f51340cdeb",
+        "encoding": "binary",
+        "length": 95,
+        "offset": 35737,
+        "path": "research/work-items/RE-009-i3910-storage-relocations-wave4/placed.bin"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "start": 43958608,
+      "target": "node115",
+      "target_body_sha256": "d78f7ffa0d100f43eed16860cdcc10700ab9c1cffc0c3d785c6ff3640c167e0d"
+    },
+    "shard": "research/byte-windows.json",
+    "start": 43958608,
+    "target_body_sha256": "d78f7ffa0d100f43eed16860cdcc10700ab9c1cffc0c3d785c6ff3640c167e0d"
+  },
+  "0x29f5570": {
+    "component": "storage",
+    "dependency": "rust-core",
+    "end": 43996578,
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave3/comparison.json",
+    "id": "node115-fde-deptwin-29f5570",
+    "shard": "research/byte-windows/fde-twins-dependency.json",
+    "start": 43996528,
+    "target_body_sha256": "83e930ba46bdd01cce429e493d48c8825624e630844f95163ffe25b31cf5dac6"
+  },
+  "0x2a02000": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "end": 44048494,
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "id": "node115-fde-twin-2a02000",
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "start": 44048384,
+    "target_body_sha256": "3900cf0bbafdd0e267b20224262c2c01240b625f2b77358fc193d675c842f977"
+  },
+  "0x2a02070": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "end": 44048547,
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "id": "node115-fde-twin-2a02070",
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "start": 44048496,
+    "target_body_sha256": "475046810b3bd634faafa46443961defcb2288e4ba9c5271f47fb37f95a340a3"
+  },
+  "0x2a02770": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "end": 44050346,
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "id": "node115-fde-twin-2a02770",
+    "prior_candidate": {
+      "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "end": 44050346,
+      "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "id": "node115-fde-twin-2a02770",
+      "label": "foundation format_err (0x150d950) [FDE twin of 0x150d950; relocation destinations unverified]",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+        "pointer": [
+          "records",
+          708,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "1f85b45c2c1452beac4720b2eefaccee3307db6bc9a8dcbaf4b4b64d4e2f4c2f",
+        "encoding": "hex",
+        "offset": 115,
+        "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex"
+      },
+      "source_kind": "published-crate rebuild (reused for an FDE twin)",
+      "start": 44050288,
+      "target": "node115",
+      "target_body_sha256": "5da2b0ba1dc49ffd2455c4cd0dad2813e2d1922b422a52024b66c5482db8bed4"
+    },
+    "shard": "research/byte-windows/fde-twins-foundation.json",
+    "start": 44050288,
+    "target_body_sha256": "5da2b0ba1dc49ffd2455c4cd0dad2813e2d1922b422a52024b66c5482db8bed4"
+  },
+  "0x2a0acc0": {
+    "component": "evm-rpc",
+    "end": 44086055,
+    "evidence": "research/work-items/RE-011-i3922-store-range/records.json",
+    "id": "node115-fp-i3922-store-range-2a0acc0",
+    "prior_candidate": {
+      "boundary_basis": "Node #115 .eh_frame FDE 0x2a0acc0..0x2a0b327, feeHistory and getLogs callers, rustc 1.95.0 ThinLTO, three state tables, four Locations, format literals and LSDA",
+      "component": "evm-rpc",
+      "end": 44086055,
+      "evidence": "research/work-items/RE-011-i3922-store-range/records.json",
+      "id": "node115-fp-i3922-store-range-2a0acc0",
+      "label": "evm-rpc evm_store.rs:465 complete archive range poll (0x2a0acc0)",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-store-range/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "e7c4c5677447fb1e084cc1eb092cc81019c546339c2839369d7c7cca4210929d",
+        "encoding": "binary",
+        "length": 1639,
+        "offset": 0,
+        "path": "research/work-items/RE-011-i3922-store-range/bodies.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 44084416,
+      "target": "node115",
+      "target_body_sha256": "cf4165f77522c92ea1b418021113f4cfcb9b6697aff707d13e71df268bd00b51"
+    },
+    "shard": "research/byte-windows/fp-evm-rpc.json",
+    "start": 44084416,
+    "target_body_sha256": "cf4165f77522c92ea1b418021113f4cfcb9b6697aff707d13e71df268bd00b51"
+  },
+  "0x2a0b330": {
+    "component": "evm-rpc",
+    "end": 44087657,
+    "evidence": "research/work-items/RE-011-i3922-store-projections/records.json",
+    "id": "node115-fp-i3922-store-block-view-2a0b330",
+    "shard": "research/byte-windows/fp-evm-rpc.json",
+    "start": 44086064,
+    "target_body_sha256": "d4dd81f2189fa0a26a728fbc4819ffc1c9670d7426be9733c1d13a0a934fcb14"
+  },
+  "0x2a191e0": {
+    "component": "storage",
+    "end": 44144039,
+    "evidence": "research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json",
+    "id": "node115-fp-storage-archive-joins-2a191e0",
+    "shard": "research/byte-windows.json",
+    "start": 44143072,
+    "target_body_sha256": "def706aa2a29318d8e362a9a33e05376febc3294fe2b134608ddab8840f3f9bc"
+  },
+  "0x2a90e10": {
+    "component": "node-runtime",
+    "end": 44633843,
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "id": "node115-xcopy-2a90e10",
+    "shard": "research/byte-windows/exact-copies.json",
+    "start": 44633616,
+    "target_body_sha256": "35fb5fd082da56d0f98fe9ff41b79e8e2b50b8efd0e295df5c418bb1de3f7556"
+  },
+  "0x2b3daa0": {
+    "component": "evm-rpc",
+    "dependency": "vendored-crates",
+    "end": 45342115,
+    "evidence": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+    "id": "node115-i3922-spawn-2b3daa0",
+    "shard": "research/byte-windows/fp-evm-rpc.json",
+    "start": 45341344,
+    "target_body_sha256": "0fa94c11b627d246b87730a9c6ad2b82194c3298f6b9e05ceaff79fa20255692"
+  },
+  "0x2e4a980": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "end": 48540373,
+    "evidence": "research/work-items/RE-002-i3929-dep-coverage-wave2/census.json",
+    "id": "node115-i3929-dw2-2e4a980",
+    "shard": "research/byte-windows/dep-vendored-crates-06.json",
+    "start": 48540032,
+    "target_body_sha256": "3f1c42182ad2518413cdcad125e76c69a9f7c2e612b251be7d2b35c90b88d700"
+  },
+  "0x5ce1860": {
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "end": 97393013,
+    "evidence": "research/work-items/RE-002-node115-tokio-semaphore-link/linked-comparison.json",
+    "id": "node115-vendor-5ce1860",
+    "shard": "research/byte-windows/dep-vendored-crates-01.json",
+    "start": 97392736,
+    "target_body_sha256": "c845319eabcd9bbe7e5748e7e327df197ffcdaa81a5903c80cd71c39fc1481be"
+  },
+  "0x6355830": {
+    "component": "foundation",
+    "dependency": "native-libraries",
+    "end": 104159474,
+    "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+    "id": "node115-native-w3-tls-0315",
+    "shard": "research/byte-windows/dep-native-libraries-02.json",
+    "start": 104159280,
+    "target_body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+  },
+  "0x635de30": {
+    "component": "foundation",
+    "dependency": "native-libraries",
+    "end": 104193749,
+    "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+    "id": "node115-native-w3-tls-0320",
+    "shard": "research/byte-windows/dep-native-libraries-02.json",
+    "start": 104193584,
+    "target_body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+  }
+}

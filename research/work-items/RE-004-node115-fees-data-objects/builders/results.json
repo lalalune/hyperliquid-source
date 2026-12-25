@@ -2,7 +2,9 @@
  "single": {
   "functions": {
    "0x22f4a30": {
-    "verdict": "not paired"
+    "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hf0b45131ce71ba0dE",
+    "raw_equal_bytes": 189,
+    "verdict": "equal"
    },
    "0x2c7c7e0": {
     "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hec0430903945267eE",
@@ -43,33 +45,35 @@
    },
    "0x6452bc8": {
     "size": 32,
-    "verdict": "callee"
+    "verdict": "equal"
    }
   },
   "summary": {
    "bytes": {
     "callee .data.rel.ro": 3008,
     "equal .data": 2440,
-    "equal .data.rel.ro": 4912,
+    "equal .data.rel.ro": 5040,
     "equal .rodata": 16948,
     "open .rodata": 112
    },
-   "node_functions": 2152,
+   "node_functions": 2156,
    "node_functions_with_data": {
-    "callee": 63,
+    "callee": 65,
     "different": 528,
-    "equal": 339,
+    "equal": 341,
     "open": 6
    },
-   "objects": 20,
-   "paired_compiled_functions": 378,
+   "objects": 26,
+   "paired_compiled_functions": 380,
    "tag": "fees-builder-vtables-single"
   }
  },
  "split": {
   "functions": {
    "0x22f4a30": {
-    "verdict": "not paired"
+    "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hf0b45131ce71ba0dE",
+    "raw_equal_bytes": 189,
+    "verdict": "equal"
    },
    "0x2c7c7e0": {
     "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hec0430903945267eE",
@@ -79,7 +83,7 @@
    "0x2d48450": {
     "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h1b48c0f94baff43aE",
     "raw_equal_bytes": 213,
-    "verdict": "callee"
+    "verdict": "equal"
    },
    "0x2d48b00": {
     "compiled_symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h6136ccbffa75218cE",
@@ -112,26 +116,26 @@
    },
    "0x6452bc8": {
     "size": 32,
-    "verdict": "callee"
+    "verdict": "equal"
    }
   },
   "summary": {
    "bytes": {
     "callee .data.rel.ro": 2944,
     "equal .data": 2440,
-    "equal .data.rel.ro": 4976,
+    "equal .data.rel.ro": 5104,
     "equal .rodata": 16958,
     "open .rodata": 112
    },
-   "node_functions": 2154,
+   "node_functions": 2158,
    "node_functions_with_data": {
     "callee": 61,
     "different": 529,
-    "equal": 342,
+    "equal": 346,
     "open": 6
    },
-   "objects": 21,
-   "paired_compiled_functions": 379,
+   "objects": 27,
+   "paired_compiled_functions": 381,
    "tag": "fees-builder-vtables-split"
   }
  }

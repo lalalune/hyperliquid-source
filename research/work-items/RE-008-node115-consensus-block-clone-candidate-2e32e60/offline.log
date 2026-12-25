@@ -1,0 +1,217 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/verify.py --rebuild
+rebuild: same body twice, 08c7d44c588ee86cd05a4c73915d92fe46263de716ddc594da4609bb2e4f844f; control: 16 node codegen units give 1197 bytes
+0x2e32e60 consensus Block clone: 1133 bytes, 848 raw-equal, 221 bytes differ outside relocation fields in 30 runs, 16/16 relocations reach the expected #115 destination
+1069 corruption controls passed
+RESULT unmatched same-extent candidate
+
+$ python3 -B research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/verify.py
+0x2e32e60 consensus Block clone: 1133 bytes, 848 raw-equal, 221 bytes differ outside relocation fields in 30 runs, 16/16 relocations reach the expected #115 destination
+1069 corruption controls passed
+RESULT unmatched same-extent candidate
+
+$ python3 -B research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/insn_diff.py   (instructions; relocation fields filled with the 16 expected destinations)
+217 217 difflines 48
+--- 
++++ 
+@@ -110,3 +110,3 @@
+ movaps xmm2, xmmword ptr [rsp + 0xa0]
+-mov rdi, qword ptr [rsp + 0x70]
++mov rdx, qword ptr [rsp + 0x70]
+ jmp L2f4
+@@ -133,3 +133,3 @@
+ movups xmm2, xmmword ptr [rsp + 0x140]
+-mov rdi, qword ptr [rsp + 0x150]
++mov rdx, qword ptr [rsp + 0x150]
+ movups xmm0, xmmword ptr [rsp + 0x158]
+@@ -142,6 +142,4 @@
+ movaps xmmword ptr [rsp + 0x10], xmm0
+-mov rcx, qword ptr [r15 + 0x110]
+-mov edx, dword ptr [r15 + 0x118]
+-mov esi, dword ptr [r15 + 0x12c]
+-mov dword ptr [rbx + 0x12c], esi
++mov ecx, dword ptr [r15 + 0x12c]
++mov dword ptr [rbx + 0x12c], ecx
+ movups xmm0, xmmword ptr [r15 + 0x11c]
+@@ -149,5 +147,9 @@
+ mov qword ptr [rbx], rbp
+-mov rsi, qword ptr [rsp + 0x28]
+-mov qword ptr [rbx + 8], rsi
++mov rcx, qword ptr [rsp + 0x28]
++mov qword ptr [rbx + 8], rcx
+ mov qword ptr [rbx + 0x10], rbp
++mov rcx, qword ptr [r15 + 0x110]
++mov qword ptr [rbx + 0x110], rcx
++mov ecx, dword ptr [r15 + 0x118]
++mov dword ptr [rbx + 0x118], ecx
+ mov qword ptr [rbx + 0x18], r14
+@@ -160,7 +162,7 @@
+ movups xmmword ptr [rbx + 0x50], xmm2
+-mov qword ptr [rbx + 0x60], rdi
++mov qword ptr [rbx + 0x60], rdx
+ movaps xmm0, xmmword ptr [rsp + 0x30]
+ movaps xmm1, xmmword ptr [rsp + 0x40]
++movups xmmword ptr [rbx + 0x78], xmm1
+ movups xmmword ptr [rbx + 0x68], xmm0
+-movups xmmword ptr [rbx + 0x78], xmm1
+ movaps xmm0, xmmword ptr [rsp]
+@@ -184,4 +186,2 @@
+ movups xmmword ptr [rbx + 0xf0], xmm0
+-mov qword ptr [rbx + 0x110], rcx
+-mov dword ptr [rbx + 0x118], edx
+ add rsp, 0x198
+
+Negative results from scratch sweeps (not part of the packet; same rustc commands as verify.py, node codegen units as shown).
+Column: variant, node codegen units, function bytes, rebuilt/target instruction count, diff lines from the same instruction diff.
+
+-- Cert enum {Qc, Tc} plus a separate Option<Qc> field (instead of Parent) --
+cert+option variant cgu 1: 198 217 difflines 351 size 1032
+cert+option variant cgu 16: 211 217 difflines 375 size 1110
+
+-- field declaration orders with Parent (index: 0 transactions, 1 parent, 2 word110, 3 word118, 4 address), 1 unit --
+(0, 1, 2, 3, 4) 1 1133 217 217 difflines 48
+(0, 1, 2, 4, 3) 1 1133 217 217 difflines 67
+(0, 1, 3, 2, 4) 1 1133 217 217 difflines 48
+(0, 1, 3, 4, 2) 1 1133 217 217 difflines 64
+(0, 1, 4, 2, 3) 1 1133 217 217 difflines 60
+(0, 1, 4, 3, 2) 1 1133 217 217 difflines 58
+(0, 2, 1, 3, 4) 1 1121 216 217 difflines 154
+(0, 2, 1, 4, 3) 1 1121 216 217 difflines 171
+(0, 2, 3, 1, 4) 1 1129 218 217 difflines 137
+(0, 2, 3, 4, 1) 1 1129 218 217 difflines 147
+(0, 2, 4, 1, 3) 1 1121 216 217 difflines 154
+(0, 2, 4, 3, 1) 1 1129 218 217 difflines 148
+(0, 3, 1, 2, 4) 1 1119 216 217 difflines 149
+(0, 3, 1, 4, 2) 1 1119 216 217 difflines 160
+(0, 3, 2, 1, 4) 1 1129 218 217 difflines 139
+(0, 3, 2, 4, 1) 1 1129 218 217 difflines 148
+(0, 3, 4, 1, 2) 1 1119 216 217 difflines 151
+(0, 3, 4, 2, 1) 1 1129 218 217 difflines 148
+(0, 4, 1, 2, 3) 1 1133 217 217 difflines 51
+(0, 4, 1, 3, 2) 1 1133 217 217 difflines 48
+(0, 4, 2, 1, 3) 1 1121 216 217 difflines 154
+(0, 4, 2, 3, 1) 1 1129 218 217 difflines 148
+(0, 4, 3, 1, 2) 1 1119 216 217 difflines 152
+(0, 4, 3, 2, 1) 1 1129 218 217 difflines 148
+(2, 0, 1, 3, 4) 1 1143 219 217 difflines 150
+(2, 0, 1, 4, 3) 1 1143 219 217 difflines 167
+(2, 0, 3, 1, 4) 1 1129 218 217 difflines 142
+(2, 0, 3, 4, 1) 1 1129 218 217 difflines 151
+(2, 0, 4, 1, 3) 1 1143 219 217 difflines 150
+(2, 0, 4, 3, 1) 1 1129 218 217 difflines 152
+(2, 3, 0, 1, 4) 1 1150 221 217 difflines 140
+(2, 3, 0, 4, 1) 1 1150 221 217 difflines 148
+(2, 3, 4, 0, 1) 1 1150 221 217 difflines 146
+(2, 4, 0, 1, 3) 1 1143 219 217 difflines 150
+(2, 4, 0, 3, 1) 1 1129 218 217 difflines 152
+(2, 4, 3, 0, 1) 1 1152 221 217 difflines 147
+(3, 0, 1, 2, 4) 1 1142 219 217 difflines 148
+(3, 0, 1, 4, 2) 1 1142 219 217 difflines 159
+(3, 0, 2, 1, 4) 1 1130 218 217 difflines 143
+(3, 0, 2, 4, 1) 1 1130 218 217 difflines 151
+(3, 0, 4, 1, 2) 1 1142 219 217 difflines 150
+(3, 0, 4, 2, 1) 1 1130 218 217 difflines 151
+(3, 2, 0, 1, 4) 1 1152 221 217 difflines 140
+(3, 2, 0, 4, 1) 1 1152 221 217 difflines 148
+(3, 2, 4, 0, 1) 1 1152 221 217 difflines 146
+(3, 4, 0, 1, 2) 1 1142 219 217 difflines 148
+(3, 4, 0, 2, 1) 1 1130 218 217 difflines 149
+(3, 4, 2, 0, 1) 1 1150 221 217 difflines 146
+(4, 0, 1, 2, 3) 1 1133 217 217 difflines 51
+(4, 0, 1, 3, 2) 1 1133 217 217 difflines 48
+(4, 0, 2, 1, 3) 1 1121 216 217 difflines 154
+(4, 0, 2, 3, 1) 1 1129 218 217 difflines 148
+(4, 0, 3, 1, 2) 1 1119 216 217 difflines 152
+(4, 0, 3, 2, 1) 1 1129 218 217 difflines 148
+(4, 2, 0, 1, 3) 1 1143 219 217 difflines 150
+(4, 2, 0, 3, 1) 1 1129 218 217 difflines 152
+(4, 2, 3, 0, 1) 1 1150 221 217 difflines 147
+(4, 3, 0, 1, 2) 1 1142 219 217 difflines 151
+(4, 3, 0, 2, 1) 1 1130 218 217 difflines 150
+(4, 3, 2, 0, 1) 1 1152 221 217 difflines 147
+
+-- tail field types (word110 | word118 | address), 1 unit --
+u64 | u32 | Address 1133 217 217 difflines 48
+u64 | u32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+u64 | u32 | [u32; 5] 1133 217 217 difflines 48
+u64 | i32 | Address 1133 217 217 difflines 48
+u64 | i32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+u64 | i32 | [u32; 5] 1133 217 217 difflines 48
+u64 | [u8; 4] | Address 1133 217 217 difflines 48
+u64 | [u8; 4] | (u32, [u8; 16]) 1133 217 217 difflines 48
+u64 | [u8; 4] | [u32; 5] 1133 217 217 difflines 48
+u64 | (u16, u16) | Address 1133 217 217 difflines 177
+u64 | (u16, u16) | (u32, [u8; 16]) 1133 217 217 difflines 177
+u64 | (u16, u16) | [u32; 5] 1133 217 217 difflines 177
+u64 | char | Address 1133 217 217 difflines 48
+u64 | char | (u32, [u8; 16]) 1133 217 217 difflines 48
+u64 | char | [u32; 5] 1133 217 217 difflines 48
+u64 | Option<std::num::NonZeroU32> | Address 1133 217 217 difflines 48
+u64 | Option<std::num::NonZeroU32> | (u32, [u8; 16]) 1133 217 217 difflines 48
+u64 | Option<std::num::NonZeroU32> | [u32; 5] 1133 217 217 difflines 48
+u64 | std::num::NonZeroU32 | Address 1133 217 217 difflines 48
+u64 | std::num::NonZeroU32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+u64 | std::num::NonZeroU32 | [u32; 5] 1133 217 217 difflines 48
+i64 | u32 | Address 1133 217 217 difflines 48
+i64 | u32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+i64 | u32 | [u32; 5] 1133 217 217 difflines 48
+i64 | i32 | Address 1133 217 217 difflines 48
+i64 | i32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+i64 | i32 | [u32; 5] 1133 217 217 difflines 48
+i64 | [u8; 4] | Address 1133 217 217 difflines 48
+i64 | [u8; 4] | (u32, [u8; 16]) 1133 217 217 difflines 48
+i64 | [u8; 4] | [u32; 5] 1133 217 217 difflines 48
+i64 | (u16, u16) | Address 1133 217 217 difflines 177
+i64 | (u16, u16) | (u32, [u8; 16]) 1133 217 217 difflines 177
+i64 | (u16, u16) | [u32; 5] 1133 217 217 difflines 177
+i64 | char | Address 1133 217 217 difflines 48
+i64 | char | (u32, [u8; 16]) 1133 217 217 difflines 48
+i64 | char | [u32; 5] 1133 217 217 difflines 48
+i64 | Option<std::num::NonZeroU32> | Address 1133 217 217 difflines 48
+i64 | Option<std::num::NonZeroU32> | (u32, [u8; 16]) 1133 217 217 difflines 48
+i64 | Option<std::num::NonZeroU32> | [u32; 5] 1133 217 217 difflines 48
+i64 | std::num::NonZeroU32 | Address 1133 217 217 difflines 48
+i64 | std::num::NonZeroU32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+i64 | std::num::NonZeroU32 | [u32; 5] 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> u32 Address fail
+Option<std::num::NonZeroU64> u32 (u32, [u8; 16]) fail
+Option<std::num::NonZeroU64> u32 [u32; 5] fail
+Option<std::num::NonZeroU64> i32 Address fail
+Option<std::num::NonZeroU64> | i32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | i32 | [u32; 5] 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | [u8; 4] | Address 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | [u8; 4] | (u32, [u8; 16]) 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | [u8; 4] | [u32; 5] 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | (u16, u16) | Address 1133 217 217 difflines 177
+Option<std::num::NonZeroU64> | (u16, u16) | (u32, [u8; 16]) 1133 217 217 difflines 177
+Option<std::num::NonZeroU64> | (u16, u16) | [u32; 5] 1133 217 217 difflines 177
+Option<std::num::NonZeroU64> | char | Address 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | char | (u32, [u8; 16]) 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | char | [u32; 5] 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | Option<std::num::NonZeroU32> | Address 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | Option<std::num::NonZeroU32> | (u32, [u8; 16]) 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | Option<std::num::NonZeroU32> | [u32; 5] 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | std::num::NonZeroU32 | Address 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | std::num::NonZeroU32 | (u32, [u8; 16]) 1133 217 217 difflines 48
+Option<std::num::NonZeroU64> | std::num::NonZeroU32 | [u32; 5] 1133 217 217 difflines 48
+
+-- nested tail structs (A-H, see README), 1 unit --
+A no symbol
+B 1 1122 213 217 difflines 184
+C 1 1122 213 217 difflines 184
+D no symbol
+E 1 1134 215 217 difflines 184
+F no symbol
+G 1 1133 217 217 difflines 51
+H 1 1129 218 217 difflines 146
+
+-- node codegen units with Parent --
+node units 1: 217 217 difflines 48 size 1133
+node units 2: 217 217 difflines 48 size 1133
+node units 3: 230 217 difflines 319 size 1197
+node units 4: 230 217 difflines 319 size 1197
+node units 8: 230 217 difflines 319 size 1197
+node units 16: 230 217 difflines 319 size 1197
+-- rules crate codegen units (node 1 unit) --
+rules units 1: 217 217 difflines 48 size 1133
+rules units 2: 217 217 difflines 48 size 1133
+rules units 16: 217 217 difflines 48 size 1133

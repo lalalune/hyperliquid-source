@@ -737,8 +737,8 @@ fn replay_all_240_node115_emulated_risk_vectors() {
                 let new_lev = p.get("new_lev").as_u64() as u32;
 
                 let user_addr = [0x11u8; 20];
-                let mut users = BTreeMap::new();
-                let mut assets = BTreeMap::new();
+                let mut users = leverage_aggregate::Users::new();
+                let mut assets = leverage_aggregate::RowMap::new();
                 assets.insert(
                     if ap { 7 } else { 8 },
                     leverage_aggregate::Row {

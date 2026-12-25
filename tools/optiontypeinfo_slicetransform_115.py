@@ -36,7 +36,14 @@ HASH_THRESHOLD = 0x14
 TYPE_NAME = b"SliceTransform"
 
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
@@ -95,7 +102,9 @@ def build_record(offset, verification, flags):
         "+0xa0": 0,
         "+0xa8": 22,
         "+0xac": _exact(verification, "verification", 0xFFFFFFFF),
-        "+0xb0": _exact(flags, "flags", 0xFFFFFFFF),
+        # 0x6083a99 or $0x4,%ch precedes the dword store at
+        # 0x6083b5c: the builder always sets 0x400 (kShared).
+        "+0xb0": _exact(flags, "flags", 0xFFFFFFFF) | 0x400,
     }
 
 
@@ -148,14 +157,13 @@ def copy_record(out, src):
     for member in ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88"):
         src_member = src.get(member, 0)
         if isinstance(src_member, dict) \
-                and src_member.get("manager") is not None:
+                and not _is_null_qword(src_member.get("manager")):
             plan[member] = {
                 "functor": (None if src_member.get("functor") is None
                             else _exact(src_member["functor"], "functor")),
                 "manager": _exact(src_member["manager"], "manager"),
                 "invoker": _exact(src_member["invoker"], "invoker")}
-        elif src_member is None or type(src_member) is int \
-                and src_member == 0 or isinstance(src_member, dict):
+        elif _is_null_qword(src_member) or isinstance(src_member, dict):
             plan[member] = {"functor": None, "manager": None,
                             "invoker": None}
         else:
@@ -180,14 +188,16 @@ class Status:
     def __init__(self, code=0, subcode=0, state=None):
         self.code = _exact(code, "status code", 0xFF)
         self.subcode = _exact(subcode, "status subcode", 0xFF)
-        if state is not None and type(state) not in (str, bytes):
+        if _is_null_qword(state):
+            state = None
+        elif type(state) not in (str, bytes):
             raise ValueError("status state must be exact text/bytes")
         self.state = state
 
     def is_empty(self):
         return (_exact(self.code, "status code", 0xFF) == 0
                 and _exact(self.subcode, "status subcode", 0xFF) == 0
-                and self.state is None)
+                and _is_null_qword(self.state))
 
     def __repr__(self):
         return "Status(%d, %d, %r)" % (self.code, self.subcode, self.state)
@@ -197,8 +207,8 @@ def status_move(dst, src):
     """The Status move-assignment 0x5fcdf70, as pinned by #3715.
 
     Copies code and subcode, moves the state string, and zeroes the
-    source's subcode and state (its code byte is left alone).
-    A self-move is a no-op.
+    source's code (0x5fcdf86), subcode (0x5fcdf90) and state
+    (0x5fcdfc0). A self-move is a no-op (0x5fcdf78).
     """
     if not isinstance(dst, Status) or not isinstance(src, Status):
         raise ValueError("status move needs Status values")
@@ -206,11 +216,13 @@ def status_move(dst, src):
         return dst
     code = _exact(src.code, "status code", 0xFF)
     subcode = _exact(src.subcode, "status subcode", 0xFF)
-    if src.state is not None and type(src.state) not in (str, bytes):
+    moved_state = None if _is_null_qword(src.state) else src.state
+    if moved_state is not None and type(moved_state) not in (str, bytes):
         raise ValueError("status state must be exact text/bytes")
     dst.code = code
     dst.subcode = subcode
-    dst.state = src.state
+    dst.state = moved_state
+    src.code = 0
     src.subcode = 0
     src.state = None
     return dst
@@ -256,23 +268,24 @@ class CountedBase:
         return (_exact(self.use, "use count", 0xFFFFFFFF)
                 | (_exact(self.weak, "weak count", 0xFFFFFFFF) << 32))
 
-    def release(self, selector_zero, dispose_helper):
+    def release(self, selector_zero, dispose_helper=None):
         """_M_release 0x5d350c0, as pinned by open PR #3674.
 
         packed == 0x100000001: zero the counts, call dispose
         (vtable slot 0x10) then destroy (vtable slot 0x18).
         Otherwise decrement the use count (lock xadd when the
         0x64ed290 selector byte is 0, plain decrement otherwise);
-        when the old use-count was 1, call the dispose helper
-        (0x5d35070). Returns True when the object was disposed,
-        else False.
+        when the old use-count was 1, call dispose_helper (or the
+        default 0x5d35070 _M_release_last_use_cold path: call
+        _M_dispose via vtable +0x10, then reload/decrement 32-bit
+        weak_count at +0x0c and call _M_destroy via vtable +0x18
+        iff old_weak == 1). Returns True when the object was
+        disposed, else False.
         """
         if type(selector_zero) is not bool:
             _exact(selector_zero, "selector", 0xFF)
         use = _exact(self.use, "use count", 0xFFFFFFFF)
         weak = _exact(self.weak, "weak count", 0xFFFFFFFF)
-        if use == 0:
-            raise ValueError("release of a zero use count")
         if (use, weak) == (1, 1):
             # Hooks validate before the counts are zeroed.
             for hook in (self.dispose, self.destroy):
@@ -283,15 +296,32 @@ class CountedBase:
             self._dispose()
             self._destroy()
             return True
-        if use == 1 and not callable(dispose_helper):
-            raise ValueError("dispose helper must be callable")
+        if use == 1:
+            if dispose_helper is not None:
+                if not callable(dispose_helper):
+                    raise ValueError("dispose helper must be callable")
+            else:
+                for hook in (self.dispose, self.destroy):
+                    if hook is not None and not callable(hook):
+                        raise ValueError("control hooks must be callable")
         old_use = use
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
-        self.use = old_use - 1
+        # The count is a dword, so a zero use count wraps.
+        self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
-            dispose_helper(self)
-            self.disposed = True
+            if dispose_helper is not None:
+                dispose_helper(self)
+                self.disposed = True
+            else:
+                # 0x5d35070 (_M_release_last_use_cold): call _M_dispose
+                # (*0x10), then reload and decrement 32-bit weak_count
+                # (+0x0c) and call _M_destroy (*0x18) iff old_weak == 1.
+                self._dispose()
+                old_weak = _exact(self.weak, "weak count", 0xFFFFFFFF)
+                self.weak = (old_weak - 1) & 0xFFFFFFFF
+                if old_weak == 1:
+                    self._destroy()
             return True
         return False
 
@@ -310,6 +340,10 @@ class SharedPtr:
     """A 16-byte shared_ptr slot: (object, control block)."""
 
     def __init__(self, obj=None, control=None):
+        if _is_null_qword(obj):
+            obj = None
+        if _is_null_qword(control):
+            control = None
         if (obj is None) != (control is None):
             raise ValueError("shared_ptr pair must be both set or empty")
         if control is not None and not isinstance(control, CountedBase):
@@ -321,13 +355,13 @@ class SharedPtr:
         """Release this slot the way the invoker's "id" path and the
         host's empty-name path do: zero the slot, then _M_release
         the old control block when non-null."""
-        control = self.control
+        control = None if _is_null_qword(self.control) else self.control
         if control is not None and not isinstance(control, CountedBase):
             raise ValueError("control must be a CountedBase")
         self.obj = None
         self.control = None
         if control is not None:
-            control.release(True, lambda c: c._dispose())
+            control.release(True)
 
 
 def invoker(out, config_options, id_string, name_string, dest, host):
@@ -382,7 +416,9 @@ class Registry:
     """
 
     def __init__(self, buckets=None, parent=None):
-        if parent is not None and not isinstance(parent, Registry):
+        if _is_null_qword(parent):
+            parent = None
+        elif not isinstance(parent, Registry):
             raise ValueError("parent must be a Registry or None")
         self.buckets = _validate_buckets([] if buckets is None else buckets)
         self.parent = parent
@@ -392,8 +428,9 @@ def find_registry(registry, key):
     """The registry find 0x61c9d70.
 
     Returns the create functor of the first entry whose predicate
-    matches the key inside the "SliceTransform" type node, or None
-    when nothing matches (the out std::function stays zeroed). If
+    matches the key inside a "SliceTransform" type node, or None
+    when nothing matches (the out std::function stays zeroed). A
+    type node without a matching entry does not end the walk. If
     the local registry is exhausted, the find recurses into the
     parent registry. The binary switches to a hash lookup when a
     bucket holds more than HASH_THRESHOLD (0x14) entries; the
@@ -403,7 +440,7 @@ def find_registry(registry, key):
     key = _bytes(key, "registry key")
     reg = registry
     seen = set()
-    while reg is not None:
+    while not _is_null_qword(reg):
         if not isinstance(reg, Registry) or id(reg) in seen:
             raise ValueError("cyclic or malformed registry chain")
         seen.add(id(reg))
@@ -413,7 +450,8 @@ def find_registry(registry, key):
             for predicate, functor in entries:
                 if predicate(key):
                     return functor
-            return None
+            # No entry matched: 0x61c9fb2 leaves the function empty
+            # and 0x61c9ef8 falls through to the next library.
         reg = reg.parent
     return None
 
@@ -422,11 +460,17 @@ def create_host(out, config_options, name, dest, translator, registry,
                 second_translator, error_status_builder=status_from_message):
     """The create-by-name host 0x61ca3d0.
 
-    translator(cfg, name, dest_obj) -> (status, translated_name):
-        the registry translator 0x609e510 (by contract).
+    translator(cfg, name, dest_obj) -> (status, translated_name) or
+        (status, translated_name, options):
+        the registry translator 0x609e510 (by contract). The optional
+        third element models the unordered_map at 0xb0(%rsp) (either a
+        dict or its exact u64 element count at 0xc8(%rsp)); omitting it
+        defaults to an empty options map (count 0).
     registry: the Registry the find 0x61c9d70 walks.
-    second_translator(intermediate, cfg, obj, cur) -> Status:
-        the second translator 0x609e2d0 (by contract).
+    second_translator(intermediate, cfg, obj, options) -> Status:
+        the second translator 0x609e2d0 (by contract), receiving the
+        translated options map (0x8(%rsp) -> 0xb0(%rsp)) as its fourth
+        argument (0x61ca9bc).
     error_status_builder(code, msg1, msg2) -> Status: the
         two-slice Status builder 0x61cf670 (by contract).
 
@@ -449,26 +493,41 @@ def create_host(out, config_options, name, dest, translator, registry,
             raise ValueError("host callbacks must be callable")
     if not isinstance(registry, Registry):
         raise ValueError("registry must be a Registry")
-    trans_status, translated = translator(config_options, name, dest.obj)
+    raw_trans = translator(config_options, name, dest.obj)
+    if type(raw_trans) is not tuple or len(raw_trans) not in (2, 3):
+        raise ValueError(
+            "translator must return (status, translated) or "
+            "(status, translated, options)")
+    if len(raw_trans) == 2:
+        trans_status, translated = raw_trans
+        options = {}
+        option_count = 0
+    else:
+        trans_status, translated, options = raw_trans
+        if type(options) is dict:
+            option_count = len(options)
+        else:
+            option_count = _exact(options, "option_count", (1 << 64) - 1)
     if not isinstance(trans_status, Status):
         raise ValueError("translator must return a Status")
     if _exact(trans_status.code, "status code", 0xFF) != 0:
         return status_move(out, trans_status)
     translated = _bytes(translated, "translated name")
-    if not translated:
-        # Empty translated name: release the destination and return
-        # an empty Status.
+    if not translated and option_count == 0:
+        # 0x61ca54d..0x61ca55d: or options_map._M_element_count (0xc8(%rsp))
+        # with translated.size() (0xf8(%rsp)); jump to 0x61ca900 only when
+        # both are zero. 0x61ca900 releases dest and moves trans_status
+        # (0x60(%rsp)) into out via 0x61ca7c4 / 0x61caa58.
         dest.release()
-        out.code, out.subcode, out.state = 0, 0, None
-        return out
+        return status_move(out, trans_status)
     functor = find_registry(registry, translated)
     intermediate = Status()
-    if functor is None:
+    if _is_null_qword(functor):
         # No registered factory: code 3 with the translated name.
         intermediate = error_status_builder(
             3, b"Could not load SliceTransform", translated)
         return _normalize(out, intermediate, config_options, dest,
-                          second_translator)
+                          second_translator, options)
     if not callable(functor):
         raise ValueError("registered factory must be callable")
     obj_slot = {"obj": None}
@@ -484,29 +543,42 @@ def create_host(out, config_options, name, dest, translator, registry,
         else:
             intermediate = error_status_builder(
                 4, b"Could not load SliceTransform", translated)
+        # 0x61ca674 -> 0x61caa68 -> 0x61ca743..0x61ca74f: on a failed
+        # factory call, 0x58(%rsp) (unique_ptr<SliceTransform>) was
+        # never released; destroy any leftover object before _normalize.
+        leftover = obj_slot.get("obj")
+        obj_slot["obj"] = None
+        if not _is_null_qword(leftover):
+            destroy_fn = getattr(leftover, "destroy", None)
+            if callable(destroy_fn):
+                destroy_fn()
         return _normalize(out, intermediate, config_options, dest,
-                          second_translator)
-    if obj_slot["obj"] is None:
+                          second_translator, options)
+    if _is_null_qword(obj_slot["obj"]):
         intermediate = error_status_builder(
             4, b"Cannot make a shared SliceTransform from unguarded one ",
             translated)
         return _normalize(out, intermediate, config_options, dest,
-                          second_translator)
-    # Install: allocate a 0x18-byte control block with packed counts
-    # 0x100000001 and the _Sp_counted_ptr<const SliceTransform*>
-    # table, install {object, control} into dest, release the old
-    # dest control, and write an empty Status.
+                          second_translator, options)
+    # Install: release 0x58(%rsp) (0x61ca688), allocate a 0x18-byte
+    # control block with packed counts 0x100000001 and the
+    # _Sp_counted_ptr<const SliceTransform*> table, install
+    # {object, control} into dest, release the old dest control, and
+    # write an empty Status.
     old = dest.control
-    dest.obj = obj_slot["obj"]
+    new_obj = obj_slot["obj"]
+    obj_slot["obj"] = None
+    dest.obj = new_obj
     dest.control = CountedBase(use=1, weak=1, table=CONTROL_TABLE)
-    if old is not None:
-        old.release(True, lambda c: c._dispose())
+    if not _is_null_qword(old):
+        old.release(True)
     intermediate = Status()
     return _normalize(out, intermediate, config_options, dest,
-                      second_translator)
+                      second_translator, options)
 
 
-def _normalize(out, intermediate, config_options, dest, second_translator):
+def _normalize(out, intermediate, config_options, dest, second_translator,
+               options=None):
     """The host's Status normalization branch (0x61ca7ae).
 
     Code 3 with config_options+1 set: reset to empty. Code 0:
@@ -527,8 +599,10 @@ def _normalize(out, intermediate, config_options, dest, second_translator):
     if code == 0:
         if not callable(second_translator):
             raise ValueError("second translator must be callable")
+        # 0x61ca9b8..0x61ca9c9: rdi=sret, rsi=config_options, rdx=*dest,
+        # rcx=0x8(%rsp) (&options_map at 0xb0(%rsp)), not a duplicate *dest.
         result = second_translator(intermediate, config_options, dest.obj,
-                                   dest.obj)
+                                   {} if options is None else options)
         return status_move(out, result)
     return status_move(out, intermediate)
 

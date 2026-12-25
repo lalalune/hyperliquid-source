@@ -88,3 +88,14 @@ result bytes, both classifier slots, the key table and the nonzero test.
 Runtime logs: [validation.txt](validation.txt) records the offline rebuilds
 using `--deps`, controls, release and Clippy summaries. Repository-wide
 tests are tracked separately. No node execution.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` (spot pair index) in 0x3c49e70. The harness indexed the
+pair inside the shared helper `pair_class` (`src/action-dispatch/src/spot_classes.rs`). `roots` now reads the base token
+through `spot_meta::base_token` in `l1/src/spot_meta.rs` (a `[path]` module copied with the other inputs, placed on that line
+and column by padding; name provisional) and resolves its class directly; `pair_class` itself is unchanged.
+`rebuilt` bodies are identical (rebuilt.hex unchanged, 426 / 462 raw equal as before). records.json changed only in the
+input digests and one anon constant index. The `--rebuild` path fails offline on this box (hashbrown 0.14.5 is not
+available to that harness); validation.txt records the build used instead (same locked versions from vendored copies).

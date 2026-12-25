@@ -161,18 +161,6 @@
    }
   },
   {
-   "start": "0x5863ab0",
-   "end": "0x586405f",
-   "id": "node115-fp-action-dispatch-timed-stream-caller-5863ab0",
-   "allocation": "action-dispatch",
-   "dependency": "rust-alloc",
-   "function": "Vec IntoIter::fold",
-   "proof": {
-    "file": "research/work-items/RE-010-node115-callers-and-handler-twins-wave3/records.json",
-    "quote": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hdba16024db96369bE"
-   }
-  },
-  {
    "start": "0x5b7bc60",
    "end": "0x5b7c3de",
    "id": "node115-fp-consensus-5b7bc60",
@@ -230,6 +218,21 @@
    "proof": {
     "file": "research/work-items/RE-011-i3917-bridge-fde-wave4/comparison.json",
     "quote": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc123c27944"
+   }
+  }
+ ],
+ "withdrawn": [
+  {
+   "start": "0x5863ab0",
+   "end": "0x586405f",
+   "id": "node115-fp-action-dispatch-timed-stream-caller-5863ab0",
+   "function": "Vec IntoIter::fold",
+   "component": "action-dispatch",
+   "dependency": null,
+   "why": "vec IntoIter::fold is recorded, but commit d0a8b990f2 removed the rust-alloc tag: the action-dispatch inventory counts this window first-party, like its untagged central copy 0x27048a0; owner rule disputed, left to the action-dispatch lane",
+   "proof": {
+    "file": "research/work-items/RE-010-node115-action-dispatch-function-inventory/README.md",
+    "quote": "The tag is removed; the window is\nin A."
    }
   }
  ],

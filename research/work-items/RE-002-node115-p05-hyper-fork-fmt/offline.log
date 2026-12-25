@@ -1,0 +1,76 @@
+$ bash research/work-items/RE-002-node115-p05-hyper-fork-fmt/build.sh $TMPDIR/pk1   (head and tail of the log)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling hl_hf_probe v0.1.0 (/home/user/tmp/rust-core-p05/pk1/h)
+    Finished `release` profile [optimized] target(s) in 2m 10s
+
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py record $TMPDIR/pk1/objects
+objects 362 functions 26924; free FDEs 5411; hits 4 / 1410 B ; no contradicted reference 3 / 776 B ; every reference equal 3 / 776 B
+recorded {'windows': 3, 'bytes': 776, 'equal_bytes_before_relocation': 664, 'relocations': 29}
+
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py verify
+verified {'windows': 3, 'bytes': 776, 'equal_bytes_before_relocation': 664, 'relocations': 29}
+
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py self-test
+self-test passed: 5 corrupted records rejected
+
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py rebuild <second build, same harness, separate target dir>
+rebuilt 3 of 3 recorded bodies with the same relocations, all references equal
+
+Negative results: the same harness with the hyper crate at other codegen-unit counts (probe crate at 3).
+Size of the <&T as Debug>::fmt / <Decoder as Debug>::fmt that Reading::fmt calls, from nm -S on the post-ThinLTO objects:
+hyper codegen-units 16 (cargo default): <&T as Debug>::fmt 0x24f (591 B), calls <&bool as Debug>::fmt out of line (nm output at the end of this log); node 115 0x2e8b3f0 is 716 B with Formatter::pad inlined
+cgu 1:
+00000000000001ac _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17hf24eac3a8d
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h31de0fde89b
+00000000000002c9 _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17h665bb073
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h31de0fde89b2b0afE
+00000000000002cc _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h30439bd77c7cc87fE
+00000000000002c9 _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17h665bb0736202c3c3E
+cgu 2:
+00000000000001ac _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17hf061007975
+000000000000024c _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17h15b72baf
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17he0114b70d56
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17he0114b70d561e8b1E
+cgu 4:
+00000000000001ac _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17h2c185bd79e
+000000000000024c _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17hebd182e5
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h13acd17ecfe
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h13acd17ecfe54869E
+cgu 8:
+00000000000001ac _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17hf7383b3f04
+000000000000024c _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17h6d231f36
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h02b2d162028
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h02b2d16202858a8cE
+cgu 32:
+00000000000001ac _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17h8bb8940cb5
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h8c87363a32a
+00000000000002c9 _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17hd2cfe51e
+00000000000002c9 _ZN67_$LT$hyper..proto..h1..decode..Kind$u20$as$u20$core..fmt..Debug$GT$3fmt17h8c87363a32a11b5cE
+00000000000002cc _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h6be239e8574bfc69E
+00000000000002c9 _ZN70_$LT$hyper..proto..h1..decode..Decoder$u20$as$u20$core..fmt..Debug$GT$3fmt17hd2cfe51ecd6d8c00E
+
+$ PYTHONPATH=tools:research/work-items/RE-002-node115-p05-hyper-fork-fmt/match python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/match/relmatch.py --show 6 <hyper codegen-units 16 build>
+objects 775 functions 47284; free FDEs 5452; hits 29 / 768 B ; no contradicted reference 27 / 123 B ; every reference equal 19 / 82 B
+0x1708e70   634 eq=15 diff=8 consistent_names=0 <h2::share::SendStream<hyper::proto::h2::SendBuf<B>> as hyper::proto::h2::SendStreamExt>::on_user_err
+      differs: callee hyper::error::Error::with: length 269 vs 238
+      differs: in data: data b'\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\xe6\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00(\x00\x00\x00\x00\x00\x00\x00\x00
+0x174db80    19 eq=2 diff=0 consistent_names=1 core::ptr::drop_in_place<core::result::Result<http::response::Response<hyper::body::body::Body>,(hyper::error::Er
+0x2c924d0    19 eq=2 diff=0 consistent_names=1 core::ptr::drop_in_place<core::result::Result<http::response::Response<hyper::body::body::Body>,(hyper::error::Er
+0x2ab3ea0    11 eq=0 diff=1 consistent_names=0 core::ptr::drop_in_place<futures_util::future::future::Map<futures_util::future::poll_fn::PollFn<hyper::client::c
+      differs: callee core::ptr::drop_in_place<hyper::client::pool::Pooled<hyper::client::client::PoolClient<hyp: length 1600 vs 238
+
+$ nm -S --defined-only <hyper codegen-units 16 build>/hl_hf_probe-*.o | grep h5de7ffeeda3e50bf (the &T fmt that Reading::fmt calls there)
+0000000000000000 00000000000001ac t _ZN68_$LT$hyper..proto..h1..conn..Reading$u20$as$u20$core..fmt..Debug$GT$3fmt17h6c7560322ee98223E
+0000000000000000 000000000000024f T _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h5de7ffeeda3e50bfE
+
+$ (2026-12-23) removed records 0x2c947e0 and 0x2c948f0 (registered first by RE-002-i3922-hyper-fork-cg17-extras); self-test mutations now use record 0 only; then:
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py verify
+verified {'windows': 1, 'bytes': 716, 'equal_bytes_before_relocation': 616, 'relocations': 25}
+$ python3 research/work-items/RE-002-node115-p05-hyper-fork-fmt/census.py self-test
+self-test passed: 5 corrupted records rejected

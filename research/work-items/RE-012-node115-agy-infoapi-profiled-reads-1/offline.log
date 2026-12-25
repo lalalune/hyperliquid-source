@@ -1,0 +1,28 @@
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+r_2a588d0 0x2a588d0..0x2a59152: 2178 B, 1986 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a58040 0x2a58040..0x2a588ce: 2190 B, 1994 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a3c600 0x2a3c600..0x2a3cea7: 2215 B, 2022 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+rejected corruption: opcode: difference outside relocations
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+rejected corruption: missing relocation: difference outside relocations
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+rejected corruption: split binding: direct binding
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+rejected corruption: LSDA: LSDA
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+rejected corruption: pool: pool
+r_2a4a560 0x2a4a560..0x2a4ac50: 1776 B, 1581 raw equal, 49 fields, 24 bindings, 0 non-relocation diffs
+r_2a389f0 0x2a389f0..0x2a391a8: 1976 B, 1782 raw equal, 49 fields, 22 bindings, 0 non-relocation diffs
+rejected corruption: swapped cleanup: direct binding
+rejected variant: inclusive threshold, compiled sizes [1776, 2178, 2215]
+rejected variant: atomic writer stamp, compiled sizes [1770, 2172, 2209]
+rejected variant: named measurement, compiled sizes [1752, 2136, 2230]
+PASS controls a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301

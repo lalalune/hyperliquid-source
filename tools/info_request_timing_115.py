@@ -25,12 +25,19 @@ Addresses are ELF virtual addresses; ends are exclusive.
 import argparse
 import hashlib
 import json
+import math
 import re
 import struct
 from pathlib import Path
 
 from artifacts import ROOT, check, manifest_item
 from elf_index import sections
+
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
 
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
@@ -113,6 +120,7 @@ SPANS = ((0x2e3fb2a, 0x2e3fb82), (0x2e3fbbe, 0x2e3fca7))
 
 
 def read_va(data, va, size):
+    _require_fields('sections')
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('read va requires exact bytes data and int va/size')
     if not 0 <= va < (1 << 64) or not 0 <= size <= (1 << 64) - va:
@@ -126,6 +134,7 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    _require_fields('read_va')
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
@@ -133,6 +142,7 @@ def fixed(data, va, expect):
 
 
 def rip_target(data, va, prefix, length):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
     if not len(prefix) + 4 <= length <= 15:
@@ -144,6 +154,7 @@ def rip_target(data, va, prefix, length):
 
 
 def relocations(data):
+    _require_fields('sections', 'struct')
     if type(data) is not bytes:
         raise ValueError('relocations requires exact bytes data')
     rel, glob = {}, {}
@@ -159,6 +170,7 @@ def relocations(data):
 
 
 def dynamic_symbol_name(data, index):
+    _require_fields('sections', 'struct')
     if type(data) is not bytes or type(index) is not int:
         raise ValueError('dynamic symbol name requires exact bytes data and int index')
     if not 0 <= index < (1 << 32):
@@ -172,6 +184,7 @@ def dynamic_symbol_name(data, index):
 
 
 def location(data, rel, va):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(rel) is not dict or type(va) is not int:
         raise ValueError('location requires exact bytes data, dict rel and int va')
     if not 0 <= va <= (1 << 64) - 24:
@@ -184,6 +197,7 @@ def location(data, rel, va):
 
 
 def text(data):
+    _require_fields('sections')
     if type(data) is not bytes:
         raise ValueError('text requires exact bytes data')
     sec = next(s for s in sections(data) if s['name'] == '.text')
@@ -191,6 +205,7 @@ def text(data):
 
 
 def lea_refs(data, target):
+    _require_fields('re', 'struct', 'text')
     if type(data) is not bytes or type(target) is not int:
         raise ValueError('lea refs requires exact bytes data and int target')
     if not 0 <= target < (1 << 64):
@@ -205,6 +220,7 @@ def lea_refs(data, target):
 
 
 def bind(data):
+    _require_fields('BILLION', 'CALLS', 'CELL', 'CELL_SLOT', 'CLOCK', 'CLOCK_GOT', 'DIFF', 'DISPATCH', 'DISPATCH_SLOT', 'FIXED', 'INF', 'LOC_USER_IP', 'PANIC_DONE', 'PANIC_DONE_SLOT', 'PANIC_PANICKED', 'PANIC_PANICKED_SLOT', 'POLL_INNER', 'REFERENCES', 'RELATIVE', 'SHA256', 'SPANS', 'STATE_TABLE', 'WRAPPER_SLOT', 'dynamic_symbol_name', 'fixed', 'hashlib', 'lea_refs', 'location', 'read_va', 'relocations', 'rip_target', 'struct')
     if type(data) is not bytes:
         raise ValueError('bind requires exact bytes data')
     for va, expect in FIXED.items():
@@ -297,12 +313,55 @@ def bind(data):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('recorded_value', 'equal_to_inf'): 0.0,
+        ('recorded_value', 'err_tag'): 0.0,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (NaN, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        # The packet holds measured finite doubles.
+        if type(value) is float and math.isfinite(value):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),), path + (key,))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

@@ -1,0 +1,22 @@
+RE-010-node115-validator-l1-vote-match a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+Rust fixture test passed (62 interpreted cases)
+central 0x285c300+1071 callees 0x2938c20 0x2bef7b0 tables 0x5f7a1c 0x5f7a38 got 11 sha256 c343258dcb8727f0
+  callers in .text 0x2bdc48d 0x2c13877; RELATIVE slots 0
+  direct: 0x2bdbaa0 table 0x60a360[21] (tag 0x9b) arm 0x2bdc46a call 0x2bdc48d
+  wrapper: 0x2bda7c0 table 0x609f00[21] arm 0x2bdadf8 calls 0x2c13570; guards 0x2c202b0 0x2c206b0 == 0x1a2; call 0x2c13877
+unwind equal
+raw 1013 / 1071, outside relocations 1011 / 1011, residual 18 -> 0, rejected 1129 corruptions
+timed 0x50a4f80+1071 callees 0x510e650 0x54cbc70 tables 0x919ce8 0x919d04 got 11 sha256 994c6b0654209ee9
+  callers in .text 0x5538697 0x55fa389; RELATIVE slots 0
+  direct: 0x55f99b0 table 0x927b08[21] (tag 0x9b) arm 0x55fa366 call 0x55fa389
+  wrapper: 0x54a3a00 table 0x92688c[21] arm 0x54a4038 calls 0x5538080; guards 0x5551140 0x5551540 == 0x1a2; call 0x5538697
+unwind equal
+raw 1013 / 1071, outside relocations 1011 / 1011, residual 18 -> 0, rejected 1129 corruptions
+recording 0x50a53b0+1071 callees 0x510e650 0x54cc2e0 tables 0x919d20 0x919d3c got 11 sha256 dcf27a4ea954c1d3
+  callers in .text 0x5530fc7 0x55fb459; RELATIVE slots 0
+  direct: 0x55faa80 table 0x927c78[21] (tag 0x9b) arm 0x55fb436 call 0x55fb459
+  wrapper: 0x54a2f90 table 0x92671c[21] arm 0x54a35c8 calls 0x55309b0; guards 0x5551140 0x5551920 == 0x1a2; call 0x5530fc7
+unwind equal
+raw 1013 / 1071, outside relocations 1011 / 1011, residual 18 -> 0, rejected 1129 corruptions
+Verified three full #115 entries and both dispatch routes per copy.

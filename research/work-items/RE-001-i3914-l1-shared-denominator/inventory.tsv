@@ -1,7 +1,7 @@
 start	size	state	owner_class	owner	rule	window	registered_component	dependency	packet_evidence
-0x14cf1d0	1302	registered-here-owned-elsewhere	unknown		none	node115-i3914-round-rule-14cf1d0	l1-shared		
-0x1543ce0	234	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-1543ce0	l1-shared		
-0x1553730	106	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-1553730	l1-shared		
+0x14cf1d0	1302	packet-proved-compared	unknown		none	node115-i3914-round-rule-14cf1d0	l1-shared		residual-ownership callers-owned (tied users 0x28a9b70+0x5373ab0)
+0x1543ce0	234	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w4-1543ce0	node-runtime		residual-ownership node-runtime (callers-owned)
+0x1553730	106	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w4-1553730	node-runtime		residual-ownership node-runtime (callers-owned)
 0x15b55f0	425	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-15b55f0	l1-shared	rust-alloc	
 0x17c1b80	7029	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-17c1b80	l1-shared		
 0x17c5510	7029	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-17c5510	l1-shared		
@@ -11,7 +11,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x17dbc30	7035	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-17dbc30	l1-shared		
 0x17e1440	7387	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-17e1440	l1-shared		
 0x17f1820	7379	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-17f1820	l1-shared		
-0x17f5f80	7385	proved-uncompared	proved	component:l1-shared	own-type				
+0x17f5f80	7385	proved-compared	proved	component:l1-shared	own-type	node115-p02-decode-17f5f80	l1-shared		
 0x18012a0	1408	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-03-18012a0	l1-shared		
 0x18037c0	361	proved-compared	proved	component:l1-shared	own-type	node115-fp-wst-w1-l1-shared-18037c0	l1-shared		
 0x180cf50	378	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-rmp-struct-reader-180cf50	l1-shared		
@@ -41,54 +41,58 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x19cd8d0	4846	proved-compared	proved	component:l1-shared	own-type	elf-rmp-message-readers-19cd8d0	l1-shared		
 0x1a43270	6937	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-rmp-struct-reader-1a43270	l1-shared		
 0x1a59020	14105	proved-compared	proved	component:l1-shared	own-type	node115-agent-seq84-1a59020	l1-shared		
-0x1a5d780	6325	proved-uncompared	proved	component:l1-shared	own-type				
+0x1a5d780	6325	proved-compared	proved	component:l1-shared	own-type	node115-hyperliquidity-default-1a5d780	l1-shared		
 0x1a62250	7001	proved-compared	proved	component:l1-shared	own-type	elf-rmp-action-readers-1a62250	l1-shared		
 0x1aa4410	5984	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-1aa4410	l1-shared		
 0x1b3e730	8839	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-1b3e730	l1-shared		
 0x1c538a0	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-1c538a0	action-wire		
 0x1ddf3b0	1039	registered-with-dependency-tag	lead	component:l1-shared	inventory	alt-state-extra-1ddf3b0	foundation	vendored-crates	
 0x1e2e860	851	registered-with-dependency-tag	lead	component:l1-shared	inventory	alt-state-extra-1e2e860	foundation	vendored-crates	
-0x1e3c060	1730	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership dependency (library-location)
+0x1e3c060	1730	registered-with-dependency-tag	lead	component:l1-shared	inventory	node115-p05-prset-1e3c060	foundation	vendored-crates	
 0x1e58fa0	2275	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-json-struct-reader-1e58fa0	l1-shared		
-0x1e68620	4309	proved-uncompared	proved	component:l1-shared	own-type				
+0x1e68620	4309	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-abci-tracker-json-1e68620	foundation	vendored-crates	
 0x1e8ebd0	4095	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1e8ebd0	l1-shared		
 0x1e9b5c0	4220	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1e9b5c0	l1-shared		
 0x1eb1650	4083	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1eb1650	l1-shared		
-0x1ed1180	11662	proved-uncompared	proved	component:l1-shared	own-type				residual-ownership named-string
+0x1ed1180	11662	proved-compared	proved	component:l1-shared	own-type	node115-agent-json-147-1ed1180	l1-shared		residual-ownership named-string
 0x1ee08e0	3996	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1ee08e0	l1-shared		
-0x1eeb790	5369	proved-uncompared	proved	component:l1-shared	own-type				
+0x1eeb790	5369	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-hyperliquidity-json-1eeb790	l1-shared	vendored-crates	
 0x1efc350	1828	owned-here-registered-elsewhere	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-1efc350	consensus		
 0x1f08a90	4080	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1f08a90	l1-shared		
 0x1f3a890	4215	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1f3a890	l1-shared		
-0x1f48870	3973	proved-uncompared	proved	component:l1-shared	own-type				
+0x1f48870	3973	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-signature-tracker-json-1f48870	l1-shared	vendored-crates	
 0x1f53530	3189	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1f53530	l1-shared		
 0x1f541b0	2357	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-json-struct-reader-1f541b0	l1-shared		
 0x1f5c340	2258	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-json-struct-reader-1f5c340	l1-shared		
 0x1f65f60	4095	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1f65f60	l1-shared		
 0x1f78e60	4080	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1f78e60	l1-shared		
-0x1f89dd0	4309	proved-uncompared	proved	component:l1-shared	own-type				
+0x1f89dd0	4309	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-abci-tracker-json-1f89dd0	foundation	vendored-crates	
 0x1f8e960	5818	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-1f8e960	l1-shared		
-0x2214ca0	539	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x221f590	506	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x2226020	539	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x2226d40	530	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x225bc90	530	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x22bc500	1177	registered-here-owned-elsewhere	lead	component:consensus	inventory	node115-i3914-round-set-22bc500	l1-shared	rust-alloc	
+0x22055b0	1264	registered-with-dependency-tag	lead	crate:rmp_serde	library-location	node115-p07-rmp-seq-22055b0	l1-shared	vendored-crates	
+0x2214ca0	539	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-2214ca0	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x289dea0)
+0x221f590	506	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-221f590	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x289efe0)
+0x2226020	539	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-2226020	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x289ced0)
+0x2226d40	530	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-2226d40	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x289c690)
+0x222f090	732	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-222f090	l1-shared		
+0x224c890	2104	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-b-224c890	l1-shared		
+0x225bc90	530	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-225bc90	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x289e6e0)
+0x22bc500	1177	registered-with-dependency-tag	lead	component:consensus	inventory	node115-i3914-round-set-22bc500	l1-shared	rust-alloc	
 0x22c0240	1123	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3914-round-set-22c0240	l1-shared	rust-alloc	
 0x2326e90	171	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-json-nbr-2326e90	foundation	rust-alloc	
+0x23495e0	834	registered-with-dependency-tag	lead	component:exchange	callers-first-party	node115-xcopy-23495e0	l1-shared	rust-alloc	
 0x239c260	796	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-239c260	orderbook		
 0x239c580	796	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-239c580	orderbook		
-0x241ea90	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-241ea90	l1-shared		
-0x2453910	293	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2453910	l1-shared		
+0x241ea90	296	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-241ea90	node-runtime		residual-ownership node-runtime (named-string)
+0x2453910	293	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2453910	node-runtime		residual-ownership node-runtime (named-string)
 0x2485350	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-2485350	action-wire		
 0x24a8b30	3696	registered-here-owned-elsewhere	unknown		none	node115-xcopy-24a8b30	l1-shared		
 0x24c08f0	1516	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c08f0	orderbook		
-0x24c0ee0	444	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c0ee0	l1-shared		
+0x24c0ee0	444	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c0ee0	exchange		residual-ownership exchange (callers-owned)
 0x24c10a0	1516	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c10a0	orderbook		
-0x24c1690	484	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c1690	l1-shared		
-0x24c3a60	484	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c3a60	l1-shared		
+0x24c1690	484	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c1690	abci		residual-ownership abci (callers-owned)
+0x24c3a60	484	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-24c3a60	abci		residual-ownership abci (callers-owned)
 0x262de40	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-262de40	action-wire		
-0x2703060	459	registered-here-owned-elsewhere	lead	crate:rayon	callers-dependency	node115-xcopy-2703060	l1-shared	rust-alloc	
+0x2703060	459	registered-with-dependency-tag	lead	crate:rayon	callers-dependency	node115-xcopy-2703060	l1-shared	rust-alloc	
 0x27401e0	1424	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode7-27401e0	foundation	vendored-crates	
 0x2740770	546	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	alt-trading-json-2740770	foundation	vendored-crates	
 0x27409a0	546	proved-compared	proved	component:l1-shared	registered-component	node115-alt-decode7-27409a0	l1-shared		
@@ -103,15 +107,15 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x27740d0	25	owned-here-registered-elsewhere	lead	component:l1-shared	type-unsettled	node115-fp-w4-27740d0	consensus		
 0x27876b0	293	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-27876b0	l1-shared		RE-008 type family Round
 0x286a6b0	995	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode11a-286a6b0	foundation	vendored-crates	
-0x2891910	188	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-2891910	l1-shared		
-0x28919d0	162	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-28919d0	l1-shared		
-0x2891a80	58	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-2891a80	l1-shared		
-0x28961e0	709	lead-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-28961e0	l1-shared		
-0x28964b0	369	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-28964b0	l1-shared		
-0x2896630	544	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-2896630	l1-shared		
-0x28968d0	773	lead-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-28968d0	l1-shared		
-0x2896be0	474	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-2896be0	l1-shared		
-0x2896dc0	771	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-2896dc0	l1-shared		
+0x2891910	188	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-2891910	action-wire		residual-ownership action-wire (callers-owned)
+0x28919d0	162	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-28919d0	action-wire		residual-ownership action-wire (callers-owned)
+0x2891a80	58	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-2891a80	action-wire		residual-ownership action-wire (callers-owned)
+0x28961e0	709	packet-proved-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-28961e0	l1-shared		residual-ownership field-chain
+0x28964b0	369	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-28964b0	l1-shared		residual-ownership field-chain
+0x2896630	544	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-2896630	l1-shared		residual-ownership field-chain
+0x28968d0	773	packet-proved-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-28968d0	l1-shared		residual-ownership field-chain
+0x2896be0	474	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-2896be0	l1-shared		residual-ownership field-chain
+0x2896dc0	771	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-2896dc0	l1-shared		residual-ownership field-chain
 0x2897360	787	registered-here-owned-elsewhere	lead	component:exchange	registered-claim	node115-fp-ser4-exchange-2897360	l1-shared		
 0x289c450	573	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-289c450	l1-shared		RE-008 type family ValueState
 0x289c690	853	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-consensus-b31-289c690	l1-shared		RE-008 type family ValueState
@@ -176,7 +180,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x28a7f20	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-28a7f20	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x28a81d0	600	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-28a81d0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x28a8430	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-28a8430	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
-0x28a8660	903	lead-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-28a8660	l1-shared		
+0x28a8660	903	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-28a8660	l1-shared		residual-ownership field-names
 0x28a89f0	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-28a89f0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x28a8c20	636	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-28a8c20	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x28a8ea0	585	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-28a8ea0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
@@ -184,8 +188,11 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x28a9370	645	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-w4-28a9370	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x28a9600	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-28a9600	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x28a98b0	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-28a98b0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
-0x28a9b70	561	lead-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-quorum-28a9b70	l1-shared		
-0x28a9db0	670	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-28a9db0	l1-shared		
+0x28a9b70	561	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-quorum-28a9b70	l1-shared		residual-ownership private-callee (tied users 0x5373ab0)
+0x28a9db0	670	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-28a9db0	l1-shared		residual-ownership same-code-copy
+0x28aa370	3363	packet-proved-compared	lead	component:dex-registry	callers-first-party	node115-vote-quorums-28aa370	l1-shared		residual-ownership same-code-copy
+0x28ab0a0	3363	packet-proved-compared	lead	component:dex-registry	callers-first-party	node115-vote-quorums-28ab0a0	l1-shared		residual-ownership same-code-copy
+0x28abef0	1433	packet-proved-compared	lead	component:exchange	callers-first-party	node115-single-event-vote-finish-28abef0	l1-shared		residual-ownership same-code-copy
 0x28ae260	1060	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-28ae260	l1-shared		
 0x28ae690	1060	lead-compared	lead	component:l1-shared	registered-claim	node115-dcopy-28ae690	l1-shared		
 0x2923c30	353	proved-compared	proved	component:l1-shared	own-location	node115-fp-l1-nonce-set-de-rmp-2923c30	l1-shared		
@@ -196,30 +203,32 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x292d510	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-292d510	l1-shared		
 0x292dcd0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-292dcd0	l1-shared		
 0x292de90	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-292de90	l1-shared		
-0x2a8ccc0	1653	lead-uncompared	lead	component:l1-shared	inventory				
-0x2b54560	867	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership dependency (library-location)
-0x2b556c0	903	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership dependency (library-location)
+0x2a8ccc0	1653	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-due-users-collect-2a8ccc0	exchange		residual-ownership exchange (callee-location)
+0x2b54560	867	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-harness-rematch-06-2b54560	foundation		residual-ownership dependency (library-location)
+0x2b556c0	903	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-dcopy-2b556c0	exchange		residual-ownership dependency (library-location)
 0x2b56250	1240	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-fp-seqmap-json-2b56250	foundation		residual-ownership dependency (library-location)
 0x2b56ae0	981	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-fp-seqmap-json-2b56ae0	foundation		residual-ownership dependency (library-location)
-0x2b6c660	411	registered-here-owned-elsewhere	lead	crate:indexmap	symbol-order	node115-agent-map-default-2b6c660	l1-shared	vendored-crates	
+0x2b6c660	411	registered-with-dependency-tag	lead	crate:indexmap	symbol-order	node115-agent-map-default-2b6c660	l1-shared	vendored-crates	
 0x2bb52a0	5686	proved-uncompared	proved	component:l1-shared	own-location				
 0x2bb7270	9763	proved-uncompared	proved	component:l1-shared	own-location				
 0x2bb98a0	2133	proved-uncompared	proved	component:l1-shared	own-location				
 0x2bbbb20	17	registered-here-owned-elsewhere	lead	component:serialization	registered-claim	node115-xcopy-2bbbb20	l1-shared		
 0x2bdf270	1662	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-begin-block-2bdf270	l1-shared		
 0x2c62820	8258	proved-uncompared	proved	component:l1-shared	own-location				
-0x2c7c7e0	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2c7c7e0	l1-shared		
-0x2c7c910	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2c7c910	l1-shared		
+0x2c7c7e0	296	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2c7c7e0	l1-shared		residual-ownership named-string
+0x2c7c910	296	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2c7c910	l1-shared		residual-ownership named-string
 0x2c7d010	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-234-tuple-struct-fpdecimal-2c7d010	l1-shared		
 0x2c7d210	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-2c7d210	l1-shared		
 0x2c7d290	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-2c7d290	l1-shared		
-0x2d1fb90	677	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-2d1fb90	l1-shared		
-0x2d22660	475	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-2d22660	l1-shared		
+0x2d15bc0	17	registered-here-owned-elsewhere	lead	component:serialization	registered-claim	node115-xcopy-2d15bc0	l1-shared		
+0x2d1fb90	677	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-2d1fb90	l1-shared		residual-ownership field-names
+0x2d22660	475	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-2d22660	exchange		
 0x2d487c0	296	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-2d487c0	l1-shared		RE-008 type family Round
 0x2d498f0	296	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-2d498f0	l1-shared		RE-008 type family ConsensusTxHash
 0x2d4a040	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w4-2d4a040	l1-shared		RE-008 type family RoundVisitor
 0x2d4a550	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-066-struct-hyperliquidity-2d4a550	l1-shared		
-0x2e21fb0	293	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2e21fb0	l1-shared		
+0x2d4a750	25	registered-here-owned-elsewhere	proved	component:consensus	own-type	node115-fp-w4-2d4a750	l1-shared		RE-008 type family NRoundsVisitor
+0x2e21fb0	293	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-2e21fb0	l1-shared		residual-ownership named-string
 0x2e2ff10	293	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-2e2ff10	l1-shared		RE-008 type family Round
 0x2e39420	293	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-2e39420	l1-shared		RE-008 type family ConsensusTxHash
 0x2f46800	7029	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-2f46800	l1-shared		
@@ -230,7 +239,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x2f5c2b0	7379	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-2f5c2b0	l1-shared		
 0x2f5df90	7379	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-2f5df90	l1-shared		
 0x2f633a0	7387	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-2f633a0	l1-shared		
-0x2f7b110	7385	proved-uncompared	proved	component:l1-shared	own-type				
+0x2f7b110	7385	proved-compared	proved	component:l1-shared	own-type	node115-p02-decode-2f7b110	l1-shared		
 0x2f85670	1408	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-03-2f85670	l1-shared		
 0x2f87c90	361	proved-compared	proved	component:l1-shared	own-type	node115-fp-wst-w1-l1-shared-2f87c90	l1-shared		
 0x2f91d00	378	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-rmp-struct-reader-2f91d00	l1-shared		
@@ -239,10 +248,10 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x2f96b80	171	registered-here-owned-elsewhere	lead	component:foundation	inventory	node115-fp-elf-rmp-struct-reader-2f96b80	l1-shared		
 0x2f98cd0	230	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode7-2f98cd0	foundation	vendored-crates	
 0x2fab5b0	975	proved-compared	proved	component:l1-shared	own-type	serde-family-b-2fab5b0	l1-shared		
-0x2fb79c0	1149	lead-uncompared	lead	component:l1-shared	type-unsettled				
+0x2fb79c0	1149	reviewed-owned-elsewhere	lead	component:l1-shared	type-unsettled	node115-multisig-vec-bytes-2fb79c0	action-wire		residual-ownership action-wire (callers-owned)
 0x2fba3c0	524	proved-compared	proved	component:l1-shared	own-type	node115-seqnames-2fba3c0	l1-shared		
 0x2fba5d0	206	proved-compared	proved	component:l1-shared	own-type	node115-w20-serde-core-2fba5d0	l1-shared		
-0x2fbdc10	686	lead-compared	lead	component:l1-shared	registered-claim	node115-serde-fields-2fbdc10	l1-shared		
+0x2fbdc10	686	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-serde-fields-2fbdc10	action-wire		residual-ownership action-wire (callers-owned)
 0x2fbe970	412	registered-here-owned-elsewhere	lead	component:foundation	inventory	elf-rmp-message-readers-2fbe970	l1-shared		
 0x2fbeb10	181	registered-here-owned-elsewhere	lead	component:foundation	inventory	elf-rmp-message-readers-2fbeb10	l1-shared		
 0x2fd5d00	132	registered-with-dependency-tag	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-2fd5d00	foundation	vendored-crates	
@@ -256,22 +265,22 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x30004f0	621	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-01-30004f0	l1-shared		
 0x3000760	653	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-01-3000760	l1-shared		
 0x30009f0	653	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-01-30009f0	l1-shared		
-0x3003e70	383	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x3003e70	383	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-range-map-cleanup-3003e70	foundation	rust-core	residual-ownership sole-caller-owned (only referrer 0x3090750)
 0x3005060	125	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-residual-collection-3005060	foundation	rust-core	
-0x30051b0	265	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x302f6c0	222	registered-here-owned-elsewhere	proved	sysroot:core	copy	node115-xcopy-302f6c0	l1-shared	rust-core	
-0x3090750	6325	proved-uncompared	proved	component:l1-shared	own-type				
+0x30051b0	265	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-map-drop-table56-30051b0	foundation	rust-core	residual-ownership sole-caller-owned (only referrer 0x33c1930)
+0x302f6c0	222	registered-with-dependency-tag	proved	sysroot:core	copy	node115-xcopy-302f6c0	l1-shared	rust-core	
+0x3090750	6325	proved-compared	proved	component:l1-shared	own-type	node115-dcopy-3090750	l1-shared		
 0x30d1c60	8839	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-30d1c60	l1-shared		
 0x311a850	7001	proved-compared	proved	component:l1-shared	own-type	elf-rmp-action-readers-311a850	l1-shared		
 0x31215b0	6937	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-rmp-struct-reader-31215b0	l1-shared		
 0x31448a0	6873	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-31448a0	l1-shared		
 0x315a860	13730	proved-compared	proved	component:l1-shared	own-type	node115-agent-map-default-315a860	l1-shared		
 0x31c5780	5984	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-31c5780	l1-shared		
-0x31fe860	10349	owned-here-registered-elsewhere	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		
+0x31fe860	10349	reviewed-owned-elsewhere	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		residual-ownership action-wire (callers-owned)
 0x33a5080	6816	proved-compared	proved	component:l1-shared	own-type	elf-rmp-message-readers-33a5080	l1-shared		
 0x33c1930	4694	proved-compared	proved	component:l1-shared	own-type	elf-rmp-message-readers-33c1930	l1-shared		
 0x34a3550	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-34a3550	action-wire		
-0x34ae5d0	222	registered-here-owned-elsewhere	proved	sysroot:core	copy	node115-seven-cleanup-34ae5d0	l1-shared	rust-core	
+0x34ae5d0	222	registered-with-dependency-tag	proved	sysroot:core	copy	node115-seven-cleanup-34ae5d0	l1-shared	rust-core	
 0x35c0cf0	548	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3914-pending-tree-35c0cf0	l1-shared	rust-alloc	
 0x3679670	853	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-3679670	l1-shared		copy of 0x289c690: RE-008 type family ValueState
 0x36799d0	668	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-36799d0	l1-shared		copy of 0x289ced0: RE-008 type family ValueState
@@ -318,7 +327,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x3684e80	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-3684e80	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x3685130	636	proved-compared	proved	component:l1-shared	registered-component	node115-dcopy-3685130	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x36853b0	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-36853b0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
-0x36855e0	903	lead-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-36855e0	l1-shared		
+0x36855e0	903	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-36855e0	l1-shared		residual-ownership field-names
 0x3685970	645	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-vote-tracker-ser-3685970	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x3685c00	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-3685c00	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x3685e30	600	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-vote-tracker-ser-3685e30	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
@@ -327,15 +336,15 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x3686540	597	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-consensus-b31-3686540	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x36867a0	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-36867a0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x3686a50	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-3686a50	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
-0x3686fc0	766	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-3686fc0	l1-shared		
-0x36874e0	548	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-36874e0	l1-shared		
-0x3687710	654	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-3687710	l1-shared		
-0x3688f90	445	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-tracker-start-3688f90	l1-shared		
-0x3689150	562	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-tracker-start-3689150	l1-shared		
+0x3686fc0	766	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-3686fc0	l1-shared		residual-ownership sole-caller-owned (only referrer 0x368eeb0)
+0x36874e0	548	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-36874e0	l1-shared		residual-ownership sole-caller-owned (only referrer 0x368fa30)
+0x3687710	654	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-3687710	l1-shared		residual-ownership sole-caller-owned (only referrer 0x368d380)
+0x3688f90	445	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3917-tracker-start-3688f90	l1-shared		residual-ownership private-callee (tied users 0x368e2e0)
+0x3689150	562	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3917-tracker-start-3689150	l1-shared		residual-ownership private-callee (tied users 0x368acd0)
 0x368acd0	3316	proved-compared	proved	component:l1-shared	registered-component	node115-i3917-signature-trackers-368acd0	l1-shared		residual-ownership own-location
 0x368b9d0	3035	proved-compared	proved	component:l1-shared	registered-component	node115-i3917-signature-trackers-368b9d0	l1-shared		residual-ownership own-location
-0x368c5b0	3529	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location
-0x368d380	3933	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location
+0x368c5b0	3529	proved-compared	proved	component:l1-shared	own-location	node115-i3917-bridge-withdrawal-final-votes-368c5b0	l1-shared		residual-ownership own-location
+0x368d380	3933	proved-compared	proved	component:l1-shared	own-location	node115-deposit-vote-add-368d380	l1-shared		residual-ownership own-location
 0x368e2e0	3020	proved-compared	proved	component:l1-shared	registered-component	node115-i3917-signature-trackers-368e2e0	l1-shared		residual-ownership own-location
 0x368eeb0	2943	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-tracker-add-368eeb0	l1-shared		
 0x368fa30	2894	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-tracker-add-368fa30	l1-shared		
@@ -344,9 +353,9 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x3877d60	561	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-3877d60	assets		
 0x38bc000	2705	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location
 0x38bcaa0	212	packet-proved-compared	lead	sysroot:std	library-location	node115-l1-market-band-38bcaa0	l1-shared		residual-ownership sole-caller-in-file
-0x38bcb80	110	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w8-l1-shared-38bcb80	l1-shared		
-0x38bd8a0	677	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-38bd8a0	l1-shared		
-0x38bddf0	569	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-ladder-38bddf0	l1-shared		
+0x38bcb80	110	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w8-l1-shared-38bcb80	l1-shared		residual-ownership sole-caller-owned (only referrer 0x38bc000)
+0x38bd8a0	677	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-38bd8a0	l1-shared		residual-ownership field-names
+0x38bddf0	569	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-ladder-38bddf0	l1-shared		residual-ownership sole-caller-owned (only referrer 0x38bc000)
 0x38d2920	472	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-utils-rmp-blake3-38d2920	l1-shared		
 0x38d2b00	472	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-utils-rmp-blake3-38d2b00	l1-shared		
 0x38d2ce0	517	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-utils-rmp-keccak-38d2ce0	l1-shared		
@@ -354,27 +363,27 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x38d3100	517	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-utils-rmp-keccak-38d3100	l1-shared		
 0x38d3310	380	packet-proved-compared	lead	component:l1-shared	inventory	node115-i3914-abi-wide-38d3310	l1-shared		residual-ownership named-string
 0x38d3490	999	lead-compared	lead	component:l1-shared	inventory	node115-i3914-abi-string-38d3490	l1-shared		
-0x38d3880	263	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d3880	l1-shared		
-0x38d3990	1302	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d3990	l1-shared		
-0x38d3eb0	2289	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d3eb0	l1-shared		
-0x38d47b0	1880	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d47b0	l1-shared		
-0x38d4f10	1407	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d4f10	l1-shared		
-0x38d5490	963	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d5490	l1-shared		
-0x38d5860	1781	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d5860	l1-shared		
-0x38d5f60	1505	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d5f60	l1-shared		
-0x38d6550	1499	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d6550	l1-shared		
-0x38d6b30	928	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d6b30	l1-shared		
-0x38d6ed0	929	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d6ed0	l1-shared		
-0x38d7280	1451	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d7280	l1-shared		
-0x38d7830	875	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d7830	l1-shared		
-0x38d7ba0	881	lead-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d7ba0	l1-shared		
+0x38d3880	263	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d3880	l1-shared		residual-ownership prior-packet
+0x38d3990	1302	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d3990	l1-shared		residual-ownership prior-packet
+0x38d3eb0	2289	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d3eb0	l1-shared		residual-ownership prior-packet
+0x38d47b0	1880	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d47b0	l1-shared		residual-ownership prior-packet
+0x38d4f10	1407	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d4f10	l1-shared		residual-ownership prior-packet
+0x38d5490	963	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d5490	l1-shared		residual-ownership prior-packet
+0x38d5860	1781	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d5860	l1-shared		residual-ownership prior-packet
+0x38d5f60	1505	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d5f60	l1-shared		residual-ownership prior-packet
+0x38d6550	1499	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d6550	l1-shared		residual-ownership prior-packet
+0x38d6b30	928	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d6b30	l1-shared		residual-ownership prior-packet
+0x38d6ed0	929	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d6ed0	l1-shared		residual-ownership prior-packet
+0x38d7280	1451	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d7280	l1-shared		residual-ownership prior-packet
+0x38d7830	875	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d7830	l1-shared		residual-ownership prior-packet
+0x38d7ba0	881	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-l1-shared-abi-decode-38d7ba0	l1-shared		residual-ownership prior-packet
 0x38d7f20	471	proved-compared	proved	component:l1-shared	registered-component	node115-fp-l1-utils-38d7f20	l1-shared		
 0x38db740	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-066-struct-hyperliquidity-38db740	l1-shared		
-0x38f7430	70	registered-here-owned-elsewhere	proved	sysroot:core	drop-slot	node115-i3914-l1-w1-38f7430	l1-shared	rust-core	
-0x39139b0	592	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1shared-low-pending-expiry-39139b0	l1-shared		
+0x38f7430	70	registered-with-dependency-tag	proved	sysroot:core	drop-slot	node115-i3914-l1-w1-38f7430	l1-shared	rust-core	
+0x39139b0	592	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1shared-low-pending-expiry-39139b0	l1-shared		residual-ownership sole-caller-owned (only referrer 0x3d96e50)
 0x3918580	140	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3914-alloy-word-token-3918580	foundation	vendored-crates	
 0x3927b60	424	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-3927b60	l1-shared	rust-alloc	
-0x3bcc840	380	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x3bcc840	380	reviewed-owned-elsewhere	lead	component:l1-shared	callers-first-party	node115-foundation-owned-vote-collector-3bcc840	foundation		residual-ownership foundation (library-generic)
 0x3bd2110	995	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode11a-3bd2110	foundation	vendored-crates	
 0x3be2a50	807	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-tick-size-3be2a50	assets		
 0x3be79a0	1241	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-agent-erase-3be79a0	l1-shared		
@@ -382,13 +391,13 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x3be7fc0	1684	packet-proved-compared	lead	crate:indexmap	library-location	node115-i3914-agent-maintenance-3be7fc0	l1-shared		residual-ownership prior-packet
 0x3be8660	804	packet-proved-compared	unknown		none	node115-i3914-expiry-sweep-3be8660	l1-shared		residual-ownership prior-packet
 0x3be8990	1073	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-primary-approval-3be8990	l1-shared		residual-ownership prior-packet
-0x3be8dd0	544	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-main-agent-serialize-3be8dd0	l1-shared		
-0x3be8ff0	369	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-mainagent-serialize-borrowed-3be8ff0	l1-shared		
+0x3be8dd0	544	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-main-agent-serialize-3be8dd0	l1-shared		residual-ownership field-chain
+0x3be8ff0	369	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-mainagent-serialize-borrowed-3be8ff0	l1-shared		residual-ownership field-chain
 0x3be9170	709	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-agent-pretty-json-3be9170	l1-shared		
 0x3be94c0	771	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1shared-low-extra-agent-map-3be94c0	l1-shared		
-0x3be97d0	474	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-extraagent-serialize-borrowed-3be97d0	l1-shared		
+0x3be97d0	474	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-extraagent-serialize-borrowed-3be97d0	l1-shared		residual-ownership field-chain
 0x3be99b0	773	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-agent-pretty-json-3be99b0	l1-shared		
-0x3c48b40	1746	reviewed-owned-elsewhere	lead	component:l1-shared	inventory				residual-ownership assets (named-string)
+0x3c48b40	1746	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-i3920-deploy-check-3c48b40	dex-registry		residual-ownership assets (named-string)
 0x3c4cf90	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-3c4cf90	l1-shared		
 0x3c4cfb0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-3c4cfb0	l1-shared		
 0x3c4d070	25	lead-compared	lead	component:l1-shared	type-unsettled	node115-fp-dbg-w1-l1-shared-3c4d070	l1-shared		
@@ -396,55 +405,60 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x3c4d270	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-3c4d270	l1-shared		
 0x3c4d730	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-3c4d730	l1-shared		
 0x3ce8df0	937	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-3ce8df0	assets		
-0x3d3a760	459	registered-here-owned-elsewhere	unknown		none	node115-i3914-named-prune-fold-3d3a760	l1-shared	rust-alloc	
+0x3d3a760	459	registered-with-dependency-tag	unknown		none	node115-i3914-named-prune-fold-3d3a760	l1-shared	rust-alloc	
 0x3d96e50	1040	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1shared-low-pending-prune-3d96e50	l1-shared		residual-ownership prior-packet
-0x3d97260	366	registered-here-owned-elsewhere	proved	sysroot:alloc	registered-symbol	node115-i3914-agent-prune-retain-mut-3d97260	l1-shared	rust-alloc	
-0x3d973d0	631	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-agent-link-collect-3d973d0	l1-shared		
+0x3d97260	366	registered-with-dependency-tag	proved	sysroot:alloc	registered-symbol	node115-i3914-agent-prune-retain-mut-3d97260	l1-shared	rust-alloc	
+0x3d973d0	631	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-agent-link-collect-3d973d0	l1-shared		residual-ownership callers-owned (tied users 0x3be7fc0)
 0x3d97890	502	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1shared-low-nonce-sweep-3d97890	l1-shared		
 0x3d97a90	1265	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1shared-low-main-prune-3d97a90	l1-shared		residual-ownership prior-packet
-0x3d98b40	748	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x3d98b40	748	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-re008-vote-dedup-3d98b40	foundation	rust-alloc	
 0x3da7d60	984	registered-here-owned-elsewhere	lead	sysroot:alloc	callers-dependency	node115-i3914-l1shared-low-extra-prune-3da7d60	l1-shared		
 0x3db8c30	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3917-bridge-library-3db8c30	foundation	rust-alloc	
 0x3db9910	816	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-xcopy-3db9910	consensus	rust-alloc	
 0x3dbacc0	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-xcopy-3dbacc0	foundation	rust-alloc	
-0x3dbb170	546	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x3dbb3a0	783	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x3dbb170	546	lead-compared	lead	component:l1-shared	callers-first-party	node115-validator-signer-sets-3dbb170	l1-shared		
+0x3dbb3a0	783	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-agy-l1shared-collect-3dbb3a0	l1-shared	rust-alloc	
 0x3dbb6b0	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3917-bridge-library-3dbb6b0	foundation	rust-alloc	
 0x3dc7f10	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3917-bridge-library-3dc7f10	foundation	rust-alloc	
 0x3dc9ec0	881	owned-here-registered-elsewhere	lead	component:l1-shared	callers-first-party	node115-staking-profile-signers-3dc9ec0	staking		
-0x3dd47d0	834	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x3dd4ec0	816	owned-here-registered-elsewhere	lead	component:l1-shared	callers-first-party	node115-dcopy-3dd4ec0	info-api		
+0x3dcded0	546	registered-here-owned-elsewhere	lead	component:node-runtime	callers-first-party	node115-validator-signer-sets-3dcded0	l1-shared		
+0x3dd47d0	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-agy-l1shared-collect-3dd47d0	l1-shared	rust-alloc	residual-ownership sole-caller-owned (only referrer 0x368eeb0)
+0x3dd4ec0	816	reviewed-owned-elsewhere	lead	component:l1-shared	callers-first-party	node115-dcopy-3dd4ec0	info-api		residual-ownership dependency (library-generic)
 0x3dd7f00	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-xcopy-3dd7f00	foundation	rust-alloc	
 0x3ddb940	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-3ddb940	action-wire		
-0x3f19f10	141	owned-here-registered-elsewhere	lead	component:l1-shared	callers-first-party	p06-l1map-insert-entry-3f19f10	foundation		
-0x3f80c30	4352	proved-uncompared	proved	component:l1-shared	own-type				
-0x3f82010	3993	proved-uncompared	proved	component:l1-shared	own-type				
-0x3f83c50	4192	proved-uncompared	proved	component:l1-shared	own-type				
-0x3f84de0	4207	proved-uncompared	proved	component:l1-shared	own-type				
-0x3f86a60	4347	proved-uncompared	proved	component:l1-shared	own-type				
-0x3fe4f20	4210	proved-uncompared	proved	component:l1-shared	own-type				
-0x3fe72a0	2659	proved-uncompared	proved	component:l1-shared	own-type				
+0x3f0e380	224	registered-here-owned-elsewhere	lead	component:bridge	inventory	node115-i3917-bridge-vote-tracker-new-3f0e380	l1-shared		
+0x3f0e460	520	registered-here-owned-elsewhere	lead	component:bridge	inventory	node115-i3917-bridge-signature-accept-3f0e460	l1-shared		
+0x3f0ed80	1376	registered-here-owned-elsewhere	lead	component:foundation	callers-first-party	node115-i3917-l1-tracker-signed-check-3f0ed80	l1-shared		
+0x3f19f10	141	reviewed-owned-elsewhere	lead	component:l1-shared	callers-first-party	p06-l1map-insert-entry-3f19f10	foundation		residual-ownership foundation (library-generic)
+0x3f80c30	4352	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-signature-tracker-json-3f80c30	l1-shared	vendored-crates	
+0x3f82010	3993	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-signature-tracker-json-3f82010	l1-shared	vendored-crates	
+0x3f83c50	4192	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-signature-tracker-json-3f83c50	l1-shared	vendored-crates	
+0x3f84de0	4207	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-signature-tracker-json-3f84de0	l1-shared	vendored-crates	
+0x3f86a60	4347	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-signature-tracker-json-3f86a60	l1-shared	vendored-crates	
+0x3fe4f20	4210	proved-compared	proved	component:l1-shared	own-type	node115-p07-json2b-3fe4f20	l1-shared		
+0x3fe72a0	2659	proved-compared	proved	component:l1-shared	own-type	node115-p07-json2b-3fe72a0	l1-shared		
 0x40002b0	2421	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-json-struct-reader-40002b0	l1-shared		
 0x4016510	4248	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-4016510	l1-shared		
 0x4024250	4248	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-4024250	l1-shared		
-0x402f2f0	5401	proved-uncompared	proved	component:l1-shared	own-type				
+0x402f2f0	5401	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-re010-hyperliquidity-json-402f2f0	l1-shared	vendored-crates	
 0x4049cb0	1969	owned-here-registered-elsewhere	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-4049cb0	consensus		
 0x4084aa0	4055	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-4084aa0	l1-shared		
 0x409c990	5890	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-409c990	l1-shared		
-0x40b9cd0	11895	proved-uncompared	proved	component:l1-shared	own-type				
+0x40b9cd0	11895	proved-compared	proved	component:l1-shared	own-type	node115-agent-json-147-40b9cd0	l1-shared		
 0x40c4210	4106	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-40c4210	l1-shared		
-0x40f88e0	4195	registered-with-dependency-tag	proved	component:l1-shared	own-type	node115-p07-json2-40f88e0	foundation	vendored-crates	
+0x40f88e0	4195	proved-compared	proved	component:l1-shared	own-type	node115-p07-json2-40f88e0	l1-shared		
 0x4102670	2355	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-json-struct-reader-4102670	l1-shared		
 0x4106b30	3237	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-4106b30	l1-shared		
-0x412c4c0	505	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x41437a0	529	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x415f210	529	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x4172320	538	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x4191d40	538	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x4194c60	496	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x41d4b30	305	reviewed-owned-elsewhere	lead	component:l1-shared	callers-first-party				residual-ownership dependency (library-callees)
-0x41d4c70	574	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x41d4eb0	327	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x412c4c0	505	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-agy-l1shared-collect-seq-412c4c0	l1-shared	vendored-crates	
+0x41437a0	529	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-41437a0	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x367bf90)
+0x415f210	529	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-415f210	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x3679670)
+0x4172320	538	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-4172320	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x367bcf0)
+0x4174db0	2104	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-b-4174db0	l1-shared		
+0x4191d40	538	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-4191d40	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x36799d0)
+0x4194c60	496	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-agy-l1shared-collect-seq-4194c60	l1-shared	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x367aca0)
+0x41d4b30	305	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-units-41d4b30	foundation	vendored-crates	
+0x41d4c70	574	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-l1-create-vault-tuple-writer-41d4c70	l1-shared	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x38d2ef0)
+0x41d4eb0	327	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-06-41d4eb0	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x38d3100)
 0x41d60d0	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-41d60d0	action-wire		
 0x41fbef0	1424	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode7-41fbef0	foundation	vendored-crates	
 0x41fc4a0	546	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	alt-trading-json-41fc4a0	foundation	vendored-crates	
@@ -454,7 +468,9 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x4215150	17	registered-here-owned-elsewhere	lead	component:serialization	registered-claim	node115-xcopy-4215150	l1-shared		
 0x421a3c0	347	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w8-l1-shared-421a3c0	l1-shared		
 0x421a520	347	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w8-l1-shared-421a520	l1-shared		
+0x421a680	178	packet-proved-compared	unknown		none	node115-l1-shared-system-address-421a680	l1-shared		residual-ownership value-constants
 0x421b150	66	registered-here-owned-elsewhere	unknown		none	node115-token-bootstrap-name-421b150	l1-shared		
+0x421dc00	1393	packet-proved-compared	unknown		none	node115-l1-tx-hash-421dc00	l1-shared		residual-ownership prior-packet
 0x421e9d0	740	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-l1-scale-decimal-421e9d0	l1-shared		
 0x4227d30	337	proved-compared	proved	component:l1-shared	own-location	node115-fp-w8-l1-shared-4227d30	l1-shared		
 0x4227e90	321	proved-compared	proved	component:l1-shared	own-location	node115-fp-w8-l1-shared-4227e90	l1-shared		
@@ -469,37 +485,40 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x4229930	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-235-tuple-struct-noncesetde-4229930	l1-shared		
 0x43099f0	502	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-l1-parse-decimal-43099f0	l1-shared		
 0x430b560	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-430b560	action-wire		
+0x4353610	889	registered-here-owned-elsewhere	lead	component:staking	inventory	node115-i3917-bridge-open-vote-counts-4353610	l1-shared		
 0x44db400	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-44db400	l1-shared		
 0x44dcb30	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-44dcb30	l1-shared		
 0x44dcc90	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-44dcc90	l1-shared		
 0x4505080	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-4505080	action-wire		
-0x450c430	812	registered-here-owned-elsewhere	proved	sysroot:alloc	registered-symbol	node115-i3914-l1-shared-nonce-evict-fold-450c430	l1-shared	rust-alloc	
+0x450c430	812	registered-with-dependency-tag	proved	sysroot:alloc	registered-symbol	node115-i3914-l1-shared-nonce-evict-fold-450c430	l1-shared	rust-alloc	
 0x451d7f0	425	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-selection-set-451d7f0	l1-shared		
 0x451d9a0	425	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-451d9a0	l1-shared	rust-alloc	
 0x451db50	425	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-451db50	l1-shared	rust-alloc	
-0x451de70	437	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x451de70	437	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-tag3-set-collector-451de70	foundation	rust-alloc	
 0x451ec30	425	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-451ec30	l1-shared	rust-alloc	
+0x4524ae0	17	registered-here-owned-elsewhere	lead	component:serialization	registered-claim	node115-xcopy-4524ae0	l1-shared		
 0x452a0a0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w4-452a0a0	l1-shared		RE-008 type family RoundVisitor
-0x452ded0	223	registered-here-owned-elsewhere	unknown		none	node115-seven-cleanup-452ded0	l1-shared	rust-core	
-0x45305c0	276	registered-here-owned-elsewhere	unknown		none	node115-seven-cleanup-45305c0	l1-shared	rust-core	
+0x452a1c0	25	registered-here-owned-elsewhere	proved	component:consensus	own-type	node115-fp-w4-452a1c0	l1-shared		RE-008 type family NRoundsVisitor
+0x452ded0	223	registered-with-dependency-tag	unknown		none	node115-seven-cleanup-452ded0	l1-shared	rust-core	
+0x45305c0	276	registered-with-dependency-tag	unknown		none	node115-seven-cleanup-45305c0	l1-shared	rust-core	
 0x454f190	692	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-454f190	assets		
 0x454f450	672	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-454f450	l1-shared		
-0x4551530	272	registered-here-owned-elsewhere	proved	sysroot:alloc	registered-symbol	node115-i3914-l1-shared-nonce-ring-search-4551530	l1-shared	rust-alloc	
-0x4587370	577	registered-here-owned-elsewhere	proved	sysroot:alloc	registered-symbol	node115-i3914-l1-shared-votes-4587370	l1-shared	rust-alloc	
-0x469a0e0	162	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a0e0	l1-shared		
-0x469a190	188	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a190	l1-shared		
-0x469a280	58	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a280	l1-shared		
+0x4551530	272	registered-with-dependency-tag	proved	sysroot:alloc	registered-symbol	node115-i3914-l1-shared-nonce-ring-search-4551530	l1-shared	rust-alloc	
+0x4587370	577	registered-with-dependency-tag	proved	sysroot:alloc	registered-symbol	node115-i3914-l1-shared-votes-4587370	l1-shared	rust-alloc	
+0x469a0e0	162	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a0e0	action-wire		residual-ownership action-wire (callers-owned)
+0x469a190	188	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a190	action-wire		residual-ownership action-wire (callers-owned)
+0x469a280	58	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-469a280	action-wire		residual-ownership action-wire (callers-owned)
 0x46aa250	136	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-decimal-scaler-w1-46aa250	l1-shared		
 0x46e7ec0	277	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-tag3-extended-set-46e7ec0	l1-shared		
 0x46e7fe0	14	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-mul-46e7fe0	evm		residual-ownership evm (prior-packet)
-0x46e7ff0	968	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e7ff0	l1-shared		
-0x46e83c0	968	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e83c0	l1-shared		
+0x46e7ff0	968	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e7ff0	l1-shared		residual-ownership static-reader
+0x46e83c0	968	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e83c0	l1-shared		residual-ownership static-reader
 0x46e8790	14	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-add-46e8790	evm		residual-ownership evm (prior-packet)
 0x46e87a0	20	reviewed-owned-elsewhere	lead	component:l1-shared	inventory	node115-evm-bn254-istanbul-run-pair-46e87a0	evm		residual-ownership evm (prior-packet)
-0x46e87c0	968	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e87c0	l1-shared		
+0x46e87c0	968	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-address-set-46e87c0	l1-shared		residual-ownership static-reader
 0x46e8b90	1335	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-gated-address-set-46e8b90	l1-shared		
 0x46f3fc0	240	proved-compared	proved	component:l1-shared	own-location	node115-fp-w8-l1-shared-46f3fc0	l1-shared		
-0x4716520	421	registered-here-owned-elsewhere	lead	crate:indexmap	symbol-order	node115-i3914-agent-filter-4716520	l1-shared	vendored-crates	
+0x4716520	421	registered-with-dependency-tag	lead	crate:indexmap	symbol-order	node115-i3914-agent-filter-4716520	l1-shared	vendored-crates	
 0x4796540	7029	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-4796540	l1-shared		
 0x479d3c0	7379	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-479d3c0	l1-shared		
 0x47a2380	7029	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-47a2380	l1-shared		
@@ -508,12 +527,12 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x47b54b0	7379	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-47b54b0	l1-shared		
 0x47bc1d0	7029	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode3-47bc1d0	l1-shared		
 0x47c72d0	7035	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-47c72d0	l1-shared		
-0x47cbfd0	7385	proved-uncompared	proved	component:l1-shared	own-type				
+0x47cbfd0	7385	proved-compared	proved	component:l1-shared	own-type	node115-p02-decode-47cbfd0	l1-shared		
 0x47d84f0	1503	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-03-47d84f0	l1-shared		
 0x47daad0	474	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-03-47daad0	l1-shared		
 0x47e4700	378	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-rmp-struct-reader-47e4700	l1-shared		
 0x47e58b0	808	proved-compared	proved	component:l1-shared	own-type	node115-harness-rematch-03-47e58b0	l1-shared		
-0x47e7620	3026	proved-uncompared	proved	component:l1-shared	own-type				
+0x47e7620	3026	proved-compared	proved	component:l1-shared	own-type	node115-xcopy-47e7620	l1-shared		
 0x47e9390	171	registered-here-owned-elsewhere	lead	component:foundation	inventory	node115-fp-elf-rmp-struct-reader-47e9390	l1-shared		
 0x47eb520	230	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode7-47eb520	foundation	vendored-crates	
 0x47fea80	975	proved-compared	proved	component:l1-shared	own-type	serde-family-b-47fea80	l1-shared		
@@ -536,7 +555,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x4975380	8839	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-4975380	l1-shared		
 0x49c78f0	6937	proved-compared	proved	component:l1-shared	own-type	node115-fp-elf-rmp-struct-reader-49c78f0	l1-shared		
 0x49d5ac0	4846	proved-compared	proved	component:l1-shared	own-type	elf-rmp-message-readers-49d5ac0	l1-shared		
-0x4a22f10	6325	proved-uncompared	proved	component:l1-shared	own-type				
+0x4a22f10	6325	proved-compared	proved	component:l1-shared	own-type	node115-dcopy-4a22f10	l1-shared		
 0x4a7f510	6873	proved-compared	proved	component:l1-shared	own-type	node115-alt-decode7-4a7f510	l1-shared		
 0x4a92560	13730	proved-compared	proved	component:l1-shared	own-type	node115-dcopy-4a92560	l1-shared		
 0x4b5b4b0	7001	proved-compared	proved	component:l1-shared	own-type	elf-rmp-action-readers-4b5b4b0	l1-shared		
@@ -549,8 +568,8 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x4d68ab0	995	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-alt-decode11a-4d68ab0	foundation	vendored-crates	
 0x4d6eb40	374	registered-here-owned-elsewhere	lead	crate:rmp_serde	callers-dependency	node115-i3925-p01-4d6eb40	l1-shared		
 0x4d6ecc0	549	registered-here-owned-elsewhere	lead	crate:rmp_serde	callers-dependency	node115-i3925-p01-4d6ecc0	l1-shared		
-0x4d6eef0	709	lead-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-4d6eef0	l1-shared		
-0x4d6f1c0	773	lead-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-4d6f1c0	l1-shared		
+0x4d6eef0	709	packet-proved-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-4d6eef0	l1-shared		residual-ownership field-chain
+0x4d6f1c0	773	packet-proved-compared	lead	component:l1-shared	masked-twin	node115-p12-state-encode-4d6f1c0	l1-shared		residual-ownership field-chain
 0x4d6f9c0	787	registered-here-owned-elsewhere	lead	component:exchange	registered-claim	node115-fp-ser4-exchange-4d6f9c0	l1-shared		
 0x4d99280	296	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-4d99280	l1-shared		RE-008 type family ConsensusTxHash
 0x4d9bee0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-4d9bee0	l1-shared		
@@ -560,33 +579,45 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x4d9c470	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-4d9c470	l1-shared		
 0x4d9c650	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-4d9c650	l1-shared		
 0x4df0a30	66	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-4df0a30	l1-shared	rust-core	
-0x4dfa750	52	registered-here-owned-elsewhere	proved	sysroot:core	copy	node115-i3914-l1-w1-4dfa750	l1-shared	rust-core	
+0x4dfa750	52	registered-with-dependency-tag	proved	sysroot:core	copy	node115-i3914-l1-w1-4dfa750	l1-shared	rust-core	
 0x4e05de0	293	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-4e05de0	l1-shared		RE-008 type family ConsensusTxHash
 0x4e18e00	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-4e18e00	action-wire		
 0x4e36af0	545	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-utils-rmp-keccak-4e36af0	l1-shared		
-0x4ef04f0	1421	registered-here-owned-elsewhere	lead	crate:indexmap	symbol-order	node115-l1-nonce-pairs-4ef04f0	l1-shared	vendored-crates	
+0x4ef04f0	1421	registered-with-dependency-tag	lead	crate:indexmap	symbol-order	node115-l1-nonce-pairs-4ef04f0	l1-shared	vendored-crates	
 0x4eff590	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-4eff590	action-wire		
-0x50ba870	188	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-50ba870	l1-shared		
-0x50ba930	58	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-50ba930	l1-shared		
-0x50d8a20	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-50d8a20	l1-shared		
-0x50f0690	70	registered-here-owned-elsewhere	proved	sysroot:core	copy	node115-xcopy-50f0690	l1-shared	rust-core	
+0x50ba870	188	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-50ba870	action-wire		residual-ownership action-wire (callers-owned)
+0x50ba930	58	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-dbg-w2-l1-shared-50ba930	action-wire		residual-ownership action-wire (callers-owned)
+0x50d8a20	296	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-50d8a20	node-runtime		residual-ownership node-runtime (named-string)
+0x50f0690	70	registered-with-dependency-tag	proved	sysroot:core	copy	node115-xcopy-50f0690	l1-shared	rust-core	
 0x51506d0	796	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-51506d0	orderbook		
 0x51509f0	796	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-51509f0	orderbook		
-0x5188a60	677	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-5188a60	l1-shared		
+0x5188a60	677	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-5188a60	l1-shared		residual-ownership field-names
 0x51ad740	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-51ad740	l1-shared		
 0x51ada20	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-51ada20	l1-shared		
 0x51add50	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-066-struct-hyperliquidity-51add50	l1-shared		
-0x51c6bc0	52	registered-here-owned-elsewhere	proved	sysroot:core	copy	node115-i3914-l1-w1-51c6bc0	l1-shared	rust-core	
-0x51f5840	293	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-51f5840	l1-shared		
+0x51c6bc0	52	registered-with-dependency-tag	proved	sysroot:core	copy	node115-i3914-l1-w1-51c6bc0	l1-shared	rust-core	
+0x51d37f0	631	registered-with-dependency-tag	lead	sysroot:alloc	library-location	node115-agent-time89-51d37f0	l1-shared	rust-alloc	
+0x51f5840	293	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-51f5840	node-runtime		residual-ownership node-runtime (named-string)
 0x521fda0	424	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-521fda0	l1-shared	rust-alloc	
 0x526c4b0	3996	proved-compared	proved	component:l1-shared	own-type	alt-trading-json-526c4b0	l1-shared		
-0x527b340	654	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x5290fd0	621	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x52926d0	530	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x52c1330	497	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x52ccbf0	654	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x52ecc20	530	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x527b340	654	packet-proved-compared	lead	component:l1-shared	callers-first-party	node115-state-sequence-writers-527b340	l1-shared		residual-ownership sole-caller-owned (only referrer 0x5369540)
+0x527f770	1405	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-527f770	l1-shared		
+0x5290fd0	621	packet-proved-compared	lead	component:l1-shared	callers-first-party	node115-state-sequence-writers-5290fd0	l1-shared		residual-ownership callers-owned (tied users 0x53685f0)
+0x5291bd0	1556	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-5291bd0	l1-shared		
+0x52926d0	530	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-52926d0	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x5366fc0)
+0x5298980	1572	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-5298980	l1-shared		
+0x529a5d0	1631	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-529a5d0	l1-shared		
+0x529bdc0	1624	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-529bdc0	l1-shared		
+0x52c1050	732	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-52c1050	l1-shared		
+0x52c1330	497	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-52c1330	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x53697e0)
+0x52ccbf0	654	packet-proved-compared	lead	component:l1-shared	callers-first-party	node115-state-sequence-writers-52ccbf0	l1-shared		residual-ownership sole-caller-owned (only referrer 0x5366180)
+0x52e3ef0	1631	registered-here-owned-elsewhere	lead	crate:rmp_serde	library-location	node115-state-sequence-writers-52e3ef0	l1-shared		
+0x52ecc20	530	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-harness-rematch-map-writers-52ecc20	foundation	vendored-crates	residual-ownership sole-caller-owned (only referrer 0x5368ac0)
 0x532ee30	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3914-l1-w1-532ee30	action-wire		
+0x5348cf0	412	registered-with-dependency-tag	unknown		none	node115-address-sort-width-5348cf0	l1-shared	rust-alloc	
+0x5349140	412	registered-with-dependency-tag	unknown		none	node115-dcopy-5349140	l1-shared	rust-alloc	
+0x535ea20	17	registered-here-owned-elsewhere	lead	component:consensus	registered-claim	node115-re008-newtype-deserialize-round-535ea20	l1-shared		
+0x535eac0	17	packet-proved-compared	lead	component:serialization	registered-claim	node115-dcopy-535eac0	l1-shared		RE-008 type family NRounds
 0x5366180	668	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-dcopy-5366180	l1-shared		copy of 0x289ced0: RE-008 type family ValueState
 0x5366420	573	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-5366420	l1-shared		RE-008 type family ValueState
 0x5366660	862	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-consensus-b31-5366660	l1-shared		RE-008 type family ValueState
@@ -637,7 +668,7 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x5370490	585	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-5370490	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x53706e0	624	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-53706e0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x5370950	585	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-5370950	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
-0x5370ba0	903	lead-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-5370ba0	l1-shared		
+0x5370ba0	903	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-re008-vote-tracker-rmp-5370ba0	l1-shared		residual-ownership field-names
 0x5370f30	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-5370f30	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x5371160	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-5371160	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x5371410	678	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-5371410	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
@@ -655,64 +686,74 @@ start	size	state	owner_class	owner	rule	window	registered_component	dependency	p
 0x53730f0	645	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-w4-53730f0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x5373380	552	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser2-consensus-5373380	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
 0x53735b0	600	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-i3923-abci-struct-prim-w3-53735b0	l1-shared		RawSignatureTracker writer (raw-signature-tracker-owner)
-0x5373810	670	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-5373810	l1-shared		
-0x5373ab0	900	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x5373810	670	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-votes-quorum-5373810	l1-shared		residual-ownership callers-owned (tied users 0x537aa60+0x537b870)
+0x5373ab0	900	packet-proved-compared	lead	component:l1-shared	callers-first-party	node115-votes-quorum-5373ab0	l1-shared		residual-ownership callers-owned (tied users 0x5378220)
+0x5373e40	3363	registered-here-owned-elsewhere	lead	component:abci	callers-first-party	node115-vote-quorums-5373e40	l1-shared		
+0x5374b70	3363	registered-here-owned-elsewhere	lead	component:abci	callers-first-party	node115-vote-quorums-5374b70	l1-shared		
+0x5375fa0	1433	registered-here-owned-elsewhere	lead	component:exchange	callers-first-party	node115-single-event-vote-finish-5375fa0	l1-shared		
 0x53779c0	1060	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-get-quorum-53779c0	l1-shared		
 0x5377df0	1060	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-shared-get-quorum-5377df0	l1-shared		
 0x5378220	10297	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location
-0x537aa60	3591	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location
-0x537b870	3591	proved-uncompared	proved	component:l1-shared	own-location				residual-ownership own-location
+0x537aa60	3591	proved-compared	proved	component:l1-shared	own-location	node115-hash-signature-add-537aa60	l1-shared		residual-ownership own-location
+0x537b870	3591	proved-compared	proved	component:l1-shared	own-location	node115-hash-signature-add-537b870	l1-shared		residual-ownership own-location
 0x537f6e0	17	proved-compared	proved	component:l1-shared	registered-component	node115-re008-newtype-deserialize-fpdecimal-537f6e0	l1-shared		
 0x53d4a10	17	proved-compared	proved	component:l1-shared	registered-component	node115-re008-newtype-deserialize-decibps-53d4a10	l1-shared		
-0x53d4ce0	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-53d4ce0	l1-shared		
+0x53d4ce0	296	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-53d4ce0	l1-shared		residual-ownership named-string
 0x53d4fc0	296	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-53d4fc0	l1-shared		RE-008 type family Round
 0x53d5a90	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-consensus-53d5a90	l1-shared		RE-008 type family RawSignatureTracker
 0x53d5c50	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-53d5c50	l1-shared		
 0x53d61b0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w4-53d61b0	l1-shared		RE-008 type family RoundVisitor
 0x53d6250	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-234-tuple-struct-fpdecimal-53d6250	l1-shared		
-0x5429c60	105	lead-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-w1-5429c60	l1-shared		
-0x5436860	86	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-slice20-equal-5436860	l1-shared		
+0x53d64d0	25	registered-here-owned-elsewhere	proved	component:consensus	own-type	node115-fp-w4-53d64d0	l1-shared		RE-008 type family NRoundsVisitor
+0x5429c60	105	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-i3914-l1-w1-5429c60	l1-shared		residual-ownership sole-caller-owned (only referrer 0x5378220)
+0x5436860	86	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-slice20-equal-5436860	l1-shared		residual-ownership sole-caller-owned (only referrer 0x5378220)
 0x5483850	1779	proved-compared	proved	component:l1-shared	registered-component	node115-i3914-l1-shared-begin-block-5483850	l1-shared		
-0x5483f50	1811	packet-proved-uncompared	lead	component:l1-shared	inlined-location				residual-ownership own-location
+0x5483f50	1811	packet-proved-compared	lead	component:l1-shared	inlined-location	node115-i3914-l1-shared-block-start-tip-5483f50	l1-shared		residual-ownership own-location
 0x548ebd0	2132	proved-uncompared	proved	component:l1-shared	own-location				
 0x5491190	4772	proved-uncompared	proved	component:l1-shared	own-location				
 0x55defd0	9978	proved-uncompared	proved	component:l1-shared	own-location				
 0x55e16d0	8338	proved-uncompared	proved	component:l1-shared	own-location				
 0x564d0d0	293	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-564d0d0	l1-shared		RE-008 type family Round
 0x57b97c0	94	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-xcopy-57b97c0	action-wire		
-0x57c3c90	234	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-57c3c90	l1-shared		
+0x57c3c90	234	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w4-57c3c90	node-runtime		residual-ownership node-runtime (callers-owned)
 0x57c70c0	297	packet-proved-compared	lead	component:action-dispatch	callers-first-party	node115-i3914-l1-shared-decimal-scaler-w2b-57c70c0	l1-shared		residual-ownership prior-packet
+0x57c9430	651	registered-here-owned-elsewhere	lead	component:abci	callers-first-party	node115-signature-tracker-conflicts-57c9430	l1-shared		
+0x57c96c0	651	registered-here-owned-elsewhere	lead	component:abci	callers-first-party	node115-signature-tracker-conflicts-57c96c0	l1-shared		
 0x57d5580	3696	lead-compared	lead	component:l1-shared	inventory	node115-i3914-vote-deque-57d5580	l1-shared		
 0x57dc360	66	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-57dc360	l1-shared	rust-core	
-0x57f0120	444	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f0120	l1-shared		
+0x57f0120	444	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f0120	exchange		residual-ownership exchange (callers-owned)
 0x57f0a90	1516	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f0a90	orderbook		
-0x57f14a0	484	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f14a0	l1-shared		
-0x57f1690	484	lead-compared	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f1690	l1-shared		
+0x57f14a0	484	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f14a0	abci		residual-ownership abci (callers-owned)
+0x57f1690	484	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f1690	abci		residual-ownership abci (callers-owned)
 0x57f2020	1516	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-i3917-bridge-retain-57f2020	orderbook		
 0x57fa7e0	433	registered-with-dependency-tag	lead	component:l1-shared	inventory	node115-xcopy-57fa7e0	exchange	rust-alloc	
-0x584aac0	577	registered-here-owned-elsewhere	proved	sysroot:alloc	copy	node115-xcopy-584aac0	l1-shared	rust-alloc	
+0x584aac0	577	registered-with-dependency-tag	proved	sysroot:alloc	copy	node115-xcopy-584aac0	l1-shared	rust-alloc	
 0x5857e60	265	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-xcopy-5857e60	action-wire	rust-alloc	
 0x58dc9d0	573	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-consensus-58dc9d0	l1-shared		RE-008 type family VoteTrackerItem
 0x58dcd30	754	packet-proved-compared	lead	component:consensus	registered-claim	node115-re008-vote-tracker-rmp-58dcd30	l1-shared		RE-008 type family HardQuorumPolicy
-0x58de770	475	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-58de770	l1-shared		
-0x5940be0	253	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-5940be0	l1-shared		
-0x5941770	221	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-5941770	l1-shared		
+0x58de770	475	registered-claim-moved-out	lead	component:l1-shared	registered-claim	node115-fp-ser3-l1-shared-58de770	exchange		
+0x5940be0	253	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-5940be0	orderbook		residual-ownership orderbook (named-string)
+0x5941770	221	reviewed-owned-elsewhere	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-5941770	fees		residual-ownership fees (named-string)
 0x5941cf0	25	owned-here-registered-elsewhere	lead	component:l1-shared	type-unsettled	node115-fp-w4-5941cf0	consensus		
 0x5942150	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w4-5942150	l1-shared		RE-008 type family NoVoter
 0x594e900	66	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-dcopy-594e900	l1-shared	rust-core	
-0x5960b20	293	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-5960b20	l1-shared		
+0x5960b20	293	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w5-l1-shared-5960b20	l1-shared		residual-ownership named-string
 0x5966390	293	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-5966390	l1-shared		RE-008 type family Round
+0x5a0b300	990	registered-here-owned-elsewhere	lead	component:assets	inlined-location	node115-bole-reserve-update-5a0b300	l1-shared		
+0x5a0b6e0	679	registered-here-owned-elsewhere	lead	component:assets	inlined-location	node115-bole-reserve-update-5a0b6e0	l1-shared		
 0x5aa78c0	293	proved-compared	proved	component:l1-shared	registered-component	node115-fp-w4-5aa78c0	l1-shared		RE-008 type family Round
 0x5aaaf60	293	packet-proved-compared	lead	component:l1-shared	registered-claim	node115-fp-w4-5aaaf60	l1-shared		RE-008 type family ConsensusTxHash
+0x5afce10	335	packet-proved-compared	unknown		none	node115-user-usd-5afce10	l1-shared		RE-008 type family UserUsd
 0x5b07c50	353	proved-compared	proved	component:l1-shared	own-location	node115-fp-l1-nonce-set-de-rmp-5b07c50	l1-shared		
 0x5b08b00	296	lead-compared	lead	component:l1-shared	registered-claim	node115-fp-dbg-w1-l1-shared-5b08b00	l1-shared		
 0x5b08df0	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-w3-exp-235-tuple-struct-noncesetde-5b08df0	l1-shared		
 0x5b09290	25	proved-compared	proved	component:l1-shared	own-type	node115-fp-dbg-w1-l1-shared-5b09290	l1-shared		
 0x5b16d00	66	registered-with-dependency-tag	lead	component:l1-shared	registered-claim	node115-i3914-l1-w1-5b16d00	l1-shared	rust-core	
-0x5b2f290	285	lead-uncompared	lead	component:l1-shared	callers-first-party				
-0x5b30f30	285	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x5b2f290	285	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-fromiter-rows-5b2f290	foundation	rust-alloc	
+0x5b30f30	285	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-fromiter-rows-5b30f30	foundation	rust-alloc	residual-ownership sole-caller-owned (only referrer 0x5483850)
+0x5b3fd50	971	registered-here-owned-elsewhere	unknown		none	node115-node-tree-clone-5b3fd50	l1-shared		
 0x5b4e460	171	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-json-nbr-5b4e460	foundation	rust-alloc	
 0x5b7d220	784	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-i3914-round-vector-5b7d220	l1-shared	rust-alloc	
-0x5b86f80	834	lead-uncompared	lead	component:l1-shared	callers-first-party				
+0x5b86f80	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-agy-l1shared-collect-5b86f80	l1-shared	rust-alloc	
 0x5b8a780	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-xcopy-5b8a780	abci	rust-alloc	
 0x5b97f30	834	registered-with-dependency-tag	lead	component:l1-shared	callers-first-party	node115-xcopy-5b97f30	abci	rust-alloc	

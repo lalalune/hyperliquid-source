@@ -183,5 +183,124 @@ class Forward1MapReadbackStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va))
 
 
+class ResolveExactTests(unittest.TestCase):
+    def test_resolve_e8_and_slot_exact_gates(self):
+        import struct
+
+        import forward1_map_readback_static as mod
+
+        class IntSubclass(int):
+            pass
+
+        e8 = b'\xe8' + struct.pack('<i', 0x10)
+        slot = b'\xff\x15' + struct.pack('<i', 0x20)
+        self.assertEqual(mod.resolve_e8(e8, 0x1000, 0x1000), 0x1015)
+        self.assertEqual(
+            mod.resolve_slot(slot, 0x1000, 0x1000, 6), 0x1026)
+        self.assertEqual(
+            mod.resolve_slot(b'\xff\x25' + struct.pack('<i', 0x20),
+                             0x1000, 0x1000, 6), 0x1026)
+        bad_e8 = (
+            (bytearray(e8), 0x1000, 0x1000),
+            (memoryview(e8), 0x1000, 0x1000),
+            (e8, True, True),
+            (e8, IntSubclass(0x1000), 0x1000),
+            (e8, 0x1000, 4096.0),
+            (e8, -1, -1),
+            (e8, 1 << 64, 1 << 64),
+            # va before base: a negative offset must not wrap
+            # into the tail of the body.
+            (e8 + b'\x00' * 5, 0x1000, 0x0FFF),
+            # Truncated instruction at the end of the body.
+            (e8, 0x1000, 0x1001),
+            # Wrong opcode is not an E8 call.
+            (b'\x90' + e8[1:], 0x1000, 0x1000),
+            # Resolved targets must stay in the qword space.
+            (b'\xe8' + struct.pack('<i', 1), (1 << 64) - 5,
+             (1 << 64) - 5),
+            (b'\xe8' + struct.pack('<i', -100), 0, 0),
+        )
+        for body, base, va in bad_e8:
+            with self.subTest(body=type(body).__name__, base=base,
+                              va=va):
+                with self.assertRaises(ValueError):
+                    mod.resolve_e8(body, base, va)
+        bad_slot = (
+            (bytearray(slot), 0x1000, 0x1000, 6),
+            (slot, True, True, 6),
+            (slot, 0x1000, IntSubclass(0x1000), 6),
+            (slot, 0x1000, 0x1000, True),
+            (slot, 0x1000, 0x1000, 6.0),
+            (slot, 0x1000, 0x1000, IntSubclass(6)),
+            # A disp32 slot instruction is at least 6 bytes;
+            # shorter lengths overlap the opcode/ModRM bytes.
+            (slot, 0x1000, 0x1000, 5),
+            (slot, 0x1000, 0x1000, -6),
+            (slot + b'\x00' * 6, 0x1000, 0x0FFF, 6),
+            (slot, 0x1000, 0x1001, 6),
+            (b'\x90' + slot[1:], 0x1000, 0x1000, 6),
+            # ModRM must be RIP-relative disp32 (0x15 call /
+            # 0x25 jmp); FF D0 is call rax with no displacement.
+            (b'\xff\xd0\x00\x00\x00\x00', 0x1000, 0x1000, 6),
+            # Over-long length shifts the disp32 read.
+            (slot + b'\x00', 0x1000, 0x1000, 7),
+            (b'\xff\x15' + struct.pack('<i', 1), (1 << 64) - 6,
+             (1 << 64) - 6, 6),
+            (b'\xff\x15' + struct.pack('<i', -100), 0, 0, 6),
+        )
+        for body, base, va, length in bad_slot:
+            with self.subTest(body=type(body).__name__, base=base,
+                              va=va, length=length):
+                with self.assertRaises(ValueError):
+                    mod.resolve_slot(body, base, va, length)
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import forward1_map_readback_static as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('forward1_map_readback_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+
+
 if __name__ == '__main__':
     unittest.main()

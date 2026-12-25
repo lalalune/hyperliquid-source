@@ -1,0 +1,18 @@
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 11370c8 [274f9d0,274fb92) 92 instructions, 42 checked
+FDE 11995d4 [2cfc8c0,2cfcace) 136 instructions, 14 checked
+FDE 10febd0 [23795c0,2379b6b) 318 instructions, 52 checked
+FDE ce5dec [1d65920,1d659af) 39 instructions, 39 checked
+FDE ebc630 [447fac0,447fe8e) 224 instructions, 18 checked
+call 274fa89 -> 2cfc8c0
+call 2cfc8f0 -> 23795c0
+call 2379648 -> 1d65920
+scale 451c00 (1.0, 1.5), miss 2379697 via 64e5088 RELATIVE -> 447fac0
+REJECT | 274fa4d lea rcx, [r12 + 0x4c8] | 274fa4d lea rcx, [r12 + 0x4d0]
+REJECT | 2379652 jne 0x237967f | 2379652 je 0x237967f
+
+running 2 tests
+test tests::gate_and_key_checks_precede_null_root ... ok
+test tests::leaf_then_internal_hit_before_right_miss ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

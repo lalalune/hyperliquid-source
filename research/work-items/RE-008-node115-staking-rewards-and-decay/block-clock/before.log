@@ -1,0 +1,27 @@
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+error[E0599]: no method named `evaluate_block_time` found for struct `StakingPeriodicBuckets` in the current scope
+   --> tests/block_clock.rs:36:26
+    |
+ 36 |             let mask = b.evaluate_block_time(packed, seconds, nanos);
+    |                          ^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `evaluate_tick` with a similar name, but with different arguments
+   --> src/rewards.rs:140:5
+    |
+140 |     pub fn evaluate_tick(&mut self, time_ms: u64) -> PeriodicTriggerMask {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `evaluate_block_time` found for struct `StakingPeriodicBuckets` in the current scope
+   --> tests/block_clock.rs:45:30
+    |
+ 45 |                 let mask = b.evaluate_block_time(date, 0, 0);
+    |                              ^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `evaluate_tick` with a similar name, but with different arguments
+   --> src/rewards.rs:140:5
+    |
+140 |     pub fn evaluate_tick(&mut self, time_ms: u64) -> PeriodicTriggerMask {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "block_clock") due to 2 previous errors

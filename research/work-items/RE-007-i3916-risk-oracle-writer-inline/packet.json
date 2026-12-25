@@ -1,0 +1,32 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-oracle-writer-inline",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-risk-oracle-writer-inline-2d18590",
+   "function": "<Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+   "symbol": "_RINvXs0_Cs_5reconNtB6_6OracleNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerINtNtCs_5alloc3vec3VechEEEB6_",
+   "start": "0x2d18590",
+   "component": "risk",
+   "role": "Clearinghouse Oracle MessagePack writer, owned Vec<u8> sink, msoe and L1Map fields inlined",
+   "attribution": "Keys this body writes: pxs2, err_dur_guard, ror, msoe (struct MidToSpotOracleEmaTracker with e, g), lmpe, psro, pmpo, pmep, mpcg (immediates and .rodata slices)."
+  },
+  {
+   "id": "node115-risk-oracle-writer-inline-2d18e80",
+   "function": "<Oracle as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "symbol": "_RINvXs0_Cs_5reconNtB6_6OracleNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_9rmp_serde6encode10SerializerQNtB1x_14FallibleWriterEEB6_",
+   "start": "0x2d18e80",
+   "component": "risk",
+   "role": "Clearinghouse Oracle MessagePack writer, FallibleWriter sink, msoe and L1Map fields inlined",
+   "attribution": "Keys this body writes: pxs2, err_dur_guard, ror, msoe (struct MidToSpotOracleEmaTracker with e, g), lmpe, psro, pmpo, pmep, mpcg (immediates and .rodata slices)."
+  }
+ ]
+}

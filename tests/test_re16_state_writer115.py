@@ -164,5 +164,30 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        class FakeImage:
+            def code(self, at, size):
+                return bytes(size)
+            def read(self, at, size):
+                return bytes(size)
+        fake = FakeImage()
+        cases = [('M64', lambda: tool.A(5)),
+                 ('PATH_AT', lambda: tool.sym(0)),
+                 ('DEVNULL', lambda: tool.writer_case(tool.mat.Stream('x'), 0)),
+                 ('FRAME', lambda: tool.model_ctxb({'a': 0, 'b': 0, 'wrapret': 0})),
+                 ('ENDS', lambda: tool.static_evidence(fake)),
+                 ('CHECKED', lambda: tool.static_evidence(fake)),
+                 ('BINARY', lambda: tool.generate(pathlib.Path('/tmp')))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "component": "serialization",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "denominator": {
+    "first_party_functions": 192,
+    "first_party_bytes": 101429,
+    "first_party_raw_equal": 192,
+    "first_party_normalized_only": 0,
+    "dependency_functions": 54,
+    "dependency_bytes": 21586,
+    "dependency_breakdown": {
+      "rust-core": 23,
+      "vendored-crates": 31
+    },
+    "total_serialization_windows": 246,
+    "total_serialization_bytes": 123015,
+    "reconciliation_rows": 259,
+    "unattributed_gaps": 0
+  },
+  "relocations_and_calls": {
+    "relocation_audited_windows": 192,
+    "relocation_audit_problems": 0,
+    "call_edges": 1215,
+    "distinct_call_targets": 333,
+    "call_targets_by_state": {
+      "raw-equal": 277,
+      "relocation-only": 56
+    },
+    "unregistered_call_targets": 0,
+    "got_slots_total": 44,
+    "got_slots_relative_to_function": 42,
+    "got_imports": [
+      "memcmp",
+      "memcpy"
+    ],
+    "bincode_fork_cgu_fdes": 19
+  },
+  "data_and_vtables": {
+    "rodata_destinations_total": 113,
+    "rodata_destinations_covered": 113,
+    "relro_destinations_total": 27,
+    "relro_destinations_covered": 27,
+    "dispatch_tables_verified": 25,
+    "dispatch_literals_verified": 26,
+    "diagnostic_objects_packet_target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "unwind_and_exceptions": {
+    "first_party_unwind_verified": 192,
+    "dependency_unwind_verified": 54,
+    "total_unwind_verified": 246,
+    "first_party_lsda_tables": 71,
+    "dependency_lsda_tables": 14,
+    "replay_scope_functions": 247,
+    "replay_call_site_rows": 363
+  },
+  "progress_gates": {
+    "mapped": true,
+    "built": true,
+    "behavior": true,
+    "identity": true
+  },
+  "input_digests": {
+    "codec_closure_inventory_sha256": "97ac992fda5129f957fbeeca851d9112e9d0271d814f03c681640f917a3149e3",
+    "scope_reconciliation_sha256": "5ca542191fe4577ca66473fe3b3a55f20715c1692e8ab430180ab7373bc0422e",
+    "data_references_sha256": "58479013cf2ab103733d88dab96b0ee4f48d75a8930f201749b580e5849102cf",
+    "dispatch_tables_records_sha256": "b8a6d44e687b3bf725a3fa6d3207fe082ed1e4f7395ecb3b7824190c888f3390",
+    "diagnostic_objects_records_sha256": "60f86cf2e390f1bbbcc91939f29cc74ceec5613b8a7f1e80547ee1a9db5cef00",
+    "call_target_closure_summary_sha256": "2d5ffc53929ca395978b76d531a3abc61593d7acd1e929ce47ece2f7ed4605a7",
+    "relocation_audit_records_sha256": "ff1bcbc0d80c5accc542770867cc5c2c95848666749559fad771ffdcc10144df",
+    "unwind_replay_scope_sha256": "9db6cca36f1c0837b243c49d3507a318bf31a8b7ebbaf35f20accdbbe3578697",
+    "unwind_replay_frames_sha256": "767257d48d375dcbf6a8f1ed92f1ed70a795d4dbbd66557635e56ff9d46155bd"
+  }
+}

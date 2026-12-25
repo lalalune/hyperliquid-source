@@ -8,7 +8,8 @@ python3 -c 'import platform,capstone,elftools; print(platform.python_version(),c
 sha256sum artifacts/node/115/hl-node "$p/perp.rs" research/work-items/RE-004-node115-perp-twap-trigger/census.py
 rustfmt +1.95.0 --edition 2021 --check "$p/perp.rs"
 cp "$p/perp.rs" "$out"
-flags=(--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 --remap-path-prefix="$out"=amount)
+cp -r "$p/l1" "$out/l1"
+flags=(--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 --remap-path-prefix="$out"=amount --remap-path-prefix="$out/l1"=l1)
 rustc +1.95.0 "${flags[@]}" --test "$out/perp.rs" -o "$out/tests"
 "$out/tests" --test-threads=1
 for pass in a b changed; do

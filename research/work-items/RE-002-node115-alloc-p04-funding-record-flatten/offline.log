@@ -1,0 +1,21 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-funding-record-flatten/rebuild.py --build DIR/probe
+{"functions": 2, "windows": 2, "bytes": 1462, "relocation_fields": 16, "flatmap_next": {"windows": 1, "bytes": 532}, "from_iter": {"windows": 1, "bytes": 930}}
+exit 0
+
+$ python3 -B research/work-items/RE-002-node115-alloc-p04-funding-record-flatten/rebuild.py
+{"functions": 2, "windows": 2, "bytes": 1462, "relocation_fields": 16, "flatmap_next": {"windows": 1, "bytes": 532}, "from_iter": {"windows": 1, "bytes": 930}}
+exit 0
+
+$ python3 -B -m unittest tests.test_node115_alloc_p04_funding_record_flatten
+----------------------------------------------------------------------
+Ran 5 tests in 13.763s
+OK
+exit 0
+
+== control: Settlement with default Rust layout (repr(C) removed)
+0x3d6fbe0 from_iter length 930 node 930 bytes differing outside relocations 0
+0x3d73d00 flatmap_next length 532 node 532 bytes differing outside relocations 21

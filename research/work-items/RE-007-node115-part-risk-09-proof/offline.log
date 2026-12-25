@@ -1,0 +1,102 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+reader=1fa4630+1002 switch=5d73c4 default=1fa49a7
+1fa465c 0fb606 movzx eax, byte ptr [rsi]
+1fa465f ffc8 dec eax
+1fa4661 83f80e cmp eax, 0xe
+1fa4664 0f873d030000 ja 0x1fa49a7
+1fa466a 488d0d532d63fe lea rcx, [rip - 0x19cd2ad]
+1fa4671 48630481 movsxd rax, dword ptr [rcx + rax*4]
+1fa4675 4801c8 add rax, rcx
+1fa4678 ffe0 jmp rax
+rejected tag 2 redirected to tag 1
+1fa49a7 488d0d7a534804 lea rcx, [rip + 0x448537a]
+1fa49ae 488d7c2410 lea rdi, [rsp + 0x10]
+1fa49b3 488d54240f lea rdx, [rsp + 0xf]
+1fa49b8 4c89f6 mov rsi, r14
+1fa49bb e8e0a62300 call 0x21df0a0
+vtable=6429d28 RELATIVE+24=292cfb0 488b3e488b4608488b4018488d357ecae8fdba12000000ffe0 literal=7b9a40 b'variant identifier'
+1fa485d 488d0d24994904 lea rcx, [rip + 0x4499924]
+reader=3945390+1002 switch=7a1fcc default=3945707
+3945707 488d0daab8b202 lea rcx, [rip + 0x2b2b8aa]
+394570e 488d7c2410 lea rdi, [rsp + 0x10]
+3945713 488d54240f lea rdx, [rsp + 0xf]
+3945718 4c89f6 mov rsi, r14
+394571b e830202200 call 0x3b67750
+vtable=6470fb8 RELATIVE+24=3c4d190 488b3e488b4608488b4018488d359ec8b6fcba12000000ffe0 literal=7b9a40 b'variant identifier'
+39455bd 488d0d1c08b302 lea rcx, [rip + 0x2b3081c]
+reader=567f110+1002 switch=92b894 default=567f487
+567f487 488d0d02fce200 lea rcx, [rip + 0xe2fc02]
+567f48e 488d7c2410 lea rdi, [rsp + 0x10]
+567f493 488d54240f lea rdx, [rsp + 0xf]
+567f498 4c89f6 mov rsi, r14
+567f49b e870f21200 call 0x57ae710
+vtable=64af090 RELATIVE+24=5a2eed0 488b3e488b4608488b4018488d355eabd8faba12000000ffe0 literal=7b9a40 b'variant identifier'
+567f33d 488d0de489e300 lea rcx, [rip + 0xe389e4]
+reader=1fac540+873 switch=5d84d4 default=1fac7ef
+1fac7ef 488d1532d54704 lea rdx, [rip + 0x447d532]
+1fac7f6 488d742417 lea rsi, [rsp + 0x17]
+1fac7fb 4c89f7 mov rdi, r14
+1fac7fe e83d292300 call 0x21df140
+vtable=6429d28 RELATIVE+24=292cfb0 488b3e488b4608488b4018488d357ecae8fdba12000000ffe0 literal=7b9a40 b'variant identifier'
+1fac6e1 488d15a01a4904 lea rdx, [rip + 0x4491aa0]
+reader=394a4e0+873 switch=7a28fc default=394a78f
+394a78f 488d152268b202 lea rdx, [rip + 0x2b26822]
+394a796 488d742417 lea rsi, [rsp + 0x17]
+394a79b 4c89f7 mov rdi, r14
+394a79e e83dcf2100 call 0x3b676e0
+vtable=6470fb8 RELATIVE+24=3c4d190 488b3e488b4608488b4018488d359ec8b6fcba12000000ffe0 literal=7b9a40 b'variant identifier'
+394a681 488d1558b7b202 lea rdx, [rip + 0x2b2b758]
+rejected variant names as Expected
+source16 4156534883ec784889fb4c8d7424504c89f7e8000000000fb6442450488d0d00000000486304814801c8ffe0807c245816743d410f104608410f104e180f294424100f294c24200fb644241083f812741583f8150f85bd00000048837c2428000f85b1000000488d7c2410e800000000c6430100e98f000000807c2458167435410f104608410f104e180f294424100f294c24200fb644241083f812740d83f815757448837c242800756c488d7c2410e800000000c6430102eb4d488b44245848894308b001eb42807c2458167435410f104608410f104e180f294424100f294c24200fb644241083f812740d83f815752548837c242800751d488d7c2410e800000000c643010131c088034889d84883c4785b415ec3410f104608410f104e180f294c24400f29442430488d1500000000488d7c2430488d74240fe800000000e97affffff
+28652f2 488d0d0f26bc03 lea rcx, [rip + 0x3bc260f]
+vtable=6427908 RELATIVE+24=26a1760 488b3e488b4608488b4018488d35d686dbfdba04000000ffe0 literal=459e48 b'unit'
+1fac77a e831c72200 call 0x21d8eb0
+helper=21d8eb0+445 9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892
+helper=21df140+100 4ed066c10f20c3df9175db5e934f63950e2283b501ab1a0556be2df9c25623ca
++13 type=4 A=-4 S=1fac540 predicted=b96f74ff
++1f type=2 A=-4 S=5f801c predicted=892ad9fd
++6c type=4 A=-4 S=21d8eb0 predicted=d03897ff
++b1 type=4 A=-4 S=21d8eb0 predicted=8b3897ff
++100 type=4 A=-4 S=21d8eb0 predicted=3c3897ff
++12e type=2 A=-4 S=6427908 predicted=6622bc03
++13d type=4 A=-4 S=21df140 predicted=8f9a97ff
+2865570 raw=298/326 placed=326/326 sha256=3e0bd9c04115de62fb4bfee2b943a124ebb5f08c6d230f42f97e84236c2b5f83
+2865582 e8b96f74ff call 0x1fac540
+286558c 488d0d892ad9fd lea rcx, [rip - 0x226d577]
+28655db e8d03897ff call 0x21d8eb0
+2865620 e88b3897ff call 0x21d8eb0
+286566f e83c3897ff call 0x21d8eb0
+286569b 488d156622bc03 lea rdx, [rip + 0x3bc2266]
+28656ac e88f9a97ff call 0x21df140
+rejected identifier vtable substituted for unit
+rejected corrupt reader displacement
+3bcd802 488d0d2f238a02 lea rcx, [rip + 0x28a232f]
+vtable=646fb38 RELATIVE+24=38dbd40 488b3e488b4608488b4018488d35f6e0b7fcba04000000ffe0 literal=459e48 b'unit'
+394a71a e8117f2100 call 0x3b62630
+helper=3b62630+445 006887bce411358da1d17f82cdbe848d416b2bc9744755571542ac77b584ec66
+helper=3b676e0+100 c4acc66afa5c0b792035319bb33480d2c98de033ac3dda4b7f881d55c8a10bad
++13 type=4 A=-4 S=394a4e0 predicted=59cfd7ff
++1f type=2 A=-4 S=7b1ebc predicted=2949befc
++6c type=4 A=-4 S=3b62630 predicted=5050f9ff
++b1 type=4 A=-4 S=3b62630 predicted=0b50f9ff
++100 type=4 A=-4 S=3b62630 predicted=bc4ff9ff
++12e type=2 A=-4 S=646fb38 predicted=96248a02
++13d type=4 A=-4 S=3b676e0 predicted=2fa0f9ff
+3bcd570 raw=298/326 placed=326/326 sha256=e7452d69055404915ddfbce788566a7b2ffb947ba84914714bea9578ed6c097d
+3bcd582 e859cfd7ff call 0x394a4e0
+3bcd58c 488d0d2949befc lea rcx, [rip - 0x341b6d7]
+3bcd5db e85050f9ff call 0x3b62630
+3bcd620 e80b50f9ff call 0x3b62630
+3bcd66f e8bc4ff9ff call 0x3b62630
+3bcd69b 488d1596248a02 lea rdx, [rip + 0x28a2496]
+3bcd6ac e82fa0f9ff call 0x3b676e0
+rejected identifier vtable substituted for unit
+rejected corrupt reader displacement
+rustc 1.95.0 (59807616e 2026-04-14)
+test tests::accepts_only_integer_indices_zero_through_two ... ok
+test tests::byte_visitors_apply_lossy_utf8_and_preserve_event_order ... ok
+test tests::decodes_three_names_and_preserves_value_for_all_families ... ok
+test tests::exact_name_matching_and_niche_drop_rules ... ok
+test tests::invalid_type_expects_an_identifier_instead_of_a_variant_list ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

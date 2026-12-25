@@ -25,7 +25,14 @@ EXPECTED = {
 }
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def extract(data):
+    _require_fields('TARGET_SHA256', 'EXPECTED', 'sections', 'eh_frame_records')
     # Exact bytes only, as in the sibling caller censuses: a
     # bytes/bytearray subclass hashes through the buffer protocol
     # but can lie through __getitem__/__len__ in the .text scan

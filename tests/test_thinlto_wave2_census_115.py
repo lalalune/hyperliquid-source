@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-thinlto-wave2-census'
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tests'))
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 def _load():
@@ -37,8 +39,19 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441)
-        bound = {}
+        # The ordered writer can be the original census row or its exact
+        # seven-call placement, including the full original candidate.
+        writer, = [r for r in rows if r['id'] == 'node115-w2-thinlto-2935e30']
+        packet = PACKET.parent / 'RE-005-node115-i3907-step2-b'
+        candidate = (packet / 'candidate.json').read_bytes()
+        self.assertEqual(hashlib.sha256(candidate).hexdigest(),
+                         '58d62fb2126916ba4b9de510788080a436ab191bbf1a140bc0c8dc5566820024')
+        linked, = json.loads(candidate)['windows']
+        ordered = writer['evidence'] == linked['evidence']
+        expected = linked if ordered else linked['prior_candidate']
+        self.assertEqual({k: writer[k] for k in expected}, expected)
+        self.assertEqual(writer['raw_equal_bytes'], 680 if ordered else 652)
+        bound = {linked['id']: linked['target_body_sha256']} if ordered else {}
         for stem, expected in (('hashbrown-thinlto-capacity', 7), ('hashbrown-thinlto-foldhash', 1),
                                ('hashbrown-thinlto-inserts', 6), ('hashbrown-rate-hashes', 1),
                                ('hashbrown-siphash-callers', 1), ('json-slice-lookahead', 1),
@@ -142,9 +155,22 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
                 bound[match['id']] = match['source_body_sha256']
         withdrawn = json.loads((PACKET.parent / 'RE-001-node115-placed-credit-revert/ids.json').read_bytes())
         withdrawn = {r['id'] for r in withdrawn['restored'] + withdrawn['dropped']}
+        self.assertTrue(all(r['relocation_qualified'] for r in rows))
+        # A later packet may own a row outside those links with a better body.
+        # It keeps the row counted here.
+        counted = {f'research/work-items/RE-002-node115-{name}' for name in (
+            'thinlto-wave2-census/census.json', 'thinlto-external-slots-link/linked-comparison.json',
+            'thinlto-constant-references/linked-comparison.json', 'btree-removal-layouts/comparison.json')}
+        replaced = ReplacedRows(ROOT, byte_progress.load_registry(ROOT))
+        for i, r in enumerate(rows):
+            if r['id'] not in bound or r['id'] in withdrawn:
+                old = replaced.pinned(r, lambda x: x['evidence'] in counted)
+                if old is not r:
+                    rows[i] = {**old, **replaced.compare(old)}
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 441 + ordered)
         placed = [r for r in rows if r['id'] in bound and r['id'] not in withdrawn]
         self.assertEqual(len([r for r in rows if r['id'] in bound and r['id'] in withdrawn]), 32)
-        self.assertEqual(len(placed), 410)
+        self.assertEqual(len(placed), 410 + ordered)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

@@ -1,0 +1,152 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-tdata-lock-id-63f2ba0",
+   "target": "node115",
+   "component": "foundation",
+   "label": ".tdata base::lock_id thread-local RefCell<Vec<[u64; 7]>> (0x63f2ba0, 40 B)",
+   "section": ".tdata",
+   "address": 104803232,
+   "size": 40,
+   "target_body_sha256": "79e89d33565659a842d9869ca27bc21dd199ea2b26be8adeb4b0c79bb5de9477",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 40,
+    "body_sha256": "79e89d33565659a842d9869ca27bc21dd199ea2b26be8adeb4b0c79bb5de9477"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO compiled .tdata section of RefCell<Vec<[u64; 7]>> thread_local! initializer (lock_tls.rs)",
+   "boundary_basis": "Complete 40-byte STT_TLS initializer at PT_TLS+0 (TP-4480), placed by TPOFF32 operand -4480 at 0x29b126a and 0x154cd2b..0x154ce1b",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  },
+  {
+   "id": "node115-tdata-std-mpmc-dummy-63f2bc8",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": ".tdata std::sync::mpmc::waker::current_thread_id::DUMMY (0x63f2bc8, 1 B)",
+   "section": ".tdata",
+   "address": 104803272,
+   "size": 1,
+   "target_body_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 40,
+    "length": 1,
+    "body_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+   },
+   "source_kind": "published Rust 1.95.0 libstd rlib .tdata initializer section (std::sync::mpmc::waker::current_thread_id::DUMMY)",
+   "boundary_basis": "Complete 1-byte STT_TLS initializer at PT_TLS+40 (TP-4440), placed by GOTTPOFF->LE operand -4440 at 0x160e591 and 0x5c8307f",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  },
+  {
+   "id": "node115-tdata-std-dtors-63f2bd0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": ".tdata std::sys::thread_local::destructors::list::DTORS (0x63f2bd0, 32 B)",
+   "section": ".tdata",
+   "address": 104803280,
+   "size": 32,
+   "target_body_sha256": "59e7addb5e068640de3f8fb015017e7aa7495430d2533f87d4ece9f7ee548fa3",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 41,
+    "length": 32,
+    "body_sha256": "59e7addb5e068640de3f8fb015017e7aa7495430d2533f87d4ece9f7ee548fa3"
+   },
+   "source_kind": "published Rust 1.95.0 libstd rlib .tdata initializer section (std::sys::thread_local::destructors::list::DTORS)",
+   "boundary_basis": "Complete 32-byte STT_TLS initializer at PT_TLS+48 (TP-4432), placed by nine TPOFF32 operands at 0x5ca0d63..0x5ca0dd5",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  },
+  {
+   "id": "node115-tdata-tokio-context-63f2bf0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": ".tdata tokio::runtime::context::CONTEXT (0x63f2bf0, 80 B)",
+   "section": ".tdata",
+   "address": 104803312,
+   "size": 80,
+   "target_body_sha256": "356e1ec87f9f054aa60ef6d8a19f65327c4a85fb28def313bf8cd05e6b23b1a8",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 73,
+    "length": 80,
+    "body_sha256": "356e1ec87f9f054aa60ef6d8a19f65327c4a85fb28def313bf8cd05e6b23b1a8"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO compiled tokio 1.53.1 .tdata initializer (tokio::runtime::context::CONTEXT)",
+   "boundary_basis": "Complete 80-byte STT_TLS initializer at PT_TLS+80 (TP-4400), placed by GOTTPOFF->LE operand -4400 at 0x158f2e6 (CachedParkThread::block_on)",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  },
+  {
+   "id": "node115-tdata-tracing-current-state-63f2c40",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": ".tdata tracing_core::dispatcher::CURRENT_STATE (0x63f2c40, 48 B)",
+   "section": ".tdata",
+   "address": 104803392,
+   "size": 48,
+   "target_body_sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 153,
+    "length": 48,
+    "body_sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO compiled tracing-core 0.1.34 .tdata initializer (tracing_core::dispatcher::CURRENT_STATE)",
+   "boundary_basis": "Complete 48-byte STT_TLS initializer at PT_TLS+160 (TP-4320), placed by GOTTPOFF->LE operand -4320 at 0x5cffa41 and 0x5cffdf6",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  },
+  {
+   "id": "node115-tdata-rocksdb-perf-level-63f2c70",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": ".tdata rocksdb::perf_level (0x63f2c70, 1 B)",
+   "section": ".tdata",
+   "address": 104803440,
+   "size": 1,
+   "target_body_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 201,
+    "length": 1,
+    "body_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+   },
+   "source_kind": "Ubuntu GCC 13.3.0 compiled librocksdb-sys 0.11.0+8.1.1 monitoring/perf_level.cc .tdata initializer (rocksdb::perf_level = kEnableCount)",
+   "boundary_basis": "Complete 1-byte STT_TLS initializer at PT_TLS+208 (TP-4272), placed by GOTTPOFF->LE operand -4272 at 0x5d42f3e (CacheWithSecondaryAdapter::Promote)",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  },
+  {
+   "id": "node115-tdata-jemalloc-tsd-63f2c78",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": ".tdata jemalloc _rjem_je_tsd_tls (0x63f2c78, 2632 B)",
+   "section": ".tdata",
+   "address": 104803448,
+   "size": 2632,
+   "target_body_sha256": "ec2736ce5e82ecfa3243a39ed99f7f132a629fc4fbb44dca647d70afca48d8b0",
+   "source": {
+    "path": "research/work-items/RE-001-i11363-tdata-complete/compiled.bin",
+    "encoding": "binary",
+    "offset": 202,
+    "length": 2632,
+    "body_sha256": "ec2736ce5e82ecfa3243a39ed99f7f132a629fc4fbb44dca647d70afca48d8b0"
+   },
+   "source_kind": "Ubuntu GCC 13.3.0 compiled tikv-jemalloc-sys src/tsd.c .tdata initializer (RE-001-i11363-w16-jemalloc-tls-initializer/tsd.o)",
+   "boundary_basis": "Complete 2,632-byte STT_TLS initializer at PT_TLS+216 (TP-4264), placed by GOTTPOFF->LE operand -4264 at 0x63ef871 (_rjem_je_tsd_cleanup)",
+   "evidence": "research/work-items/RE-001-i11363-tdata-complete/records.json"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+"""RE-001 #3906: dyn FnMut(&OnceState) vtables of Once initialisers referenced by foundation code; altered bytes are refused."""
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-001-node115-foundation-once-vtables"
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
+
+class FoundationOnceVtables115(unittest.TestCase):
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split(None, 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_replay(self):
+        done = subprocess.run([sys.executable, str(PACKET / "vtables.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
+
+    def test_counts(self):
+        records = json.loads((PACKET / "records.json").read_text())
+        self.assertEqual(len(records["vtables"]), 19)
+        self.assertEqual(records["refused"], [])
+        shard = json.loads((ROOT / "research/data-windows/foundation-once-vtables.json").read_text())
+        self.assertEqual(sum(w["size"] for w in shard["data_windows"]), 760)
+
+    def test_controls(self):
+        records = json.loads((PACKET / "records.json").read_text())
+        blob = (PACKET / "vtables.bin").read_bytes()
+        row = records["vtables"][0]
+        va, relocs = int(row["address"], 16), row["relocations"]
+        words = row["node_words"]
+        node = b"".join(w.to_bytes(8, "little") for w in words[:3]) + bytes(16)
+        dynamic = dict([(va + 24, (8, int(row["shim"], 16))), (va + 32, (8, int(row["call_mut"], 16)))])
+        source = blob[:40]
+        self.assertTrue(byte_progress.compare_data(source, node, relocs, dynamic, va)["raw_equal"])
+        bad = bytearray(source)
+        bad[8] ^= 0x10
+        self.assertFalse(byte_progress.compare_data(bytes(bad), node, relocs, dynamic, va)["relocation_qualified"])
+        with self.assertRaises(Exception):
+            byte_progress.compare_data(source, node, relocs, dict([(va + 24, (8, 0x1234)), (va + 32, (8, int(row["call_mut"], 16)))]), va)
+        with self.assertRaises(Exception):
+            byte_progress.compare_data(source, node, [], dynamic, va)
+
+
+if __name__ == "__main__":
+    unittest.main()

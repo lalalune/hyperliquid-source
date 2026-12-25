@@ -1,0 +1,386 @@
+RE-011 #3922 node #115
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-011-i3922-forward-query/build.sh work/query-1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling syn v3.0.10
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling zerovec v0.11.9
+   Compiling displaydoc v0.2.7
+   Compiling tinystr v0.8.5
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling icu_locale_core v2.4.0
+   Compiling utf8_iter v1.1.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling smallvec v1.16.7
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling percent-encoding v2.3.2
+   Compiling form_urlencoded v1.2.1
+   Compiling idna v1.1.0
+   Compiling url v2.5.4
+   Compiling forward_query v0.1.0 (/home/user/rpc1223-fwd/inputs/work/query-1/probe)
+    Finished `release` profile [optimized] target(s) in 12.65s
+   Compiling forward_query v0.1.0 (/home/user/rpc1223-fwd/inputs/work/query-1/probe)
+warning: unexpected `cfg` condition value: `debugger_visualizer`
+   --> src/main.rs:148:5
+    |
+148 |     feature = "debugger_visualizer",
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `alloc`, `default`, and `std`
+    = help: consider adding `debugger_visualizer` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `serde`
+   --> src/main.rs:161:7
+    |
+161 | #[cfg(feature = "serde")]
+    |       ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `alloc`, `default`, and `std`
+    = help: consider adding `serde` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+  --> src/host.rs:24:12
+   |
+24 | #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+   |            ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `serde` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+  --> src/host.rs:45:12
+   |
+45 | #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+   |            ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `serde` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2872:7
+     |
+2872 | #[cfg(feature = "serde")]
+     |       ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2885:7
+     |
+2885 | #[cfg(feature = "serde")]
+     |       ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+  --> src/host.rs:19:7
+   |
+19 | #[cfg(feature = "serde")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `serde` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `expose_internals`
+  --> src/quirks.rs:32:7
+   |
+32 | #[cfg(feature = "expose_internals")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `expose_internals` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `expose_internals`
+  --> src/quirks.rs:48:7
+   |
+48 | #[cfg(feature = "expose_internals")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `expose_internals` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2603:11
+     |
+2603 |     #[cfg(feature = "serde")]
+     |           ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2645:11
+     |
+2645 |     #[cfg(feature = "serde")]
+     |           ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: the `#![no_std]` attribute can only be used at the crate root
+  --> src/form_urlencoded.rs:15:1
+   |
+15 | #![no_std]
+   | ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_attributes)]` (part of `#[warn(unused)]`) on by default
+
+warning: ambiguous wide pointer comparison, the comparison includes metadata which may not be expected
+   --> src/form_urlencoded.rs:414:35
+    |
+414 |                     debug_assert!(raw_utf8 == &*bytes as *const [u8]);
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(ambiguous_wide_pointer_comparisons)]` on by default
+help: use `std::ptr::addr_eq` or untyped pointers to only compare their addresses
+    |
+414 -                     debug_assert!(raw_utf8 == &*bytes as *const [u8]);
+414 +                     debug_assert!(std::ptr::addr_eq(raw_utf8, &*bytes as *const [u8]));
+    |
+help: use explicit `std::ptr::eq` method to compare metadata and addresses
+    |
+414 -                     debug_assert!(raw_utf8 == &*bytes as *const [u8]);
+414 +                     debug_assert!(std::ptr::eq(raw_utf8, &*bytes as *const [u8]));
+    |
+
+warning: `forward_query` (bin "forward_query") generated 13 warnings
+    Finished `release` profile [optimized] target(s) in 0.41s
+bash research/work-items/RE-011-i3922-forward-query/build.sh work/query-2
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling syn v3.0.10
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling zerovec v0.11.9
+   Compiling displaydoc v0.2.7
+   Compiling tinystr v0.8.5
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling utf8_iter v1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling smallvec v1.16.7
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling percent-encoding v2.3.2
+   Compiling form_urlencoded v1.2.1
+   Compiling idna v1.1.0
+   Compiling url v2.5.4
+   Compiling forward_query v0.1.0 (/home/user/rpc1223-fwd/inputs/work/query-2/probe)
+    Finished `release` profile [optimized] target(s) in 12.59s
+   Compiling forward_query v0.1.0 (/home/user/rpc1223-fwd/inputs/work/query-2/probe)
+warning: unexpected `cfg` condition value: `debugger_visualizer`
+   --> src/main.rs:148:5
+    |
+148 |     feature = "debugger_visualizer",
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `alloc`, `default`, and `std`
+    = help: consider adding `debugger_visualizer` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `serde`
+   --> src/main.rs:161:7
+    |
+161 | #[cfg(feature = "serde")]
+    |       ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `alloc`, `default`, and `std`
+    = help: consider adding `serde` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+  --> src/host.rs:24:12
+   |
+24 | #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+   |            ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `serde` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+  --> src/host.rs:45:12
+   |
+45 | #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+   |            ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `serde` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2872:7
+     |
+2872 | #[cfg(feature = "serde")]
+     |       ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2885:7
+     |
+2885 | #[cfg(feature = "serde")]
+     |       ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+  --> src/host.rs:19:7
+   |
+19 | #[cfg(feature = "serde")]
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `serde` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `expose_internals`
+  --> src/quirks.rs:32:7
+   |
+32 | #[cfg(feature = "expose_internals")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `expose_internals` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `expose_internals`
+  --> src/quirks.rs:48:7
+   |
+48 | #[cfg(feature = "expose_internals")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `alloc`, `default`, and `std`
+   = help: consider adding `expose_internals` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2603:11
+     |
+2603 |     #[cfg(feature = "serde")]
+     |           ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `serde`
+    --> src/main.rs:2645:11
+     |
+2645 |     #[cfg(feature = "serde")]
+     |           ^^^^^^^^^^^^^^^^^
+     |
+     = note: expected values for `feature` are: `alloc`, `default`, and `std`
+     = help: consider adding `serde` as a feature in `Cargo.toml`
+     = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: the `#![no_std]` attribute can only be used at the crate root
+  --> src/form_urlencoded.rs:15:1
+   |
+15 | #![no_std]
+   | ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_attributes)]` (part of `#[warn(unused)]`) on by default
+
+warning: ambiguous wide pointer comparison, the comparison includes metadata which may not be expected
+   --> src/form_urlencoded.rs:414:35
+    |
+414 |                     debug_assert!(raw_utf8 == &*bytes as *const [u8]);
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(ambiguous_wide_pointer_comparisons)]` on by default
+help: use `std::ptr::addr_eq` or untyped pointers to only compare their addresses
+    |
+414 -                     debug_assert!(raw_utf8 == &*bytes as *const [u8]);
+414 +                     debug_assert!(std::ptr::addr_eq(raw_utf8, &*bytes as *const [u8]));
+    |
+help: use explicit `std::ptr::eq` method to compare metadata and addresses
+    |
+414 -                     debug_assert!(raw_utf8 == &*bytes as *const [u8]);
+414 +                     debug_assert!(std::ptr::eq(raw_utf8, &*bytes as *const [u8]));
+    |
+
+warning: `forward_query` (bin "forward_query") generated 13 warnings
+    Finished `release` profile [optimized] target(s) in 0.35s
+python3 -B research/work-items/RE-011-i3922-forward-query/verify.py --builds work/query-1 work/query-2 --write --self-test
+RE-011 #3922 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two identical links 1814ccf267a89338fbfeca2570227de92795c7a7056fc885eff9477bb2cfac58 separate control 118
+0x17094b0 299 bytes, 267 raw, 263 equal outside 9 fields, CFI equal
+rejected separator
+rejected redirected call
+rejected short extent
+rejected URL coordinate
+rejected missing reserve field
+b58cafbb37652132fbee4fa7b3f4311b4e21cd2c180d3df4810e5ee29b9e29ec compiler.json
+ad2f22fd0acfb6d80ffa6ac05105cfaf33a33d14c1590c4d428ff38cc89cd404 object.bin
+0b1415c6e5412a45f0355f62b5418fe0b1bf7efa1e30bfd5584557e4a7174d79 records.json
+104b4fa385d814b418e28f345309b669d466f017b00e3fed69b62dc56f69af1e evm-rpc-forward-query.json
+
+Static replay after preserving existing registrations and updating the caller checks.
+$ python3 -B research/work-items/RE-011-i3922-forward-query/verify.py
+RE-011 #3922 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x17094b0 299 bytes, 267 raw, 263 equal outside 9 fields, CFI equal
+b58cafbb37652132fbee4fa7b3f4311b4e21cd2c180d3df4810e5ee29b9e29ec compiler.json
+ad2f22fd0acfb6d80ffa6ac05105cfaf33a33d14c1590c4d428ff38cc89cd404 object.bin
+6e23aa34c4e15786b2549253cd9d666cdeba673f4ac99c871d14572be8673403 records.json
+104b4fa385d814b418e28f345309b669d466f017b00e3fed69b62dc56f69af1e witness.json

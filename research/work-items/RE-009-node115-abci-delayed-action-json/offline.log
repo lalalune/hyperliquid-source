@@ -1,0 +1,11 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-delayed-action-json/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 712 B  23 relocations _ZN65_$LT$sig..DelayedAction$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h6f7af3c129ad9e25E
+       census ['0x2755630', '0x3beee80', '0x4d75560']
+       0x2755630 Serialize (serde_json PrettyFormatter) of the six-field DelayedAction (user, action, id, is_frontend, expires_after, broadcaster): 620 of 620 bytes outside relocation fields equal, 626 raw-equal of 712
+       0x3beee80 Serialize (serde_json PrettyFormatter) of the six-field DelayedAction (user, action, id, is_frontend, expires_after, broadcaster): 620 of 620 bytes outside relocation fields equal, 634 raw-equal of 712
+       0x4d75560 Serialize (serde_json PrettyFormatter) of the six-field DelayedAction (user, action, id, is_frontend, expires_after, broadcaster): 620 of 620 bytes outside relocation fields equal, 636 raw-equal of 712
+bodies.bin d33d9fecb7b895d47a13da8bd0fa115a3f5c24d0833f3a69e400851b4b80f454
+records.json 6d426ff52a1c97b67f2a39aaac5fd8ea8b5d6f80c82ef70b4aa26e774e6cbdec
+exit 0

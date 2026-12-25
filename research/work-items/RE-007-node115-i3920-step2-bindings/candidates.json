@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3920-sub-deployers-448cad0",
+      "target": "node115",
+      "start": 71879376,
+      "end": 71880010,
+      "label": "HIP-3 setSubDeployers apply to clearinghouse row (0x448cad0)",
+      "component": "dex-registry",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "c98413611d9b78f366ad1385dc221f55b2675f84fbbf827d221ea060bfc7b052",
+      "source": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 634,
+        "body_sha256": "0302a6c72e7e04befad1e13e1fbbedf613ef80ec71c39e2b2ad34582f848c89a"
+      },
+      "boundary_basis": "Complete #115 .text FDE and equal-length rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3920-sub-deployers-454e780",
+      "target": "node115",
+      "start": 72673152,
+      "end": 72674444,
+      "label": "alloc VecDeque::retain_mut for nonempty sub-deployer sets (0x454e780)",
+      "component": "foundation",
+      "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+      "target_body_sha256": "e061ccee0fbfc69911b244591005f9ecffded4a44befc182d5266dab984c6ed8",
+      "source": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/bodies.bin",
+        "encoding": "binary",
+        "offset": 634,
+        "length": 1292,
+        "body_sha256": "8611f81350e67222dc4d35b3dbee59efc78273e3dfa1cd5dd407647a782edd4e"
+      },
+      "boundary_basis": "Complete #115 .text FDE and equal-length rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+        "pointer": [
+          "windows",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-i3920-sub-deployers-changed-469e2e0",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 74048224,
+      "end": 74050420,
+      "label": "HIP-3 sub-deployer change loop (0x469e2e0, unequal extents)",
+      "source_kind": "first-party clean-room rebuild",
+      "comparison_mode": "extent-mismatch",
+      "target_body_sha256": "4d1738424c6bc6ebe918fe239931276c6de8a17cbd4a42a8f724da306c1bd0d5",
+      "relocations": null,
+      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC in the verified apply to retain chain",
+      "source": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-bindings/unmatched.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2241,
+        "body_sha256": "1353df35cb227cdbaa29e558eede619b0475a734a7040f1152478e5998a72514"
+      }
+    },
+    {
+      "id": "node115-i3920-sub-deployers-retain-3ce9710",
+      "component": "foundation",
+      "target": "node115",
+      "start": 63870736,
+      "end": 63872117,
+      "label": "L1Map::retain over sub-deployer sets (0x3ce9710, unequal extents)",
+      "source_kind": "first-party clean-room rebuild",
+      "comparison_mode": "extent-mismatch",
+      "target_body_sha256": "4f9335274846956d905a7ad333aafa6982efe7b82bf332d2699481ee70b2ccab",
+      "relocations": null,
+      "evidence": "research/work-items/RE-007-node115-i3920-step2-b/records.json",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC in the verified apply to retain chain",
+      "source": {
+        "path": "research/work-items/RE-007-node115-i3920-step2-bindings/unmatched.bin",
+        "encoding": "binary",
+        "offset": 2241,
+        "length": 1076,
+        "body_sha256": "70910fd9c482733e9c003912e28570b25e11d91da39ad721e10337a59a5db96e"
+      }
+    }
+  ]
+}

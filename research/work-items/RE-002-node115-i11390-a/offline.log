@@ -1,0 +1,29 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x4c2b990 57 bd7843b8b67d6b55acace0c04d9fe06e04e3ca2e978b9e9fb339ed37c98bca27
+FDE 0x4c321d0 360 2039b3466ceee187bd0ec38f6ef5e1e07b3141a03f81dc01321be8a7d4b6a51f
+FDE 0x635de30 165 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+0x4c2f4f8 call 0x4c2b990
+0x4caf142 call 0x4c2b990
+4c2b990 488b7708             mov rsi, qword ptr [rdi + 8]
+4c2b994 48b80100000000000080 movabs rax, 0x8000000000000001
+4c2b99e 4839c6               cmp rsi, rax
+4c2b9a1 7f01                 jg 0x4c2b9a4
+4c2b9a3 c3                   ret
+4c2b9a4 4885f6               test rsi, rsi
+4c2b9a7 7417                 je 0x4c2b9c0
+4c2b9a9 53                   push rbx
+4c2b9aa 488b4710             mov rax, qword ptr [rdi + 0x10]
+4c2b9ae 4889fb               mov rbx, rdi
+4c2b9b1 4889c7               mov rdi, rax
+4c2b9b4 31d2                 xor edx, edx
+4c2b9b6 ff15e43a8b01         call qword ptr [rip + 0x18b3ae4]
+4c2b9bc 4889df               mov rdi, rbx
+4c2b9bf 5b                   pop rbx
+4c2b9c0 4883c720             add rdi, 0x20
+4c2b9c4 e907680000           jmp 0x4c321d0
+object 488b770848b801000000000000804839c67f01c34885f6741753488b47104889fb4889c731d2ff15000000004889df5b4883c720e900000000
+{'offset': 40, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} => 0x64df4a0
+{'offset': 53, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '.text._ZN5probe6finish17h30419ee2836d925aE'} => 0x4c321d0
+RELATIVE 0x64df4a0 => 0x635de30
+old differences [6, 17] raw equal 51 of 57, outside fields 49/49, placed 57/57
+one-bit changes rejected: 49 by object comparison, 8 more by placement

@@ -129,3 +129,16 @@ from `provenance/artifacts.json`).
   `"Could not load "` literals, other factory types).
 - The twin dispatch's second release site `0x5ffb406` (the BlockCipher
   dispatch has one, `0x5ffa14b`).
+
+## Evidence
+
+- `fn-5ff9fe0.objdump.txt`:
+  - `5ffa110: 48 8b 15 09 fa 45 fa mov -0x5ba05f7(%rip),%rdx # 459b20` (`0x100000001` packed `(1, 1)`)
+  - `5ffa14b: e8 70 af d3 ff       call 5d350c0` (`_Sp_counted_base::_M_release`)
+- `fn-5ffb250.objdump.txt`:
+  - `5ffb366: 48 8b 15 b3 e7 45 fa mov -0x5ba184d(%rip),%rdx # 459b20`
+  - `5ffb3a2: e8 19 9d d3 ff       call 5d350c0`
+
+## Model update
+
+- `_release_control()` and `_check_control_counts()` in `tools/registry_factory_dispatch_115.py` now implement the `0x5d350c0` `(1, 1)` (`0x100000001`) fast-path zeroing before dispose, 32-bit dword wrapping of `use_count`/`weak_count`, and post-dispose `weak_count` reload.

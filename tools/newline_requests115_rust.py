@@ -11,6 +11,8 @@ PACKET=ROOT/'research/work-items/RE-014-newline-requests-rust-115'
 NATIVE_PACKET=ROOT/'research/work-items/RE-014-node115-newline-protocol'
 ORACLE_PATH=ROOT/'tests/test_node_padadapter_semantic_comparison.py'
 def require(ok,message):
+ if type(ok) is not bool:raise ValueError('require condition must be exact bool')
+ if type(message) is not str:raise ValueError('require message must be exact str')
  if not ok:raise ValueError(message)
 def load_module(name,path):
  spec=importlib.util.spec_from_file_location(name,path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
@@ -79,6 +81,12 @@ def evaluate(m,data,initial,actions,offset=0):
 
 
 def short_projection(image,data,initial,actions):
+ require(type(data) is bytes,'short projection data must be exact bytes')
+ require(type(initial) is int and 0<=initial<=255,'short projection initial flag must be exact u8 int')
+ require((type(actions) is list or type(actions) is tuple),'short projection actions must be exact list or tuple')
+ for action in actions:
+  require((type(action) is list or type(action) is tuple) and len(action)==3,'short projection action must be an exact 3-item list or tuple')
+  require(all(type(value) is int and 0<=value<=255 for value in action),'short projection action values must be exact u8 int')
  require(len(data)<=15,'Only the scalar short scan is parameterized for changed targets')
  scan=image.at(0x1686cd3,1)[0];owned=image.at(0x1686c34,1)[0];skip=image.at(0x1686dff,1)[0];length=int.from_bytes(image.at(0x1686e03,4),'little');literal=int.from_bytes(image.at(0x45a128,4),'little');failure=image.at(0x1686e36,1)[0]
  state=initial;events=[];start=0
@@ -154,7 +162,7 @@ def verify(rustc,output):
  rustc=Path(rustc).resolve();output=Path(output)
  if rustc.is_relative_to(ROOT/'artifacts') or hashlib.sha256(rustc.read_bytes()).hexdigest() in {SHA256,'3b7179cd967d1b13b683e05debfc685ad4c750e918226402d5d575eff1c0459f','89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31'}:raise ValueError('Captured artifact cannot be a compiler')
  version=subprocess.run([str(rustc),'-Vv'],check=True,capture_output=True,text=True).stdout;require(version.startswith('rustc 1.94.1 '),'Pinned Rust1.94.1 required')
- data=(ROOT/BINARY).read_bytes();original=native_record(data);output.mkdir(parents=True,exist_ok=False);source=(CRATE/'src/lib.rs').read_text(encoding='utf8')
+ data=(ROOT/BINARY).read_bytes();original=native_record(data);source=(CRATE/'src/lib.rs').read_text(encoding='utf8');output.mkdir(parents=True,exist_ok=False)
  flags=['--crate-name','node115_newline_requests','--edition=2024','--crate-type=lib','--emit=obj','--target=x86_64-unknown-linux-gnu','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1','-C','debuginfo=0','-C','lto=off','-C','no-vectorize-loops','-C','no-vectorize-slp']
  def build(name,text):
   d=output/name;d.mkdir();s=d/'lib.rs';s.write_text(text,encoding='utf8',newline='\n');obj=d/'own.o';subprocess.run([str(rustc),*flags,str(s),'-o',str(obj)],check=True,capture_output=True);return obj

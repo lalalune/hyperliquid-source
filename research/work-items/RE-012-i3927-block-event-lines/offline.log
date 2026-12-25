@@ -1,0 +1,124 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+clean build 1
+
+running 5 tests
+test check_lines ... node_trades stride 232 lines 128 bytes 357871
+node_fills stride 320 lines 128 bytes 347737
+node_raw_book_diffs stride 88 lines 128 bytes 128316
+node_twap_statuses stride 168 lines 128 bytes 261854
+node_order_statuses stride 296 lines 128 bytes 402473
+misc_events stride 248 lines 128 bytes 213072
+hip3_oracle_updates stride 200 lines 128 bytes 170130
+system_and_core_writer_actions stride 304 lines 128 bytes 146594
+ok
+test fill_conditions ... fill patterns 256 short output limits 6145
+ok
+test hour_and_day_boundaries ... ok
+test selection ... ok
+test unsupported_variants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+standard lengths {'Fill': [1175, 1240], 'RecordedOrder': [819], 'SideInfo': [362]}
+
+running 5 tests
+test check_lines ... node_trades stride 232 lines 128 bytes 357871
+node_fills stride 320 lines 128 bytes 347737
+node_raw_book_diffs stride 88 lines 128 bytes 128316
+node_twap_statuses stride 168 lines 128 bytes 261854
+node_order_statuses stride 296 lines 128 bytes 402473
+misc_events stride 248 lines 128 bytes 213072
+hip3_oracle_updates stride 200 lines 128 bytes 170130
+system_and_core_writer_actions stride 304 lines 128 bytes 146594
+ok
+test fill_conditions ... fill patterns 256 short output limits 6145
+ok
+test hour_and_day_boundaries ... ok
+test selection ... ok
+test unsupported_variants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+same output files 8 bytes 2028047
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+verified 167 placements 167 linked definitions 72628 bytes 1827 operands
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+verified 167 placements 167 linked definitions 72628 bytes 1827 operands
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+wrong key rejected, vector length 1183 fixed differences 40
+clean build 2
+
+running 5 tests
+test check_lines ... node_trades stride 232 lines 128 bytes 357871
+node_fills stride 320 lines 128 bytes 347737
+node_raw_book_diffs stride 88 lines 128 bytes 128316
+node_twap_statuses stride 168 lines 128 bytes 261854
+node_order_statuses stride 296 lines 128 bytes 402473
+misc_events stride 248 lines 128 bytes 213072
+hip3_oracle_updates stride 200 lines 128 bytes 170130
+system_and_core_writer_actions stride 304 lines 128 bytes 146594
+ok
+test fill_conditions ... fill patterns 256 short output limits 6145
+ok
+test hour_and_day_boundaries ... ok
+test selection ... ok
+test unsupported_variants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+standard lengths {'Fill': [1175, 1240], 'RecordedOrder': [819], 'SideInfo': [362]}
+
+running 5 tests
+test check_lines ... node_trades stride 232 lines 128 bytes 357871
+node_fills stride 320 lines 128 bytes 347737
+node_raw_book_diffs stride 88 lines 128 bytes 128316
+node_twap_statuses stride 168 lines 128 bytes 261854
+node_order_statuses stride 296 lines 128 bytes 402473
+misc_events stride 248 lines 128 bytes 213072
+hip3_oracle_updates stride 200 lines 128 bytes 170130
+system_and_core_writer_actions stride 304 lines 128 bytes 146594
+ok
+test fill_conditions ... fill patterns 256 short output limits 6145
+ok
+test hour_and_day_boundaries ... ok
+test selection ... ok
+test unsupported_variants ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+same output files 8 bytes 2028047
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+verified 167 placements 167 linked definitions 72628 bytes 1827 operands
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+verified 167 placements 167 linked definitions 72628 bytes 1827 operands
+to_hex_raw 398 bytes 15 fields 0d3b2d6fb8796416396d1cbc3201f227466951ae1e2e50df77779b1ee4d90985 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+wrong key rejected, vector length 1183 fixed differences 40
+bodies.bin 19427 150aed7f79b66037d2b2a9c1c41253ca527db89c4818d50d2ddcf83c397c44f1
+records.json 155790 087c60577ffc83250de04f34662576a3f937b074594f17f1057da0052c9b8888
+0x50785c0 758 raw 709 fixed 698 operands 15
+0x5078c20 1183 raw 1115 fixed 1099 operands 21
+0x5081bd0 475 raw 442 fixed 435 operands 10
+0x508a990 475 raw 442 fixed 435 operands 10
+0x5093590 604 raw 564 fixed 552 operands 13
+0x51cb5c0 1277 raw 1156 fixed 1141 operands 34
+0x5a0f610 967 raw 875 fixed 875 operands 23
+preserved 48 writers, bound 49 operands
+support boundary 0x14c3950 [301] [301] 354
+support boundary 0x1533e80 [328] [328] 346
+support boundary 0x4d89700 [256] [256] 9714
+support boundary 0x4e507b0 [213] [213] 213
+support boundary 0x4ef75a0 [319] [319] 319
+support boundary 0x4fcd860 [306] [306] 316
+support boundary 0x5084160 [799] [856] 569
+support boundary 0x508c6a0 [799] [856] 567
+support boundary 0x50983d0 [543] [543] 544
+support boundary 0x51cbc40 [628] [628] 3870
+support boundary 0x57cdcf0 [336] [336] 227
+support boundary 0x5a25f90 [1930] [1930] 1954

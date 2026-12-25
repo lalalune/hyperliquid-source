@@ -119,5 +119,69 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class BindFramerExactTypeControls(unittest.TestCase):
+    def test_bind_framer_exact(self):
+        class FdesList(list):
+            pass
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.framer([{'start': 0, 'end': 16}])(5), 0)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.framer, ([EntryDict(start=0, end=16)],)),
+                         (packet.framer, ([{'start': True, 'end': 16}],)),
+                         (packet.framer, ([{'start': 0, 'end': True}],)),
+                         (packet.bind, (bytearray(64), [])),
+                         (packet.bind, (bytes(64), FdesList())),
+                         (packet.bind, (bytes(64), ()))) :
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+
+class ObserverDayFieldSitesSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
+class NativeWidthBoundsTest(unittest.TestCase):
+    def test_qword_and_disp32_bounds(self):
+        # Exact ints were accepted at any width: a negative read size
+        # silently returned b'', out-of-qword slot/FDE addresses were
+        # censused as if native, and an out-of-dword displacement
+        # leaked struct.error instead of refusing with ValueError.
+        from unittest import mock
+        data = b'\x90' * 64
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 6, 2), b'\x90\x90')
+            self.assertEqual(packet.slot_calls(data, 0x200), [])
+            self.assertEqual(packet.disp32_operands(data, 0x208), [])
+            self.assertEqual(packet.disp32_operands(data, -2**31), [])
+            for fn, args in ((packet.read_va, (data, 6, -1)),
+                             (packet.read_va, (data, -1, 2)),
+                             (packet.read_va, (data, 2**64, 2)),
+                             (packet.read_va, (data, 0, 2**64)),
+                             (packet.slot_calls, (data, -1)),
+                             (packet.slot_calls, (data, 2**64)),
+                             (packet.disp32_operands, (data, 2**31)),
+                             (packet.disp32_operands, (data, -2**31 - 1))):
+                with self.assertRaises(ValueError):
+                    fn(*args)
+        self.assertEqual(packet.framer([{'start': 0, 'end': 16}])(5), 0)
+        for fdes in ([{'start': -16, 'end': 16}], [{'start': 16, 'end': 16}],
+                     [{'start': 0, 'end': 2**64 + 16}]):
+            with self.assertRaises(ValueError):
+                packet.framer(fdes)
+        frame = packet.framer([{'start': 0, 'end': 16}])
+        for va in (-1, 2**64):
+            with self.assertRaises(ValueError):
+                frame(va)
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,43 @@
+$ python3 -B -u research/work-items/RE-010-node115-i3928-step2-b/verify.py
+Python 3.14.10
+Linux x86_64
+RE-010-node115-i3928-step2-b node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 84a4baf3e7cf2191f7e6b0f1a262c3c94e6255cb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 Capstone 5.0.7
+Historical import limit 45 reproduced 940 -> 723 (expected 626), rejected
+Import limit 100 alone yielded 940 -> 626, default reallocation 349 vs 233, rejected
+
+running 8 tests
+test cases::record_offsets ... ok
+test cases::tree_to_ring_moves_and_preserves_nested_allocations ... ok
+test cases::vacant_at_31_then_wrapped_ring_promotion ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::hit_at_limit_and_promotion_on_miss ... ok
+test tests::small_tree_boundary ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Rust negative control rejected inclusive demotion at length 32
+Passed final build 1
+Passed final build 2
+0x3cd31a0 raw 889 / 940 outside RELA 884 placed 940 FDE 84 LSDA 64 rejected {'flips': 940, 'extents': 2, 'redirects': 14, 'kinds': 14, 'addends': 14}
+0x3ddb3a0 raw 575 / 626 outside RELA 574 placed 626 FDE 84 LSDA 60 rejected {'flips': 626, 'extents': 2, 'redirects': 13, 'kinds': 13, 'addends': 13}
+0x3d8c280 raw 79 / 94 outside RELA 78 placed 94 FDE 60 LSDA 12 rejected {'flips': 94, 'extents': 2, 'redirects': 4, 'kinds': 4, 'addends': 4}
+0x43bd910 raw 130 / 142 outside RELA 130 placed 142 FDE 44 LSDA 0 rejected {'flips': 142, 'extents': 2, 'redirects': 3, 'kinds': 3, 'addends': 3}
+0x43bd550 raw 217 / 233 outside RELA 217 placed 233 FDE 56 LSDA 0 rejected {'flips': 233, 'extents': 2, 'redirects': 4, 'kinds': 4, 'addends': 4}
+Other callee 0x39371d0 1049 / 1065 raw equal False
+Other callee 0x4558710 761 / 761 raw equal True
+Other callee 0x38933f0 483 / 484 raw equal False
+Other callee 0x4532720 934 / 308 raw equal False
+Other callee 0x35bf030 338 / 338 raw equal True
+Other callee 0x390d680 958 / 938 raw equal False
+Other callee 0x393d7c0 969 / 985 raw equal False
+Other callee 0x3da7270 934 / 340 raw equal False
+PASS identical selected objects and records. No new windows or gate credit.

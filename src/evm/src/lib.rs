@@ -27,6 +27,7 @@ pub mod deposit_filter;
 pub mod fork_state;
 pub mod gas;
 pub mod lt_hash;
+pub mod precompile_error;
 pub mod precompiles;
 pub mod result_hex;
 pub mod result_human;
@@ -36,6 +37,7 @@ pub mod core_writer_gate;
 pub mod block_log_scan;
 pub mod block_receipts;
 pub mod block_nonces;
+pub mod block_select;
 
 pub use gas::{
     admit_mode13_gas, compute_mode13_gas, Mode13GasAdmission, Mode13GasBreakdown, Mode13GasInput,
@@ -69,6 +71,7 @@ pub use node115_transient_rollback_branches::{
     InvalidControls as TransientInvalidControls, Journal as TransientJournal,
     Transient as TransientStorage,
 };
+pub use precompile_error::PrecompileError;
 pub use precompiles::{
     execute_l1_block_number_precompile, is_scaled_precompile_active, read_precompile_address,
     read_precompile_fixed_output_len, read_precompile_preflight_gas, read_precompile_total_gas,
@@ -84,11 +87,11 @@ pub type B256 = [u8; 32];
 
 pub use db_adapter::{
     AccountChange, AccountInfo, CommitError, EvmDatabase, EvmDatabaseCommit, StateChanges,
-    KECCAK_EMPTY,
+    missing_block_hash, KECCAK_EMPTY,
 };
 pub use executor::{
     build_big_evm_block_and_apply_l1_effects, build_evm_block_and_apply_l1_effects,
-    build_small_evm_block_and_apply_l1_effects, extract_l1_effects, AccessListItem, BlockExecutor,
+    build_evm_block_from_pools, build_small_evm_block_and_apply_l1_effects, extract_l1_effects, AccessListItem, BlockExecutor, TxEnvelope,
     BlockOutput, ExecError, ExecutorConfig, HyperEvmPrecompiles, L1Effect, L1EffectSink, Receipt,
     ScaledHyperEvmPrecompiles, Transaction, TxKind, TxRejection,
 };

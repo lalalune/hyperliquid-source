@@ -1,0 +1,85 @@
+RE-006 four-address link: commands and outputs (2026-12-23). $TMPDIR/lk/h is a fresh copy of harness/.
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ env PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-link4/census.py --rebuild
+PASS: 3 complete-FDE windows, 3396 B (3244 raw-equal), 15 bytes differing outside relocations, rebuild=True
+
+$ (cd $H && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=$T cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 26.14s
+
+$ python3 research/work-items/RE-006-node115-orderbook-link4/compare.py /home/user/tmp/orderbook-p02/lk/t/x86_64-unknown-linux-gnu/release/deps link45link4:55c1110:55c157c link45link4:2c51ab0:2c51f1c link4l7link4_l:55c1580:55c19ec
+0x55c1110 _ZN14hl_re006_ob_l15link45link417h244e2e6a2fdfafdbE 1132 1132 CAND 5 1082
+0x2c51ab0 _ZN14hl_re006_ob_l15link45link417h244e2e6a2fdfafdbE 1132 1132 CAND 5 1080
+0x55c1580 _ZN14hl_re006_ob_l16link4l7link4_l17h2cd939749fd991cbE 1132 1132 CAND 5 1082
+
+Instruction diff target (<) vs rebuild (>) for 0x55c1110, branch targets and rip displacements normalised:
+
+$ bash research/work-items/RE-006-node115-orderbook-link4/insn_diff.sh /home/user/tmp/orderbook-p02/lk/t link45link4 0x55c1110 0x55c157c
+7c7
+< sub    rsp,0x1b8
+---
+> sub    rsp,0x198
+126c126
+< add    rsp,0x1b8
+---
+> add    rsp,0x198
+143,144c143,144
+< cmp    BYTE PTR [rsp+0xc0],0x0
+< je X
+---
+> cmp    DWORD PTR [rsp+0xc0],0x1
+> jne X
+instructions: target 220, rebuild 220
+
+$ bash research/work-items/RE-006-node115-orderbook-link4/insn_diff.sh /home/user/tmp/orderbook-p02/lk/t link4l7link4_l 0x55c1580 0x55c19ec
+7c7
+< sub    rsp,0x1b8
+---
+> sub    rsp,0x198
+126c126
+< add    rsp,0x1b8
+---
+> add    rsp,0x198
+143,144c143,144
+< cmp    BYTE PTR [rsp+0xc0],0x0
+< je X
+---
+> cmp    DWORD PTR [rsp+0xc0],0x1
+> jne X
+instructions: target 220, rebuild 220
+
+Negative control: the key passed as a temporary (&{ act.c }) instead of the scoped local k.
+
+$ python3 -c "import re,sys;p='/home/user/tmp/orderbook-p02/lk/h/l1/src/link4.rs';s=open(p).read();o='{\n        let k = act.c;\n        if crate::link4reg::get_index_of(&ex.reg, &k).is_some() {\n            return Err(L1Err::E169);\n        }\n    }';assert o in s;open(p,'w').write(s.replace(o,'if crate::link4reg::get_index_of(&ex.reg, &{ act.c }).is_some() {\n        return Err(L1Err::E169);\n    }'))"
+
+$ grep -n get_index_of /home/user/tmp/orderbook-p02/lk/h/l1/src/link4.rs
+102:    if crate::link4reg::get_index_of(&ex.reg, &{ act.c }).is_some() {
+
+$ (cd $H && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=$T cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 2.75s
+
+$ bash research/work-items/RE-006-node115-orderbook-link4/insn_diff.sh /home/user/tmp/orderbook-p02/lk/t link45link4 0x55c1110 0x55c157c
+7c7
+< sub    rsp,0x1b8
+---
+> sub    rsp,0x198
+95a96
+> lea    rdi,[rbx+0x968]
+100d100
+< lea    rdi,[rbx+0x968]
+126c126
+< add    rsp,0x1b8
+---
+> add    rsp,0x198
+143,144c143,144
+< cmp    BYTE PTR [rsp+0xc0],0x0
+< je X
+---
+> cmp    DWORD PTR [rsp+0xc0],0x1
+> jne X
+instructions: target 220, rebuild 220

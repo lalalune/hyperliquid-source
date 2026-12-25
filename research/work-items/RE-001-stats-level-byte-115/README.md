@@ -279,3 +279,7 @@ Ran 28 tests in 0.001s
 OK
 FAIL: model test count != 24
 ```
+
+## Histogram sample integer-register width sync (`0x606fef0` / `0x606ffd0`)
+
+`tools/stats_level_byte_115.py::Statistics.record_hist` reads `value` at exact unsigned 64-bit integer width (`_qword`) instead of IEEE `double`, matching `mov %rdx,%rbp; mov %rbp,%rsi` (`0x606ff06`/`0x606ff38`) and `mov %rdx,%rbx; mov %rbx,%rsi` (`0x606ffe1`/`0x607002d`).

@@ -1,0 +1,15 @@
+[package]
+name = "bridge_lengths"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[workspace]
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+[[bin]]
+name = "bridge_lengths"
+path = "probe.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

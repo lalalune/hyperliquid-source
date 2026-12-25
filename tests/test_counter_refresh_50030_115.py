@@ -248,3 +248,47 @@ def test_int_subclass_fields_refused_where_read():
                    waiter_byte=_Sub(9))[0] == 12
     assert refresh("stored", 1, 0, 0, 3, _Sub(7), 5,
                    slot98=OTHER_PRODUCER)[0] == 2
+
+
+def test_tampered_pinned_constants_refused_1945():
+    # Rebound KNOWN_PRODUCER misclassified the genuine producer
+    # slot as a direct call; MASK=0 zeroed the stored counter;
+    # a deleted KNOWN_HANDLER crashed raw in phase B.
+    from counter_refresh_50030_115 import refresh as _refresh
+    import counter_refresh_50030_115 as subject
+    saved = (subject.MASK, subject.KNOWN_PRODUCER, subject.KNOWN_HANDLER)
+    try:
+        subject.KNOWN_PRODUCER = OTHER_PRODUCER
+        try:
+            _refresh(10, 1, 0, 0, 3, 7, 5, slot98=0x5D4D490)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered KNOWN_PRODUCER accepted")
+        subject.KNOWN_PRODUCER = saved[1]
+        subject.MASK = 0
+        try:
+            _refresh(10, 1, 0, 0, 3, 7, 5, slot98=OTHER_PRODUCER)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered MASK accepted")
+        subject.MASK = saved[0]
+        del subject.KNOWN_HANDLER
+        try:
+            _refresh(10, 1, 1, 0, 3, 7, 5, slot98=OTHER_PRODUCER,
+                     slot_c8=0x5D48960, waiter_byte=9)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted KNOWN_HANDLER accepted")
+    finally:
+        subject.MASK, subject.KNOWN_PRODUCER, subject.KNOWN_HANDLER = saved
+    # The null-counter, flag21-byte-0 arm reads no pinned constant.
+    subject.MASK = 0
+    try:
+        assert _refresh(None, 1, 0, 1, 3, 7, 5) == (None, "return", [])
+    finally:
+        subject.MASK = saved[0]
+    assert _refresh(10, 1, 0, 0, 3, 7, 5,
+                    slot98=0x5D4D490)[2][0] == ("producer", "delegate")

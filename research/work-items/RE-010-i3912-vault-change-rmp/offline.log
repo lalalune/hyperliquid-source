@@ -1,0 +1,109 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V; sha256sum artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ registry check on origin/main 6f2ec18bae: is any of the six extents a registered node115 window start?
+0x4d806b0 False
+0x28bc5f0 False
+0x44a8f20 False
+0x4d80e70 False
+0x28bbf10 False
+0x44a87c0 False
+
+$ baseline: RE-010-alt-action-serializers/harness built with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 RUSTFLAGS="-C save-temps" into $TMPDIR/vc-t; sizes of VaultChange::serialize instances (shared bin)
+1276 ..vote_global..VaultChange$GT$9serialize17h5399670ae960e37dE
+1175 ..vote_global..VaultChange$GT$9serialize17h8b667cfa5d8dca13E
+1276 ..vote_global..VaultChange$GT$9serialize17ha8ba5e19d147322eE
+640 ..vote_global..VaultChange$GT$9serialize17heb57118b693de2dfE
+(#115: 0x4d806b0 is 1288 bytes, 0x4d80e70 is 1187; the only instruction difference is the p call, key passed as pointer+length in #115)
+
+$ python3 -B research/work-items/RE-010-i3912-vault-change-rmp/rebuild.py --build $TMPDIR/vcp1 --write   (first clean build)
+compiled functions 578 matched FDEs 6
+{"functions": 6, "bytes": 7425, "raw_equal": 6778, "checked_literals": 39, "callee_extent_equal": 82, "callee_extent_differs": 50, "negative_controls_failed_as_expected": 12, "distinct_bodies": 2}
+registered functions, bytes: 6 7425
+
+$ python3 -B research/work-items/RE-010-i3912-vault-change-rmp/rebuild.py --build $TMPDIR/vcp2   (second clean build)
+compiled functions 578 matched FDEs 6
+build reproduces the stored result
+{"functions": 6, "bytes": 7425, "raw_equal": 6778, "checked_literals": 39, "callee_extent_equal": 82, "callee_extent_differs": 50, "negative_controls_failed_as_expected": 12, "distinct_bodies": 2}
+
+$ sizes of the field writers in the vcp1 build (vault_change objects) against #115 0x4e0d420 152, 0x4e0f0d0 285, 0x4e0f1f0 321, 0x4e0d520 309, 0x4e0e1c0 264, 0x4e0e070 333
+152 serialize_field::<bool> | Vec<u8>
+264 serialize_field::<core[c1f1a4ba060b9bfa]::option::Option<node115_alt_trading_action_serialize[bb1eae2030cbf151]::vote_gl | Vec<u8>
+285 serialize_field::<bool> | FallibleWriter
+309 serialize_field::<core[c1f1a4ba060b9bfa]::option::Option<bool>> | FallibleWriter
+321 serialize_field::<core[c1f1a4ba060b9bfa]::option::Option<bool>> | Vec<u8>
+333 serialize_field::<core[c1f1a4ba060b9bfa]::option::Option<node115_alt_trading_action_serialize[bb1eae2030cbf151]::vote_gl | FallibleWriter
+333 serialize_field::<core[c1f1a4ba060b9bfa]::option::Option<u64>> | FallibleWriter
+334 serialize_field::<core[c1f1a4ba060b9bfa]::option::Option<u64>> | Vec<u8>
+
+$ inline remarks: same harness, RUSTFLAGS="-C save-temps -C remark=inline -C debuginfo=1", decisions for serialize_field in VaultChange::serialize and Company::company
+vault_change.rs:23:12 17h974bdd8a0b370249E inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=120, threshold=325
+vault_change.rs:23:12 17hb5d1e282cb26d4abE inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=120, threshold=325
+vault_change.rs:24:12 17h974bdd8a0b370249E inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=120, threshold=325
+vault_change.rs:24:12 17hb5d1e282cb26d4abE inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=120, threshold=325
+vault_change.rs:25:12 17h974bdd8a0b370249E inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=120, threshold=325
+vault_change.rs:25:12 17hb5d1e282cb26d4abE inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=120, threshold=325
+vault_change.rs:26:12 17h974bdd8a0b370249E inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=120, threshold=325
+vault_change.rs:26:12 17hb5d1e282cb26d4abE inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=120, threshold=325
+vault_change.rs:27:12 17h974bdd8a0b370249E inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=120, threshold=325
+vault_change.rs:27:12 17hb5d1e282cb26d4abE inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=120, threshold=325
+vault_change.rs:28:12 17h974bdd8a0b370249E not inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=120, threshold=45
+vault_change.rs:28:12 17hb5d1e282cb26d4abE not inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=120, threshold=45
+vault_change.rs:29:12 17h958bc6274f90d886E not inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=70, threshold=45
+vault_change.rs:29:12 17hfd4de91cb5f0ea93E not inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=70, threshold=45
+vault_change.rs:30:12 17hba0ce7e23b07e13dE not inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=125, threshold=45
+vault_change.rs:30:12 17hc8232bb63286f824E not inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=125, threshold=45
+vault_change.rs:31:12 17h958bc6274f90d886E not inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=70, threshold=45
+vault_change.rs:31:12 17hfd4de91cb5f0ea93E not inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=70, threshold=45
+vault_change.rs:32:12 17hba0ce7e23b07e13dE not inlined .Company$GT$7company17hfaeacfe083bd4c1aE cost=125, threshold=45
+vault_change.rs:32:12 17hc8232bb63286f824E not inlined .Company$GT$7company17h91a6d736abb2cdb5E cost=125, threshold=45
+vote_global.rs:126:10 17h028fc553ace23700E inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=125, threshold=325
+vote_global.rs:126:10 17h028fc553ace23700E inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=-14875, threshold=325
+vote_global.rs:126:10 17h14063cde9108ce28E inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=-14925, threshold=325
+vote_global.rs:126:10 17h20c63976294de3f7E inlined Change$GT$9serialize17h9c635485dabcd69bE cost=-14925, threshold=325
+vote_global.rs:126:10 17h23d6a7d631dcb615E inlined Change$GT$9serialize17h9c635485dabcd69bE cost=125, threshold=325
+vote_global.rs:126:10 17h23d6a7d631dcb615E inlined Change$GT$9serialize17h9c635485dabcd69bE cost=-14875, threshold=325
+vote_global.rs:126:10 17h3045ff98260c7823E not inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=130, threshold=45
+vote_global.rs:126:10 17h958bc6274f90d886E not inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=70, threshold=45
+vote_global.rs:126:10 17h974bdd8a0b370249E inlined Change$GT$9serialize17h9c635485dabcd69bE cost=120, threshold=325
+vote_global.rs:126:10 17hb5d1e282cb26d4abE inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=120, threshold=325
+vote_global.rs:126:10 17hba0ce7e23b07e13dE not inlined Change$GT$9serialize17ha008a85d6d1d5dfcE cost=125, threshold=45
+vote_global.rs:126:10 17hc8232bb63286f824E not inlined Change$GT$9serialize17h9c635485dabcd69bE cost=125, threshold=45
+vote_global.rs:126:10 17hd4a988418ec50501E not inlined Change$GT$9serialize17h9c635485dabcd69bE cost=130, threshold=45
+vote_global.rs:126:10 17hfd4de91cb5f0ea93E not inlined Change$GT$9serialize17h9c635485dabcd69bE cost=70, threshold=45
+
+$ python3 -B research/work-items/RE-010-i3912-vault-change-rmp/rebuild.py   (replay from committed files)
+{"functions": 6, "bytes": 7425, "raw_equal": 6778, "checked_literals": 39, "callee_extent_equal": 82, "callee_extent_differs": 50, "negative_controls_failed_as_expected": 12, "distinct_bodies": 2}
+
+$ python3 -B tools/run_tests.py --only tests/test_vault_change_rmp_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ overlaps.py   (prints overlapping node115 windows; empty)
+199328 windows 0 overlaps
+
+$ baseline instruction diff (capstone, call/jump/rip operands normalised): alt-action-serializers shared bin vs #115
+-- h5399670ae960e37dE 0x4d806b0 1288
+--- ours
++++ node
+@@ -203,2 +203,4 @@
+-mov edx, dword ptr [r14 + 0x64]
+-mov rdi, rsp
++mov r8d, dword ptr [r14 + 0x64]
++lea *
++mov rdi, rsp
++mov ecx, 1
+len 1276 1288
+-- h8b667cfa5d8dca13E 0x4d80e70 1187
+--- ours
++++ node
+@@ -224,2 +224,4 @@
+-mov edx, dword ptr [r15 + 0x64]
+-mov rdi, rsp
++mov r8d, dword ptr [r15 + 0x64]
++lea *
++mov rdi, rsp
++mov ecx, 1
+len 1175 1187

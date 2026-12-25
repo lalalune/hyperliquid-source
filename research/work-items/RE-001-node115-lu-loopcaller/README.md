@@ -107,7 +107,9 @@ Either way the stack completion byte `:= 1`,
 `[context+0xa8] := 0`, the mutex is unlocked, and the function
 returns `rbp` — the spliced-iteration count (`== count` on full
 completion). Loop-exit path restores `rbp := count` before the
-epilogue, so the two agree.
+epilogue, so the two agree. If the stack canary changed
+(`0x63b84c1`), the FDE's last instruction, `0x63b8512`, calls
+`__stack_chk_fail@plt` (`0x63f0d70`) instead of returning.
 
 ## The count and the entry slot, answered
 

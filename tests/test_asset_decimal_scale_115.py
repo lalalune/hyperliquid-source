@@ -232,5 +232,192 @@ class CaseRecordControls(unittest.TestCase):
         self.assertEqual(tool.rule_run(dict(lo=0, hi=2, target=tool.POW)), ('ret', 100))
         self.assertEqual(tool.rule_run(dict(idx=0, x=7, m=3, target=tool.MULFLOOR)), ('pair', 1, 21))
 
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # case dict supplied that field to rule_run through
+        # dict lookup. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(case, field):
+            case[Resp(field)] = case.pop(field)
+            return case
+
+        self.assertEqual(tool.rule_run(dict(lo=0, hi=2, target=tool.POW)), ("ret", 100))
+        with self.assertRaises(ValueError):
+            tool.rule_run(respell(dict(lo=0, hi=2, target=tool.POW), "lo"))
+        with self.assertRaises(ValueError):
+            tool.rule_run(respell(dict(lo=0, hi=2, target=tool.POW), "target"))
+        with self.assertRaises(ValueError):
+            tool.rule_run(respell(dict(idx=0, x=7, m=3, target=tool.MULFLOOR), "x"))
+
+
+class Surrogate0515Test(unittest.TestCase):
+    def test_refuses_malformed_input_0515(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "seed"):
+            next(tool.lcg('\ud800'))
+        with self.assertRaisesRegex(ValueError, "seed"):
+            next(tool.lcg(-1))
+        with self.assertRaisesRegex(ValueError, "stream values"):
+            tool.word(iter(['\ud800', 1]))
+        with self.assertRaisesRegex(ValueError, "text name"):
+            tool.mkcase(tool.POW, '\ud800')
+        self.assertEqual(next(tool.lcg(7)), next(tool.lcg(7)))
+        self.assertEqual(tool.mkcase(tool.POW, 'pow-5_5', lo=5, hi=5),
+                         {'lo': 5, 'hi': 5, 'target': tool.POW, 'name': 'pow-5_5'})
+
+
+class Surrogate0545Test(unittest.TestCase):
+    def test_refuses_malformed_input_0545(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "count/seed"):
+            tool.stream_cases('\ud800')
+        with self.assertRaisesRegex(ValueError, "count/seed"):
+            tool.stream_cases(-1)
+        with self.assertRaisesRegex(ValueError, "count/seed"):
+            tool.stream_cases(1, '\ud800')
+        with self.assertRaisesRegex(ValueError, "count/seed"):
+            tool.stream_cases(1, -1)
+        self.assertEqual(len(list(tool.stream_cases(6, seed=5))), 6)
+        self.assertEqual([c['name'] for c in tool.stream_cases(3, seed=5)],
+                         [c['name'] for c in tool.stream_cases(3, seed=5)])
+
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Fake:
+            def run(self, case):
+                return None, ('ret', 100)
+        _case = dict(lo=0, hi=2, target=tool.POW, name='v0')
+        with self.assertRaisesRegex(ValueError, "outcome"):
+            tool.agree(('\ud800', 1), ('\ud800', 1))
+        with self.assertRaisesRegex(ValueError, "outcome"):
+            tool.agree(('ret', True), ('ret', 1))
+        with self.assertRaisesRegex(ValueError, "check stream"):
+            tool.check_stream(_Fake(), [_case], rows=[], every=-1)
+        with self.assertRaisesRegex(ValueError, "check stream"):
+            tool.check_stream(_Fake(), [_case], every='\ud800')
+        with self.assertRaisesRegex(ValueError, "check stream"):
+            tool.check_stream(_Fake(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "first failure"):
+            tool.first_failure(_Fake(), '\ud800')
+        self.assertTrue(tool.agree(('ret', 100), ('ret', 100)))
+        self.assertFalse(tool.agree(('ret', 100), ('ret', 101)))
+        self.assertTrue(tool.agree(('panic', 'ladder'), ('panic', 'ladder')))
+        self.assertEqual(tool.check_stream(_Fake(), [_case], rows=[]), 1)
+        self.assertIsNone(tool.first_failure(_Fake(), [_case]))
+
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def text_bytes(self):
+                rel = tool.SLOT_PANIC - 0x1000 - 6
+                return 0x1000, b'\xff\x15' + rel.to_bytes(4, 'little', signed=True) + bytes(8)
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / 'rows.tsv'
+            tool.write_rows(path, ('a', 'b'), [('1', 2)])
+            self.assertEqual(path.read_text(), 'a\tb\n1\t2\n')
+            self.assertEqual(len(tool.sha(path)), 64)
+            with self.assertRaisesRegex(ValueError, "write rows"):
+                tool.write_rows(path, ('\ud800',), [])
+            with self.assertRaisesRegex(ValueError, "write rows"):
+                tool.write_rows(path, ('a',), [('\ud800',)])
+            self.assertEqual(path.read_text(), 'a\tb\n1\t2\n')
+            with self.assertRaisesRegex(ValueError, "sha"):
+                tool.sha('\ud800')
+        with self.assertRaisesRegex(ValueError, "sites"):
+            tool.sites(_Img(), '\ud800', 0x1000, 0x1010)
+        with self.assertRaisesRegex(ValueError, "sites"):
+            tool.sites(_Img(), 0x1000, 0x1008, 0x1010)
+        self.assertEqual(tool.sites(_Img(), 0x1000, 0x1000, 0x1010), [(0x1000, tool.SLOT_PANIC)])
+
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Harness:
+            def run(self, case):
+                return None, tool.rule_run(case)
+        with self.assertRaisesRegex(ValueError, "wrong_rule_controls"):
+            tool.wrong_rule_controls(_Harness(), '\ud800')
+        with self.assertRaisesRegex(ValueError, "wrong_rule_controls"):
+            tool.wrong_rule_controls(_Harness(), [])
+        with self.assertRaisesRegex(ValueError, "corrupted_inputs"):
+            tool.corrupted_inputs('\ud800')
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(None, '\ud800', set(), [{}])
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(None, {t: [] for t in tool.TARGETS}, '\ud800', [{}])
+        with self.assertRaisesRegex(ValueError, "run_mutants"):
+            tool.run_mutants(None, {t: [] for t in tool.TARGETS}, set(), [])
+        _results = tool.wrong_rule_controls(_Harness(), tool.named_cases()[:1])
+        self.assertTrue(_results)
+        self.assertIn(('power off by one', 'detected', 'pow-5_5'), _results)
+
+
+class Surrogate0745Test(unittest.TestCase):
+    def test_refuses_malformed_input_0745(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            def relative(self):
+                return 0
+            def location(self, slot, relative):
+                return ('src.rs', 1, 2)
+        with self.assertRaisesRegex(ValueError, "constant_rows"):
+            tool.constant_rows(None, '\ud800')
+        with self.assertRaisesRegex(ValueError, "constant_rows"):
+            tool.constant_rows(None, {})
+        with self.assertRaisesRegex(ValueError, "location_rows"):
+            tool.location_rows('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('out', '\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            tool.generate('out', -1)
+        self.assertEqual(tool.constant_rows(None, {t: [] for t in tool.TARGETS}), [])
+        self.assertEqual(len(tool.location_rows(_Img())), 3)
+
+
+class Surrogate0815Test(unittest.TestCase):
+    def test_refuses_malformed_input_0815(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('--out')
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main([123])
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+
 if __name__ == "__main__":
     unittest.main()

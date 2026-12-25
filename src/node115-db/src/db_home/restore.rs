@@ -14,7 +14,7 @@ use std::{
 
 #[path = "../../../node115-base/src/limited_display.rs"]
 mod limited_display;
-use limited_display::LimitedDisplay;
+pub(super) use limited_display::LimitedDisplay;
 
 pub const COPY_HEIGHT_FILE: &str = "cp_checkpoint_height";
 
@@ -41,6 +41,53 @@ impl RestoreCopyOutcome {
             Self::Status(_) => format!("Shell::wait_inner failed, cmd: {statement}"),
         };
         Err(io::Error::other(message))
+    }
+}
+
+#[derive(Debug)]
+struct HomeCreationError(std::path::PathBuf, io::Error);
+
+impl std::fmt::Display for HomeCreationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "ensure_dirs {}: {}", self.0.display(), self.1)
+    }
+}
+
+impl std::error::Error for HomeCreationError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.1)
+    }
+}
+
+/// A fatal restore edge represented as data so offline callers can inspect it.
+#[derive(Debug)]
+pub enum RestoreFailure {
+    CreateHome(io::Error),
+    PrepareLive(io::Error),
+    LiveCopy(io::Error),
+    Backup(io::Error),
+    Sidecar(io::Error),
+}
+
+impl RestoreFailure {
+    /// Line and column of the caller's unwrap in db/src/db_home.rs.
+    pub fn unwrap_location(&self) -> Option<(u32, u32)> {
+        match self {
+            Self::CreateHome(_) => Some((286, 44)),
+            Self::PrepareLive(_) | Self::LiveCopy(_) => Some((291, 88)),
+            Self::Backup(_) => Some((302, 106)),
+            Self::Sidecar(_) => Some((310, 34)),
+        }
+    }
+
+    pub fn into_io_error(self) -> io::Error {
+        match self {
+            Self::CreateHome(e)
+            | Self::PrepareLive(e)
+            | Self::LiveCopy(e)
+            | Self::Backup(e)
+            | Self::Sidecar(e) => e,
+        }
     }
 }
 
@@ -99,9 +146,25 @@ impl DbHome {
         mode: CheckpointMode,
         staging: &mut Staging<N>,
         copy_tree: impl FnMut(Command) -> io::Result<()>,
-        mut publish: impl FnMut(Command) -> io::Result<()>,
+        publish: impl FnMut(Command) -> io::Result<()>,
         sleep: impl FnMut(Duration),
     ) -> io::Result<RestoreWrites> {
+        self.replay_evm_checkpoint(selected, mode, staging, copy_tree, publish, sleep)
+            .map_err(RestoreFailure::into_io_error)
+    }
+
+    /// Replay the same staged restore, retaining the fatal caller edge.
+    /// Marker and height failures stay in RestoreWrites. The supplied callbacks
+    /// control all command execution, including publication.
+    pub fn replay_evm_checkpoint<N: FnMut() -> String>(
+        &self,
+        selected: &CheckpointCandidate,
+        mode: CheckpointMode,
+        staging: &mut Staging<N>,
+        copy_tree: impl FnMut(Command) -> io::Result<()>,
+        mut publish: impl FnMut(Command) -> io::Result<()>,
+        sleep: impl FnMut(Duration),
+    ) -> Result<RestoreWrites, RestoreFailure> {
         self.restore_using(selected, mode, copy_tree, sleep, |_, path, data| {
             staging.write_bytes_to_file(data, path, &mut publish)
         })
@@ -153,6 +216,7 @@ impl DbHome {
                 .stderr(std::process::Stdio::null());
             run(command)
         })
+        .map_err(RestoreFailure::into_io_error)
     }
 
     fn restore_using<R: FnMut(Command) -> io::Result<()>>(
@@ -162,9 +226,23 @@ impl DbHome {
         mut run: R,
         sleep: impl FnMut(Duration),
         mut publish: impl FnMut(&mut R, &Path, &[u8]) -> io::Result<()>,
-    ) -> io::Result<RestoreWrites> {
-        let live = self.prepare_evm_restore_command(&selected.path)?;
-        run(live)?;
+    ) -> Result<RestoreWrites, RestoreFailure> {
+        // 0x44682d8 precedes both modes and has its own unwrap at 286:44.
+        let initialize = OwnedDbDir::initialize_build_mode;
+        initialize();
+        if !super::metadata_probe::is_dir(self.root(), initialize) {
+            fs::create_dir_all(self.root()).map_err(|error| {
+                RestoreFailure::CreateHome(io::Error::new(
+                    error.kind(),
+                    HomeCreationError(self.root().to_owned(), error),
+                ))
+            })?;
+        }
+        // Both 0x4468379 and 0x4468700 use 291:88 for the copy helper.
+        let live = Self::checked_evm_source(selected)
+            .and_then(|source| Self::evm_copy_command(&source, self.root()))
+            .map_err(RestoreFailure::PrepareLive)?;
+        run(live).map_err(RestoreFailure::LiveCopy)?;
         let mut marker = None;
         if mode == CheckpointMode::Checkpoint {
             let dir = self.checkpoint_dir_for_height(selected.height);
@@ -174,7 +252,9 @@ impl DbHome {
                     &selected.path,
                     &dir,
                     OwnedDbDir::initialize_build_mode,
-                )?)?;
+                )
+                .map_err(RestoreFailure::Backup)?)
+                .map_err(RestoreFailure::Backup)?;
                 // 0x1505a50 probes again after the copy and preserves existing files.
                 if !is_file(&complete) {
                     marker = Some(publish(&mut run, &complete, &[]));
@@ -182,7 +262,7 @@ impl DbHome {
                 OwnedDbDir::initialize_build_mode(); // 0x4468546, including touch failure.
                 let hashes = selected.path.join(LT_HASHES_FILENAME);
                 if is_file(&hashes) {
-                    copy_sidecar(&hashes, &dir, sleep)?;
+                    copy_sidecar(&hashes, &dir, sleep).map_err(RestoreFailure::Sidecar)?;
                 }
             }
         }

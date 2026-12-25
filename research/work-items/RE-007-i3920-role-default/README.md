@@ -25,3 +25,7 @@ writers count. The Rust type name comes from the model.
 
 800/920 raw, 792/792 fixed. Check 32 placements and a one-bit
 mutation at every offset.
+
+Owner: `exchange`. `TemplateRole` is an exchange type in RE-001 type-owners.tsv (reviewed), and its
+visit_bytes readers 0x25d3a80, 0x44647c0 and 0x54797f0 are registered under exchange. The two writers were
+registered under dex-registry until 2026-12-23; the move is recorded in RE-001 moved-windows.tsv.

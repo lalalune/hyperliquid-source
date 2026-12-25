@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-028-i3924-direct-batch-collector/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x231cae0..0x231cc28   328 B,   8 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x54 call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0x10d call -> 0x22fc7f0 (rebuilt: _ZN4core3ptr95drop_in_place$LT$alloc..vec..Vec$LT$core..result..Result$LT$$LP$$RP$$C$batch..Error$GT$$GT$$GT$17h7d448129f298b819E.llvm.4405030159586504466)
+    unproven +0x13c call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+OK: 1 functions, 328 bytes, 8 relocation fields, 3 destinations with unproven content
+$ python3 research/work-items/RE-028-i3924-direct-batch-collector/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x231cae0..0x231cc28   328 B,   8 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x54 call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0x10d call -> 0x22fc7f0 (rebuilt: _ZN4core3ptr95drop_in_place$LT$alloc..vec..Vec$LT$core..result..Result$LT$$LP$$RP$$C$batch..Error$GT$$GT$$GT$17h7d448129f298b819E.llvm.4405030159586504466)
+    unproven +0x13c call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+OK: 1 functions, 328 bytes, 8 relocation fields, 3 destinations with unproven content
+$ CARGO_HOME=<empty dir> CARGO_NET_OFFLINE=true python3 research/work-items/RE-028-i3924-direct-batch-collector/verify.py --build   # second clean build
+rebuilt: 1 functions equal the committed bodies
+0x231cae0..0x231cc28   328 B,   8 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x54 call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0x10d call -> 0x22fc7f0 (rebuilt: _ZN4core3ptr95drop_in_place$LT$alloc..vec..Vec$LT$core..result..Result$LT$$LP$$RP$$C$batch..Error$GT$$GT$$GT$17h7d448129f298b819E.llvm.4405030159586504466)
+    unproven +0x13c call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+OK: 1 functions, 328 bytes, 8 relocation fields, 3 destinations with unproven content
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

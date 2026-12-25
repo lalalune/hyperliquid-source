@@ -1,0 +1,281 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5f02e78576ea7124bd2cf2c83d413a8745b78fd00935dfe1d1f774ebb0a10f7f  src/node115-signed-action-four-field/Cargo.lock
+970e343bda495678207f0b5e26a87142845d6bad1ae35120086e349845b026e0  src/node115-signed-action-four-field/src/delayed_json.rs
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (src/node115-signed-action-four-field/target/debug/deps/node115_signed_action_four_field-2d3c555d06f24cc3)
+
+running 59 tests
+test delayed::tests::asset_separator_follows_left_leaf_and_precedes_right_leaf ... ok
+test delayed::tests::broadcaster_selects_extent_and_expiry_ignores_padding ... ok
+test delayed::tests::cancellation_lengths_and_last_initialized_byte ... ok
+test delayed::tests::client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset ... ok
+test delayed::tests::nested_send_asset_requires_its_own_snapshot ... ok
+test delayed::tests::raw_tx_length_and_format_are_independent_of_field_names ... ok
+test delayed::tests::schedule_time_absent_and_zero ... ok
+test delayed::tests::send_to_evm_data_precedes_nonce_in_tuple ... ok
+test delayed::tests::spot_and_frozen_addresses_end_at_different_offsets ... ok
+test delayed::tests::twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits ... ok
+test delayed::tests::unit_and_empty_struct_have_distinct_tuple_forms ... ok
+test delayed::tests::vault_sets_distinguish_absent_roots_and_initialized_leaves ... ok
+test delayed::tests::weight_destination_has_no_alignment_gap ... ok
+test delayed_json::envelope_tests::nested_limit_reaches_parent_as_child_error ... ok
+test delayed_json::envelope_tests::siblings_keep_the_same_budget_and_return_suffix ... ok
+test delayed_json::literal_error_precedes_depth_or_suffix ... ok
+test delayed_json::map_tests::null_expiry_is_seen_before_another_value ... ok
+test delayed_json::map_tests::skipped_values_can_fail_and_unknown_keys_can_repeat ... ok
+test delayed_json::object_tests::escaped_duplicate_precedes_missing_colon ... ok
+test delayed_json::object_tests::invalid_adapter_widths_stop ... ok
+test delayed_json::tests::ordered_children_and_suffix ... ok
+test delayed_json::tests::required_slots_and_child_error_precedence ... ok
+test delayed_json::tests::separate_end_helper ... ok
+test record::tests::canonical_envelopes ... ok
+test record::tests::initialized_span_and_chain_domain ... ok
+test record::tests::only_two_full_width_words_reach_the_wei_body ... ok
+test string_record::tests::abstraction_uses_one_byte_before_chain ... ok
+test string_record::tests::account_records_end_at_the_last_address_or_direction_byte ... ok
+test string_record::tests::agent_has_only_an_abstraction_byte ... ok
+test string_record::tests::agent_name_absence_skips_span_and_preserves_key ... ok
+test string_record::tests::agent_transfer_ends_at_nonce_without_chain_fields ... ok
+test string_record::tests::aqav2_role_follows_the_full_token ... ok
+test string_record::tests::builder_preserves_leading_zeroes_and_nonce_width ... ok
+test string_record::tests::delegation_keeps_wei_and_nonce_on_opposite_sides_of_flag ... ok
+test string_record::tests::enabled_follows_chain_for_both_user_variants ... ok
+test string_record::tests::fee_trial_preserves_four_rates_and_requires_the_last_length ... ok
+test string_record::tests::layouts_do_not_share_the_chain_offset ... ok
+test string_record::tests::margin_records_require_distinct_initialized_extents ... ok
+test string_record::tests::names_and_codes_require_the_length_word_even_for_empty_values ... ok
+test string_record::tests::outcome_deployer_empty_venue_is_still_active ... ok
+test string_record::tests::priority_bid_retains_absent_gas_position ... ok
+test string_record::tests::send_asset_keeps_all_six_spans_even_when_empty ... ok
+test string_record::tests::span_is_bounded_by_length_and_snapshot ... ok
+test string_record::tests::spot_send_three_descriptors_and_time_width ... ok
+test string_record::tests::staking_link_uses_shorter_address_and_flag_offsets ... ok
+test string_record::tests::string_marker_widths ... ok
+test string_record::tests::system_builder_fee_uses_numeric_rate_and_fixed_address ... ok
+test string_record::tests::trailing_stop_retains_nested_map_and_absent_price ... ok
+test string_record::tests::transfer_direction_follows_the_full_unsigned_amount ... ok
+test string_record::tests::twap_order_absent_details_skip_both_poisoned_spans ... ok
+test string_record::tests::two_span_dispatch_and_time ... ok
+test string_record::tests::vault_fee_omission_and_zero_have_distinct_counts ... ok
+test string_record::tests::vault_options_are_independent_and_keep_both_positions ... ok
+test string_record::tests::vote_digest_and_signature_have_different_hex_rules ... ok
+test tests::array_mode_omits_all_field_keys_and_the_map_tag_key ... ok
+test tests::matches_target_case_twenty_five_array_bytes ... ok
+test tests::matches_target_case_zero_byte_for_byte ... ok
+test tests::matches_target_packet_case_300_variant_str8_boundary ... ok
+test tests::u256_hex_is_minimal_lowercase_and_zero_is_explicit ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_signed_action_four_field
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+0x1f5ab90 0x1f5c340 8373ff60b9f0b9c241ac06804587ca6341f85882b1f83dca5ddc1e2a3a0ff6a1
+1f5abbe 49bc0026000001000000 movabs r12, 0x100002600
+1f5be96 e835b1e1ff call 0x1d76fd0
+1f5beae 48c784249000000018000000 mov qword ptr [rsp + 0x90], 0x18
+0x1d76fd0 0x1d772d7 c4da6f67fde83c15fbdbe86016a7c64876e23f01795594aea8419db3d152ce60
+1d76fd0 4157 push r15
+1d76fd2 4156 push r14
+1d76fd4 53 push rbx
+1d76fd5 4883ec50 sub rsp, 0x50
+1d76fd9 4c8b4f20 mov r9, qword ptr [rdi + 0x20]
+1d76fdd 488b4f28 mov rcx, qword ptr [rdi + 0x28]
+1d76fe1 4c39c9 cmp rcx, r9
+1d76fe4 0f83be020000 jae 0x1d772a8
+1d76fea 488d4718 lea rax, [rdi + 0x18]
+1d76fee 4c8b00 mov r8, qword ptr [rax]
+1d76ff1 450fb61408 movzx r10d, byte ptr [r8 + rcx]
+1d76ff6 450fb6da movzx r11d, r10b
+1d76ffa 418d5ba5 lea ebx, [r11 - 0x5b]
+1d76ffe 83fb20 cmp ebx, 0x20
+1d77001 0f87a9000000 ja 0x1d770b0
+1d77007 488d054a8185fe lea rax, [rip - 0x17a7eb6]
+1d7700e 4c631c98 movsxd r11, dword ptr [rax + rbx*4]
+1d77012 4901c3 add r11, rax
+1d77015 41ffe3 jmp r11
+1d77018 488d4101 lea rax, [rcx + 1]
+1d7701c 48894728 mov qword ptr [rdi + 0x28], rax
+1d77020 4c39c8 cmp rax, r9
+1d77023 0f83cc010000 jae 0x1d771f5
+1d77029 488d4102 lea rax, [rcx + 2]
+1d7702d 450fb6540801 movzx r10d, byte ptr [r8 + rcx + 1]
+1d77033 48894728 mov qword ptr [rdi + 0x28], rax
+1d77037 4180fa61 cmp r10b, 0x61
+1d7703b 0f8502020000 jne 0x1d77243
+1d77041 4c39c8 cmp rax, r9
+1d77044 0f83ab010000 jae 0x1d771f5
+1d7704a 488d4103 lea rax, [rcx + 3]
+1d7704e 450fb6540802 movzx r10d, byte ptr [r8 + rcx + 2]
+1d77054 48894728 mov qword ptr [rdi + 0x28], rax
+1d77058 4180fa6c cmp r10b, 0x6c
+1d7705c 0f85e1010000 jne 0x1d77243
+1d77062 4c39c8 cmp rax, r9
+1d77065 0f838a010000 jae 0x1d771f5
+1d7706b 488d4104 lea rax, [rcx + 4]
+1d7706f 450fb6540803 movzx r10d, byte ptr [r8 + rcx + 3]
+1d77075 48894728 mov qword ptr [rdi + 0x28], rax
+1d77079 4180fa73 cmp r10b, 0x73
+1d7707d 0f85c0010000 jne 0x1d77243
+1d77083 4c39c8 cmp rax, r9
+1d77086 0f8369010000 jae 0x1d771f5
+1d7708c 410fb6440804 movzx eax, byte ptr [r8 + rcx + 4]
+1d77092 4883c105 add rcx, 5
+1d77096 48894f28 mov qword ptr [rdi + 0x28], rcx
+1d7709a 3c65 cmp al, 0x65
+1d7709c 0f85a1010000 jne 0x1d77243
+1d770a2 4889fb mov rbx, rdi
+1d770a5 66c704240000 mov word ptr [rsp], 0
+1d770ab e937010000 jmp 0x1d771e7
+1d770b0 4183fb22 cmp r11d, 0x22
+1d770b4 0f8550010000 jne 0x1d7720a
+1d770ba 4989f7 mov r15, rsi
+1d770bd 4989d6 mov r14, rdx
+1d770c0 48ffc1 inc rcx
+1d770c3 48894f28 mov qword ptr [rdi + 0x28], rcx
+1d770c7 48c7471000000000 mov qword ptr [rdi + 0x10], 0
+1d770cf 488d4c2438 lea rcx, [rsp + 0x38]
+1d770d4 4889fa mov rdx, rdi
+1d770d7 4889cf mov rdi, rcx
+1d770da 4889c6 mov rsi, rax
+1d770dd 4889d3 mov rbx, rdx
+1d770e0 ff1512987604 call qword ptr [rip + 0x4769812]
+1d770e6 837c243802 cmp dword ptr [rsp + 0x38], 2
+1d770eb 488b442440 mov rax, qword ptr [rsp + 0x40]
+1d770f0 0f84d0010000 je 0x1d772c6
+1d770f6 488b4c2448 mov rcx, qword ptr [rsp + 0x48]
+1d770fb 4889442408 mov qword ptr [rsp + 8], rax
+1d77100 48894c2410 mov qword ptr [rsp + 0x10], rcx
+1d77105 c6042405 mov byte ptr [rsp], 5
+1d77109 4889e7 mov rdi, rsp
+1d7710c 4c89fe mov rsi, r15
+1d7710f 4c89f2 mov rdx, r14
+1d77112 e9d3000000 jmp 0x1d771ea
+1d77117 488d4101 lea rax, [rcx + 1]
+1d7711b 48894728 mov qword ptr [rdi + 0x28], rax
+1d7711f 4c39c8 cmp rax, r9
+1d77122 0f83cd000000 jae 0x1d771f5
+1d77128 488d4102 lea rax, [rcx + 2]
+1d7712c 450fb6540801 movzx r10d, byte ptr [r8 + rcx + 1]
+1d77132 48894728 mov qword ptr [rdi + 0x28], rax
+1d77136 4180fa72 cmp r10b, 0x72
+1d7713a 0f8503010000 jne 0x1d77243
+1d77140 4c39c8 cmp rax, r9
+1d77143 0f83ac000000 jae 0x1d771f5
+1d77149 488d4103 lea rax, [rcx + 3]
+1d7714d 450fb6540802 movzx r10d, byte ptr [r8 + rcx + 2]
+1d77153 48894728 mov qword ptr [rdi + 0x28], rax
+1d77157 4180fa75 cmp r10b, 0x75
+1d7715b 0f85e2000000 jne 0x1d77243
+1d77161 4c39c8 cmp rax, r9
+1d77164 0f838b000000 jae 0x1d771f5
+1d7716a 410fb6440803 movzx eax, byte ptr [r8 + rcx + 3]
+1d77170 4883c104 add rcx, 4
+1d77174 48894f28 mov qword ptr [rdi + 0x28], rcx
+1d77178 3c65 cmp al, 0x65
+1d7717a 0f85c3000000 jne 0x1d77243
+1d77180 4889fb mov rbx, rdi
+1d77183 66c704240001 mov word ptr [rsp], 0x100
+1d77189 eb5c jmp 0x1d771e7
+1d7718b 488d4101 lea rax, [rcx + 1]
+1d7718f 48894728 mov qword ptr [rdi + 0x28], rax
+1d77193 4c39c8 cmp rax, r9
+1d77196 735d jae 0x1d771f5
+1d77198 488d4102 lea rax, [rcx + 2]
+1d7719c 450fb6540801 movzx r10d, byte ptr [r8 + rcx + 1]
+1d771a2 48894728 mov qword ptr [rdi + 0x28], rax
+1d771a6 4180fa75 cmp r10b, 0x75
+1d771aa 0f8593000000 jne 0x1d77243
+1d771b0 4c39c8 cmp rax, r9
+1d771b3 7340 jae 0x1d771f5
+1d771b5 488d4103 lea rax, [rcx + 3]
+1d771b9 450fb6540802 movzx r10d, byte ptr [r8 + rcx + 2]
+1d771bf 48894728 mov qword ptr [rdi + 0x28], rax
+1d771c3 4180fa6c cmp r10b, 0x6c
+1d771c7 757a jne 0x1d77243
+1d771c9 4c39c8 cmp rax, r9
+1d771cc 7327 jae 0x1d771f5
+1d771ce 410fb6440803 movzx eax, byte ptr [r8 + rcx + 3]
+1d771d4 4883c104 add rcx, 4
+1d771d8 48894f28 mov qword ptr [rdi + 0x28], rcx
+1d771dc 3c6c cmp al, 0x6c
+1d771de 7563 jne 0x1d77243
+1d771e0 4889fb mov rbx, rdi
+1d771e3 c6042407 mov byte ptr [rsp], 7
+1d771e7 4889e7 mov rdi, rsp
+1d771ea ff1510977604 call qword ptr [rip + 0x4769710]
+1d771f0 e9c6000000 jmp 0x1d772bb
+1d771f5 48c7042405000000 mov qword ptr [rsp], 5
+1d771fd 4889e6 mov rsi, rsp
+1d77200 e81b090000 call 0x1d77b20
+1d77205 e9bc000000 jmp 0x1d772c6
+1d7720a 4183fb2d cmp r11d, 0x2d
+1d7720e 7562 jne 0x1d77272
+1d77210 4989f7 mov r15, rsi
+1d77213 4989d6 mov r14, rdx
+1d77216 48ffc1 inc rcx
+1d77219 48894f28 mov qword ptr [rdi + 0x28], rcx
+1d7721d 488d442418 lea rax, [rsp + 0x18]
+1d77222 4889fe mov rsi, rdi
+1d77225 4889c7 mov rdi, rax
+1d77228 4889f3 mov rbx, rsi
+1d7722b 31d2 xor edx, edx
+1d7722d e84ef1ffff call 0x1d76380
+1d77232 837c241803 cmp dword ptr [rsp + 0x18], 3
+1d77237 7526 jne 0x1d7725f
+1d77239 488b442420 mov rax, qword ptr [rsp + 0x20]
+1d7723e e983000000 jmp 0x1d772c6
+1d77243 48c7042409000000 mov qword ptr [rsp], 9
+1d7724b ebb0 jmp 0x1d771fd
+1d7724d 4889fb mov rbx, rdi
+1d77250 c604240b mov byte ptr [rsp], 0xb
+1d77254 eb91 jmp 0x1d771e7
+1d77256 4889fb mov rbx, rdi
+1d77259 c604240a mov byte ptr [rsp], 0xa
+1d7725d eb88 jmp 0x1d771e7
+1d7725f 488d7c2418 lea rdi, [rsp + 0x18]
+1d77264 4c89fe mov rsi, r15
+1d77267 4c89f2 mov rdx, r14
+1d7726a ff15e0a07604 call qword ptr [rip + 0x476a0e0]
+1d77270 eb49 jmp 0x1d772bb
+1d77272 4180c2d0 add r10b, 0xd0
+1d77276 4180fa0a cmp r10b, 0xa
+1d7727a 732c jae 0x1d772a8
+1d7727c 4989f7 mov r15, rsi
+1d7727f 4989d6 mov r14, rdx
+1d77282 488d442428 lea rax, [rsp + 0x28]
+1d77287 4889fe mov rsi, rdi
+1d7728a 4889c7 mov rdi, rax
+1d7728d 4889f3 mov rbx, rsi
+1d77290 ba01000000 mov edx, 1
+1d77295 e8e6f0ffff call 0x1d76380
+1d7729a 837c242803 cmp dword ptr [rsp + 0x28], 3
+1d7729f 752f jne 0x1d772d0
+1d772a1 488b442430 mov rax, qword ptr [rsp + 0x30]
+1d772a6 eb1e jmp 0x1d772c6
+1d772a8 48c704240a000000 mov qword ptr [rsp], 0xa
+1d772b0 4889e6 mov rsi, rsp
+1d772b3 4889fb mov rbx, rdi
+1d772b6 e865e1ffff call 0x1d75420
+1d772bb 4889c7 mov rdi, rax
+1d772be 4889de mov rsi, rbx
+1d772c1 e8ca10f800 call 0x2cf8390
+1d772c6 4883c450 add rsp, 0x50
+1d772ca 5b pop rbx
+1d772cb 415e pop r14
+1d772cd 415f pop r15
+1d772cf c3 ret
+1d772d0 488d7c2428 lea rdi, [rsp + 0x28]
+1d772d5 eb8d jmp 0x1d77264
+0x5cf158 fe807a011a817a011a817a011a817a011a817a011a817a011a817a011a817a011a817a011a817a011a817a01c07e7a011a817a011a817a011a817a011a817a011a817a011a817a011a817a0133807a011a817a011a817a011a817a011a817a011a817a01bf7f7a011a817a011a817a011a817a011a817a011a817a011a817a01f5807a01
+{102: (b'false', 'Bool(false)'), 116: (b'true', 'Bool(true)'), 110: (b'null', 'Null')}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 matched 3597 of 3597 {'10': 235, '5': 17, 'StringReader': 1, 'NumberReader': 11, '24': 2, '9': 2550, 'Bool(false)': 261, 'Bool(true)': 260, 'Null': 260}
+identifier code bit flip disagreements 2550

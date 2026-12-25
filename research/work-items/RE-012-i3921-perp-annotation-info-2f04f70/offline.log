@@ -1,0 +1,44 @@
+$ python3 -B research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/verify.py --rebuild --self-test   (cargo build noise removed)
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x2f04f70..0x2f05140 464 B, 408 raw-equal, 56 relocation bytes, _ZN5state10Annotation4info17h20b7516ceb0c7e6fE
+symbol 0x2eea710 _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h795fbf8ca4f43637E
+symbol 0x2f04f70 _ZN5state10Annotation4info17h20b7516ceb0c7e6fE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df508 memcpy
+constants compared: 0
+PASS: 1 FDEs, 464 B compared, 408 raw-equal, 56 relocation bytes, 0 other differences
+exit 0
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E " 2f04f70$"   (GOT slot holding 0x2f04f70)
+00000000064e6db8  0000000000000008 R_X86_64_RELATIVE                         2f04f70
+
+$ python3 research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/got_callers.py 64e6db8   (no direct E8/E9 caller; callers through the GOT slot)
+0x297c2ee 0x64e6db8 call
+0x2a40b4d 0x64e6db8 call
+0x2a40b94 0x64e6db8 call
+
+$ objdump -d -M intel --start-address=0x297c2e0 --stop-address=0x297c2f4 artifacts/node/115/hl-node   (call site in the perpAnnotation query 0x297bfa0)
+ 297c2e0:	29 fe                	sub    esi,edi
+ 297c2e2:	48 83 c6 90          	add    rsi,0xffffffffffffff90
+ 297c2e6:	48 8d bc 24 80 00 00 	lea    rdi,[rsp+0x80]
+ 297c2ed:	00 
+ 297c2ee:	ff 15 c4 aa b6 03    	call   QWORD PTR [rip+0x3b6aac4]        # 64e6db8 <__register_atfork@plt+0xf5228>
+
+# Scratch sweep (not part of verify.py): rlib codegen-units varied, executable cgu 5; normalized instruction-text ratio vs node 0x2f04f70..0x2f05140
+rlib codegen-units=1: 0.984 mine 126 insns, target 126
+rlib codegen-units=2: 1.000 mine 126 insns, target 126
+rlib codegen-units=4: 1.000 mine 126 insns, target 126
+rlib codegen-units=8: 1.000 mine 126 insns, target 126
+rlib codegen-units=16: 1.000 mine 126 insns, target 126

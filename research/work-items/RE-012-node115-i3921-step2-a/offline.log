@@ -1,0 +1,32 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+JEMALLOC_OVERRIDE=/usr/lib/libjemalloc.so cargo +1.95.0 rustc -q -j1 --offline --locked --release -p mybin -- -Csave-temps -Clinker=true
+first f21c4d7a170357a320e67c3e1f15e3631c00715b453ad8c75f797f390f21975c closure diff 175
+second f21c4d7a170357a320e67c3e1f15e3631c00715b453ad8c75f797f390f21975c closure diff 175
+base 098bdddf2ec4ea3ac612d6d198f9147396f92326a3974931f8753341d173026f closure diff 193
+then 415ca8a455773c9ec35398ac43475fcb912ab72812cc47a4debad0d1c3cfe46b closure diff 188
+RE-012-node115-i3921-step2-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils) 2.47
+diff (GNU diffutils) 3.12
+FDE 0x2c7fd80 0x2c80666 xrefs {'0x2371089': 'e8f2ec9000', '0x23712df': 'e89cea9000'} instructions 486 references 44
+base 2245 vs 2278 instructions 481 diff 193 raw and placed unmatched, standalone 2071/2259 raw, 2259/2259 reference-bound
+then 2242 vs 2278 instructions 482 diff 188 raw and placed unmatched, standalone 2071/2259 raw, 2259/2259 reference-bound
+first 2248 vs 2278 instructions 483 diff 175 raw and placed unmatched, standalone 2071/2259 raw, 2259/2259 reference-bound
+Exact instruction runs, offsets (-1 absent) [['0x2c7fdc9', '0x2c7fe1d', {'base': -1, 'then': -1, 'first': 68}], ['0x2c7fe22', '0x2c7fe5a', {'base': -1, 'then': 151, 'first': 157}]]
++ cargo +1.95.0 build -q -j1 --locked --offline -p mylib --example fixtures
+Native Rust fixtures agreed 15 including 4 panic classifications
+base live capture reads [[0, 8], [8, 8], [24, 8]] owner reads [[16, 4], [0, 16]]
+then live capture reads [[24, 8], [0, 8], [8, 8]] owner reads [[16, 4], [0, 16], [16, 4], [0, 16]]
+first live capture reads [[0, 8], [8, 8], [24, 8]] owner reads [[16, 4], [0, 16], [16, 4], [0, 16]]
+Equal projections and external call traces 15 target instructions visited 401 source 398
+Read version probes 40 early scan, late cache. Base rejected.
+Rejected 5 independent code mutations and 43 wrong bindings
+PASS, one unregistered extent mismatch, zero aligned credit

@@ -1,0 +1,17 @@
+{
+ "id": "sampled-histogram",
+ "configurations": [
+  {
+   "name": "units16",
+   "units": 16
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "SampledHistogram.*observe",
+   "label": "SampledHistogram::observe: one-in-N sampled record into a parking_lot Mutex<Histogram>, stride update from the report (base latency histogram wrapper; histogram and sampler are layout stand-ins)",
+   "component": "foundation"
+  }
+ ],
+ "shard": "research/byte-windows/foundation-sampled-histogram.json"
+}

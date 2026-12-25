@@ -1,116 +1,143 @@
-$ git rev-parse --short HEAD  (registry read for the projection)
-ee5c059493
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py --refresh
-windows 9644 bytes 6287880 targets 7578 {'plt': 1, 'registered-start': 6955, 'unregistered-fde': 622}
-unregistered FDE targets 622 bytes 580017
-   component:abci 3 2250
+$ git rev-parse --short HEAD
+b309127586
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/closure.py --refresh
+windows 10696 bytes 6930175 targets 8417 {'plt': 1, 'registered-start': 8071, 'unregistered-fde': 345}
+unregistered FDE targets 345 bytes 417898
+   component:abci 1 521
+   component:assets 3 18402
+   component:bridge 2 1763
+   component:consensus 2 435
    component:dex-registry 3 1365
-   component:exchange 1 7431
-   component:foundation 2 1577
-   component:l1-shared 1 816
-   component:node-runtime 1 7297
-   component:orderbook 1 505
-   component:risk 3 2923
-   component:storage 1 2948
-   crate:hashbrown 1 401
-   sysroot:alloc 326 407698
-   sysroot:core 98 42408
-   sysroot:std 3 1826
-   unknown 178 100572
+   component:evm 1 1317
+   component:exchange 3 8161
+   component:foundation 7 7487
+   component:info-api 2 1808
+   component:node-runtime 4 9997
+   component:orderbook 2 1948
+   crate:hashbrown 1 441
+   sysroot:alloc 187 263549
+   sysroot:core 61 33990
+   sysroot:std 2 5166
+   unknown 64 61548
 closure.py: OK
 exit 0
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/closure.py
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/closure.py
+windows 10696 bytes 6930175 targets 8417 {'plt': 1, 'registered-start': 8071, 'unregistered-fde': 345}
+unregistered FDE targets 345 bytes 417898
+   component:abci 1 521
+   component:assets 3 18402
+   component:bridge 2 1763
+   component:consensus 2 435
+   component:dex-registry 3 1365
+   component:evm 1 1317
+   component:exchange 3 8161
+   component:foundation 7 7487
+   component:info-api 2 1808
+   component:node-runtime 4 9997
+   component:orderbook 2 1948
+   crate:hashbrown 1 441
+   sysroot:alloc 187 263549
+   sysroot:core 61 33990
+   sysroot:std 2 5166
+   unknown 64 61548
 closure.py: OK
 exit 0
-$ objdump -d --no-show-raw-insn artifacts/node/115/hl-node | grep -E "(call|jmp) +(23001a0|2309b80|29f5860) "  then count sites inside projection role=alloc extents (target outside the caller)
-objdump sites, all callers: 196
-2309b80 callers 8 sites 18
-23001a0 callers 8 sites 18
-29f5860 callers 4 sites 8
-$ grep -E "^0x(23001a0|2309b80|29f5860)" research/work-items/RE-002-node115-alloc-call-closure/callees.tsv
-0x23001a0	unregistered-fde	sysroot:std	330	8	18	library-location
-0x2309b80	unregistered-fde	unknown	4242	8	18	none
-0x29f5860	unregistered-fde	sysroot:alloc	1222	4	8	callers-dependency
-
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/data.py --refresh
-addresses 727 outside objects 0
-objects 727 bytes 21522 equal 8677
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/data.py --refresh
+addresses 931 outside objects 0
+objects 931 bytes 27566 equal 10155
 rust-alloc exclusive objects 408 bytes 11583 equal 3872
    Rust vtable exclusive 22 784 480
-   Rust vtable shared 58 2632 1296
+   Rust vtable shared 60 2696 1360
    binary data, referenced exclusive 4 199 199
-   binary data, referenced shared 7 28 7
+   binary data, referenced shared 11 341 7
    constant loaded by code exclusive 1 16 0
-   constant loaded by code shared 11 176 96
+   constant loaded by code shared 21 291 144
    function pointer table shared 4 128 120
    jump table exclusive 48 864 292
-   jump table shared 2 32 0
+   jump table shared 137 3748 0
    panic location exclusive 220 5280 1536
-   panic location shared 159 3816 1968
+   panic location shared 195 4680 2640
    plain words, type undecided shared 1 8 0
-   string pointer table shared 1 8 8
+   string pointer table shared 2 208 8
    text, referenced exclusive 113 4440 1365
-   text, referenced shared 75 3095 1294
+   text, referenced shared 91 3867 1988
    zero words, referenced shared 1 16 16
 unequal Location 0x6465188 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1537 13
 unequal Location 0x64651b8 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1585 22
 data.py: OK
 exit 0
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/data.py
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/data.py
+addresses 931 outside objects 0
+objects 931 bytes 27566 equal 10155
+rust-alloc exclusive objects 408 bytes 11583 equal 3872
+   Rust vtable exclusive 22 784 480
+   Rust vtable shared 60 2696 1360
+   binary data, referenced exclusive 4 199 199
+   binary data, referenced shared 11 341 7
+   constant loaded by code exclusive 1 16 0
+   constant loaded by code shared 21 291 144
+   function pointer table shared 4 128 120
+   jump table exclusive 48 864 292
+   jump table shared 137 3748 0
+   panic location exclusive 220 5280 1536
+   panic location shared 195 4680 2640
+   plain words, type undecided shared 1 8 0
+   string pointer table shared 2 208 8
+   text, referenced exclusive 113 4440 1365
+   text, referenced shared 91 3867 1988
+   zero words, referenced shared 1 16 16
+unequal Location 0x6465188 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1537 13
+unequal Location 0x64651b8 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1585 22
 data.py: OK
 exit 0
-$ objdump -d --no-show-raw-insn artifacts/node/115/hl-node | grep -E "# 6465188 <", then count sites inside projection role=alloc extents
-objdump sites 34, objdump alloc users 34
-$ grep ^0x6465188 research/work-items/RE-002-node115-alloc-call-closure/data-refs.tsv
-0x6465188	24	panic location	0	rust-alloc	34
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/got.py --refresh
-{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 37552, "glob_dat": 12729, "other_rela": 0}, "not_slot": {"memory-not-rip": 251, "register": 8327}, "internal_targets": 812, "targets_by_kind": {"registered-start": 802, "unregistered-fde": 10}, "registered_by_owner": {"action-wire": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 326, "rust-core": 438, "rust-std": 9, "storage": 1, "vendored-crates": 14}, "unregistered_bytes": 9406}
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/got.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 41819, "glob_dat": 13464, "other_rela": 0}, "not_slot": {"memory-not-rip": 301, "register": 9249}, "internal_targets": 887, "targets_by_kind": {"registered-start": 879, "unregistered-fde": 8}, "registered_by_owner": {"action-wire": 1, "assets": 2, "evm": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 358, "rust-core": 481, "rust-std": 7, "storage": 1, "vendored-crates": 15}, "unregistered_bytes": 10384}
 unregistered 0x1548bb0 crate:chrono 909 callers 4
 unregistered 0x176d6c0 sysroot:std 5588 callers 1
-unregistered 0x2e8a280 sysroot:alloc 107 callers 1
+unregistered 0x2f0fee0 component:assets 1884 callers 1
 unregistered 0x36aec00 component:action-wire 865 callers 1
 unregistered 0x36ea6f0 unknown 239 callers 3
+unregistered 0x36f55a0 unknown 284 callers 3
 unregistered 0x4f407c0 unknown 284 callers 1
-unregistered 0x4f40a30 unknown 258 callers 1
-unregistered 0x4f412d0 unknown 258 callers 1
 unregistered 0x4f43e70 unknown 331 callers 1
-unregistered 0x5be8ff0 unknown 567 callers 3
 got.py: OK
 exit 0
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/got.py
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/got.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 41819, "glob_dat": 13464, "other_rela": 0}, "not_slot": {"memory-not-rip": 301, "register": 9249}, "internal_targets": 887, "targets_by_kind": {"registered-start": 879, "unregistered-fde": 8}, "registered_by_owner": {"action-wire": 1, "assets": 2, "evm": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 358, "rust-core": 481, "rust-std": 7, "storage": 1, "vendored-crates": 15}, "unregistered_bytes": 10384}
+unregistered 0x1548bb0 crate:chrono 909 callers 4
+unregistered 0x176d6c0 sysroot:std 5588 callers 1
+unregistered 0x2f0fee0 component:assets 1884 callers 1
+unregistered 0x36aec00 component:action-wire 865 callers 1
+unregistered 0x36ea6f0 unknown 239 callers 3
+unregistered 0x36f55a0 unknown 284 callers 3
+unregistered 0x4f407c0 unknown 284 callers 1
+unregistered 0x4f43e70 unknown 331 callers 1
 got.py: OK
 exit 0
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/unwind.py --refresh
-{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "survey_sha256": {"results.tsv": "e474c6509506e2889031dcfefa2c6a1b69dff99fe09c06e6360cc1b221734f62", "open.tsv": "8c4fc9bca78e8ba4a958964b1df00efe143447693caaf762b40aa988ddaad5bd"}, "windows": 10372, "bytes": 6662708, "by_status": {"call-site-ranges": {"windows": 1, "bytes": 275}, "equal": {"windows": 8510, "bytes": 5256981}, "not-in-survey-one-fde": {"windows": 731, "bytes": 361378}, "open:build-failed": {"windows": 130, "bytes": 76585}, "open:not-built": {"windows": 913, "bytes": 895768}, "open:other-build": {"windows": 57, "bytes": 41128}, "padding": {"windows": 30, "bytes": 30593}}}
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/unwind.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "survey_sha256": {"results.tsv": "e474c6509506e2889031dcfefa2c6a1b69dff99fe09c06e6360cc1b221734f62", "open.tsv": "8c4fc9bca78e8ba4a958964b1df00efe143447693caaf762b40aa988ddaad5bd"}, "windows": 10696, "bytes": 6930175, "by_status": {"call-site-ranges": {"windows": 1, "bytes": 275}, "equal": {"windows": 8570, "bytes": 5278085}, "not-in-survey-one-fde": {"windows": 996, "bytes": 608166}, "open:build-failed": {"windows": 130, "bytes": 76585}, "open:not-built": {"windows": 912, "bytes": 895343}, "open:other-build": {"windows": 57, "bytes": 41128}, "padding": {"windows": 30, "bytes": 30593}}}
 exit 0
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/unwind.py
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/unwind.py
 unwind.py: OK
 exit 0
-$ cut -f4 research/work-items/RE-002-node115-alloc-call-closure/unwind-open.tsv | sort | uniq -c
-      1 call-site-ranges
-    731 not-in-survey-one-fde
-    130 open:build-failed
-    913 open:not-built
-     57 open:other-build
-     30 padding
-      1 status
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/vtables.py --refresh
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/vtables.py --refresh
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "objects_tsv_xz_sha256": "c54a35311bb02f2216852af463835d4f17c5f443daac8d6954b18e4aa8e0ef8b",
- "alloc_windows": 10372,
- "slots": 213,
+ "alloc_windows": 10696,
+ "slots": 236,
  "slots_by_section": {
-  ".data.rel.ro": 213
+  ".data.rel.ro": 236
  },
- "alloc_functions_named": 176,
+ "alloc_functions_named": 190,
  "slots_outside_any_object": 0,
- "objects": 170,
+ "objects": 189,
  "objects_by_kind": {
   "Rust vtable": {
-   "objects": 166,
-   "bytes": 7744,
-   "equal_bytes": 2328
+   "objects": 185,
+   "bytes": 8440,
+   "equal_bytes": 2984
   },
   "function pointer table": {
    "objects": 4,
@@ -120,6 +147,375 @@ $ python3 research/work-items/RE-002-node115-alloc-call-closure/vtables.py --ref
  }
 }
 exit 0
-$ python3 research/work-items/RE-002-node115-alloc-call-closure/vtables.py
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/vtables.py
 vtables.py: OK
 exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/xcheck.py
+objdump sites, all callers: 200
+2309b80 callers 12 sites 26
+3d8e910 callers 11 sites 26
+29f5860 callers 4 sites 8
+objdump sites 34 objdump alloc users 34
+exit 0
+$ grep -E ^0x(2309b80|3d8e910|29f5860) research/work-items/RE-002-node115-alloc-call-closure/callees.tsv
+0x2309b80	unregistered-fde	unknown	4242	12	26	none
+0x29f5860	unregistered-fde	sysroot:alloc	1222	4	8	callers-dependency
+0x3d8e910	unregistered-fde	unknown	4365	11	26	none
+exit 0
+$ grep ^0x6465188 research/work-items/RE-002-node115-alloc-call-closure/data-refs.tsv
+0x6465188	24	panic location	0	rust-alloc	34
+exit 0
+$ cut -f4 research/work-items/RE-002-node115-alloc-call-closure/unwind-open.tsv | sort | uniq -c
+      1 call-site-ranges
+    996 not-in-survey-one-fde
+    130 open:build-failed
+    912 open:not-built
+     57 open:other-build
+     30 padding
+      1 status
+$ git rev-parse --short HEAD
+a928db3458
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/closure.py --refresh
+windows 11068 bytes 7333440 targets 8899 {'plt': 1, 'registered-start': 8786, 'unregistered-fde': 112}
+unregistered FDE targets 112 bytes 194573
+   component:abci 1 521
+   component:action-dispatch 1 1574
+   component:assets 12 33231
+   component:bridge 3 2449
+   component:consensus 3 1958
+   component:dex-registry 4 10600
+   component:evm 2 1723
+   component:exchange 1 7431
+   component:foundation 7 7947
+   component:info-api 1 488
+   component:node-runtime 5 11115
+   component:orderbook 2 1942
+   component:risk 1 743
+   crate:rayon 1 1182
+   sysroot:alloc 32 61978
+   sysroot:core 16 12061
+   sysroot:std 2 5166
+   unknown 18 32464
+closure.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/closure.py
+windows 11068 bytes 7333440 targets 8899 {'plt': 1, 'registered-start': 8786, 'unregistered-fde': 112}
+unregistered FDE targets 112 bytes 194573
+   component:abci 1 521
+   component:action-dispatch 1 1574
+   component:assets 12 33231
+   component:bridge 3 2449
+   component:consensus 3 1958
+   component:dex-registry 4 10600
+   component:evm 2 1723
+   component:exchange 1 7431
+   component:foundation 7 7947
+   component:info-api 1 488
+   component:node-runtime 5 11115
+   component:orderbook 2 1942
+   component:risk 1 743
+   crate:rayon 1 1182
+   sysroot:alloc 32 61978
+   sysroot:core 16 12061
+   sysroot:std 2 5166
+   unknown 18 32464
+closure.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/data.py --refresh
+addresses 946 outside objects 0
+objects 946 bytes 27901 equal 10177
+rust-alloc exclusive objects 408 bytes 11583 equal 3872
+   Rust vtable exclusive 22 784 480
+   Rust vtable shared 61 2760 1360
+   binary data, referenced exclusive 4 199 199
+   binary data, referenced shared 11 341 7
+   constant loaded by code exclusive 1 16 0
+   constant loaded by code shared 21 291 144
+   function pointer table shared 4 128 120
+   jump table exclusive 48 864 292
+   jump table shared 144 3860 0
+   panic location exclusive 220 5280 1536
+   panic location shared 197 4728 2640
+   plain words, type undecided shared 1 8 0
+   string pointer table shared 2 208 8
+   text, referenced exclusive 113 4440 1365
+   text, referenced shared 96 3978 2010
+   zero words, referenced shared 1 16 16
+unequal Location 0x6465188 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1537 13
+unequal Location 0x64651b8 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1585 22
+data.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/data.py
+addresses 946 outside objects 0
+objects 946 bytes 27901 equal 10177
+rust-alloc exclusive objects 408 bytes 11583 equal 3872
+   Rust vtable exclusive 22 784 480
+   Rust vtable shared 61 2760 1360
+   binary data, referenced exclusive 4 199 199
+   binary data, referenced shared 11 341 7
+   constant loaded by code exclusive 1 16 0
+   constant loaded by code shared 21 291 144
+   function pointer table shared 4 128 120
+   jump table exclusive 48 864 292
+   jump table shared 144 3860 0
+   panic location exclusive 220 5280 1536
+   panic location shared 197 4728 2640
+   plain words, type undecided shared 1 8 0
+   string pointer table shared 2 208 8
+   text, referenced exclusive 113 4440 1365
+   text, referenced shared 96 3978 2010
+   zero words, referenced shared 1 16 16
+unequal Location 0x6465188 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1537 13
+unequal Location 0x64651b8 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1585 22
+data.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/got.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 44407, "glob_dat": 13872, "other_rela": 0}, "not_slot": {"memory-not-rip": 322, "register": 9833}, "internal_targets": 903, "targets_by_kind": {"registered-start": 899, "unregistered-fde": 4}, "registered_by_owner": {"assets": 2, "evm": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 365, "rust-core": 494, "rust-std": 8, "storage": 1, "vendored-crates": 15}, "unregistered_bytes": 9148}
+unregistered 0x1508b00 sysroot:alloc 767 callers 1
+unregistered 0x1548bb0 crate:chrono 909 callers 4
+unregistered 0x176d6c0 sysroot:std 5588 callers 1
+unregistered 0x2f0fee0 component:assets 1884 callers 1
+got.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/got.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 44407, "glob_dat": 13872, "other_rela": 0}, "not_slot": {"memory-not-rip": 322, "register": 9833}, "internal_targets": 903, "targets_by_kind": {"registered-start": 899, "unregistered-fde": 4}, "registered_by_owner": {"assets": 2, "evm": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 365, "rust-core": 494, "rust-std": 8, "storage": 1, "vendored-crates": 15}, "unregistered_bytes": 9148}
+unregistered 0x1508b00 sysroot:alloc 767 callers 1
+unregistered 0x1548bb0 crate:chrono 909 callers 4
+unregistered 0x176d6c0 sysroot:std 5588 callers 1
+unregistered 0x2f0fee0 component:assets 1884 callers 1
+got.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/unwind.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "survey_sha256": {"results.tsv": "d56b73dc5000c764ae8202360777ccbab09a231f1f97bfb5845dba0bc9be0eed", "open.tsv": "8c4fc9bca78e8ba4a958964b1df00efe143447693caaf762b40aa988ddaad5bd"}, "windows": 11068, "bytes": 7333440, "by_status": {"call-site-ranges": {"windows": 1, "bytes": 275}, "equal": {"windows": 8451, "bytes": 5252221}, "not-in-survey-one-fde": {"windows": 1488, "bytes": 1038750}, "open:build-failed": {"windows": 130, "bytes": 76585}, "open:not-built": {"windows": 911, "bytes": 893888}, "open:other-build": {"windows": 57, "bytes": 41128}, "padding": {"windows": 30, "bytes": 30593}}}
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/unwind.py
+unwind.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/vtables.py --refresh
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "objects_tsv_xz_sha256": "c54a35311bb02f2216852af463835d4f17c5f443daac8d6954b18e4aa8e0ef8b",
+ "alloc_windows": 11068,
+ "slots": 227,
+ "slots_by_section": {
+  ".data.rel.ro": 227
+ },
+ "alloc_functions_named": 180,
+ "slots_outside_any_object": 0,
+ "objects": 180,
+ "objects_by_kind": {
+  "Rust vtable": {
+   "objects": 176,
+   "bytes": 8128,
+   "equal_bytes": 2984
+  },
+  "function pointer table": {
+   "objects": 4,
+   "bytes": 192,
+   "equal_bytes": 0
+  }
+ }
+}
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/vtables.py
+vtables.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/xcheck.py
+objdump sites, all callers: 200
+2309b80 callers 14 sites 30
+3d8e910 callers 12 sites 28
+29f5860 callers 4 sites 8
+objdump sites 34 objdump alloc users 34
+exit 0
+$ grep -E ^0x(2309b80|3d8e910|29f5860) research/work-items/RE-002-node115-alloc-call-closure/callees.tsv
+0x2309b80	unregistered-fde	unknown	4242	14	30	none
+0x29f5860	unregistered-fde	sysroot:alloc	1222	4	8	callers-dependency
+0x3d8e910	unregistered-fde	unknown	4365	12	28	none
+exit 0
+$ grep ^0x6465188 research/work-items/RE-002-node115-alloc-call-closure/data-refs.tsv
+0x6465188	24	panic location	0	rust-alloc	34
+exit 0
+$ cut -f4 research/work-items/RE-002-node115-alloc-call-closure/unwind-open.tsv | sort | uniq -c
+      1 call-site-ranges
+   1488 not-in-survey-one-fde
+    130 open:build-failed
+    911 open:not-built
+     57 open:other-build
+     30 padding
+      1 status
+
+=== refresh at f0f08db722 (2026-12-24): bash research/work-items/RE-002-node115-alloc-call-closure/replay.sh
+$ git rev-parse --short HEAD
+f0f08db722
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/closure.py --refresh
+windows 11087 bytes 7362511 targets 8932 {'plt': 1, 'registered-start': 8831, 'unregistered-fde': 100}
+unregistered FDE targets 100 bytes 167008
+   component:abci 1 521
+   component:action-dispatch 1 1574
+   component:assets 12 33231
+   component:bridge 3 2449
+   component:consensus 2 1814
+   component:dex-registry 4 10600
+   component:evm 2 1723
+   component:exchange 1 7431
+   component:foundation 7 7947
+   component:info-api 1 488
+   component:node-runtime 5 11115
+   component:orderbook 2 1942
+   component:risk 1 743
+   crate:rayon 1 1182
+   sysroot:alloc 28 50124
+   sysroot:core 14 10911
+   sysroot:std 2 5166
+   unknown 13 18047
+closure.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/closure.py
+windows 11087 bytes 7362511 targets 8932 {'plt': 1, 'registered-start': 8831, 'unregistered-fde': 100}
+unregistered FDE targets 100 bytes 167008
+   component:abci 1 521
+   component:action-dispatch 1 1574
+   component:assets 12 33231
+   component:bridge 3 2449
+   component:consensus 2 1814
+   component:dex-registry 4 10600
+   component:evm 2 1723
+   component:exchange 1 7431
+   component:foundation 7 7947
+   component:info-api 1 488
+   component:node-runtime 5 11115
+   component:orderbook 2 1942
+   component:risk 1 743
+   crate:rayon 1 1182
+   sysroot:alloc 28 50124
+   sysroot:core 14 10911
+   sysroot:std 2 5166
+   unknown 13 18047
+closure.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/data.py --refresh
+addresses 948 outside objects 0
+objects 948 bytes 27981 equal 10177
+rust-alloc exclusive objects 408 bytes 11583 equal 3872
+   Rust vtable exclusive 22 784 480
+   Rust vtable shared 61 2760 1360
+   binary data, referenced exclusive 4 199 199
+   binary data, referenced shared 11 341 7
+   constant loaded by code exclusive 1 16 0
+   constant loaded by code shared 21 291 144
+   function pointer table shared 4 128 120
+   jump table exclusive 48 864 292
+   jump table shared 146 3940 0
+   panic location exclusive 220 5280 1536
+   panic location shared 197 4728 2640
+   plain words, type undecided shared 1 8 0
+   string pointer table shared 2 208 8
+   text, referenced exclusive 113 4440 1365
+   text, referenced shared 96 3978 2010
+   zero words, referenced shared 1 16 16
+unequal Location 0x6465188 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1537 13
+unequal Location 0x64651b8 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1585 22
+data.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/data.py
+addresses 948 outside objects 0
+objects 948 bytes 27981 equal 10177
+rust-alloc exclusive objects 408 bytes 11583 equal 3872
+   Rust vtable exclusive 22 784 480
+   Rust vtable shared 61 2760 1360
+   binary data, referenced exclusive 4 199 199
+   binary data, referenced shared 11 341 7
+   constant loaded by code exclusive 1 16 0
+   constant loaded by code shared 21 291 144
+   function pointer table shared 4 128 120
+   jump table exclusive 48 864 292
+   jump table shared 146 3940 0
+   panic location exclusive 220 5280 1536
+   panic location shared 197 4728 2640
+   plain words, type undecided shared 1 8 0
+   string pointer table shared 2 208 8
+   text, referenced exclusive 113 4440 1365
+   text, referenced shared 96 3978 2010
+   zero words, referenced shared 1 16 16
+unequal Location 0x6465188 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1537 13
+unequal Location 0x64651b8 alloc users 34 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs 1585 22
+data.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/got.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 44569, "glob_dat": 13903, "other_rela": 0}, "not_slot": {"memory-not-rip": 323, "register": 9868}, "internal_targets": 905, "targets_by_kind": {"registered-start": 900, "unregistered-fde": 5}, "registered_by_owner": {"assets": 2, "evm": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 365, "rust-core": 495, "rust-std": 8, "storage": 1, "vendored-crates": 15}, "unregistered_bytes": 9929}
+unregistered 0x1508b00 sysroot:alloc 767 callers 1
+unregistered 0x1548bb0 crate:chrono 909 callers 4
+unregistered 0x176d6c0 sysroot:std 5588 callers 1
+unregistered 0x2f0fee0 component:assets 1884 callers 1
+unregistered 0x4d56a00 component:node-runtime 781 callers 1
+got.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/got.py
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "slot_sites": {"relative": 44569, "glob_dat": 13903, "other_rela": 0}, "not_slot": {"memory-not-rip": 323, "register": 9868}, "internal_targets": 905, "targets_by_kind": {"registered-start": 900, "unregistered-fde": 5}, "registered_by_owner": {"assets": 2, "evm": 1, "foundation": 3, "native-libraries": 10, "rust-alloc": 365, "rust-core": 495, "rust-std": 8, "storage": 1, "vendored-crates": 15}, "unregistered_bytes": 9929}
+unregistered 0x1508b00 sysroot:alloc 767 callers 1
+unregistered 0x1548bb0 crate:chrono 909 callers 4
+unregistered 0x176d6c0 sysroot:std 5588 callers 1
+unregistered 0x2f0fee0 component:assets 1884 callers 1
+unregistered 0x4d56a00 component:node-runtime 781 callers 1
+got.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/unwind.py --refresh
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "survey_sha256": {"results.tsv": "8c502eccac54a22d768aeb0aca55d279970416e7fd284a200513872af01a20b5", "open.tsv": "8c4fc9bca78e8ba4a958964b1df00efe143447693caaf762b40aa988ddaad5bd"}, "windows": 11087, "bytes": 7362511, "by_status": {"call-site-ranges": {"windows": 1, "bytes": 275}, "equal": {"windows": 8451, "bytes": 5252221}, "not-in-survey-one-fde": {"windows": 1507, "bytes": 1067821}, "open:build-failed": {"windows": 130, "bytes": 76585}, "open:not-built": {"windows": 911, "bytes": 893888}, "open:other-build": {"windows": 57, "bytes": 41128}, "padding": {"windows": 30, "bytes": 30593}}}
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/unwind.py
+unwind.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/vtables.py --refresh
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "objects_tsv_xz_sha256": "c54a35311bb02f2216852af463835d4f17c5f443daac8d6954b18e4aa8e0ef8b",
+ "alloc_windows": 11087,
+ "slots": 227,
+ "slots_by_section": {
+  ".data.rel.ro": 227
+ },
+ "alloc_functions_named": 180,
+ "slots_outside_any_object": 0,
+ "objects": 180,
+ "objects_by_kind": {
+  "Rust vtable": {
+   "objects": 176,
+   "bytes": 8128,
+   "equal_bytes": 2984
+  },
+  "function pointer table": {
+   "objects": 4,
+   "bytes": 192,
+   "equal_bytes": 0
+  }
+ }
+}
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/vtables.py
+vtables.py: OK
+exit 0
+$ python3 -B research/work-items/RE-002-node115-alloc-call-closure/xcheck.py
+objdump sites, all callers: 200
+2309b80 callers 14 sites 30
+3d8e910 callers 12 sites 28
+29f5860 callers 4 sites 8
+objdump sites 34 objdump alloc users 34
+exit 0
+$ grep -E ^0x(2309b80|3d8e910|29f5860) research/work-items/RE-002-node115-alloc-call-closure/callees.tsv
+0x2309b80	registered-start	action-wire	4242	14	30	
+0x29f5860	unregistered-fde	sysroot:alloc	1222	4	8	callers-dependency
+0x3d8e910	registered-start	action-wire	4365	12	28	
+exit 0
+$ grep ^0x6465188 research/work-items/RE-002-node115-alloc-call-closure/data-refs.tsv
+0x6465188	24	panic location	0	rust-alloc	34
+exit 0
+$ cut -f4 research/work-items/RE-002-node115-alloc-call-closure/unwind-open.tsv | sort | uniq -c
+      1 call-site-ranges
+   1507 not-in-survey-one-fde
+    130 open:build-failed
+    911 open:not-built
+     57 open:other-build
+     30 padding
+      1 status

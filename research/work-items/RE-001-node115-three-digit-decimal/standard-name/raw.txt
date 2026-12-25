@@ -1,0 +1,148 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+RE-001 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+text 0x2e51860 10896 bbc2a794cd4407c52aa49e7ecc90a42b64c666569b402a8ed01d936bbe442585
+0x6193dc a2848302ce908302fa8c830262938302a6938302a28e830207918302759183026e948302fa938302b2888302048f8302848b8302c8858302d59183029c928302bc958302ed948302b4848302228c830276968302308583028e8a8302a68783022d858302ae8f8302868683029f9883026d9783022d858302488983022d8583022d8583023e8d8302
+0x619464 918c830218a8830246a78302a584830280a88302a5848302a5848302a5848302e8a88302a5848302a5848302a5848302a5848302a5848302a5848302a5848302a5848302a58483026ba78302
+0x6194b0 e79183025984830259848302598483025984830259848302aca5830259848302598483025984830259848302598483025984830259848302598483025984830286a4830253a68302
+0x6194f8 a58d8302118483021184830211848302a9a78302118483021184830211848302118483021184830211848302118483021184830211848302118483021184830211848302fca683021184830211a88302b2a883021184830241a78302
+0x619554 ab8d8302b583830257a38302b5838302b5838302b5838302b5838302b5838302d8a28302b5838302b583830289a48302
+0x619584 3f84830285838302858383028583830285838302858383028583830285838302858383028583830285838302858383028583830285838302858383028ca1830285838302f9a08302858383028583830285838302858383028583830215a28302
+0x6195e4 bd9183022583830242a88302258383028da783022583830225838302258383022583830225838302258383022583830225838302258383027ba88302b4a88302258383022583830209a88302
+instructions 2296 tables 7
+0 accept
+1 accept-charset
+2 accept-encoding
+3 accept-language
+4 accept-ranges
+5 access-control-allow-credentials
+6 access-control-allow-headers
+7 access-control-allow-methods
+8 access-control-allow-origin
+9 access-control-expose-headers
+10 access-control-max-age
+11 access-control-request-headers
+12 access-control-request-method
+13 age
+14 allow
+15 alt-svc
+16 authorization
+17 cache-control
+18 cache-status
+19 cdn-cache-control
+20 connection
+21 content-disposition
+22 content-encoding
+23 content-language
+24 content-length
+25 content-location
+26 content-range
+27 content-security-policy
+28 content-security-policy-report-only
+29 content-type
+30 cookie
+31 dnt
+32 date
+33 etag
+34 expect
+35 expires
+36 forwarded
+37 from
+38 host
+39 if-match
+40 if-modified-since
+41 if-none-match
+42 if-range
+43 if-unmodified-since
+44 last-modified
+45 link
+46 location
+47 max-forwards
+48 origin
+49 pragma
+50 proxy-authenticate
+51 proxy-authorization
+52 public-key-pins
+53 public-key-pins-report-only
+54 range
+55 referer
+56 referrer-policy
+57 refresh
+58 retry-after
+59 sec-websocket-accept
+60 sec-websocket-extensions
+61 sec-websocket-key
+62 sec-websocket-protocol
+63 sec-websocket-version
+64 server
+65 set-cookie
+66 strict-transport-security
+67 te
+68 trailer
+69 transfer-encoding
+70 user-agent
+71 upgrade
+72 upgrade-insecure-requests
+73 vary
+74 via
+75 warning
+76 www-authenticate
+77 x-content-type-options
+78 x-dns-prefetch-control
+79 x-frame-options
+80 x-xss-protection
+000f38c4 0000000000000010 000f38c8 FDE cie=00000000 pc=0000000002e51860..0000000002e542f0
+000f38ec 0000000000000038 000f38f0 FDE cie=00000000 pc=0000000002e54310..0000000002e544e6
+00000000064e8978  0000000000000008 R_X86_64_RELATIVE                         2e51860
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002e543e6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef404a>:
+ 2e543e6:	49 89 cf             	mov    r15,rcx
+ 2e543e9:	48 89 cf             	mov    rdi,rcx
+ 2e543ec:	49 89 d4             	mov    r12,rdx
+ 2e543ef:	48 89 d6             	mov    rsi,rdx
+ 2e543f2:	ff 15 80 45 69 03    	call   QWORD PTR [rip+0x3694580]        # 64e8978 <__register_atfork@plt+0xf6de8>
+ 2e543f8:	3c 51                	cmp    al,0x51
+ 2e543fa:	75 2b                	jne    2e54427 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef4009>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002e51860 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef6bd0>:
+ 2e51860:	48 83 c6 fe          	add    rsi,0xfffffffffffffffe
+ 2e51864:	48 83 fe 21          	cmp    rsi,0x21
+ 2e51868:	0f 87 9b 00 00 00    	ja     2e51909 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef6b27>
+ 2e5186e:	48 8d 05 67 7b 7c fd 	lea    rax,[rip+0xfffffffffd7c7b67]        # 6193dc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x572f054>
+ 2e51875:	48 63 0c b0          	movsxd rcx,DWORD PTR [rax+rsi*4]
+ 2e51879:	48 01 c1             	add    rcx,rax
+ 2e5187c:	ff e1                	jmp    rcx
+ 2e5187e:	80 3f 74             	cmp    BYTE PTR [rdi],0x74
+ 2e51881:	0f 85 82 00 00 00    	jne    2e51909 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef6b27>
+ 2e51887:	b0 43                	mov    al,0x43
+ 2e51889:	80 7f 01 65          	cmp    BYTE PTR [rdi+0x1],0x65
+ 2e5188d:	75 7a                	jne    2e51909 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef6b27>
+ 2e5188f:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002e51909 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ef6b27>:
+ 2e51909:	b0 51                	mov    al,0x51
+ 2e5190b:	c3                   	ret
+291781 lookup comparisons passed
+assertion `left == right` failed: [97, 99, 99, 101, 112, 116]
+  left: Some(0)
+ right: Some(80)
+assertion `left == right` failed: [84, 69]
+  left: None
+ right: Some(67)
+tag and spelling corruptions rejected

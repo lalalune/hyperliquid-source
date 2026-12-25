@@ -1,0 +1,11 @@
+[package]
+name = "firewall_reader"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+state_map = { path = "../state_map" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }

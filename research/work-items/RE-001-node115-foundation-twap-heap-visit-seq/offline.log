@@ -1,0 +1,55 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/build.sh work/th/a 16
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+5 | use std::num::NonZeroU64;
+$ bash research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/build.sh work/th/b 16
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+5 | use std::num::NonZeroU64;
+$ python3 -B research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/replay.py --write work/th/a work/th/b
+RE-001-node115-foundation-twap-heap-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+windows 3 bytes 1533 outside relocations 1425 raw equal 1428
+0x184caf0 511 raw_equal 476 heap reader 0x1b24fb0 struct readers 0x1909810 0x1c0a6c0 callees 0x24b96e0=True 0x2d2c660=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+0x2fd3320 511 raw_equal 476 heap reader 0x327da50 struct readers 0x3135b00 0x3235f10 callees 0x4545660=True 0x38cb1b0=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+0x48240f0 511 raw_equal 476 heap reader 0x4944a50 struct readers 0x48d49d0 0x48fa0e0 callees 0x4ecb990=True 0x5a101d0=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/replay.py work/th/a work/th/b
+RE-001-node115-foundation-twap-heap-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+windows 3 bytes 1533 outside relocations 1425 raw equal 1428
+0x184caf0 511 raw_equal 476 heap reader 0x1b24fb0 struct readers 0x1909810 0x1c0a6c0 callees 0x24b96e0=True 0x2d2c660=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+0x2fd3320 511 raw_equal 476 heap reader 0x327da50 struct readers 0x3135b00 0x3235f10 callees 0x4545660=True 0x38cb1b0=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+0x48240f0 511 raw_equal 476 heap reader 0x4944a50 struct readers 0x48d49d0 0x48fa0e0 callees 0x4ecb990=True 0x5a101d0=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/replay.py
+RE-001-node115-foundation-twap-heap-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+windows 3 bytes 1533 outside relocations 1425 raw equal 1428
+0x184caf0 511 raw_equal 476 heap reader 0x1b24fb0 struct readers 0x1909810 0x1c0a6c0 callees 0x24b96e0=True 0x2d2c660=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+0x2fd3320 511 raw_equal 476 heap reader 0x327da50 struct readers 0x3135b00 0x3235f10 callees 0x4545660=True 0x38cb1b0=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+0x48240f0 511 raw_equal 476 heap reader 0x4944a50 struct readers 0x48d49d0 0x48fa0e0 callees 0x4ecb990=True 0x5a101d0=True 0x63f0a50=None 0x6355830=None 0x635de30=None 0x141e264=True 0x1681da0=True
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/control.py work/th/a
+<<BinaryHeap<_> as Deserialize>::SeqVisitor<Reverse<TwapHeapKey>> as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 511 matches 0x184caf0 0x2fd3320 0x48240f0
+exit 0
+$ bash research/work-items/RE-001-node115-foundation-map-drop-visit-seq/build.sh work/md/a 16   (unchanged harness: BinaryHeap<TwapHeapKey>)
+$ python3 -B research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/control.py work/md/a
+<<BinaryHeap<_> as Deserialize>::SeqVisitor<TwapHeapKey> as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 474 matches none
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-twap-heap-visit-seq/register.py
+registered 3 in research/byte-windows/foundation-twap-heap-visit-seq.json
+$ overlaps of node115 windows (overlaps.py)
+exit 0
+$ python3 -B -m unittest tests/test_foundation_twap_heap_visit_seq_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 3.684s
+
+OK
+exit 0

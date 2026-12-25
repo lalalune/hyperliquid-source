@@ -1,0 +1,74 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xf97458 0x57f8e00+492 insns=136 sha256=ab59656022eedb5dd63c7d2792eb3139a8857dea332de103fecdd00ceaa99f5b
+57f8e34 7651 jbe 0x57f8e87
+57f8e3a ba14000000 mov edx, 0x14
+57f8e5a 0f847a010000 je 0x57f8fda
+57f8fd7 4901ee add r14, rbp
+57f8fda 4c89f2 mov rdx, r14
+FDE 0x116decc 0x2a59160+1736 insns=383 sha256=989d509408765162e829067cfba4eecbaa02a8e1c32d8d0597a1130b6c43f15d
+2a593c2 488dbbb0060000 lea rdi, [rbx + 0x6b0]
+2a593c9 4889e6 mov rsi, rsp
+2a593cc e82ffad902 call 0x57f8e00
+2a593d1 31c9 xor ecx, ecx
+2a593d3 a801 test al, 1
+2a593d5 0f8586000000 jne 0x2a59461
+2a593db 483b93c8060000 cmp rdx, qword ptr [rbx + 0x6c8]
+2a593e2 0f8393000000 jae 0x2a5947b
+2a593e8 480393c0060000 add rdx, qword ptr [rbx + 0x6c0]
+2a593ef 31c0 xor eax, eax
+2a593f1 4c39f2 cmp rdx, r14
+2a593f4 490f43c6 cmovae rax, r14
+2a593f8 4829c2 sub rdx, rax
+2a593fb 488b83b8060000 mov rax, qword ptr [rbx + 0x6b8]
+2a59402 488d0c52 lea rcx, [rdx + rdx*2]
+2a59406 488d04c8 lea rax, [rax + rcx*8]
+2a5940a 4883c014 add rax, 0x14
+2a5940e eb67 jmp 0x2a59477
+2a59410 488dbbb0060000 lea rdi, [rbx + 0x6b0]
+2a59417 4889e6 mov rsi, rsp
+2a5941a e8e1f9d902 call 0x57f8e00
+2a5941f 31c9 xor ecx, ecx
+2a59421 a801 test al, 1
+2a59423 0f8515020000 jne 0x2a5963e
+2a59429 483b93c8060000 cmp rdx, qword ptr [rbx + 0x6c8]
+2a59430 0f8308020000 jae 0x2a5963e
+2a59436 480393c0060000 add rdx, qword ptr [rbx + 0x6c0]
+2a5943d 31c0 xor eax, eax
+2a5943f 4c39fa cmp rdx, r15
+2a59442 490f43c7 cmovae rax, r15
+2a59446 4829c2 sub rdx, rax
+2a59449 488b83b8060000 mov rax, qword ptr [rbx + 0x6b8]
+2a59450 488d0c52 lea rcx, [rdx + rdx*2]
+2a59454 488d04c8 lea rax, [rax + rcx*8]
+2a59458 4883c014 add rax, 0x14
+2a5945c e9d9010000 jmp 0x2a5963a
+memcmp GOTPCREL +0x44 -> 0x64dfb50
+memcmp GOTPCREL +0xbd -> 0x64dfb50
+memcmp GOTPCREL +0x119 -> 0x64dfb50
+memcmp GOTPCREL +0x190 -> 0x64dfb50
+memcmp GOTPCREL +0x1bd -> 0x64dfb50
+raw differences [68, 69, 70, 189, 190, 191, 281, 282, 283, 400, 401, 402, 445, 446, 447]
+after relocation equal 492
+rejected bit flip +0x3b
+rejected bit flip +0x44
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-peer-address-admission/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test producer_pack_is_listener_shift_and_low_bit ... ok
+test exact_key_and_all_address_bytes ... ok
+test exact_loopback_precedes_lookup ... ok
+test selected_map_overrides_neither_stale_nor_absent_entries ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test every_split_and_insertion_boundary ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-peer-address-admission/Cargo.toml --release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test exact_key_and_all_address_bytes ... ok
+test exact_loopback_precedes_lookup ... ok
+test producer_pack_is_listener_shift_and_low_bit ... ok
+test selected_map_overrides_neither_stale_nor_absent_entries ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test every_split_and_insertion_boundary ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

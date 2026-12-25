@@ -20,12 +20,12 @@ use std::net::IpAddr;
 use global_constants::ChainName;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
-use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
+use crate::request::{first_json_value, parse_info_request_kind, InfoRequestKind};
 use crate::response::vault_summaries::{
     creation_cutoff, write_vault_summaries, VaultRelationship, VaultSummary, VaultSummaryCache,
     VaultSummarySource,
 };
-use crate::response::spot::SpotStateReply;
+use crate::response::spot::{BalanceReply, SpotStateReply};
 use crate::response::spot_meta::SpotMetaSnapshot;
 use crate::response::extended::{
     all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
@@ -152,6 +152,17 @@ impl PerpClearinghouseSummary {
             cross_maintenance_margin_used: "0.0".into(),
             withdrawable: "0.0".into(),
             time,
+        }
+    }
+
+    fn with_positions(self, asset_positions: Vec<AssetPositionSnapshot>) -> ClearinghouseStateReply {
+        ClearinghouseStateReply {
+            margin_summary: self.margin_summary,
+            cross_margin_summary: self.cross_margin_summary,
+            cross_maintenance_margin_used: self.cross_maintenance_margin_used,
+            withdrawable: self.withdrawable,
+            asset_positions,
+            time: self.time,
         }
     }
 }
@@ -329,11 +340,21 @@ pub struct InfoStateSnapshot {
     pub spot_meta: Option<SpotMetaSnapshot>,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
+    /// The `clearinghouseState` reply per registered DEX name and user. #115 computes the whole
+    /// reply from the user's account in the clearinghouse of the selected DEX (`0x2b91fcb`,
+    /// `0x2b91ff5`), so a user without one there gets an empty account. The first DEX, which has
+    /// no name, is `clearinghouse_states` and `asset_positions`.
+    pub dex_clearinghouse_states: BTreeMap<String, BTreeMap<[u8; 20], ClearinghouseStateReply>>,
     /// Ordered rows for the matching owner in clearinghouse_states.
     pub asset_positions: BTreeMap<[u8; 20], Vec<AssetPositionSnapshot>>,
     /// The arm-9 `spotClearinghouseState` value per user; a user without one gets
     /// `{"balances":[]}`.
     pub spot_states: BTreeMap<[u8; 20], SpotStateReply>,
+    /// The balance rows from before the margin calculation (0x296a4c6).
+    /// Supply a row list, even an empty one, whenever those rows differ
+    /// from the corresponding spot_states entry. Otherwise both views
+    /// share its balances. Escrows and account mode are common to both.
+    pub spot_balances_without_margin: BTreeMap<[u8; 20], Vec<BalanceReply>>,
     /// Open orders per user; `openOrders` projects each row to the arm-10 layout (`#115` `0x2f143b0`)
     /// via [`FrontendOpenOrderSnapshot::to_open_order`], and `frontendOpenOrders` emits the full
     /// 16-field arm-12 row (`0x2f15790`).
@@ -347,6 +368,9 @@ pub struct InfoStateSnapshot {
     /// Full perpetual DEX schemas served by `perpDexs` (`#115` arm 35, `0x2eb4e10` -> `0x2f151b0`).
     /// `None` represents the main DEX (`null`); `Some(...)` emits the full 10-field object.
     pub perp_dex_entries: Vec<Option<PerpDexSnapshot>>,
+    /// Main registry row's stored asset IDs (0x44883f0). An empty set is
+    /// authoritative. Snapshots without the IDs use the projected names below.
+    pub main_assets_at_open_interest_cap: Option<std::collections::BTreeSet<u64>>,
     pub perps_at_oi_cap: std::collections::BTreeSet<String>,
     /// Aggregate snapshot index. Per-user responses use the owner-keyed fee map.
     pub approved_builders: Vec<[u8; 20]>,
@@ -407,8 +431,10 @@ impl InfoStateSnapshot {
             spot_meta: None,
             spot_meta_json: r#"{"universe":[],"tokens":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
+            dex_clearinghouse_states: BTreeMap::new(),
             asset_positions: BTreeMap::new(),
             spot_states: BTreeMap::new(),
+            spot_balances_without_margin: BTreeMap::new(),
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
@@ -417,6 +443,7 @@ impl InfoStateSnapshot {
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
             perp_dex_entries: vec![None],
+            main_assets_at_open_interest_cap: None,
             perps_at_oi_cap: std::collections::BTreeSet::new(),
             approved_builders: Vec::new(),
             outcome_meta: OutcomeMetaSnapshot::default(),
@@ -499,6 +526,29 @@ pub fn dex_name_refused(perp_dexs: &[String], dex: &str) -> bool {
         || (!dex.is_empty() && !perp_dexs.iter().any(|name| !name.is_empty() && name == dex))
 }
 
+/// Whether the #115 order collector refuses `dex` for `openOrders` /
+/// `frontendOpenOrders`: only `ALL_DEXS` bypasses the registry lookup
+/// (`0x2b7c502`; see `hl-node` `http_server/refused_writers.rs`), every other
+/// name goes through the same lookup as `clearinghouseState`, so an unknown
+/// or over-long name is answered 500 `null`, not the user's orders.
+pub fn open_orders_dex_refused(perp_dexs: &[String], dex: &str) -> bool {
+    dex != "ALL_DEXS" && dex_name_refused(perp_dexs, dex)
+}
+
+/// Whether an order row belongs to the DEX an `openOrders` /
+/// `frontendOpenOrders` request selected: `ALL_DEXS` keeps every row, the
+/// empty name keeps only main-DEX coins, and a named DEX keeps only its
+/// `dex:COIN` rows (the prefix split `perp_coin_refused` uses). The arms used
+/// to ignore `dex` entirely, so a main-DEX request also listed HIP-3 orders
+/// and a named-DEX request listed the main DEX's. Static basis in #115
+/// (research/work-items/RE-012-info-dex-orders-115): a named DEX calls the
+/// per-DEX reader `0x2c6f300` once (`0x2b7c55e`) with that DEX's index, only
+/// index 0 (main) also chains the spot books, and `ALL_DEXS` iterates every DEX
+/// (`0x23477a0`). Assumes snapshot rows carry the `dex:COIN` name of their DEX.
+fn coin_in_dex(coin: &str, dex: &str) -> bool {
+    dex == "ALL_DEXS" || coin.split_once(':').map_or("", |(prefix, _)| prefix) == dex
+}
+
 /// Whether the #115 `perpAnnotation` query `0x297bfa0` refuses `coin` (500 `null`): a coin of
 /// more than 100 bytes (0x158), a DEX name (the bytes before the first `:`, else the main DEX)
 /// that `dex_name_refused` refuses (0x156), or a coin that DEX does not list, compared whole
@@ -547,6 +597,32 @@ impl InfoApiServer {
         self.active_snapshot_readers
     }
 
+    fn empty_clearinghouse_state(&self) -> PerpClearinghouseSummary {
+        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
+    }
+
+    fn first_dex_clearinghouse_state(&self, user: &[u8; 20]) -> ClearinghouseStateReply {
+        let stored = self.snapshot.clearinghouse_states.get(user);
+        // Rows are read only for a stored account.
+        let rows = stored.and_then(|_| self.snapshot.asset_positions.get(user));
+        let summary = stored.cloned().unwrap_or_else(|| self.empty_clearinghouse_state());
+        summary.with_positions(
+            rows.into_iter()
+                .flatten()
+                .filter(|row| coin_in_dex(&row.coin, ""))
+                .cloned()
+                .collect(),
+        )
+    }
+
+    fn named_dex_clearinghouse_state(&self, dex: &str, user: &[u8; 20]) -> ClearinghouseStateReply {
+        let users = self.snapshot.dex_clearinghouse_states.get(dex);
+        users
+            .and_then(|users| users.get(user))
+            .cloned()
+            .unwrap_or_else(|| self.empty_clearinghouse_state().with_positions(Vec::new()))
+    }
+
     /// Handle one HTTP `POST /info` request from `peer_ip` with raw JSON `body` and
     /// caller-measured `elapsed_secs`.
     pub fn handle_post(
@@ -556,26 +632,15 @@ impl InfoApiServer {
         elapsed_secs: f64,
     ) -> InfoHttpResponse {
         self.total_requests = self.total_requests.saturating_add(1);
-
-        let kind = match parse_info_request_kind(body) {
-            Ok(k) => k,
-            Err(err) => {
-                let msg = format_parse_error(&err);
-                return InfoHttpResponse {
-                    status: 422,
-                    body: format!(r#"{{"error":{}}}"#, json_quote(&msg)),
-                };
-            }
+        let (kind, body) = match read_info_body(body) {
+            Ok(request) => request,
+            Err(response) => return response,
         };
 
-        // Deserialization precedes the handler (and its localhost
-        // gate) in the node: a `fileSnapshot` body missing or
-        // mistyping its declared fields is a 422 even from a
-        // non-local peer, not the written-file reply below.
-        if kind == InfoRequestKind::FileSnapshot {
-            if let Err(resp) = validate_file_snapshot_fields(body) {
-                return resp;
-            }
+        // #115 decodes the whole request before its handler runs, so a bad field is
+        // refused before the localhost gate and the missing-state replies.
+        if let Err(resp) = validate_request_fields(kind, body) {
+            return resp;
         }
 
         // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
@@ -599,21 +664,7 @@ impl InfoApiServer {
     fn dispatch_kind(&mut self, kind: InfoRequestKind, body: &[u8]) -> InfoHttpResponse {
         match kind {
             // The file, and most members of the web data, need state that the snapshot does not have.
-            InfoRequestKind::FileSnapshot => InfoHttpResponse {
-                status: HTTP_STATUS_INTERNAL_ERROR,
-                body: format!(
-                    r#"{{"error":"{} requires state that is not loaded"}}"#,
-                    kind.as_wire_name()
-                ),
-            },
-            InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
-                // Deserialization precedes the handler in the node:
-                // a missing or mistyped `user` is a 422 even though
-                // a well-formed web-data request cannot be served
-                // from this snapshot and answers 500.
-                if let Err(resp) = extract_required_user_address(body) {
-                    return resp;
-                }
+            InfoRequestKind::FileSnapshot | InfoRequestKind::WebData2 | InfoRequestKind::WebData3 => {
                 InfoHttpResponse {
                     status: HTTP_STATUS_INTERNAL_ERROR,
                     body: format!(
@@ -627,19 +678,41 @@ impl InfoApiServer {
                 body: crate::response::max_market_order_ntls_json(),
             },
             InfoRequestKind::Meta => {
-                // `meta` declares the same optional `dex` as
-                // `perpDexLimits`: a mistyped value is a deserialize
-                // failure, not the empty dex answered with a 200.
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                // `meta` declares an optional `dex`: a mistyped
+                // value is a deserialize failure, not the empty dex
+                // answered with a 200.
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
+                // A named DEX selects that DEX's universe, not the main
+                // one: `all_perp_metas` is the multi-DEX list in
+                // `perp_dexs` registry order (the `allPerpMetas` reply),
+                // so the entry at the dex's registry index is its
+                // `meta` reply. Serving `format_perp_meta_json()` for
+                // every accepted dex answered e.g. `{"type":"meta",
+                // "dex":"abc"}` with the main DEX's universe. When the
+                // snapshot carries no per-DEX list, keep the previous
+                // main-DEX answer for an incomplete snapshot.
+                let body = if dex.is_empty() {
+                    self.format_perp_meta_json()
+                } else {
+                    self.snapshot
+                        .perp_dexs
+                        .iter()
+                        .position(|name| name == &dex)
+                        .and_then(|index| {
+                            self.snapshot.all_perp_metas.as_ref()?.get(index)
+                        })
+                        .map(perp_meta_snapshot_json)
+                        .unwrap_or_else(|| self.format_perp_meta_json())
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: self.format_perp_meta_json(),
+                    body,
                 }
             }
             InfoRequestKind::AllPerpMetas => InfoHttpResponse {
@@ -679,28 +752,41 @@ impl InfoApiServer {
                 };
                 // 0x23703e0 scans the table directly, bypassing the summary cache.
                 // The snapshot models well-formed rows with key == vault_address.
-                let rows = self.snapshot.vaults.as_deref().unwrap_or_default();
-                let entries: Vec<LeadingVaultEntry> = rows
-                    .iter()
-                    .filter(|vault| vault.leader == user && !vault.is_closed)
-                    .map(|vault| LeadingVaultEntry {
-                        address: vault.vault_address,
-                        name: vault.name.clone(),
-                    })
-                    .collect();
+                // A cache-only snapshot (`vaults: None`, see the field doc)
+                // supplies the same leader/name/address/is_closed fields in
+                // its precomputed summaries, as `vaultSummaries` already
+                // serves from them; answering `[]` there hid every vault a
+                // cache-only provider supplied.
+                let entries: Vec<LeadingVaultEntry> = match &self.snapshot.vaults {
+                    Some(rows) => rows
+                        .iter()
+                        .filter(|vault| vault.leader == user && !vault.is_closed)
+                        .map(|vault| LeadingVaultEntry {
+                            address: vault.vault_address,
+                            name: vault.name.clone(),
+                        })
+                        .collect(),
+                    None => self
+                        .snapshot
+                        .vault_cache
+                        .summaries()
+                        .iter()
+                        .filter(|vault| vault.leader == user && !vault.is_closed)
+                        .map(|vault| LeadingVaultEntry {
+                            address: vault.vault_address,
+                            name: vault.name.clone(),
+                        })
+                        .collect(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: leading_vaults_json(&entries),
                 }
             }
             InfoRequestKind::VaultSummaries => {
-                let leader = match top_level_value(body, "leader") {
-                    None => None,
-                    Some(value) if value.starts_with(b"null") => None,
-                    Some(_) => match extract_required_address_field(body, "leader") {
-                        Ok(address) => Some(address),
-                        Err(response) => return response,
-                    },
+                let leader = match extract_optional_address_field(body, "leader") {
+                    Ok(address) => address,
+                    Err(response) => return response,
                 };
                 // 0x29694b4 skips both compute and update on equal counts,
                 // even if the supplied vault fields or equity have changed.
@@ -744,35 +830,19 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let summary = self
-                    .snapshot
-                    .clearinghouse_states
-                    .get(&user)
-                    .cloned()
-                    .unwrap_or_else(|| {
-                        PerpClearinghouseSummary::empty(self.snapshot.exchange_time_ms)
-                    });
-                // Rows are read only for a stored account, as before.
-                let positions = if self.snapshot.clearinghouse_states.contains_key(&user) {
-                    self.snapshot.asset_positions.get(&user).cloned()
+                let reply = if dex.is_empty() {
+                    self.first_dex_clearinghouse_state(&user)
                 } else {
-                    None
+                    self.named_dex_clearinghouse_state(&dex, &user)
                 };
-                let body = clearinghouse_state_json(&ClearinghouseStateReply {
-                    margin_summary: summary.margin_summary,
-                    cross_margin_summary: summary.cross_margin_summary,
-                    cross_maintenance_margin_used: summary.cross_maintenance_margin_used,
-                    withdrawable: summary.withdrawable,
-                    asset_positions: positions.unwrap_or_default(),
-                    time: summary.time,
-                });
+                let body = clearinghouse_state_json(&reply);
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -783,14 +853,26 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_bool_field(body, "ignorePortfolioMargin") {
-                    return resp;
-                }
-                let body = self
-                    .snapshot
-                    .spot_states
-                    .get(&user)
-                    .map_or_else(|| SpotStateReply::default().to_json(), SpotStateReply::to_json);
+                // Omitted is false (0x1fbf3da). Present must be a boolean,
+                // so null is refused (0x1fbf1bb).
+                let ignore = match extract_optional_bool_field(body, "ignorePortfolioMargin") {
+                    Ok(flag) => flag.unwrap_or(false),
+                    Err(resp) => return resp,
+                };
+                // At 0x296a535 the flag bypasses the calculation, even for a
+                // portfolio margin account. The mode is still emitted at 0x296aa62.
+                let body = match self.snapshot.spot_states.get(&user) {
+                    None => SpotStateReply::default().to_json(),
+                    Some(state) if ignore => {
+                        let balances = self
+                            .snapshot
+                            .spot_balances_without_margin
+                            .get(&user)
+                            .unwrap_or(&state.balances);
+                        state.to_json_for_query(Some(balances))
+                    }
+                    Some(state) => state.to_json(),
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body,
@@ -801,8 +883,12 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
+                    Err(resp) => return resp,
+                };
+                if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
                 let projected: Vec<OpenOrderSnapshot> = self
                     .snapshot
@@ -810,6 +896,7 @@ impl InfoApiServer {
                     .get(&user)
                     .map(|rows| {
                         rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
                             .map(FrontendOpenOrderSnapshot::to_open_order)
                             .collect()
                     })
@@ -824,18 +911,27 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
+                    Err(resp) => return resp,
+                };
+                if open_orders_dex_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
-                let rows = self
+                let rows: Vec<FrontendOpenOrderSnapshot> = self
                     .snapshot
                     .open_orders
                     .get(&user)
-                    .map(Vec::as_slice)
-                    .unwrap_or(&[]);
+                    .map(|rows| {
+                        rows.iter()
+                            .filter(|row| coin_in_dex(&row.coin, &dex))
+                            .cloned()
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: frontend_open_orders_json(rows),
+                    body: frontend_open_orders_json(&rows),
                 }
             }
             InfoRequestKind::DelegatorSummary => {
@@ -908,18 +1004,51 @@ impl InfoApiServer {
                 body: perp_dexs_json(&self.snapshot.perp_dex_entries),
             },
             InfoRequestKind::PerpsAtOpenInterestCap => {
-                if let Err(resp) = extract_optional_string_field(body, "dex") {
-                    return resp;
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
+                    Err(resp) => return resp,
+                };
+                // Slot 31 takes the registry error path at 0x297531c before it builds
+                // the set. Even ALL_DEXS is looked up (RE-012-i3921-cap-dex-lookup).
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
                 }
+                // 0x2eec960 walks the market indices, so stored IDs outside the
+                // universe are ignored. The Main predicate (0x44883f0) tests a set
+                // of numeric IDs before names are sorted and deduplicated.
+                let stored = self.snapshot.main_assets_at_open_interest_cap.as_ref();
+                let coins = if let Some(assets) = stored.filter(|_| dex.is_empty()) {
+                    self.snapshot
+                        .perp_universe
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, _)| assets.contains(&(*index as u64)))
+                        .map(|(index, market)| {
+                            if index < 10_000 { market.name.clone() } else { String::new() }
+                        })
+                        .collect()
+                } else {
+                    self.snapshot
+                        .perps_at_oi_cap
+                        .iter()
+                        .filter(|coin| coin.split_once(':').map_or("", |(name, _)| name) == dex)
+                        .cloned()
+                        .collect()
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: perps_at_open_interest_cap_json(&self.snapshot.perps_at_oi_cap),
+                    body: perps_at_open_interest_cap_json(&coins),
                 }
             }
             InfoRequestKind::ApprovedBuilders => approved_builders_response(body, |user| {
                 self.snapshot
                     .max_builder_fees
                     .range((user, [0; 20])..=(user, [u8::MAX; 20]))
+                    // A stored max fee of 0 is how an approval is
+                    // revoked (`maxBuilderFee` answers 0 for no
+                    // approval), so that builder is no longer
+                    // approved and must not be listed.
+                    .filter(|(_, &fee)| fee > 0)
                     .map(|(&(_, builder), _)| builder)
             }),
             // 32 remaining InfoRequestKind variants grounded in node #115 0x2f00c30 (jt 0x642598).
@@ -952,6 +1081,14 @@ impl InfoApiServer {
                     Ok(c) => c,
                     Err(resp) => return resp,
                 };
+                // #115 arm 12 resolves the coin like `perpAnnotation`
+                // (`0x2b7ca30`, coin lookup `0x421a8b0`): an unknown,
+                // unregistered-DEX, or over-long coin reaches the service
+                // error join (500 `null`), not a default 200 reply echoing
+                // a coin that does not exist.
+                if perp_coin_refused(&self.snapshot, &coin) {
+                    return InfoHttpResponse::service_error();
+                }
                 let data = self
                     .snapshot
                     .active_asset_data
@@ -983,17 +1120,34 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
                     return InfoHttpResponse::service_error();
                 }
-                let rows = self.snapshot.sub_accounts.get(&user).map(Vec::as_slice);
+                // The row constructor makes the `clearinghouseState` call
+                // for the sub-account and the same DEX (`0x2cfa6c8`).
+                let rows = self.snapshot.sub_accounts.get(&user).map(|rows| {
+                    rows.iter()
+                        .map(|row| {
+                            let mut row = row.clone();
+                            if dex.is_empty() {
+                                row.clearinghouse_state
+                                    .asset_positions
+                                    .retain(|pos| coin_in_dex(&pos.coin, ""));
+                            } else {
+                                row.clearinghouse_state =
+                                    self.named_dex_clearinghouse_state(&dex, &row.sub_account_user);
+                            }
+                            row
+                        })
+                        .collect::<Vec<_>>()
+                });
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
-                    body: sub_accounts_json(rows),
+                    body: sub_accounts_json(rows.as_deref()),
                 }
             }
             InfoRequestKind::SubAccounts2 => {
@@ -1106,10 +1260,23 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpDexLimits => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                // `dex` is a required string here (unlike `meta`):
+                // node #115 refuses a body without it at
+                // deserialization, so defaulting to the empty dex
+                // answered a refused request with a 200 `null`.
+                let dex = match extract_required_string_field(body, "dex") {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
+                // The registry lookup refuses an unknown or over-long
+                // name (0x156/0x158) before the limits are read, as in
+                // `meta`/`marginTable` above and the hl-node
+                // `refused_writers` gate: answering 200 `null` (or a
+                // stored row for an unregistered name) served a query
+                // #115 answers 500 `null`.
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: perp_dex_limits_json(self.snapshot.perp_dex_limits.get(&dex)),
@@ -1120,8 +1287,8 @@ impl InfoApiServer {
                 body: validator_l1_votes_json(&self.snapshot.validator_l1_votes),
             },
             InfoRequestKind::MarginTable => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                let dex = match extract_defaulted_dex(body) {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
                 let Some(id) = extract_top_level_u64_field(body, "id")
@@ -1151,10 +1318,19 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpDexStatus => {
-                let dex = match extract_optional_string_field(body, "dex") {
-                    Ok(dex) => dex.unwrap_or_default(),
+                // Required `dex`, as in `perpDexLimits` above:
+                // a missing or null value is a deserialize
+                // failure, not the empty dex's default status.
+                let dex = match extract_required_string_field(body, "dex") {
+                    Ok(dex) => dex,
                     Err(resp) => return resp,
                 };
+                // Same registry refusal as `perpDexLimits` above: an
+                // unknown or over-long name is 500 `null`, not the
+                // default status of a DEX that does not exist.
+                if dex_name_refused(&self.snapshot.perp_dexs, &dex) {
+                    return InfoHttpResponse::service_error();
+                }
                 let st = self
                     .snapshot
                     .perp_dex_statuses
@@ -1186,14 +1362,22 @@ impl InfoApiServer {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
                     return invalid_deserialize_request();
                 };
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: borrow_lend_reserve_state_json(
-                        self.snapshot
-                            .borrow_lend_reserve_states
-                            .get(&token)
-                            .and_then(Option::as_ref),
-                    ),
+                // #115 closure 0x2a40cc0 errors for a token without a
+                // reserve (0xf1 subtype 0, or 0xfa at/above the token
+                // count); the service error join answers 500 `null`
+                // (RE-012-i11361-empty-reserve-replies). Only a stored
+                // reserve is a 200 reply.
+                match self
+                    .snapshot
+                    .borrow_lend_reserve_states
+                    .get(&token)
+                    .and_then(Option::as_ref)
+                {
+                    Some(reserve) => InfoHttpResponse {
+                        status: HTTP_STATUS_OK,
+                        body: borrow_lend_reserve_state_json(Some(reserve)),
+                    },
+                    None => InfoHttpResponse::service_error(),
                 }
             }
             InfoRequestKind::AllBorrowLendReserveStates => InfoHttpResponse {
@@ -1416,32 +1600,25 @@ fn perp_meta_with_tables_json(
     out
 }
 
-fn format_parse_error(err: &RequestParseError) -> String {
-    match err {
-        RequestParseError::NotObject { line, column } => {
-            format!("expected JSON object at line {line} column {column}")
-        }
-        RequestParseError::MissingTypeField => "missing field `type`".to_string(),
-        RequestParseError::UnknownVariant(v) => format!("unknown InfoRequest variant `{v}`"),
-        RequestParseError::InvalidUtf8Type { line, column } => {
-            format!("invalid UTF-8 in `type` at line {line} column {column}")
-        }
-        RequestParseError::Syntax {
-            line,
-            column,
-            scanner_code,
-        } => {
-            // Report where the parser actually failed: `line`/`column`
-            // were located at the error cursor when the error was
-            // built, so recomputing the position at the end of the
-            // body points at the last line even for a syntax error on
-            // the first one, unlike the NotObject/InvalidUtf8 arms
-            // above which report their stored position.
-            format!(
-                "invalid JSON syntax at line {line} column {column} (scanner_code={scanner_code:?})"
-            )
+/// #115 reads one JSON value (0x2e45d58). The HTTP reply carries
+/// only the rejection text, never the scanner's local diagnostics.
+fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
+    if let Ok(kind) = parse_info_request_kind(body) {
+        return Ok((kind, body));
+    }
+
+    // The strict parser also rejects a second value or trailing text.
+    // In that case dispatch only the first value, including for rate limiting.
+    let value = first_json_value(body).ok_or_else(|| InfoHttpResponse {
+        status: 400, // 0x2f07461
+        body: "Failed to parse the request body as JSON".to_string(),
+    })?;
+    if value.len() < body.len() {
+        if let Ok(kind) = parse_info_request_kind(value) {
+            return Ok((kind, value));
         }
     }
+    Err(invalid_deserialize_request())
 }
 
 /// Node #115 approvedBuilders. Resolve only the requested owner's entries
@@ -1476,22 +1653,19 @@ where
 
 /// Validate every declared payload field of `kind` the way
 /// deserialization would, without answering the request. Dispatch
-/// re-checks the same fields arm by arm; this is the pre-handler
-/// pass the router needs so a body the node refuses at
-/// deserialization is not charged to the rate limiter first (the
-/// limiter sits inside the handler, which a deserialize failure
-/// never reaches -- the same reason a syntax error or an unknown
-/// `type` is not charged). Keep the arms in dispatch order so the
-/// first failure is the one dispatch would report.
-pub(crate) fn validate_request_fields(
+/// re-checks the same fields arm by arm. Keep the arms in dispatch
+/// order so the first failure is the one dispatch would report.
+fn validate_request_fields(
     kind: InfoRequestKind,
     body: &[u8],
 ) -> Result<(), InfoHttpResponse> {
     use InfoRequestKind::*;
     match kind {
         FileSnapshot => validate_file_snapshot_fields(body),
-        WebData2
-        | WebData3
+        // Only these two keys use the optional address visitor at 0x200a240.
+        WebData2 => extract_optional_address_field(body, "user").map(|_| ()),
+        VaultSummaries => extract_optional_address_field(body, "leader").map(|_| ()),
+        WebData3
         | ExtraAgents
         | LeadingVaults
         | DelegatorSummary
@@ -1509,18 +1683,16 @@ pub(crate) fn validate_request_fields(
         | ApprovedBuilders
         | BorrowLendUserState
         | UserStarState => extract_required_user_address(body).map(|_| ()),
-        Meta | PerpsAtOpenInterestCap | PerpDexLimits | PerpDexStatus => {
-            extract_optional_string_field(body, "dex").map(|_| ())
+        Meta | PerpsAtOpenInterestCap => {
+            extract_defaulted_dex(body).map(|_| ())
+        }
+        PerpDexLimits | PerpDexStatus => {
+            extract_required_string_field(body, "dex").map(|_| ())
         }
         SpotMeta => extract_optional_bool_field(body, "includeDebugDetails").map(|_| ()),
-        VaultSummaries => match top_level_value(body, "leader") {
-            None => Ok(()),
-            Some(value) if value.starts_with(b"null") => Ok(()),
-            Some(_) => extract_required_address_field(body, "leader").map(|_| ()),
-        },
         ClearinghouseState | OpenOrders | FrontendOpenOrders | SubAccounts => {
             extract_required_user_address(body)?;
-            extract_optional_string_field(body, "dex").map(|_| ())
+            extract_defaulted_dex(body).map(|_| ())
         }
         SpotClearinghouseState => {
             extract_required_user_address(body)?;
@@ -1536,7 +1708,7 @@ pub(crate) fn validate_request_fields(
             extract_required_string_field(body, "coin").map(|_| ())
         }
         MarginTable => {
-            extract_optional_string_field(body, "dex")?;
+            extract_defaulted_dex(body)?;
             match extract_top_level_u64_field(body, "id")
                 .and_then(|value| u32::try_from(value).ok())
             {
@@ -1580,16 +1752,19 @@ pub(crate) fn validate_request_fields(
     }
 }
 
-/// Validate the declared `fileSnapshot` fields (`request`, `outPath`,
-/// `includeHeightInOutput`) the way deserialization would: `request`
-/// is the nested `FileSnapshotRequest` enum (`referrerStates`, or
-/// `l4Snapshots` with its optional `includeUsers` /
-/// `includeTriggerOrders` flags), `outPath` a required string, and
-/// `includeHeightInOutput` an optional boolean. Dispatch used to
-/// answer the state-not-loaded 500 (or the non-localhost `null`)
-/// without reading any of them, so a body the node refuses at
-/// deserialization got the same reply as a well-formed one.
+/// #115 visitors 0x1fb58f0 and 0x1fba100 require a height flag and
+/// both L4 selection flags. Only the L4 details flag defaults to false.
 fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
+    // A repeated top-level `request` field is a serde duplicate-field
+    // failure, not a first-value-wins dispatch on the first nested
+    // enum -- the same rule every other declared payload field
+    // (`outPath`, `includeHeightInOutput`, and the nested `type`/flags
+    // below) already applies. Without this,
+    // `{"type":"fileSnapshot","request":{"type":"referrerStates"},
+    // "request":{"type":"bogus"},...}` validated as well-formed.
+    if duplicate_object_key(body, "request") {
+        return Err(invalid_deserialize_request());
+    }
     let request = top_level_value(body, "request")
         .filter(|value| value.first() == Some(&b'{'))
         .ok_or_else(invalid_deserialize_request)?;
@@ -1605,18 +1780,21 @@ fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
     match extract_top_level_string_field(request, "type").as_deref() {
         Some("referrerStates") => {}
         Some("l4Snapshots") => {
-            if duplicate_object_key(request, "includeUsers")
-                || duplicate_object_key(request, "includeTriggerOrders")
+            if ["includeUsers", "includeTriggerOrders", "includeL4Details", "coin"]
+                .into_iter()
+                .any(|key| duplicate_object_key(request, key))
             {
                 return Err(invalid_deserialize_request());
             }
-            extract_optional_bool_field(request, "includeUsers")?;
-            extract_optional_bool_field(request, "includeTriggerOrders")?;
+            extract_required_bool_field(request, "includeUsers")?;
+            extract_required_bool_field(request, "includeTriggerOrders")?;
+            extract_optional_bool_field(request, "includeL4Details")?;
+            extract_optional_string_field(request, "coin")?;
         }
         _ => return Err(invalid_deserialize_request()),
     }
     extract_required_string_field(body, "outPath")?;
-    extract_optional_bool_field(body, "includeHeightInOutput")?;
+    extract_required_bool_field(body, "includeHeightInOutput")?;
     Ok(())
 }
 
@@ -1683,25 +1861,42 @@ fn extract_required_user_address(body: &[u8]) -> Result<[u8; 20], InfoHttpRespon
 }
 
 fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], InfoHttpResponse> {
-    let Some(raw) = extract_top_level_string_field(body, field) else {
-        return Err(InfoHttpResponse {
-            status: 422,
-            body: format!(r#"{{"error":"missing required address field `{field}`"}}"#),
-        });
-    };
-    parse_0x_addr(&raw).ok_or_else(|| InfoHttpResponse {
-        status: 422,
-        body: format!(r#"{{"error":"invalid 20-byte hex address in field `{field}`"}}"#),
-    })
+    extract_optional_address_field(body, field)?.ok_or_else(invalid_deserialize_request)
 }
 
-/// Extract a required top-level JSON string field (`coin`, `venue`).
+fn extract_optional_address_field(
+    body: &[u8],
+    field: &str,
+) -> Result<Option<[u8; 20]>, InfoHttpResponse> {
+    // A repeated declared address field (`leader` on `vaultSummaries`,
+    // `user` on `userVaultEquities`) is a serde duplicate-field failure,
+    // not a first-value-wins query for the first address -- the same
+    // rule `validate_file_snapshot_fields` applies to repeated flags.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
+    let Some(text) = extract_optional_string_field(body, field)? else {
+        return Ok(None);
+    };
+    parse_info_address(&text).map(Some).ok_or_else(invalid_deserialize_request)
+}
+
+/// Extract a required top-level JSON string field (`coin`, `venue`,
+/// and the `dex` of `perpDexLimits`/`perpDexStatus`).
 /// These variants declare the field as a plain string, so a missing or
 /// non-string value is a deserialize failure like a missing `user` or
 /// `token`; defaulting to `""` would silently answer a query for the
-/// empty coin/venue with a 200 instead. Optional fields (`dex`, the
-/// boolean flags) go through the `extract_optional_*` helpers below.
+/// empty coin/venue with a 200 instead.
 fn extract_required_string_field(body: &[u8], field: &str) -> Result<String, InfoHttpResponse> {
+    // A repeated declared string field (`coin`, `venue`, `dex`,
+    // `outPath`) is a serde duplicate-field failure, not a
+    // first-value-wins query -- the same rule the numeric, address,
+    // and bool extractors already apply. Without this,
+    // `{"type":"perpDexLimits","dex":"abc","dex":"xyz"}` answered
+    // 200 for the first dex.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     extract_top_level_string_field(body, field).ok_or_else(invalid_deserialize_request)
 }
 
@@ -1715,13 +1910,17 @@ fn is_exact_json_token(value: &[u8], token: &[u8]) -> bool {
         )
 }
 
-/// Extract an optional top-level JSON string field (`dex`). Absent and
-/// `null` both mean the default, exactly as an `Option<String>` field
-/// deserializes; any other non-string value (`123`, `true`, `{...}`) is
-/// a deserialize failure. Defaulting those to `""` as well would
-/// silently answer a query for the empty dex with a 200 for a body the
-/// node refuses, the same defect the required `coin`/`venue` fields
-/// were fixed for.
+/// The seven defaulted DEX fields are plain strings in #115. Omission
+/// yields the empty name. A present value goes through 0x211ef80,
+/// including JSON null, which fails at 0x200df20.
+fn extract_defaulted_dex(body: &[u8]) -> Result<String, InfoHttpResponse> {
+    if top_level_value(body, "dex").is_none() {
+        return Ok(String::new());
+    }
+    extract_required_string_field(body, "dex")
+}
+
+/// Nullable string representations, including optional address fields.
 fn extract_optional_string_field(
     body: &[u8],
     field: &str,
@@ -1737,18 +1936,25 @@ fn extract_optional_string_field(
         .ok_or_else(invalid_deserialize_request)
 }
 
-/// Validate an optional top-level JSON boolean field
-/// (`includeDebugDetails`, `ignorePortfolioMargin`, `only_use_db`).
-/// Absent and `null` keep the default; a present value that is not
-/// `true`/`false` (`"true"`, `1`, `{...}`) is a deserialize failure,
-/// not a flag to silently ignore while answering 200.
+fn extract_required_bool_field(body: &[u8], field: &str) -> Result<bool, InfoHttpResponse> {
+    extract_optional_bool_field(body, field)?.ok_or_else(invalid_deserialize_request)
+}
+
+/// Only an absent flag may use a default. A present flag must be true or false.
 fn extract_optional_bool_field(body: &[u8], field: &str) -> Result<Option<bool>, InfoHttpResponse> {
+    // A repeated declared bool field (`only_use_db` on
+    // `settledOutcome`/`settledQuestion`) is a serde duplicate-field
+    // failure, not a first-value-wins query -- the same rule the
+    // numeric and address extractors above already apply. Without
+    // this, `{"type":"settledOutcome","outcome":1,"only_use_db":true,
+    // "only_use_db":false}` answered 200 for the first flag.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     let Some(value) = top_level_value(body, field) else {
         return Ok(None);
     };
-    if is_exact_json_token(value, b"null") {
-        Ok(None)
-    } else if is_exact_json_token(value, b"true") {
+    if is_exact_json_token(value, b"true") {
         Ok(Some(true))
     } else if is_exact_json_token(value, b"false") {
         Ok(Some(false))
@@ -1773,6 +1979,15 @@ pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<S
 
 /// Extract an unsigned integer top-level JSON field (e.g., `token`, `id`, `outcome`, `question`).
 pub fn extract_top_level_u64_field(body: &[u8], target_key: &str) -> Option<u64> {
+    // A repeated declared field is a serde duplicate-field failure,
+    // not a first-value-wins query: `{"type":"settledOutcome",
+    // "outcome":1,"outcome":2}` must not answer for outcome 1.
+    // Same rule `validate_file_snapshot_fields` already applies to
+    // its nested flags; `duplicate_object_key` compares keys after
+    // JSON decoding and ignores nested repeats.
+    if duplicate_object_key(body, target_key) {
+        return None;
+    }
     let value = top_level_value(body, target_key)?;
     let end = value
         .iter()
@@ -1882,16 +2097,25 @@ fn top_level_value<'a>(body: &'a [u8], target_key: &str) -> Option<&'a [u8]> {
     None
 }
 
-fn parse_0x_addr(s: &str) -> Option<[u8; 20]> {
-    let hex = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X"))?;
-    if hex.len() != 40 {
+// 0x26fa2a0 checks the byte width before 0x2eabce0 skips whitespace.
+// Only complete pairs are stored in the zeroed destination.
+fn parse_info_address(text: &str) -> Option<[u8; 20]> {
+    let payload = text.strip_prefix("0x").unwrap_or(text);
+    if payload.len() != 40 {
         return None;
     }
     let mut out = [0u8; 20];
-    for (dst, pair) in out.iter_mut().zip(hex.as_bytes().chunks_exact(2)) {
-        let hi = hex_nibble(pair[0])?;
-        let lo = hex_nibble(pair[1])?;
-        *dst = (hi << 4) | lo;
+    let mut high = 0;
+    let digits = payload
+        .bytes()
+        .filter(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r'));
+    for (i, byte) in digits.enumerate() {
+        let nibble = hex_nibble(byte)?;
+        if i % 2 == 0 {
+            high = nibble << 4;
+        } else {
+            out[i / 2] = high | nibble;
+        }
     }
     Some(out)
 }
@@ -1975,26 +2199,21 @@ mod web_data_user_tests {
     use super::*;
 
     #[test]
-    fn missing_or_mistyped_web_data_user_is_a_deserialize_error() {
-        // `webData2`/`webData3` declare a required `user` address
-        // like `clearinghouseState`; dispatch used to answer the
-        // state-not-loaded 500 without ever reading it, so a body
-        // the node refuses at deserialization got the same reply
-        // as a well-formed one.
+    fn web_data_3_requires_a_user_address() {
         for body in [
-            &br#"{"type":"webData2"}"#[..],
+            &br#"{"type":"webData3"}"#[..],
             br#"{"type":"webData3","user":123}"#,
-            br#"{"type":"webData2","user":null}"#,
+            br#"{"type":"webData3","user":null}"#,
             br#"{"type":"webData3","user":"0x1234"}"#,
         ] {
-            let err = extract_required_user_address(body).unwrap_err();
+            let err = validate_request_fields(InfoRequestKind::WebData3, body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
         }
         let mut expected = [0u8; 20];
         expected[19] = 1;
         assert_eq!(
             extract_required_user_address(
-                br#"{"type":"webData2","user":"0x0000000000000000000000000000000000000001"}"#
+                br#"{"type":"webData3","user":"0x0000000000000000000000000000000000000001"}"#
             )
             .unwrap(),
             expected
@@ -2003,67 +2222,39 @@ mod web_data_user_tests {
 }
 
 #[cfg(test)]
-mod format_parse_error_tests {
-    use super::*;
-
-    #[test]
-    fn syntax_error_reports_the_parser_position_not_the_end_of_the_body() {
-        let err = RequestParseError::Syntax {
-            line: 1,
-            column: 9,
-            scanner_code: None,
-        };
-        assert_eq!(
-            format_parse_error(&err),
-            "invalid JSON syntax at line 1 column 9 (scanner_code=None)"
-        );
-    }
-}
-
-#[cfg(test)]
 mod optional_field_tests {
     use super::*;
+    use crate::request::parse_info_request_kind;
 
     #[test]
-    fn mistyped_optional_dex_is_a_deserialize_error_not_the_empty_dex() {
+    fn mistyped_dex_is_a_deserialize_error() {
         for body in [
             &br#"{"type":"perpDexLimits","dex":123}"#[..],
             &br#"{"type":"perpDexStatus","dex":true}"#[..],
             &br#"{"type":"marginTable","dex":{},"id":1}"#[..],
             &br#"{"type":"perpDexLimits","dex":["perp"]}"#[..],
         ] {
-            let err = extract_optional_string_field(body, "dex").unwrap_err();
+            let kind = parse_info_request_kind(body).unwrap();
+            let err = validate_request_fields(kind, body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
             assert_eq!(
                 err.body,
                 "Failed to deserialize the JSON body into the target type"
             );
         }
-        // Absent and null keep the default; a string is read as before.
+        assert_eq!(extract_defaulted_dex(br#"{"type":"meta"}"#).unwrap(), "");
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"perpDexLimits"}"#, "dex").unwrap(),
-            None
+            extract_defaulted_dex(br#"{"type":"meta","dex":null}"#).unwrap_err().status,
+            422
         );
         assert_eq!(
-            extract_optional_string_field(br#"{"type":"perpDexLimits","dex":null}"#, "dex")
-                .unwrap(),
-            None
-        );
-        assert_eq!(
-            extract_optional_string_field(br#"{"type":"perpDexLimits","dex":"perp"}"#, "dex")
-                .unwrap(),
-            Some("perp".to_string())
+            extract_defaulted_dex(br#"{"type":"meta","dex":"perp"}"#).unwrap(),
+            "perp"
         );
     }
 
     #[test]
     fn mistyped_dex_on_the_remaining_dex_kinds_is_a_deserialize_error() {
-        // `meta`, `clearinghouseState`, `openOrders`,
-        // `frontendOpenOrders`, `subAccounts`, and
-        // `perpsAtOpenInterestCap` declare the same optional `dex`
-        // as `perpDexLimits`, but their dispatch arms never read it,
-        // so a mistyped value was answered for the empty dex with a
-        // 200 instead of failing deserialization.
         for body in [
             &br#"{"type":"meta","dex":123}"#[..],
             br#"{"type":"clearinghouseState","user":"0x0000000000000000000000000000000000000001","dex":true}"#,
@@ -2072,20 +2263,20 @@ mod optional_field_tests {
             br#"{"type":"subAccounts","user":"0x0000000000000000000000000000000000000001","dex":1.5}"#,
             br#"{"type":"perpsAtOpenInterestCap","dex":123}"#,
         ] {
-            let err = extract_optional_string_field(body, "dex").unwrap_err();
+            let kind = parse_info_request_kind(body).unwrap();
+            let err = validate_request_fields(kind, body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
             assert_eq!(
                 err.body,
                 "Failed to deserialize the JSON body into the target type"
             );
         }
-        // Absent, null, and string dex keep parsing as before.
         for body in [
             &br#"{"type":"meta"}"#[..],
-            br#"{"type":"meta","dex":null}"#,
+            br#"{"type":"meta","dex":""}"#,
             br#"{"type":"meta","dex":"perp"}"#,
         ] {
-            assert!(extract_optional_string_field(body, "dex").is_ok());
+            assert!(extract_defaulted_dex(body).is_ok());
         }
     }
 
@@ -2120,8 +2311,9 @@ mod optional_field_tests {
                 br#"{"type":"spotMeta","includeDebugDetails":null}"#,
                 "includeDebugDetails"
             )
-            .unwrap(),
-            None
+            .unwrap_err()
+            .status,
+            422
         );
         assert_eq!(
             extract_optional_bool_field(
@@ -2149,15 +2341,18 @@ mod file_snapshot_field_tests {
     #[test]
     fn missing_or_mistyped_file_snapshot_fields_are_deserialize_errors() {
         for body in [
-            &br#"{"type":"fileSnapshot"}"#[..],
-            br#"{"type":"fileSnapshot","request":"l4Snapshots","outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"bogus"},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"}}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":123}"#,
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false}"#[..],
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":"l4Snapshots","outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"bogus"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"}}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"outPath":123}"#,
             br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x","includeHeightInOutput":"yes"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":"yes"},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeTriggerOrders":1},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":"yes"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":1},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots"},"outPath":"x","includeHeightInOutput":null}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true},"outPath":"x","includeHeightInOutput":false}"#,
         ] {
             let err = validate_file_snapshot_fields(body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
@@ -2168,9 +2363,8 @@ mod file_snapshot_field_tests {
         }
         // Well-formed bodies keep passing validation exactly as before.
         for body in [
-            &br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x"}"#[..],
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"outPath":"x"}"#[..],
             br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false},"outPath":"x","includeHeightInOutput":true}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots"},"outPath":"x","includeHeightInOutput":null}"#,
         ] {
             assert!(
                 validate_file_snapshot_fields(body).is_ok(),
@@ -2183,10 +2377,14 @@ mod file_snapshot_field_tests {
     #[test]
     fn duplicate_nested_file_snapshot_keys_are_deserialize_errors() {
         for body in [
-            &br#"{"type":"fileSnapshot","request":{"type":"referrerStates","type":"bogus"},"outPath":"x"}"#[..],
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","type":"l4Snapshots"},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
-            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates","type":"bogus"},"outPath":"x"}"#[..],
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"type":"l4Snapshots"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
+            // The top-level `request` field itself, repeated (also
+            // under an escaped spelling), is a duplicate field.
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"request":{"type":"bogus"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"requ\u0065st":{"type":"referrerStates"},"outPath":"x"}"#,
         ] {
             let err = validate_file_snapshot_fields(body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
@@ -2198,14 +2396,191 @@ mod file_snapshot_field_tests {
         // A nested object repeating the name, and a string value
         // that merely looks like a key, are not duplicates.
         for body in [
-            &br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true},"outPath":"type"}"#[..],
-            br#"{"type":"fileSnapshot","request":{"type":"referrerStates","note":{"type":"x","type":"y"}},"outPath":"x"}"#,
+            &br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":true},"outPath":"type"}"#[..],
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates","note":{"type":"x","type":"y"}},"outPath":"x"}"#,
         ] {
             assert!(
                 validate_file_snapshot_fields(body).is_ok(),
                 "{}",
                 String::from_utf8_lossy(body)
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod perp_dex_required_dex_tests {
+    use super::*;
+
+    #[test]
+    fn missing_or_null_dex_on_perp_dex_limits_and_status_is_a_deserialize_error() {
+        // Node #115 declares `dex: String` (no default) for both
+        // kinds -- see `src/hl-node/src/info_request.rs` and its
+        // required-members table -- so a body without `dex`, or
+        // with `dex: null`, never reaches the handler. Treating it
+        // as the optional `dex` of `meta` answered both with a
+        // 200 for the empty dex instead.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits"}"#[..]),
+            (InfoRequestKind::PerpDexLimits, br#"{"type":"perpDexLimits","dex":null}"#),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus"}"#),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":null}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // A present string -- including the empty main-DEX name --
+        // still validates exactly as before.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":""}"#[..]),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":"hip3"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok());
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_u64_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_numeric_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"outcome":2}"#[..]),
+            (InfoRequestKind::SettledQuestion, br#"{"type":"settledQuestion","question":1,"questio\u006e":2}"#),
+            (InfoRequestKind::TokenAnnotation, br#"{"type":"tokenAnnotation","token":1,"token":2}"#),
+            (InfoRequestKind::Aqav2InterestHistory, br#"{"type":"aqav2InterestHistory","token":1,"token":1}"#),
+            (InfoRequestKind::MarginTable, br#"{"type":"marginTable","id":1,"id":2}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+        }
+        // Single field, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1}"#[..]),
+            (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"outcome":2}}"#),
+            (InfoRequestKind::TokenAnnotation, br#"{"type":"tokenAnnotation","token":1,"note":"token"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
+        }
+        assert_eq!(extract_top_level_u64_field(br#"{"outcome":7}"#, "outcome"), Some(7));
+        assert_eq!(extract_top_level_u64_field(br#"{"outcome":7,"outcome":8}"#, "outcome"), None);
+    }
+}
+
+#[cfg(test)]
+mod duplicate_address_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_leader_or_user_is_a_deserialize_error() {
+        for (kind, body) in [
+            (
+                InfoRequestKind::VaultSummaries,
+                &br#"{"type":"vaultSummaries","leader":"0x0000000000000000000000000000000000000001","leader":"0x0000000000000000000000000000000000000002"}"#[..],
+            ),
+            (
+                InfoRequestKind::VaultSummaries,
+                br#"{"type":"vaultSummaries","leader":null,"lead\u0065r":"0x0000000000000000000000000000000000000001"}"#,
+            ),
+            (
+                InfoRequestKind::UserVaultEquities,
+                br#"{"type":"userVaultEquities","user":"0x0000000000000000000000000000000000000001","user":"0x0000000000000000000000000000000000000002"}"#,
+            ),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // A single address, a nested object repeating the name, and a
+        // string value that merely looks like the key are not duplicates.
+        for (kind, body) in [
+            (
+                InfoRequestKind::VaultSummaries,
+                &br#"{"type":"vaultSummaries","leader":"0x0000000000000000000000000000000000000001"}"#[..],
+            ),
+            (
+                InfoRequestKind::VaultSummaries,
+                br#"{"type":"vaultSummaries","note":{"leader":"x","leader":"y"}}"#,
+            ),
+            (
+                InfoRequestKind::UserVaultEquities,
+                br#"{"type":"userVaultEquities","user":"0x0000000000000000000000000000000000000001","note":"user"}"#,
+            ),
+        ] {
+            assert!(
+                validate_request_fields(kind, body).is_ok(),
+                "{}",
+                String::from_utf8_lossy(body)
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_bool_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_bool_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true,"only_use_db":false}"#[..]),
+            (InfoRequestKind::SettledQuestion, br#"{"type":"settledQuestion","question":1,"only_use_db":false,"only_use_\u0064b":true}"#),
+            (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","includeDebugDetails":true,"includeDebugDetails":true}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Single flag, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true}"#[..]),
+            (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"only_use_db":true,"only_use_db":false}}"#),
+            (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","note":"includeDebugDetails"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_string_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_string_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":"abc","dex":"xyz"}"#[..]),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":"","d\u0065x":"abc"}"#),
+            (InfoRequestKind::Meta, br#"{"type":"meta","dex":"abc","dex":"xyz"}"#),
+            (InfoRequestKind::PerpAnnotation, br#"{"type":"perpAnnotation","coin":"BTC","coin":"ETH"}"#),
+            (InfoRequestKind::OutcomeDeployerLimits, br#"{"type":"outcomeDeployerLimits","venue":"a","venue":"b"}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Single field, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":"abc"}"#[..]),
+            (InfoRequestKind::PerpAnnotation, br#"{"type":"perpAnnotation","coin":"BTC","note":{"coin":"ETH"}}"#),
+            (InfoRequestKind::Meta, br#"{"type":"meta","note":"dex"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
         }
     }
 }

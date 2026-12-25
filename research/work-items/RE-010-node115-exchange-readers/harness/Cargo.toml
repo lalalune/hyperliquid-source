@@ -1,0 +1,26 @@
+[package]
+name = "re_010_node115_exchange_readers"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+# What the unit of the second JSON copy (0x40908e0) shows and the unit of the first one does not.
+default = []
+second_copy = ["state_shell/fees_drop_known", "state_shell/io_error_user", "state_shell/whole_sets"]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+state_shell = { path = "shell" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.state_shell]
+codegen-units = 8
+
+[workspace]

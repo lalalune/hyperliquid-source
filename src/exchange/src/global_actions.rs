@@ -3,9 +3,10 @@
 //! jump tables. Fields with unknown business meaning retain their wire names.
 
 use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange, Address};
-use action_wire::user::nested::global::GlobalVote;
+use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
+use action_wire::user::nested::global::{GlobalVote, UpperBb};
 use node115_staking::SnapshotStore;
-use std::{collections::BTreeSet, num::NonZeroU64};
+use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 
 const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
 const MAX_SECONDS: u64 = 172_800;
@@ -18,7 +19,7 @@ pub struct AnnualPeriod {
 
 /// Owner fields written by the dispatcher. Default is a blank Rust state.
 /// The outcome and end-block fields already belong to their respective stores.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct GlobalSettings {
     pub spot_disabled: bool,                    // +0x42ac
     pub upper_e: bool,                          // +0x3e8
@@ -44,7 +45,17 @@ pub struct GlobalSettings {
     pub cc: Option<Bucket>,                     // +0x1050
     pub allowed_liquidators: BTreeSet<Address>, // +0x41e8
     pub upper_d: BTreeSet<Address>,             // +0x930
-    pub upper_z: BTreeSet<Address>,             // +0x1098
+    /// `c_staking` `+0x310`, `disabled_validators`. Only the home node check
+    /// `0x4faca70` acts on it (RE-012-i3927-node-disabler-votes).
+    pub disabled_validators: BTreeSet<Address>, // +0x1098
+    /// `c_staking` `+0x328`, `disabled_node_ips`, read by the same check.
+    pub disabled_node_ips: BTreeSet<Ipv4Addr>, // +0x10b0
+    /// Bridge2 `oaw`: withdraw3 goes on while the latch at +0x37da is set.
+    pub oaw: bool, // +0xd84
+    /// Bridge2 `dvpd`: how many seconds a finished deposit waits for its statistics.
+    pub dvpd: f64, // +0xd60
+    /// `scheduled_freeze_height`. The block at this height is the last one.
+    pub freeze_height: Option<u64>, // +0x10e8
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -89,11 +100,42 @@ fn checked(value: u64) -> Result<u64, GlobalActionError> {
     }
 }
 
-fn membership(set: &mut BTreeSet<Address>, address: Address, present: bool) {
+/// `G` at 0x28cf27a, then 0x2bee670: schedule the last height, at most 50,000
+/// blocks ahead of `height`, that of the block in which the vote decides. A
+/// height that is set can only be moved down.
+pub fn schedule_freeze(scheduled: &mut Option<u64>, height: u64, freeze: u64) -> Result<(), GlobalActionError> {
+    let refuse = |status, detail| Err(GlobalActionError::Rejected { status, detail: Some(detail) });
+    checked(freeze)?;
+    match *scheduled {
+        Some(before) if freeze >= before => refuse(0x77, before),
+        _ if !(height..=height.saturating_add(50_000)).contains(&freeze) => refuse(0x76, freeze),
+        _ => {
+            *scheduled = Some(freeze);
+            Ok(())
+        }
+    }
+}
+
+/// 0x25d5950, then 0x421e630: a decimal of at most 100 bytes that is not negative.
+fn seconds(text: &str) -> Result<f64, GlobalActionError> {
+    if text.len() > crate::hard_policy::MAX_TEXT_LEN {
+        return Err(reject(0x158));
+    }
+    match decimal_f64(text) {
+        Ok(value) if value < 0.0 => Err(reject(0x154)),
+        Ok(value) => Ok(value),
+        Err(DispatchError::Rejected(status)) => Err(reject(status)),
+        Err(other) => unreachable!("decimal_f64 returned {other:?}"),
+    }
+}
+
+/// `BTreeSet` insertion or removal, the whole effect of the arms for a named
+/// address, a validator (`Z`, 0x28cea5c) and a node IP (`aa`, 0x28cebcf).
+pub fn membership<T: Ord>(set: &mut BTreeSet<T>, item: T, present: bool) {
     if present {
-        set.insert(address);
+        set.insert(item);
     } else {
-        set.remove(&address);
+        set.remove(&item);
     }
 }
 
@@ -143,10 +185,19 @@ impl Exchange {
             V::jjj(v) => settings.tde = v,
             V::rrr(v) => settings.rrr = v,
             V::sss(v) => self.end_state.wrap_sends = v,
+            V::ccc(ref vote) => settings.dvpd = seconds(vote.t)?,
+            // The end of a block sets the same latch.
+            V::BB(UpperBb::UpperL(v)) => {
+                self.end_state.latched = v;
+                settings.oaw &= v;
+            }
+            V::BB(UpperBb::O(v)) => settings.oaw = v,
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
             V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
             V::D((who, present)) => membership(&mut settings.upper_d, who, present),
-            V::Z((who, present)) => membership(&mut settings.upper_z, who, present),
+            V::Z((who, present)) => membership(&mut settings.disabled_validators, who, present),
+            V::aa((ip, present)) => membership(&mut settings.disabled_node_ips, ip, present),
+            V::G(v) => schedule_freeze(&mut settings.freeze_height, self.height, v)?,
             V::b(0) => return Err(reject(0xa1)),
             V::b(v) => settings.b = checked(v)?,
             V::o(v) => settings.o = checked(v)?,

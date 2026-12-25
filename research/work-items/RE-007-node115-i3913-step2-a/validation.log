@@ -1,0 +1,52 @@
+RE-007-node115-i3913-step2-a #3913 offline, Linux x86-64
+$ bash research/work-items/RE-007-node115-i3913-step2-a/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+base ad57256cb8bdb283786f717dc0d89eaaab1ae9a2
+861c23cea2d06eec2d96ac66bb84931d8674db8e0b21b691d1ed3e54871ae111  work/i3913-step2-a/input/src/node115-fees/indexed-credit/Cargo.toml
+47e59c6215085ebcc0de7b99c10ec453712a9e70bd2705305c8693f721e690ff  work/i3913-step2-a/input/src/node115-fees/indexed-credit/Cargo.lock
+5a40d3afbf6b563cb74bdfd78ab09590f15e36d7f245a625568f41c28d44d68d  work/i3913-step2-a/input/src/node115-fees/indexed-credit/src/lib.rs
+927dd635e593f0ef7aa181989b7ccd25ffd30996d889985bfc3cd4df7ed22a16  work/i3913-step2-a/input/research/work-items/RE-004-fees-indexed-distribution/distribution.rs
+5020b335abe165e751698fc9c1d65573403a793e81292aff85072418c7ddac15  work/i3913-step2-a/input/research/work-items/RE-004-fees-indexed-distribution/fixtures.rs
+70be1a3100770049c2173be16b3e7b1893ac91e07f528a1198bb5978a9a3c575  work/i3913-step2-a/input/research/work-items/RE-004-fees-indexed-distribution/replay.py
+5ef6d5f599ffdedcd7efc1581fbbbcb9205df01b3eb371b017e7e4b508416ef5  work/i3913-step2-a/input/tools/fees_credit_distribution_115.py
+f2dece7f7d0791be06b816dd1afa419c3e00be208059b7392d31868bbca1da23  work/i3913-step2-a/pinned/release/deps/libindexmap-09948353a8a49314.rlib
+fa20f29b0d2a8bb482446815a14a8bedfb5e5b7d75639812046c2cea873f3368  work/i3913-step2-a/pinned/release/deps/libnode115_base-7b8b5667e284cb0c.rlib
+bc7d7a7f4d8eb521b9f2db731ad53a0c0bb1d2894b1aef53066e6376c6bda54d  work/i3913-step2-a/pinned/release/deps/libnode115_assets-76bb659897d5e4c0.rlib
+59c9b3a97f8484ab70c2fccd7d013f8b185bc33a7def99136ba59c316859b5e4  work/i3913-step2-a/pinned/release/deps/libnode115_fees-040ba2bb5e3420a4.rlib
+9e276c3fe722329fa17c27aaa3dea474865207e7660fcb0a4024b8b4f08c7e98  work/i3913-step2-a/prior/ledger.o
+dca95ca3bed3cb56351555304c8d80752a828104103ed5efbe876e3af762f847  work/i3913-step2-a/a/ledger.o
+dca95ca3bed3cb56351555304c8d80752a828104103ed5efbe876e3af762f847  work/i3913-step2-a/b/ledger.o
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 12s
+$ cmp work/i3913-step2-a/a/ledger.o work/i3913-step2-a/b/ledger.o
+$ cmp work/i3913-step2-a/a/libreport_115.rlib work/i3913-step2-a/b/libreport_115.rlib
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-007-node115-i3913-step2-a/verify.py
+RE-007-node115-i3913-step2-a issue #3913 x86_64 3.14.10 5.0.7 0.33
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reproduced registered extent mismatch 1264 / 1320
+compiled 1321 instructions 294 references 42
+subtraction reports: first argument 1 -> 0, credit calls GOTPCREL -> PLT32
+raw equal False placed equal False
+placed FDE differences [12, 52]
+entry to total check 21 blocks. differing byte offsets ['0x119', '0x18a', '0x2c9', '0x2d9', '0x2e6']
+outside loop: 173 entry and 28 trailing instructions, 12 changed PC-relative fields verified
+detected swapped Location bindings despite unchanged destination counts
+rejected wrong bindings 42 misrouted carry and two extent changes
+native indexed ledger and two static traces: 1047 vectors, 3622 reports
+outer calls and row reads {'rows_read': 1748, 'recipient': 785, 'diagnostic': 2083, 'fallback': 988, 'row': 1088, 'zero_row': 316, 'zero_fallback': 192}
+branch changes rejected 6
+visited distributor instructions [292, 293] missing [['0x3c1b230'], ['0x3c1b217']]
+records.json 0e474878c651d22e57caa9d53e21088271c585b250244cf26196702a2f39ae84
+$ cmp work/i3913-step2-a/records.json research/work-items/RE-007-node115-i3913-step2-a/records.json
+$ rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-007-node115-i3913-step2-a/{distribution,report}.rs
+PASS

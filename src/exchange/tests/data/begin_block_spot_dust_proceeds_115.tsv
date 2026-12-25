@@ -1,0 +1,46 @@
+# a tag with * has an empty token list
+tag	arg	total	users_before	records_before	order	users_after	records_after	paid	alerts	status
+pair	ring:O/1,D/3	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/755/2/0,2/7/0/0;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+pair-remainder	ring:O/1,D/3	1002	E:deque:0/1002/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/752/0/0;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+one-user	ring:D/9	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record	E:deque:0/0/0/0;D:deque:0/1005/2/0,2/7/0/0	D{0}	D	-	0x1a2
+equal-amounts	ring:O/7,D/7,P/7	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/338/2/0,2/7/0/0;O:deque:0/334/0/0;P:deque:0/333/0/0	O{0};D{0};P{0}	O,D,P	-	0x1a2
+equal-below-larger	ring:O/7,D/7,P/8	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/323/2/0,2/7/0/0;P:deque:0/364/0/0;O:deque:0/318/0/0	O{0};D{0};P{0}	O,D,P	-	0x1a2
+small-share-0	ring:O/100000,D/1	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/5/2/0,2/7/0/0;O:deque:0/1000/0/0	O{0};D{0}	O,D	-	0x1a2
+zero-amount	ring:O/4,D/0	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/5/2/0,2/7/0/0;O:deque:0/1000/0/0	O{0};D{0}	O,D	-	0x1a2
+total-0	ring:O/1,D/3	0	E:deque:0/0/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/0/0/0;O:deque:0/0/0/0	O{0};D{0}	O,D	-	0x1a2
+total-0-no-system	ring:O/1,D/3	0	D:deque:0/5/0/0	-	split,hold,record,hold,record	D:deque:0/5/0/0;E:deque:0/0/0/0;O:deque:0/0/0/0	O{0};D{0}	O,D	-	0x1a2
+total-0-no-tokens*	ring:O/1,D/3	0	E:deque:0/0/0/0	-	split,hold	E:deque:0/0/0/0	-	-	-	0x1a2
+total-1	ring:O/1,D/3	1	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/999/0/0;D:deque:0/6/2/0,2/7/0/0;O:deque:0/0/0/0	O{0};D{0}	O,D	-	0x1a2
+empty	ring:	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	-	-	0x109:total balance of token is zero
+empty-leaf	leaf:	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	-	-	0x109:total balance of token is zero
+amounts-0	ring:O/0,D/0	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	-	-	0x109:total balance of token is zero
+amounts-wrap	ring:O/1,D/18446744073709551615	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	-	-	0x109:total balance of token is zero
+amounts-max	ring:O/1,D/18446744073709551614	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/1005/2/0,2/7/0/0;O:deque:0/0/0/0	O{0};D{0}	O,D	-	0x1a2
+short-second	ring:O/1,D/3	1000	E:deque:0/800/0/0	-	split,hold,record,hold	E:deque:0/50/0/0;D:deque:0/750/0/0	D{0}	D	-	0x1a2
+short-first	ring:O/1,D/3	1000	E:deque:0/700/0/0	-	split,hold	E:deque:0/700/0/0	-	-	-	0x1a2
+held-second	ring:O/1,D/3	1000	E:deque:0/1000/100/0	-	split,hold,record,hold	E:deque:0/250/100/0;D:deque:0/750/0/0	D{0}	D	-	0x1a2
+held-kept	ring:O/1,D/3	1000	E:deque:0/1100/100/0	-	split,hold,record,hold,record	E:deque:0/100/100/0;D:deque:0/750/0/0;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+hold-wraps	ring:O/1,D/3	1000	E:deque:0/18446744073709551615/18446744073709551605/0	-	split,hold	E:deque:0/18446744073709551615/18446744073709551605/0	-	-	-	0x1a2
+no-system-row	ring:O/1,D/3	1000	D:deque:0/5/0/0	-	split,hold	D:deque:0/5/0/0	-	-	-	0x1a2
+no-system-token	ring:O/1,D/3	1000	E:deque:2/5/0/0	-	split,hold	E:deque:0/0/0/0,2/5/0/0	-	-	-	0x1a2
+no-tokens*	ring:O/1,D/3	1000	E:deque:0/1000/0/0	-	split,hold	E:deque:0/1000/0/0	-	-	-	0x1a2
+credit-saturates	ring:O/1,D/3	1000	E:deque:0/1000/0/0;D:deque:0/18446744073709551605/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/18446744073709551615/0/0;O:deque:0/250/0/0	O{0};D{0}	O,D	0x6487460	0x1a2
+credit-exact-max	ring:O/1,D/3	1000	E:deque:0/1000/0/0;D:deque:0/18446744073709550865/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/18446744073709551615/0/0;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+credit-ntl-kept	ring:O/1,D/3	1000	E:deque:0/1000/0/0;D:deque:0/1/9/77	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/751/9/77;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+credit-btree	ring:O/1,D/3	1000	E:deque:0/1000/0/0;D:btree0:0/10/0/1,1/10/0/1,2/10/0/1,3/10/0/1,4/10/0/1	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/760/0/1,1/10/0/1,2/10/0/1,3/10/0/1,4/10/0/1;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+system-in-group	ring:D/3,E/1	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/250/0/0;D:deque:0/755/2/0,2/7/0/0	D{0};E{0}	D,E	-	0x1a2
+system-first	ring:D/1,E/3	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/750/0/0;D:deque:0/255/2/0,2/7/0/0	D{0};E{0}	D,E	-	0x1a2
+records	ring:O/1,D/3	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	O{3};D{0,2};E{}	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/755/2/0,2/7/0/0;O:deque:0/250/0/0	O{0,3};D{0,2};E{}	O,D	-	0x1a2
+large-amounts	ring:O/9223372036854788153,D/2305843009213694029,P/4611686018427388903	1152921504606846977	E:deque:0/2305843009213693952/0/0	-	split,hold,record,hold,record,hold,record	E:deque:0/1152921504606846975/0/0;O:deque:0/658812288346770049/0/0;P:deque:0/329406144173384640/0/0;D:deque:0/164703072086692288/0/0	O{0};D{0};P{0}	O,D,P	-	0x1a2
+near-half	ring:O/9007199254740993,D/9007199254740993,P/1	1152921504606846975	E:deque:0/2305843009213693952/0/0	-	split,hold,record,hold,record,hold,record	E:deque:0/1152921504606846977/0/0;O:deque:0/576460752303423552/0/0;D:deque:0/576460752303423360/0/0;P:deque:0/63/0/0	O{0};D{0};P{0}	O,D,P	-	0x1a2
+above-by-1	ring:O/1,D/3	1152921504606846975	E:deque:0/2305843009213693952/0/0	-	split,hold,record,hold,record	E:deque:0/1152921504606846977/0/0;D:deque:0/864691128455135231/0/0;O:deque:0/288230376151711744/0/0	O{0};D{0}	O,D	-	0x1a2
+above-by-1-one	ring:D/9	1152921504606846975	E:deque:0/2305843009213693952/0/0	-	split,hold,record	E:deque:0/1152921504606846977/0/0;D:deque:0/1152921504606846975/0/0	D{0}	D	-	0x1a2
+total-max	ring:O/1,D/3	18446744073709551615	E:deque:0/18446744073709551615/0/0	-	split	E:deque:0/18446744073709551615/0/0	-	-	-	0x109
+total-max-one	ring:D/5	18446744073709551615	E:deque:0/18446744073709551615/0/0	-	split,hold,record	E:deque:0/0/0/0;D:deque:0/18446744073709551615/0/0	D{0}	D	-	0x1a2
+total-2-63	ring:O/2,D/5	9223372036854776833	E:deque:0/18446744073709551615/0/0	-	split,hold,record,hold,record	E:deque:0/9223372036854774782/0/0;D:deque:0/6588122883467697665/0/0;O:deque:0/2635249153387079168/0/0	O{0};D{0}	O,D	-	0x1a2
+thirds	ring:O/1,D/1,P/1	4611686018427387903	E:deque:0/18446744073709551615/0/0	-	split,hold,record,hold,record,hold,record	E:deque:0/13835058055282163712/0/0;O:deque:0/1537228672809129471/0/0;D:deque:0/1537228672809129216/0/0;P:deque:0/1537228672809129216/0/0	O{0};D{0};P{0}	O,D,P	-	0x1a2
+sevenths	ring:R/1,S/1,O/1,Q/1,U/1,P/1,T/1	2305843009213693951	E:deque:0/18446744073709551615/0/0	-	split,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record	E:deque:0/16140901064495857664/0/0;R:deque:0/329406144173384959/0/0;S:deque:0/329406144173384832/0/0;O:deque:0/329406144173384832/0/0;Q:deque:0/329406144173384832/0/0;U:deque:0/329406144173384832/0/0;P:deque:0/329406144173384832/0/0;T:deque:0/329406144173384832/0/0	R{0};S{0};O{0};Q{0};U{0};P{0};T{0}	R,S,O,Q,U,P,T	-	0x1a2
+wrapped	ring:O/2,D/1,P/5	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/130/2/0,2/7/0/0;P:deque:0/625/0/0;O:deque:0/250/0/0	O{0};D{0};P{0}	O,D,P	-	0x1a2
+leaf	leaf:O/1,D/3	1000	E:deque:0/1000/0/0;D:deque:0/5/2/0,2/7/0/0	-	split,hold,record,hold,record	E:deque:0/0/0/0;D:deque:0/755/2/0,2/7/0/0;O:deque:0/250/0/0	O{0};D{0}	O,D	-	0x1a2
+nine	ring:R/19,S/26,O/10,Q/14,D/74,V/59,U/46,P/11,T/35	12345	E:deque:0/20000/0/0	-	split,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record	E:deque:0/7655/0/0;D:deque:0/3113/0/0;V:deque:0/2477/0/0;U:deque:0/1931/0/0;T:deque:0/1469/0/0;S:deque:0/1091/0/0;R:deque:0/797/0/0;Q:deque:0/587/0/0;P:deque:0/461/0/0;O:deque:0/419/0/0	R{0};S{0};O{0};Q{0};D{0};V{0};U{0};P{0};T{0}	R,S,O,Q,D,V,U,P,T	-	0x1a2
+nine-tree	tree:R/19,S/26,O/10,Q/14,D/74,V/59,U/46,P/11,T/35	12345	E:deque:0/20000/0/0	-	split,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record,hold,record	E:deque:0/7655/0/0;D:deque:0/3113/0/0;V:deque:0/2477/0/0;U:deque:0/1931/0/0;T:deque:0/1469/0/0;S:deque:0/1091/0/0;R:deque:0/797/0/0;Q:deque:0/587/0/0;P:deque:0/461/0/0;O:deque:0/419/0/0	R{0};S{0};O{0};Q{0};D{0};V{0};U{0};P{0};T{0}	R,S,O,Q,D,V,U,P,T	-	0x1a2

@@ -280,6 +280,10 @@ def section_named(sec, name):
 
 
 def file_offset(sec, va, size, executable=False):
+    # A float va returned a float offset and a bool va or size was
+    # read as 0 or 1.
+    if type(va) is not int or type(size) is not int:
+        raise TypeError('file_offset requires exact int va and size')
     if size <= 0 or va < 0:
         raise ValueError('invalid file mapping request')
     found = [s for s in sec if s['type'] != 8 and

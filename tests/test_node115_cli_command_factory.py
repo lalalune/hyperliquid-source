@@ -141,3 +141,28 @@ class RequireExactTests(unittest.TestCase):
         factory.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             factory.require(False, 'checked fact')
+
+
+class LsdaUlebQwordTests(unittest.TestCase):
+    def table(self, action):
+        def uleb(value):
+            out = bytearray()
+            while True:
+                part = value & 127
+                value >>= 7
+                if value:
+                    out.append(part | 128)
+                else:
+                    out.append(part)
+                    return bytes(out)
+        site = uleb(0) + uleb(0) + uleb(0) + uleb(action)
+        blob = b'\xff\xff\x01' + uleb(len(site)) + site
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': len(blob)}]
+        function = {'lsda': '0x1000', 'start': '0x2000', 'end': '0x2100'}
+        return factory.lsda_table(blob, secs, function)
+
+    def test_lsda_uleb_must_fit_qword(self):
+        table = self.table(2**64 - 1)
+        self.assertEqual(table['sites'][0]['action'], 2**64 - 1)
+        with self.assertRaisesRegex(ValueError, 'LSDA ULEB overflow'):
+            self.table(2**64)

@@ -70,6 +70,15 @@ NODE_SIZE = 0x60
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d5e860 tests tree heads at 0x5d5e916/0x5d5e97f, next at 0x5d5e969,
+    and passes child (+0x18) to 0x5d4cfd0 (test %rdi,%rdi; je)."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -81,13 +90,13 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
+            raise ValueError("bad string kind")
         if self.kind != "heap":
             return None
         return (_qword(self.capacity, "string capacity") + 1) & MASK64
@@ -106,7 +115,7 @@ class Node:
 
 def _check_string(field, seen_heap):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     if field.delete_size() is not None:
         # A heap field is one allocation: the same field object at
         # two offsets (or as a node's strings A and B) would emit
@@ -117,19 +126,30 @@ def _check_string(field, seen_heap):
 
 
 def _check_list(head, seen, seen_heap):
-    node = head
-    while node is not None:
-        if type(node) is not Node:
-            raise ValueError("dangling node reference")
-        if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
-        if type(node.label) is not str:
-            raise ValueError("node label must be a string")
-        seen.add(id(node))
-        _check_list(node.child, seen, seen_heap)
+    # Iterative frame walk, recursive order preserved exactly
+    # (node, child list, string B, string A, successor): one
+    # Python frame per child level meant a deep child chain
+    # died with RecursionError instead of being validated.
+    stack = [(head, False)]
+    while stack:
+        node, expanded = stack.pop()
+        node = _null_to_none(node)
+        if node is None:
+            continue
+        if not expanded:
+            if type(node) is not Node:
+                raise ValueError("dangling node reference")
+            if id(node) in seen:
+                raise ValueError("cyclic tree at node")
+            if type(node.label) is not str:
+                raise ValueError("node label must be a string")
+            seen.add(id(node))
+            stack.append((node, True))
+            stack.append((node.child, False))
+            continue
         _check_string(node.str_b, seen_heap)
         _check_string(node.str_a, seen_heap)
-        node = node.next
+        stack.append((node.next, False))
 
 
 def _check_element(element, seen, seen_elements, seen_heap):
@@ -162,14 +182,25 @@ def _check_element(element, seen, seen_elements, seen_heap):
 
 
 def _destroy_list(head, deletes, seen):
-    node = head
-    while node is not None:
-        if type(node) is not Node:
-            raise ValueError("dangling node reference")
-        if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
-        seen.add(id(node))
-        _destroy_list(node.child, deletes, seen)
+    # Iterative frame walk, recursive order preserved exactly
+    # (child list, string B, string A, node, successor): a
+    # deep child chain hit RecursionError part-way through,
+    # leaving the rest of the tree undestroyed.
+    stack = [(head, False)]
+    while stack:
+        node, expanded = stack.pop()
+        node = _null_to_none(node)
+        if node is None:
+            continue
+        if not expanded:
+            if type(node) is not Node:
+                raise ValueError("dangling node reference")
+            if id(node) in seen:
+                raise ValueError("cyclic tree at node")
+            seen.add(id(node))
+            stack.append((node, True))
+            stack.append((node.child, False))
+            continue
         size = node.str_b.delete_size()
         if size is not None:
             deletes.append(("delete-string-B", node.label, size))
@@ -177,7 +208,7 @@ def _destroy_list(head, deletes, seen):
         if size is not None:
             deletes.append(("delete-string-A", node.label, size))
         deletes.append(("delete-node", node.label, NODE_SIZE))
-        node = node.next
+        stack.append((node.next, False))
 
 
 def _destroy_element(element, deletes, seen):

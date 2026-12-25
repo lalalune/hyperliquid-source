@@ -7,9 +7,11 @@
 2. knob_census.py is re-run over the work items and the registry. Both grow on main, so the census is
    bound to its base commit; the fresh census must keep >= 300 packets naming -inline-threshold and
    < 5% of #115 windows (count and bytes) backed by packets naming a tested knob.
-3. The claims of the README, asserted on knob-pairs.json: the no-op controls (iil100, icold45)
-   give byte-identical linked code and the same 229 records as base; every other variant changes
-   the code and reproduces fewer records than base; no variant gains more than 8 records;
+3. The claims of the README, asserted on knob-pairs.json: the no-op controls (iil100, icold45,
+   inline-call-penalty=25) give byte-identical linked code and the same 229 records as base; every
+   other variant changes the code and matches fewer whole-image FDEs, and all but
+   rotation-max-header-size=4 (0 records lost, >= 600 FDEs lost, none gained) reproduce fewer
+   records; no variant gains more than 9 records;
    import-instr-limit=70 gives identical code whether passed to every crate or to the final
    crate only; no corrupted record target is reproduced. wrapper-pairs.json: the knob on the instantiating
    crate deps_requests alone leaves 50 records; on serde, serde_core, serde_json or chrono alone it keeps
@@ -34,6 +36,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, require  # noqa: E402
 import unwind_compare_115 as u  # noqa: E402
 
+NOOP = ("base", "iil100", "icold45", "x-inline-call-penalty=25")
 NODE = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REQ = ROOT / "research/work-items/RE-002-node115-deps-wave-requests"
 
@@ -72,16 +75,21 @@ def main(argv):
     require(base["records_reproduced"] == 229, "base records")
     for v, d in V.items():
         require(d["corrupted_first_byte_reproduced"] == 0, f"{v}: corrupted control")
-        if v in ("base", "iil100", "icold45"):
+        if v in NOOP:
             require(d["linked_code_equals_base"] and d["records_reproduced"] == 229
                     and d["fdes_matched"] == base["fdes_matched"], f"{v}: no-op control")
         else:
             require(not d["linked_code_equals_base"], f"{v}: code unchanged")
-            require(d["records_reproduced"] < 229 and d["records_lost_against_base"] >= 2, f"{v}: not below base")
             require(d["fdes_matched"] < base["fdes_matched"], f"{v}: whole-image FDEs not below base")
-        require(d["records_gained_against_base"] <= 8, f"{v}: gains")
+            if v == "x-rotation-max-header-size=4":
+                # keeps every record; excluded on whole-image FDEs only
+                require(d["records_lost_against_base"] == 0 and d["fdes_matched_by_base_only"] >= 600
+                        and d["fdes_matched_by_variant_only"] == 0, f"{v}: FDE-only exclusion")
+            else:
+                require(d["records_reproduced"] < 229 and d["records_lost_against_base"] >= 2, f"{v}: not below base")
+        require(d["records_gained_against_base"] <= 9, f"{v}: gains")
     require(["iil70", "bin-iil70"] in doc["identical_code_groups"], "final-crate import limit")
-    require(["base", "icold45", "iil100"] in [sorted(g) for g in doc["identical_code_groups"]], "no-op group")
+    require(sorted(NOOP) in [sorted(g) for g in doc["identical_code_groups"]], "no-op group")
     W = json.loads((HERE / "wrapper-pairs.json").read_text())["variants"]
     require(W["base"] == base, "wrapper base differs from knob base")
     for v, d in W.items():

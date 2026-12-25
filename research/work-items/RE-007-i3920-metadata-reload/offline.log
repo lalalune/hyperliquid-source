@@ -1,0 +1,172 @@
+RE-007-i3920-metadata-reload
+Source reference ef3b0818fe1b3f963df9f7fe05246c92dde32796 with the reload module, declaration and integration tests
+Static verification on Darwin arm64, Python 3.12.14, capstone 5.0.7
+python3 -B research/work-items/RE-007-i3920-metadata-reload/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reader oracle b68fc70d59678870c952b83f56f912f53e94b16ad5ef34b884cf3e439080f537
+fde 30
+insn 190
+table 1
+literal 10
+rela 4
+anchors.tsv 5c80065d1055dbed0cf689c37892984bded17b9dd62eba2c26599bdeaf6b10ff OK
+Linux x86_64 offline, CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0 RUST_TEST_THREADS=1
+55afb24e623108d1f55e2f781cca3350978a2f6a5063b45602465b37242ead1a  src/node115-date-time-display/src/lib.rs
+a1e496e5e31bcff5f3a8090c7ba8792650bec4f1024e24773073e6d6877870dc  src/node115-hip3-disabled-record/lib.rs
+e47823e3cfbe4a98bcf826efbaa6185e9d646b48be3f8d860aa3d6242cd30c43  src/node115-hip3-disabled-record/metadata.rs
+cad8f7eef1840c0c13f24d79b0a8b301b3daa8963c877f2389a54a25a6540387  src/node115-hip3-disabled-record/native.rs
+1db2f57cbd8675af35b50a7879a6f3cb387600b38ce48b778fc85eb307ee49c6  src/node115-hip3-disabled-state-codec/src/lib.rs
+RE-007-i3920-metadata-reload
+Linux x86-64 hl-node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+877da74f44bbe6d337752667dd8041ba6e45b6d704d0cd0bacc87dffbee3e408  src/dex-registry/Cargo.toml
+fe758caffc782378ca62f3725e995f98081360a55899b9bd7761cc9920d477ea  src/dex-registry/Cargo.lock
+34f5ade7e1474c763047d04840d26c27d20ef37baff3de0a0bcee9fab2f6a9ca  src/dex-registry/src/lib.rs
+ca4e78fdf21751762ca062bbb8d72a87045edec50cbf502d3060246f9a7d40e5  src/dex-registry/src/metadata_reader.rs
+006da52e9a38b4bfe3c041bc95780b0523c1f7efe288f281ba0a85428334845a  src/dex-registry/src/schema.rs
+f664925b193fccae16ea11f2fac70df948cf2d75cb8b1715bdb9b44dce4bcdc4  src/dex-registry/src/schema_reader.rs
+8636d83493b071501f989d9aec4d6acd1e8ace6550a390a770e3d799550e8fcc  src/dex-registry/src/reload.rs
+bb2c55b3c1a1a4431ff55d4ee4ef62fadbaf8bfccf5cffac197e7c4928183009  src/dex-registry/tests/reload.rs
+b68fc70d59678870c952b83f56f912f53e94b16ad5ef34b884cf3e439080f537  research/work-items/RE-007-i3920-dex-metadata-reader/oracle.tsv
+0dea7d3d5b3e095c521eff9392fd674217a061b8c606319058881b8618b1d3d5  research/work-items/RE-007-i3920-hip3-schema-reader/oracle.tsv
+cargo +1.95.0 test --offline --locked -j1 --manifest-path src/dex-registry/Cargo.toml --lib --test dex_metadata_reader_emulated --test hip3_schema_reader_emulated --test reload
+   Compiling node115-date-time-display v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-date-time-display)
+   Compiling node115-hip3-disabled-record v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-hip3-disabled-record)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-hip3-disabled-state-codec)
+   Compiling dex-registry v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/dex-registry)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.00s
+     Running unittests src/lib.rs (../new-target/debug/deps/dex_registry-5e9a5ee68cc3600c)
+
+running 21 tests
+test metadata_reader::tests::exhaustive_256_marker_sweep_never_returns_unmodeled_at_any_grammar_position ... ok
+test metadata_reader::tests::f32_rejected_identically_to_node115_cvtss2sd_stubs_across_visitors ... ok
+test metadata_reader::tests::f64_accepts_all_integer_widths_and_f32_with_node115_sign_preservation ... ok
+test metadata_reader::tests::newly_modeled_boundaries_and_round_trips_match_node115 ... ok
+test metadata_reader::tests::parse_stamp_enforces_chrono_naive_date_year_bounds ... ok
+test permissions::tests::empty_table_and_empty_set_deny ... ok
+test permissions::tests::split_ring_and_tree_match_explicit_grants ... ok
+test reload::messagepack_length_limit_is_inclusive ... ok
+test scan::annotation_tests::annotation_namespace_and_local_bounds ... ok
+test scan::annotation_tests::keep_the_last_row_of_each_run_including_empty_labels ... ok
+test scan::tests::short_circuit_in_pair_order_then_fallbacks ... ok
+test schema_reader::tests::exhaustive_256_marker_sweep_never_returns_unmodeled_in_schema_reader ... ok
+test schema_reader::tests::skip_deeply_nested_ignored_field_does_not_overflow_stack ... ok
+test schema_reader::tests::skip_map32_high_bit_length_returns_eof_instead_of_overflowing ... ok
+test sweep::tests::only_selector_two_runs_and_observes_clear_even_on_repeat ... ok
+test sweep::tests::unsigned_guard_preserves_both_controls_on_error ... ok
+test transfer::tests::aligned_checks_both_then_address_even_for_same_house ... ok
+test transfer::tests::amount_boundaries ... ok
+test transfer::tests::caller_arithmetic_across_binary_and_decimal_boundaries ... ok
+test transfer::tests::present_index_requires_storage - should panic ... ok
+test transfer::tests::remainder_selects_one_house_and_preserves_error_precedence ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/dex_metadata_reader_emulated.rs (../new-target/debug/deps/dex_metadata_reader_emulated-df87f711dccbcd6f)
+
+running 5 tests
+test altered_models_are_rejected ... ok
+test array_layout_does_not_round_trip ... ok
+test every_oracle_row_replays ... ok
+test oracle_covers_each_rule ... ok
+test writer_rows_are_the_crate_encoder_output ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.83s
+
+     Running tests/hip3_schema_reader_emulated.rs (../new-target/debug/deps/hip3_schema_reader_emulated-dc13a03df5fafa86)
+
+running 3 tests
+test altered_models_are_rejected ... ok
+test every_oracle_row_replays ... ok
+test oracle_covers_each_rule ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/reload.rs (../new-target/debug/deps/reload-6ed29a50dce72636)
+
+running 6 tests
+test invalid_hand_built_rows_cannot_be_persisted_as_another_record ... ok
+test main_keeps_signed_recent_oi_and_full_width_caps ... ok
+test ordered_pairs_and_extreme_times_preserve_all_bits ... ok
+test registry_retains_neighbor_and_approval_state_across_disable_and_reload ... ok
+test replay_every_reader_input_and_round_trip_each_accepted_prefix ... ok
+test schema_invalid_utf8_in_an_address_is_an_error_but_unknown_keys_are_skipped ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+cargo +1.95.0 test --offline --locked -j1 --manifest-path src/dex-registry/Cargo.toml --test reload --release
+   Compiling node115-date-time-display v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-date-time-display)
+   Compiling node115-hip3-disabled-record v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-hip3-disabled-record)
+   Compiling node115-hip3-disabled-state-codec v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-hip3-disabled-state-codec)
+   Compiling dex-registry v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/dex-registry)
+    Finished `release` profile [optimized] target(s) in 5.07s
+     Running tests/reload.rs (../new-target/release/deps/reload-751773404529b7fa)
+
+running 6 tests
+test invalid_hand_built_rows_cannot_be_persisted_as_another_record ... ok
+test main_keeps_signed_recent_oi_and_full_width_caps ... ok
+test ordered_pairs_and_extreme_times_preserve_all_bits ... ok
+test registry_retains_neighbor_and_approval_state_across_disable_and_reload ... ok
+test replay_every_reader_input_and_round_trip_each_accepted_prefix ... ok
+test schema_invalid_utf8_in_an_address_is_an_error_but_unknown_keys_are_skipped ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+rustfmt +1.95.0 --edition 2021 --check src/dex-registry/{src,tests}/reload.rs
+cargo +1.95.0 clippy --offline --locked -j1 --manifest-path src/dex-registry/Cargo.toml --test reload --no-deps
+    Checking node115-date-time-display v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-date-time-display)
+    Checking node115-hip3-disabled-record v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-hip3-disabled-record)
+    Checking node115-hip3-disabled-state-codec v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/node115-hip3-disabled-state-codec)
+    Checking dex-registry v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/dex-registry)
+warning: this loop could be written as a `while let` loop
+  --> src/scan.rs:19:9
+   |
+19 | /         loop {
+20 | |             let Some((perp, house)) = rows.next() else {
+21 | |                 break;
+22 | |             };
+...  |
+29 | |         }
+   | |_________^ help: try: `while let Some((perp, house)) = rows.next() { .. }`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#while_let_loop
+   = note: `#[warn(clippy::while_let_loop)]` on by default
+
+warning: manual implementation of `.is_multiple_of()`
+  --> src/transfer.rs:28:19
+   |
+28 |     let aligned = amount % 100 == 0;
+   |                   ^^^^^^^^^^^^^^^^^ help: replace with: `amount.is_multiple_of(100)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#manual_is_multiple_of
+   = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: `dex-registry` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p dex-registry -- --no-deps` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.24s
+RUSTDOCFLAGS='-D rustdoc::broken_intra_doc_links' cargo +1.95.0 doc --offline --locked -j1 --manifest-path src/dex-registry/Cargo.toml --no-deps
+ Documenting dex-registry v0.1.0 (/tmp/dex01a2a1dd/lifecycle/repo/src/dex-registry)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.13s
+   Generated /tmp/dex01a2a1dd/lifecycle/repo/../new-target/doc/dex_registry/index.html
+python3 -B research/work-items/RE-007-i3920-metadata-reload/controls.py
+Python 3.12.3
+case	exit	passed	failed	failing_tests
+unmodified	0	6	0	-
+trailing input ignored	101	5	1	replay_every_reader_input_and_round_trip_each_accepted_prefix
+backstop order reversed	101	3	3	ordered_pairs_and_extreme_times_preserve_all_bits,registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+empty star discarded	101	4	2	registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+little endian fs	101	3	3	ordered_pairs_and_extreme_times_preserve_all_bits,registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+NaN payload discarded	101	5	1	ordered_pairs_and_extreme_times_preserve_all_bits
+zero sign discarded	101	5	1	ordered_pairs_and_extreme_times_preserve_all_bits
+blocked read as disabled	101	4	2	registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+fee time discarded	101	2	4	invalid_hand_built_rows_cannot_be_persisted_as_another_record,ordered_pairs_and_extreme_times_preserve_all_bits,registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+deploy time replaced	101	2	4	invalid_hand_built_rows_cannot_be_persisted_as_another_record,ordered_pairs_and_extreme_times_preserve_all_bits,registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+disabled tag reset	101	2	4	invalid_hand_built_rows_cannot_be_persisted_as_another_record,ordered_pairs_and_extreme_times_preserve_all_bits,registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+m inferred from disabled tag	101	3	3	ordered_pairs_and_extreme_times_preserve_all_bits,registry_retains_neighbor_and_approval_state_across_disable_and_reload,replay_every_reader_input_and_round_trip_each_accepted_prefix
+restored	0	6	0	-

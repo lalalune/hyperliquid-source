@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-009-i3923-foundation-l1map-pair24-json-115/verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2d56d70
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2d56d80
+control rejected: dropped relocation: bytes or extent differ at 0x2d56d70
+control rejected: wrong callee: destination at 0x2d56e39
+control rejected: duplicate window: duplicate window
+foundation: 1 windows, 210 bytes, 206 raw-equal, 0 differences outside relocation fields
+calls: 1, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x2544940/1867

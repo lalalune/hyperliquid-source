@@ -708,7 +708,7 @@ class Machine:
             self.group(("r", RAX), 8, key >> 3, imm, here)
             return
         if key in (0x05, 0x0d, 0x25, 0x2d, 0x35):
-            imm = self.trunc(const(self.immediate(insn, 4)), bits)
+            imm = self.trunc(const(self.immediate(insn, 2 if bits == 16 else 4)), bits)
             self.group(("r", RAX), bits, key >> 3, imm, here)
             return
         if key < 0x40 and key & 7 < 4:
@@ -723,7 +723,7 @@ class Machine:
             self.group(first, width, key >> 3, self.read(second, width), here)
             return
         if key == 0x3d:
-            imm = self.trunc(const(self.immediate(insn, 4)), bits)
+            imm = self.trunc(const(self.immediate(insn, 2 if bits == 16 else 4)), bits)
             self.group(("r", RAX), bits, 7, imm, here)
             return
         if key in (0x84, 0x85):
@@ -742,7 +742,7 @@ class Machine:
             return
         if key in (0x69, 0x6b):
             operand = self.operand(insn)
-            imm = const(self.immediate(insn, 4 if key == 0x69 else 1))
+            imm = const(self.immediate(insn, (2 if bits == 16 else 4) if key == 0x69 else 1))
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, self.multiply(self.read(operand, bits), imm, bits))
             self.flags = None
             return
@@ -796,7 +796,7 @@ class Machine:
             return
         if kind == 0:
             width = 8 if key == 0xf6 else bits
-            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 4)
+            imm = self.image.data[insn.off + insn.size - 1] if key == 0xf6 else self.immediate(insn, 2 if bits == 16 else 4)
             self.test(self.read(operand, width), const(imm), width)
             return
         fail(f"unary form {kind} at {here:#x}")
@@ -963,6 +963,8 @@ def _require_fields(obj, *names):
 
 def spec(case, flaw=None):
     """The reconstructed gate. Returns the outcome tuple the evaluator must match."""
+    if flaw is not None and not (type(flaw) is str and flaw in FLAWS):
+        raise ValueError('spec requires a known flaw name or None')
     _require_fields(case, *Case.__slots__)
     if not case.enabled:
         return ("tag", TAG_NOT_ENABLED)
@@ -1630,13 +1632,31 @@ TABLE = {
 }
 
 
+def _exact_cell(cell):
+    if type(cell) is str:
+        cell.encode("utf-8")
+    elif type(cell) in (list, tuple):
+        for item in cell:
+            _exact_cell(item)
+    elif type(cell) not in (int, float, bool, type(None)):
+        raise ValueError('tsv requires exact row cells')
+
+
 def tsv(header, rows):
-    if type(header) is not list or type(rows) is not list:
+    if type(header) is not list or type(rows) is not list or any(type(row) is not list for row in rows):
+        raise ValueError('tsv requires exact list header/rows')
+    try:
+        for row in [header] + rows:
+            for cell in row:
+                _exact_cell(cell)
+    except UnicodeEncodeError:
         raise ValueError('tsv requires exact list header/rows')
     return "\n".join("\t".join(str(cell) for cell in row) for row in [header] + rows) + "\n"
 
 
 def analyse(data):
+    if type(data) not in (bytes, bytearray):
+        raise ToolError("analyse requires exact bytes data")
     image = Image(bytearray(data))
     result = {"image": image}
     result["extents"] = {hex(g): [hex(x) for x in image.fde_of(g)] for g in GATES}
@@ -1692,6 +1712,8 @@ def summarise(result):
 
 
 def generate(data):
+    if type(data) not in (bytes, bytearray):
+        raise ToolError("generate requires exact bytes data")
     result = analyse(data)
     summary = summarise(result)
     verify = result["verify"]
@@ -1731,6 +1753,8 @@ def generate(data):
 
 
 def check_target(data):
+    if type(data) not in (bytes, bytearray):
+        raise ToolError("check_target requires exact bytes data")
     digest = hashlib.sha256(data).hexdigest()
     if digest != SHA256:
         fail(f"target hash {digest} is not {SHA256}")
@@ -1742,11 +1766,19 @@ def start_frame(machine):
     machine.poke(sp, 8, RETURN_MARK)
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ToolError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ToolError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
     parser.add_argument("--binary", default=str(TARGET))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     data = pathlib.Path(args.binary).read_bytes()
     check_target(data)
     files = generate(data)

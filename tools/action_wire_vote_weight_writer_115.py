@@ -54,6 +54,8 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int value')
     return x & MASK
 
 
@@ -467,15 +469,27 @@ class Machine:
             elif op in ('shl', 'shr', 'rol'):
                 a, n = self.get(ins.rm, size), ins.imm & (63 if size == 8 else 31)
                 bits = 8 * size
-                if op == 'shl':
-                    r = (a << n) & m
-                elif op == 'shr':
-                    r = a >> n
+                if op == 'rol':
+                    rot = n % bits
+                    r = ((a << rot) | (a >> (bits - rot))) & m if rot else a
+                    if n:
+                        # CF is the last bit rotated; OF is defined for
+                        # count 1. SF/ZF are not affected by rotates.
+                        self.cf = bool(r & 1)
+                        if n == 1:
+                            self.of = bool((r >> (bits - 1)) & 1) != self.cf
+                elif n:
+                    if op == 'shl':
+                        r = (a << n) & m
+                        cf = bool((a >> (bits - n)) & 1) if n <= bits else False
+                        of = bool((r >> (bits - 1)) & 1) != cf if n == 1 else False
+                    else:
+                        r = a >> n
+                        cf = bool((a >> (n - 1)) & 1) if n <= bits else False
+                        of = bool((a >> (bits - 1)) & 1) if n == 1 else False
+                    self.setflags(r, size, cf, of)
                 else:
-                    n %= bits
-                    r = ((a << n) | (a >> (bits - n))) & m
-                if n:
-                    self.setflags(r, size)
+                    r = a
                 self.put(ins.rm, r, size)
             elif op == 'bswap':
                 self.put(('reg', ins.reg), int.from_bytes((self.regs[ins.reg] & m).to_bytes(size, 'little'), 'big'), size)
@@ -807,11 +821,28 @@ def recon_writer(value, cap, length, fail=False, plan=uint_plan, **kw):
     return finish_obs(v, head)
 
 
+
+def _pinned(name, expected):
+    # KEY_CHOICE/KEY_WEIGHT are the record's map keys,
+    # BORROWED/OK_WORD the result-head words and
+    # OUT_BYTES the observed result width: rebound, the
+    # reconstruction spelled another wire record or
+    # result head; deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def recon_record(flag, tag, weight, cap, length, fail=False, status=None, names=NAMES,
                  header=lambda f: (((f ^ 1) << 4) | 0x82) & 0xff, choice_key=lambda f: f != 0,
                  weight_key=lambda f: f == 1, strict_tag=False, plan=uint_plan, **kw):
     """The flag is a whole byte: 0 gives a fixarray header, 1 a fixmap with both keys, any other value a header
     byte of (flag ^ 1) << 4 | 0x82 with the choice key but no weight key."""
+    _pinned('KEY_CHOICE', b'choice')
+    _pinned('KEY_WEIGHT', b'weight')
+    _pinned('BORROWED', 0x8000000000000000)
+    _pinned('OK_WORD', 0x8000000000000004)
+    _pinned('OUT_BYTES', 24)
     if not 0 <= flag < 256 or not 0 <= tag < 256 or not 0 <= weight <= MASK:
         raise ValueError('record field outside its range')
     if strict_tag and tag > 2:
@@ -1144,6 +1175,7 @@ def require_start(by_start, va):
 
 
 def build_guard(data):
+    _pinned('SHA115', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
@@ -1152,7 +1184,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     s = result['summary']

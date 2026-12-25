@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-abci-version-resolver-50d9c50",
+      "component": "abci",
+      "target": "node115",
+      "start": 84778064,
+      "end": 84779218,
+      "label": "ABCI startup, resolve signed node metadata and check the optional index (0x50d9c50)",
+      "target_body_sha256": "1124ae6ac3bcd21fce5b702fcdb2935d6f71faa4b06ff5165092df015b4f2262",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-version-resolver/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1154,
+        "body_sha256": "6df3557b3564015b413664f44ce8e18d789e64bdcd07cea28dc0ab25e2016fac"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO metadata resolver with two external validation predicates",
+      "boundary_basis": "Complete node #115 .text FDE and full rustc STT_FUNC section, matching CFI and LSDA",
+      "evidence": "research/work-items/RE-009-node115-abci-version-resolver/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-version-resolver/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

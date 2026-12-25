@@ -1,0 +1,86 @@
+$ git rev-parse origin/main
+57e7f24b09e531d6cf2ffa9dd92689aefc6f85de
+$ python3 research/work-items/RE-008-node115-consensus-call-target-closure/calltargets.py
+{"counted_functions": 804, "distinct_targets": 1658, "by_class": {"counted": {"targets": 377, "bytes": 250256}, "registered": {"targets": 1247, "bytes": 607397}, "unregistered": {"targets": 34, "bytes": 51445}}, "unregistered_by_inventory_set": {"not listed": {"targets": 13, "bytes": 19876}, "not-counted base-instance": {"targets": 5, "bytes": 5667}, "not-counted caller-only": {"targets": 1, "bytes": 834}, "not-counted lead": {"targets": 3, "bytes": 4423}, "not-counted lead-library": {"targets": 1, "bytes": 1236}, "not-counted library-instance": {"targets": 10, "bytes": 17111}, "not-counted linked-elsewhere": {"targets": 1, "bytes": 2298}}, "unregistered_called_from_a_compared_window": {"targets": 16, "bytes": 23322}}
+$ python3 research/work-items/RE-008-node115-consensus-call-target-closure/verify.py
+functions decoded 804, call/jump/lea sites 4631, targets 1658, disagreements 0, class drift since written 0
+control drop caller of 0x150e1d0: detected
+control move 0x1456ae0 by 1: detected
+$ python3 research/work-items/RE-008-node115-consensus-call-target-closure/unregistered.py
+34 51445 with a compared caller: 16
+0x514ef40 6032 call not-counted library-instance sysroot:alloc lead 1 0
+0x38f74f0 4108 call - - unknown 1 0
+0x2cc02d0 3659 call - component:node-runtime lead 1 1
+0x2e08b90 3394 call not-counted library-instance component:foundation lead 1 0
+0x2af6580 3020 call not-counted lead - unknown 1 0
+0x57d4af0 2700 call not-counted library-instance sysroot:alloc lead 1 1
+0x5b9fda0 2298 call not-counted linked-elsewhere component:consensus lead 1 1
+0x5943160 1772 call - crate:indexmap lead 1 1
+0x5943850 1772 call - crate:indexmap lead 1 1
+0x595ec00 1751 call not-counted base-instance component:foundation lead 2 0
+0x4dda030 1526 call not-counted base-instance component:foundation lead 1 1
+0x2c85400 1504 call - - unknown 1 1
+0x5ad0110 1302 call - component:foundation lead 1 0
+0x5ba6950 1271 call not-counted library-instance sysroot:alloc lead 2 1
+0x4ec7b10 1236 call not-counted lead-library - unknown 2 2
+0x5347470 994 call - sysroot:alloc lead 1 0
+0x5acfd40 969 call - component:foundation lead 1 0
+0x57e6d40 948 call not-counted base-instance component:foundation lead 1 1
+0x5a5b3b0 918 call,jmp - - unknown 4 3
+0x57e69b0 910 call not-counted lead component:foundation lead 1 1
+0x234cae0 899 call - - unknown 2 0
+0x5862980 858 call not-counted library-instance crate:futures_util lead 1 0
+0x235c990 854 call - - unknown 2 1
+0x24240b0 840 call not-counted base-instance component:foundation lead 1 0
+0x234ab40 834 call not-counted caller-only - unknown 1 0
+0x230bc90 775 call - - unknown 2 2
+0x480e170 686 call not-counted library-instance component:consensus proved 1 1
+0x4da74b0 671 call not-counted library-instance component:foundation lead 1 0
+0x2317b10 670 call not-counted library-instance sysroot:std lead 1 0
+0x2cad330 602 call not-counted base-instance component:foundation lead 1 0
+0x2cc00c0 525 call not-counted library-instance component:node-runtime lead 1 0
+0x2ca4090 493 jmp not-counted lead - unknown 1 1
+0x5a3ede0 350 call - sysroot:core proved 1 0
+0x29eeed0 304 call not-counted library-instance crate:tokio lead 2 0
+
+== 2026-12-24 ~23:00 UTC ==
+$ git rev-parse origin/main
+ff11645bf7c6935b696135ae4fbc7125e3cd263a
+$ python3 research/work-items/RE-008-node115-consensus-call-target-closure/calltargets.py
+{"counted_functions": 803, "distinct_targets": 1667, "by_class": {"counted": {"targets": 374, "bytes": 251734}, "registered": {"targets": 1263, "bytes": 615656}, "unregistered": {"targets": 30, "bytes": 45591}}, "unregistered_by_inventory_set": {"not listed": {"targets": 13, "bytes": 19876}, "not-counted base-instance": {"targets": 3, "bytes": 4117}, "not-counted caller-only": {"targets": 1, "bytes": 834}, "not-counted lead": {"targets": 2, "bytes": 3513}, "not-counted lead-library": {"targets": 1, "bytes": 1236}, "not-counted library-instance": {"targets": 9, "bytes": 13717}, "not-counted linked-elsewhere": {"targets": 1, "bytes": 2298}}, "unregistered_called_from_a_compared_window": {"targets": 17, "bytes": 26539}}
+$ python3 research/work-items/RE-008-node115-consensus-call-target-closure/verify.py
+functions decoded 803, call/jump/lea sites 4653, targets 1667, disagreements 0, class drift since written 0
+control drop caller of 0x150e1d0: detected
+control move 0x1456ae0 by 1: detected
+$ python3 research/work-items/RE-008-node115-consensus-call-target-closure/unregistered.py
+30 45591 with a compared caller: 17
+0x514ef40 6032 call not-counted library-instance sysroot:alloc lead 1 0
+0x38f74f0 4108 call - - unknown 1 0
+0x2cc02d0 3659 call - component:node-runtime lead 1 1
+0x2af6580 3020 call not-counted lead - unknown 1 1
+0x57d4af0 2700 call not-counted library-instance sysroot:alloc lead 1 1
+0x5b9fda0 2298 call not-counted linked-elsewhere component:consensus lead 1 1
+0x5943160 1772 call - crate:indexmap lead 1 1
+0x5943850 1772 call - crate:indexmap lead 1 1
+0x595ec00 1751 call not-counted base-instance component:foundation lead 2 1
+0x4dda030 1526 call not-counted base-instance component:foundation lead 1 1
+0x2c85400 1504 call - - unknown 1 1
+0x5ad0110 1302 call - component:foundation lead 1 0
+0x5ba6950 1271 call not-counted library-instance sysroot:alloc lead 2 1
+0x4ec7b10 1236 call not-counted lead-library - unknown 2 2
+0x5347470 994 call - sysroot:alloc lead 1 0
+0x5acfd40 969 call - component:foundation lead 1 0
+0x5a5b3b0 918 call,jmp - - unknown 4 3
+0x234cae0 899 call - - unknown 2 0
+0x5862980 858 call not-counted library-instance crate:futures_util lead 1 0
+0x235c990 854 call - - unknown 2 1
+0x24240b0 840 call not-counted base-instance component:foundation lead 1 0
+0x234ab40 834 call not-counted caller-only - unknown 1 0
+0x230bc90 775 call - - unknown 2 2
+0x480e170 686 call not-counted library-instance component:consensus proved 1 1
+0x4da74b0 671 call not-counted library-instance component:foundation lead 1 0
+0x2317b10 670 call not-counted library-instance sysroot:std lead 1 0
+0x2cc00c0 525 call not-counted library-instance component:node-runtime lead 1 0
+0x2ca4090 493 jmp not-counted lead - unknown 1 1
+0x5a3ede0 350 call - sysroot:core proved 1 0
+0x29eeed0 304 call not-counted library-instance crate:tokio lead 2 2

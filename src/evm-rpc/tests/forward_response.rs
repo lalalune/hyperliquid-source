@@ -36,7 +36,7 @@ fn only_admitted_forwards_consume_completions() {
         InMemoryEvmRpcBackend::new(ChainName::Sandbox),
         ExpensiveCallLimiter::new(2, 2, 5.0, 5.0),
     );
-    let request = r#"{"id":"a","method":"eth_sendRawTransaction","params":["01"]}"#;
+    let request = r#"{"jsonrpc":"2.0","id":"a","method":"eth_sendRawTransaction","params":["01"]}"#;
     server
         .backend
         .queue_forward_body(r#"{"id":9,"error":[-32602,"bad",{"detail":"\""}]}"#)

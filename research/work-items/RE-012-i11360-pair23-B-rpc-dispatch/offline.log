@@ -1,0 +1,20 @@
+RE-012-i11360-pair23-B-rpc-dispatch | Linux x86-64 #115 | offline comparison
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Darwin arm64
+Python 3.12.14
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0
+cargo +1.95.0 build --locked --offline --manifest-path src/node115-gossip-rpc-request/Cargo.toml --bin gossip-request-probe
+    Finished `dev` profile [unoptimized] target(s) in 0.20s
+cargo +1.95.0 build --locked --offline --manifest-path src/net-utils/Cargo.toml --lib
+    Finished `dev` profile [unoptimized] target(s) in 1.71s
+rustc +1.95.0 --edition=2024 "$p"/wire.rs -L dependency="$CARGO_TARGET_DIR"/debug/deps --extern net_utils="$CARGO_TARGET_DIR"/debug/libnet_utils.rlib -o "$CARGO_TARGET_DIR"/wire
+python3 -B "$p"/replay.py "$CARGO_TARGET_DIR"
+RE-012-i11360-pair23-B-rpc-dispatch a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"cases": 149, "decode-error": 22, "fdes": 41, "frame-error": 3, "interpreted_sites": 3448, "mutations": 13, "peers-call": 6, "prefix_decodes": 146, "range-call": 5, "reply-0": 8, "reply-1": 38, "reply-2": 28, "reply-3": 5, "reply-4": 23, "reply-5": 2, "reply-6": 1, "reply_reads": 105, "request_writes": 124, "status-copy": 8, "suffixes": 8}
+All selected comparisons and controls passed. Captured binary executed: false.
+git diff --quiet 979e2fa219541d989738686f494d3d5c00d0d557 -- <all inputs_sha256 paths in results.json>
+13 source inputs unchanged from reference

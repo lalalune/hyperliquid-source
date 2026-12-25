@@ -144,6 +144,14 @@ VTABLE_SLOTS = {
 }
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5db882e / 0x60db771 / 0x60db7c5 / 0x60db7eb: test %rax,%rax; je.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -247,8 +255,9 @@ def release(control):
     control.use = use - 1
     if use == 1:
         control._dispose()
-        control.weak = weak - 1
-        if weak == 1:
+        post_weak = _signed(_field(control, "weak"), "weak count")
+        control.weak = _signed(post_weak - 1, "weak count")
+        if post_weak == 1:
             control._delete()
             return "destroyed"
         return "disposed"
@@ -259,22 +268,27 @@ class SharedPtr:
     """A {ptr, control} pair; copying addrefs the control."""
 
     def __init__(self, ptr, control):
-        if (ptr is None) != (control is None):
+        ptr_null = _is_null_qword(ptr)
+        ctrl_null = _is_null_qword(control)
+        if ptr_null != ctrl_null:
             raise ValueError("shared_ptr pair must be both set or empty")
-        if control is not None and not isinstance(control, ControlBlock):
+        if not ctrl_null and not isinstance(control, ControlBlock):
             raise ValueError("control must be a ControlBlock")
-        self.ptr = ptr
-        self.control = control
+        self.ptr = None if ptr is None else (0 if ptr_null else ptr)
+        self.control = None if control is None else (0 if ctrl_null else control)
 
     def copy(self):
         # Validate the pair before addref, so a mutated slot
         # refuses without bumping the count.
         ptr = _field(self, "ptr")
         control = _field(self, "control")
-        if (ptr is None) != (control is None):
+        ptr_null = _is_null_qword(ptr)
+        ctrl_null = _is_null_qword(control)
+        if ptr_null != ctrl_null:
             raise ValueError("shared_ptr pair must be both set or empty")
-        if control is None:
-            return SharedPtr(None, None)
+        if ctrl_null:
+            return SharedPtr(None if ptr is None else 0,
+                             None if control is None else 0)
         if not isinstance(control, ControlBlock):
             raise ValueError("control must be a ControlBlock")
         control.addref_use()
@@ -286,24 +300,26 @@ class SharedPtr:
         _field(self, "ptr")
         control = _field(self, "control")
         self.ptr, self.control = None, None
-        if control is not None:
+        if not _is_null_qword(control):
             release(control)
 
     def is_null(self):
-        return _field(self, "ptr") is None
+        return _is_null_qword(_field(self, "ptr"))
 
 
 class WeakPtr:
     """A {ptr, control} weak reference; creating one addrefs weak."""
 
     def __init__(self, ptr, control):
-        if (ptr is None) != (control is None):
+        ptr_null = _is_null_qword(ptr)
+        ctrl_null = _is_null_qword(control)
+        if ptr_null != ctrl_null:
             raise ValueError("weak_ptr pair must be both set or empty")
-        if control is not None and not isinstance(control, ControlBlock):
+        if not ctrl_null and not isinstance(control, ControlBlock):
             raise ValueError("control must be a ControlBlock")
-        self.ptr = ptr
-        self.control = control
-        if control is not None:
+        self.ptr = None if ptr is None else (0 if ptr_null else ptr)
+        self.control = None if control is None else (0 if ctrl_null else control)
+        if not ctrl_null:
             control.addref_weak()
 
 
@@ -416,11 +432,11 @@ def _build_holder(factory):
         raise ValueError("holder build needs a non-null cache shared_ptr")
     if _field(cache_shared, "control")._counts()[0] == 0:
         raise ValueError("cache shared_ptr has zero use count")
-    if old is not None:
+    if not _is_null_qword(old):
         if not isinstance(old, SharedPtr):
             raise ValueError("holder must be a SharedPtr or None")
         old_control = _field(old, "control")
-        if old_control is not None:
+        if not _is_null_qword(old_control):
             if old_control._counts()[0] == 0:
                 raise ValueError("previous holder has zero use count")
     ctrl_impl = ControlBlock(VTABLE_CTRL_INPLACE_IMPL)
@@ -431,7 +447,7 @@ def _build_holder(factory):
     manager.weak_this = WeakPtr(manager, ControlBlock(VTABLE_CTRL_MANAGER))
     ctrl_manager = _field(_field(manager, "weak_this"), "control")
     factory.holder = SharedPtr(manager, ctrl_manager)
-    if old is not None:
+    if not _is_null_qword(old):
         old.release()
     return factory.holder
 
@@ -451,14 +467,15 @@ def copy_factory(src):
     cache_shared = _field(src, "cache_shared")
     if not isinstance(role_map, RoleMap):
         raise ValueError("src role_map must be a RoleMap")
-    if cache_shared is not None \
+    if not _is_null_qword(cache_shared) \
             and not isinstance(cache_shared, SharedPtr):
         raise ValueError("src cache_shared must be a SharedPtr or None")
     dst = BlockBasedTableFactory()
-    dst.cache_shared = cache_shared
+    dst.cache_shared = None if cache_shared is None else (
+        0 if _is_null_qword(cache_shared) else cache_shared)
     dst.role_map = role_map.clone()
     value = dst.role_map.at(ROLE)
-    if dst.cache_shared is None or dst.cache_shared.is_null():
+    if _is_null_qword(dst.cache_shared) or dst.cache_shared.is_null():
         return dst
     if value != 0:
         return dst

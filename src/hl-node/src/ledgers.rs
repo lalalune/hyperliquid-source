@@ -9,7 +9,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
-use action_dispatch::builder_approval;
+use action_dispatch::{builder_approval, referral_code};
 use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
 use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
@@ -30,6 +30,7 @@ use node115_orderbook::Books;
 use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::JailingTime;
+use node115_staking::link_staking_state::Link;
 use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
@@ -40,12 +41,14 @@ use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
+use crate::global_votes::{DisabledNodes, Freeze};
 use crate::l1_validators::L1Validators;
+use crate::l1_votes::L1Votes;
 use crate::perp_ledger::PerpLedger;
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
-use crate::trades::Trading;
+use crate::trades::{ReferralLinks, Trading};
 use crate::spot_send::TokenIds;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
@@ -112,6 +115,13 @@ pub(crate) struct Ledgers {
     pub usd_sends: BTreeMap<Address, u64>,
     pub token_ids: TokenIds,
     pub settings: AccountSettings,
+    /// Per-quote fee credits, referrer rows and the independent code index.
+    pub referrals: referral_code::State,
+    pub referral_links: ReferralLinks,
+    pub claims: crate::block_actions::Claims,
+    pub staking_links: BTreeMap<Address, Link>,
+    /// Exchange +0xb78. Disabling trading leaves the relationship intact.
+    pub restricted: BTreeSet<Address>,
     pub agents: Agents,
     /// Validators, and the stake that users gave them.
     pub delegations: DelegationState,
@@ -131,6 +141,13 @@ pub(crate) struct Ledgers {
     /// `None` until a state gives them: hl-node does not know them otherwise, and a
     /// `spotSend` whose fee they decide refuses the block.
     pub quote_tokens: Option<QuoteTokenState>,
+    /// The last height of the chain, and the votes on it.
+    pub freeze: Freeze,
+    /// The validators and node IPs that a vote disabled.
+    pub disabled_nodes: DisabledNodes,
+    pub deployment: Option<crate::perp_deploy::Deployment>,
+    /// `validator_l1_vote_tracker`. `None` until a state gives it.
+    pub l1_votes: Option<L1Votes>,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -145,6 +162,36 @@ pub(crate) fn take<T: Decode>(input: &mut &[u8]) -> Result<T, String> {
 
 fn rows<K: Copy, V: Copy>(map: &BTreeMap<K, V>) -> Vec<(K, V)> {
     map.iter().map(|(key, value)| (*key, *value)).collect()
+}
+
+// Registration checks both maps separately. Rebuilding the code index from
+// the referrer rows on restore would lose aliases and change conflict errors.
+type ReferrerRow = (Address, (String, Vec<(Address, [u32; 3])>, (u64, u64, u64)));
+
+fn encode_referrals(state: &referral_code::State) -> Vec<u8> {
+    let mut out = Vec::new();
+    let volumes = state.volume_rows.iter().map(|(user, amounts)| (*user, rows(amounts)));
+    put(&mut out, volumes.collect::<Vec<_>>());
+    let records = state.referrers.iter().map(|(user, record)| {
+        let quota = (record.remaining, record.bucket, record.configured_quota);
+        (*user, (record.code.clone(), rows(&record.history), quota))
+    });
+    put(&mut out, records.collect::<Vec<ReferrerRow>>());
+    put(&mut out, state.codes.iter().map(|(code, user)| (code.clone(), *user)).collect::<Vec<_>>());
+    out
+}
+
+fn decode_referrals(input: &mut &[u8]) -> Result<referral_code::State, String> {
+    let volumes = take::<Vec<(Address, Vec<(u64, u64)>)>>(input)?;
+    let records = take::<Vec<ReferrerRow>>(input)?;
+    let codes = take::<Vec<(String, Address)>>(input)?;
+    let volume_rows = volumes.into_iter().map(|(user, amounts)| (user, amounts.into_iter().collect())).collect();
+    let mut referrers = BTreeMap::new();
+    for (user, (code, history, (remaining, bucket, configured_quota))) in records {
+        let history = history.into_iter().collect();
+        referrers.insert(user, referral_code::Referrer { code, history, remaining, bucket, configured_quota });
+    }
+    Ok(referral_code::State { volume_rows, referrers, codes: codes.into_iter().collect() })
 }
 
 fn from_time(time: &JailingTime) -> Time {
@@ -405,6 +452,11 @@ impl Ledgers {
             usd_sends: BTreeMap::new(),
             token_ids: TokenIds::new(),
             settings: AccountSettings::default(),
+            referrals: referral_code::State::default(),
+            referral_links: ReferralLinks::default(),
+            claims: Default::default(),
+            staking_links: BTreeMap::new(),
+            restricted: BTreeSet::new(),
             agents: Agents::new(),
             delegations: DelegationState::default(),
             validators: ValidatorLifecycleState::default(),
@@ -415,6 +467,10 @@ impl Ledgers {
             vaults: Vaults::default(),
             multi_sig: MultiSigUsers::default(),
             quote_tokens: None,
+            freeze: Freeze::default(),
+            disabled_nodes: DisabledNodes::default(),
+            deployment: None,
+            l1_votes: None,
         }
     }
 
@@ -538,6 +594,26 @@ impl Ledgers {
             cloids,
             self.multi_sig.encode(),
             quote_tokens,
+            bridge_ledger::encode_statistics(&self.bridge),
+            encode_referrals(&self.referrals),
+            self.referral_links.encode(),
+            self.claims.encode(),
+            {
+                let rows: Vec<_> = self.staking_links.iter().map(|(&key, row)| (key, row.tag, row.peer)).collect();
+                let mut links = Vec::new();
+                put(&mut links, rows);
+                links
+            },
+            {
+                let mut keys = Vec::new();
+                put(&mut keys, self.restricted.iter().copied().collect::<Vec<_>>());
+                keys
+            },
+            self.freeze.encode(),
+            crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
+            self.disabled_nodes.encode(),
+            L1Votes::encode(self.l1_votes.as_ref()),
+            crate::perp_deploy::Deployment::encode_tokens(self.deployment.as_ref()),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -692,7 +768,16 @@ impl Ledgers {
             for (asset, rows) in take::<Vec<CloidRow>>(input)? {
                 let book = out.books.get_mut(&asset).ok_or("client IDs without a book")?;
                 for (user, (cloid, oid)) in rows {
-                    if !book.set_cloid_entry(user, cloid, oid) {
+                    // The tracker also names stored trigger orders, which
+                    // do not rest in the book (`Book::track_cloid`).
+                    let stored = oid.is_some_and(|oid| {
+                        out.triggers
+                            .get(oid)
+                            .is_some_and(|order| order.user == user && order.cloid == Some(cloid))
+                    });
+                    if stored {
+                        book.track_cloid(user, cloid, oid.unwrap());
+                    } else if !book.set_cloid_entry(user, cloid, oid) {
                         return Err("client ID entry names no such order".into());
                     }
                 }
@@ -708,6 +793,50 @@ impl Ledgers {
                 first_enabled: first.into_iter().collect(),
             });
         }
+        if !input.is_empty() {
+            bridge_ledger::decode_statistics(&mut out.bridge, input)?;
+        }
+        if !input.is_empty() {
+            out.referrals = decode_referrals(input)?;
+        }
+        if !input.is_empty() {
+            out.referral_links = ReferralLinks::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.claims = crate::block_actions::Claims::decode(input)?;
+        }
+        if !input.is_empty() {
+            for (key, tag, peer) in take::<Vec<(Address, u8, Address)>>(input)? {
+                if tag > 2 || key == peer {
+                    return Err("invalid staking link".into());
+                }
+                out.staking_links.insert(key, Link { tag, peer });
+            }
+            // Requests may compete for one peer. Only finalized links are reciprocal.
+            for (&key, &Link { tag, peer }) in &out.staking_links {
+                if tag != 0 && out.staking_links.get(&peer) != Some(&Link { tag: 3 - tag, peer: key }) {
+                    return Err("incomplete staking link".into());
+                }
+            }
+        }
+        if !input.is_empty() {
+            out.restricted = take::<Vec<Address>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.freeze = Freeze::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.deployment = crate::perp_deploy::Deployment::decode(input, chain, &out.perps, &out.spot)?;
+        }
+        if !input.is_empty() {
+            out.disabled_nodes = DisabledNodes::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.l1_votes = L1Votes::decode(input)?;
+        }
+        if !input.is_empty() {
+            crate::perp_deploy::Deployment::decode_tokens(out.deployment.as_mut(), input, &out.spot)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -719,6 +848,7 @@ impl Ledgers {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bridge::dvs::DvsValue;
     use bridge::finalize_vote::FinalizationAction;
     use bridge::{
         BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
@@ -855,6 +985,10 @@ mod tests {
             status: [(0, 0), (2, 1), (3, 0)].into(),
             first_enabled: [(2, [0x40; 12]), (3, [0x41; 12])].into(),
         });
+        l.freeze = Freeze::sample();
+        l.disabled_nodes.validators = [[93; 20]].into();
+        l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
+        l.l1_votes = Some(L1Votes::sample());
         l
     }
 
@@ -904,6 +1038,9 @@ mod tests {
         b.sign_validator_set_update([52; 20], &next, [65; 65], &two, Some(&next), signer).unwrap();
         b.vote_validator_set_finalized([52; 20], &next, &two, Some(&next)).unwrap();
         (b.last_pruned_deposit_block_number, b.oaw) = (58, true);
+        (b.dvpd, b.eth_id_to_deposit_votes.hsc_i, b.lfd) = (0.25, 1.0, Some(at));
+        b.dvs.insert([55; 20], DvsValue { nv: 69, ne: 70, ms: Some(at) });
+        b.dvs.insert([56; 20], DvsValue { nv: 71, ne: 72, ms: None });
         b
     }
 
@@ -975,7 +1112,31 @@ mod tests {
 
     /// The state before quote_token_to_status was stored.
     fn without_quote_tokens() -> Ledgers {
-        Ledgers { quote_tokens: None, ..full() }
+        Ledgers { quote_tokens: None, ..without_bridge_statistics() }
+    }
+
+    /// The state before votes of the L1 were stored.
+    fn without_l1_votes() -> Ledgers {
+        Ledgers { l1_votes: None, ..full() }
+    }
+
+    /// The state before disabled nodes were stored.
+    fn without_disabled_nodes() -> Ledgers {
+        Ledgers { disabled_nodes: DisabledNodes::default(), ..without_l1_votes() }
+    }
+
+    /// The state before votes on the freeze height were stored.
+    fn without_freeze() -> Ledgers {
+        Ledgers { freeze: Freeze::default(), ..without_disabled_nodes() }
+    }
+
+    /// The state before the statistics of deposit votes were stored.
+    fn without_bridge_statistics() -> Ledgers {
+        let mut ledgers = without_freeze();
+        let (bridge, empty) = (&mut ledgers.bridge, bridge_ledger::empty(CHAIN));
+        (bridge.dvp, bridge.dvs, bridge.lfd) = (empty.dvp, empty.dvs, empty.lfd);
+        (bridge.dvpd, bridge.eth_id_to_deposit_votes.hsc_i) = (0.0, 0.0);
+        ledgers
     }
 
     /// The state before the leverage of accounts was stored.
@@ -1100,6 +1261,33 @@ mod tests {
     }
 
     #[test]
+    fn a_trigger_client_id_tracker_entry_survives_a_round_trip() {
+        // A stored trigger order takes the book's client-ID entry
+        // (`Book::track_cloid`) without resting in the book, so the rows
+        // alone do not imply the entry and it is stored as a difference.
+        let user = [0xa; 20];
+        let mut l = Ledgers::new(CHAIN);
+        l.triggers.insert(TriggerOrder {
+            oid: 101,
+            user,
+            side: Side::Bid,
+            limit_px: Px(49001),
+            sz: Sz(500),
+            reduce_only: false,
+            is_position_tpsl: false,
+            trigger: TriggerCondition { is_market: false, trigger_px: Px(48000), tpsl: Tpsl::Sl },
+            timestamp: 25000,
+            cloid: Some([7; 16]),
+            peer_oid: None,
+        });
+        l.books.entry_or_default(0).track_cloid(user, [7; 16], 101);
+        let bytes = l.encode();
+        let back = decode(&bytes).unwrap();
+        assert_eq!(back.books.get(&0).unwrap().cloid_entries().get(&(user, [7; 16])), Some(&101));
+        assert_eq!(back.encode(), bytes);
+    }
+
+    #[test]
     fn every_ledger_field_survives_a_round_trip() {
         let (before, bytes) = (full(), full().encode());
         let after = decode(&bytes).unwrap();
@@ -1151,7 +1339,7 @@ mod tests {
         // Every field holds something, or the comparison above would prove less.
         let votes = &b.eth_id_to_deposit_votes;
         assert!(votes.entries.len() == 3 && votes.member_fraction == 0.5);
-        assert_eq!(b.finished_deposits_data.len(), 2);
+        assert_eq!((b.finished_deposits_data.len(), b.dvp.len(), b.dvs.len()), (2, 2, 2));
         assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
         assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 5_000_900 - 36);
         assert!(!b.finished_withdrawal_to_time.is_empty());
@@ -1190,6 +1378,10 @@ mod tests {
             without_vaults(),
             without_multi_sig(),
             without_quote_tokens(),
+            without_bridge_statistics(),
+            without_freeze(),
+            without_disabled_nodes(),
+            without_l1_votes(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

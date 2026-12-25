@@ -1,0 +1,9 @@
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -483,5 +483,5 @@
+ newtype!(EvmBytes HexData);
+ #[cfg(feature = "shared")]
+-pub type RawTx = Unvalidated<EvmBytes>;
++pub type RawTx = EvmBytes;
+ #[cfg(feature = "shared")]
+ pub type CallData = EvmBytes;

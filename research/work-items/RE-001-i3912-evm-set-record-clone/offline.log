@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-001-i3912-evm-set-record-clone/replay.py --check "${TMPDIR:-/tmp}/set-record"
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+direct call sites 0x387995c 0x38be4b4 0x38be84c
+probe _ZN16i3912_set_record12clone_record17hcc197665a9ab0f1dE 319 bytes
+  field 89 2 string Hash table capacity overflow
+  field 96 2 Location /rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40
+  field 107 9 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+  field 117 2 16-byte EMPTY control group
+  field 158 9 _rjem_malloc
+  field 178 9 _rjem_mallocx
+  field 210 9 memcpy
+  field 315 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+0x3ec4290 0x3ec43cf e6f0d2260b7eebc01af07e1a578d0cdaff39c4d98bdc69f3809c9b9a0d8c3dfb {'bytes': 319, 'raw_equal_bytes': 287, 'relocation_bytes': 32, 'non_relocation_bytes': 287, 'equal_non_relocation_bytes': 287, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [89, 90, 91, 92, 96, 97, 98, 99, 107, 108, 109, 110, 117, 118, 119, 120, 158, 159, 160, 161, 178, 179, 180, 181, 210, 211, 212, 213, 315, 316, 317, 318], 'non_relocation_difference_offsets': []} rejected 320

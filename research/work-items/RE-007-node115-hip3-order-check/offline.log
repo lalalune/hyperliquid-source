@@ -1,0 +1,13 @@
+cwd research/work-items/RE-007-node115-hip3-order-check
+$ python3 verify.py
+0x5aed4a0..0x5aed6ca 554 B: 546 raw equal, 8 relocation, 544 single-byte changes rejected, unmatched same-extent candidate: 2 bytes differ outside relocations at [473, 477]
+PASS 1 windows, 554 B, 546 raw equal, 8 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg and_guard: 0x5aed4a0 lengths [554] against 554, further from the target than the probe
+control --cfg plain_wire: 0x5aed4a0 lengths [550] against 554, further from the target than the probe
+0x5aed4a0..0x5aed6ca 554 B: 546 raw equal, 8 relocation, 544 single-byte changes rejected, unmatched same-extent candidate: 2 bytes differ outside relocations at [473, 477]
+PASS 1 windows, 554 B, 546 raw equal, 8 relocation
+exit 0

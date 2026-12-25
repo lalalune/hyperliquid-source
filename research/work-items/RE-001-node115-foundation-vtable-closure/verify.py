@@ -3,7 +3,9 @@
 Reads the #115 ELF as data (never runs it). A Rust vtable is [drop_in_place or 0, size, align, method...]. Pointer
 slots are the R_X86_64_RELATIVE places of .rela.dyn; size and align are plain words. A relocated slot followed by two
 plain words whose second is a power of two up to 64 (and first below 1 MiB) starts a vtable; method slots run while
-the next word is relocated, points at an .eh_frame function start, and does not itself start a vtable.
+the next word is relocated, points at an .eh_frame function start, and does not itself start a vtable. A relocated
+word m with headers both 24 bytes before it and 8 bytes after it is the first method of the earlier vtable, not a
+vtable [m, 0, size2] (that reading would leave the next vtable's align word over).
 
 --seed     rebuild vtables.tsv from the registry: every vtable with a slot that points at a first-party
            (no dependency) foundation window.
@@ -38,9 +40,14 @@ def main():
     def q(va):
         return struct.unpack("<Q", blob[ro + va - ra: ro + va - ra + 8])[0]
 
-    def starts(s):
+    def header(s):
         return (ra <= s and s + 24 <= ra + rs and (s + 8) not in rel and (s + 16) not in rel
                 and q(s + 16) in ALIGN and q(s + 8) < 1 << 20 and (s in rel or q(s) == 0))
+
+    def starts(s):
+        # [A, size, align, m][0, size2, align2, ...]: m also reads as a header [m, 0, size2], but then align2 is
+        # left over. When s-24 and s+8 both read as headers, s is the first method of the vtable at s-24.
+        return header(s) and not (s in rel and header(s - 24) and header(s + 8))
 
     def slots(base):
         out = [base]

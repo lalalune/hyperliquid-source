@@ -1,0 +1,47 @@
+$ python3 -B research/work-items/RE-010-i3919-linked-cancel/verify.py
+20 runs with 34 cancels match target.txt
+control 0x23cdec3 detected: the children go first (the call at 0x23cdee2); cancel Aa 0x1a2 records 3 => b:--c c:b-- d:--- e:--- f:--- | open 4 1
+control 0x23cdc38 detected: only the owner can cancel; stops: AssertionError
+control 0x23d4140 detected: the link of the peer is cleared; cancel Aa 0xc9 reason 0 asset 0 records 1 => b:-a- c:--- d:--- e:--- f:--- | open 4 1
+control 0x23ce359 detected: every child goes (the call at 0x23ce34d); cancel Ab 0xc9 reason 0 asset 10000 records 1 => c:--- d:--- e:--- f:--- | open 3 1 | hold 3428600000 110000000000
+control 0x23d3af0 detected: the link of the peer is cleared; cancel Aa 0xc9 reason 0 asset 10000 records 1 => b:-a- c:--- d:--- e:--- f:--- | open 4 1 | hold 5388200000 110000000000
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib cancel
+running 12 tests
+test block_actions::tests::a_cancelled_spot_order_releases_what_it_holds ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test block_actions::tests::another_accounts_trigger_client_id_does_not_refuse_a_cancel ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test block_actions::tests::a_refused_scheduled_cancel_preserves_tracker_and_earlier_due_users ... ok
+test block_actions::tests::a_scheduled_cancel_cancels_spot_orders_and_releases_holds ... ok
+test block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders ... ok
+test block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs ... ok
+test block_actions::tests::a_cancel_follows_the_links_as_115_does ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 404 filtered out;
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test block_actions --test trades --test ledger_restart --test modify --test leverage
+     Running unittests src/lib.rs
+test result: ok. 416 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/block_actions.rs
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/ledger_restart.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/leverage.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/modify.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+     Running tests/trades.rs
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+
+$ one fault at a time in the Rust source, with the tests that then fail
+fault: links below the first order are not checked: block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs
+fault: loops are skipped, not refused: block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs
+fault: a spot book without its pair is not refused: block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs
+fault: trigger orders of other accounts count as links: block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs
+fault: links to stored trigger orders are not refused: block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs
+fault: the order of another account is not found: block_actions::tests::links_that_a_cancel_cannot_follow_refuse_the_block_before_any_row_runs, perp_ledger::tests::cancelled_orders_return_their_margin
+fault: the children of a perpetual order stay: block_actions::tests::a_cancel_follows_the_links_as_115_does
+fault: a due cancel does not skip children that are gone: block_actions::tests::a_scheduled_cancel_takes_spot_orders_and_linked_orders

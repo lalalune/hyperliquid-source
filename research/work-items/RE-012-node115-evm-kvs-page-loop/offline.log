@@ -1,0 +1,59 @@
+== 2026-12-24, rustc 1.95.0, on top of origin/main bab2f31f59
+
+== packet checker (builds harness/ at 6 codegen units, compares, writes bodies.bin and records.json, registers)
+$ python3 -B research/work-items/RE-012-node115-evm-kvs-page-loop/check.py --out $TMPDIR/sweep --write --register
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2ae27c0 RE-012-node115-evm-kvs-page-loop/harness units 6: 5375 B, 4895 of 4895 outside 120 fields equal, 4902 raw; 1 of 7 panic locations equal
+fixed-byte controls passed for 1 functions
+bodies.bin b2c20dcac8006006acd88c2fa1294d066d42547f695987f5c5213f2be2374ec8
+records.json f40b58a8a9669a7e90f7b915f491aaf2af6385df77bc49adc0968dd56c214693
+
+== controls from a scratch copy of harness/ (same files, absolute dependency paths), script ctl.py:
+import subprocess,sys
+final=open("final.rs").read()
+lu=open("base/src/lib.rs").read()
+C=[("final source", None, None),
+ ("n_total_bytes via saturating_add", "n_total_bytes = {\n            let (sum, overflow) = n_bytes.overflowing_add(n_total_bytes);\n            if overflow { n_total_bytes.saturating_add(n_bytes) } else { sum }\n        };", "n_total_bytes = n_total_bytes.saturating_add(n_bytes);"),
+ ("sanitize via is_finite and == INFINITY", "if sum.is_infinite() && sum.is_sign_positive() { u64::MAX as f64 } else if sum.is_finite() && sum >= 0.0 { sum } else { 0.0 }", "if sum.is_finite() && sum >= 0.0 { sum } else if sum == f64::INFINITY { u64::MAX as f64 } else { 0.0 }"),
+ ("closure mentions db before cursor", "move || read_page(cursor, &db)", "move || read_page_db(&db, cursor)"),
+ ("poll address-taken instead of awaited", "roots(&registered(s, a, true))", "roots(&send_evm_kvs(s, a))"),
+]
+for name,old,new in C:
+    s=final
+    if old:
+        assert old in s, name
+        s=s.replace(old,new)
+        if "read_page_db" in new:
+            s=s.replace("fn read_page(cursor: Option<Box<[u8]>>, db: &DB)", "fn read_page_db(db: &DB, cursor: Option<Box<[u8]>>)")
+    open("src/bin/evm-pages.rs","w").write(s)
+    r=subprocess.run("bash sw.sh 6",shell=True,capture_output=True,text=True).stdout.strip()
+    print("control:", name, "->", r)
+open("src/bin/evm-pages.rs","w").write(final)
+for n in ["3","4","5","8"]:
+    r=subprocess.run("bash sw.sh "+n,shell=True,capture_output=True,text=True).stdout.strip()
+    print("bin codegen units:", r)
+
+-- sw.sh (rebuilds the bin crate at N codegen units, then df.sh and dn.sh):
+cd $TMPDIR/ep
+for n in $@; do touch src/bin/evm-pages.rs; rm -f t5/release/deps/evm_pages*; CARGO_INCREMENTAL=0 SWEEP_UNITS=$n RUSTC_WRAPPER=/home/user/w/node-runtime-p01/research/work-items/RE-001-node115-unit-sweep/units.sh CARGO_TARGET_DIR=$TMPDIR/ep/t5 cargo +1.95.0 build --release --bin evm-pages > /dev/null 2>&1; echo "units $n: $(bash df.sh 5) $(bash dn.sh)"; done
+-- df.sh (normalised diff: addresses, rip displacements, call and jump targets removed):
+N=${1:-5}; SYM=${2:-send_evm_kvs28_}
+cd $TMPDIR/ep
+for o in t$N/release/deps/evm_pages*.rcgu.o; do s=$(nm $o 2>/dev/null | grep ' t \| T ' | grep "$SYM" | head -1 | awk '{print $3}'); if [ -n "$s" ]; then objdump -d --no-show-raw-insn -M intel --disassemble=$s $o | tail -n +8 | grep -v '^$' | grep -v '>:$' | grep -v '^Disassembly' | cut -f2- > m.txt; break; fi; done
+N2='s/ \+/ /g;s/#.*//;s/<.*//;s/ *$//;s/rip+0x[0-9a-f]*/rip+X/;s/rip+0xf*[0-9a-f]*/rip+X/;s/\(call\|j[a-z]*\) *[0-9a-f]\+$/\1 T/'
+sed "$N2" $TMPDIR/t5375.txt > a.n; sed "$N2" m.txt > b.n
+echo "lines t=$(wc -l < a.n) m=$(wc -l < b.n) difflines $(diff a.n b.n | grep -c '^[<>]')"
+-- dn.sh (also folds SSE move/xor domains and rsp offsets):
+D='s/movup[sd]\|movdqu/MOVU/;s/movap[sd]\|movdqa/MOVA/;s/xorp[sd]\|pxor/XOR/;s/\[rsp+0x[0-9a-f]*\]/[rsp+S]/g'
+sed "$D" a.n > a.d; sed "$D" b.n > b.d; echo "domain+stack-normalized difflines $(diff a.d b.d | grep -c '^[<>]')"
+
+-- output:
+control: final source -> units 6: lines t=1018 m=1018 difflines 0 domain+stack-normalized difflines 0
+control: n_total_bytes via saturating_add -> units 6: lines t=1018 m=1017 difflines 7 domain+stack-normalized difflines 7
+control: sanitize via is_finite and == INFINITY -> units 6: lines t=1018 m=1005 difflines 213 domain+stack-normalized difflines 209
+control: closure mentions db before cursor -> units 6: lines t=1018 m=1019 difflines 587 domain+stack-normalized difflines 25
+control: poll address-taken instead of awaited -> units 6: lines t=1018 m=1019 difflines 311 domain+stack-normalized difflines 93
+bin codegen units: units 3: lines t=1018 m=1098 difflines 706 domain+stack-normalized difflines 348
+bin codegen units: units 4: lines t=1018 m=1080 difflines 852 domain+stack-normalized difflines 498
+bin codegen units: units 5: lines t=1018 m=1000 difflines 424 domain+stack-normalized difflines 328
+bin codegen units: units 8: lines t=1018 m=1001 difflines 411 domain+stack-normalized difflines 313

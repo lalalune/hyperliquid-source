@@ -1,0 +1,28 @@
+$ cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=50" cargo +1.95.0 build --release --offline --locked   (clean target outside the packet)
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.15.0
+   Compiling pr_base v0.0.0 (base)
+   Compiling pr_ex v0.0.0 (ex)
+   Compiling pr_dex v0.0.0 (dex)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling pr_bin v0.0.0 (b)
+    Finished `release` profile [optimized] target(s) in 44.95s
+$ python3 -B build.py --write $T/release/deps
+1 windows 705 bytes 677 raw-equal
+0x2a88380 705 dex-registry 677 {'function': 8, 'got-function': 1}
+$ python3 -B build.py --verify --rebuild $T/release/deps
+rebuild reproduces 1 windows
+1 windows 705 bytes 677 raw-equal
+0x2a88380 705 dex-registry 677 {'function': 8, 'got-function': 1}
+$ python3 -B build.py --verify
+1 windows 705 bytes 677 raw-equal
+0x2a88380 705 dex-registry 677 {'function': 8, 'got-function': 1}
+$ bash negative.sh $S   (scratch copy of the harness; size of pr_dex::refresh, node 705 B)
+harness as committed: 705 B
+without -import-instr-limit=50: 776 B
+set helper marked inline: 699 B
+first update without the helper: 699 B
+key borrowed from the id parameter: 699 B

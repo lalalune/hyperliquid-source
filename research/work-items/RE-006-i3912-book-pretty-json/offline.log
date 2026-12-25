@@ -1,0 +1,40 @@
+$ bash research/work-items/RE-006-i3912-book-pretty-json/build.sh OUT
+    Finished `release` profile [optimized] target(s) in 7.28s
+nm: OUT/obj/orderbook_rmp_wave3-991ba516a75b84ef.orderbook_rmp_wave3.e0a5bd38cac59b6d-cgu.0.rcgu.o: no symbols
+0000000000000000 000000000000033f T <orderbook_rmp_wave3::BookDirect as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>>>
+0000000000000000 000000000000023d T <orderbook_rmp_wave3::BookDirect as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000000000 00000000000002ec T <orderbook_rmp_wave3::BookDirect as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+$ python3 research/work-items/RE-006-i3912-book-pretty-json/census.py --write OUT/obj
+('orderbook', '') 2 1496
+windows 2 bytes 1496 {'already registered': 288}
+$ python3 research/work-items/RE-006-i3912-book-pretty-json/census.py --verify --rebuild OUT/obj
+verified 2 windows 1496 bytes 1308 raw-equal
+$ python3 research/work-items/RE-006-i3912-book-pretty-json/dests.py
+offset type 0x38ccce0 0x38cd8c0 same-destination
+0x05b 2 0x7a0354 0x7a0354 True
+0x068 4 0x4654660 0x464be20 False
+0x082 2 0x7a0359 0x7a0359 True
+0x092 4 0x4669a80 0x4669a80 True
+0x0ac 2 0x7a0363 0x7a0363 True
+0x0b9 4 0x4713ba0 0x4713ba0 True
+0x0fd 4 0x434e0d0 0x434e0d0 True
+0x11c 2 0x7a0370 0x7a0370 True
+0x129 4 0x4713ba0 0x4713ba0 True
+0x170 4 0x4217f90 0x4218880 False
+0x196 2 0x7a0373 0x7a0373 True
+0x1a3 4 0x46459a0 0x464cc40 False
+0x1bb 4 0x3918370 0x39183f0 False
+0x1d4 2 0x7a0383 0x7a0383 True
+0x1e1 4 0x464a3c0 0x464a3c0 True
+0x1fa 2 0x459570 0x459570 True
+0x20a 4 0x4646890 0x4646890 True
+0x222 4 0x3918430 0x3918430 True
+0x23e 9 0x64e0b08 0x64e0b08 True
+0x268 4 0x43bd910 0x43bd910 True
+0x27b 2 0x7db8e6 0x7db8e6 True
+0x282 2 0x6493ad0 0x6493ad0 True
+0x28d 9 0x64df730 0x64df730 True
+0x2a8 4 0x43bd910 0x43bd910 True
+0x2cf 4 0x43bd910 0x43bd910 True
+0x2e2 2 0x646ed90 0x646ed90 True
+0x2e8 9 0x64df520 0x64df520 True

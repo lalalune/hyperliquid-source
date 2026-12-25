@@ -1341,6 +1341,54 @@ fn spot_user_dusting_toggles_guard_the_original_address() {
 }
 
 #[test]
+fn spot_user_distinguishes_a_retained_empty_root_from_a_fresh_set() {
+    // Arm 28 in the central router. Exercise all byte values at +8,
+    // including raw inputs outside the canonical Boolean pair.
+    let selector = SelectorState::default();
+    let overrides = BTreeMap::new();
+    let ctx = HandlerContext::default();
+    let cases = include_str!(
+        "../../../research/work-items/RE-010-node115-spot-user-retained-root/flags.tsv"
+    );
+    assert_eq!(cases.lines().count(), 257);
+    for (flag, expected) in cases.lines().skip(1).enumerate() {
+        let mut row = expected.split('\t').map(|w| w.parse::<u16>().unwrap());
+        assert_eq!(row.next(), Some(flag as u16));
+        for setup in [0, 1, 2, 3] {
+            let mut gate = Admission {
+                overrides: Overrides::Tree(&overrides),
+                aliases: empty_table(),
+                restricted: &BTreeSet::new(),
+                selector: &selector,
+                state: &mut state(),
+                accounts: &mut Default::default(),
+            };
+            let mut apply = |user, mode| {
+                let mut action = bytes(28);
+                action[8] = mode;
+                match gate.handle(ActionView::inline(&action), user, &ctx, unexpected, |_| ()) {
+                    Ok(HandlerResult::Success) => 0,
+                    Err(Rejected(tag)) => tag,
+                    other => panic!("unexpected SpotUser reply {other:?}"),
+                }
+            };
+            if setup != 0 {
+                assert_eq!(apply(if setup == 3 { OTHER } else { USER }, 1), 0);
+            }
+            if setup == 1 {
+                assert_eq!(apply(USER, 0), 0);
+            }
+            let reply = apply(USER, flag as u8);
+            assert_eq!(reply, row.next().unwrap(), "setup {setup}, byte {flag}");
+            let members = &gate.accounts.rewards.spot.spot_dusting_opted_out_users;
+            let mask = u16::from(members.contains(&USER)) + 2 * u16::from(members.contains(&OTHER));
+            assert_eq!(mask, row.next().unwrap(), "setup {setup}, byte {flag}");
+        }
+        assert_eq!(row.next(), None);
+    }
+}
+
+#[test]
 fn agents_and_fee_reassessment_forward_transformed_inputs() {
     let mut gate = Admission {
         overrides: Overrides::Tree(&BTreeMap::from([(USER, ALIAS)])),
@@ -1636,6 +1684,47 @@ fn withdrawal_requires_active_stake_before_applying_the_queue_cap() {
     assert_eq!(gate.accounts.withdrawals, queue);
     assert_eq!(gate.accounts.staking.pending_withdrawals[&USER], 54);
     assert!(!gate.accounts.pending_counts.contains_key(&ALIAS));
+}
+
+#[test]
+fn withdrawal_reports_each_carry_only_after_the_last_product_succeeds() {
+    // #115 0x2c69863..0x2c69922. Local-chain rows at 0x457d00,
+    // 0x457b00, 0x457f00 and 0x457d00. Every pair of maxima carries.
+    thread_local! {
+        static REPORTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&BTreeMap::new()),
+        aliases: empty_table(),
+        restricted: &BTreeSet::new(),
+        selector: &SelectorState::default(),
+        state: &mut state(),
+        accounts: &mut Default::default(),
+    };
+    gate.accounts.staking.native_token_exists = true;
+    let mut action = bytes(61);
+    put(&mut action, 40, 1);
+    let mut ctx = HandlerContext {
+        now: action_dispatch::set_referrer::Moment::new(719_165, 1, 99),
+        report_stake_sum_overflow: Some(|| REPORTS.set(REPORTS.get() + 1)),
+        ..Default::default()
+    };
+    let a = u64::MAX / 100_000;
+    let b = u64::MAX / 50_000;
+    let c = u64::MAX / 200_000;
+    for (counts, error, reports) in [
+        ([a, b, c, a + 1], 0xc5, 0),
+        ([a, b, c, a], 0x142, 3),
+        ([a, b, 0, a], 0x142, 2),
+        ([a, b, 0, 0], 0x142, 1),
+        ([a, 0, 0, 0], 0x142, 0),
+    ] {
+        ctx.stake_counts.insert(USER, counts);
+        let result = gate.handle(ActionView::inline(&action), USER, &ctx, unexpected, |_| ());
+        assert_eq!(result, Err(Rejected(error)), "{counts:?}");
+        assert_eq!(REPORTS.replace(0), reports, "{counts:?}");
+        assert!(gate.accounts.withdrawals.is_empty());
+    }
 }
 
 #[test]

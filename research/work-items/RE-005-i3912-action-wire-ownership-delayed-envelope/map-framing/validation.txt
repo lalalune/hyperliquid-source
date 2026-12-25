@@ -1,0 +1,259 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5f02e78576ea7124bd2cf2c83d413a8745b78fd00935dfe1d1f774ebb0a10f7f  src/node115-signed-action-four-field/Cargo.lock
+20b390bbe5101bdcfc57ee716a63192d91bcd3c473674e139be4d7bd028d9de6  src/node115-signed-action-four-field/src/delayed_json.rs
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (src/node115-signed-action-four-field/target/debug/deps/node115_signed_action_four_field-2d3c555d06f24cc3)
+
+running 56 tests
+test delayed::tests::asset_separator_follows_left_leaf_and_precedes_right_leaf ... ok
+test delayed::tests::broadcaster_selects_extent_and_expiry_ignores_padding ... ok
+test delayed::tests::cancellation_lengths_and_last_initialized_byte ... ok
+test delayed::tests::client_id_preserves_zeroes_and_uses_the_last_four_bytes_for_asset ... ok
+test delayed::tests::nested_send_asset_requires_its_own_snapshot ... ok
+test delayed::tests::raw_tx_length_and_format_are_independent_of_field_names ... ok
+test delayed::tests::schedule_time_absent_and_zero ... ok
+test delayed::tests::send_to_evm_data_precedes_nonce_in_tuple ... ok
+test delayed::tests::spot_and_frozen_addresses_end_at_different_offsets ... ok
+test delayed::tests::twap_cancel_uses_only_twenty_bytes_and_keeps_the_high_id_bits ... ok
+test delayed::tests::unit_and_empty_struct_have_distinct_tuple_forms ... ok
+test delayed::tests::vault_sets_distinguish_absent_roots_and_initialized_leaves ... ok
+test delayed::tests::weight_destination_has_no_alignment_gap ... ok
+test delayed_json::map_tests::null_expiry_is_seen_before_another_value ... ok
+test delayed_json::map_tests::skipped_values_can_fail_and_unknown_keys_can_repeat ... ok
+test delayed_json::object_tests::escaped_duplicate_precedes_missing_colon ... ok
+test delayed_json::object_tests::invalid_adapter_widths_stop ... ok
+test delayed_json::tests::ordered_children_and_suffix ... ok
+test delayed_json::tests::required_slots_and_child_error_precedence ... ok
+test delayed_json::tests::separate_end_helper ... ok
+test record::tests::canonical_envelopes ... ok
+test record::tests::initialized_span_and_chain_domain ... ok
+test record::tests::only_two_full_width_words_reach_the_wei_body ... ok
+test string_record::tests::abstraction_uses_one_byte_before_chain ... ok
+test string_record::tests::account_records_end_at_the_last_address_or_direction_byte ... ok
+test string_record::tests::agent_has_only_an_abstraction_byte ... ok
+test string_record::tests::agent_name_absence_skips_span_and_preserves_key ... ok
+test string_record::tests::agent_transfer_ends_at_nonce_without_chain_fields ... ok
+test string_record::tests::aqav2_role_follows_the_full_token ... ok
+test string_record::tests::builder_preserves_leading_zeroes_and_nonce_width ... ok
+test string_record::tests::delegation_keeps_wei_and_nonce_on_opposite_sides_of_flag ... ok
+test string_record::tests::enabled_follows_chain_for_both_user_variants ... ok
+test string_record::tests::fee_trial_preserves_four_rates_and_requires_the_last_length ... ok
+test string_record::tests::layouts_do_not_share_the_chain_offset ... ok
+test string_record::tests::margin_records_require_distinct_initialized_extents ... ok
+test string_record::tests::names_and_codes_require_the_length_word_even_for_empty_values ... ok
+test string_record::tests::outcome_deployer_empty_venue_is_still_active ... ok
+test string_record::tests::priority_bid_retains_absent_gas_position ... ok
+test string_record::tests::send_asset_keeps_all_six_spans_even_when_empty ... ok
+test string_record::tests::span_is_bounded_by_length_and_snapshot ... ok
+test string_record::tests::spot_send_three_descriptors_and_time_width ... ok
+test string_record::tests::staking_link_uses_shorter_address_and_flag_offsets ... ok
+test string_record::tests::string_marker_widths ... ok
+test string_record::tests::system_builder_fee_uses_numeric_rate_and_fixed_address ... ok
+test string_record::tests::trailing_stop_retains_nested_map_and_absent_price ... ok
+test string_record::tests::transfer_direction_follows_the_full_unsigned_amount ... ok
+test string_record::tests::twap_order_absent_details_skip_both_poisoned_spans ... ok
+test string_record::tests::two_span_dispatch_and_time ... ok
+test string_record::tests::vault_fee_omission_and_zero_have_distinct_counts ... ok
+test string_record::tests::vault_options_are_independent_and_keep_both_positions ... ok
+test string_record::tests::vote_digest_and_signature_have_different_hex_rules ... ok
+test tests::array_mode_omits_all_field_keys_and_the_map_tag_key ... ok
+test tests::matches_target_case_twenty_five_array_bytes ... ok
+test tests::matches_target_case_zero_byte_for_byte ... ok
+test tests::matches_target_packet_case_300_variant_str8_boundary ... ok
+test tests::u256_hex_is_minimal_lowercase_and_zero_is_explicit ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests node115_signed_action_four_field
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+FDE 0x1db9350 0x1db94b3 1e23a314bda58a3a1e6dd067d951d15fc34e747541a804bfdeb8289db13dd042
+1db9350 53 push rbx
+1db9351 4883ec20 sub rsp, 0x20
+1db9355 488b06 mov rax, qword ptr [rsi]
+1db9358 4c8b4820 mov r9, qword ptr [rax + 0x20]
+1db935c 488b4828 mov rcx, qword ptr [rax + 0x28]
+1db9360 4c39c9 cmp rcx, r9
+1db9363 7341 jae 0x1db93a6
+1db9365 488b5018 mov rdx, qword ptr [rax + 0x18]
+1db9369 48ffc1 inc rcx
+1db936c 4d89ca mov r10, r9
+1db936f 49f7da neg r10
+1db9372 49b80026000001000000 movabs r8, 0x100002600
+1db937c 0f1f4000 nop dword ptr [rax]
+1db9380 440fb65c0aff movzx r11d, byte ptr [rdx + rcx - 1]
+1db9386 4983fb20 cmp r11, 0x20
+1db938a 7744 ja 0x1db93d0
+1db938c 4d0fa3d8 bt r8, r11
+1db9390 733e jae 0x1db93d0
+1db9392 48894828 mov qword ptr [rax + 0x28], rcx
+1db9396 4d8d1c0a lea r11, [r10 + rcx]
+1db939a 49ffc3 inc r11
+1db939d 48ffc1 inc rcx
+1db93a0 4983fb01 cmp r11, 1
+1db93a4 75da jne 0x1db9380
+1db93a6 48c744240803000000 mov qword ptr [rsp + 8], 3
+1db93af 488d742408 lea rsi, [rsp + 8]
+1db93b4 4889fb mov rbx, rdi
+1db93b7 4889c7 mov rdi, rax
+1db93ba e861c0fbff call 0x1d75420
+1db93bf 4889df mov rdi, rbx
+1db93c2 48894308 mov qword ptr [rbx + 8], rax
+1db93c6 b001 mov al, 1
+1db93c8 8807 mov byte ptr [rdi], al
+1db93ca 4883c420 add rsp, 0x20
+1db93ce 5b pop rbx
+1db93cf c3 ret
+1db93d0 4183fb7d cmp r11d, 0x7d
+1db93d4 7509 jne 0x1db93df
+1db93d6 c6470100 mov byte ptr [rdi + 1], 0
+1db93da e980000000 jmp 0x1db945f
+1db93df 807e0800 cmp byte ptr [rsi + 8], 0
+1db93e3 7415 je 0x1db93fa
+1db93e5 c6460800 mov byte ptr [rsi + 8], 0
+1db93e9 4180fb22 cmp r11b, 0x22
+1db93ed 746c je 0x1db945b
+1db93ef 48c744240811000000 mov qword ptr [rsp + 8], 0x11
+1db93f8 ebb5 jmp 0x1db93af
+1db93fa 4180fb2c cmp r11b, 0x2c
+1db93fe 0f8581000000 jne 0x1db9485
+1db9404 4885c9 test rcx, rcx
+1db9407 0f8499000000 je 0x1db94a6
+1db940d 48894828 mov qword ptr [rax + 0x28], rcx
+1db9411 4c39c9 cmp rcx, r9
+1db9414 7331 jae 0x1db9447
+1db9416 48ffc1 inc rcx
+1db9419 be01000000 mov esi, 1
+1db941e 4c29ce sub rsi, r9
+1db9421 440fb64c0aff movzx r9d, byte ptr [rdx + rcx - 1]
+1db9427 4983f922 cmp r9, 0x22
+1db942b 773c ja 0x1db9469
+1db942d 4d0fa3c8 bt r8, r9
+1db9431 7322 jae 0x1db9455
+1db9433 48894828 mov qword ptr [rax + 0x28], rcx
+1db9437 4c8d0c0e lea r9, [rsi + rcx]
+1db943b 49ffc1 inc r9
+1db943e 48ffc1 inc rcx
+1db9441 4983f902 cmp r9, 2
+1db9445 75da jne 0x1db9421
+1db9447 48c744240805000000 mov qword ptr [rsp + 8], 5
+1db9450 e95affffff jmp 0x1db93af
+1db9455 4983f922 cmp r9, 0x22
+1db9459 750e jne 0x1db9469
+1db945b c6470101 mov byte ptr [rdi + 1], 1
+1db945f 31c0 xor eax, eax
+1db9461 8807 mov byte ptr [rdi], al
+1db9463 4883c420 add rsp, 0x20
+1db9467 5b pop rbx
+1db9468 c3 ret
+1db9469 4889fb mov rbx, rdi
+1db946c 4183f97d cmp r9d, 0x7d
+1db9470 7521 jne 0x1db9493
+1db9472 48c744240815000000 mov qword ptr [rsp + 8], 0x15
+1db947b 488d742408 lea rsi, [rsp + 8]
+1db9480 e932ffffff jmp 0x1db93b7
+1db9485 48c744240808000000 mov qword ptr [rsp + 8], 8
+1db948e e91cffffff jmp 0x1db93af
+1db9493 48c744240811000000 mov qword ptr [rsp + 8], 0x11
+1db949c 488d742408 lea rsi, [rsp + 8]
+1db94a1 e911ffffff jmp 0x1db93b7
+1db94a6 488d3d3b956604 lea rdi, [rip + 0x466953b]
+1db94ad ff156d607204 call qword ptr [rip + 0x472606d]
+FDE 0x1f5ab90 0x1f5c340 8373ff60b9f0b9c241ac06804587ca6341f85882b1f83dca5ddc1e2a3a0ff6a1
+1f5abbe 49bc0026000001000000 movabs r12, 0x100002600
+1f5aca7 4889ef mov rdi, rbp
+1f5acaa 488d742460 lea rsi, [rsp + 0x60]
+1f5acaf e89ce6e5ff call 0x1db9350
+1f5acb4 80bc249000000001 cmp byte ptr [rsp + 0x90], 1
+1f5acbc 0f84ad080000 je 0x1f5b56f
+1f5acc2 80bc249100000001 cmp byte ptr [rsp + 0x91], 1
+1f5acca 0f85ac080000 jne 0x1f5b57c
+1f5acd0 4c8b6c2460 mov r13, qword ptr [rsp + 0x60]
+1f5acd5 498b4528 mov rax, qword ptr [r13 + 0x28]
+1f5acd9 4883f8ff cmp rax, -1
+1f5acdd 0f84e4140000 je 0x1f5c1c7
+1f5ace3 4d8d7d18 lea r15, [r13 + 0x18]
+1f5ace7 48ffc0 inc rax
+1f5acea 49894528 mov qword ptr [r13 + 0x28], rax
+1f5acee 49c7451000000000 mov qword ptr [r13 + 0x10], 0
+1f5acf6 4889ef mov rdi, rbp
+1f5acf9 4c89fe mov rsi, r15
+1f5acfc 4c89ea mov rdx, r13
+1f5acff ff15f35b5804 call qword ptr [rip + 0x4585bf3]
+1f5af60 498b4d20 mov rcx, qword ptr [r13 + 0x20]
+1f5af64 498b4528 mov rax, qword ptr [r13 + 0x28]
+1f5af68 4839c8 cmp rax, rcx
+1f5af6b 0f835f050000 jae 0x1f5b4d0
+1f5af71 498b17 mov rdx, qword ptr [r15]
+1f5af74 48ffc0 inc rax
+1f5af77 48f7d9 neg rcx
+1f5af7a 0fb67402ff movzx esi, byte ptr [rdx + rax - 1]
+1f5af7f 4883fe3a cmp rsi, 0x3a
+1f5af83 0f87da0e0000 ja 0x1f5be63
+1f5af89 490fa3f4 bt r12, rsi
+1f5af8d 7321 jae 0x1f5afb0
+1f5af8f 49894528 mov qword ptr [r13 + 0x28], rax
+1f5af93 488d3401 lea rsi, [rcx + rax]
+1f5af97 48ffc6 inc rsi
+1f5af9a 48ffc0 inc rax
+1f5af9d 4883fe01 cmp rsi, 1
+1f5afa1 75d7 jne 0x1f5af7a
+1f5afa3 e928050000 jmp 0x1f5b4d0
+1f5afa8 0f1f840000000000 nop dword ptr [rax + rax]
+1f5afb0 4883fe3a cmp rsi, 0x3a
+1f5afb4 0f85a90e0000 jne 0x1f5be63
+1f5afba 4885c0 test rax, rax
+1f5afbd 0f8404120000 je 0x1f5c1c7
+1f5afc3 49894528 mov qword ptr [r13 + 0x28], rax
+1f5afc7 4c89ef mov rdi, r13
+1f5afca e891a5e1ff call 0x1d75560
+1f5afcf 4885c0 test rax, rax
+1f5afd2 0f84cffcffff je 0x1f5aca7
+1f5afd8 e9cb060000 jmp 0x1f5b6a8
+1f5b714 4c89f7 mov rdi, r14
+1f5b717 e854c4e1ff call 0x1d77b70
+1f5ad63 0f83ab100000 jae 0x1f5be14
+1f5be14 48c784249000000003000000 mov qword ptr [rsp + 0x90], 3
+1f5b130 4883fe3a cmp rsi, 0x3a
+1f5b134 0f85e20f0000 jne 0x1f5c11c
+1f5c11c 48c784249000000006000000 mov qword ptr [rsp + 0x90], 6
+1f5adda 0f83820a0000 jae 0x1f5b862
+1f5b862 48c7042403000000 mov qword ptr [rsp], 3
+1f5afdd 4883fe3a cmp rsi, 0x3a
+1f5afe1 0f852e0f0000 jne 0x1f5bf15
+1f5bf15 48c7042406000000 mov qword ptr [rsp], 6
+1f5ae3d 0f83840f0000 jae 0x1f5bdc7
+1f5bdc7 48c784249000000003000000 mov qword ptr [rsp + 0x90], 3
+1f5b191 4883fe3a cmp rsi, 0x3a
+1f5b195 0f85c30f0000 jne 0x1f5c15e
+1f5c15e 48c784249000000006000000 mov qword ptr [rsp + 0x90], 6
+1f5aeeb 0f83440f0000 jae 0x1f5be35
+1f5be35 48c784246003000003000000 mov qword ptr [rsp + 0x360], 3
+1f5b2e2 4883fe3a cmp rsi, 0x3a
+1f5b2e6 0f85ba0e0000 jne 0x1f5c1a6
+1f5c1a6 48c784246003000006000000 mov qword ptr [rsp + 0x360], 6
+1f5af6b 0f835f050000 jae 0x1f5b4d0
+1f5b4d0 48c784249000000003000000 mov qword ptr [rsp + 0x90], 3
+1f5afb0 4883fe3a cmp rsi, 0x3a
+1f5afb4 0f85a90e0000 jne 0x1f5be63
+1f5be63 48c784249000000006000000 mov qword ptr [rsp + 0x90], 6
+1f5b097 0f83560d0000 jae 0x1f5bdf3
+1f5bdf3 48c784249000000003000000 mov qword ptr [rsp + 0x90], 3
+1f5b249 4883fe3a cmp rsi, 0x3a
+1f5b24d 0f85ea0e0000 jne 0x1f5c13d
+1f5c13d 48c784249000000006000000 mov qword ptr [rsp + 0x90], 6
+1f5b0ef 0f83ae0c0000 jae 0x1f5bda3
+1f5bda3 48c784249000000003000000 mov qword ptr [rsp + 0x90], 3
+1f5b28f 4883fe3a cmp rsi, 0x3a
+1f5b293 0f85e90e0000 jne 0x1f5c182
+1f5c182 48c784249000000006000000 mov qword ptr [rsp + 0x90], 6
+RE-005 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 matched 2571 / 2571
+control: clearing tab in projected whitespace mask disagrees on 10

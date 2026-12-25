@@ -1,0 +1,32 @@
+$ python3 -B research/work-items/RE-009-i3923-action-wire-multisig-clone-115/verify.py --rebuild --self-test
+rebuild: 10 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x3d17fc0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x3d17fd0
+control rejected: dropped relocation: bytes or extent differ at 0x3d17fc0
+control rejected: wrong GOT slot: destination at 0x3d18191
+control rejected: PLT call renamed: plt call at 0x3d1d200
+control rejected: wrong callee: destination at 0x3d18071
+control rejected: duplicate window: duplicate window
+control rejected: jump table size: jump table at 0x3d17fe5
+action-wire: 10 windows, 7483 bytes, 7070 raw-equal, 0 differences outside relocation fields
+calls: 36, of which 29 reach a callee this build also reproduces
+callees not reproduced here: 0x3bccc80/674 0x3d195f0/519 0x3d1e300/534 0x3d1f0b0/6223 0x3d21090/4652 0x3da0320/156 0x51f5970/4942
+
+$ python3 -B research/work-items/RE-009-i3923-action-wire-multisig-clone-115/variant.py
+variant: clones taken as fn pointers (address-taken, keeps the sret return in rax): 5042 bytes, matches none
+variant: clones taken as fn pointers (address-taken, keeps the sret return in rax): 423 bytes, matches none
+
+$ python3 -B research/work-items/RE-009-i3923-action-wire-multisig-clone-115/callers.py
+0x3d17fc0 <- call 0x3bed6e5 in 0x3becda0 (2805 B) <- none
+0x3d17fc0 <- call 0x3d1d13a in 0x3d1d060 (420 B) <- call 0x3d190cc in 0x3d17fc0
+0x3d1d060 <- call 0x3d190cc in 0x3d17fc0 (5039 B) <- call 0x3bed6e5 in 0x3becda0, call 0x3d1d13a in 0x3d1d060
+0x51f9680 <- call 0x51f6a33 in 0x51f5970 (4942 B) <- call 0x51f975a in 0x51f9680, call 0x51fcd96 in 0x51fcd30
+0x3d262b0 <- call 0x3d21d54 in 0x3d21090 (4652 B) <- call 0x3d18b0e in 0x3d17fc0
+0x510ccd0 <- call 0x5103a74 in 0x5102db0 (4647 B) <- call 0x50f43dc in 0x50f42e0, call 0x50f84cc in 0x50f8430
+0x52064d0 <- call 0x5204c24 in 0x5203f60 (4647 B) <- call 0x5152c0d in 0x5152bb0, call 0x51f64be in 0x51f5970, call 0x5230408 in 0x5230300, call 0x5230676 in 0x5230300
+0x542fe50 <- call 0x542ea74 in 0x542ddb0 (4647 B) <- call 0x5378408 in 0x5378220, call 0x5378a2d in 0x5378220, call 0x5378b34 in 0x5378220, call 0x543ae3f in 0x543ae20, call 0x543aeef in 0x543aed0, call 0x5503058 in 0x5502a40, call 0x5509188 in 0x5508b70
+0x4fce190 <- call 0x5102f94 in 0x5102db0 (4647 B) <- call 0x50f43dc in 0x50f42e0, call 0x50f84cc in 0x50f8430
+0x5132ed0 <- call 0x5204144 in 0x5203f60 (4647 B) <- call 0x5152c0d in 0x5152bb0, call 0x51f64be in 0x51f5970, call 0x5230408 in 0x5230300, call 0x5230676 in 0x5230300
+0x532ee90 <- call 0x542df94 in 0x542ddb0 (4647 B) <- call 0x5378408 in 0x5378220, call 0x5378a2d in 0x5378220, call 0x5378b34 in 0x5378220, call 0x543ae3f in 0x543ae20, call 0x543aeef in 0x543aed0, call 0x5503058 in 0x5502a40, call 0x5509188 in 0x5508b70
+

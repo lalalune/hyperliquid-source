@@ -117,3 +117,12 @@ executable's digest and all ten passing tests when run from `src/hl-node`
 with `--test-threads=1` and TMPDIR set to a fresh directory under
 `/dev/shm`. These runs changed both concurrency and temporary storage.
 They do not isolate the cause of the timeout. No test timeout was changed.
+
+
+## Review fix, 2026-12-23 (assets lead), partial
+
+Node 115 loads `l1/src/spot_meta.rs:119:33` (token lookup unwrap) and `l1/src/spot_meta.rs:1206:57` (scale unwrap) in
+0x434f660 and 0x434f790. The token lookup is now `Meta::token` in `l1/src/spot_meta.rs` (a `[path]` module placed on that
+line and column by padding; name provisional) and the built object reports it as #115 does. The scale unwrap is still
+reported as `../../../src/action-dispatch/src/rewards/scale.rs:11:10`: it lives in that shared crate, and moving it would
+change another lane. `verify.py` passes with records.json and rebuilt.hex unchanged (review-2026-12-23.log).

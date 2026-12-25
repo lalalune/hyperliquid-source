@@ -11,10 +11,10 @@ class BijectiveHash2x64Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -108,9 +108,9 @@ class BijectiveHash2x64Tests(unittest.TestCase):
             seen.add(out)
 
     def test_immediates_and_transfers(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for label, site, off, value in m.IMMEDIATES:
-            self.assertEqual(m._imm64(self.data, secs, site, off),
+            self.assertEqual(m._imm64(bytes(self.data), secs, site, off),
                              value, f'{label} at {site:#x}')
         for label, site, target in m.TRANSFERS:
             self.assertEqual(m._transfer_target(self.data, secs, site),
@@ -211,5 +211,142 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.generate_cases(-1, 7)
 
+    def test_case_aggregate_exact_qword_rows(self):
+        class Qword(int):
+            pass
+        # Genuine run_cases rows still digest, boundary qwords incl.
+        self.assertEqual(len(m.case_aggregate(
+            [(0, 0, 0, 1, 2), (m.MASK64,) * 5])), 64)
+        # A bool/subclass field must not alias the qword it packs
+        # as, a non-tuple/short row is not a run_cases row, and a
+        # negative/over-qword field refuses with ValueError rather
+        # than leaking struct.error from the pack.
+        for bad in ([(True, 0, 0, 1, 2)],
+                    [(0, 0, 0, 1, Qword(2))],
+                    [[0, 0, 0, 1, 2]],
+                    [(0, 0, 0, 1)],
+                    [(-1, 0, 0, 1, 2)],
+                    [(1 << 64, 0, 0, 1, 2)]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                m.case_aggregate(bad)
+
+
+class Surrogate0515Test(unittest.TestCase):
+    def test_refuses_malformed_input_0515(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.authenticate('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.window_hashes('\ud800', {})
+        with self.assertRaisesRegex(ValueError, "u64 5-tuples"):
+            m.case_aggregate([('\ud800', 0, 0, 0, 0)])
+        with self.assertRaisesRegex(ValueError, "u64 5-tuples"):
+            m.case_aggregate([(-1, 0, 0, 0, 0)])
+        with self.assertRaisesRegex(ValueError, "target digest"):
+            m.authenticate(b'not the target')
+        self.assertEqual(m.case_aggregate([(1, 2, 3, 4, 5)]),
+                         m.case_aggregate([(1, 2, 3, 4, 5)]))
+
+
+class Surrogate0545Test(unittest.TestCase):
+    def test_refuses_malformed_input_0545(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.unique_sections('\ud800')
+        with self.assertRaisesRegex(ValueError, "u64 triples"):
+            m.run_cases([('\ud800', 0, 0)])
+        with self.assertRaisesRegex(ValueError, "u64 triples"):
+            m.run_cases([(-1, 0, 0)])
+        with self.assertRaisesRegex(ValueError, "u64 triples"):
+            m.run_cases([(1 << 64, 0, 0)])
+        self.assertEqual(m.run_cases([(0, 0, 0)])[0][:3], (0, 0, 0))
+
+
+class Surrogate0615Test(unittest.TestCase):
+    def test_refuses_malformed_input_0615(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.body_hash('\ud800', _flat, 1, 4)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.body_hash(b'abcdef', _flat, -1, 4)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.fde_extent('\ud800', 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.fde_extent(b'x', -1)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m.window_hashes('\ud800', _flat)
+        import hashlib
+        self.assertEqual(m.body_hash(b'abcdef', _flat, 1, 4), hashlib.sha256(b'bcd').hexdigest())
+        self.assertEqual(len(m.generate_cases(3, 7)), 3)
+
+
+class Surrogate0645Test(unittest.TestCase):
+    def test_refuses_malformed_input_0645(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._imm64('\ud800', _flat, 0, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._imm64(b'\x01' + bytes(15), _flat, -8, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._transfer_target('\ud800', _flat, 0)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            m._transfer_target(b'\xe8' + bytes(4), _flat, -5)
+        with self.assertRaisesRegex(ValueError, "file offset"):
+            m.file_offset({'s': {'address': '\ud800', 'size': 0x100, 'type': 1, 'offset': 0}}, 0, 8)
+        with self.assertRaisesRegex(ValueError, "file offset"):
+            m.file_offset(_flat, -8, 8)
+        self.assertEqual(m._imm64(b'\x01' + bytes(15), _flat, 0, 0), 1)
+        self.assertEqual(m._transfer_target(bytearray(b'\xe8' + bytes(4)), _flat, 0), 5)
+        self.assertEqual(m.file_offset(_flat, 8, 8), 8)
+
+
+class Surrogate0715Test(unittest.TestCase):
+    def test_refuses_malformed_input_0715(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        _flat = {'s': {'address': 0, 'size': 0x100, 'type': 1, 'offset': 0}}
+        with self.assertRaisesRegex(ValueError, "verify"):
+            m.verify('\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            m.generate(b'not the target', '\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            m.generate('\ud800', 'out')
+        with self.assertRaisesRegex(ValueError, "objdump"):
+            m._objdump_text('\ud800', _flat, 0, 1)
+        with self.assertRaisesRegex(ValueError, "objdump"):
+            m._objdump_text(b'\x90' * 16, _flat, 8, 4)
+        with self.assertRaisesRegex(ValueError, "digest"):
+            m.verify(b'not the target')
+
+
+class Surrogate0745Test(unittest.TestCase):
+    def test_refuses_malformed_input_0745(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main('\ud800')
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main('--verify')
+        with self.assertRaisesRegex(ValueError, "main"):
+            m.main([123])
+        with self.assertRaises(SystemExit) as _help:
+            m.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == '__main__':
     unittest.main()

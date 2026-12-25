@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-zlib-relro-64da160",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "libz-sys 1.1.22 (zlib 1.3.1) .data.rel.ro: configuration_table, static_bl/d/l_desc, z_errmsg (0x64da160, 336 B)",
+   "section": ".data.rel.ro",
+   "address": 105750880,
+   "size": 336,
+   "target_body_sha256": "5d6294fb91f4222a893dd424ff65260440c3cdbe150d832cbc0b6e55340a0733",
+   "source": {
+    "path": "research/work-items/RE-002-node115-zlib-pointer-data/compiled.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 336,
+    "body_sha256": "5d6294fb91f4222a893dd424ff65260440c3cdbe150d832cbc0b6e55340a0733"
+   },
+   "source_kind": "GCC 13.3 libz-sys 1.1.22 libz.a .data.rel.ro input sections, linked by rust-lld with RE-002-node115-zlib-source-link",
+   "boundary_basis": "Complete .data.rel.ro output of the zlib probe link (5 input sections); its 25 R_X86_64_64 fields are R_X86_64_RELATIVE in #115 at exactly one placement, addends = probe text (linked at the node text base) or .rodata pieces placed by the zlib source link (the empty-string slot observed in #115)",
+   "evidence": "research/work-items/RE-002-node115-zlib-pointer-data/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-zlib-pointer-data/records.json",
+    "pointer": [
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

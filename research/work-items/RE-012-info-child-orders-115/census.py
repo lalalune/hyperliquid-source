@@ -281,8 +281,8 @@ def build_delta(records, bodies_sha, census_sha):
     for index, ((a, name, collect), row) in enumerate(zip(roots, records, strict=True)):
         require(row["start"] == a and row["placed_matches"] == [a], "registration")
         label = "Vec collection of resolved child rows" if collect else "child lookup by user and ID with slab fallback"
-        windows.append(dict(id=WINDOW_PREFIX+format(a, "x"), component="info-api", target="node115",
-                            dependency="rust-alloc" if collect else None, label=f"openOrders {name} {label}",
+        windows.append(dict(id=WINDOW_PREFIX+format(a, "x"), component="orderbook", target="node115",
+                            dependency="rust-alloc" if collect else None, label=f"Shared order rendering {name} {label}",
                             start=a, end=row["end"], target_body_sha256=row["target_sha256"], evidence=evidence,
                             source_kind="Rust 1.95.0 Vec specialization" if collect else "Independent Rust query callback",
                             boundary_basis="Complete #115 FDE, STT_FUNC, caller, RELA placement and unwind records",

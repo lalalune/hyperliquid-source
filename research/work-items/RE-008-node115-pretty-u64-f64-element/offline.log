@@ -1,0 +1,60 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+
+$ python3 research/work-items/RE-008-node115-pretty-u64-f64-element/verify.py
+GOT slot 64df508 imports memcpy
+GOT slot 64df508 imports memcpy
+GOT slot 64df508 imports memcpy
+Location 6493b00: serde_json/src/ser.rs:510:42
+Location 6493b18: serde_json/src/ser.rs:524:42
+Location 6493860: serde_json/src/ser.rs:1979:9
+Location 6493890: serde_json/src/ser.rs:1989:9
+elem     4714880..4714ca3 1059 bytes, raw equal 963, relocation bytes 96, equal outside them 963
+OK: 1 windows, 1059 bytes
+exit 0
+
+$ python3 research/work-items/RE-008-node115-pretty-u64-f64-element/verify.py --control
+control elem: 2 same-length candidates, fewest differing non-relocation bytes 38
+exit 0
+
+$ python3 -m unittest tests/test_pretty_u64_f64_element_115.py
+../usr/lib/python3.12/json/decoder.py:353: ResourceWarning: unclosed file <_io.BufferedReader name='artifacts/node/115/hl-node'>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.12/json/decoder.py:353: ResourceWarning: unclosed file <_io.FileIO name='artifacts/node/115/hl-node' mode='rb' closefd=True>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..
+----------------------------------------------------------------------
+Ran 4 tests in 0.797s
+
+OK
+exit 0
+
+$ relocation fields resolved in records.json (offset, kind, symbol -> node 115 target)
+node115-pretty-u64-f64-element-4714880 {'bytes': 1059, 'raw_equal_bytes': 963, 'relocation_bytes': 96, 'equal_non_relocation_bytes': 963}
+  +0x9e kind 9 memcpy -> memcpy
+  +0xf1 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x193 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x1af kind 9 memcpy -> memcpy
+  +0x1e8 kind 4 _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417h49a50b110671b2f7E.llvm.3030242733995117341 -> 0x37be790
+  +0x1fb kind 4 .text._ZN90_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17hd5c9287934f58776E -> 0x4714410
+  +0x2ad kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x2cf kind 9 memcpy -> memcpy
+  +0x2f4 kind 2 .rodata..Lanon.fd1afaeb283aff794435dd3379202d7e.3 -> 0x7db8e6
+  +0x2fb kind 2 .data.rel.ro..Lanon.fd1afaeb283aff794435dd3379202d7e.16 -> 0x6493b00
+  +0x306 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60
+  +0x321 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x345 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x355 kind 2 .rodata..Lanon.fd1afaeb283aff794435dd3379202d7e.3 -> 0x7db8e6
+  +0x35c kind 2 .data.rel.ro..Lanon.fd1afaeb283aff794435dd3379202d7e.17 -> 0x6493b18
+  +0x367 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60
+  +0x382 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x3a9 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x3d4 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x3fc kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h303ffdf05188772bE -> 0x43bd910
+  +0x40c kind 2 .data.rel.ro..Lanon.fd1afaeb283aff794435dd3379202d7e.10 -> 0x6493860
+  +0x412 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+  +0x419 kind 2 .data.rel.ro..Lanon.fd1afaeb283aff794435dd3379202d7e.14 -> 0x6493890
+  +0x41f kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow -> 0x1681e40

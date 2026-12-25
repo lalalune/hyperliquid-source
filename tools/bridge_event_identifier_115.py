@@ -70,7 +70,21 @@ FILL = {'invalid_value': 0xa0, 'invalid_type': 0xe0}
 SENT = {'invalid_value': 0xe771_0000_0000_0001, 'invalid_type': 0xe773_0000_0000_0001}
 
 
+
+def _pinned(name, expected):
+    # ARMS/INT_LIMIT/NICHE_TAG are the identifier dispatch
+    # table, integer-variant bound and niche tag, FILL
+    # the error-record fill bytes and SHA115 the node
+    # #115 digest: dropped/rebound, a real arm spelled
+    # invalid-type, an out-of-range index spelled a
+    # variant, or another image authenticated.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def fill_for(role):
+    _pinned('FILL', {'invalid_value': 0xa0, 'invalid_type': 0xe0})
     if type(role) is not str:
         raise ValueError('fill_for requires exact str role')
     return bytes((FILL[role] + k) & 0xff for k in range(32))
@@ -308,6 +322,10 @@ def visitor_events(kind, text, pool, flaws, events):
 
 def recon(case, family, it_pool, flaws=frozenset()):
     """(outcome, events).  outcome = ('ok', index) or ('err', role)."""
+    _pinned('ARMS', {1: 'int8', 4: 'int64', 12: 'string',
+                     13: 'str', 14: 'bytebuf', 15: 'bytes'})
+    _pinned('INT_LIMIT', 5)
+    _pinned('NICHE_TAG', 0x16)
     pool = ev.VARIANT_POOLS[family - 1]
     events = []
     arm = ARMS.get(case.tag)
@@ -447,6 +465,7 @@ def swap_patch(table, targets, k, j):
 
 
 def check_sha(data):
+    _pinned('SHA115', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
     if hashlib.sha256(bytes(data)).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
@@ -593,7 +612,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
     s = result['summary']

@@ -1,0 +1,18 @@
+[package]
+name = "rdd"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true
+
+[dependencies]
+rust_decimal = { version = "=1.36.0", default-features = false }
+tikv-jemallocator = "=0.6.0"

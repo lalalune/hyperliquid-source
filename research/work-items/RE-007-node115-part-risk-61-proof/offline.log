@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+test shortfall::tests::cross_and_underwater_isolated_shortfall_flat_and_tree ... ok
+test shortfall::tests::i64_min_total_saturates_to_i64_max_shortfall ... ok
+test shortfall::tests::saturating_overflow_reports_event ... ok
+test shortfall::tests::well_funded_account_has_zero_shortfall ... ok
+test tests::cap_uses_smaller_divisor_on_both_sides_of_u32_limit ... ok
+test tests::five_modes_keep_isolated_requirement_separate_from_account_value ... ok
+test tests::isolated_balance_addition_saturates_and_reports_event ... ok
+test tests::mark_exceeding_i64_max_does_not_silently_wrap_negative - should panic ... ok
+test tests::non_one_mode_is_classified_as_cross_in_leverage_and_summary ... ok
+release linked, shortfall unplaced unchanged 19a92cd3b85e9b801dacdcd224c6e00f258981038c38f7dbd78f87cbb7fdd8ed
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x3beb901 call qword ptr [rip + 0x28fdcd1] via 0x64e95d8 0x448b800
+peer 0x3bec0d5 lea rdi, [rip + 0x289fd24] 0x648be00
+peer 0x3bec061 lea rsi, [rip + 0x289f9e8] 0x648ba50
+Location (b'l1/src/clearinghouse/position.rs', 204, 57) ['0x648be00']
+Location (b'l1/src/qtys/impl_ntl.rs', 70, 1) ['0x6432f88', '0x6446ef8', '0x64614e0', '0x6461608', '0x64765a0', '0x6483e50', '0x648ba50', '0x64935f8', '0x64a1310', '0x64a9918']
+compiler.hex 4157415641554154534883ec204885d20f88120100004989d64989f44c0faf76100f80010100004889fb4d89f749f7df4d0f48fe0fb6c1488d0d00000000486314814801caffe2418b4c24044c89f848c1e820752a4489f831d2f7f141833c24017454e99e000000418b4c2404410fb6c039c80f42c84c89f848c1e82074d64c89f831d248f7f141833c24017429eb76418b5424384989e54c89ef4c89ceff15000000004c89ef4c89feff150000000041833c2401754f4d8b6424084c89f14c01e170714989ce4c8963204889432831c04d85f6490f4fc6b901000000eb29418b5424384989e54c89ef4c89ceff15000000004c89ef4c89feff150000000041833c240174b131c94c897308488943104c897b1848890b4889d84883c4205b415c415d415e415fc3488d3d00000000ff150000000048c1f93f48ba00000000000000804831ca4d01e6488d35000000004c0f40f231ff4989c5ff15000000004c89e8e960ffffff
+0x448b81c imul r14, qword ptr [rsi + 0x10]
+0x448b845 jmp rdx
+0x448b85a div ecx
+0x448b873 cmovb ecx, eax
+0x448b884 div rcx
+0x448b89e call qword ptr [rip + 0x205b51c]
+0x448b8aa call qword ptr [rip + 0x205d2f8]
+0x448b8ed call qword ptr [rip + 0x205b4cd]
+0x448b8f9 call qword ptr [rip + 0x205dc09]
+0x448b92f call qword ptr [rip + 0x2053efb]
+0x448b959 call qword ptr [rip + 0x2059549]
+instructions 102 direct branch edges 13
+table PC32 0 summary + 176 -> 0x448b8b0
+table PC32 4 summary + 75 -> 0x448b847
+table PC32 8 summary + 152 -> 0x448b890
+table PC32 12 summary + 235 -> 0x448b8df
+table PC32 16 summary + 120 -> 0x448b868
+pool 0x7cf4cc e4c3cb037bc3cb03c4c3cb0313c4cb039cc3cb03
+RELA 58 2 -4 dispatch 0x7cf4cc
+RELA 160 9 -4 margin_resolver7resolve FDE 3c43150..3c432f4 0x64e6dc0
+RELA 172 9 -4 position_summary11maintenance FDE 38b54b0..38b55f3 0x64e8ba8
+RELA 239 9 -4 margin_resolver7resolve FDE 3c43150..3c432f4 0x64e6dc0
+RELA 251 9 -4 position_summary8backstop FDE 38b5300..38b54a9 0x64e9508
+RELA 299 2 -4 Location 94:6 0x648be00
+RELA 305 9 -4 option13unwrap_failed FDE 1680c10..1680c29 0x64df830
+RELA 332 2 -4 Location 117:22 0x648ba50
+RELA 347 9 -4 book5event FDE 4524e40..4524fb1 0x64e4ea8
+raw differences [58, 59, 60, 61, 160, 161, 162, 163, 172, 173, 174, 175, 239, 240, 241, 242, 251, 252, 253, 254, 299, 300, 302, 305, 306, 307, 308, 333, 335, 347, 348, 349, 350]
+verified 323 fixed + 36 RELA + 20 table bytes
+rejected 359 body and 20 dispatch one-bit corruptions

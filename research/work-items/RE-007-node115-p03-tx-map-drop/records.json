@@ -1,0 +1,145 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p03-tx-map-drop-24758e0",
+   "start": 38230240,
+   "end": 38230510,
+   "instance": "alloc (rustc 1.95.0) <BTreeMap<K, V> as Drop>::drop with 24-byte keys and 16-byte values whose Drop is 0x2cdacc0 followed by an Arc release at +0 (layout stand-ins)",
+   "probe_symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAyj3_NtCskJtjDDNiwoK_9statedrop2TxENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1b_",
+   "same_code": [
+    "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAyj3_NtCskJtjDDNiwoK_9statedrop2TxENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1b_"
+   ],
+   "symbol": "_RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapAyj3_NtCskJtjDDNiwoK_9statedrop2TxENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB1b_",
+   "source_offset": 0,
+   "source_body_sha256": "9ea9c93145a30c6f7c7f999ded95377e69e46f8f0c1c747787832db6f8e06b07",
+   "relocations": [
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 151,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 246,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 102,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj3_NtCskJtjDDNiw; destination 0x2445700 is registered window node115-w20-sysroot-mono-2445700; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj3_NtCskJtjDDNiw: length 938 vs 958",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj3_NtCskJtjDDNiwoK_9statedrop2TxE10dying_nextB1e_",
+     "field_target": 38033152,
+     "window": "node115-w20-sysroot-mono-2445700"
+    },
+    {
+     "offset": 119,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5a8bd00; destination 0x5a8bd00 is that address",
+     "symbol": "n115_5a8bd00",
+     "field_target": 105798528,
+     "named": 94944512
+    },
+    {
+     "offset": 151,
+     "outcome": "registered",
+     "detail": "callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj3_NtCskJtjDDNiw; destination 0x2445700 is registered window node115-w20-sysroot-mono-2445700; the probe's own callee compiles to a different body: callee _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj3_NtCskJtjDDNiw: length 938 vs 958",
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj3_NtCskJtjDDNiwoK_9statedrop2TxE10dying_nextB1e_",
+     "field_target": 38033152,
+     "window": "node115-w20-sysroot-mono-2445700"
+    },
+    {
+     "offset": 181,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2cdacc0; destination 0x2cdacc0 is that address",
+     "symbol": "n115_2cdacc0",
+     "field_target": 47033536,
+     "named": 47033536
+    },
+    {
+     "offset": 236,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_5a8bd00; destination 0x5a8bd00 is that address",
+     "symbol": "n115_5a8bd00",
+     "field_target": 105798528,
+     "named": 94944512
+    },
+    {
+     "offset": 246,
+     "outcome": "equal",
+     "detail": "callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collecti",
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtBP_8IntoIterpppENtNtNtB4_3ops4drop4Drop4drop9DropGuardAyj3_NtCskJtjDDNiwoK_9statedrop2TxNtNtBV_5alloc6GlobalEEB2E_",
+     "field_target": 37964736
+    },
+    {
+     "offset": 254,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 260,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 266,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

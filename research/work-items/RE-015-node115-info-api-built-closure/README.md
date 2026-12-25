@@ -24,6 +24,13 @@
    - `src/hl-node`: **302 passed, 0 failed** across 54 test binaries (incl. `info_route_enforces_user_ip_and_handle_request_rate_limiter`).
    - **0 `crates.io` registry entries** across all 8 `Cargo.lock` files.
 
+## Correction (2026-12-25)
+
+The per-IP weight budget and its `429` reply described in item 2 were not derived from #115 and
+are removed. The #115 handler stores the weight at `0x2e3fc38` and never reads it back, and
+`handle_request_rate_limiter` labels a timer. See `RE-015-i3921-info-weight-unread-115`.
+`offline-linux-check.log` is the original run and still names the old test.
+
 ## Reproduce & Verify
 
 ```sh

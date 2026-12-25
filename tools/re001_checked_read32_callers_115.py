@@ -85,7 +85,17 @@ def jne_target(address, instruction):
         raise ValueError('JNE address must be an exact qword')
     if type(instruction) is not bytes or len(instruction) < 2:
         raise ValueError('Expected JNE')
-    if instruction[-2] == 0x75:
+    # A tag-test window is the 5-byte cmp plus the JNE: 7 bytes
+    # for the short form, 11 for rel32 (a bare JNE is 2 or 6).
+    # Checking the short form first misdecoded a rel32 window
+    # whose displacement carries 0x75 at byte -2 (for example
+    # disp32 0x00750000) as a short jump with disp8 0x00, landing
+    # the branch megabytes from its real target. The rel32 form
+    # wins at its own lengths; the short form keeps the rest.
+    if (len(instruction) == 6 or len(instruction) >= 11) and (
+            instruction[-6:-4] == b'\x0f\x85'):
+        target = address + len(instruction) + struct.unpack('<i', instruction[-4:])[0]
+    elif instruction[-2] == 0x75:
         target = address + len(instruction) + struct.unpack('b', instruction[-1:])[0]
     elif len(instruction) >= 6 and instruction[-6:-4] == b'\x0f\x85':
         target = address + len(instruction) + struct.unpack('<i', instruction[-4:])[0]
@@ -97,6 +107,12 @@ def jne_target(address, instruction):
 
 
 def checked_window(data, text, extent, address, expected):
+    if type(expected) is not str:
+        raise ValueError('checked_window requires exact str expected')
+    try:
+        expected.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('checked_window expected must be UTF-8 text') from None
     raw = bytes.fromhex(expected)
     start, end = extent
     if not start <= address < address + len(raw) <= end:

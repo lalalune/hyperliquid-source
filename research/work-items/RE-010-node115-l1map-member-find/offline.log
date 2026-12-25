@@ -1,0 +1,21 @@
+$ python3 verify.py --rebuild --self-test --import-control --forms
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x294d600
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x294d610
+control rejected: dropped relocation: bytes or extent differ at 0x294d600
+control rejected: wrong callee: destination at 0x294d637
+control rejected: duplicate window: duplicate window
+import control: with the default import limit the try_fold bodies are [468] bytes; 0 equal 0x294d600
+form v.owners.iter().map(|(k, _)| k).filter_map(|k| if v.seen.contains_key(k) { Some(*k) } else { None }).collect(): try_fold bodies [257] bytes; 0 equal 0x294d600
+form v.owners.iter().map(|(k, _)| *k).filter(|k| v.seen.contains_key(k)).collect(): try_fold bodies [278] bytes; 0 equal 0x294d600
+form v.owners.iter().map(|(&k, _)| k).filter(|k| v.seen.contains_key(k)).collect(): try_fold bodies [278] bytes; 0 equal 0x294d600
+form v.owners.iter().map(|(k, _)| k).copied().filter(|k| v.seen.contains_key(k)).collect(): try_fold bodies [5, 278] bytes; 0 equal 0x294d600
+form v.owners.iter().map(|(k, _)| k).filter(|&&k| v.seen.contains_key(&k)).copied().collect(): try_fold bodies [235] bytes; 0 equal 0x294d600
+1 windows, 291 bytes, 279 raw-equal, 0 differences outside relocation fields
+calls: 3, of which 2 reach a callee this build also reproduces
+callees not reproduced here: 0x238e850/555
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)

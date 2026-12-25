@@ -1,6 +1,12 @@
-//! Slot 39 (0x35c41c0). Six key alternatives at 0x459d000. The
-//! nested enum routed through key 5 is intentionally unsupported.
-use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
+//! Slot 39 (0x35c41c0). Outer keys at 0x459d000, nested keys at 0x43d10f0.
+mod nested;
+pub(super) use nested::decode as nested_key;
+
+use super::{
+    Stream, group,
+    signature_trackers::{Collection, Reader},
+    with_unit, word_leaf,
+};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -23,8 +29,16 @@ fn text<'a>(reader: &mut Reader<'a>, b: &[u8], out: &mut Stream) -> Option<&'a [
 fn keys(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
     let mut columns: [Stream; 16] = std::array::from_fn(|_| Stream::new());
     let mut seen = BTreeSet::new();
+    let mut payloads = Vec::new();
     for b in rows {
-        let tag = word(b, 0).checked_sub((1u64 << 63) + 13)?;
+        // A leading word below the outer niche selects child 9. The
+        // 176-byte payload includes that word. The otherwise unused
+        // explicit tag 5 remains invalid.
+        let Some(tag) = word(b, 0).checked_sub((1u64 << 63) + 13) else {
+            payloads.push(nested::decode(reader, b)?);
+            columns[15].word(5);
+            continue;
+        };
         // Check uniqueness on the selected fields, ignoring both
         // the spare bytes and the caller's allocation identifiers.
         let parts = match tag {
@@ -56,7 +70,13 @@ fn keys(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         }
         columns[15].word(tag);
     }
-    Some(group(columns.map(Stream::finish)))
+    let mut children = columns.map(Stream::finish);
+    if !payloads.is_empty() {
+        children[9] = Some(node115_abci::abci_hash::validator_vote_key::reduce(
+            &payloads,
+        )?);
+    }
+    Some(group(children))
 }
 
 // Both levels of the record collection have a zero-sized key. A
@@ -65,7 +85,7 @@ fn grouped<'a>(
     reader: &mut Reader<'a>,
     rows: &[&[u8]],
     at: usize,
-    width: usize,
+    layout: Collection,
     reduce: impl FnOnce(&mut Reader<'a>, &[&'a [u8]]) -> Option<ReductionNode>,
 ) -> Option<ReductionNode> {
     let mut counts = Stream::new();
@@ -73,7 +93,7 @@ fn grouped<'a>(
     for b in rows {
         let field = &b[at..at + 32];
         counts.append(&field[24..32]);
-        entries.extend(reader.records(field, width)?);
+        entries.extend(layout.rows(reader, field)?.into_iter().map(|(_, v)| v));
     }
     let (unit, values) = if entries.is_empty() {
         (None, None)
@@ -89,7 +109,7 @@ fn addresses(
     reader: &mut Reader<'_>,
     rows: &[&[u8]],
     at: usize,
-    width: usize,
+    layout: Collection,
 ) -> Option<ReductionNode> {
     let mut keys = Stream::new();
     let mut data = Stream::new();
@@ -98,15 +118,15 @@ fn addresses(
         let field = &b[at..at + 32];
         lengths.append(&field[24..32]);
         let mut seen = BTreeSet::new();
-        for row in reader.records(field, width)? {
-            if !seen.insert(&row[..20]) {
+        for (key, value) in layout.rows(reader, field)? {
+            if !seen.insert(key) {
                 return None;
             }
-            keys.append(&row[..20]);
-            data.append(if width == 32 { &row[24..32] } else { &[] });
+            keys.append(key);
+            data.append(value);
         }
     }
-    let values = if width == 32 {
+    let values = if matches!(layout, Collection::Balances) {
         with_unit(data.finish())
     } else {
         data.finish()
@@ -115,8 +135,8 @@ fn addresses(
 }
 
 fn pairs(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
-    let left = addresses(reader, rows, 0, 20)?;
-    let right = addresses(reader, rows, 32, 20)?;
+    let left = addresses(reader, rows, 0, Collection::Addresses)?;
+    let right = addresses(reader, rows, 32, Collection::Addresses)?;
     Some(group([Some(left), Some(right)]))
 }
 
@@ -132,7 +152,7 @@ fn groups(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         tags.word(u64::from(b[32]));
     }
     let kind = group([unit.finish(), tags.finish()]);
-    let sets = grouped(reader, rows, 0, 64, pairs)?;
+    let sets = grouped(reader, rows, 0, Collection::Pairs, pairs)?;
     Some(group([Some(kind), Some(sets)]))
 }
 
@@ -157,9 +177,9 @@ fn values(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
         flags.append(&b[124..125]);
         totals.append(&b[104..112]);
     }
-    let records = grouped(reader, rows, 24, 40, groups)?;
+    let records = grouped(reader, rows, 24, Collection::Groups, groups)?;
     let payload = group([names.finish(), Some(doubles(rows, 56)), Some(records)]);
-    let balances = addresses(reader, rows, 72, 32)?;
+    let balances = addresses(reader, rows, 72, Collection::Balances)?;
     let last = group([Some(balances), totals.finish()]);
     Some(group([
         times.finish(),
@@ -172,11 +192,11 @@ fn values(reader: &mut Reader<'_>, rows: &[&[u8]]) -> Option<ReductionNode> {
 pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow> {
     let b = &image[0x4058..0x40a0];
     let mut reader = Reader::new(inputs);
-    let rows = reader.records(&b[..32], 304)?;
+    let rows = Collection::Votes.rows(&mut reader, &b[..32])?;
     let mut children: [Option<ReductionNode>; 3] = [None, None, Some(word_leaf(rows.len() as u64))];
     if !rows.is_empty() {
-        children[0] = Some(keys(&mut reader, &rows)?);
-        let entries = rows.iter().map(|b| &b[176..]).collect::<Vec<_>>();
+        let (ids, entries): (Vec<_>, Vec<_>) = rows.into_iter().unzip();
+        children[0] = Some(keys(&mut reader, &ids)?);
         children[1] = Some(values(&mut reader, &entries)?);
     }
     let interval = group([Some(word_leaf(word(b, 40))), Some(word_leaf(word(b, 32)))]);

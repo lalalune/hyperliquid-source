@@ -1,0 +1,66 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+running 1 test
+test tests::one_unpadded_write_propagates_the_sink_result ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running `work/c20target/release/examples/quorum_time`
+object = array = 2024-02-29T23:59:59.999999999
+{} -> missing field `t` at line 1 column 2
+{"t":"2024-02-29T00:00:00","t":0} -> duplicate field `t` at line 1 column 30
+{"t":0} -> invalid type: integer `0`, expected a formatted date and time string at line 1 column 6
+{"t":"2023-02-29T00:00:00"} -> input is out of range at line 1 column 26
+["2024-02-29T00:00:00Z"] -> trailing input at line 1 column 23
+RE-008 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 10c5934 [1f29bc0,1f2a18a)
+1f29e17 cmp qword ptr [rsp + 0x18], 1
+1f29e1f cmp byte ptr [rax], 0x74
+1f29e27 jne 0x1f2a093
+1f2a06c lea rdx, [rip + 0x44fc01d]
+FDE d55d28 [2773810,2773829)
+277381b lea rsi, [rip - 0x1fab2f5]
+2773822 mov edx, 0x16
+6426090 + 24 -> 2773810 -> b'struct MakeQuorumState'
+1f29d6a call 0x1e3e040
+1f29f1d call 0x1e3e040
+FDE cedbf4 [1e3e040,1e3e17c)
+1e3e0c8 cmp r8b, 0x22
+1e3e113 call 0x26f99a0
+FDE d8c4e0 [2ce1af0,2ce1c41)
+2ce1c31 call 0x2e321a0
+FDE 11b2d14 [2e321a0,2e322cf)
+2e321c8 lea rcx, [rip - 0x281be33]
+2e321d6 jmp rax
+2e321d8 mov ebx, 0x15
+2e321dd lea r14, [rip - 0x29c5b67]
+0 input is out of range
+2e32210 mov ebx, 0x28
+2e32215 lea r14, [rip - 0x29c5b8a]
+1 no possible date and time matching input
+2e321f4 mov ebx, 0x2c
+2e321f9 lea r14, [rip - 0x29c5b46]
+2 input is not enough for unique date and time
+2e32202 mov ebx, 0x21
+2e32207 lea r14, [rip - 0x29c5b28]
+3 input contains invalid characters
+2e321e6 mov ebx, 0x16
+2e321eb lea r14, [rip - 0x29c5aeb]
+4 premature end of input
+2e3221e mov ebx, 0xe
+2e32223 lea r14, [rip - 0x29c5b0d]
+5 trailing input
+2e3222c mov ebx, 0x20
+2e32231 lea r14, [rip - 0x29da3d8]
+6 bad or unsupported format string
+FDE cb8470 [15711c0,157131e)
+peer symbols 0x6405668 0x6405668 0x1620be0 0x64e1260 0x15b1080
+FDE d46c9c [26f99a0,26f9afe)
+26f9a96 jne 0x26f9ace
+26f9ada lea ecx, [rsi + rsi*2 + 5]
+26f9aee call 0x2e321a0
+unlinked 331 /350 [200, 201, 202, 203, 207, 208, 209, 210, 220, 221, 222, 223, 262, 263, 264, 265, 335, 336, 337]
+prior 347 /350 [335, 336, 337]
+peer trial 346 /350 [335, 336, 337, 338]
+shifted 349 /350 [335]
+linked 350 /350 []
+corrupt jne -> je rejected, masks=0 917dce7c4b11f158435f1c2289ca850cc4919bd84b6063188bead69626664485

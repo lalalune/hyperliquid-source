@@ -1,0 +1,375 @@
+{
+ "schema_version": 1,
+ "target": "node115",
+ "target_path": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "dde42023b14d51a136758c0234d70aa8d63141f6acb1812f2e90f15e0ad5c3e9",
+ "bodies_bytes": 2283,
+ "window_count": 2,
+ "total_bytes": 2283,
+ "total_raw_equal_bytes": 2062,
+ "windows": [
+  {
+   "id": "node115-fp07-dupkey-rmp-hip3-47068c0",
+   "label": "Duplicate-rejecting IndexMap sequence visitor, SeqMap<usize, Hip3DeployerFeeState> Pairs::visit_seq over rmp_serde pair sequence (0x47068c0)",
+   "component": "foundation",
+   "dependency": null,
+   "source_kind": "Independent Rust 1.95.0 rebuild, 16 codegen units, hashbrown with allocator-api2, serde_json 1.0.154 readers instantiated in the library crate, plus never-inlined IndexMap lookups (get, contains_key, get_index_of, swap_remove) on each SeqMap key/value pair so IndexMap::hash keeps out-of-line callers",
+   "start": 74475712,
+   "end": 74476864,
+   "body_offset": 0,
+   "body_sha256": "b3071ac1b78b6151cd3996bd345332535f541824ad891bebdb84b37d4377efe4",
+   "target_body_sha256": "e05bb5929412cd9a105c70dc6357c8d423b201cb75546faa53cb1512ad71b84b",
+   "raw_equal_bytes": 1044,
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 233,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 316,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 481,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 508,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 615,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 897,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 928,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 965,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 972,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 991,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1000,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1009,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1015,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1033,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1071,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1113,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1121,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1134,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1142,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1148,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "compiled_symbol": "_ZN175_$LT$$LT$alt_state_decode..exch..SeqMap$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Pairs$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hb07e11fe49eb6fc4E",
+   "fits": 1
+  },
+  {
+   "id": "node115-fp07-dupkey-rmp-hip3-4710e90",
+   "label": "Duplicate-rejecting IndexMap sequence visitor, SeqMap<usize, Hip3DeployerFeeState> Pairs::visit_seq over rmp_serde rmp_serde bin bytes as a sequence (0x4710e90)",
+   "component": "foundation",
+   "dependency": null,
+   "source_kind": "Independent Rust 1.95.0 rebuild, 16 codegen units, hashbrown with allocator-api2, serde_json 1.0.154 readers instantiated in the library crate, plus never-inlined IndexMap lookups (get, contains_key, get_index_of, swap_remove) on each SeqMap key/value pair so IndexMap::hash keeps out-of-line callers",
+   "start": 74518160,
+   "end": 74519291,
+   "body_offset": 1152,
+   "body_sha256": "a6616869faf03cc64728d60b2d8e74aeca87c288c10478317a7fd56ad31477fd",
+   "target_body_sha256": "2af583c743b389ec32dcf3ab18831d60f63e74d8819d56708176dfcc5ea1f9fa",
+   "raw_equal_bytes": 1018,
+   "relocations": [
+    {
+     "offset": 69,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 137,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 22,
+     "addend": -4,
+     "relaxation": "gottpoff-ie-le"
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 2,
+     "addend": 12
+    },
+    {
+     "offset": 376,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 511,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 538,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 569,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 648,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 887,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 918,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 946,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 952,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 968,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 977,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 986,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 992,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1010,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1048,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1056,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1090,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1098,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1113,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1121,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1127,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "compiled_symbol": "_ZN175_$LT$$LT$alt_state_decode..exch..SeqMap$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Pairs$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h91ddf6c7898549feE",
+   "fits": 1
+  }
+ ]
+}

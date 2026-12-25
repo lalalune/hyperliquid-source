@@ -143,8 +143,9 @@ STRINGS = {
 
 
 def read_va(data, va, size):
-    if type(data) is not bytes or type(va) is not int or type(size) is not int:
-        raise ValueError('read requires exact bytes data and int va/size')
+    # A bytearray is a copied image that a control edits before reading it back.
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes or bytearray data and int va/size')
     if size <= 0:
         raise ValueError('read size must be positive')
     matches = [s for s in sections(data)
@@ -155,7 +156,7 @@ def read_va(data, va, size):
     raw = data[off:off + size]
     if len(raw) != size:
         raise ValueError(f'read at {va:#x} is truncated')
-    return raw
+    return bytes(raw)
 
 
 def fixed(data, va, expect):
@@ -359,18 +360,28 @@ def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    def check(value, active=()):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list recursed until
+        # RecursionError instead of refusing like every other
+        # malformed spelling. Track containers on the current
+        # path only, so a shared acyclic sub-record still
+        # renders in each place it appears.
         if type(value) in (str, int, bool, type(None)):
             return
         if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires acyclic evidence')
             for item in value:
-                check(item)
+                check(item, active + (id(value),))
             return
         if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires acyclic evidence')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),))
             return
         raise ValueError('render requires exact evidence values')
 

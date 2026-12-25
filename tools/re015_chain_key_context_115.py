@@ -57,6 +57,8 @@ def _key_write_prefix(data, text, call_site, fde):
 
 
 def extract(data):
+    if type(data) is not bytes:
+        raise ValueError('extract requires exact bytes binary')
     digest = hashlib.sha256(data).hexdigest()
     if digest != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {digest}')

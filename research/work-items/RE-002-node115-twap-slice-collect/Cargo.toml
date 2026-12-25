@@ -1,0 +1,16 @@
+[package]
+name = "hl_twap_slice_collect"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem_abi = { path = "../RE-002-node115-deps-wave-join/jem" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

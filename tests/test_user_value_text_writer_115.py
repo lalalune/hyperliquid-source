@@ -110,5 +110,32 @@ class UserValueTextWriterTests(unittest.TestCase):
         self._rejects(self._patch(self.data, 0x7d07c9 + 10, b'z'), message='user_states')
 
 
+
+class Surrogate1315Test(unittest.TestCase):
+    def test_refuses_malformed_input_1315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output=Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output='')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output='\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(binary=Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(binary='')
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['--out', ''])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            packet.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == '__main__':
     unittest.main()

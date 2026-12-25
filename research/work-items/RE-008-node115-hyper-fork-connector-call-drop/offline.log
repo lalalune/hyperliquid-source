@@ -1,0 +1,96 @@
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-008-node115-hyper-fork-connector-call-drop/verify.py --write   (rebuilds harness/ with hyper-fork.patch, writes bodies.bin and records.json)
+0x15a9c50 257 B, non-relocation 209/209, 12 relocations: hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x15a9c50)
+    +0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x15a9730 (375 B)
+    +0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x15a8900 (533 B)
+    +0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x174d9c0 257 B, non-relocation 209/209, 12 relocations: hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x174d9c0)
+    +0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x174d750 (375 B)
+    +0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x174ccc0 (533 B)
+    +0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2aa31b0 257 B, non-relocation 209/209, 12 relocations: hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x2aa31b0)
+    +0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x2a9ded0 (375 B)
+    +0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x2a938c0 (533 B)
+    +0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 3 windows, 771 B, 1 distinct bodies, 627 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
++ python3 -B research/work-items/RE-008-node115-hyper-fork-connector-call-drop/verify.py
+0x15a9c50 257 B, non-relocation 209/209, 12 relocations: hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x15a9c50)
+    +0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x15a9730 (375 B)
+    +0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x15a8900 (533 B)
+    +0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x15ab130 (179 B)
+    +0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x174d9c0 257 B, non-relocation 209/209, 12 relocations: hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x174d9c0)
+    +0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x174d750 (375 B)
+    +0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x174ccc0 (533 B)
+    +0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x174dd00 (179 B)
+    +0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2aa31b0 257 B, non-relocation 209/209, 12 relocations: hyper 0.14.16 fork (z_forks/hyper-fork) drop_in_place of the <HttpConnector as Service<Uri>>::call future, with the HttpConnector::call_async future drop inlined; the fork builds dst_url after DNS resolution, so no String is live across the resolve await (0x2aa31b0)
+    +0x46 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0x55 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0x61 code _ZN4core3ptr134drop_in_place$LT$hyper..client..connect..dns..resolve$LT$hyper..client..connect..dns..GaiResolver$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h39653109ba2386a9E -> 0x2a9ded0 (375 B)
+    +0x6f code _ZN4core3ptr102drop_in_place$LT$hyper..client..connect..http..ConnectingTcp..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17h058023d793c71f0dE -> 0x2a938c0 (533 B)
+    +0x82 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0xa0 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xc0 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0xc8 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0xd3 code _ZN4core3ptr35drop_in_place$LT$http..uri..Uri$GT$17hfc153e6d971129faE -> 0x2aae2f0 (179 B)
+    +0xef got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h270cd8a41723748dE -> slot 0x64dfd80 RELATIVE 0x2e8a280 (107 B)
+    +0xf7 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xfd got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 3 windows, 771 B, 1 distinct bodies, 627 non-relocation bytes equal, every relocation destination decoded
++ python3 -B research/work-items/RE-008-node115-hyper-fork-connector-call-drop/verify.py --controls
+committed harness: 3/3 windows match
+control: fork builds dst_url before get_host_port, as the p01 hyper-fork harness does (String live across the resolve await): 0/3 windows still match; lost: 0x15a9c50 0x174d9c0 0x2aa31b0
++ python3 -B research/work-items/RE-002-i3929-harness-same-extent-census/census.py --verify   (after replacing the three hse windows)
+VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 32 superseded by same-extent windows
++ overlaps.py | grep -c -E "15a9c50|174d9c0|2aa31b0|hyperfork"   (overlaps that touch these windows)
+0
++ sha256sum harness/Cargo.lock harness/hyper-fork.patch
+46f3a0b453e2e1c3cfffc28d50585cb8a8a05bae8252c4e56529fe02e68291c3  harness/Cargo.lock
+92009d4e0428e17213cd3e916f76d9b4f1a6003b0763b67694d1e7738f107116  harness/hyper-fork.patch

@@ -1,0 +1,103 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+16c880a6b5544df36d14c4357f5cef13065402d679be7c98c0891ac864f105f4  src/hl-node/src/cli.rs
+c65b5a67370080bf178fc100ba3c5647197a09995041943ce8c85be691192fc1  src/node-runtime/src/cli.rs
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  src/node-runtime/Cargo.lock
+11f97fa780af3604c6f9fcba28ff8197b744b3d36ab9bda640e2e97a7fdd11be  src/hl-node/tests/pending_root.rs
+
+running 22 tests
+test pending_root::inline_root_values_and_lone_dash_are_data ... ok
+test pending_root::root_display_beats_a_pending_string ... --key -h run-validator => Ok(Help)
+--key -hV run-validator => Ok(Help)
+--key -V run-validator => Ok(Version)
+--key -Vh run-validator => Ok(Version)
+--key --help run-validator => Ok(Help)
+--key --help=ignored run-validator => Ok(Help)
+--key --version run-validator => Ok(Version)
+--key --version=ignored run-validator => Ok(Version)
+ok
+test pending_root::unknown_shorts_cannot_fill_root_values ... ["--chain", "-1", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-x", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-vV", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-xh", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-λ", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-1", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-x", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-vV", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-xh", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-λ", "run-validator"] short miss frontend=true runtime=true
+ok
+test pending_short::pending_child_short_lookup_precedes_validation ... run-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+change-validator-profile --node-ip -1 short miss frontend=true runtime=true
+change-validator-profile --node-ip -x short miss frontend=true runtime=true
+change-validator-profile --node-ip -xh short miss frontend=true runtime=true
+change-validator-profile --node-ip -vV short miss frontend=true runtime=true
+change-validator-profile --node-ip -λ short miss frontend=true runtime=true
+change-validator-profile --name -1 short miss frontend=true runtime=true
+change-validator-profile --name -x short miss frontend=true runtime=true
+change-validator-profile --name -xh short miss frontend=true runtime=true
+change-validator-profile --name -vV short miss frontend=true runtime=true
+change-validator-profile --name -λ short miss frontend=true runtime=true
+change-validator-profile --description -1 short miss frontend=true runtime=true
+change-validator-profile --description -x short miss frontend=true runtime=true
+change-validator-profile --description -xh short miss frontend=true runtime=true
+change-validator-profile --description -vV short miss frontend=true runtime=true
+change-validator-profile --description -λ short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -1 short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -x short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -xh short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -vV short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -λ short miss frontend=true runtime=true
+change-validator-profile --commission-bps -1 short miss frontend=true runtime=true
+change-validator-profile --commission-bps -x short miss frontend=true runtime=true
+change-validator-profile --commission-bps -xh short miss frontend=true runtime=true
+change-validator-profile --commission-bps -vV short miss frontend=true runtime=true
+change-validator-profile --commission-bps -λ short miss frontend=true runtime=true
+change-validator-profile --signer -1 short miss frontend=true runtime=true
+change-validator-profile --signer -x short miss frontend=true runtime=true
+change-validator-profile --signer -xh short miss frontend=true runtime=true
+change-validator-profile --signer -vV short miss frontend=true runtime=true
+change-validator-profile --signer -λ short miss frontend=true runtime=true
+0 mismatches / 100 decisions
+ok
+test pending_short::separate_dash_and_attached_suffix_stay_values ... ok
+test root_chain::attached_display_text_is_still_a_chain_value ... ok
+test root_chain::chain_callbacks_precede_occurrence_limit ... ok
+test root_chain::long_display_flags_use_the_name_before_the_first_equals ... ok
+test root_chain::only_separate_long_names_reenter_the_root_option_scan ... ok
+test root_chain::pending_chain_counts_the_next_chain_as_an_option ... ok
+test root_chain::pending_chain_leaves_display_flags_at_the_root ... ok
+test root_chain::pending_style_leaves_short_display_flags_with_the_child ... ok
+test root_chain::recursive_results_precede_the_parent_callback ... ok
+test root_chain::repeated_pending_chain_defers_to_child_and_display_actions ... ok
+test root_chain::repeated_pending_chain_validates_only_supplied_values ... ok
+test root_chain::unknown_long_name_after_pending_chain_stops_at_root ... ok
+test root_chain_scope::a_child_cannot_set_or_replace_the_root_chain ... ok
+test root_chain_scope::both_root_spellings_still_select_the_chain ... ok
+test short_display::later_display_letters_do_not_override_an_unknown_first_name ... ok
+test short_display::short_display_returns_before_the_next_character ... ok
+test top_level_key::key_errors_follow_the_option_rules ... ok
+test top_level_key::key_is_an_optional_top_level_value ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+exit 0

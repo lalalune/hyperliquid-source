@@ -1,0 +1,114 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-i3912-vl1v-compact-json-290e590/verify.py --self-test
+self-test ok
+$ bash research/work-items/RE-010-i3912-vl1v-compact-json-290e590/compare.sh work/vl1v-c16 16
+    Finished `release` profile [optimized] target(s) in 1m 21s
+[
+ {
+  "symbol_value": "0x1513d0",
+  "size": 3414,
+  "minus": 49,
+  "plus": 101
+ },
+ {
+  "symbol_value": "0x152870",
+  "size": 2169,
+  "minus": 425,
+  "plus": 819
+ },
+ {
+  "symbol_value": "0x1530f0",
+  "size": 2169,
+  "minus": 425,
+  "plus": 819
+ },
+ {
+  "symbol_value": "0x1547b0",
+  "size": 2169,
+  "minus": 425,
+  "plus": 819
+ },
+ {
+  "symbol_value": "0x14f010",
+  "size": 2265,
+  "minus": 470,
+  "plus": 816
+ },
+ {
+  "symbol_value": "0x155030",
+  "size": 2265,
+  "minus": 470,
+  "plus": 816
+ },
+ {
+  "symbol_value": "0x150900",
+  "size": 2755,
+  "minus": 554,
+  "plus": 813
+ },
+ {
+  "symbol_value": "0x153970",
+  "size": 3645,
+  "minus": 811,
+  "plus": 787
+ }
+]
+$ bash research/work-items/RE-010-i3912-vl1v-compact-json-290e590/compare.sh work/vl1v-c32 32
+    Finished `release` profile [optimized] target(s) in 1m 25s
+[
+ {
+  "symbol_value": "0x1548e0",
+  "size": 3414,
+  "minus": 49,
+  "plus": 101
+ },
+ {
+  "symbol_value": "0x156bd0",
+  "size": 2169,
+  "minus": 425,
+  "plus": 819
+ },
+ {
+  "symbol_value": "0x157960",
+  "size": 2169,
+  "minus": 425,
+  "plus": 819
+ },
+ {
+  "symbol_value": "0x158ac0",
+  "size": 2169,
+  "minus": 425,
+  "plus": 819
+ },
+ {
+  "symbol_value": "0x153a80",
+  "size": 2265,
+  "minus": 470,
+  "plus": 816
+ },
+ {
+  "symbol_value": "0x1581e0",
+  "size": 2265,
+  "minus": 470,
+  "plus": 816
+ },
+ {
+  "symbol_value": "0x159340",
+  "size": 2355,
+  "minus": 502,
+  "plus": 796
+ },
+ {
+  "symbol_value": "0x159c80",
+  "size": 2755,
+  "minus": 554,
+  "plus": 813
+ },
+ {
+  "symbol_value": "0x155d90",
+  "size": 3645,
+  "minus": 811,
+  "plus": 787
+ }
+]

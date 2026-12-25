@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-key-tree-guard/packet.py --packet research/work-items/RE-001-i11390-p03-key-tree-guard --write FIRST_BUILD/release/deps
+0x2433fc0 1014 raw 977 split 0 {'function equal': 4, 'got function not in build': 2, 'location /rustc/NeNfaNbfbacNdNdNeNaN/library/alloc/src/collections/btree/navigate.rs:N:N': 1, 'got function equal': 2, 'plt': 1}
+    0x31 _rjem_sdallocx 0x635de30 got function not in build
+    0x3c4 _rjem_sdallocx 0x635de30 got function not in build
+windows 1 bytes 1014 raw-equal 977
+$ sh research/work-items/RE-001-i11390-p03-key-tree-guard/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in Ns
+verified 1 windows 1014 bytes 977 raw-equal; 974 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ (control) the harness without black_box(IntoIter::<User, ()>::next), sizes of the rebuilt guard and root
+    Finished `release` profile [optimized] target(s) in Ns
+174 _ZN4core3ptr337drop_in_place$LT$$LT$alloc..collections..
+302 _ZN4core3ptr239drop_in_place$LT$alloc..collections..btre
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x2433fc0 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

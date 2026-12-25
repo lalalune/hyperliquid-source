@@ -1,0 +1,26 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i3929-p01nw-",
+ "min_bytes": 8,
+ "min_unmasked": 4,
+ "only": [
+  "0x15b5c00",
+  "0x16b3b40",
+  "0x2b92bf0"
+ ],
+ "owners": [
+  {
+   "first_crate": "futures_task",
+   "crate": "futures-task 0.3.34",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "noop_waker"
+  }
+ ],
+ "notes": {
+  "0x15b5c00": "futures_task::noop_waker::noop_clone; its vtable is loaded only by futures_util FutureExt::now_or_never (0x15b5c20)",
+  "0x16b3b40": "futures_task::noop_waker::noop_clone; its vtable is loaded only by futures_util FutureExt::now_or_never (0x16b3b60)",
+  "0x2b92bf0": "futures_task::noop_waker::noop_clone; its vtable is loaded only by futures_util FutureExt::now_or_never (0x2ccd350)"
+ }
+}

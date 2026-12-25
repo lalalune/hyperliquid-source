@@ -1,0 +1,150 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x46d4190 0x46d4bfb 0xef5cd4 04816dcb5b110b69011e539ff5feafe272836f72eac25a1b334ced73a0554b50 writer
+0x43bd910 0x43bd99e 0xea5250 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 do_reserve_and_handle
+0x46708b0 0x4670ad8 0xef15ec 9a9d0a4e143736aa30ced858efa91fd6132cccce21d0fc303438de886c1610c2 format_escaped_str_contents
+0x4719120 0x471926a 0xefa424 e245b11fa7bb79d7ae8dbb86768c603aa9f288c98d47467ba0d8135acbe50b34 SerializeStruct$GT$3end
+46d479c 31c0 xor eax, eax
+46d479e 493b4538 cmp rax, qword ptr [r13 + 0x38]
+46d47a2 7128 jno 0x46d47cc
+46d47a4 498b1f mov rbx, qword ptr [r15]
+46d47a7 488b03 mov rax, qword ptr [rbx]
+46d47aa 488b7310 mov rsi, qword ptr [rbx + 0x10]
+46d47ae 4829f0 sub rax, rsi
+46d47b1 4883f803 cmp rax, 3
+46d47b5 0f86b4030000 jbe 0x46d4b6f
+46d47bb 488b4308 mov rax, qword ptr [rbx + 8]
+46d47bf c704306e756c6c mov dword ptr [rax + rsi], 0x6c6c756e
+46d47c6 4883c604 add rsi, 4
+46d47ca eb47 jmp 0x46d4813
+46d47cc 498b7540 mov rsi, qword ptr [r13 + 0x40]
+46d47d0 498b5548 mov rdx, qword ptr [r13 + 0x48]
+46d47d4 498b1f mov rbx, qword ptr [r15]
+46d47d7 488b4310 mov rax, qword ptr [rbx + 0x10]
+46d47db 483903 cmp qword ptr [rbx], rax
+46d47de 0f84ac030000 je 0x46d4b90
+46d47e4 488b4b08 mov rcx, qword ptr [rbx + 8]
+46d47e8 c6040122 mov byte ptr [rcx + rax], 0x22
+46d47ec 48ffc0 inc rax
+46d47ef 48894310 mov qword ptr [rbx + 0x10], rax
+46d47f3 4889df mov rdi, rbx
+46d47f6 e8b5c0f9ff call 0x46708b0
+46d47fb 488b7310 mov rsi, qword ptr [rbx + 0x10]
+46d47ff 483933 cmp qword ptr [rbx], rsi
+46d4802 0f84b8030000 je 0x46d4bc0
+46d4808 488b4308 mov rax, qword ptr [rbx + 8]
+46d480c c6043022 mov byte ptr [rax + rsi], 0x22
+46d4810 48ffc6 inc rsi
+46d4813 48897310 mov qword ptr [rbx + 0x10], rsi
+46d4817 41c6472001 mov byte ptr [r15 + 0x20], 1
+46d481c 4889e7 mov rdi, rsp
+46d481f e8fc480400 call 0x4719120
+46d4824 31c0 xor eax, eax
+46d4b6f ba04000000 mov edx, 4
+46d4b74 b901000000 mov ecx, 1
+46d4b79 41b801000000 mov r8d, 1
+46d4b7f 4889df mov rdi, rbx
+46d4b82 e8898dceff call 0x43bd910
+46d4b87 488b7310 mov rsi, qword ptr [rbx + 0x10]
+46d4b8b e92bfcffff jmp 0x46d47bb
+46d4b90 4989d6 mov r14, rdx
+46d4b93 ba01000000 mov edx, 1
+46d4b98 b901000000 mov ecx, 1
+46d4b9d 41b801000000 mov r8d, 1
+46d4ba3 4889df mov rdi, rbx
+46d4ba6 4989f4 mov r12, rsi
+46d4ba9 4889c6 mov rsi, rax
+46d4bac e85f8dceff call 0x43bd910
+46d4bb1 4c89f2 mov rdx, r14
+46d4bb4 4c89e6 mov rsi, r12
+46d4bb7 488b4310 mov rax, qword ptr [rbx + 0x10]
+46d4bbb e924fcffff jmp 0x46d47e4
+46d4bc0 ba01000000 mov edx, 1
+46d4bc5 b901000000 mov ecx, 1
+46d4bca 41b801000000 mov r8d, 1
+46d4bd0 4889df mov rdi, rbx
+46d4bd3 e8388dceff call 0x43bd910
+46d4bd8 488b7310 mov rsi, qword ptr [rbx + 0x10]
+46d4bdc e927fcffff jmp 0x46d4808
+instructions 62 bytes 252
+0x638d0 0x6433b 0x19c48 8dba83dc3056d24a72ffe5be24a059992c303fb6f867ffe4b42bcaa587cbe7be writer
+0x632e0 0x63508 0x19b80 4aa673d7603fcd2298162894916b9d8bf0d19c550d4eb7194b592c73d907832f format_escaped_str_contents
+0x653d0 0x6544f 0x19f14 88e337959a1ed1d0189ac7d6d900c93bcf9cd04f4ccc73669cee3cc9d9e529b5 do_reserve_and_handle
+0x64530 0x64673 0x19ce4 f501ac1439c974c78d7ee33f37cff5dc5778f24f263b8355ea5e09a692bbe8aa SerializeStruct$GT$3end
+63edc 4d8b37 mov r14, qword ptr [r15]
+63edf 31c0 xor eax, eax
+63ee1 493b4538 cmp rax, qword ptr [r13 + 0x38]
+63ee5 7125 jno 0x63f0c
+63ee7 498b06 mov rax, qword ptr [r14]
+63eea 498b7610 mov rsi, qword ptr [r14 + 0x10]
+63eee 4829f0 sub rax, rsi
+63ef1 4883f803 cmp rax, 3
+63ef5 0f86b4030000 jbe 0x642af
+63efb 498b4608 mov rax, qword ptr [r14 + 8]
+63eff c704306e756c6c mov dword ptr [rax + rsi], 0x6c6c756e
+63f06 4883c604 add rsi, 4
+63f0a eb44 jmp 0x63f50
+63f0c 498b7540 mov rsi, qword ptr [r13 + 0x40]
+63f10 498b5548 mov rdx, qword ptr [r13 + 0x48]
+63f14 498b4610 mov rax, qword ptr [r14 + 0x10]
+63f18 493906 cmp qword ptr [r14], rax
+63f1b 0f84af030000 je 0x642d0
+63f21 498b4e08 mov rcx, qword ptr [r14 + 8]
+63f25 c6040122 mov byte ptr [rcx + rax], 0x22
+63f29 48ffc0 inc rax
+63f2c 49894610 mov qword ptr [r14 + 0x10], rax
+63f30 4c89f7 mov rdi, r14
+63f33 e8a8f3ffff call 0x632e0
+63f38 498b7610 mov rsi, qword ptr [r14 + 0x10]
+63f3c 493936 cmp qword ptr [r14], rsi
+63f3f 0f84bb030000 je 0x64300
+63f45 498b4608 mov rax, qword ptr [r14 + 8]
+63f49 c6043022 mov byte ptr [rax + rsi], 0x22
+63f4d 48ffc6 inc rsi
+63f50 49897610 mov qword ptr [r14 + 0x10], rsi
+63f54 41c6472001 mov byte ptr [r15 + 0x20], 1
+63f59 4889e7 mov rdi, rsp
+63f5c e8cf050000 call 0x64530
+63f61 31c0 xor eax, eax
+642af ba04000000 mov edx, 4
+642b4 b901000000 mov ecx, 1
+642b9 41b801000000 mov r8d, 1
+642bf 4c89f7 mov rdi, r14
+642c2 e809110000 call 0x653d0
+642c7 498b7610 mov rsi, qword ptr [r14 + 0x10]
+642cb e92bfcffff jmp 0x63efb
+642d0 4889d3 mov rbx, rdx
+642d3 ba01000000 mov edx, 1
+642d8 b901000000 mov ecx, 1
+642dd 41b801000000 mov r8d, 1
+642e3 4c89f7 mov rdi, r14
+642e6 4989f4 mov r12, rsi
+642e9 4889c6 mov rsi, rax
+642ec e8df100000 call 0x653d0
+642f1 4889da mov rdx, rbx
+642f4 4c89e6 mov rsi, r12
+642f7 498b4610 mov rax, qword ptr [r14 + 0x10]
+642fb e921fcffff jmp 0x63f21
+64300 ba01000000 mov edx, 1
+64305 b901000000 mov ecx, 1
+6430a 41b801000000 mov r8d, 1
+64310 4c89f7 mov rdi, r14
+64313 e8b8100000 call 0x653d0
+64318 498b7610 mov rsi, qword ptr [r14 + 0x10]
+6431c e924fcffff jmp 0x63f45
+instructions 61 bytes 249
+0x638d0 0x6433b 0x19c48 8dba83dc3056d24a72ffe5be24a059992c303fb6f867ffe4b42bcaa587cbe7be writer
+0x632e0 0x63508 0x19b80 4aa673d7603fcd2298162894916b9d8bf0d19c550d4eb7194b592c73d907832f format_escaped_str_contents
+0x653d0 0x6544f 0x19f14 88e337959a1ed1d0189ac7d6d900c93bcf9cd04f4ccc73669cee3cc9d9e529b5 do_reserve_and_handle
+0x64530 0x64673 0x19ce4 f501ac1439c974c78d7ee33f37cff5dc5778f24f263b8355ea5e09a692bbe8aa SerializeStruct$GT$3end
+(0, 0) 17 dea1945050979835162b6f4e58eeb66b8afe9f4ff1eded867d4d2280423a0516 ['call SerializeStruct$GT$3end']
+(0, 1) 23 2427107422dcd9597a85faac89ea2737b12178ad7037c301da200577e721ebb0 ['call do_reserve_and_handle', 'call SerializeStruct$GT$3end']
+(1, 0, 0) 26 a8496b5dac4b9b5c5f3e0bf787d78cef3c19dbff5af132505f6a33d4a0207035 ['call format_escaped_str_contents', 'call SerializeStruct$GT$3end']
+(1, 0, 1) 32 385217ed7393f7e7bac65425e7627e5e6d582e8bc8481f79e8e800a300020369 ['call format_escaped_str_contents', 'call do_reserve_and_handle', 'call SerializeStruct$GT$3end']
+(1, 1, 0) 37 0a6c171c93b3d3e953c72bf879fb26f0f918a318b0be27517458d0d7b17a9f65 ['call do_reserve_and_handle', 'call format_escaped_str_contents', 'call SerializeStruct$GT$3end']
+(1, 1, 1) 43 de912ef37e9ed8b28023b56aad5e16f277df78ea6d136aea3926550602019325 ['call do_reserve_and_handle', 'call format_escaped_str_contents', 'call do_reserve_and_handle', 'call SerializeStruct$GT$3end']
+rejected 1556
+rejected 1557
+rejected 1586
+rejected 1636
+rejected 2528
+rejected 2589

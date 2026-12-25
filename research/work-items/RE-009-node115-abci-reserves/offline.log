@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python 3.12.3 capstone 5.0.7
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+equal-size peers 30 matches ['0x2bbec80', '0x5a0a380']
+0x2bbec80 r 0x283001c bytes 797 raw 741 fixed 741 placed 797 unwind equal
+helpers source/target ['0x25e7670 713/713', '0x25e7940 713/713', '0x25e8750 1299/1184', '0x25eab50 78/78', '0x25e9c70 1873/658', '0x2227510 1102/2120', '0x231dc90 233/233', '0x231e050 142/142']
+0x5a0a380 r 0x5678e7c bytes 797 raw 742 fixed 741 placed 797 unwind equal
+helpers source/target ['0x57ce100 713/735', '0x57ceba0 713/735', '0x57cf860 1299/1201', '0x57d0b20 78/78', '0x57d00b0 1873/405', '0x5283960 1102/2336', '0x5963650 233/233', '0x5963a10 142/142']
+keys {'length': 797, 'sha256': '3eca42cbd9f9b1028ed92340c5035a5e6d7b64235161198d6deed3829634a119', 'rejected_keys': 'ptu'}
+bool {'length': 791, 'sha256': '1974689ebae1d51790abe5ce33102ca488aa1d3f7df5902f2eec7347cc853f1f'}
+transparent {'length': 800, 'sha256': '9e23b98126b13b96104ff562759bba5929224c7fe16ba93c3093c347a75f9a82'}
+unmodified {'length': 753, 'sha256': '92bf44d243c8739f3c1d5d39f34c5f2c9d935885f8dac2d578e97d26db9e8df9'}
+PASS two builds, three Rust tests, four controls, 1594 mutations, 28 bindings

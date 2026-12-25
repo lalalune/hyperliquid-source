@@ -45,6 +45,87 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if matches!(action, 0xbe | 0xd0) {
+        // Both writers use the byte-indexed operation table at 0x5f2b60.
+        let system = action == 0xbe;
+        let (variant, token_at, key) = if system {
+            ("SystemBoleAction", 24, "wei")
+        } else {
+            ("borrowLend", 32, "amount")
+        };
+        let operations = ["borrow", "supply", "repay", "withdraw"];
+        let operation = operations.get(*record.get(token_at + 8)? as usize)?;
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x84 } else { 0x94 });
+        field_str(&mut out, mode, "type", variant.as_bytes());
+        field_str(&mut out, mode, "operation", operation.as_bytes());
+        field_u64(&mut out, mode, "token", word(token_at)?);
+        if map {
+            write_str(&mut out, key.as_bytes());
+        }
+        if system {
+            // 0x28cd251 compares a dword, ignoring four padding bytes.
+            match u32::from_le_bytes(record[8..12].try_into().ok()?) {
+                0 => out.push(0xc0),
+                1 => super::write_u64(&mut out, word(16)?),
+                _ => return None,
+            }
+        } else if word(8)? == 1 << 63 {
+            // 0x291d458 skips both pointer and length for None.
+            out.push(0xc0);
+        } else {
+            write_str(&mut out, span(8)?);
+        }
+        return Some(out);
+    }
+    if action == 0xc7 {
+        // 0x290a8c0 treats 2 as absent, retaining the second field.
+        let marker = match *record.get(8)? {
+            v @ 0..=1 => 0xc2 | v,
+            2 => 0xc0,
+            _ => return None,
+        };
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x82 } else { 0x92 });
+        field_str(&mut out, mode, "type", b"evmUserModify");
+        if map {
+            write_str(&mut out, b"usingBigBlocks");
+        }
+        out.push(marker);
+        return Some(out);
+    }
+    if action == 0xc5 {
+        // 0x2d3c35e loads a required bool after the chain byte.
+        let chain = HyperliquidChain::from_byte(*record.get(48)?)?;
+        let flag = *record.get(49)?;
+        if flag > 1 {
+            return None;
+        }
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x85 } else { 0x95 });
+        field_str(&mut out, mode, "type", b"cUserModify");
+        field_str(
+            &mut out,
+            mode,
+            "signatureChainId",
+            &u256_hex(record[8..40].try_into().ok()?),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+        if map {
+            write_str(&mut out, b"extendLongTermStaking");
+        }
+        out.push(0xc2 | flag);
+        field_u64(&mut out, mode, "nonce", word(40)?);
+        return Some(out);
+    }
     if action == 0xbd {
         // 0x2bce074 advances past the tag. 0x24096e0 writes four
         // consecutive String descriptors, with no chain or nonce fields.
@@ -438,11 +519,28 @@ pub fn encode_string_record(
         }
         return Some(out);
     }
+    if action == 0x9d {
+        // 0x2bc92c6 selects nil or an inline address. Both occupy the v field.
+        let mut out = prefix.to_vec();
+        let map = mode == ContainerMode::Map;
+        out.push(if map { 0x82 } else { 0x92 });
+        field_str(&mut out, mode, "type", b"validatorL1Status");
+        if map {
+            write_str(&mut out, b"v");
+        }
+        match *record.get(8)? {
+            0 => out.push(0xc0),
+            1 => write_str(&mut out, &address_hex(record.get(9..29)?.try_into().ok()?)),
+            _ => return None,
+        }
+        return Some(out);
+    }
     // Distinct dispatch arms, each with a single native String at payload +0.
     let text = match action {
         0x8c => Some(("createSubAccount", "name")),
         0x95 => Some(("registerReferrer", "code")),
         0x99 => Some(("setDisplayName", "displayName")),
+        0x9c => Some(("validatorL1Stream", "riskFreeRate")),
         0xa0 => Some(("setReferrer", "code")),
         _ => None,
     };
@@ -1013,8 +1111,29 @@ mod tests {
     }
 
     #[test]
-    fn names_and_codes_require_the_length_word_even_for_empty_values() {
-        for tag in [0x8c, 0x95, 0x99, 0xa0] {
+    fn validator_status_keeps_nil_and_requires_all_present_address_bytes() {
+        let mut record = [0; 29];
+        record[0] = 0x9d;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Map, r, 0, &[]);
+        assert_eq!(
+            encode(&record[..9]).unwrap(),
+            b"\x82\xa4type\xb1validatorL1Status\xa1v\xc0"
+        );
+        record[8] = 1;
+        for end in 0..29 {
+            assert!(encode(&record[..end]).is_none());
+        }
+        record[28] = 0xab;
+        assert!(encode(&record)
+            .unwrap()
+            .ends_with(b"\xd9\x2a0x00000000000000000000000000000000000000ab"));
+        record[8] = 2;
+        assert!(encode(&record).is_none());
+    }
+
+    #[test]
+    fn text_fields_require_the_length_word_even_for_empty_values() {
+        for tag in [0x8c, 0x95, 0x99, 0x9c, 0xa0] {
             let mut record = [0; 32];
             record[0] = tag;
             let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Map, r, 0, b"AB");

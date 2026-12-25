@@ -1,41 +1,30 @@
-"""Add just the keyed debit comparison to the risk shard and pin its two evidence files."""
-from pathlib import Path
+"""Register the complete keyed debit in the risk shard and pin its evidence."""
 import hashlib
 import json
+from pathlib import Path
 import sys
 
 sys.path.insert(0, "tools")
-from vaults_registry_i3925 import upsert_windows
+import vaults_registry_i3925 as registry
 
-here = Path(__file__).resolve().parent.relative_to(Path.cwd())
-shard = Path("research/byte-windows/fp-risk.json")
-record = str(here / "records.json")
-body = str(here / "split.bin")
-r = json.loads(Path(record).read_bytes())
-window = dict(id="node115-risk-spot-keyed-debit-22e6390", component="risk", target="node115",
-              label="Spot debit with separate address hash and entry (0x22e6390)",
-              start=r["start"], end=r["end"], target_body_sha256=r["target_body_sha256"],
-              source_kind="first-party clean-room rebuild",
-              boundary_basis="Complete node #115 .eh_frame FDE, unmatched against whole rustc 1.95.0 split symbol",
-              evidence=record, source=dict(path=body, encoding="binary", offset=0,
-                                           length=r["source_length"],
-                                           body_sha256=r["source_body_sha256"]),
-              comparison_mode="extent-mismatch")
-idx = json.loads(Path("research/byte-windows.json").read_bytes())
-pins = {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in (record, body)}
-assert pins[body] == r["source_body_sha256"]
-for path in ["research/byte-windows.json", *idx["shards"]]:
-    for w in json.loads(Path(path).read_bytes())["windows"]:
-        if w["id"] == window["id"]:
-            if path != str(shard) or w != window or not pins.items() <= idx["evidence_sha256"].items():
-                raise ValueError("split registration changed")
-            sys.exit(0)
-        if w["target"] == "node115" and w["start"] < r["end"] and w["end"] > r["start"]:
-            raise ValueError("overlaps " + w["id"])
-old = shard.read_text()
-pretty = old.startswith("{\n")
-if pretty:
-    assert old == json.dumps(json.loads(old), indent=2) + "\n"
-print("replaced, added", upsert_windows([window], shard=str(shard), evidence=pins))
-if pretty:
-    shard.write_text(json.dumps(json.loads(shard.read_text()), indent=2) + "\n")
+p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
+r = json.loads((p/"records.json").read_text())["records"][0]
+window = {
+    "id": "node115-risk-spot-keyed-debit-22e6390",
+    "component": "risk", "target": "node115",
+    "start": r["start"], "end": r["end"],
+    "label": "Spot debit with separate address hash and entry (0x22e6390)",
+    "target_body_sha256": r["target_body_sha256"],
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete .eh_frame FDE and whole rustc 1.95.0 split STT_FUNC, equal outside 38 RELA fields",
+    "evidence": str(p/"records.json"),
+    "source": {"path": str(p/"bodies.bin"), "encoding": "binary", "offset": 0,
+               "length": r["size"], "body_sha256": r["source_body_sha256"]},
+    "relocations": {"path": str(p/"records.json"), "pointer": ["records", 0, "relocations"]},
+}
+for w in registry.load()["windows"]:
+    if (w["target"] == "node115" and w["start"] < window["end"]
+            and window["start"] < w["end"] and w["id"] != window["id"]):
+        raise ValueError(w["id"])
+hashes = {str(p/n): hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ("records.json", "bodies.bin")}
+print(registry.upsert_windows([window], shard="research/byte-windows/fp-risk.json", evidence=hashes))

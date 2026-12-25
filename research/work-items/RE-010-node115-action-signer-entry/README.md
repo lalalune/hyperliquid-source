@@ -136,3 +136,42 @@ python3 -B "$d/compare_entries.py"
 cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test action_signing
 (cd "$d" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Signer registry replay after the lower Wave 1 withdrawal
+
+RE-005 / RE-010 #3912, base `ef9306fec7ccbfb09972f4f3b5f2fad4c40f883a`.
+Which bodies survive when every predicted address is excluded? Two fresh
+ThinLTO links reproduced all eight first-party entries. The
+[registry](../../byte-windows/fp-action-wire.json) now uses the untouched
+object sections in [rebuilt.hex](rebuilt.hex) for all eight. Five rows
+previously used [placed bytes](../RE-010-i3912-action-wire-remaining-relocations/comparison.json).
+The outer recovery row was already correct. Two rows return after the
+[withdrawal](../RE-005-node115-wire-low-wave1-withdrawal/README.md).
+
+| Restored FDE | Raw equal | Equal outside RELA | Filled by earlier experiment | Further fields in Wave 1 |
+|---|---:|---:|---:|---:|
+| Agent type hash 0x14cef90 | 493/561 | 493/493 | 12 | 1 |
+| Field name conversion 0x41c5490 | 838/852 | 836/836 | 2 | 2 |
+
+The [registry checks](../../../tests/test_action_wire_signer_entries_115.py)
+recompute each difference from #115. The eight records have 34 PC32,
+46 PLT32 and 62 GOTPCREL operands, all four-byte zero fields with addend
+−4 in the compiler output. Every decoded target agrees with the linked
+record. The checks also follow the 35 distinct local function destinations
+and verify their FDE boundaries and hashes. These edges alone give no
+helper match credit. Across the eight functions 5,365/5,904 bytes agree
+raw and all 5,336 fixed bytes agree. No function matches raw.
+
+The earlier experiment filled 57 operands in seven functions and Wave 1
+filled three more. Together they changed 238 bytes. The first test
+expected 240, but the high bytes at decimal offsets 566 and 743 of the
+field name helper were already zero. The historical Wave 1 generator now
+finds Agent and rejects its masked source hash. Clearing the Wave 1 field
+at +300 leaves twelve earlier predictions in its expected input.
+Both placement archives and their original results remain diagnostic.
+
+The [offline recheck](unplaced.log) records the two builds, the old
+assertions, the field checks and the 294 public recovery cases. Use the
+commands above and run the unittest modules listed in the log. The two
+struct hash differences and two unequal helper extents above persist in
+this build. No component gate changes.

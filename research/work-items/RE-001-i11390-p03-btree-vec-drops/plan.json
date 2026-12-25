@@ -1,0 +1,36 @@
+{
+ "prefix": "node115-i11390-p03-",
+ "shard": "research/byte-windows/dep-rust-core-p03.json",
+ "windows": [
+  {
+   "start": "0x247b8b0",
+   "symbol": "BTreeMap.LT.hl_btvd..K.C.alloc..vec..Vec.LT.hl_btvd..T.GT",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "drop_in_place::<BTreeMap<K, Vec<E>>> with K a 12-byte 4-aligned key without drop glue and E a 0x148-byte element whose field at +0x10 is dropped by 0x2309b80 (alloc 1.95.0 <BTreeMap as Drop>::drop inlined into core::ptr::drop_in_place; dying_next, DropGuard drop and the element-field drop are calls; layout-equivalent stand-in types, the real key and element types are not named)",
+   "registered_elsewhere": true
+  },
+  {
+   "start": "0x5249c70",
+   "symbol": "BTreeMap.LT.hl_btvd..K.C.alloc..vec..Vec.LT.hl_btvd..T.GT",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "drop_in_place::<BTreeMap<K, Vec<E>>> with K a 12-byte 4-aligned key without drop glue and E a 0x148-byte element whose field at +0x10 is dropped by 0x5b1d0f0 (alloc 1.95.0 <BTreeMap as Drop>::drop inlined into core::ptr::drop_in_place; dying_next, DropGuard drop and the element-field drop are calls; layout-equivalent stand-in types, the real key and element types are not named)",
+   "registered_elsewhere": true
+  },
+  {
+   "start": "0x247ed90",
+   "symbol": "BTreeMap.LT.hl_btvd..K.C.alloc..vec..Vec.LT.hl_btvd..U.GT",
+   "component": "evm",
+   "dependency": "rust-core",
+   "label": "drop_in_place::<BTreeMap<K, Vec<E>>> with K a 12-byte 4-aligned key without drop glue and E a 0x160-byte element whose field at +0x10 is dropped by 0x23001a0 (registered as the HyperEVM TransactionSigned drop) (alloc 1.95.0 <BTreeMap as Drop>::drop inlined into core::ptr::drop_in_place; dying_next, DropGuard drop and the element-field drop are calls; layout-equivalent stand-in types, the real key and element types are not named)"
+  },
+  {
+   "start": "0x524b5d0",
+   "symbol": "BTreeMap.LT.hl_btvd..K.C.alloc..vec..Vec.LT.hl_btvd..U.GT",
+   "component": "evm",
+   "dependency": "rust-core",
+   "label": "drop_in_place::<BTreeMap<K, Vec<E>>> with K a 12-byte 4-aligned key without drop glue and E a 0x160-byte element whose field at +0x10 is dropped by 0x5b11010 (alloc 1.95.0 <BTreeMap as Drop>::drop inlined into core::ptr::drop_in_place; dying_next, DropGuard drop and the element-field drop are calls; layout-equivalent stand-in types, the real key and element types are not named)"
+  }
+ ]
+}

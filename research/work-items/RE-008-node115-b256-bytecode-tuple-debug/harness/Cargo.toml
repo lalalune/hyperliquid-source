@@ -1,0 +1,15 @@
+[workspace]
+[package]
+name = "tb"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-primitives = { version = "=1.5.2", default-features = false }
+const-hex = "=1.14.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

@@ -1,0 +1,183 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "name": "drop_limiter",
+      "target_hex": "415653504889fb488b374885f6740c488b7b0831d2ff156581df04488b7b504885ff7405488b07ff10488b4368f048ff08750a488d7b68ff159baedf04488b4378f048ff0875144883c3784889df4883c4085b415eff257daedf044883c4085b415ec34989c6eb174989c6488b4368f048ff08750a488d7b68ff1559aedf04488b4378f048ff08750d4883c3784889dfff1542aedf044c89f7e89296d004ff15fc80df04",
+      "raw_differences": [
+        23,
+        24,
+        25,
+        26,
+        57,
+        58,
+        59,
+        60,
+        87,
+        88,
+        89,
+        90,
+        123,
+        124,
+        125,
+        126,
+        146,
+        147,
+        148,
+        149,
+        154,
+        155,
+        156,
+        157,
+        160,
+        161,
+        162,
+        163
+      ],
+      "lsda_hex": "ff9b1d011627026800370663003d3c0000791d9e010196010e00007f0000000000000000",
+      "destinations": [
+        "0x64df4a0",
+        "0x64e21f8",
+        "0x64e21f8",
+        "0x64e21f8",
+        "0x64e21f8",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "symbols": [
+        "free_bytes",
+        "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h39974b076c5aa6d9E",
+        "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h39974b076c5aa6d9E",
+        "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h39974b076c5aa6d9E",
+        "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h39974b076c5aa6d9E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "start": 24015648,
+      "end": 24015812,
+      "source_offset": 0,
+      "source_body_sha256": "443fe6d6c440bca4f7e12024a4149928c2f1063cbefd67006fb4465b980066e1"
+    },
+    {
+      "name": "drop_router",
+      "target_hex": "415653504889fb4883c710ff15172570034883c3384889df4883c4085b415ee93c8effff4989c64883c3384889dfe82d8effff4c89f7e8b51e6103ff151f097003",
+      "raw_differences": [
+        13,
+        14,
+        15,
+        16,
+        32,
+        33,
+        34,
+        35,
+        47,
+        48,
+        49,
+        50,
+        55,
+        56,
+        57,
+        58,
+        61,
+        62,
+        63,
+        64
+      ],
+      "lsda_hex": "ff9b1501100b062400111a00002b083b01330e00007f000000000000",
+      "destinations": [
+        "0x64e1088",
+        "0x2dd79c0",
+        "0x2dd79c0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "symbols": [
+        "unregister",
+        ".text._ZN7cleanup11drop_nested17h4363ba4c1c57cbf3E",
+        ".text._ZN7cleanup11drop_nested17h4363ba4c1c57cbf3E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "start": 48098144,
+      "end": 48098209,
+      "source_offset": 164,
+      "source_body_sha256": "5873f0c89d5fa05021e845e820e06b3564ee4ea36992a4cd5e58b0702b73012b"
+    }
+  ]
+}

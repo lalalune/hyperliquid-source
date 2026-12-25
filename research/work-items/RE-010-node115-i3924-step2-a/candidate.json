@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3924-display-tree-remove-51d7a30",
+      "component": "action-dispatch",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 85817904,
+      "end": 85818405,
+      "label": "BTreeMap::remove for the 20-byte key and owned display-name value (0x51d7a30)",
+      "target_body_sha256": "0088be6885e0c724b9426e09e51f2a0e4a46cdaaf2dc1369281f7b0da9f8d3de",
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Full .eh_frame FDE and rustc 1.95.0 STT_FUNC, direct call from 0x4ddd789, 10 checked RELA fields, same-build remove_kv_tracking and remove_leaf_kv",
+      "source": {
+        "path": "research/work-items/RE-010-node115-i3924-step2-a/remove.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 501,
+        "body_sha256": "965e7c5d58120e5211766375bdf5d0951e737eaa7a169d5830fb957fe3bbf418"
+      },
+      "evidence": "research/work-items/RE-010-node115-i3924-step2-a/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-i3924-step2-a/records.json",
+        "pointer": [
+          "functions",
+          "0x51d7a30",
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

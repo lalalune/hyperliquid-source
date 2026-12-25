@@ -1,0 +1,80 @@
+$ cargo +1.95.0 --version; rustc +1.95.0 -Vv
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ diff RE-011-node115-evm-block-writers/harness/l/src/evm.rs RE-011-i3917-alloy-logdata-rmp/harness/l/src/evm.rs   (the only harness change)
+39,40c39
+< #[derive(Serialize)]
+< pub struct Log { pub address: Address, pub topics: Vec<B256>, pub data: Bytes }
+---
+> pub use alloy_primitives::Log;
+$ python3 research/work-items/RE-011-i3917-alloy-logdata-rmp/run.py --build OUT   (OUT = fresh scratch directory; RUSTFLAGS=-C save-temps -C symbol-mangling-version=v0, codegen-units 10 for evm_ser)
+    Finished `release` profile [optimized] target(s) in 34.36s
+$ python3 research/work-items/RE-011-i3917-alloy-logdata-rmp/run.py --write OUT/cgu-10/release/deps   (run once on main 3467ff232a before --register; its output, copied here, is below; starts already in the registry are skipped)
+('foundation', 'vendored-crates') 3 1047
+windows 3 bytes 1047 {}
+$ python3 -B research/work-items/RE-011-i3917-alloy-logdata-rmp/run.py --verify --rebuild OUT/cgu-10/release/deps
+verified 3 windows 1047 bytes 959 raw-equal
+$ windows (start, bytes, raw-equal, component, dependency, symbol)
+0x530c830 414 376 foundation vendored-crates <rmp_serde::encode::MaybeUnknownLengthCompound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeMap>::serialize_entry::<str, alloy_primitives::bytes_::Bytes>
+0x5ae4880 283 256 foundation vendored-crates <alloy_primitives::log::LogData as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0x5ae49a0 350 327 foundation vendored-crates <alloy_primitives::log::LogData as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+$ overlaps.py
+149360 windows 0 overlaps
+
+NEGATIVE RESULTS (scratch instruction-level diff, objdump with displacements masked, not part of the packet tools: target insns, probe insns, equal insns after masking displacements)
+targets: A = 0x5ae4880..0x5ae499b (FallibleWriter), B = 0x5ae49a0..0x5ae4afe (Vec<u8>)
+$ same harness (absolute patch paths), evm_ser codegen-units N, LogData rmp instances per N
+CG1:
+CG2:
+cgu. 3f909f A[78 probe 119 equal 27] B[89 probe 119 equal 28] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 92caa3 A[78 probe 119 equal 27] B[89 probe 119 equal 28] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 20083f A[78 probe 115 equal 26] B[89 probe 115 equal 42] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. 432666 A[78 probe 156 equal 32] B[89 probe 156 equal 31] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. 00efd9 A[78 probe 83 equal 29] B[89 probe 83 equal 83] SerializerINtNt5alloc3vec3V
+cgu. d1fe81 A[78 probe 77 equal 59] B[89 probe 77 equal 31] SerializerQNtB1T_14Fallible
+CG3:
+cgu. 2ce56a A[78 probe 78 equal 76] B[89 probe 78 equal 31] SerializerINtNt5alloc3vec3V
+cgu. 6e8224 A[78 probe 106 equal 38] B[89 probe 106 equal 23] SerializerQNtB1T_14Fallible
+cgu. 834c41 A[78 probe 101 equal 24] B[89 probe 101 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 77cd8d A[78 probe 101 equal 24] B[89 probe 101 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 81ea82 A[78 probe 117 equal 26] B[89 probe 117 equal 44] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. b32e57 A[78 probe 130 equal 28] B[89 probe 130 equal 32] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+CG4:
+cgu. 143294 A[78 probe 89 equal 29] B[89 probe 89 equal 82] SerializerINtNt5alloc3vec3V
+cgu. 916f30 A[78 probe 139 equal 48] B[89 probe 139 equal 41] SerializerQNtB1T_14Fallible
+cgu. 7b3128 A[78 probe 110 equal 26] B[89 probe 110 equal 27] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 4dca0e A[78 probe 110 equal 26] B[89 probe 110 equal 27] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 8bf79b A[78 probe 81 equal 36] B[89 probe 81 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. 6cf86e A[78 probe 81 equal 37] B[89 probe 81 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+CG6:
+cgu. e07b21 A[78 probe 89 equal 29] B[89 probe 89 equal 82] SerializerINtNt5alloc3vec3V
+cgu. def1e8 A[78 probe 139 equal 48] B[89 probe 139 equal 41] SerializerQNtB1T_14Fallible
+cgu. bd4a0b A[78 probe 110 equal 26] B[89 probe 110 equal 27] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 1bfea6 A[78 probe 110 equal 26] B[89 probe 110 equal 27] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 838098 A[78 probe 81 equal 36] B[89 probe 81 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. 6e9dcf A[78 probe 81 equal 37] B[89 probe 81 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+CG8:
+cgu. a4f625 A[78 probe 76 equal 40] B[89 probe 76 equal 58] SerializerINtNt5alloc3vec3V
+cgu. 64379b A[78 probe 78 equal 78] B[89 probe 78 equal 30] SerializerQNtB1T_14Fallible
+cgu. 21b2cd A[78 probe 101 equal 24] B[89 probe 101 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 5953e4 A[78 probe 101 equal 24] B[89 probe 101 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. 0c3279 A[78 probe 80 equal 36] B[89 probe 80 equal 34] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. 1167ce A[78 probe 81 equal 37] B[89 probe 81 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+CG10:
+cgu. 0df24d A[78 probe 89 equal 29] B[89 probe 89 equal 89] SerializerINtNt5alloc3vec3V
+cgu. 497450 A[78 probe 78 equal 78] B[89 probe 78 equal 30] SerializerQNtB1T_14Fallible
+cgu. 85a468 A[78 probe 101 equal 24] B[89 probe 101 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. caad25 A[78 probe 101 equal 24] B[89 probe 101 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp_serd
+cgu. b9fbcf A[78 probe 127 equal 26] B[89 probe 127 equal 50] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+cgu. 28de4e A[78 probe 81 equal 37] B[89 probe 81 equal 25] SerializerNtB7_7LogDataENtNt10serde_core3ser9Serialize9serializeQINtNt9rmp
+CG16:
+$ RE-002-node115-deps-wave-alloy-serde probe (its cases include LogData) at codegen-units 64, best LogData::serialize instances
+37.rcgu.o.rcgu.o 17h6063a6aa109faa88E A[78 probe 191 equal 23] B[89 probe 191 equal 54]
+37.rcgu.o.rcgu.o 17hefc03f8085a519d2E A[78 probe 191 equal 23] B[89 probe 191 equal 54]
+(the 191-insn probe instance inlines serialize_field::<Bytes> and the B256 sequence; #115 calls them out of line)

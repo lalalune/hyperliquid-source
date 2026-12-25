@@ -6,6 +6,9 @@ use std::hint::black_box;
 type Address = [u8; 20];
 type Descriptor<'a> = (usize, &'a Book);
 
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
+
 #[repr(C)]
 struct User {
     unknown: [u64; 8],
@@ -91,7 +94,7 @@ fn stream<'a>(
     context: &'a u64,
 ) -> impl Iterator<Item = Item> + 'a {
     rows.into_iter().flat_map(move |(index, d)| {
-        let row = &meta[index];
+        let row = spot_meta::spot(meta, index);
         let pair = *row.first_chunk::<2>().unwrap();
         let values = convert(d, *owner);
         let ctx = *context;

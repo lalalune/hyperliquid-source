@@ -1,0 +1,22 @@
++ cd /home/user/w/storage-p01
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+++ bash research/work-items/RE-009-node115-asset-name-lookup/build.sh $TMPDIR/anl-out
++ d=$TMPDIR/anl-out/release/deps
++ python3 research/work-items/RE-009-node115-asset-name-lookup/match.py --generate $TMPDIR/anl-out/release/deps
+AssetNames::name_of(asset, table) -> String 0x3915c40..0x3915ce6: 166 B, raw equal 154, masked 12, unmasked equal True, relocations bound 3/3
+match.json reproduces: True
++ python3 research/work-items/RE-009-node115-asset-name-lookup/match.py --object $TMPDIR/anl-out/release/deps
+object AssetNames::name_of(asset, table) -> String: 166 B, equals rebuilt.bin and named relocations: True
+AssetNames::name_of(asset, table) -> String 0x3915c40..0x3915ce6: 166 B, raw equal 154, masked 12, unmasked equal True, relocations bound 3/3
+match.json reproduces: True
++ python3 research/work-items/RE-009-node115-asset-name-lookup/match.py --verify
+AssetNames::name_of(asset, table) -> String 0x3915c40..0x3915ce6: 166 B, raw equal 154, masked 12, unmasked equal True, relocations bound 3/3
+match.json reproduces: True
++ python3 research/work-items/RE-009-node115-asset-name-lookup/controls.py $TMPDIR/anl-ctl
++ grep '^control'
+control unmodified: 0x3915c40 [166]/1
+control early-return-clone: 0x3915c40 [162]/0
+control not-address-taken: 0x3915c40 [163]/0

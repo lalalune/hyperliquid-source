@@ -303,9 +303,20 @@ def va_bytes(data, secs, va, size):
 
 def relocation_addends(data, secs):
     """Map r_offset -> (type, addend) for .rela.dyn entries."""
+    if (type(data) is not bytes or type(secs) not in (list, tuple)
+            or any(type(s) is not dict for s in secs)):
+        raise ValueError('exact bytes data and section entries required')
     out = {}
     for s in secs:
         if s.get('name') == '.rela.dyn':
+            if (type(s.get('name')) is not str
+                    or type(s.get('offset')) is not int
+                    or type(s.get('size')) is not int
+                    or s['offset'] < 0 or s['size'] < 0
+                    or s['size'] % 24
+                    or s['offset'] + s['size'] > len(data)):
+                raise ValueError(
+                    'exact in-file .rela.dyn offset/size required')
             blob = data[s['offset']:s['offset'] + s['size']]
             for i in range(0, len(blob) - 23, 24):
                 off, info, add = struct.unpack_from('<QQq', blob, i)

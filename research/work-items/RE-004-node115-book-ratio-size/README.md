@@ -27,8 +27,9 @@ credited.
 
 `fn(book: &Book, asset: u64, n: u64, meta: &Meta) -> u64`:
 
-1. hybrid book lookup by `asset`: cap niche i64::MIN marks Large (BTreeMap<u64, Val 48 B>: keys +0x220, vals at
-   +0 stride 0x30, len +0x272, edges +0x278, search inlined); Small is VecDeque<(u64, Val)> (stride 0x38) searched
+1. hybrid book lookup by `asset`: cap niche i64::MIN marks Large (BTreeMap<u64, Val 48 B>: keys +0x218, vals at
+   +0 stride 0x30, len +0x272, edges +0x278, search inlined; the search at 0x38b70c8 reads
+   `[node + i*8 + 0x220]` with i starting at -1); Small is VecDeque<(u64, Val)> (stride 0x38) searched
    by the out-of-line binary_search_by 0x455cc40;
 2. on a hit: the u64 at Val+0x18 is converted to f64 first and compared with the f64 at Val+0x10 (greater -> 0.0);
    the f64s at Val+0 (a) and Val+8 (b) must be finite (integer abs-mask tests against 0x7fefffffffffffff) and
@@ -61,3 +62,7 @@ credited.
 (RE = research/work-items/RE-004-node115-book-ratio-size.) Toolchain: rustc 1.95.0, opt-level=3,
 overflow-checks, lto=thin, codegen-units=256 for hl_br_l1; only external crate tikv-jemallocator =0.6.0 (global
 allocator). Harness l1 source is forbid(unsafe_code) clean-room Rust under MIT.
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (br.rs). It now reports the locations node 115 has: l1/src/perp_meta.rs:163:38 (asset lookup unwrap). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 1 complete first-party assets FDE(s) (695 B, raw_equal=632 B / 90.94%)). offline.log holds the build, the audit and the census rebuild.

@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
+import cfoptions_groups_115 as m
 from cfoptions_groups_115 import (
     ELEMENT_SIZE,
     MAX_SIZE,
@@ -277,3 +278,27 @@ def test_respelled_group_vector_field_keys_refuse():
     assert vec.size == 2
     vec = build_cfoptions_configurable()
     assert (vec.size, vec.capacity) == (2, 2)
+
+def test_deleted_module_fields_refused():
+    cases = [
+        ('_exact', lambda: m._signed(1, 64, 'x')),
+        ('_name', lambda: m.OptionGroup('g', 0, 0, 0)),
+        ('SSO_LIMIT', lambda: m.OptionGroup('g', 0, 0, 0).heap_backed),
+        ('ELEMENT_SIZE', lambda: m.OptionGroup('g', 0, 0, 0).element_bytes),
+        ('OptionGroup', lambda: m.GroupVector()),
+        ('MAX_SIZE', lambda: m.GroupVector().register('g', 0, 0, 0)),
+        ('MUTABLE_MAP', lambda: m.build_cfoptions_configurable()),
+        ('GroupVector', lambda: m.build_cfoptions_configurable()),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert 'missing field' in str(exc)
+            else:
+                raise AssertionError('deleted %s did not raise' % field)
+        finally:
+            setattr(m, field, saved)

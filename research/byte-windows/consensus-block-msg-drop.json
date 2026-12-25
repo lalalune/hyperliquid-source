@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-consensus-block-msg-drop-2df91e0",
+   "target": "node115",
+   "component": "consensus",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of a consensus message enum: Boxed(Box<0x190-byte value>) via 0x2e00890, Shared(Arc), Rows(Vec<0x1b0-byte row: block Header 0x2313280 + tail 0x22fdb10>), no-drop variants (0x2df91e0) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 48206304,
+   "end": 48206638,
+   "target_body_sha256": "f13faef00f690e62d7deadbf899efec4263450d8a09e253c6d613ba01a3c5d09",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-block-msg-drop-2df91e0/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-block-msg-drop-2df91e0/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "7c55b9d1ae21e49523549e9276649392ddee3e1f7f154441499d6df25a05900a"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-block-msg-drop-2df91e0/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

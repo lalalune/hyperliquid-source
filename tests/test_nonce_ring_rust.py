@@ -95,8 +95,10 @@ class NonceRingRustTests(unittest.TestCase):
         self.assertEqual(live['live_source_sha256'],{n:hashlib.sha256((tool.CRATE/n).read_bytes()).hexdigest()
                          for n in ('Cargo.toml','Cargo.lock','src/lib.rs','src/array_prefix.rs')})
         self.assertTrue(live['live_code_equal'] and live['live_object_reproducible'])
+        # The original record keeps the digests of the binder and evaluator it ran
+        # with; the live replay binds the current ones, checked below.
         for field in ('target_sha256','native_record','native_spec_sha256','source_sha256','compiler_flags',
-                      'native_binder_sha256','evaluator_source_sha256','evaluation_counts','mismatches',
+                      'evaluation_counts','mismatches',
                       'own_bytes','own_instructions','own_code_sha256','own_object_reproducible',
                       'unset_storage_rejected','captured_binary_executed','target_code_identity_measured'):
             self.assertEqual(live[field],r[field],field)
@@ -145,10 +147,10 @@ class NonceRingRustTests(unittest.TestCase):
             if not compiler:continue
             output=self.directory()/'comparison'
             actual=tool.verify(Path(compiler),output,live_195=is_live)
-            for field in ('source_sha256','native_binder_sha256','evaluator_source_sha256',
-                          'native_record','evaluation_counts','mismatches','own_code_sha256'):
+            for field in ('source_sha256','native_record','evaluation_counts','mismatches','own_code_sha256'):
                 self.assertEqual(actual[field],retained[field])
-            for field in ('checker_source_sha256','live_source_sha256','live_code_equal','live_object_reproducible'):
+            for field in ('checker_source_sha256','native_binder_sha256','evaluator_source_sha256',
+                          'live_source_sha256','live_code_equal','live_object_reproducible'):
                 self.assertEqual(actual[field],live[field])
             self.assertTrue(actual['own_object_reproducible'])
             self.assertEqual([c['control'] for c in actual['compiled_source_controls']],['equal','wrap','first_pair'])

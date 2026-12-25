@@ -1,0 +1,85 @@
+$ bash research/work-items/RE-012-node115-ip-overrides-reader-p02/rebuild.sh OUTDIR
+== packet build: lib crate + bin crate, thin LTO, -C llvm-args=-import-instr-limit=70
+    Finished `release` profile [optimized] target(s) in 1m 56s
+size 734  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldV
+size 714  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visito
+size 692  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, serde_core::de::impls::BoolVisitor>
+size 5283  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<ip_overrides::IpOverrides as serde_core::de::Deserialize>::des
+== saved packet against the fresh packet build
+verified 2 windows 10566 bytes 9949 raw-equal
+== callees of the saved windows (target FDE length against harness symbol size)
+window 0x1bb2790 5283 B
+  got    0x1680cab x3 target 20 ours 20 equal  core::panicking::panic_in_cleanup
+  got    0x16815e0 x2 target 503 ours 503 equal  core::str::converts::from_utf8
+  got    0x1681da0 x6 target 25 ours 25 equal  core::panicking::panic_const::panic_const_add_overflow
+  got    0x1681e40 x5 target 25 ours 25 equal  core::panicking::panic_const::panic_const_sub_overflow
+  direct 0x1834fa0 x1 target 334 ours 334 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  direct 0x1839920 x2 target 223 ours 223 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x187f2b0 x3 target 113 ours 113 equal  core::ptr::drop_in_place::<core::result::Result<ip_overrides::IpOverrides, rmp_serde::decode::Error>>
+  direct 0x189f500 x5 target 56 ours 56 equal  core::ptr::drop_in_place::<rmp_serde::decode::Error>
+  direct 0x18a4e50 x2 target 39 ours 39 equal  core::ptr::drop_in_place::<ip_overrides::IpOverrides>
+  direct 0x18a8ca0 x1 target 39 ours 39 equal  core::ptr::drop_in_place::<ip_overrides::L1Map<core::net::ip_addr::Ipv4Addr, usize>>
+  direct 0x18be120 x2 target 154 ours 154 equal  <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+  direct 0x19ccaf0 x1 target 1553 ours 1553 equal  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_core::de::ignored
+  direct 0x1ab1270 x2 target 2073 ours 2073 equal  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<ip_overrides::L1Map<_,
+  direct 0x1c53790 x1 target 263 ours 263 equal  rmp_serde::decode::ext_len::<rmp_serde::decode::ReadRefReader<[u8]>>
+  direct 0x2476790 x2 target 845 ours 845 equal  <alloc::collections::btree::map::BTreeMap<core::net::ip_addr::Ipv4Addr, usize> as core::ops::drop::Drop>::drop
+  direct 0x26328c0 x1 target 144 ours 144 equal  <bool as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::R
+  direct 0x2a5f7b0 x2 target 132 ours 132 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  direct 0x2a612d0 x1 target 122 ours 122 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  direct 0x2a614d0 x1 target 105 ours 105 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x2a61fb0 x1 target 105 ours 105 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x2a629a0 x1 target 105 ours 105 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x2a62e70 x1 target 132 ours 132 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  got    0x3482410 x1 target 697 ours 692 DIFF  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, serde_core::de::impls::BoolVisitor>
+  got    0x4c23f00 x1 target 734 ours 734 equal  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core:
+  got    0x4c25640 x1 target 711 ours 714 DIFF  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core:
+  got    0x635de30 x2 target 165 ours None DIFF  _rjem_sdallocx
+  direct 0x63f0a50 x1 target None ours None equal  _Unwind_Resume
+window 0x49eea80 5283 B
+  got    0x1680cab x3 target 20 ours 20 equal  core::panicking::panic_in_cleanup
+  got    0x16815e0 x2 target 503 ours 503 equal  core::str::converts::from_utf8
+  got    0x1681da0 x6 target 25 ours 25 equal  core::panicking::panic_const::panic_const_add_overflow
+  got    0x1681e40 x5 target 25 ours 25 equal  core::panicking::panic_const::panic_const_sub_overflow
+  got    0x3482410 x1 target 697 ours 692 DIFF  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, serde_core::de::impls::BoolVisitor>
+  direct 0x480d3a0 x1 target 334 ours 334 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  direct 0x4811c40 x2 target 223 ours 223 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x4853e80 x3 target 113 ours 113 equal  core::ptr::drop_in_place::<core::result::Result<ip_overrides::IpOverrides, rmp_serde::decode::Error>>
+  direct 0x48736b0 x5 target 56 ours 56 equal  core::ptr::drop_in_place::<rmp_serde::decode::Error>
+  direct 0x4878f50 x2 target 39 ours 39 equal  core::ptr::drop_in_place::<ip_overrides::IpOverrides>
+  direct 0x487cc50 x1 target 39 ours 39 equal  core::ptr::drop_in_place::<ip_overrides::L1Map<core::net::ip_addr::Ipv4Addr, usize>>
+  direct 0x4892290 x2 target 154 ours 154 equal  <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+  direct 0x4a47c50 x1 target 1553 ours 1553 equal  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_core::de::ignored
+  direct 0x4ba7260 x2 target 2073 ours 2073 equal  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<ip_overrides::L1Map<_,
+  got    0x4c23f00 x1 target 734 ours 734 equal  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core:
+  got    0x4c25640 x1 target 711 ours 714 DIFF  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core:
+  direct 0x4c296c0 x1 target 263 ours 263 equal  rmp_serde::decode::ext_len::<rmp_serde::decode::ReadRefReader<[u8]>>
+  direct 0x52489e0 x2 target 845 ours 845 equal  <alloc::collections::btree::map::BTreeMap<core::net::ip_addr::Ipv4Addr, usize> as core::ops::drop::Drop>::drop
+  direct 0x586a170 x1 target 144 ours 144 equal  <bool as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::R
+  direct 0x59f0ad0 x2 target 132 ours 132 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  direct 0x59f14d0 x1 target 105 ours 105 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x59f1a50 x1 target 122 ours 122 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  direct 0x59f4040 x1 target 105 ours 105 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x59f5000 x1 target 105 ours 105 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Vi
+  direct 0x59f6020 x1 target 132 ours 132 equal  <<ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor
+  got    0x635de30 x2 target 165 ours None DIFF  _rjem_sdallocx
+  direct 0x63f0a50 x1 target None ours None equal  _Unwind_Resume
+callees with equal size: 48 of 54
+== control: the same source without -import-instr-limit=70
+    Finished `release` profile [optimized] target(s) in 2m 24s
+size 734  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__FieldV
+size 714  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <ip_overrides::IpOverrides as serde_core::de::Deserialize>::deserialize::__Visito
+size 692  rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, serde_core::de::impls::BoolVisitor>
+size 5782  <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<ip_overrides::IpOverrides as serde_core::de::Deserialize>::des
+Traceback (most recent call last):
+  File "research/work-items/RE-012-node115-ip-overrides-reader-p02/run.py", line 83, in <module>
+    d = census.verify(a.rebuild)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-008-alt-state-decoders/census.py", line 390, in verify
+    assert ok, 'rebuild does not reproduce ' + hex(w['start'])
+           ^^
+AssertionError: rebuild does not reproduce 0x1bb2790
+control: saved windows not reproduced (expected)
+
+$ python3 research/work-items/RE-012-node115-ip-overrides-reader-p02/run.py --write OUTDIR/packet/release/deps
+windows 2 bytes 10566 {"already registered": 21435}

@@ -104,6 +104,11 @@ SAMPLES = {
     0x5F32920: "e8abedffff",  # call SeekToCoveringTombstone 0x5f316d0
     0x5F316D0: "f30f1efa",  # endbr64: SeekToCoveringTombstone entry
     0x5F31980: "f30f1efa",  # endbr64: SeekForPrevToCoveringTombstone entry
+    # SeekForPrev miss. MOVLPD overwrites only the low lane of XMM0.
+    0x5F31B20: "f30f6f4718",  # load [seq_base, seq_end]
+    0x5F31B25: "660f124708",  # replace seq_base with frag_end
+    0x5F31B2A: "410f11842488000000",  # store position
+    0x5F31B33: "410f11842498000000",  # store shadow
     0x5F31C80: "f30f1efa",  # endbr64: ScanForward entry
     0x5F31EB0: "f30f1efa",  # endbr64: SeekToTopFirst entry
     0x5F320A0: "f30f1efa",  # endbr64: Seek entry
@@ -451,9 +456,20 @@ def main():
     if it.max_covering_tombstone_seqnum(b"c") != 30:
         fail("model max_covering_tombstone_seqnum mismatch")
     it2 = model.FragmentedRangeTombstoneIterator(fl, bw, 100, arg6=0)
+    # Seed a different cached position. A fresh shadow already equals the
+    # end pair, which would hide a missing store at 0x5f31b33.
+    it2.seek_to_first()
+    it2.key()
+    if (it2.shadow_frag, it2.shadow_seq_idx) != (0, 0):
+        fail("model first-key shadow mismatch")
     it2.seek_for_prev_to_covering_tombstone(b"a")
-    if (it2.frag, it2.seq_idx) != (None, 0):
-        fail("model no-covering end variant mismatch")
+    end = (None, len(fl.seqnums))
+    if (it2.frag, it2.seq_idx) != end or (it2.shadow_frag, it2.shadow_seq_idx) != end:
+        fail("model no-covering position or shadow mismatch")
+    # Prev subtracts 8 and 0x30 from the end pointers (0x5f2ef10/38).
+    it2.prev()
+    if (it2.frag, it2.seq_idx) != (1, 2) or (it2.shadow_frag, it2.shadow_seq_idx) != end:
+        fail("model Prev after no-covering miss mismatch")
     it3 = model.FragmentedRangeTombstoneIterator(
         model.FragmentList([], [], []), bw, 100)
     it3.seek_to_covering_tombstone(b"a")

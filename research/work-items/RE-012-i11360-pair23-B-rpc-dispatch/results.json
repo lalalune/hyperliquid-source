@@ -1,0 +1,195 @@
+{
+  "controls": [
+    {
+      "case": "same",
+      "effect": [
+        "invariant: frame limit"
+      ],
+      "name": "frame cap",
+      "new": "0xe7",
+      "old": "0xe8",
+      "va": "0x5a60f81"
+    },
+    {
+      "case": "limit",
+      "effect": [
+        "column 0: v2|1|4 -> -",
+        "column 1: 02 -> -",
+        "column 2: status-copy -> frame-error",
+        "column 4: body,free,dispatch -> frame-error",
+        "column 5: 02ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff -> -",
+        "column 6: 5,1000 -> 5",
+        "column 7: 120 -> -"
+      ],
+      "name": "read inclusive",
+      "new": "0x87",
+      "old": "0x83",
+      "va": "0x5ab4c03"
+    },
+    {
+      "case": "status",
+      "effect": [
+        "column 0: v2|1|4 -> v2|1|5"
+      ],
+      "name": "tag charge",
+      "new": "0x5",
+      "old": "0x4",
+      "va": "0x5821167"
+    },
+    {
+      "case": "same",
+      "effect": [
+        "column 0: v0:0:0|3|20 -> v0:0:0|3|22"
+      ],
+      "name": "scalar charge",
+      "new": "0x9",
+      "old": "0x8",
+      "va": "0x5821267"
+    },
+    {
+      "case": "peers",
+      "effect": [
+        "invariant: reader completion before dispatch"
+      ],
+      "name": "completion",
+      "new": "0x2",
+      "old": "0x1",
+      "va": "0x5a614b8"
+    },
+    {
+      "case": "same",
+      "effect": [
+        "column 2: reply-4 -> reply-0",
+        "column 3: 000104 -> 000100",
+        "column 4: body,free,dispatch,member,period,charge-1 -> body,free,dispatch,member"
+      ],
+      "name": "peer exception",
+      "new": "0x7e",
+      "old": "0x7f",
+      "va": "0x5a5dc19"
+    },
+    {
+      "case": "same",
+      "effect": [
+        "column 2: reply-4 -> reply-1",
+        "column 3: 000104 -> 0001010000",
+        "column 4: body,free,dispatch,member,period,charge-1 -> body,free,dispatch,member",
+        "column 6: 5,3,5,3 -> 5,3,5,5"
+      ],
+      "name": "ordered range",
+      "new": "0x87",
+      "old": "0x83",
+      "va": "0x5a5dc36"
+    },
+    {
+      "case": "span99",
+      "effect": [
+        "column 2: reply-4 -> reply-2",
+        "column 3: 000104 -> 000102",
+        "column 4: body,free,dispatch,member,period,charge-100 -> body,free,dispatch,member"
+      ],
+      "name": "span boundary",
+      "new": "0x62",
+      "old": "0x63",
+      "va": "0x5a5dcda"
+    },
+    {
+      "case": "same",
+      "effect": [
+        "invariant: block ceiling"
+      ],
+      "name": "quota argument",
+      "new": "0x11",
+      "old": "0x10",
+      "va": "0x5a5de32"
+    },
+    {
+      "case": "ring-00282a",
+      "effect": [
+        "column 2: reply-5 -> range-call",
+        "column 3: 0001052828 -> -",
+        "column 6: 5,3,5,5 -> 5,3"
+      ],
+      "name": "lower bound",
+      "new": "0x72",
+      "old": "0x76",
+      "va": "0x5a5e15c"
+    },
+    {
+      "case": "ring-00292a",
+      "effect": [
+        "column 2: range-call -> reply-6",
+        "column 3: - -> 0001062a2a",
+        "column 6: 5,3 -> 5,3,5,5"
+      ],
+      "name": "upper bound",
+      "new": "0x72",
+      "old": "0x76",
+      "va": "0x5a5e166"
+    },
+    {
+      "case": "status",
+      "effect": [
+        "column 7: 120 -> 121"
+      ],
+      "name": "response limit",
+      "new": "0x79",
+      "old": "0x78",
+      "va": "0x5a6b681"
+    },
+    {
+      "case": "rounds-10",
+      "effect": [
+        "invariant: client selector"
+      ],
+      "name": "decode selector",
+      "new": "0x1",
+      "old": "0x0",
+      "va": "0x5a6b6d1"
+    }
+  ],
+  "inputs_sha256": {
+    "research/work-items/RE-012-i3911-frame-reader-replay/verify.py": "3d7db4a1ce09edc57414d1a0b725540b7cc2092debb89c1c4f1f89256e44c628",
+    "src/hl-node/src/loopback_sync.rs": "61cdc4ad0fc2a82b360024a572777508033d912856f5a350fd4f373c334100cf",
+    "src/net-utils/Cargo.lock": "2289a9a5a9f2553d40e365c5ed91397cc31392b9c1990e098729ec028ae9fd4d",
+    "src/net-utils/src/gossip.rs": "5cfc1f32cb1b35f94de6f21cc6166da2d7a5086b0b26c32906cc4b74db52134f",
+    "src/net-utils/src/tcp.rs": "b63114c857bb16c3ec3b3972cb104b9282a26802f40e9264d12ef684cf323b12",
+    "src/node-runtime/src/gossip_rpc.rs": "7ff76c596a16bc8c4a09b6226114b52bfab8995bb9c5af663375c2f51229bc4f",
+    "src/node115-gossip-rpc-request/Cargo.lock": "70cd6e19680f00fdaa0032c273e16c4c702fb343e84fde330eaeca4a89cd3340",
+    "src/node115-gossip-rpc-request/lib.rs": "e1c8fa3edf165a24fcbc6a2292e8dd93fe2dfb315bcf9a44a54bad0f39ebb368",
+    "src/node115-gossip-rpc-request/probe.rs": "7cfb9a480945c5106be7d4b0199aae2267a2cfbbde25751c87ae7e545da9903d",
+    "src/node115-u64-reader-state/lib.rs": "487f7fa912cadd92f00888a30f7f9e433181341693c3be9ab6789b169b0ed958",
+    "tools/elf_index.py": "41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777",
+    "tools/fde_extents.py": "26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73",
+    "tools/x86_115.py": "f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92"
+  },
+  "outputs_sha256": {
+    "comparison.tsv": "8b102d59a5a523d182c0f61e6102c418faf47e277f8a7ccd2e2fd7c239e6c62e",
+    "fdes.tsv": "a72104f7db75ac069b4ba9f74b5e97b96f4171de02687f4ae2994e5935743ddc",
+    "instructions.tsv": "0b2033d8efc7cb76cecddf1998a31f295d2ad91cc898fcfaacfddf1e70313d0a",
+    "relocations.tsv": "c203d82b771139be8cfef48d317edc98b8cd9ca1b3a9404a16f98c73c3ca64db"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "totals": {
+    "cases": 149,
+    "decode-error": 22,
+    "fdes": 41,
+    "frame-error": 3,
+    "interpreted_sites": 3448,
+    "mutations": 13,
+    "peers-call": 6,
+    "prefix_decodes": 146,
+    "range-call": 5,
+    "reply-0": 8,
+    "reply-1": 38,
+    "reply-2": 28,
+    "reply-3": 5,
+    "reply-4": 23,
+    "reply-5": 2,
+    "reply-6": 1,
+    "reply_reads": 105,
+    "request_writes": 124,
+    "status-copy": 8,
+    "suffixes": 8
+  }
+}

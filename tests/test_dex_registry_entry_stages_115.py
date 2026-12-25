@@ -89,6 +89,35 @@ class EntryStageTests(unittest.TestCase):
         self.assertEqual(push_all(tool.m_bin_header, 0x100)[0], b'\xc5\x01\x00')
         self.assertEqual(push_all(tool.m_bin_header, 0x10000)[0], b'\xc6\x00\x01\x00\x00')
 
+    def test_model_leaf_writers_reject_non_native_width_scalars(self):
+        class Sub(int):
+            pass
+
+        bad = [(tool.m_header, True), (tool.m_header, Sub(16)),
+               (tool.m_header, 1 << 32), (tool.m_header, (1 << 32) + 5),
+               (tool.m_header, -1), (tool.m_header, 16.0),
+               (tool.m_uint, True), (tool.m_uint, Sub(5)),
+               (tool.m_uint, 1 << 64), (tool.m_uint, -1),
+               (tool.m_bin_header, True), (tool.m_bin_header, Sub(5)),
+               (tool.m_bin_header, 1 << 32), (tool.m_bin_header, -1)]
+        for fn, value in bad:
+            vec, log = tool.Vec(64, b''), []
+            with self.assertRaises(ValueError, msg=(fn.__name__, value)):
+                fn(vec, value, log)
+            self.assertEqual(bytes(vec.buf), b'')
+            self.assertEqual(log, [])
+        vec, log = tool.Vec(64, b''), []
+        with self.assertRaises(ValueError):
+            tool.m_leaf('bogus', 5, vec, log)
+        self.assertEqual(bytes(vec.buf), b'')
+        # Native-width boundary controls are unchanged.
+        self.assertEqual(push_all(tool.m_header, 0xffffffff)[0],
+                         b'\xdd\xff\xff\xff\xff')
+        self.assertEqual(push_all(tool.m_uint, tool.MASK)[0],
+                         b'\xcf' + b'\xff' * 8)
+        self.assertEqual(push_all(tool.m_bin_header, 0xffffffff)[0],
+                         b'\xc6\xff\xff\xff\xff')
+
     def test_map_entry_is_a_pair_in_both_flag_paths(self):
         for flag in (2, 3):
             vec, log = tool.Vec(64, b''), []
@@ -197,6 +226,26 @@ class EntryStageTests(unittest.TestCase):
         self.assertGreaterEqual(summary['cases'], 10000)
         self.assertGreaterEqual(summary['negative_controls'], 30)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [
+            ('MASK', lambda: tool.Rng(1)),
+            ('HEAP_BASE', lambda: tool.Machine(None, None, None, None, None)),
+            ('NICHE', lambda: tool.m_stage_end(None, None, None)),
+            ('COPIES', lambda: tool.range_controls(None, None)),
+            ('hashlib', lambda: tool.check_input(b'')),
+            ('gen_cases', lambda: tool.control_cases()),
+        ]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

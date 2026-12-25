@@ -1,0 +1,39 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389: rmp write_sint::<&mut FallibleWriter> of node #115 from the sv1 harness with rmp 0.8.14 at two codegen units",
+  "issues": "#11389"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of the committed sv1 census harness with rmp 0.8.14 locked, harness package at 2 codegen units",
+ "builds": {
+  "sv1-rmp0814-u2": {
+   "manifest": "sv1-rmp0814/Cargo.toml",
+   "package": "thinlto_sv1",
+   "target": "thinlto_sv1",
+   "cargo": [
+    "--bin",
+    "thinlto_sv1"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint9write_u16QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d51d10",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint9write_u32QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d51f40",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint9write_u64QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d520d0",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x43bd550",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_pfixQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d51390",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint8write_u8QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x3d51a60",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11try_reserveCs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$": "0x43bd640"
+ },
+ "cases": [
+  {
+   "address": "0x3d50670",
+   "build": "sv1-rmp0814-u2",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_11thinlto_sv1(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rmp::encode::sint::write_sint::<&mut rmp_serde::encode::FallibleWriter>",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

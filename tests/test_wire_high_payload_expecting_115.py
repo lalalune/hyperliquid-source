@@ -38,6 +38,10 @@ class PayloadExpecting(unittest.TestCase):
             self.assertEqual(self.node.unwind(r['start']), r['unwind'])
             self.assertEqual(len(r['controls']), 10)
 
+    def test_missing_expected_vtable(self):
+        with self.assertRaisesRegex(ValueError, 'zero-sized visitor Expected vtable'):
+            m.vtables(self.node, -1)
+
     def test_relocation_destinations_and_full_literals(self):
         for r in self.doc['records']:
             x = self.raw[r['source_offset']:r['source_offset'] + 25]

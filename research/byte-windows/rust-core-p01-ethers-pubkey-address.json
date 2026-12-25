@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p01ethpk-16a22e0",
+   "label": "ethers-core 2.0.14 utils::public_key_to_address (k256 VerifyingKey -> Address: to_encoded_point(false), assert 64-byte raw key at z_vendor/ethers-core/src/utils/mod.rs:406:5, tiny-keccak Keccak::v256 update/finalize, last 20 bytes). Body equal outside relocations; 11 of 12 fields resolve equal, the to_encoded_point callee (0x2f33ed0) compiles to a different body in this probe. Six GOT call sites (0x15885c2, 0x2a45bca, 0x2a45ec6, 0x2aeb830, 0x2cb6e50, 0x564a4fa)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 23732960,
+   "end": 23733386,
+   "target_body_sha256": "9345b06960ef6ed284300d16f6ebfe0fc0f4d591c6a1f322ccf9ef24e980f029",
+   "source": {
+    "path": "research/work-items/RE-002-i11390-p01-ethers-pubkey-address/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 426,
+    "body_sha256": "c5971b29ab00373ebb66f77ed27988d11bccf4ad0f3d9660d29e70dcd128a92a"
+   },
+   "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (ethers-core 2.0.14 probe, z_vendor path remap)",
+   "boundary_basis": "Complete .eh_frame .text FDE; full body compares relocation-qualified with a compiled body; 11 of 12 relocation fields resolve equal, one callee compiles differently",
+   "evidence": "research/work-items/RE-002-i11390-p01-ethers-pubkey-address/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11390-p01-ethers-pubkey-address/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

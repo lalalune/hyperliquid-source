@@ -137,7 +137,8 @@ class BehaviourTest(unittest.TestCase):
 
 class NegativeTest(unittest.TestCase):
     def sample(self):
-        names = [case(a, t, data=d, cap=3) for a, t in (('str', 13), ('bytes', 15), ('string', 12), ('bytebuf', 14))
+        # Only the owned arms carry an allocation, at least as large as the text.
+        names = [case(a, t, data=d, cap=len(d) + 3 if t in (12, 14) else 0) for a, t in (('str', 13), ('bytes', 15), ('string', 12), ('bytebuf', 14))
                  for d in (b'Deposit', b'deposit', b'Depositx', b'', b'FinalizedWithdrawal', b'RequestedWithdrawal',
                            b'InvalidatedWithdrawal', b'\xff', b'RequestedValidatorSetUpdateEvent')]
         ints = [case('int8', 1, value=v) for v in range(8)] + [case('int64', 4, value=v) for v in range(8)]
@@ -265,6 +266,57 @@ class ExactTypeControls(unittest.TestCase):
                          (T.render, ([('summary', {})],))):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
+
+
+class BridgeEventIdentifierSurrogateRender1545Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1545(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'summary': {'a': 'x', 'cases': 0, 'negative_controls': 0, 'negative_detected': 0}, 'functions': [], 'instructions': [], 'tables': [], 'callees': [], 'cases': [], 'paths': [], 'damage': [], 'negatives': []}
+        self.assertEqual(T.render(exact)['summary.json'],
+                         '{\n  "a": "x",\n  "cases": 0,\n  "negative_controls": 0,\n  "negative_detected": 0\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                T.render(bad)
+
+
+class PinnedConstants2145Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2145(self):
+        # ARMS={} spelled the int8 arm invalid-type;
+        # INT_LIMIT=99 spelled index 9 a real variant;
+        # FILL={} crashed fill_for raw with KeyError; a
+        # rebound SHA115 authenticated another image.
+        saved = (T.ARMS, T.INT_LIMIT, T.NICHE_TAG, T.FILL,
+                 T.SHA115)
+        fields = ('ARMS', 'INT_LIMIT', 'NICHE_TAG', 'FILL',
+                  'SHA115')
+        try:
+            for field, bad, call in (
+                    ('ARMS', {},
+                     lambda: T.recon(case('int8', 1, value=0), 1, 0)),
+                    ('INT_LIMIT', 99,
+                     lambda: T.recon(case('int8', 1, value=9), 1, 0)),
+                    ('NICHE_TAG', 0,
+                     lambda: T.recon(case('int8', 1, value=0), 1, 0)),
+                    ('FILL', {}, lambda: T.fill_for('invalid_type')),
+                    ('SHA115', '0' * 64, lambda: T.check_sha(b''))):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(T, field, saved[fields.index(field)])
+        finally:
+            T.ARMS, T.INT_LIMIT, T.NICHE_TAG, T.FILL, T.SHA115 = saved
+        self.assertEqual(
+            T.recon(case('int8', 1, value=0), 1, 0)[0], ('ok', 0))
+        self.assertEqual(len(T.fill_for('invalid_type')), 32)
 
 if __name__ == '__main__':
     unittest.main()

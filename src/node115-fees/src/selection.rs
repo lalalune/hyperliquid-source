@@ -28,6 +28,7 @@ use std::num::NonZeroU32;
 
 use crate::UserAddress;
 use node115_assets::qtys::{OverflowKind, OverflowSink};
+pub mod driver;
 pub mod stake;
 
 /// `edx = 0xe` at `0x54c2da5`, `0x54c2fa4`, `0x54c7cdb` and `0x54c7d63`.
@@ -138,6 +139,36 @@ pub fn exchange_volume(
         spot
     };
     perps.iter().fold(start, |acc, &w| sat_add(w, acc, sink))
+}
+
+/// Daily exchange denominator at 0x54c7cce..0x54c7e07. Keys are signed
+/// packed dates. Both aggregate readers ignore the second volume lane.
+pub fn exchange_volume_from_history<'a>(
+    today: crate::rate_selection_triplets::PackedNaiveDate,
+    spot: &crate::daily_lanes::DailyVolumes<i32>,
+    weigh_spot: bool,
+    mode: u8,
+    perps: impl IntoIterator<Item = (u64, &'a crate::daily_lanes::DailyVolumes<i32>)>,
+    sink: &mut impl OverflowSink,
+) -> Result<u64, DateOverflow> {
+    let window = |rows: &crate::daily_lanes::DailyVolumes<i32>, sink: &mut _| {
+        let mut total = 0;
+        for back in 1..=WINDOW_DAYS {
+            let key = today.checked_sub_days(back).ok_or(DateOverflow)?.0 as i32;
+            if let Some(&(maker, _)) = rows.get(&key) {
+                total = sat_add(maker, total, sink);
+            }
+        }
+        Ok::<_, DateOverflow>(total)
+    };
+    let mut total = window(spot, sink)?;
+    if weigh_spot {
+        total = sat_add(total, total, sink);
+    }
+    for rows in tier_perps(mode, perps) {
+        total = sat_add(window(rows, sink)?, total, sink);
+    }
+    Ok(total)
 }
 
 /// `0x54c2cc0..0x54c30fc`: the user's account first, then its sub-accounts in stored order.

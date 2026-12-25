@@ -1,0 +1,44 @@
+{
+ "target_dir": "work/i11389-srs-target",
+ "pattern": ".",
+ "min_len": 48,
+ "replace_registered": false,
+ "roles": {
+  "stream_next": "StreamDeserializer\\$LT\\$R\\$C\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.iterator\\.\\.Iterator\\$GT\\$4next",
+  "other": "."
+ },
+ "prefix": "node115-i11389-srs-p09-",
+ "shard": "research/byte-windows/vendored-crates-i11389-sendraw-stream-p09.json",
+ "labels": {
+  "stream_next": {
+   "dependency": "vendored-crates",
+   "label": "serde_json (1.0.152) <StreamDeserializer<StrRead, alloy_primitives::Bytes> as Iterator>::next, instantiated by jsonrpsee-types 0.26.1 ParamsSequence::next_inner::<Bytes> (0x173f540) for the evm-rpc write-forwarder eth_sendRawTransaction bytes parameter (request poll 0x16b3dd0); Bytes deserialize 0x1702c60 called out of line, serde_json::Error drop 0x1704430 by reference in the landing pad"
+  },
+  "other": {
+   "dependency": "vendored-crates",
+   "label": "compiled body"
+  }
+ },
+ "bins": [
+  [
+   "evm_rpc",
+   2
+  ]
+ ],
+ "register_roles": [
+  "stream_next"
+ ],
+ "control_window": "0x16fd060",
+ "controls": [
+  1,
+  2,
+  4,
+  8,
+  16
+ ],
+ "callers": {
+  "0x16fd060": [
+   "0x173f540"
+  ]
+ }
+}

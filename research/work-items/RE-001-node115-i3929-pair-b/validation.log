@@ -1,0 +1,58 @@
+RE-001-node115-i3929-pair-b | Linux x86-64 node #115 | static replay
+$ git rev-parse HEAD
+847db11145576bce72a6d590773ac9ff9b2f2e98
+Linux x86_64
+Python 3.14.10
+capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU readelf (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node src/global-constants/{Cargo.toml,Cargo.lock,src/chain.rs}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2463c41685ad25727a0250b16369da946c43b06e71fa9cbe381497958d7ce7e6  src/global-constants/Cargo.toml
+d9fae0bdd16faf076be035c2ad8c1e54f37e91eebb6cc8e9fd0b1489803e4575  src/global-constants/Cargo.lock
+f79153ad094a65327f31a2313bea2116dc182d3888ecd527a0815add8a500c8b  src/global-constants/src/chain.rs
+p=research/work-items/RE-001-node115-i3929-pair-b
+w=work/i3929-pair-b
+$ bash "$p/build.sh"  # retained stdout from two isolated builds
+726b1f4d7f6154b53ebcf071fab90849cb7321b0cc279355c538edf7634504f8  work/i3929-pair-b/a/probe.o
+726b1f4d7f6154b53ebcf071fab90849cb7321b0cc279355c538edf7634504f8  work/i3929-pair-b/b/probe.o
+$ cmp "$w/a/probe.o" "$w/b/probe.o"
+objects identical
+$ python3 -B "$p/verify.py" "$w/a/probe.o" > "$w/a.json"
+$ cmp "$p/records.json" "$w/a.json"
+50b2e961210aeb6790d72beaca82cbc62572131ff23fddd6a6eda207ce38a798  work/i3929-pair-b/a.json
+$ python3 -B "$p/verify.py" "$w/b/probe.o" > "$w/b.json"
+$ cmp "$p/records.json" "$w/b.json"
+50b2e961210aeb6790d72beaca82cbc62572131ff23fddd6a6eda207ce38a798  work/i3929-pair-b/b.json
+$ python3 -B "$p/verify.py"
+0x268fe60: 587/643 raw, 587 outside fields, 14 fields checked, 643/643 conditional
+0x268fcc0: 374/406 raw, 374 outside fields, 8 fields checked, 406/406 conditional
+0x1fa8df0: 697/742 raw, 690 outside fields, 13 fields checked, 742/742 conditional
+0x1fafeb0: 551/591 raw, 547 outside fields, 11 fields checked, 591/591 conditional
+18 FDEs, 5 compiler slices, 3 vtables, 1 GOT, 6 switches, 66 rejected controls
+PASS. No node execution, no registry update.
+
+Independent replay of both objects in an isolated root
+Only the Rust display labels varied outside the initial checkout.
+initial checkout
+1 .data.rel.ro..Lanon.fa1024dea8a57585ef9816d3e28bb5d9.16 [['.text._ZN11chain_probe6decode17h730a5c16017e53ffE', 2290], ['.text._ZN11chain_probe6decode17h730a5c16017e53ffE', 2408]]
+4 .data.rel.ro..Lanon.fa1024dea8a57585ef9816d3e28bb5d9.14 [['.text.unlikely._ZN10serde_core2de5Error15unknown_variant17h0234dacbe3412c09E', 17]]
+independent checkout
+1 .data.rel.ro..Lanon.a8e494f90aac2783848044e38f7f4c5e.16 [['.text._ZN11chain_probe6decode17h1e27887d64771cb2E', 2290], ['.text._ZN11chain_probe6decode17h1e27887d64771cb2E', 2408]]
+4 .data.rel.ro..Lanon.a8e494f90aac2783848044e38f7f4c5e.14 [['.text.unlikely._ZN10serde_core2de5Error15unknown_variant17h3d58733e2b2d8f81E', 17]]
+Initial and independent records agree after replacing display hashes.
+$ sha256sum work/i3929-pair-b/{a,b}/probe.o
+05646f5b34918c2bb0109087771ced30ab651295f55736fa43e8c696220d936a  work/i3929-pair-b/a/probe.o
+05646f5b34918c2bb0109087771ced30ab651295f55736fa43e8c696220d936a  work/i3929-pair-b/b/probe.o
+$ python3 -B "$p/verify.py" "$w/a/probe.o" > "$w/a.normalized.json"
+$ python3 -B "$p/verify.py" "$w/b/probe.o" > "$w/b.normalized.json"
+$ cmp "$w/a.normalized.json" "$w/b.normalized.json"
+80a0962198768b87e3c01c1e73c2f6d4662f4e08a082170e26b3d893d2bbe973  work/i3929-pair-b/a.normalized.json
+80a0962198768b87e3c01c1e73c2f6d4662f4e08a082170e26b3d893d2bbe973  work/i3929-pair-b/b.normalized.json

@@ -320,18 +320,37 @@ def _exact_tsv(headers, rows):
     return rows
 
 
-def _exact_json_value(value):
-    if type(value) in (str, int, bool, type(None)):
+def _exact_json_value(value, active=()):
+    # Containers on the current path are tracked, so a cyclic
+    # exact dict/list refuses with ValueError instead of
+    # recursing until RecursionError; a shared acyclic
+    # sub-record still renders in each place it appears.
+    if type(value) is str:
+        # A lone surrogate is an exact str but not UTF-8 text:
+        # json.dumps would emit it as an invalid JSON escape
+        # instead of refusing.
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError(
+                'JSON evidence requires UTF-8 text') from None
+        return value
+    if type(value) in (int, bool, type(None)):
         return value
     if type(value) is list:
+        if id(value) in active:
+            raise ValueError('JSON evidence requires acyclic values')
         for item in value:
-            _exact_json_value(item)
+            _exact_json_value(item, active + (id(value),))
         return value
     if type(value) is dict:
+        if id(value) in active:
+            raise ValueError('JSON evidence requires acyclic values')
         for key, item in value.items():
             if type(key) is not str:
                 raise ValueError('JSON evidence requires exact text keys')
-            _exact_json_value(item)
+            _exact_json_value(key)
+            _exact_json_value(item, active + (id(value),))
         return value
     raise ValueError('JSON evidence requires exact values')
 
@@ -349,8 +368,13 @@ def _exact_ascii(raw):
         raise ValueError('dynamic symbol name is not ASCII')
 
 
+# The corruption controls damage one mutable copy of the image in place, so the
+# image operand is an exact bytes or bytearray.
+IMAGE_TYPES = (bytes, bytearray)
+
+
 def authenticate(data, expected=SHA256):
-    if type(data) is not bytes or type(expected) is not str:
+    if type(data) not in IMAGE_TYPES or type(expected) is not str:
         raise ValueError('target SHA-256 mismatch')
     digest = hashlib.sha256(data).hexdigest()
     if digest != expected:
@@ -386,7 +410,7 @@ def file_mapping(sec_rows, address, size, executable=False):
 
 
 def read_va(data, sec_rows, address, size, executable=False):
-    if type(data) is not bytes:
+    if type(data) not in IMAGE_TYPES:
         raise ValueError('read requires exact bytes data')
     off, _ = file_mapping(sec_rows, address, size, executable)
     if off < 0 or off + size > len(data):
@@ -395,7 +419,7 @@ def read_va(data, sec_rows, address, size, executable=False):
 
 
 def read_relocations(data, sec_rows, expected):
-    if type(data) is not bytes:
+    if type(data) not in IMAGE_TYPES:
         raise ValueError('relocation data must be exact bytes')
     if type(expected) is not dict or any(
             type(slot) is not int or not 0 <= slot <= (1 << 64) - 1
@@ -422,7 +446,7 @@ def read_relocations(data, sec_rows, expected):
 
 
 def symbol_name(data, sec_rows, index):
-    if type(data) is not bytes or type(index) is not int:
+    if type(data) not in IMAGE_TYPES or type(index) is not int:
         raise ValueError('symbol lookup requires exact bytes data and int index')
     sym = unique_section(sec_rows, '.dynsym', 11)
     strings = unique_section(sec_rows, '.dynstr', 3)
@@ -612,7 +636,7 @@ def checked_fdes(data, sec_rows):
 
 
 def parse_lsda(data, sec_rows, start, end, lsda):
-    if type(data) is not bytes or type(start) is not int or type(end) is not int \
+    if type(data) not in IMAGE_TYPES or type(start) is not int or type(end) is not int \
             or type(lsda) is not int or not 0 <= start < end <= (1 << 64) or lsda < 0:
         raise ValueError('LSDA range must be an exact non-empty FDE range')
     section = unique_section(sec_rows, '.gcc_except_table')

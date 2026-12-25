@@ -252,14 +252,14 @@ fn bn254_add_vectors_edge_cases_and_invalid_points() {
          1b2d12d6440e9a25be30cef27d46de19bc37a81eee974111ca578bd44e0340a0",
     );
 
-    assert_eq!(bn254_g1_add(&inf, &inf), Some(inf));
-    assert_eq!(bn254_g1_add(&g1, &inf), Some(g1));
-    assert_eq!(bn254_g1_add(&inf, &g1), Some(g1));
-    assert_eq!(bn254_g1_add(&g1, &g1), Some(g2));
-    assert_eq!(bn254_g1_add(&g2, &g1), Some(g3));
-    assert_eq!(bn254_g1_add(&g1, &neg_g1), Some(inf));
-    assert_eq!(bn254_g1_add(&p7, &p13), Some(p20));
-    assert_eq!(bn254_g1_add(&p13, &p7), Some(p20));
+    assert_eq!(bn254_g1_add(&inf, &inf), Ok(inf));
+    assert_eq!(bn254_g1_add(&g1, &inf), Ok(g1));
+    assert_eq!(bn254_g1_add(&inf, &g1), Ok(g1));
+    assert_eq!(bn254_g1_add(&g1, &g1), Ok(g2));
+    assert_eq!(bn254_g1_add(&g2, &g1), Ok(g3));
+    assert_eq!(bn254_g1_add(&g1, &neg_g1), Ok(inf));
+    assert_eq!(bn254_g1_add(&p7, &p13), Ok(p20));
+    assert_eq!(bn254_g1_add(&p13, &p7), Ok(p20));
 
     // Short & long inputs through run_bn254_add.
     assert_eq!(
@@ -308,9 +308,7 @@ fn bn254_add_vectors_edge_cases_and_invalid_points() {
             PrecompileResult::OutOfGas,
             "OOG before decode on {label}"
         );
-        assert_eq!(
-            run_bn254_add(&inp, BN254_ADD_GAS),
-            PrecompileResult::Failed,
+        assert!(matches!(run_bn254_add(&inp, BN254_ADD_GAS), PrecompileResult::Failed(Some(_))),
             "invalid point {label} must fail"
         );
     }
@@ -353,14 +351,14 @@ fn bn254_mul_vectors_large_scalars_padding_and_point_before_scalar_validation() 
     let mut r_minus_1 = BN254_R_BE;
     r_minus_1[31] -= 1;
 
-    assert_eq!(bn254_g1_mul(&g1, &[0u8; 32]), Some(inf));
-    assert_eq!(bn254_g1_mul(&g1, &s_1), Some(g1));
-    assert_eq!(bn254_g1_mul(&g1, &s_5), Some(g5));
-    assert_eq!(bn254_g1_mul(&g1, &BN254_R_BE), Some(inf));
-    assert_eq!(bn254_g1_mul(&g1, &r_plus_1), Some(g1));
-    assert_eq!(bn254_g1_mul(&g1, &r_minus_1), Some(neg_g1));
-    assert_eq!(bn254_g1_mul(&g1, &[0xff; 32]), Some(g_max));
-    assert_eq!(bn254_g1_mul(&inf, &[0xff; 32]), Some(inf));
+    assert_eq!(bn254_g1_mul(&g1, &[0u8; 32]), Ok(inf));
+    assert_eq!(bn254_g1_mul(&g1, &s_1), Ok(g1));
+    assert_eq!(bn254_g1_mul(&g1, &s_5), Ok(g5));
+    assert_eq!(bn254_g1_mul(&g1, &BN254_R_BE), Ok(inf));
+    assert_eq!(bn254_g1_mul(&g1, &r_plus_1), Ok(g1));
+    assert_eq!(bn254_g1_mul(&g1, &r_minus_1), Ok(neg_g1));
+    assert_eq!(bn254_g1_mul(&g1, &[0xff; 32]), Ok(g_max));
+    assert_eq!(bn254_g1_mul(&inf, &[0xff; 32]), Ok(inf));
 
     // Short 95-byte input right-pads trailing 0x00 scalar byte; > 96 bytes truncates trailing garbage.
     let mut inp_95 = Vec::with_capacity(95);
@@ -394,7 +392,7 @@ fn bn254_mul_vectors_large_scalars_padding_and_point_before_scalar_validation() 
     bad_zero_scalar.extend_from_slice(&bad);
     bad_zero_scalar.extend_from_slice(&[0u8; 32]);
     assert_eq!(run_bn254_mul(&bad_zero_scalar, BN254_MUL_GAS - 1), PrecompileResult::OutOfGas);
-    assert_eq!(run_bn254_mul(&bad_zero_scalar, BN254_MUL_GAS), PrecompileResult::Failed);
+    assert!(matches!(run_bn254_mul(&bad_zero_scalar, BN254_MUL_GAS), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -483,13 +481,13 @@ fn scaled_precompiles_charge_exact_node115_divisors_for_0x01_0x06_0x07() {
     bad_pt[63] = 3;
     let out_fail6 = run_single_tx(&mut st_fail, HyperEvmSpecId::Osaka, false, precompile_addr(0x06), bad_pt.to_vec(), 100_000)
         .expect("invalid 0x06 point halts frame without aborting block");
-    assert_eq!(out_fail6.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
+    assert_eq!(out_fail6.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure(Some(evm::PrecompileError::Bn254AffineGFailedToCreate))));
 
     let mut st_fail7 = EvmStateAdapter::new();
     st_fail7.set_account(ALICE, EvmAccountRecord { nonce: 0, balance: 10u128.pow(20), code_hash: [0; 32] });
     let out_fail7 = run_single_tx(&mut st_fail7, HyperEvmSpecId::Osaka, false, precompile_addr(0x07), bad_pt.to_vec(), 100_000)
         .expect("invalid 0x07 point halts frame without aborting block");
-    assert_eq!(out_fail7.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
+    assert_eq!(out_fail7.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure(Some(evm::PrecompileError::Bn254AffineGFailedToCreate))));
 }
 
 #[test]

@@ -1,0 +1,74 @@
++ git rev-parse HEAD
+34812095f7d78fef33dfc070c9f3d9d8f901b06a
++ uname -smr
+Linux 7.2.15-1-omarchy x86_64
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 -V
+Python 3.14.10
++ python3 -c 'import capstone; print(capstone.__version__)'
+5.0.7
++ taskset --version
+taskset from util-linux 2.42.4
++ python3 -B research/work-items/RE-002-node115-i11390-pair-b/verify.py
+RE-002-node115-i11390-pair-b node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+registry: 0 overlaps, 4 registered callers. Two clean builds agree on all four probe objects.
+0x4cccd80 0x4ccdb53 raw 3399 / 3539, outside relocations 3395 / 3395, 36 destinations confirmed, calls ['0x516904f', '0x516b549']
+0x4cccd80 rejected 4 boundary changes, opcode flip, 36 redirects and peer cleanup 0x4c31a90
+0x4d12930 0x4d13703 raw 3399 / 3539, outside relocations 3395 / 3395, 36 destinations confirmed, calls ['0x516a199', '0x516d0cf']
+0x4d12930 rejected 4 boundary changes, opcode flip, 36 redirects and peer cleanup 0x4c329a0
+All seven distinct direct non-PLT helper bodies agree outside their own relocations.
+28-20 identical outer object section, 0x51dfbc0 drain mismatches outside candidate fields 228
+28-20 identical outer object section, 0x51dda90 drain mismatches outside candidate fields 0
+32-24 identical outer object section, 0x51dfbc0 drain mismatches outside candidate fields 0
+32-24 identical outer object section, 0x51dda90 drain mismatches outside candidate fields 44
+a61621080a1eac14b26b36b2d5b4b4294486061895c50738c56a149e1a1bc3ae records.json
+4bbe74fe981a68c6097549d42543c9cfa2d1dc42e5f7cdaed97bf5ab2b429413 bulk.hex
++ git rev-parse HEAD
+34812095f7d78fef33dfc070c9f3d9d8f901b06a
+
+Independent replay with historical and live registry checks
++ git rev-parse HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
++ python3 -B research/work-items/RE-002-node115-i11390-pair-b/verify.py
+RE-002-node115-i11390-pair-b node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+registry: 34812095f7d78fef33dfc070c9f3d9d8f901b06a 0 overlaps, 4 registered callers. Current packet registrations: 0
+Two clean builds agree on all four probe objects.
+0x4cccd80 0x4ccdb53 raw 3399 / 3539, outside relocations 3395 / 3395, 36 destinations confirmed, calls ['0x516904f', '0x516b549']
+0x4cccd80 rejected 4 boundary changes, opcode flip, 36 redirects and peer cleanup 0x4c31a90
+0x4d12930 0x4d13703 raw 3399 / 3539, outside relocations 3395 / 3395, 36 destinations confirmed, calls ['0x516a199', '0x516d0cf']
+0x4d12930 rejected 4 boundary changes, opcode flip, 36 redirects and peer cleanup 0x4c329a0
+All seven distinct direct non-PLT helper bodies agree outside their own relocations.
+28-20 identical outer object section, 0x51dfbc0 drain mismatches outside candidate fields 228
+28-20 identical outer object section, 0x51dda90 drain mismatches outside candidate fields 0
+32-24 identical outer object section, 0x51dfbc0 drain mismatches outside candidate fields 0
+32-24 identical outer object section, 0x51dda90 drain mismatches outside candidate fields 44
+a61621080a1eac14b26b36b2d5b4b4294486061895c50738c56a149e1a1bc3ae records.json
+4bbe74fe981a68c6097549d42543c9cfa2d1dc42e5f7cdaed97bf5ab2b429413 bulk.hex
+
+Independent replay with published parent registry
++ git rev-parse HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
++ python3 -B research/work-items/RE-002-node115-i11390-pair-b/verify.py
+RE-002-node115-i11390-pair-b node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+registry: b885d84fed97f282dbb34a0af3e8f3044067e074 0 overlaps, 4 registered callers. Current packet registrations: 0
+Two clean builds agree on all four probe objects.
+0x4cccd80 0x4ccdb53 raw 3399 / 3539, outside relocations 3395 / 3395, 36 destinations confirmed, calls ['0x516904f', '0x516b549']
+0x4cccd80 rejected 4 boundary changes, opcode flip, 36 redirects and peer cleanup 0x4c31a90
+0x4d12930 0x4d13703 raw 3399 / 3539, outside relocations 3395 / 3395, 36 destinations confirmed, calls ['0x516a199', '0x516d0cf']
+0x4d12930 rejected 4 boundary changes, opcode flip, 36 redirects and peer cleanup 0x4c329a0
+All seven distinct direct non-PLT helper bodies agree outside their own relocations.
+28-20 identical outer object section, 0x51dfbc0 drain mismatches outside candidate fields 228
+28-20 identical outer object section, 0x51dda90 drain mismatches outside candidate fields 0
+32-24 identical outer object section, 0x51dfbc0 drain mismatches outside candidate fields 0
+32-24 identical outer object section, 0x51dda90 drain mismatches outside candidate fields 44
+a61621080a1eac14b26b36b2d5b4b4294486061895c50738c56a149e1a1bc3ae records.json
+4bbe74fe981a68c6097549d42543c9cfa2d1dc42e5f7cdaed97bf5ab2b429413 bulk.hex

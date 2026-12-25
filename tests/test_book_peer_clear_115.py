@@ -490,6 +490,18 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(subject.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class ImageRangeOffsetGuard(unittest.TestCase):
+    def test_range_offset_requires_exact_int_va_and_count(self):
+        img = object.__new__(subject.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.range_offset(0x1000, 1), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va, count in ((float(0x1000), 1), (True, 1), ("4096", 1),
+                          (0x1000, 1.0), (0x1000, True), (0x1000, "1")):
+            with self.assertRaises(ValueError):
+                img.range_offset(va, count)
+
 
 if __name__ == "__main__":
     unittest.main()

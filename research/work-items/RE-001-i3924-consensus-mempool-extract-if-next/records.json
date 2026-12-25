@@ -1,0 +1,63 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x239ad30",
+   "end": "0x239afc2",
+   "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Entry 0x178 B> retain [stand-in type arguments]",
+   "symbol": "ExtractIf.*4next",
+   "component": "consensus",
+   "bytes": 658,
+   "raw_equal": 646,
+   "fields": [
+    {
+     "offset": 490,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17haef39339290e5762E",
+     "target": "0x5962b60",
+     "slot": "0x64e5108"
+    },
+    {
+     "offset": 586,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCs30R3QxlH6W6_18mempool_extract_if5EntryNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3v_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCINvMsi_B3v_INtB3v_8BTreeMapB1J_B1P_E6retainNCNvB1R_5prune0E0NtNtB9_5alloc6GlobalE0B5Y_EB1R_",
+     "target": "0x1d61d30"
+    },
+    {
+     "offset": 608,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "target": "memcpy",
+     "slot": "0x64df508"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470eb00483078c068d058e048f03860203a3010e38410e30420e28420e20420e18420e10410e08410eb004",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "01a1252c22e6840f2d063d1a2e5cdcd80ab483d23be17973472c0c10abba71a2",
+   "body_sha256": "d2e45fb6ed4af4880d91143ecb8d3465896ac0dac150dc4ec9165283f07759c9",
+   "dependency": "rust-alloc",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj20_NtCs30R3QxlH6W6_18mempool_extract_if5EntryNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3v_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCINvMsi_B3v_INtB3v_8BTreeMapB1J_B1P_E6retainNCNvB1R_5prune0E0NtNtB9_5alloc6GlobalE0B5Y_EB1R_",
+   "target": "0x1d61d30",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17haef39339290e5762E",
+   "target": "0x5962b60",
+   "basis": "different body: 38 bytes built, 100 in the node"
+  },
+  {
+   "symbol": "memcpy",
+   "target": "memcpy",
+   "basis": "import"
+  }
+ ]
+}

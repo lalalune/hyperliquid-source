@@ -134,8 +134,9 @@ class BehaviourTest(unittest.TestCase):
             self.assertNotIn(('drop', 'c1', tag), ev)
 
     def test_borrowed_text_arms_drop_the_identifier(self):
-        for arm, tag in (('str', 13), ('bytes', 15), ('int8', 1), ('int64', 4)):
-            _, ev = self.check_all(T.Case(arm, tag, data=b'normal', value=1))
+        for arm, tag, fields in (('str', 13, {'data': b'normal'}), ('bytes', 15, {'data': b'normal'}),
+                                 ('int8', 1, {'value': 1}), ('int64', 4, {'value': 1})):
+            _, ev = self.check_all(T.Case(arm, tag, **fields))
             self.assertIn(('drop', 'c1', tag), ev)
 
     def test_other_tags_are_invalid_type_and_keep_the_identifier(self):
@@ -156,7 +157,8 @@ class BehaviourTest(unittest.TestCase):
     def test_every_tag_byte(self):
         for tag in range(256):
             arm = T.ARMS.get(tag, 'other')
-            case = T.Case(arm, tag, value=1, data=b'noCross', cap=0)
+            case = T.Case(arm, tag, value=1 if arm in ('int8', 'int64') else 0,
+                          data=b'noCross' if arm in ('str', 'string', 'bytes', 'bytebuf') else b'', cap=0)
             self.check_all(case)
 
     def test_case_list_is_stable(self):
@@ -343,6 +345,36 @@ class SpecDomainsTest(unittest.TestCase):
         self.assertEqual(t.classify(b'normal', frozenset()), 0)
         self.assertIn('uv(', t.event_text(t.fix_it_pool(t.recon(C('str', 13, data=b'zz'), 1)[1], 7)))
 
+
+
+class ExactU64GuardTests(unittest.TestCase):
+    def test_u64_rejects_non_exact_int(self):
+        class Word(int):
+            pass
+        self.assertEqual(T.u64(5), 5)
+        self.assertEqual(T.u64(-1), (1 << 64) - 1)
+        for bad in (True, Word(5)):
+            with self.assertRaisesRegex(ValueError, "exact int"):
+                T.u64(bad)
+
+
+
+
+class Re007MarginIdentifierSurrogateRender1715Test(unittest.TestCase):
+    def test_render_refuses_surrogate_text_1715(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 (or an unencodable TSV cell)
+        # instead of refusing.
+        exact = {'summary': {'a': 'x', 'cases': 0, 'negative_controls': 0, 'negative_detected': 0}, 'functions': [], 'instructions': [], 'tables': [], 'callees': [], 'literals': [], 'cases': [], 'paths': [], 'damage': [], 'negatives': []}
+        self.assertEqual(T.render(exact)['summary.json'],
+                         '{\n  "a": "x",\n  "cases": 0,\n  "negative_controls": 0,\n  "negative_detected": 0\n}\n')
+        for bad in (dict(exact, summary={'a': '\ud800'}),
+                    dict(exact, summary={'\ud800': 1}),
+                    dict(exact, summary={'a': ['\udfff']}),
+                    dict(exact, paths=[('\ud800',)])):
+            with self.assertRaises(ValueError):
+                T.render(bad)
 
 
 if __name__ == '__main__':

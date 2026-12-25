@@ -1,0 +1,34 @@
+# offline checks on Linux x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows=11 identical=11 row_instructions=13 controls=2
+$ cargo test --offline --locked --test live_stream_processes --test client_records_processes
+     Running tests/client_records_processes.rs
+running 5 tests
+test the_state_gives_the_stakes_that_blocks_are_checked_against ... ok
+test a_record_changed_on_the_way_is_refused ... ok
+test records_pass_between_processes_and_reach_a_live_stream ... ok
+test more_blocks_than_one_request_holds_pass_between_processes ... ok
+test each_limit_gives_the_answer_of_node_115 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.09s
+     Running tests/live_stream_processes.rs
+running 4 tests
+test a_node_that_does_not_listen_opens_no_stream ... ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... ok
+test two_nodes_follow_each_other ... ok
+test a_failed_peer_is_dialed_again_and_then_another_one ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.34s
+# control: KNOWN_TRANSACTIONS = 0
+     Running tests/live_stream_processes.rs
+running 1 test
+test a_split_stream_brings_transactions_first_and_is_passed_on ... FAILED
+thread 'a_split_stream_brings_transactions_first_and_is_passed_on' (514259) panicked at tests/live_stream_processes.rs:197:13:
+assertion `left == right` failed: split
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.67s
+# parallel runs of the whole test binary live_stream_processes, 8 at a time, 16 cores
+main at 6994357f94: 7 of 80 failed, all at the greeting after the settings changed
+with the later file time only: 2 of 80 failed, both on an old block sent to a new peer
+with the relay before the report as well: 0 of 80 failed
+# controls: 8 runs each of the first test
+same second forced for both files: 8 of 8 failed
+300 ms between report and relay: 8 of 8 failed in the old order, 0 of 8 in the new order

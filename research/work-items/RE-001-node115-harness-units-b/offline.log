@@ -1,0 +1,33 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds identical
+0x155a430 1915 raw 1849 outside fields 1847 / 1847 fields 17 unwind equal {'_Unwind_Resume': 2, 'data': 3, 'equal compiled body': 5, 'import': 2, 'location': 1, 'other function': 4}
+0x21d8d70 48 raw 42 outside fields 40 / 40 fields 2 unwind equal {'other function': 2}
+0x260fbd0 235 raw 187 outside fields 187 / 187 fields 12 unwind equal {'data': 3, 'equal compiled body': 5, 'location': 2, 'other function': 2}
+0x2611ac0 811 raw 751 outside fields 751 / 751 fields 15 unwind equal {'_Unwind_Resume': 3, 'equal compiled body': 5, 'location': 1, 'other function': 6}
+0x2612010 806 raw 746 outside fields 746 / 746 fields 15 unwind equal {'_Unwind_Resume': 3, 'equal compiled body': 5, 'location': 1, 'other function': 6}
+0x26728d0 571 raw 548 outside fields 547 / 547 fields 6 unwind equal {'import': 4, 'other function': 2}
+0x36dc0e0 343 raw 299 outside fields 295 / 295 fields 12 unwind equal {'_Unwind_Resume': 2, 'equal compiled body': 4, 'other function': 6}
+0x3d17070 1364 raw 1132 outside fields 1126 / 1126 fields 58 unwind equal {'_Unwind_Resume': 1, 'data': 6, 'equal compiled body': 30, 'jump table': 2, 'location': 5, 'other function': 6, 'thread-local': 6, 'zero-initialized static': 2}
+0x3da2be0 1658 raw 1527 outside fields 1526 / 1526 fields 33 unwind equal {'_Unwind_Resume': 1, 'equal compiled body': 5, 'import': 6, 'location': 1, 'other function': 20}
+0x3ddbda0 151 raw 140 outside fields 139 / 139 fields 3 unwind equal {'equal compiled body': 2, 'other function': 1}
+0x45a5850 508 raw 451 outside fields 448 / 448 fields 15 unwind equal {'_Unwind_Resume': 1, 'data': 3, 'equal compiled body': 8, 'other function': 3}
+0x466fe10 1012 raw 916 outside fields 912 / 912 fields 25 unwind equal {'data': 3, 'equal compiled body': 16, 'import': 3, 'location': 3}
+0x47200c0 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x4721110 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x4722230 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x4722840 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x47272b0 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x4727630 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x4729180 975 raw 887 outside fields 887 / 887 fields 22 unwind equal {'data': 2, 'equal compiled body': 15, 'import': 1, 'location': 3, 'other function': 1}
+0x47299f0 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 15, 'import': 1, 'location': 3}
+0x472a2b0 882 raw 798 outside fields 798 / 798 fields 21 unwind equal {'data': 2, 'equal compiled body': 14, 'import': 1, 'location': 3, 'other function': 1}
+0x472f200 511 raw 467 outside fields 467 / 467 fields 11 unwind equal {'data': 2, 'equal compiled body': 7, 'import': 1, 'location': 1}
+0x4d5aae0 571 raw 548 outside fields 547 / 547 fields 6 unwind equal {'import': 4, 'other function': 2}
+0x4ef4150 413 raw 379 outside fields 377 / 377 fields 9 unwind equal {'equal compiled body': 4, 'location': 4, 'other function': 1}
+0x51d3e30 705 raw 673 outside fields 673 / 673 fields 8 unwind equal {'data': 1, 'equal compiled body': 3, 'import': 2, 'location': 1, 'other function': 1}
+0x562d7d0 353 raw 341 outside fields 337 / 337 fields 4 unwind equal {'_Unwind_Resume': 1, 'other function': 3}
+total 26 FDEs 20006 bytes 18267 raw equal 18236 outside fields
+bodies.bin 2680111a0005c8323eb716af9d55f717e52308ea0d689f98469f8b4ff176bbb6
+census.json f27d6e2422090e4773f16911d737134f8c7157e66d9f47547c87bc104807ea1b
+
+== 2026-12-24 owner fix (RE-002-node115-core-owner-corrections-5): 0x51d3e30 dependency rust-core -> rust-alloc in targets.json and census.json (records[24]); census.py was not rerun (it needs the harness builds).
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-5/offline.log

@@ -88,6 +88,10 @@ Algorithms reused here (faithful to the sibling models):
 import math
 
 MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 U64_CEILING = 13000000000000000000  # last histogram boundary
 TICKER_COUNT = 178                 # valid ticker ids 0..0xb1
 TICKER_CAPACITY = 179             # physical ticker slots per shard
@@ -183,13 +187,15 @@ P95_CONST = 95.0
 P99_CONST = 99.0
 P99_9_CONST = 99.9
 P99_99_CONST = 99.99
-COUNT_FORMAT = "Count: %lu, Average: %.4f, StdDev: %.2f\n"
-MIN_MAX_FORMAT = "Min: %lu, Median: %.2f, Max: %lu\n"
+COUNT_FORMAT = "Count: %lu Average: %.4f  StdDev: %.2f\n"
+MIN_MAX_FORMAT = "Min: %lu  Median: %.4f  Max: %lu\n"
 PERCENTILES_FORMAT = ("Percentiles: P50: %.2f P75: %.2f P99: %.2f "
                       "P99.9: %.2f P99.99: %.2f\n")
-DASHES = ("------------------------------------------------------"
-          "------------------------------------------------------\n")
-BUCKET_FORMAT = "%s%lu, %lu] %9lu %7.2f%% %7.2f%% %s\n"
+DASHES = "------------------------------------------------------\n"
+BUCKET_FORMAT = "%c %7lu, %7lu ] %8lu %7.3f%% %7.3f%% "
+HASH_BAR_DIVISOR = 5.0
+HASH_BAR_HALF = 0.5
+TOSTRING_BUF_SIZE = 200
 TICKER_LINE_FORMAT = "%s COUNT : %lu\n"
 HISTOGRAM_LINE_FORMAT = ("%s P50 : %f P95 : %f P99 : %f "
                          "P100 : %f COUNT : %lu SUM : %lu\n")
@@ -240,6 +246,9 @@ def bucket_index(value):
     At or above the ceiling goes to the last bucket; otherwise the
     first boundary >= value (lower_bound).
     """
+    # hist_bucket_index.txt 0x606afb8..0x606afdd: cmp 0x18(%rdi),%rsi / jb and
+    # cmp %rsi,(%rdi) / jae compare the input as an unsigned 64-bit integer.
+    value &= MASK64
     if value >= BOUNDARIES[-1]:
         return len(BOUNDARIES) - 1
     lo, hi = 0, len(BOUNDARIES)
@@ -324,15 +333,17 @@ class ThreadSeed:
         return cls(state)
 
     def next_state(self):
-        """One Park-Miller step, with the binary's exact reduction.
+        """One Park-Miller step, with the binary's exact cmovs reduction
+        (0x606fc31..0x606fc50 / 0x606ffa3..0x606ffc2).
 
-        x = state * 16807; r = (x & m) + (x >> 31); if r >= m:
-        r -= m. For x < 2**62 this equals x % m.
+        x = state * 16807; r = ((x & m) + (x >> 31)) & 0xffffffff;
+        cmovs subtracts 0x7fffffff only when the 32-bit add sets SF
+        (bit 31 set, i.e. r > 0x7fffffff), leaving 0x7fffffff unchanged.
         """
-        x = self.state * PARK_MILLER_MULT
-        r = (x & PARK_MILLER_MOD) + (x >> 31)
-        if r >= PARK_MILLER_MOD:
-            r -= PARK_MILLER_MOD
+        x = (self.state & 0xFFFFFFFF) * PARK_MILLER_MULT
+        r = ((x & PARK_MILLER_MOD) + (x >> 31)) & 0xFFFFFFFF
+        if r & 0x80000000:
+            r = (r - PARK_MILLER_MOD) & 0xFFFFFFFF
         self.state = r
         return r
 
@@ -344,9 +355,20 @@ def cpu_shard_pick(cpuid_max_leaf, ebx_leaf1):
     (CPUID unavailable); otherwise EBX[31:24] of leaf 1 (the
     APIC id, 0..255).
     """
-    if cpuid_max_leaf == 0:
+    # cpu_shard_pick.txt 0x60d5cde..0x60d5ce0: test %eax,%eax / je tests only
+    # the 32-bit EAX register returned by CPUID leaf 0.
+    if (cpuid_max_leaf & 0xFFFFFFFF) == 0:
         return -1
     return (ebx_leaf1 >> 24) & 0xFF
+
+
+def _c_string(name):
+    """The bytes a NUL-terminated read (strlen, %s) sees of a name.
+
+    The name tables hold char pointers (0x8(%rbx) at 0x60708a3,
+    0x607092f and 0x6076138), so a name ends at its first NUL.
+    """
+    return name.encode("utf-8", "surrogateescape").split(b"\0", 1)[0]
 
 
 class LengthError(Exception):
@@ -380,12 +402,13 @@ class HistogramRecord:
     def record(self, value):
         """Slot 0x20 (0x606b130): bucket++, min/max, count/sum."""
         value &= MASK64
-        self.buckets[bucket_index(value)] += 1
+        idx = bucket_index(value)
+        self.buckets[idx] = (self.buckets[idx] + 1) & MASK64
         if value < self.minimum:
             self.minimum = value
         if value > self.maximum:
             self.maximum = value
-        self.count += 1
+        self.count = (self.count + 1) & MASK64
         self.total = (self.total + value) & MASK64
         self.total_sq = (self.total_sq + value * value) & MASK64
 
@@ -393,13 +416,21 @@ class HistogramRecord:
         """Slot 0x28 (0x606bdf0 -> 0x606b1d0): merge a shard record.
 
         Only when the other record's name equals this one's
-        (both "HistogramImpl"); min/max by comparison, count/sum/
-        sum-of-squares/buckets by wrapping u64 addition.
+        (both "HistogramImpl"); min/max by unsigned 64-bit comparison,
+        count/sum/sum-of-squares/buckets by wrapping u64 addition.
         """
-        if other.minimum < self.minimum:
-            self.minimum = other.minimum
-        if other.maximum > self.maximum:
-            self.maximum = other.maximum
+        self_min = self.minimum & MASK64
+        other_min = other.minimum & MASK64
+        self_max = self.maximum & MASK64
+        other_max = other.maximum & MASK64
+        if other_min < self_min:
+            self.minimum = other_min
+        else:
+            self.minimum = self_min
+        if other_max > self_max:
+            self.maximum = other_max
+        else:
+            self.maximum = self_max
         self.count = (self.count + other.count) & MASK64
         self.total = (self.total + other.total) & MASK64
         self.total_sq = (self.total_sq + other.total_sq) & MASK64
@@ -522,9 +553,9 @@ class HistogramRecord:
             bucket_pct = u64_to_f64(bucket) * per_unit
             cum_pct = u64_to_f64(cumulative) * per_unit
             char = "[" if index == 0 else "("
-            hashes = "#" * int(round(bucket_pct / 5.0))
-            line = BUCKET_FORMAT % (char, lower, upper, bucket,
-                                    bucket_pct, cum_pct, hashes)
+            hashes = "#" * int(bucket_pct / HASH_BAR_DIVISOR + HASH_BAR_HALF)
+            line = (BUCKET_FORMAT % (char, lower, upper, bucket,
+                                     bucket_pct, cum_pct)) + hashes + "\n"
             self._check_append_room(len(out), len(line))
             out += line
         return out
@@ -551,7 +582,7 @@ class Status:
         self.code = code
 
     def ok(self):
-        return self.code == 0
+        return (self.code & 0xFF) == 0
 
 
 class StatisticsImpl:
@@ -565,10 +596,10 @@ class StatisticsImpl:
     """
 
     def __init__(self, shard_bits=3, delegate=None, enabled=3):
-        self.enabled = enabled       # +0x20 byte; ctor writes 3
+        self.enabled = enabled & 0xFF  # +0x20 byte; ctor writes 3
         self.shard_bits = shard_bits  # +0x68 u8
         self.shards = [Shard() for _ in range(1 << shard_bits)]
-        self.delegate = delegate     # +0x28 shared_ptr, None if null
+        self.delegate = None if _is_null_qword(delegate) else delegate  # +0x28 shared_ptr, None if null
         self.lock_depth = 0          # model lock accounting only
         self.lock_acquisitions = 0
         self.destroyed = False
@@ -587,21 +618,37 @@ class StatisticsImpl:
         return self.name()
 
     def is_instance_of(self, candidate):
-        """Slot 0x80 (0x5d2e770): Name() or NickName() by length
-        then memcmp; else 0."""
-        if len(candidate) != len(self.name()) and \
-                len(candidate) != len(self.nickname()):
+        """Slot 0x80 (0x5d2e770): 0 for an empty candidate, before
+        any virtual call; then Name() (slot 0x70) and, on mismatch,
+        NickName() (slot 0x90, returning False if NULL) by strlen +
+        memcmp; else 0."""
+        # isinstanceof-5d2e770.objdump.txt 0x5d2e774..0x5d2e779:
+        # cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor %eax,%eax; ret), so
+        # the empty NickName() can never match.
+        cand_bytes = candidate.encode("utf-8", "surrogateescape")
+        if len(cand_bytes) == 0:
             return False
-        return candidate == self.name() or candidate == self.nickname()
+        # 0x5d2e792..0x5d2e7f5: call *0x70(%rax), strlen@plt, memcmp@plt;
+        # return True immediately on match without calling NickName().
+        name_bytes = _c_string(self.name())
+        if len(cand_bytes) == len(name_bytes) and cand_bytes == name_bytes:
+            return True
+        # 0x5d2e7b0..0x5d2e82d: call *0x90(%rax); test %rax,%rax; je 0;
+        # strlen@plt, memcmp@plt.
+        nick = self.nickname()
+        if _is_null_qword(nick):
+            return False
+        nick_bytes = _c_string(nick)
+        return len(cand_bytes) == len(nick_bytes) and cand_bytes == nick_bytes
 
     def delegate_ptr(self):
         """Slot 0x88 (0x606fa30): the delegate pointer, or None."""
-        return self.delegate
+        return None if _is_null_qword(self.delegate) else self.delegate
 
     @staticmethod
     def hist_id_valid(hist_id):
-        """Slot 0xf8 (0x606fa40): hist_id <= 0x33."""
-        return hist_id <= 0x33
+        """Slot 0xf8 (0x606fa40): unsigned 32-bit hist_id <= 0x33."""
+        return (hist_id & 0xFFFFFFFF) <= 0x33
 
     # -- level inlines (non-virtual; the ctor is the single writer)
     def set_stats_level(self, level):
@@ -610,7 +657,7 @@ class StatisticsImpl:
 
     def get_stats_level(self):
         """getStatsLevel: read the enable byte at +0x20."""
-        return self.enabled
+        return self.enabled & 0xFF
 
     # -- shard selection -------------------------------------------
     def _pick_shard(self, cpu, seed):
@@ -623,7 +670,10 @@ class StatisticsImpl:
             if seed is None:
                 raise ValueError("fallback shard pick needs a ThreadSeed")
             picked = seed.next_state()
-        return picked & ((1 << self.shard_bits) - 1)
+        # record_tick.txt 0x606fbd7 / record_hist.txt 0x606ff21: 32-bit shl %cl,%edx (& 31).
+        shift = (self.shard_bits & 0xFFFFFFFF) & 31
+        mask = (((1 << shift) & 0xFFFFFFFF) - 1) & 0xFFFFFFFF
+        return (picked & 0xFFFFFFFF) & mask
 
     def _lock(self):
         self.lock_depth += 1
@@ -638,11 +688,15 @@ class StatisticsImpl:
 
     # -- slot 0x98: locked ticker read ------------------------------
     def get_ticker_count(self, ticker_id):
-        """Slot 0x98 (0x6070490): lock, sum all shards, unlock."""
+        """Slot 0x98 (0x6070490): lock, sum all shards mod 2**64, unlock."""
         self._check_alive()
+        tid = ticker_id & 0xFFFFFFFF
         self._lock()
         try:
-            return sum(s.tickers[ticker_id] for s in self.shards)
+            total = 0
+            for shard in self.shards:
+                total = (total + shard.tickers[tid]) & MASK64
+            return total
         finally:
             self._unlock()
 
@@ -651,11 +705,12 @@ class StatisticsImpl:
         """Slot 0xa0 (0x6070610): lock, build a merged temp
         histogram over all shards, fill the 9-field struct."""
         self._check_alive()
+        hid = hist_id & 0xFFFFFFFF
         self._lock()
         try:
             temp = HistogramRecord()
             for shard in self.shards:
-                temp.merge(shard.histograms[hist_id])
+                temp.merge(shard.histograms[hid])
             return temp.percentile_struct()
         finally:
             self._unlock()
@@ -665,11 +720,12 @@ class StatisticsImpl:
         """Slot 0xa8 (0x6070700): lock, build a merged temp
         histogram over all shards, render its text form."""
         self._check_alive()
+        hid = hist_id & 0xFFFFFFFF
         self._lock()
         try:
             temp = HistogramRecord()
             for shard in self.shards:
-                temp.merge(shard.histograms[hist_id])
+                temp.merge(shard.histograms[hid])
             return temp.render()
         finally:
             self._unlock()
@@ -678,49 +734,58 @@ class StatisticsImpl:
     def record_tick(self, ticker_id, value, cpu=None, seed=None):
         """Slot 0xb0 (0x606fba0): gate, pick, lock-add, forward."""
         self._check_alive()
-        if not self.enabled or ticker_id > 0xB1:
+        tid = ticker_id & 0xFFFFFFFF
+        if (self.enabled & 0xFF) == 0 or tid > 0xB1:
             return
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].tickers[ticker_id] = (
-            self.shards[shard].tickers[ticker_id] + (value & MASK64)
+        self.shards[shard].tickers[tid] = (
+            self.shards[shard].tickers[tid] + (value & MASK64)
         ) & MASK64
-        if self.delegate is not None:
-            self.delegate.record_tick(ticker_id, value, cpu, seed)
+        if not _is_null_qword(self.delegate):
+            self.delegate.record_tick(tid, value, cpu, seed)
 
     # -- unlocked set core 0x6070ac0 ---------------------------------
     def _set_core(self, ticker_id, value):
         """Shard 0 counter := value; every other shard's := 0."""
+        tid = ticker_id & 0xFFFFFFFF
         value &= MASK64
-        self.shards[0].tickers[ticker_id] = value
-        for shard in self.shards[1:]:
-            shard.tickers[ticker_id] = 0
+        self.shards[0].tickers[tid] = value
+        # set_core.txt 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je 0x6070b1a.
+        bits = self.shard_bits & 0xFFFFFFFF
+        if bits == 0:
+            return
+        limit = min(len(self.shards), 1 << (bits & 63))
+        for idx in range(1, limit):
+            self.shards[idx].tickers[tid] = 0
 
     # -- slot 0xb8: locked set ticker -------------------------------
     def set_ticker(self, ticker_id, value):
         """Slot 0xb8 (0x6070dc0): lock, set_core, unlock, forward."""
         self._check_alive()
+        tid = ticker_id & 0xFFFFFFFF
         self._lock()
         try:
-            self._set_core(ticker_id, value)
+            self._set_core(tid, value)
         finally:
             self._unlock()
-        if self.delegate is not None and ticker_id <= 0xB1:
-            self.delegate.set_ticker(ticker_id, value)
+        if not _is_null_qword(self.delegate) and tid <= 0xB1:
+            self.delegate.set_ticker(tid, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
     def get_and_reset_ticker(self, ticker_id):
         """Slot 0xc0 (0x6070c50): locked sum + zero; reset the chain."""
         self._check_alive()
+        tid = ticker_id & 0xFFFFFFFF
         total = 0
         self._lock()
         try:
             for shard in self.shards:
-                total = (total + shard.tickers[ticker_id]) & MASK64
-                shard.tickers[ticker_id] = 0
+                total = (total + shard.tickers[tid]) & MASK64
+                shard.tickers[tid] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and ticker_id <= 0xB1:
-            self.delegate.set_ticker(ticker_id, 0)
+        if not _is_null_qword(self.delegate) and tid <= 0xB1:
+            self.delegate.set_ticker(tid, 0)
         return total
 
     # -- slot 0xc8: level-3-only histogram forward ------------------
@@ -728,7 +793,7 @@ class StatisticsImpl:
         """Slot 0xc8 (0x5d48960): level > 2, else return silently;
         then tail-jump to this's slot 0xd8 with the same args."""
         self._check_alive()
-        if self.enabled <= 2:
+        if (self.enabled & 0xFF) <= 2:
             return
         self.record_histogram(hist_id, value, cpu, seed)
 
@@ -737,12 +802,13 @@ class StatisticsImpl:
         """Slot 0xd8 (0x606fef0): gate (> 1), pick, record, forward
         to the delegate's slot 0xd8 when hist_id <= 0x33."""
         self._check_alive()
-        if self.enabled <= 1:
+        if (self.enabled & 0xFF) <= 1:
             return
+        hid = hist_id & 0xFFFFFFFF
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].histograms[hist_id].record(value)
-        if hist_id <= 0x33 and self.delegate is not None:
-            self.delegate.record_histogram(hist_id, value, cpu, seed)
+        self.shards[shard].histograms[hid].record(value)
+        if hid <= 0x33 and not _is_null_qword(self.delegate):
+            self.delegate.record_histogram(hid, value, cpu, seed)
 
     def record_histogram_devirt(self, hist_id, value, cpu=None,
                                 seed=None):
@@ -784,13 +850,24 @@ class StatisticsImpl:
         self._lock()
         try:
             for ticker_id, name in enumerate(ticker_names):
-                total = sum(s.tickers[ticker_id] for s in self.shards)
-                out += TICKER_LINE_FORMAT % (name, total)
+                total = 0
+                for shard in self.shards:
+                    total = (total + shard.tickers[ticker_id]) & MASK64
+                # 0x60708ad/0x60708c3: snprintf into 0xc8 bytes, so the
+                # cut is at 199 bytes, not 199 characters.
+                line = TICKER_LINE_FORMAT.replace("%lu", "%d").encode() % (
+                    _c_string(name), total)
+                out += line[:TOSTRING_BUF_SIZE - 1].decode(
+                    "utf-8", "surrogateescape")
             for hist_id, name in enumerate(hist_names):
                 data = self.get_histogram_data_unlocked(hist_id)
-                out += HISTOGRAM_LINE_FORMAT % (
-                    name, data["p50"], data["p95"], data["p99"],
+                line = HISTOGRAM_LINE_FORMAT.replace(
+                    "%lu", "%d").encode() % (
+                    _c_string(name), data["p50"], data["p95"], data["p99"],
                     data["p100"], data["count"], data["sum"])
+                # 0x6070978: cmp $0xc7,%eax; ja 0x60709ac omits lines >= 200 bytes.
+                if len(line) < TOSTRING_BUF_SIZE:
+                    out += line.decode("utf-8", "surrogateescape")
         finally:
             self._unlock()
         return out
@@ -806,14 +883,18 @@ class StatisticsImpl:
     # -- slot 0xf0: ticker-map fill ---------------------------------
     def get_ticker_map(self, ticker_names):
         """Slot 0xf0 (0x6076030): lock, fill a name -> value map
-        with one entry per ticker (shard-sum getter)."""
+        with one entry per ticker (shard-sum getter mod 2**64)."""
         self._check_alive()
         out = {}
         self._lock()
         try:
             for ticker_id, name in enumerate(ticker_names):
-                out[name] = sum(s.tickers[ticker_id]
-                                for s in self.shards)
+                total = 0
+                for shard in self.shards:
+                    total = (total + shard.tickers[ticker_id]) & MASK64
+                # 0x607615f: the key is built from strlen(name) bytes.
+                out[_c_string(name).decode(
+                    "utf-8", "surrogateescape")] = total
         finally:
             self._unlock()
         return out

@@ -116,5 +116,39 @@ class ExactJoinInitialStateAwaitControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'render requires'):
                 packet.render(bad)
 
+
+class JoinInitialStateAwaitRenderCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list died with
+        # RecursionError, not ValueError.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('struct', lambda: packet.location(b'', {}, 0)), ('re', lambda: packet.call_census(b'', (1,))), ('FIXED', lambda: packet.bind(b'', [])), ('json', lambda: packet.render({}))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

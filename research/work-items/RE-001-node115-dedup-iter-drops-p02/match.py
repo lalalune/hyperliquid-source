@@ -195,7 +195,7 @@ def register():
     doc = json.loads((HERE / "windows.json").read_text()); ev = REL + "/windows.json"; src = REL + "/bodies.bin"; ws = []
     for i, r in enumerate(doc["records"]):
         ws.append({"id": PREFIX + "%x" % r["start"], "label": "alloc (rustc 1.95.0) drop_in_place::<DedupSortedIter<K, V, vec::IntoIter<(K, V)>>> of BTreeMap bulk build, (K, V) = " + r["type"].split("IntoIter<",1)[1][:-2] + " (compiled as the identical Peekable<vec::IntoIter> glue; key and value are layout stand-ins, owner of the value type not identified)",
-            "component": "foundation", "dependency": "rust-alloc", "target": "node115", "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
+            "component": "foundation", "dependency": "rust-core", "target": "node115", "start": r["start"], "end": r["end"], "target_body_sha256": r["target_body_sha256"],
             "source": {"path": src, "encoding": "binary", "offset": r["source_offset"], "length": r["end"] - r["start"], "body_sha256": r["source_body_sha256"]},
             "source_kind": "rustc 1.95.0 compiler object (layout-equivalent harness)", "boundary_basis": "Complete .eh_frame .text FDE and whole compiled function",
             "evidence": ev, "relocations": {"path": ev, "pointer": ["records", i, "relocations"]}})

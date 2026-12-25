@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-ranked-bridge-3ebd810",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "label": "Rayon 1.10.0 bridge_producer_consumer helper for ranked keys (0x3ebd810)",
+      "start": 65787920,
+      "end": 65788474,
+      "target_body_sha256": "b14aa9d39ec931cd9cd781df5f0c38f2d855ab0f34764b5a5f5574d2c2f84232",
+      "source_kind": "Rust 1.95.0 ThinLTO Rayon 1.10.0",
+      "boundary_basis": "Complete readelf FDE and ELF helper symbol",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-bridge/bridge.hex",
+        "encoding": "hex",
+        "length": 554,
+        "offset": 0,
+        "body_sha256": "7aa8d92d3b055dc6ec84f630b8c724bd62f57d1a4ee59415e6ef3727b1d3f878"
+      },
+      "evidence": "research/work-items/RE-001-i3906-btree-key-collector/ranked-bridge/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/ranked-bridge/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

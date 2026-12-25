@@ -4,7 +4,7 @@
   "task": "RE-002",
   "source_commit": "8ef6b64b6ac257b27f91697208fafb7a5a3ffd01",
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "hl_node_lock_sha256": "5df9569e28c40a99eaf5aaaa37308bc72df6c6836a0ad64a37c83e871708faa8",
+  "hl_node_lock_sha256": "5f300e72eed055dd3b1e304a2e9828126df6480c78d717d00f50b02699521b4a",
   "recorded_build_hl_node_lock_sha256": "21c4ea990c08165d114f7e5634713c6d91eab057decf5ecded3ac0929090419d",
   "packages": {
     "serde_json": {
@@ -1028,5 +1028,12 @@
   "post_rocksdb_hl_node_lock_sha256": "3b692c8aeabab0bd37f7e17f93a6caedb9c2da040f0bf0a7e01b2f857e48b572",
   "lock_repin_note": "be845eac9a added secp256k1 to the hl-node package and f92f2a0f97 added the path package node115-locus-scalar-root; 415 resolved nodes, 0 external sources, serde_json 1.0.152, memchr 2.8.2 and itoa 1.0.11 unchanged (cargo +1.95.0 metadata --offline --locked).",
   "pre_daycount_hl_node_lock_sha256": "98e1b8596b613729b2d491eb168a6eaaf76863537d1605a063040adaa5a0e43f",
-  "daycount_lock_repin_note": "bcc77a5c55 added the dependency edge hl-node -> node115-daycount-date (path package already in the lock graph); 415 resolved nodes, 0 external sources, serde_json 1.0.152, memchr 2.8.2 and itoa 1.0.11 unchanged (cargo +1.95.0 metadata --offline --locked)."
+  "daycount_lock_repin_note": "bcc77a5c55 added the dependency edge hl-node -> node115-daycount-date (path package already in the lock graph); 415 resolved nodes, 0 external sources, serde_json 1.0.152, memchr 2.8.2 and itoa 1.0.11 unchanged (cargo +1.95.0 metadata --offline --locked).",
+  "pre_tls_hl_node_lock_sha256": "5df9569e28c40a99eaf5aaaa37308bc72df6c6836a0ad64a37c83e871708faa8",
+  "pre_bytes_supervision_hl_node_lock_sha256": "cfb0da0a1239d1c871ceffe5899721a6fbc3327af48a5a8bf82c04d9901c8516",
+  "bytes_supervision_lock_repin_note": "PR 17976 removed the second bytes copy (1.12.2) and PR 17977 added the node115-base tokio-supervision edges with rustc-hash 2.1.1, tracing 0.1.41 and tracing-core 0.1.36; 429 resolved nodes, 0 external sources, serde_json 1.0.152, memchr 2.8.2 and itoa 1.0.11 unchanged (cargo +1.95.0 metadata --offline --locked).",
+  "pre_status_clocks_hl_node_lock_sha256": "d799a8e5c67587ad49031b4c6e15e3d1fe0d24c40ad43ff8e8c8e36df930d883",
+  "status_clocks_lock_repin_note": "RE-012 #11361 added the info-api edges to node115-checkpoint-clock-text and node115-date-time-display. The lock also includes the restart-delay to restart-threshold edge. Cargo 1.95.0 metadata --offline --locked reports 429 resolved nodes and 0 external sources. serde_json 1.0.152, memchr 2.8.2 and itoa 1.0.11 are unchanged.",
+  "pre_msgpack_identifier_hl_node_lock_sha256": "d4b3032c449a8d65f9a75fa4e4c186bbb47d045d0479c68c69d4809dbf50181f",
+  "msgpack_identifier_lock_repin_note": "df694c8169 locked the dependency edge node115-action-enum-variant-matchers -> node115-msgpack-number-identifier, a path package already in the lock. Cargo 1.95.0 metadata --offline --locked reports 429 resolved nodes and 0 external sources. serde_json 1.0.152, memchr 2.8.2 and itoa 1.0.11 are unchanged."
 }

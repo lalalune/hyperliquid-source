@@ -1,0 +1,194 @@
+{
+"0x4f31440": {
+"body": "t4f31440::keep_e::JobResult",
+"label": "core (rustc 1.95.0) drop_in_place::<JobResult-shaped enum { None, Ok((Option<E>, Option<E>)), Panic(Box<dyn Any + Send>) }>; E is an unidentified 0x48-byte, 46-variant enum (layout-equivalent stand-in); its three direct callers are std::thread::LocalKey::with instances (registered labels; owner table: sysroot:std)"
+},
+"0x562c570": {
+"body": "t4f31440::keep_e::JobResult",
+"label": "core (rustc 1.95.0) drop_in_place::<JobResult-shaped enum { None, Ok((Option<E>, Option<E>)), Panic(Box<dyn Any + Send>) }>; E is an unidentified 0x48-byte, 46-variant enum (layout-equivalent stand-in); its direct callers are rayon_core StackJob::execute or Registry::in_worker_cross instances (registered labels)"
+},
+"0x5a47a80": {
+"body": "t4f31440::keep_e::JobResult",
+"label": "core (rustc 1.95.0) drop_in_place::<JobResult-shaped enum { None, Ok((Option<E>, Option<E>)), Panic(Box<dyn Any + Send>) }>; E is an unidentified 0x48-byte, 46-variant enum (layout-equivalent stand-in); its direct callers are rayon_core StackJob::execute or Registry::in_worker_cross instances (registered labels)"
+},
+"0x4f2e3b0": {
+"body": "drop_in_place<alloc::vec::Vec<drops::t4f2e3b0::Row>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from driftsort_main",
+"stand_in_callees": [
+"drops::t4f2e3b0::W as core::ops::drop::Drop"
+]
+},
+"0x51b4b00": {
+"body": "drop_in_place<alloc::vec::Vec<drops::t4f2e3b0::Row>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter",
+"stand_in_callees": [
+"drops::t4f2e3b0::W as core::ops::drop::Drop"
+]
+},
+"0x5b0fee0": {
+"body": "drop_in_place<alloc::vec::Vec<drops::t4f2e3b0::Row>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0xf8-byte row layout (stand-in: 8 plain bytes, a byte buffer at 0x8, a 0xb0-byte field at 0x20 dropped out of line, 0x28 plain bytes); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter over a VecDeque IntoIter of 248-byte L1Map rows",
+"stand_in_callees": [
+"drops::t4f2e3b0::W as core::ops::drop::Drop"
+]
+},
+"0x4f2fa10": {
+"body": "drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from driftsort_main",
+"stand_in_callees": [
+"drops::t4f2fa10::W as core::ops::drop::Drop"
+]
+},
+"0x51b7f50": {
+"body": "drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter",
+"stand_in_callees": [
+"drops::t4f2fa10::W as core::ops::drop::Drop"
+]
+},
+"0x5b13e50": {
+"body": "drop_in_place<alloc::vec::Vec<drops::t4f2fa10::Row>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Vec<Row>>, Row a 0x198-byte row layout (stand-in: 0x20 plain bytes, a buffer of 32-byte elements at 0x20, a 0x160-byte field at 0x38 dropped out of line); the field drop callee is a stand-in body, checked only to start a complete FDE; called from Vec from_iter",
+"stand_in_callees": [
+"drops::t4f2fa10::W as core::ops::drop::Drop"
+]
+},
+"0x452c1b0": {
+"body": "drop_in_place<drops::t452c1b0::k_bt::S>",
+"label": "core (rustc 1.95.0) drop_in_place::<Row>, Row a layout-equivalent stand-in: a 0x18-byte field at 0x58 dropped first and out of line, a Vec<u64> at 0x18, an L1Map-shaped enum { VecDeque<0xe0-byte rows>, BTreeMap } at 0x38; the field, VecDeque and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from an L1Map row drop",
+"stand_in_callees": [
+"drops::t452c1b0::k_bt::T as core::ops::drop::Drop",
+"<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+"<alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+"drop_in_place<drops::t452c1b0::k_bt::Map>"
+]
+},
+"0x452c260": {
+"body": "drop_in_place<drops::t452c1b0::k_bt::S>",
+"label": "core (rustc 1.95.0) drop_in_place::<Row>, Row a layout-equivalent stand-in: a 0x18-byte field at 0x58 dropped first and out of line, a Vec<u64> at 0x18, an L1Map-shaped enum { VecDeque<0xe0-byte rows>, BTreeMap } at 0x38; the field, VecDeque and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from an L1Map row drop",
+"stand_in_callees": [
+"drops::t452c1b0::k_bt::T as core::ops::drop::Drop",
+"<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+"<alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+"drop_in_place<drops::t452c1b0::k_bt::Map>"
+]
+},
+"0x4df7d90": {
+"body": "drop_in_place<drops::t4df7d90::S>",
+"label": "core (rustc 1.95.0) drop_in_place::<S>, S a layout-equivalent stand-in: an L1Map-shaped enum { VecDeque<24-byte rows>, BTreeMap } at 0x0, two BTreeSets of 20-byte keys at 0x20 and 0x38 (inline IntoIter loops), a BTreeMap at 0x50 dropped out of line; dying_next and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from consensus and node-runtime functions",
+"stand_in_callees": [
+"alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+"<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop"
+]
+},
+"0x4f33ea0": {
+"body": "drop_in_place<drops::t4df7d90::S>",
+"label": "core (rustc 1.95.0) drop_in_place::<S>, S a layout-equivalent stand-in: an L1Map-shaped enum { VecDeque<24-byte rows>, BTreeMap } at 0x0, two BTreeSets of 20-byte keys at 0x20 and 0x38 (inline IntoIter loops), a BTreeMap at 0x50 dropped out of line; dying_next and BTreeMap drop callees are stand-in bodies, checked only to start complete FDEs; called from a foundation lock scope and profiled_rw_lock::compute_write closures",
+"stand_in_callees": [
+"alloc::collections::btree::map::IntoIter<K,V,A>::dying_next",
+"<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop"
+]
+},
+"0x46dc8b0": {
+"body": "<&T as core::fmt::Debug>::fmt",
+"label": "assets Debug text of a signed USDC perp notional: <&UsdcNtli as Debug>::fmt, UsdcNtli(value, Perp) (same source as the Ntli Debug of RE-004-i3908-p02a-small-readers)",
+"component": "assets",
+"dependency": null
+},
+"0x43565a0": {
+"body": "drop_in_place<drops::t43565a0::E>",
+"label": "core (rustc 1.95.0) drop_in_place of a two-variant enum, layout-equivalent stand-in: the dataful variant (niche at 0x0) is dropped out of line (the #115 callee 0x4357a90 is registered as the revm CallOutcome drop), the other holds a bytes::Bytes-layout value at 0x8 dropped through its vtable; the variant drop callee is a stand-in body, checked only to start a complete FDE",
+"stand_in_callees": [
+"drops::t43565a0::A as core::ops::drop::Drop"
+]
+},
+"0x44df440": {
+"body": "drop_in_place<core::option::Option<drops::t44df440::S>>",
+"label": "core (rustc 1.95.0) drop_in_place::<Option<S>>, S a layout-equivalent stand-in: fields at 0x0 (niche) and 0xe0 dropped out of line (#115 callees 0x44e0cd0, a dex state drop copy, and 0x44e3970, the Option<Hip3StarState> drop); field drop callees are stand-in bodies, checked only to start complete FDEs; called from a risk function",
+"stand_in_callees": [
+"drops::t44df440::X as core::ops::drop::Drop",
+"drops::t44df440::Y as core::ops::drop::Drop"
+]
+},
+"0x45339a0": {
+"body": "drop_in_place<<alloc::collections::linked_list::LinkedList<T,A> as core::ops::drop::Drop>::drop::DropGuard<",
+"label": "alloc (rustc 1.95.0) drop_in_place of the DropGuard of <LinkedList<Vec<X>> as Drop>::drop, X = ([u8; 20], L1Map-shaped Map<u64, u64>) (stand-in, the element type of the registered Vec drop 0x3da66a0); the Vec drop callee is a stand-in body, checked only to start a complete FDE",
+"stand_in_callees": [
+"<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop"
+],
+"dependency": "rust-core"
+},
+"0x4f38ef0": {
+"body": "driftsort_main",
+"label": "core (rustc 1.95.0) core::slice::sort::stable::driftsort_main for 0xf8-byte elements that need drop (stand-in (u64, row with an L1Map-shaped field at 0x18)); built at codegen-units 8; the drift::sort and Vec Drop::drop callees are stand-in bodies, checked only to start a complete FDE",
+"stand_in_callees": [
+"core::slice::sort::stable::drift::sort",
+"<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop"
+],
+"component": "foundation",
+"dependency": "rust-core"
+},
+"0x435a270": {
+"body": "median3_rec",
+"label": "core::slice::sort::shared::pivot::median3_rec for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x43672a0": {
+"body": "sort4_stable",
+"label": "core::slice::sort::shared::smallsort::sort4_stable for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x438af30": {
+"body": "small_sort_general_with_scratch",
+"label": "core::slice::sort::shared::smallsort::small_sort_general_with_scratch for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x4363500": {
+"body": "insert_tail",
+"label": "core::slice::sort::shared::smallsort::insert_tail for 48-byte elements with a derived Ord over (20-byte array, two-variant enum { A, B(u64) }, i64) [field names stand-ins; reached from 0x451e9b0, whose only caller is the assets account selector 0x4479a20]",
+"component": "assets",
+"dependency": "rust-core"
+},
+"0x4f79010": {
+"body": "core::slice::sort::stable::drift::sort",
+"label": "core (rustc 1.95.0) core::slice::sort::stable::drift::sort for 0x130-byte rows (layout stand-in row type; is_less is PartialOrd::lt, here a stand-in body for the 3358-byte #115 lt 0x4fb0590, checked only to start a complete FDE); the quicksort callee 0x4e9c940 (registered by another packet) is a compiled near miss: same length, one extra argument reload; built as a library crate linked into a ThinLTO binary so quicksort is called through the GOT; called from driftsort_main 0x4f3dbf0 and from quicksort",
+"stand_in_callees": [
+"core::ops::function::FnMut::call_mut",
+"core::slice::sort::stable::quicksort::quicksort"
+]
+},
+"0x474de20": {
+"body": "log4rs::encode::pattern::FormattedChunk>",
+"label": "core (rustc-1.95.0-sysroot) drop_in_place::<log4rs::encode::pattern::FormattedChunk> (log4rs 1.3.0, real type); called from drop_in_place::<Chunk> 0x474dc90, calls drop_in_place::<[Chunk]> 0x474df40",
+"source_kind": "rustc 1.95.0 compiler object (real log4rs 1.3.0 type)"
+},
+"0x50f9f80": {
+"body": "core::iter::adapters::try_process",
+"label": "core (rustc 1.95.0) core::iter::try_process for collect::<Result<L1Map<K, V>, Error>>() with 16-byte rows and a 112-byte error (no-error tag 0x1a2); iterator, row types and the Vec -> L1Map builder are layout stand-ins, the callees are stand-in bodies checked only to start complete FDEs; caller 0x53c3901",
+"stand_in_callees": [
+"drops::t50f9f80::L1Map<K,V>::from_vec",
+"<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+"core::result::Result<core::convert::Infallible,drops::t50f9f80::",
+"alloc::collections::btree::map::BTreeMap"
+],
+"component": "action-wire"
+},
+"0x50faf90": {
+"body": "core::iter::adapters::try_process",
+"label": "core (rustc 1.95.0) core::iter::try_process for collect::<Result<L1Map<K, V>, Error>>() with 16-byte rows and a 112-byte error (no-error tag 0x1a2); iterator, row types and the Vec -> L1Map builder are layout stand-ins, the callees are stand-in bodies checked only to start complete FDEs; caller 0x53c3cd1",
+"stand_in_callees": [
+"drops::t50f9f80::L1Map<K,V>::from_vec",
+"<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+"core::result::Result<core::convert::Infallible,drops::t50f9f80::",
+"alloc::collections::btree::map::BTreeMap"
+],
+"component": "action-wire"
+},
+"0x561f440": {
+"body": "call_mut",
+"label": "core (rustc 1.95.0) <&mut F as FnMut>::call_mut, the for_each closure of VecDeque::clone (write_iter over Cloned<vec_deque::Iter>) for 40-byte rows (u64, Option<S>), S { u64, Vec<24-byte Clone element> } (layout-equivalent stand-in types); called from the fold 0x4fd0ee0"
+}
+}

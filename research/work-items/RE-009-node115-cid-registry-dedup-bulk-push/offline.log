@@ -1,0 +1,33 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+== build ==
+$ D=$(bash research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/build.sh $TMPDIR/cf)
+    Finished `release` profile [optimized] target(s) in 49.54s
+$ python3 -B research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/match.py --generate $D
+<DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>> as Iterator>::next 0x14ff980..0x14ffd9c: 1052 B, raw equal 1024, masked 28, unmasked equal True, relocations bound 7/7
+NodeRef<Owned, EvmChain, BTreeMap<Cid, H160>, LeafOrInternal>::bulk_push 0x149c130..0x149ca27: 2295 B, raw equal 2153, masked 148, unmasked equal True, relocations bound 37/37
+drop_in_place::<DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>>> 0x148a450..0x148a546: 246 B, raw equal 221, masked 28, unmasked equal True, relocations bound 7/7
+match.json reproduces: True
+$ python3 -B research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/match.py --object $D
+object <DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>> as Iterator>::next: 1052 B, equals rebuilt.bin and named relocations: True
+object NodeRef<Owned, EvmChain, BTreeMap<Cid, H160>, LeafOrInternal>::bulk_push: 2295 B, equals rebuilt.bin and named relocations: True
+object drop_in_place::<DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>>>: 246 B, equals rebuilt.bin and named relocations: True
+
+== negative control: codegen-units 16 (sizes of the instances found / number equal outside relocations) ==
+$ D16=$(EXTRA_CGU=16 bash research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/build.sh $TMPDIR/cc16)
+    Finished `release` profile [optimized] target(s) in 50.45s
+$ python3 -B research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/match.py --control codegen-units-16 $D16
+control codegen-units-16: 0x14ff980 [1052]/1; 0x149c130 [2220]/0; 0x148a450 [189]/0
+$ python3 -B research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/match.py --control unmodified $D
+control unmodified: 0x14ff980 [1052]/1; 0x149c130 [2295]/1; 0x148a450 [246]/1
+
+== static recheck (no build) ==
+$ python3 -B research/work-items/RE-009-node115-cid-registry-dedup-bulk-push/match.py --verify
+<DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>> as Iterator>::next 0x14ff980..0x14ffd9c: 1052 B, raw equal 1024, masked 28, unmasked equal True, relocations bound 7/7
+NodeRef<Owned, EvmChain, BTreeMap<Cid, H160>, LeafOrInternal>::bulk_push 0x149c130..0x149ca27: 2295 B, raw equal 2153, masked 148, unmasked equal True, relocations bound 37/37
+drop_in_place::<DedupSortedIter<EvmChain, BTreeMap<Cid, H160>, vec::IntoIter<..>>> 0x148a450..0x148a546: 246 B, raw equal 221, masked 28, unmasked equal True, relocations bound 7/7
+match.json reproduces: True
+
+== 2026-12-23 owner fix (RE-002-node115-core-owner-corrections-4): the core::ptr::drop_in_place glue window(s) 0x148a450 are now tagged dependency rust-core instead of rust-alloc (registry rule: drop glue is rust-core). The other windows of this packet keep their tags. No extent, body, relocation, label or count changed.
+   Checks: see research/work-items/RE-002-node115-core-owner-corrections-4/offline.log

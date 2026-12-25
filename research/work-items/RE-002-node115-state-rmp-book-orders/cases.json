@@ -1,0 +1,76 @@
+{
+ "builds": {
+  "book": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "flags": [
+    "--cfg=n_abs",
+    "--cfg=n_abs2",
+    "--cfg=n_bridge",
+    "--cfg=n_cstk",
+    "--cfg=n_dex",
+    "--cfg=n_msc",
+    "--cfg=n_ptwap",
+    "--cfg=n_sbook",
+    "--cfg=n_stk",
+    "--cfg=n_ust",
+    "--cfg=n_vault",
+    "--cfg=n_vtg",
+    "--cfg=o_bridge",
+    "--cfg=o_locus",
+    "--cfg=o_perp",
+    "--cfg=o_props",
+    "--cfg=o_ptwap",
+    "--cfg=o_spot",
+    "--cfg=ootbook",
+    "--cfg=sidemod",
+    "--cfg=volmod",
+    "--cfg=w_book",
+    "--cfg=w_side",
+    "--cfg=w_trackers"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack writers of a resting book order (0x4499aa0, 0x449a0b0)",
+  "issues": "#3915, #3907",
+  "notes": "## What the functions do\n\nBoth functions write one resting order of a book through rmp-serde 1.3.0 in the named form. 0x4499aa0 (1,537 bytes) writes into a serializer that owns\nits `Vec<u8>` (rmp-serde buffers the elements of a sequence of unknown length that way), 0x449a0b0 (1,111 bytes) into the borrowed writer of\n`to_vec_named`. The callers of 0x4499aa0 are the two slot writers 0x4218d70 and 0x42190e0.\n\nObserved: keys, their order, the offsets, and which keys can be left out.\n\n| Key | Offset | Written |\n| --- | --- | --- |\n| p | tag 0, value 8 | only when the tag is set |\n| n | tag 0x10, value 0x18 | only when the tag is set |\n| i | byte 0x10c | only when true |\n| r | u64 0xe0 | only when not zero |\n| O | u64 0xe8 | only when not zero |\n| P | tag 0xd8, u32 0xdc | only when the tag is set (0x44fc950) |\n| u | 20 bytes at 0xf8 | always, as hexadecimal text (impl-serde 0x2eabb50, then `write_str`) |\n| t | byte 0x10d | always, empty as null (0x44f83e0) |\n| c | record at 0x20 | always (0x44fa140, which calls 0x449a870) |\n| o | u64 0xf0 | always (0x44f69e0) |\n\nThe offsets in the table are those of 0x4499aa0. The functions that write `P`, `t`, `c` and `o` have the key inside.\n\n## What the node code showed about the types\n\nThe type library is that of RE-002-node115-state-tree-writers as corrected in RE-002-node115-state-rmp-records. Two fields of the book order were wrong\nthere; the length of the map, which the function computes first, shows both:\n\n- `P` is an optional u32: the length adds the 32-bit word at 0xd8 itself, a tag of 0 or 1, not a test of the value for zero.\n- `t` is always counted (the constant is 4: `u`, `t`, `c`, `o`), so it has no skip condition.\n\nIn the order record at 0x20 (writer 0x449a870, not compared here) the size `S` is an optional value too: tag at 0, value at 8.\n\n## What decided the match\n\n- 6 codegen units and the listed optional parts: other records of the saved state that use the same writers (`n_*` through `to_vec_named`, `o_*` through the\n  owned serializer), three modules with plain statements as weight (`w_book`, `w_side`, `w_trackers`), and three types declared in modules of their own\n  or of the user records (`sidemod`, `volmod`, `ootbook`). `hlm search` found the set; it was not reduced, so not every part is known to be needed.\n  5 units give the same two bodies.\n- With `is_default` in the record's codegen unit the marker of `i` is folded to 0xc3; in the node it is a call of `Marker::to_u8` (0x3d52310) with the\n  constant 0xc3, so the test was inlined later than that call was fixed.\n- The two market kinds give one body; the node has two callers, one for each slot writer. Which market each serves is not shown by the bytes.\n\nInferred: all type and field names and the meaning of the fields. Unit count, weights, module placement and the choice of the written parts are build\ndevices and not claims about the node.\n"
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x3d4f9a0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x3d50540",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x3d51450",
+  "^_ZN3rmp6marker6Marker5to_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d52310",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionmEECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x44fc950",
+  "^_ZN10impl_serde9serialize10to_hex_raw17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2eabb50",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x41c6610",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_9state_rmp4book3TifEEB3H_(\\.llvm\\.\\d+)?$": "0x44f83e0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9state_rmp4book9OrderCoreNtB34_10PerpMarketEEB36_(\\.llvm\\.\\d+)?$": "0x44fa140",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtCs[0-9A-Za-z]+_9state_rmp3OidEB33_(\\.llvm\\.\\d+)?$": "0x44f69e0",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x3d4f6d0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x41c6110",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x3d517e0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_9state_rmp4book3TifEEB3u_(\\.llvm\\.\\d+)?$": "0x44fabe0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_9state_rmp4book9OrderCoreNtB2R_10PerpMarketEEB2T_(\\.llvm\\.\\d+)?$": "0x44f8b80",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtCs[0-9A-Za-z]+_9state_rmp3OidEB2Q_(\\.llvm\\.\\d+)?$": "0x44fa620",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_9state_rmp(\\.llvm\\.\\d+)?$": "0x43bd550"
+ },
+ "cases": [
+  {
+   "address": "0x4499aa0",
+   "build": "book",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_9state_rmp4books4_1__INtB5_9BookOrderNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "<state_rmp::book::BookOrder<state_rmp::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> [probe names]"
+  },
+  {
+   "address": "0x449a0b0",
+   "build": "book",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_9state_rmp4books4_1__INtB5_9BookOrderNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2a_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "<state_rmp::book::BookOrder<state_rmp::book::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWr [probe names]"
+  }
+ ]
+}

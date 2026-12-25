@@ -145,8 +145,9 @@ def _load_read():
     src = (_Path(__file__).resolve().parents[1] / "tools" / "u8_rejection_static.py").read_text()
     tree = _ast.parse(src)
     nodes = [n for n in tree.body
-             if isinstance(n, _ast.FunctionDef) and n.name == "read"]
-    assert len(nodes) == 1
+             if isinstance(n, _ast.FunctionDef)
+             and n.name in ("read", "has_path")]
+    assert len(nodes) == 2
     ns = {"struct": _struct,
           "sections": lambda data: [{"type": 1, "address": 0, "offset": 0,
                                      "size": 0x100, "name": ".text"}],
@@ -161,11 +162,33 @@ def _load_read():
 class ReadExactTests(_ut.TestCase):
     def test_read_exact(self):
         ns = _load_read()
-        for args in [(bytearray(b"\x01\x02\x03\x04"), 0, 2),
+        for args in [("\x01\x02\x03\x04", 0, 2),
                      (_B(b"\x01\x02\x03\x04"), 0, 2),
                      (b"\x01\x02\x03\x04", True, 2),
-                     (b"\x01\x02\x03\x04", 0, True)]:
+                     (b"\x01\x02\x03\x04", 0, True),
+                     (b"\x01\x02\x03\x04", 2, -1),
+                     (b"\x01\x02\x03\x04", 2, -100),
+                     (b"\x01\x02\x03\x04", -1, 2),
+                     (b"\x01\x02\x03\x04", 1 << 64, 2),
+                     (b"\x01\x02\x03\x04", 0, 1 << 64),
+                     (b"\x01\x02\x03\x04", (1 << 64) - 8, 16)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["read"](*args)
-        ns["read"](b"\x01\x02\x03\x04", 0, 2)
+        self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 0, 2),
+                         (0, b"\x01\x02"))
+        self.assertEqual(ns["read"](b"\x01\x02\x03\x04", 2, 0), (2, b""))
+        ns["read"](bytearray(b"\x01\x02\x03\x04"), 0, 2)
+
+    def test_has_path_qword_nodes(self):
+        ns = _load_read()
+        self.assertTrue(ns["has_path"]({1: [2], 2: []}, 1, 2))
+        self.assertTrue(ns["has_path"]({(1 << 64) - 1: []},
+                                       (1 << 64) - 1, (1 << 64) - 1))
+        for args in (({-1: [2], 2: []}, -1, 2),
+                     ({1: [1 << 64], 1 << 64: []}, 1, 1 << 64),
+                     ({1: [2], 2: []}, 1, 2, -1),
+                     ({1: [2], 2: []}, 1, 2, 1 << 64),
+                     ({1: [-2], -2: []}, 1, -2)):
+            with self.assertRaisesRegex(ValueError, "exact int graph"):
+                ns["has_path"](*args)
 

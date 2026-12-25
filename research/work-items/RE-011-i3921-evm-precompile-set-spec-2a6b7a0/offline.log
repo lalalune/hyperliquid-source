@@ -1,0 +1,45 @@
+$ python3 -B research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x2a6b7a0..0x2a6b875 213 B, 193 raw-equal, 20 relocation bytes, _ZN5state37evm_read_precompile_provider_set_spec17h9e5d293f2b43274dE
+symbol 0x2a6b7a0 _ZN5state37evm_read_precompile_provider_set_spec17h9e5d293f2b43274dE
+symbol 0x5bee318 _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h0d37436218af2b6cE
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64e7158 read_precompile_addresses_set
+symbol 0x64fe070 .data._ZN5state14StdPrecompiles3new16PRECOMPILE_SLOTS17h0dc3410cce72bbe9E
+constants compared: 1
+PASS: 1 FDEs, 213 B compared, 193 raw-equal, 20 relocation bytes, 0 other differences
+exit 0
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0*64e7158 "   (GOT slot of the address-set builder)
+00000000064e7158  0000000000000008 R_X86_64_RELATIVE                         38be4a0
+
+$ objdump -d -M intel --start-address=0x2668a4e --stop-address=0x2668a53 artifacts/node/115/hl-node   (only direct call site)
+ 2668a4e:	call   2a6b7a0 
+
+# Scratch sweep (not part of verify.py). cmpo.py = normalized instruction-text ratio of the rebuilt symbol
+# against node 0x2a6b7a0..0x2a6b875. (a) harness/state.rs as a plain rlib object, no allocator, no LTO:
+rlib --emit=obj codegen-units=1: 0.958 mine 58 insns, target 61
+rlib --emit=obj codegen-units=8: 0.958 mine 58 insns, target 61
+--- 
++++ 
+@@ -38,6 +38,3 @@
+ sub    rdi,rax
+-xor    edx,edx
+-cmp    rsi,0x10
+-setb   dl
+-shl    edx,0x2
++mov    edx,0x10
+ call   QWORD PTR [rip+A]
+# (b) rlib + ThinLTO executable with tikv-jemallocator (the verify.py model), rlib codegen units varied:
+rlib codegen-units=1: 1.000 mine 61 insns, target 61
+rlib codegen-units=16: 1.000 mine 61 insns, target 61

@@ -389,6 +389,10 @@ BRANCH_SITES = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -414,6 +418,8 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    if type(data) is not bytes or type(va) is not int or type(size) is not int or size <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int size')
     matches = [
         section for section in section_list
         if section['type'] != 8

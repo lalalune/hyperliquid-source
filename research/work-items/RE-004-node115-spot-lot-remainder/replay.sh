@@ -22,9 +22,12 @@ test "${#ix[@]}" = 1
 test "${#jem[@]}" = 1
 sed -f "$p/model.sed" "$base/l1/src/lib.rs" >"$out/probe.rs"
 cat "$p/address.rs" "$p/lots.rs" >>"$out/probe.rs"
+cp -r "$p/l1" "$out/l1"
 (cd "$out" && sha256sum probe.rs)
-flags=(--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=256
-       --remap-path-prefix="$out"=lot -Ldependency="$j" -Ldependency="$d"
+sysroot=$(rustc +1.95.0 --print sysroot)
+commit=$(rustc +1.95.0 -Vv | sed -n "s/^commit-hash: //p")
+flags=(--remap-path-prefix="$sysroot/lib/rustlib/src/rust=/rustc/$commit" --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=256
+       --remap-path-prefix="$out"=lot --remap-path-prefix="$out/l1"=l1 -Ldependency="$j" -Ldependency="$d"
        --extern tikv_jemallocator="${jem[0]}" --extern indexmap="${ix[0]}")
 rustc +1.95.0 "${flags[@]}" --test "$out/probe.rs" -o "$out/tests"
 "$out/tests" --test-threads=1

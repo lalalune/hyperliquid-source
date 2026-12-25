@@ -1,0 +1,32 @@
+{
+ "builds": {
+  "main-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8
+  }
+ },
+ "auto_readme": {
+  "title": "Collection of an owned set of 0x30-byte members (0x3d6d960)",
+  "issues": "#11390, #3916",
+  "notes": "`0x3d6d960` (721 bytes) turns an owned `BTreeSet` of 0x30-byte members into a `Vec` of them: `set.into_iter().collect()`. Its only caller is `0x446c200` (24,065 bytes, not rebuilt yet).\n\nObserved in the node code: the length is read at +0x40 of the owning iterator, one buffer of length * 0x30 bytes is allocated (no minimum of four rows), each step calls `IntoIter::dying_next` and reads the member at stride 0x30 from the start of the leaf, so there is no value beside the key; the first word of a member is a tag, and the value 2 there ends the loop, so valid tags are 0 and 1; the remaining 0x28 bytes are copied whole; nothing is dropped per member.\n\nInferred: the member type. `Member` is a stand-in with the right size, tag range and no drop glue; the real field types are not known.\n\nBuild devices: `walk_owned` is a second user of the owning iterator. The case is built with the unit count in cases.json (found by a sweep); other counts were not all equal or not checked one by one."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtCs[0-9A-Za-z]+_18set_member_collect6MemberNtNtB7_7set_val9SetValZSTE10dying_nextB19_(\\.llvm\\.\\d+)?$": "0x39109c0",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_18set_member_collect(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x3d6d960",
+   "build": "main-u8",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtCs[0-9A-Za-z]+_18set_member_collect6MemberEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections5btree3set8IntoIterB13_EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<set_member_collect::Member> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<set_member_collect::Member, alloc::collections::btree::set::IntoIter [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

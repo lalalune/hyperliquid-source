@@ -1,0 +1,25 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# account reads
+eth_getBalance: 0x2d009f0 passes the parsed block argument (0x2d00c0b lea rcx, [rsp + 0xb0]) to 0x2a2b890; no path reads it (overwritten 0x2a2b8b0)
+eth_getCode: 0x2d00290 passes the parsed block argument (0x2d004b6 lea rcx, [rsp + 0xc0]) to 0x2a2c200; no path reads it (overwritten 0x2a2c220)
+eth_getTransactionCount: 0x2cffd50 passes the parsed block argument (0x2cfff5d lea rcx, [rsp + 0xb0]) to 0x2a25500; no path reads it (overwritten 0x2a25520)
+eth_getStorageAt: 0x2d018b0 passes the parsed block argument (0x2d01fcb lea r8, [rsp + 0x110]) to 0x2a1f3b0; no path reads it (call 0x2343b85, call 0x2a1f48a, call 0x2a1f4b1, call 0x2a1f56e, call 0x2a1f9c8, call 0x2a39bd4, dead 0x2343ce1)
+control: the address argument rdx of 0x2a2b890 is read by the same scan
+# simulation futures
+eth_call: poll 0x2a2a0e0 to spawn 0x2b3c190: 8 block arguments at future +0x840..+0x868, no access, same 0x240-byte task
+eth_estimateGas: poll 0x2a225c0 to spawn 0x2b3a8c0: 8 block arguments at future +0x840..+0x868, no access, same 0x240-byte task
+control: 0x2a2a115 changed to load +0x860 is seen as an access
+# block environment
+builder 0x433dc40 run whole on 11 states: number = head + 1, timestamp = the state's block time in seconds (0 before 1970), gas limit 30000000 with flag 1, difficulty and coinbase 0
+base fee = the next fee from the header of the flagged lane, floor 100000000 (env-vectors.tsv)
+# adapters
+eth_call: adapter 0x2a098b0 builds the environment with flag 1 (30000000 gas) from state +0x1c78; request nonce cleared; cfg +0x61..+0x64 (nonce, block gas limit, EIP-3607, base fee checks disabled) = 00010101, cfg +0x40 (transaction gas cap) = (1, 18446744073709551615)
+eth_estimateGas: adapter 0x2a07040 builds the environment with flag 1 (30000000 gas) from state +0x1c78; request nonce cleared; cfg +0x61..+0x64 (nonce, block gas limit, EIP-3607, base fee checks disabled) = 00000101, cfg +0x40 (transaction gas cap) = (0, 0)
+eth_call: 71 block override texts through the reader and the adapter (override-vectors.tsv), 21 refused by the reader; beaconRoot is not read
+# controls
+control block number: inc rbx -> dec rbx: rejected (FAIL number)
+control gas limit select cmovne -> cmove: rejected (FAIL gas limit)
+control fee lane select cmovne -> cmove: rejected (FAIL vectors differ)
+control time override written to the number word: rejected (FAIL vectors differ)
+control base fee saturation cmove -> cmovne: rejected (FAIL vectors differ)
+control key "time" -> "tide" in the field reader: rejected (FAIL vectors differ)

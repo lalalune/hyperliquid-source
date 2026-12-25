@@ -1,0 +1,66 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00218330 0000000000000048 00218334 FDE cie=00000000 pc=00000000044acdc0..00000000044ad02c
+00578924 0000000000000050 001e21fc FDE cie=0039672c pc=00000000038e06a0..00000000038e1051
+000000000646e558  0000000000000008 R_X86_64_RELATIVE                         38e06a0
+00000000064e6e90  0000000000000008 R_X86_64_RELATIVE                         44acdc0
+ 38e0c19:	48 8d 7c 24 50       	lea    rdi,[rsp+0x50]
+ 38e0c1e:	48 8d 94 24 e0 00 00 00 	lea    rdx,[rsp+0xe0]
+ 38e0c26:	4c 89 fe             	mov    rsi,r15
+ 38e0c29:	ff 15 61 62 c0 02    	call   QWORD PTR [rip+0x2c06261]        # 64e6e90
+ 38e0c2f:	8b 54 24 50          	mov    edx,DWORD PTR [rsp+0x50]
+ 38e0c33:	8b 44 24 54          	mov    eax,DWORD PTR [rsp+0x54]
+ 38e0c37:	8b 4c 24 58          	mov    ecx,DWORD PTR [rsp+0x58]
+ 38e0c3b:	41 89 d0             	mov    r8d,edx
+ 38e0c3e:	41 c1 f8 0d          	sar    r8d,0xd
+ 38e0c42:	41 8d 70 ff          	lea    esi,[r8-0x1]
+ 38e0c46:	31 ff                	xor    edi,edi
+ 38e0c48:	45 85 c0             	test   r8d,r8d
+ 38e0c4b:	48 8b 9c 24 d8 00 00 00 	mov    rbx,QWORD PTR [rsp+0xd8]
+ 38e0c53:	7f 25                	jg     38e0c7a
+ 38e0c55:	bf 01 00 00 00       	mov    edi,0x1
+ 38e0c5a:	44 29 c7             	sub    edi,r8d
+ 38e0c5d:	48 69 ff 1f 85 eb 51 	imul   rdi,rdi,0x51eb851f
+ 38e0c64:	48 c1 ef 27          	shr    rdi,0x27
+ 38e0c68:	ff c7                	inc    edi
+ 38e0c6a:	44 69 c7 90 01 00 00 	imul   r8d,edi,0x190
+ 38e0c71:	44 01 c6             	add    esi,r8d
+ 38e0c74:	69 ff 4f c5 fd ff    	imul   edi,edi,0xfffdc54f
+ 38e0c7a:	c1 ea 04             	shr    edx,0x4
+ 38e0c7d:	81 e2 ff 01 00 00    	and    edx,0x1ff
+ 38e0c83:	01 fa                	add    edx,edi
+ 38e0c85:	69 fe b5 05 00 00    	imul   edi,esi,0x5b5
+ 38e0c8b:	c1 ff 02             	sar    edi,0x2
+ 38e0c8e:	48 63 f6             	movsxd rsi,esi
+ 38e0c91:	48 69 f6 1f 85 eb 51 	imul   rsi,rsi,0x51eb851f
+ 38e0c98:	49 89 f0             	mov    r8,rsi
+ 38e0c9b:	49 c1 e8 3f          	shr    r8,0x3f
+ 38e0c9f:	48 c1 fe 25          	sar    rsi,0x25
+ 38e0ca3:	44 01 c6             	add    esi,r8d
+ 38e0ca6:	29 f2                	sub    edx,esi
+ 38e0ca8:	c1 fe 02             	sar    esi,0x2
+ 38e0cab:	01 fa                	add    edx,edi
+ 38e0cad:	01 f2                	add    edx,esi
+ 38e0caf:	81 c2 c5 06 f5 ff    	add    edx,0xfff506c5
+ 38e0cb5:	48 63 d2             	movsxd rdx,edx
+ 38e0cb8:	48 69 d2 80 51 01 00 	imul   rdx,rdx,0x15180
+ 38e0cbf:	48 01 c2             	add    rdx,rax
+ 38e0cc2:	89 c8                	mov    eax,ecx
+ 38e0cc4:	48 69 c0 83 de 1b 43 	imul   rax,rax,0x431bde83
+ 38e0ccb:	48 c1 e8 32          	shr    rax,0x32
+ 38e0ccf:	48 69 ca e8 03 00 00 	imul   rcx,rdx,0x3e8
+ 38e0cd6:	48 01 c1             	add    rcx,rax
+ 38e0cd9:	45 31 e4             	xor    r12d,r12d
+ 38e0cdc:	48 85 c9             	test   rcx,rcx
+ 38e0cdf:	4c 0f 4f e1          	cmovg  r12,rcx
+ 38e0ce3:	eb 70                	jmp    38e0d55
+capstone 5.0.7 block f0a85cc6da4883e75f5db81a9c1d9ef7cf36c65629eeae08ef320eec3ba9296f
+wrong fractional shift rejected 3244 of 6272
+work/vtime 6272 matched 3b08873a4c097cd2d7a024be885c12f90f511018f47f04cdd1ba94c93ea63d1c
+work/vtime-opt 6272 matched 3b08873a4c097cd2d7a024be885c12f90f511018f47f04cdd1ba94c93ea63d1c
+sample (2147483647, 4294967295, 4294967295) 8214605908099294
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out

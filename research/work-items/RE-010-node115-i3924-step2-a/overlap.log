@@ -1,0 +1,66 @@
+# Separate checkout inventory check, omitted from pinned replay
+git rev-parse HEAD
+ef454c50bbe6b43fa98e6cfd9f8f56bbe962335c
+python3 -B - <<'PY'
+import csv, hashlib, json, sys
+from functools import lru_cache
+from pathlib import Path
+sys.path.insert(0, "tools")
+from byte_progress import compare
+p = Path("research/work-items/RE-010-node115-i3924-step2-a")
+registry = json.loads(Path("research/byte-windows.json").read_bytes())
+sha = lambda data: hashlib.sha256(data).hexdigest()
+with (p.parent / "RE-010-node115-action-entry-inventory/entries.tsv").open() as f:
+    entries = {int(r["wrapper_va"], 16): int(r["wrapper_bytes"]) for r in csv.DictReader(f, delimiter="\t")
+               if r["copy"] in ("timed", "recording")}
+found = {}
+want, = json.loads((p / "candidate.json").read_bytes())["windows"]
+print("inline", len(registry["windows"]), "shards", len(registry["shards"]))
+for path in ["research/byte-windows.json", *registry["shards"]]:
+    for r in json.loads(Path(path).read_bytes())["windows"]:
+        if r["target"] != "node115":
+            continue
+        a, b = r["start"], r["end"]
+        if a in entries:
+            assert a not in found and b - a == entries[a] and r["component"] == "action-dispatch"
+            found[a] = r
+        if a in (0x4ddd750, 0x4d348f0, 0x4d28630, 0x560d4f0, 0x560d850):
+            print(hex(a), r["id"])
+        assert b <= want["start"] or a >= want["end"], r["id"]
+assert len(found) == len(entries) == 184
+print("No interval intersects", hex(want["start"]), hex(want["end"]))
+@lru_cache(maxsize=4)
+def records(path):
+    return json.loads(Path(path).read_bytes())
+node = Path("artifacts/node/115/hl-node").read_bytes()
+assert sha(node) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+def check(row):
+    a, b, src, ref = (row[k] for k in ("start", "end", "source", "relocations"))
+    t = node[a-4096:b-4096]
+    data = Path(src["path"]).read_bytes()
+    if src["encoding"] == "hex":
+        data = bytes.fromhex(data.decode())
+    off = src.get("offset", 0)
+    s = data[off:off+src.get("length", b-a)]
+    assert sha(t) == row["target_body_sha256"] and sha(s) == src["body_sha256"]
+    fields = []
+    if ref:
+        fields = records(ref["path"])
+        for k in ref["pointer"]:
+            fields = fields[k]
+    result = compare(s, t, fields)
+    assert result["relocation_qualified"], row["id"]
+    return result["bytes"], result["raw_equal_bytes"], result["non_relocation_bytes"]
+print("184 qualified wrappers (extent, raw, outside)", tuple(map(sum, zip(*(check(r) for r in found.values())))))
+print("local candidate", want["dependency"], check(want))
+PY
+inline 5208 shards 1115
+0x4d348f0 node115-coll-w12-4d348f0
+0x4d28630 node115-btree-stride-4d28630
+0x560d850 node115-i3924-display-core-560d850
+0x560d4f0 node115-i3924-display-core-560d4f0
+No interval intersects 0x51d7a30 0x51d7c25
+184 qualified wrappers (extent, raw, outside) (380552, 370328, 368032)
+local candidate rust-alloc (501, 461, 461)
+git rev-parse HEAD
+ef454c50bbe6b43fa98e6cfd9f8f56bbe962335c

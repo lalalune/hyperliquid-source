@@ -1,0 +1,64 @@
+{
+  "callee_bytes": 68507,
+  "callees": 59,
+  "callees_sha256": "182d41756c8dbf5909d97cac3c4c92140f906484f566e9edda070a818812cd13",
+  "inputs": 453,
+  "list_writer": "0x416a630",
+  "mutations": [
+    {
+      "at": "0x2dac840",
+      "change": "0x2dac7b0: cmp r12,64 -> 65: the most positions kept as a ring",
+      "original": 64,
+      "outcome": "changed: more positions=65",
+      "replacement": 65
+    },
+    {
+      "at": "0x2dac9de",
+      "change": "0x2dac950: cmp r12,64 -> 65: the most days kept as a ring",
+      "original": 64,
+      "outcome": "changed: more days=65",
+      "replacement": 65
+    },
+    {
+      "at": "0x27df953",
+      "change": "0x27df730: je -> jne: the branch to `duplicate key` for positions",
+      "original": 132,
+      "outcome": "changed: positions tree=3; more positions=64; more positions=65; more positions,repeat; more every field; more every field, three users; positions plain",
+      "replacement": 133
+    },
+    {
+      "at": "0x28198e0",
+      "change": "0x28197a0: je -> jne: the branch to `duplicate key` for days",
+      "original": 132,
+      "outcome": "changed: days tree=3; more days=64; more days=65; more days,repeat; more every field; more every field, three users",
+      "replacement": 133
+    },
+    {
+      "at": "0x26f1103",
+      "change": "0x26f1070: je -> jne after `test di,di`: the tag match in the probe of the table of users",
+      "original": 116,
+      "outcome": "stopped: unmodelled indirect call at 0x26f1522",
+      "replacement": 117
+    },
+    {
+      "at": "0x3486233",
+      "change": "0x34861d0: jne -> je after `test r8d,r8d`: the test of a 32-bit number for zero",
+      "original": 117,
+      "outcome": "stopped: error kind 2",
+      "replacement": 116
+    }
+  ],
+  "outcomes": {
+    "again": 447,
+    "rejected": 6,
+    "reordered": 42,
+    "same": 405
+  },
+  "reader": [
+    "0x1929ae0",
+    "0x192cc37"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 15502992,
+  "vectors_sha256": "e0aeb845c23e5581cb2299b16b3f7215ea9941a507fafbca616ea6f9978e6cc1"
+}

@@ -1,0 +1,51 @@
+hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+checksum115.py 21b60267b2b3bcd67393a5c5072e4b85c3ba825428c5fd844ac77ff8c117e23d
+candidate.py 63bfb89f1139473e915b1c542d73d72b7f571709c4f051f336e7f3945f2e5c98
+libxxhash 802
+standalone n=0 both pairs return 0
+L n trailer XXH3_64bits stored_LE32 base candidate
+129 130 00 37f7943eb2f51359 5913f5b2 ValueError b2f51359
+129 130 01 37f7943eb2f51359 809065d9 ValueError d9659080
+129 130 80 37f7943eb2f51359 d9ffb47a ValueError 7ab4ffd9
+129 130 ff 37f7943eb2f51359 7e460696 ValueError 9606467e
+240 241 00 993c46d96a01b5c6 c6b5016a ValueError 6a01b5c6
+240 241 01 993c46d96a01b5c6 1f369101 ValueError 0191361f
+240 241 80 993c46d96a01b5c6 465940a2 ValueError a2405946
+240 241 ff 993c46d96a01b5c6 e1e0f24e ValueError 4ef2e0e1
+241 242 00 5c5b5d5d40c59ce3 e39cc540 ValueError 40c59ce3
+241 242 01 5c5b5d5d40c59ce3 3a1f552b ValueError 2b551f3a
+241 242 80 5c5b5d5d40c59ce3 63708488 ValueError 88847063
+241 242 ff 5c5b5d5d40c59ce3 c4c93664 ValueError 6436c9c4
+241 242 00 f6cfef5c5aca1930 3019ca5a ValueError 5aca1930
+241 242 01 f6cfef5c5aca1930 e99a5a31 ValueError 315a9ae9
+241 242 80 f6cfef5c5aca1930 b0f58b92 ValueError 928bf5b0
+241 242 ff f6cfef5c5aca1930 174c397e ValueError 7e394c17
+0 1 01 2d06800538d394c2 1b174353 OK 5343171b
+16 17 81 7f195f2088d025f0 a95502bb OK bb0255a9
+17 18 89 ecd73699ada8afdf fe20fe3d ValueError 3dfe20fe
+32 33 01 bfa728994e1cc63f e6458c25 ValueError 258c45e6
+33 34 09 4d2ae79570a45658 f9f4b0b8 ValueError b8b0f4f9
+64 65 01 d7ff3f7ec337faca 1379a7a8 ValueError a8a77913
+65 66 09 47a5603523d380ef 4e22c7eb ValueError ebc7224e
+96 97 01 91cbc99b82d3b388 513043e9 ValueError e9433051
+97 98 09 286e03c7b1567eed 4cdc4279 ValueError 7942dc4c
+99 100 19 d3b5ea7ed257faea db1a4b53 ValueError 534b1adb
+n=100 rejected wrong helper length and reversed stored word
+128 129 01 06da3eaea0c3d2e4 3d5153cb ValueError cb53513d
+129 130 09 17e5b3957e6f32dc 7d907bb6 ValueError b67b907d
+240 241 81 e7b3aa388b4a7d32 6b0d98b8 ValueError b8980d6b
+241 242 89 a6596dbab73f5da8 89d26927 ValueError 2769d289
+510 511 f1 b181f942c00c8e20 69910083 ValueError 83009169
+511 512 f9 c47866e1499504b9 a83a05d6 ValueError d6053aa8
+1023 1024 f9 2cc3eb48d98f537f 6e6d1f46 ValueError 461f6d6e
+1024 1025 01 ac8e32e4ea3ba062 bb23ab81 ValueError 81ab23bb
+1025 1026 09 cb8ee7c1784d6450 f1c659b0 ValueError b059c6f1
+2048 2049 01 ecd56acc708567ff 26e4151b ValueError 1b15e426
+2049 2050 09 747726fd788d3e9f 3e9c99b0 ValueError b0999c3e
+4095 4096 f9 970024441879dbfd ece5e987 ValueError 87e9e5ec
+65535 65536 f9 ed2ae0609876a328 399de607 ValueError 07e69d39
+cases 326 base matched 18 base raised 308 candidate matched 326 per API
+base packet OK
+PR packet rejected result.json dispatch table mismatch
+changed by regeneration ['records.json', 'result.json']
+PR with base DISPATCH descriptor in memory only: packet OK

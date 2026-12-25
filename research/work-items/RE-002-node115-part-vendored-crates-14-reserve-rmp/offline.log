@@ -1,0 +1,30 @@
+$ python3 packet.py --rebuild DIR --plain   (control: control_edit only; UsdcPxPriv not transparent, LegMap keeps its name)
+40302 functions compiled, 0 of 6 targets matched, missing: ['0x2bbdba0', '0x2bbe3a0', '0x369e0d0', '0x369e6a0', '0x5a09530', '0x5a09b00']
+compiled sizes, Reserve serializers: [3, 725, 737, 738, 913, 916, 934, 1021, 1094, 1473, 2305]
+$ python3 packet.py --rebuild DIR --write
+40300 functions compiled, 6 of 6 targets matched, missing: []
+6 functions, 7221 bytes, 6609 raw-equal, from 2 compiled bodies
+operands: 42 constants and jump tables equal, 126 recorded only
+callee sizes: 90 equal, 36 different
+negative controls rejected: 4/4
+$ python3 packet.py --rebuild DIR
+40300 functions compiled, 6 of 6 targets matched, missing: []
+rebuilt bodies equal the stored ones
+6 functions, 7221 bytes, 6609 raw-equal, from 2 compiled bodies
+operands: 42 constants and jump tables equal, 126 recorded only
+callee sizes: 90 equal, 36 different
+negative controls rejected: 4/4
+$ python3 packet.py
+6 functions, 7221 bytes, 6609 raw-equal, from 2 compiled bodies
+operands: 42 constants and jump tables equal, 126 recorded only
+callee sizes: 90 equal, 36 different
+negative controls rejected: 4/4
+done
+
+$ python3 packet.py --rebuild DIR   (2026-12-23, after plan.json edits that undo harness change 891efa0788; see README)
+40774 functions compiled, 6 of 6 targets matched, missing: []
+rebuilt bodies equal the stored ones
+6 functions, 7221 bytes, 6609 raw-equal, from 2 compiled bodies
+operands: 42 constants and jump tables equal, 126 recorded only
+callee sizes: 90 equal, 36 different
+negative controls rejected: 4/4

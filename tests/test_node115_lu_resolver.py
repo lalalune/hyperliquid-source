@@ -100,7 +100,7 @@ class ResolverTests(unittest.TestCase):
 
     def test_manifest_agreement(self):
         manifest = open(os.path.join(PACKET, "MANIFEST.sha256")).read().splitlines()
-        self.assertEqual(len(manifest), 7)
+        self.assertEqual(len(manifest), 8)
         for line in manifest:
             digest, path = line.split(None, 1)
             full = os.path.normpath(os.path.join(PACKET, path))

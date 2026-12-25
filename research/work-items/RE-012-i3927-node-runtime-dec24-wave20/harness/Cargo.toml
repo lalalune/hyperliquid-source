@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec24-wave20"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+rayon-core = "=1.12.1"
+signer = { path = "signer" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+# Every dependency is a copy already vendored in this repository.
+[patch.crates-io]
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }

@@ -1,0 +1,37 @@
+RE-010 #3917 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-memssa-check-limit=40 -Awarnings --cfg outer -Ccodegen-units=5 --crate-type=rlib -Cembed-bitcode=yes model.rs
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-memssa-check-limit=40 -Awarnings --cfg outer -Ccodegen-units=5 --extern model=libmodel.rlib -Clto=thin -Csave-temps --crate-type=cdylib -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,-Map=layout.map hold.rs
+cleanup destinations 0x1ce80 0x25d30 0x280a0
+extent mismatch 0x35600d0 2517 vs 1619
+extent mismatch 0x393b100 1733 vs 1797
+extent mismatch 0x3911120 958 vs 938
+extent mismatch 0x3909ff0 850 vs 834
+extent mismatch 0x3e18110 2051 vs 2147
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-memssa-check-limit=40 -Awarnings --cfg outer -Ccodegen-units=6 --crate-type=rlib -Cembed-bitcode=yes model.rs
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Cllvm-args=-memssa-check-limit=40 -Awarnings --cfg outer -Ccodegen-units=6 --extern model=libmodel.rlib -Clto=thin -Csave-temps --crate-type=cdylib -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,-Map=layout.map hold.rs
+cleanup destinations 0x1cf90 0x24ec0 0x24ec0
+extent mismatch 0x35600d0 2517 vs 1619
+extent mismatch 0x393b100 1733 vs 1797
+extent mismatch 0x3911120 958 vs 938
+extent mismatch 0x3909ff0 850 vs 834
+extent mismatch 0x426e410 4334 vs 2295
+0x388d4b0 475 420 415 15 56
+0x36e48d0 284 242 240 11 44
+0x43752e0 476 472 472 1 0
+0x38f37b0 86 71 70 4 12
+0x36d80d0 86 71 70 4 12
+0x3dd51f0 1225 1180 1177 12 48
+0x3d8ca90 196 171 168 7 32
+0x4531b70 292 265 264 7 40
+0x4530f10 204 185 184 5 16
+0x3d8b9d0 86 71 70 4 12
+0x3da3970 308 282 280 7 40
+0x3d8a730 204 185 184 5 16
+0x4590880 294 259 258 9 48
+0x4533ad0 116 100 100 4 24
+0x452dd80 330 308 306 6 36
+0x4536a60 139 135 135 1 0
+0x3e18110 2147 2103 2103 11 0
+VAs layouts bytes raw unmasked fields calls 16 13 4801 4417 4393 102 42
+VAs layouts bytes raw unmasked fields calls 17 14 6948 6520 6496 113 46
+Two builds per configuration and controls passed.

@@ -1,0 +1,59 @@
+$ python3 research/work-items/RE-001-node115-p06-ensure-dirs/controls.py $TMPDIR/edc base e-shadow e-deferred e-helper-inline e-letparent e-letparent-path
+base [('ensure_dirs', 210, True), (431, 27, False)] 
+e-shadow [('ensure_dirs', 243, False), (231, 178, False)] 
+e-deferred [('ensure_dirs', 243, False), (231, 178, False)] 
+e-helper-inline [('ensure_dirs', 243, False), (231, 178, False)] 
+e-letparent [('ensure_dirs', 210, True), (431, 0, True)] 
+e-letparent-path [('ensure_dirs', 210, False), (434, 212, False)] 
+
+$ bash research/work-items/RE-001-node115-p06-ensure-dirs/build.sh $TMPDIR/ed
+56
+
+$ python3 -B research/work-items/RE-001-node115-p06-ensure-dirs/tools/packet.py research/work-items/RE-001-node115-p06-ensure-dirs --write --objects $TMPDIR/ed/objects --lib $TMPDIR/ed/lib
+objects 56 functions 416; free FDEs 1; hits 1 / 431 B ; no contradicted reference 1 / 431 B ; every reference equal 1 / 431 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+
+$ python3 -B research/work-items/RE-001-node115-p06-ensure-dirs/tools/packet.py research/work-items/RE-001-node115-p06-ensure-dirs --rebuild --objects $TMPDIR/ed/objects
+rebuild: all 1 distinct compiled bodies reproduced
+
+$ python3 -B research/work-items/RE-001-node115-p06-ensure-dirs/tools/packet.py research/work-items/RE-001-node115-p06-ensure-dirs --check
+    1 functions    431 bytes  foundation base::fu copy_file (ensure_dirs and parent_dir inlined)
+check: 1 functions, 431 bytes, 369 raw-equal, 0 differences outside 16 relocation fields
+operands: {'equal': 16} ; controls: 21 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+
+$ python3 $TMPDIR/t/mdiff.py 0x1502f90 915 $TMPDIR/ed/objects 8tmp_path17h   (tmp_path, not registered: register permutation remains)
+ratio 0.839 217 217
+replace 10 11 10 11 | node: ['lea rax, [rip - N]'] | ours: ['lea rax, [rip]']
+replace 13 14 13 14 | node: ['mov r14, qword ptr [rip + N]'] | ours: ['mov r14, qword ptr [rip]']
+replace 19 20 19 20 | node: ['lea r12, [rip - N]'] | ours: ['lea r12, [rip]']
+replace 23 24 23 24 | node: ['lea rax, [rip + N]'] | ours: ['lea rax, [rip]']
+replace 28 29 28 29 | node: ['lea rsi, [rip - N]'] | ours: ['lea rsi, [rip]']
+replace 31 32 31 32 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 50 51 50 51 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 56 57 56 57 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 61 62 61 62 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 70 71 70 71 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 78 79 78 79 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 88 89 88 89 | node: ['lea rsi, [rip - N]'] | ours: ['lea rsi, [rip]']
+replace 92 93 92 93 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 109 110 109 110 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 115 116 115 116 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 120 121 120 121 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 123 130 123 130 | node: ['mov r13, r14', 'mov rbp, r15', 'mov qword ptr [rsp + 8], rbp', 'mov qword ptr [rsp + N], r13', 'mov rdi, rbp', 'mov rsi, r13'] | ours: ['mov r13, r15', 'mov rbp, r14', 'mov qword ptr [rsp + 8], r13', 'mov qword ptr [rsp + N], rbp', 'mov rdi, r13', 'mov rsi, rbp']
+replace 135 138 135 138 | node: ['mov rsi, rbp', 'mov rdx, r13', 'call qword ptr [rip + N]'] | ours: ['mov rsi, r13', 'mov rdx, rbp', 'call qword ptr [rip]']
+replace 151 152 151 152 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 179 180 179 180 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+insert 181 181 181 182 | node: [] | ours: ['mov r13, qword ptr [rsp + N]']
+delete 182 183 183 183 | node: ['mov r13, qword ptr [rsp + N]'] | ours: []
+replace 188 190 188 190 | node: ['lea rcx, [rip + N]', 'lea r8, [rip + N]'] | ours: ['lea rcx, [rip]', 'lea r8, [rip]']
+replace 192 193 192 193 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 202 203 202 203 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 207 208 207 208 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+replace 214 215 214 215 | node: ['call qword ptr [rip + N]'] | ours: ['call qword ptr [rip]']
+
+$ bash research/work-items/RE-001-node115-p06-ensure-dirs/build.sh $TMPDIR/ed3   (rerun after the object selection fix)
+56
+
+$ python3 -B research/work-items/RE-001-node115-p06-ensure-dirs/tools/packet.py research/work-items/RE-001-node115-p06-ensure-dirs --rebuild --objects $TMPDIR/ed3/objects
+rebuild: all 1 distinct compiled bodies reproduced

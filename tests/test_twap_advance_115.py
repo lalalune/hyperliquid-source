@@ -188,7 +188,7 @@ class EngineUnits(unittest.TestCase):
         self.assertEqual(tool.sdiv_trunc(-86400, 86400), -1)
         self.assertEqual(tool.sdiv_trunc(86401, 86400), 1)
 
-    def test_date_add_is_ordinal_arithmetic(self):
+    def test_date_add_moves_the_ordinal_within_a_year(self):
         self.assertEqual(tool.mc_date_add(DATE, 1), DATE + 16)
         self.assertEqual(tool.mc_date_add(DATE, -1), DATE - 16)
 
@@ -362,5 +362,73 @@ class ExactIntCaseFieldsTest(unittest.TestCase):
                 spec(case)
         self.assertEqual(spec(tool.AdvCase("base"))["state"]["counter"], 8)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class Surrogate0345Test(unittest.TestCase):
+    def test_refuses_malformed_input_0345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.signed32('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.signed32(True)
+        self.assertEqual(tool.signed32(1 << 31), -(1 << 31))
+        self.assertEqual(tool.signed32(5), 5)
+
+
+class Surrogate0415Test(unittest.TestCase):
+    def test_refuses_malformed_input_0415(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.saturate('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.saturate(True)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.round_half_away('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.round_half_away(True)
+        self.assertEqual(tool.saturate(3.9), 3)
+        self.assertEqual(tool.saturate(float('nan')), 0)
+        self.assertEqual(tool.round_half_away(2.5), 3.0)
+        self.assertEqual(tool.round_half_away(-2.5), -3.0)
+
+
+class Surrogate0445Test(unittest.TestCase):
+    def test_refuses_malformed_input_0445(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.fused('\ud800', 1.0, 0.0)
+        with self.assertRaisesRegex(ValueError, "exact float"):
+            tool.fused('1.5', 2.0, 0.0)
+        with self.assertRaisesRegex(ValueError, "exact int u64"):
+            tool.five_figures('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int u64"):
+            tool.five_figures(-123456)
+        with self.assertRaisesRegex(ValueError, "positive divisor"):
+            tool.ceil_div('\ud800', 3)
+        with self.assertRaisesRegex(ValueError, "positive divisor"):
+            tool.ceil_div(7, 0)
+        self.assertEqual(tool.fused(2.0, 3.0, 1.0), 7.0)
+        self.assertEqual(tool.fused(0.5, 0.5, -0.25), 0.0)
+        self.assertEqual(tool.five_figures(123456), 123450)
+        self.assertEqual(tool.ceil_div(7, 3), 3)
+        self.assertEqual(tool.ceil_div(6, 3), 2)

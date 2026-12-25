@@ -1,0 +1,82 @@
+RE-002 #11388 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+FDE 0x116b71c 8c0100001ce11200fc458b014d1f0000042b500eff 0x2a1fd20 8013 0bc56ac13e111c463248040e60f6654e91eff695fde3caa0b04a0108f389ec0d
+FDE 0x1166968 6000000068931200c0898801840100000483680eff 0x29ef330 388 42339a772e179d04fc388cc3081b1323db607c0f3a5db7c75d4c60163a4d5f9a
+LSDA pads 0x2a2187b 0x2a21883 0x2a21885 0x2a21887 0x2a21889 0x2a2188b 0x2a2188d 0x2a218b8 0x2a218c0 0x2a218c2 0x2a218cc 0x2a218d4 0x2a218dc 0x2a218e8 0x2a218ea 0x2a218ec 0x2a218ee 0x2a218f0 0x2a218f2 0x2a218fe 0x2a21908 0x2a21928 0x2a2192e 0x2a2195e 0x2a21964 0x2a2196f 0x2a21989 0x2a2198e 0x2a21993 0x2a219a0 0x2a219ad 0x2a219fc 0x2a21a02 0x2a21a58 0x2a21a5e 0x2a21a8d 0x2a21c61 0x2a21c67
+2a1fd3f 0fb686f0020000       movzx eax, byte ptr [rsi + 0x2f0]
+2a1fd46 488d0dc316befd       lea rcx, [rip - 0x241e93d]
+2a1fd4d 48630481             movsxd rax, dword ptr [rcx + rax*4]
+2a1fd51 4801c8               add rax, rcx
+2a1fd54 4889742408           mov qword ptr [rsp + 8], rsi
+2a1fd59 ffe0                 jmp rax
+0x601410 4be94102d5034202c8034202cbe94102 first four 0x2a1fd5b 0x2a217e5 0x2a217d8 0x2a1fddb
+2a1fdea 410fb685e8020000     movzx eax, byte ptr [r13 + 0x2e8]
+2a1fdf2 498d5d48             lea rbx, [r13 + 0x48]
+2a1fdf6 488d0d2316befd       lea rcx, [rip - 0x241e9dd]
+2a1fdfd 48630481             movsxd rax, dword ptr [rcx + rax*4]
+2a1fe01 4801c8               add rax, rcx
+2a1fe04 ffe0                 jmp rax
+0x601420 e6e94102e1034202d2034202e2eb4102 first four 0x2a1fe06 0x2a21801 0x2a217f2 0x2a20002
+2a20009 410fb685e0020000     movzx eax, byte ptr [r13 + 0x2e0]
+2a20011 498d8d40010000       lea rcx, [r13 + 0x140]
+2a20018 48894c2410           mov qword ptr [rsp + 0x10], rcx
+2a2001d 488d0d0c14befd       lea rcx, [rip - 0x241ebf4]
+2a20024 48630481             movsxd rax, dword ptr [rcx + rax*4]
+2a20028 4801c8               add rax, rcx
+2a2002b ffe0                 jmp rax
+0x601430 fdeb4102ef034202e00342023eec4102 first four 0x2a2002d 0x2a2181f 0x2a21810 0x2a2006e
+2a1fef5 c68424b000000009     mov byte ptr [rsp + 0xb0], 9
+2a1fefd 49ffc4               inc r12
+2a1ff00 0f85ae010000         jne 0x2a200b4
+entry 0x2a1fef5 0x2a1fef2
+2a200b4 488dbc24b0000000     lea rdi, [rsp + 0xb0]
+2a200bc e86ff2fcff           call 0x29ef330
+entry 0x2a200b4 0x2a1ff00
+2a210fb c68424b000000025     mov byte ptr [rsp + 0xb0], 0x25
+2a21103 488bb42468010000     mov rsi, qword ptr [rsp + 0x168]
+2a2110b 4885f6               test rsi, rsi
+2a2110e 7439                 je 0x2a21149
+2a21110 48c1e605             shl rsi, 5
+2a21114 488b7c2410           mov rdi, qword ptr [rsp + 0x10]
+2a21119 31d2                 xor edx, edx
+2a2111b ff157fe3ab03         call qword ptr [rip + 0x3abe37f]
+2a21121 80bc24b000000025     cmp byte ptr [rsp + 0xb0], 0x25
+2a21129 4c8b6c2408           mov r13, qword ptr [rsp + 8]
+2a2112e 741e                 je 0x2a2114e
+2a21130 488dbc24b0000000     lea rdi, [rsp + 0xb0]
+2a21138 e8f3e1fcff           call 0x29ef330
+entry 0x2a210fb 0x2a210f7
+2a1fea1 83f905               cmp ecx, 5
+2a1fea4 744c                 je 0x2a1fef2
+2a1fea6 83f904               cmp ecx, 4
+2a1fea9 751a                 jne 0x2a1fec5
+2a1feab 49c7859800000000000000 mov qword ptr [r13 + 0x98], 0
+2a1feb6 4883f801             cmp rax, 1
+2a1feba 4883d0ff             adc rax, -1
+2a1febe 49898590000000       mov qword ptr [r13 + 0x90], rax
+2a1fec5 4989dc               mov r12, rbx
+2a1fec8 488dbc24b0000000     lea rdi, [rsp + 0xb0]
+2a1fed0 e89b1d0000           call 0x2a21c70
+2a1fed5 488b9c24b0000000     mov rbx, qword ptr [rsp + 0xb0]
+2a1fedd 488bac24b8000000     mov rbp, qword ptr [rsp + 0xb8]
+2a1fee5 4883fb03             cmp rbx, 3
+2a1fee9 0f85ca030000         jne 0x2a202b9
+2a1feef 4c89e3               mov rbx, r12
+2a1fef2 4989ec               mov r12, rbp
+2a210d0 488b842498000000     mov rax, qword ptr [rsp + 0x98]
+2a210d8 488d8c24b8000000     lea rcx, [rsp + 0xb8]
+2a210e0 48894110             mov qword ptr [rcx + 0x10], rax
+2a210e4 488b842488000000     mov rax, qword ptr [rsp + 0x88]
+2a210ec 488901               mov qword ptr [rcx], rax
+2a210ef 488b842490000000     mov rax, qword ptr [rsp + 0x90]
+2a210f7 48894108             mov qword ptr [rcx + 8], rax
+2a20f2a 0f84a0010000         je 0x2a210d0
+2a20f74 0f8456010000         je 0x2a210d0
+2a20ff2 0f84d8000000         je 0x2a210d0
+first site tag 9 -> ret; second site needs post-call tag != 37
+rejected bypass 0x2a1ff00
+rejected bypass 0x2a200bc
+rejected bypass 0x2a21121
+rejected bypass 0x2a21130
+rejected 0x2a1fef5
+rejected 0x2a210fb
+rejected 0x2a2112e

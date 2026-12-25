@@ -18,7 +18,7 @@ virtual, so the model takes its entries as (key view, value
 view) pairs in iteration order and pins everything else from
 the binary: the state-init bytes, the %010d seek format, the
 delimited-key parse, the version-key skip, the decimal value
-parse, the lower-bound duplicate rule (first occurrence wins),
+parse, the lower-bound duplicate rule (std::map::operator[] overwrite — last occurrence wins),
 the map-node layout and the three merge cases.
 
 Status is the 16-byte layout pinned by PR #3202: code at +0x00
@@ -78,6 +78,33 @@ def _exact_bytes(value, name):
     return value
 
 
+def _field(record, name):
+    # A str-subclass key hash/eq-matches the documented field name,
+    # so plain subscript would read the field from a key that is
+    # not the field name. Only an exact str key spells the field;
+    # a missing one keeps KeyError.
+    if not any(type(key) is str and key == name for key in record):
+        raise KeyError(name)
+    return record[name]
+
+
+def _check_store_key(record, name):
+    # A pre-existing respelled key would keep the store under that
+    # spelling (the exact-key store lands in the same slot).
+    if any(key == name and type(key) is not str for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+
+def _optional_field(record, name, default):
+    # Like _field for a field whose absence spells the default:
+    # absent reads as the default, but a respelled key refuses
+    # instead of spelling the field through .get().
+    if any(type(key) is str and key == name for key in record):
+        return record[name]
+    if any(key == name for key in record):
+        raise ValueError("%s key is not an exact str" % name)
+    return default
+
+
 class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
@@ -91,7 +118,9 @@ class Status:
         self.message = message
 
     def ok(self):
-        return self.code == OK
+        if type(self.code) is not int:
+            raise ValueError("status code must be an exact integer")
+        return (self.code & 0xFF) == OK
 
     def copy(self):
         return Status(self.code, self.subcode,
@@ -171,7 +200,14 @@ def parse_decimal(text):
         i += 1
     if i == start:
         raise ValueError("invalid_argument: no digits in %r" % text)
-    value = int(text[start:i])
+    # 0x61d15e7 (__isoc23_strtoull): strip leading zeros before converting
+    # so arbitrary-length zero-padded inputs parse cleanly and oversized
+    # magnitudes raise OverflowError (ERANGE) instead of Python's
+    # int_max_str_digits ValueError.
+    digits = text[start:i].lstrip("0") or "0"
+    if len(digits) > 20:
+        raise OverflowError("out_of_range: %r" % text)
+    value = int(digits)
     if value > MAX_U64:
         raise OverflowError("out_of_range: %r" % text)
     if i < len(text):
@@ -251,13 +287,18 @@ class SnapshotNode:
 
     @property
     def flag(self):
-        return self.fields["flag"]
+        val = _field(self.fields, "flag")
+        if type(val) is not int:
+            raise ValueError("flag must be an exact integer")
+        return val & 0xFF
 
     def slot2_flag(self):
-        return self.fields["flag"]
+        # slot2_a.txt 0x606c184 / slot2_b.txt 0x606ddf4: movzbl 0x60(%rdi),%eax
+        return self.flag
 
     def slot4_bound(self):
-        return self.fields["bound"]
+        # bound_getter.txt / slot4_a.txt: mov 0x8(%rdi),%rax; ret (u64)
+        return _qword(_field(self.fields, "bound"))
 
     def slot5(self):
         return -1
@@ -268,6 +309,9 @@ class SnapshotNode:
     def delete(self):
         """Slot 0 destructor: free +0x58, free every map entry."""
         self.fields["header_ptr"] = None
+        # 0x606c609: the freed tree root +0x30 belongs to the map
+        # object at +0x20, so the payload view goes with it.
+        self.fields["payload"] = None
         self.entries = {}
         self.released = True
 
@@ -279,32 +323,53 @@ class SnapshotNode:
         # Header fields are a dword at +0x50 and a word at +0x54.
         if type(owner) is not dict:
             raise ValueError("owner must be an exact dict")
+        # Read and validate every header field, and refuse
+        # respelled owner store keys, before any write, so a
+        # refused copy leaves the owner untouched.
+        values = {}
         for name, mask in (("header_u32", 0xFFFFFFFF),
                            ("header_u16", 0xFFFF)):
-            if type(self.fields[name]) is not int:
+            value = _field(self.fields, name)
+            if type(value) is not int:
                 raise ValueError("%s must be an exact integer" % name)
-            owner[name] = self.fields[name] & mask
-        owner["header_ptr"] = (None if _is_null_qword(
-            self.fields["header_ptr"])
-                               else str(self.fields["header_ptr"]))
+            values[name] = value & mask
+        header_ptr = _field(self.fields, "header_ptr")
+        for name in ("header_u32", "header_u16", "header_ptr"):
+            _check_store_key(owner, name)
+        for name, value in values.items():
+            owner[name] = value
+        # 0x606c21c calls 0x61cf610, which sizes the copy with strlen
+        # (0x61cf621): the duplicate ends at the first NUL.
+        owner["header_ptr"] = (None if _is_null_qword(header_ptr)
+                               else str(header_ptr).split("\0", 1)[0])
         return owner
 
 
 def node_init(node, lower, upper, source_tree):
-    """0x606c680 + 0x5d52660: the flag-0 (type A) fill. Looks up
-    the first tree node with key in [lower, upper); on a hit
-    writes the key into node+0x08 and deep-copies that node's
-    map into node+0x20's map slot, returning 1; on a miss
-    returns 0 and writes nothing. `source_tree` is a sorted
-    list of (key, map-dict) pairs. Sets node+0x60 to the result."""
+    """0x606c680 + 0x5d52660: the flag-0 (type A) fill. When
+    node+0x68 (source) is null, skips the lookup, clears node+0x60
+    and returns 0 (0x606c688..0x606c6a0). Otherwise looks up the
+    first tree node with key in [lower, upper); on a hit writes
+    the key into node+0x08 and deep-copies that node's map into
+    node+0x20's map slot, returning 1; on a miss returns 0 and
+    writes nothing. `source_tree` is a sorted list of (key,
+    map-dict) pairs. Sets node+0x60 to the result."""
     if type(node) is not SnapshotNode:
         raise ValueError("node must be an exact SnapshotNode")
+    if _is_null_qword(node.source):
+        node.fields["flag"] = 0
+        return 0
     found_key, found_map = locked_lookup(source_tree, lower, upper)
     if found_key is None:
         node.fields["flag"] = 0
         return 0
     node.fields["bound"] = found_key
+    # 0x606c697 passes node+0x20 as the map copy's destination and
+    # 0x5d4e1a3..0x5d4e214 store its root/leftmost/rightmost/count at
+    # dst+0x10..+0x28 = node+0x30..+0x48: that is the embedded map,
+    # so the copy replaces the node's entries as well.
     node.fields["payload"] = dict(found_map)
+    node.entries = dict(found_map)
     node.fields["flag"] = 1
     return 1
 
@@ -388,13 +453,19 @@ def insert(node, bound, upper, source_bound, entries):
     node.fields["flag"] = 1
     local = {}
     for key_view, value_view in entries:
-        _seq, suffix = parse_delimited_key(key_view, bound)
+        seq, suffix = parse_delimited_key(key_view, bound)
+        # 0x606f276..0x606f283: cmp 0x8(%r12), 0xb0(%rsp); jne 0x606f615
+        # breaks out of the iterator loop to the map merge as soon as
+        # the parsed sequence differs from the snapshot's first_seq.
+        if seq != first_seq:
+            break
         if suffix == FORMAT_VERSION_KEY and len(suffix) == 35:
             continue
         sequence = parse_decimal(value_view)
-        _parent, pos = lower_bound_position(list(local), suffix)
-        if pos is None:
-            continue
+        # 0x606f3ff jns 0x606f4c7 and 0x606f610 jmp 0x606f4c7 both land on
+        # 0x606f4d4 mov %rax,0x40(%rbp), unconditionally overwriting the
+        # node's value on duplicate keys (std::map::operator[]).
+        lower_bound_position(list(local), suffix)
         local[suffix] = sequence
     node.entries = local
     node.released = True
@@ -405,15 +476,15 @@ def wrapper_refresh(node, source_bound, entries):
     """Type B slot 3 (0x606f920): insert(node, 1+*(node+0x8),
     *(node+0x18))."""
     # 1 + *(node+0x8) wraps at qword width.
-    return insert(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
-                  node.fields["upper"], source_bound, entries)
+    return insert(node, (1 + _qword(_field(node.fields, "bound"))) & MAX_U64,
+                  _qword(_field(node.fields, "upper")), source_bound, entries)
 
 
 def slot3_a_refresh(node, lower, upper, source_tree):
     """Type A slot 3 (0x606c6b0): node_init(node, 1+*(node+0x8),
     *(node+0x18))."""
-    return node_init(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
-                     node.fields["upper"], source_tree)
+    return node_init(node, (1 + _qword(_field(node.fields, "bound"))) & MAX_U64,
+                     _qword(_field(node.fields, "upper")), source_tree)
 
 
 def caller_build(owner, source, lower, upper, slot, source_tree=None,
@@ -426,12 +497,19 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
     if _is_null_qword(slot):
         return Status(INVALID_ARGUMENT, 0, NOT_PREALLOCATED_MSG), None
     if type(owner) is not dict or type(slot) is not dict \
-            or set(slot) != {"node"}:
+            or set(slot) != {"node"} or any(
+                type(key) is not str for key in slot):
         raise ValueError("owner/slot must be exact dicts, slot keyed by node")
-    old = slot.get("node")
+    # The slot-7 header copy stores into the owner at the end;
+    # refuse respelled owner store keys before building or
+    # replacing anything.
+    for name in ("header_u32", "header_u16", "header_ptr"):
+        _check_store_key(owner, name)
+    old = _field(slot, "node")
     if not _is_null_qword(old) and type(old) is not SnapshotNode:
         raise ValueError("replaced node must be an exact SnapshotNode")
-    if source is None:
+    # 0x5d4cc80: test %reg,%reg treats 64-bit zero source pointer qwords as null.
+    if _is_null_qword(source):
         flag_nonzero = False
     elif type(source) is not dict:
         raise ValueError("source must be an exact dict or None")
@@ -439,7 +517,7 @@ def caller_build(owner, source, lower, upper, slot, source_tree=None,
         # The selector is the flag byte at source +0x4c9: a bool
         # spelling aliases 1 and a wide spelling such as 0x100
         # reads as byte zero, not as a nonzero flag.
-        flag = source.get("flag_4c9", 0)
+        flag = _optional_field(source, "flag_4c9", 0)
         if type(flag) is not int:
             raise ValueError("flag_4c9 must be an exact integer")
         flag_nonzero = (flag & 0xFF) != 0

@@ -1,0 +1,50 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum harness/Cargo.lock
+9058e05ec960f0fda208f0938ce874d2c4aa355b63f22554f9d531077c9a62ac  harness/Cargo.lock
+$ grep -A1 -E "name = .(arrayvec|rust_decimal|num-traits)." harness/Cargo.lock
+name = "arrayvec"
+version = "0.7.6"
+--
+name = "num-traits"
+version = "0.2.19"
+--
+name = "rust_decimal"
+version = "1.36.0"
+$ rm -rf $TMPDIR/rdd1 $TMPDIR/rdd2; sh build.sh $TMPDIR/rdd1 >/dev/null 2>&1 && echo built OUT1
+built OUT1
+$ sh build.sh $TMPDIR/rdd2 >/dev/null 2>&1 && echo built OUT2
+built OUT2
+$ nm -S --defined-only $TMPDIR/rdd1/t/release/deps/rdd-*.rcgu.o 2>/dev/null | grep -E "to_str_internal|Decimal.u20.as.u20.core..fmt..Display" | sort -u
+0000000000000000 000000000000017f T _ZN69_$LT$rust_decimal..decimal..Decimal$u20$as$u20$core..fmt..Display$GT$3fmt17h49defc7064d53db8E
+0000000000000000 0000000000000605 T _ZN12rust_decimal3str15to_str_internal17hcb005ecd8e661cdfE
+$ python3 census.py --survey $TMPDIR/rdd1/t/release/deps
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+$ python3 census.py --generate $TMPDIR/rdd1/t/release/deps $TMPDIR/rdd2/t/release/deps
+2 records, 1924 bytes, 1828 raw-equal, 2 compiled bodies, 27 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+2 new windows, 1924 bytes, 1828 raw-equal; already registered elsewhere: none
+$ python3 census.py --rebuild $TMPDIR/rdd2/t/release/deps
+fresh build contains all 2 bodies
+2 records, 1924 bytes, 1828 raw-equal, 2 compiled bodies, 27 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+2 new windows, 1924 bytes, 1828 raw-equal; already registered elsewhere: none
+$ python3 census.py
+2 records, 1924 bytes, 1828 raw-equal, 2 compiled bodies, 27 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+2 new windows, 1924 bytes, 1828 raw-equal; already registered elsewhere: none
+--- control A: arrayvec 0.7.9 (copy of the harness in $TMPDIR/ctlA)
+$ rm -rf $TMPDIR/ctlA; cp -r harness $TMPDIR/ctlA && cd $TMPDIR/ctlA && cargo +1.95.0 update -p arrayvec --precise 0.7.9 --offline 2>&1 | grep -i updating; RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/ctlA/t cargo +1.95.0 build --release --offline >/dev/null 2>&1; echo built
+    Updating arrayvec v0.7.6 -> v0.7.9
+built
+$ python3 census.py --survey $TMPDIR/ctlA/t/release/deps
+5c43040 1541 bytes: qualified False, raw-equal -1, closest body length 1558
+5c449c0 383 bytes: qualified True, raw-equal 353, closest body length 383
+--- control B: rust_decimal default features (serde, std), arrayvec 0.7.6 ($TMPDIR/ctlB)
+$ rm -rf $TMPDIR/ctlB; cp -r harness $TMPDIR/ctlB && cd $TMPDIR/ctlB && sed -i "s/, default-features = false//" Cargo.toml && RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/ctlB/t cargo +1.95.0 build --release --offline >/dev/null 2>&1; echo built
+built
+$ python3 census.py --survey $TMPDIR/ctlB/t/release/deps
+5c43040 1541 bytes: qualified True, raw-equal 1475, closest body length 1541
+5c449c0 383 bytes: qualified False, raw-equal -1, closest body length 384
+$ objdump -d --no-show-raw-insn --start-address=0x5c449c0 --stop-address=0x5c44a00 ../../../artifacts/node/115/hl-node | grep -E "call"
+ 5c449ef:	call   5c43040 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1053f0>

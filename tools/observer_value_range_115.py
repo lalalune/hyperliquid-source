@@ -136,6 +136,8 @@ def read_va(data, va, size):
     # nearly the whole section, so a pin could compare the wrong span.
     if not 0 <= va < (1 << 64) or not 0 <= size or va + size > (1 << 64):
         raise ValueError('read va/size outside the native u64 span')
+    if type(data) is not bytes or type(va) is not int or type(size) is not int:
+        raise ValueError('read requires exact bytes data and int va/size')
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -156,6 +158,8 @@ def slot_calls(data, slot):
         raise ValueError('slot-call census requires exact bytes data and int slot')
     if not 0 <= slot < (1 << 64):
         raise ValueError('slot-call census slot outside the native u64 span')
+    if type(data) is not bytes or type(slot) is not int:
+        raise ValueError('slot-call census requires exact bytes data and int slot')
     base, code = text(data)
     return [base + m.start() for m in re.finditer(rb'\xff\x15', code)
             if base + m.start() + 6 + struct.unpack_from('<i', code, m.start() + 2)[0] == slot]
@@ -169,6 +173,11 @@ def framer(fdes):
                 or type(f.get('end')) is not int
                 or not 0 <= f['start'] < f['end'] <= (1 << 64)):
             raise ValueError('framer FDE extent is not an exact u64 span')
+    if type(fdes) is not list:
+        raise ValueError('framer requires an exact list of FDEs')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('framer requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -187,6 +196,8 @@ def disp32_operands(data, disp):
         raise ValueError('disp32 census requires exact bytes data and int disp')
     if not -(1 << 31) <= disp < (1 << 31):
         raise ValueError('disp32 census disp outside the native i32 span')
+    if type(data) is not bytes or type(disp) is not int:
+        raise ValueError('disp32 census requires exact bytes data and int disp')
     """[reg+disp32] ModRM operands (mod=10) whose base is not rsp; returns ModRM addresses."""
     base, code = text(data)
     out = []
@@ -300,7 +311,28 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()

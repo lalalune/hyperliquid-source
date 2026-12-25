@@ -1,11 +1,11 @@
-# RE-001 #3906: 0x57d1dc0, 0x57d2200 and 0x2c7e4d0 are instances of one generic FileModTimeTracker constructor; all three are byte-matched
+# RE-001 #3906: 0x57d1dc0, 0x57d2200, 0x2c7e4d0 and 0x16e5710 are instances of one generic FileModTimeTracker constructor; all four are byte-matched
 
 - Component ID: foundation (`base/src/file_mod_time_tracker.rs`, Location `file_mod_time_tracker.rs:119:17`; issue #3906).
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Reference commit: eb0c057503 (origin/main); round 5 rebased on 66a9542745; round 6 on 366bd49357. Static analysis and offline compilation only; the node is never executed.
+- Reference commit: eb0c057503 (origin/main); round 5 rebased on 66a9542745; round 6 on 366bd49357; round 7 on 7949edc1ad. Static analysis and offline compilation only; the node is never executed.
 - Claim status: the call graph, constants, Locations and store order below are observations re-derived by
-  [verify.py](verify.py) ([static.log](static.log), 30 checks). That both functions compile from one generic source is an
+  [verify.py](verify.py) ([static.log](static.log), 46 checks; 16 added in round 7). That both functions compile from one generic source is an
   inference from the rebuild in [attempt.log](attempt.log). The value types are stand-ins. Round 5: `0x57d1dc0` is
   relocation-qualified (1,087 B, 962 raw-equal, 927 of 927 equal outside relocation fields, 3 literal operands equal) and
   registered as window `node115-i3906-tld-57d1dc0` in `research/byte-windows/transport-p01.json`. The same source,
@@ -13,7 +13,11 @@
   fields), registered as `node115-i3906-tld-2c7e4d0`. Round 6: `0x57d2200` (980 B) is relocation-qualified from the
   same generic with the GossipConfigInner layout and the loader result bound to a named local, and registered as
   `node115-i3906-tld-57d2200` (see [Round 6](#round-6-the-gossip-instance-0x57d2200)). That one source form does not also
-  give `0x2c7e4d0`, so the packet builds two configurations; this is an open question about the source, stated below. No gate changes.
+  give `0x2c7e4d0`, so the packet builds two configurations; this is an open question about the source, stated below. Round 7: the evm_rpc instance `0x16e5710`
+  (1,155 B) and its reader `0x1740070` (857 B) are relocation-qualified and registered as `node115-i3906-tld-16e5710`
+  and `node115-i3906-tld-1740070` (see [Round 7](#round-7-the-evm_rpc-instance-0x16e5710-and-its-reader-0x1740070)). No gate changes.
+  The second window is not registered from this packet any more: `RE-002-node115-config-median-user-state-readers`
+  registered the same function on main first, as `node115-config-median-state-1740070`, with an identical rebuilt body.
 - Scope: `0x57d1dc0` (1,087 B, previously only an owner-table lead with no packet) and `0x57d2200` (980 B, modelled in
   [RE-001-node115-foundation-file-tracker-default](../RE-001-node115-foundation-file-tracker-default/README.md)).
   Excluded: the writers `0x50dd6e0`/`0x50df110`, the readers and the loader `0x57d25e0`, which are already registered.
@@ -177,6 +181,59 @@ The form that matches, and its conflict ([forms.log](forms.log), generator [form
   (297 B against `0x50df110`, 740 B) and `report` (37 B against `0x150b310`) are stand-ins of other sizes, as for the other
   two instances.
 
+## Round 7: the evm_rpc instance `0x16e5710` and its reader `0x1740070`
+
+Observations ([verify.py](verify.py), 16 new checks, all from #115 bytes):
+
+- `0x16e5710` (FDE `[0x16e5710,0x16e5b93)`, 1,155 B) has one caller, `0x175cf4b` in `0x175ceb0`. The caller stores
+  create = 0 at spec+0x18 (`0x175cf31`) and passes Location `0x640f7d0` = `evm_rpc/src/expensive_call_limiter.rs:46:98`
+  in `rdx` (`0x175cf39`). There is no captured default.
+- The body is the generic pattern: is_file, modified_time, report, unwrap_failed and `Once::call` go through the GOT. The
+  writer `0x1740650` and the reader `0x1740070` are called directly. The loader is inlined, as in `0x57d1dc0` and
+  `0x2c7e4d0`. The report Location is `0x640b478` (`base/src/file_mod_time_tracker.rs:119:17`), with the template
+  `0x43dc01`. The epoch stamp `0xf6401a` is on both fallback routes.
+- The not-file default is built at `rsp+0x20` as `16, 0.15, 16, 5.0` (four qwords, 0.15 = `0x3fc3333333333333`). The error
+  route writes the last field and the 5.0 interval with one 16-byte store from `0x4536e0` (`{5.0, 5.0}`).
+- The value type: the node visitor string is `struct EvmRpcConfig` (`0x480dfc`). Its field names follow at `0x480e73`:
+  `max_concurrent_expensive_calls`, `expensive_call_time_limit`, `max_concurrent_get_logs_calls`, `get_logs_time_limit`,
+  followed by `evm_rpc_config`. Matching names to the default's order (count, limit, count, limit) and the stored f64
+  constants gives `usize, f64, usize, f64`. This is an inference from the order and the constant encodings.
+- The reload `0x16e5ba0` (640 B) calls the same reader at `0x16e5c67`. The only other direct caller of the reader is `0x16e58a0` in `0x16e5710`.
+  [RE-011-node115-evm-rpc-identity-batch-2/limiter-reload](../RE-011-node115-evm-rpc-identity-batch-2/limiter-reload/README.md)
+  interprets that reload.
+
+Change: [harness/src/main.rs](harness/src/main.rs) adds `EvmRpcConfig` with those four fields (derived `Deserialize` and
+`Serialize`) and one caller, `evm_rpc_config(file: TrackedPath)`, with the default closure in declaration order. It also takes
+the address of `FileModTimeTracker::<EvmRpcConfig>::reload_if_changed`. [packet.json](packet.json) gains a rule for
+`read_from_file`. [compare.py](compare.py) adds the three round-7 targets. `base/` is unchanged.
+
+Result ([attempt.log](attempt.log), [offline.log](offline.log)):
+
+| Target | Node | Rebuild | Differing normalized lines | Equal outside relocation fields |
+| --- | ---: | ---: | ---: | --- |
+| `0x16e5710` load_or_default::<EvmRpcConfig> (`units16-named`) | 1,155 B | 1,155 B | 0 | 991 of 991 B, raw 993, accepted, registered |
+| `0x1740070` read_from_file::<EvmRpcConfig> (`units16`) | 857 B | 857 B | 0 | 761 of 761 B, raw 771, accepted, registered |
+| `0x16e5ba0` reload_if_changed::<EvmRpcConfig> (`units16`) | 640 B | 640 B | 4 | 557 of 560 B, raw 558, not accepted |
+
+- With the new caller, all three earlier instances, `0x57d25e0` and both RE-012 controls stay accepted. The engine now
+  registers 5 windows (5,355 B) and still rejects 5 negative controls. A second fresh build reproduces the stored result.
+- [instances.log](instances.log) (generator [instances.py](instances.py)) lists every compiled `load_or_default`,
+  `reload_if_changed` and `read_from_file` body of both configurations. Each is checked against every #115 FDE of the same
+  length. In `units16` (the loader result as a temporary) the EvmRpcConfig instance is also 1,155 B, but no FDE accepts
+  it. Only the `units16-named` body is accepted, at `0x16e5710`.
+- This narrows the open question of round 6. The named-result form gives three of the four instances: `0x57d1dc0` (it is
+  accepted in both configurations), `0x57d2200` and `0x16e5710`. Only `0x2c7e4d0` (IpOverrides) needs the temporary form,
+  where the named form gives 1,306 B. Value size (16, 72, 32 B against 40 B), Drop glue (GossipConfig has it,
+  EvmRpcConfig and LatencyJail do not) and an inlined `load` (`0x16e5710` and `0x57d1dc0` inline it, `0x57d2200` does not)
+  do not separate IpOverrides from the others. The named form is therefore the better candidate for the shared source.
+  The IpOverrides caller (two call sites, node.rs:303:96, path record passed by reference) is the next thing to model.
+- `0x16e5ba0` residual: after the reader call the node tests the result tag as a byte (`cmp byte ptr [rsp + 0x80], 0; je`).
+  The rebuild tests the dword (`cmp dword ptr [rsp + 0x80], 1; jne`). The branches mean the same thing. `0x16e5710` tests the
+  same reader's tag as a dword (`0x16e5872`, `0x16e58aa`), so the node's reload sees the result differently. This is not
+  resolved and not registered.
+- Callees of `0x16e5710`: the writer stand-in `write_to_file::<EvmRpcConfig>` and `report` have other sizes than `0x1740650`
+  (704 B) and `0x150b310`. Their identity is not claimed (`rebuild.py --callees`, [offline.log](offline.log)).
+
 ## Results and limitations
 
 - Resolved: `0x57d1dc0` is `FileModTimeTracker::<HeartbeatJailing>::load_or_default`, the same source as `0x57d2200`.
@@ -185,23 +242,30 @@ The form that matches, and its conflict ([forms.log](forms.log), generator [form
 - Resolved: `0x2c7e4d0` is `FileModTimeTracker::<IpOverrides>::load_or_default` from the same generic source (above).
 - Resolved (round 6): `0x57d2200` is `FileModTimeTracker::<GossipConfigInner>::load_or_default`, matched with the loader result
   bound to a named local and registered (980 B).
-- Not established: the real value types (GossipConfigInner follows RE-012's field evidence; the others are stand-ins), the
-  stand-in callees above, and one source form that gives all three instances (round 6).
+- Resolved (round 7): `0x16e5710` is `FileModTimeTracker::<EvmRpcConfig>::load_or_default` and `0x1740070` is
+  `read_from_file::<EvmRpcConfig>`. Both are matched and registered (1,155 B and 857 B).
+- Not established: the real value types (GossipConfigInner follows RE-012's field evidence; EvmRpcConfig takes its names from the
+  node visitor strings and its field types are inferred; the others are stand-ins), the
+  stand-in callees above, and one source form that gives all four instances (rounds 6 and 7; the named form gives all but `0x2c7e4d0`), and the
+  byte tag test in `0x16e5ba0`.
 - `total_function_windows` and all gates are untouched.
-- Next question: what gives the result local of `0x57d2200` no lifetime markers while `0x2c7e4d0` keeps them, from one
-  source? The node's own CGU contents and MIR inlining of `unwrap_or_else` are untested.
+- Next question: why does the IpOverrides instance `0x2c7e4d0` keep the lifetime markers on the result local when the
+  other three instances lose them under the named form (round 7)? Its two callers at node.rs:303:96, the node's own CGU
+  contents and MIR inlining of `unwrap_or_else` are untested.
+- Round 6 left [MANIFEST.sha256](MANIFEST.sha256) with only 3 entries. Round 7 lists every packet file again.
 
 ## Reproduce (repository root)
 
 ```sh
 p=research/work-items/RE-001-node115-foundation-tracker-load-or-default
-python3 -B $p/verify.py                       # 30 static checks, exit 0
-python3 -B $p/rebuild.py                      # replay 0x57d1dc0 and 5 negative controls
+python3 -B $p/verify.py                       # 46 static checks, exit 0
+python3 -B $p/rebuild.py                      # replay the 5 stored windows and 5 negative controls
 python3 -B $p/rebuild.py --build work/tld-r   # fresh build must reproduce bodies.bin and records.json
 python3 -B $p/compare.py work/tld-a > work/tld-a.log && python3 -B $p/compare.py work/tld-b > work/tld-b.log
 cmp work/tld-a.log work/tld-b.log && diff $p/attempt.log work/tld-a.log
 python3 -B $p/shapes.py capchecks checksfirst  # optional: rebuild error-route shapes (edits base/ and restores it)
 python3 -B $p/forms.py base letres          # optional, round 6: result forms for all targets (edits base/, restores it)
 python3 -B $p/forms.py --markers base letres  # optional, round 6: lifetime markers of the gossip instance (markers.log)
+python3 -B $p/instances.py work/tld-i > work/tld-i.log && diff $p/instances.log work/tld-i.log  # round 7
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```

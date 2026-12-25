@@ -1,0 +1,38 @@
+{
+ "builds": {
+  "box": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg=k0"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Owner check of a spot deploy action, copy 0x2c58950",
+  "issues": [
+   "#3908",
+   "#3929"
+  ],
+  "notes": "**What the function does.** `fn(out, state: &State, user: &User, action: &SpotDeployAction) -> Result<(), L1Error>`. Same check as its twins 0x55cee20 and\n0x55cf140 (RE-004-node115-spot-deployer-check, from which this harness is taken): it collects the tokens that the action names and returns an\nerror unless the user is the deployer of each one (`Option<User>` at token +0x142, row 0x158), where an active validator or the zero address stands for\n\"no deployer\". Tokens are read at state +0xb0/+0xb8, pairs at +0x98/+0xa0. The first spot deploy handler 0x2948700 calls this copy.\n\nObserved: offsets, sizes, error tags (0x66, 0xee, 0xef, 0xfa, 0x154, `Ok` 0x1a2), the string, panic locations (l1/src/spot_meta.rs:119:33 and 590:25)\nand call targets. Inferred: the names.\n\n**What differs from 0x55cf140.** Only the order of two cold blocks (the call of `handle_alloc_error` stands before the `Option::unwrap` panic) and the copy\nof `box_new_uninit` that is called (0x2b7b820). One more `Box::new(())` in the same codegen unit gives this order. That zero-sized box (`unit_box`, cfg `k0`),\nthe function `other_vectors`, the second state type and the unit count are build devices, not a claim about the node.\n"
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN7staking7Staking19is_active_validator17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36c8430",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5boxed14box_new_uninit(\\.llvm\\.\\d+)?$": "0x2b7b820",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c58950",
+   "build": "box",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_27node115_spot_deployer_check6deploy3w005checkNtB4_10ShortStateEB6_(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "node115_spot_deployer_check::deploy::w00::check::<node115_spot_deployer_check::deploy::ShortState> [probe names]"
+  }
+ ]
+}

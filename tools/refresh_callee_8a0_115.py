@@ -14,20 +14,18 @@ copies the 312-byte snapshot to the published location at
 subobject+0x28 (the string member is assigned, not bitwise
 copied), unlocks both mutexes and returns nothing.
 
-Budget (unsigned 64-bit): sil == 0 is slow (500 ns per unit,
-180,000,000 ns cap); sil != 0 is fast (10 ns per unit,
-10,000,000 ns cap). allowed = min(cap, (counter_hi -
-counter_lo) * per_unit) when counter_lo < counter_hi, else
-allowed = cap.
+RocksDB InternalStats::CollectCacheEntryStats uses microseconds.
+For a background call (sil == 0) the minimum interval is 180 s
+and the duration multiplier is 500. Foreground calls use 10 s
+and a multiplier of 10. A positive previous duration can raise
+the interval. Arithmetic is unsigned 64-bit.
 
-Progress: after the slot call returns V, delta = V -
-counter_hi (unsigned); when delta < allowed the routine stores
-V at counter_lo, fills the snapshot (sequence +1, chain head,
-name string name@0x<ptr>#<pid>, four virtual-produced header
-values), calls the slot a second time and stores that return at
-counter_hi and at snapshot+0x130. Otherwise it increments the
-no-progress counter at snapshot+0x124 and publishes the
-existing snapshot.
+When the age since the previous end exceeds this interval the
+routine starts a new collection. It resets the skipped count,
+increments the sequence and stores the first and second clock
+readings at snapshot+0x128 and +0x130. Otherwise it increments
+the 32-bit skipped count at snapshot+0x124. See the pinned
+instructions in RE-001-i17633-pair23-A-rocksdb-refresh.
 
 Chain walks: the +0x98 walk follows link+0x20 while the slot
 matches the walker, up to four links; the +0xb8 produce walk
@@ -60,10 +58,10 @@ CONST_MINUS1 = 0x5D3EF70
 CONST_ZERO = 0x5D3EF80
 PID_WRAPPER = 0x60D5E80
 
-SLOW_PER_UNIT_NS = 500
-SLOW_CAP_NS = 180000000
-FAST_PER_UNIT_NS = 10
-FAST_CAP_NS = 10000000
+BACKGROUND_FACTOR = 500
+BACKGROUND_MIN_US = 180_000_000
+FOREGROUND_FACTOR = 10
+FOREGROUND_MIN_US = 10_000_000
 
 SNAPSHOT_SIZE = 312
 SNAPSHOT_STRING_OFFSET = 0x20
@@ -104,27 +102,22 @@ def _optional_field(record, name):
 
 
 def budget(flag, gap):
-    """Return (per_unit_ns, cap_ns, allowed_ns) for a flag byte
-    and an entry gap (counter_hi - counter_lo), or None for the
-    gap when counter_lo >= counter_hi (allowed is then the cap).
-    """
-    # cmp $0x1,%sil at 0x5eef8d2/0x5eef8ee: only the low byte
-    # participates, so 0x100 is the slow (sil == 0) regime.
+    """Return (factor, minimum_us, max_age_us). A missing gap
+    means the last collection had no positive duration."""
+    # cmp $0x1,%sil at 0x5eef8d2/0x5eef8ee reads only the low byte.
     if _exact(flag, "flag byte", 0xFF) == 0:
-        per_unit, cap = SLOW_PER_UNIT_NS, SLOW_CAP_NS
+        factor, minimum = BACKGROUND_FACTOR, BACKGROUND_MIN_US
     else:
-        per_unit, cap = FAST_PER_UNIT_NS, FAST_CAP_NS
-    if gap is None:
-        allowed = cap
-    else:
-        allowed = min(cap, (_exact(gap, "counter gap") * per_unit)
-                      & MASK64)
-    return per_unit, cap, allowed
+        factor, minimum = FOREGROUND_FACTOR, FOREGROUND_MIN_US
+    # 0x5eefad3..0x5eefade: cmovb replaces RBP only if the low
+    # qword of the product in RAX is larger (unsigned).
+    scaled = 0 if gap is None else (_exact(gap, "counter gap") * factor) & MASK64
+    return factor, minimum, max(minimum, scaled)
 
 
 def is_progress(delta, allowed):
-    """True exactly when the new delta is below the budget."""
-    return _exact(delta, "delta") < _exact(allowed, "allowed budget")
+    """0x5eef98c skips when allowed >= delta, 0x5eefaf7 fills when allowed < delta."""
+    return _exact(delta, "delta") > _exact(allowed, "allowed budget")
 
 
 def walk_slots(slots, identity):
@@ -154,8 +147,13 @@ def format_name(name, ptr, pid):
     """The filler's ostringstream format: name@0x<ptr>#<pid>."""
     if type(name) is not str:
         raise ValueError("name must be an exact string")
-    return "%s@0x%x#%d" % (name, _exact(ptr, "pointer"),
-                           _exact(pid, "pid", 0xFFFFFFFF))
+    ptr = _exact(ptr, "pointer")
+    # cltq at 0x60d5e91 sign-extends the getpid dword and 0x5eef579
+    # prints it as a signed long.
+    pid = _exact(pid, "pid", 0xFFFFFFFF)
+    if pid >= 1 << 31:
+        pid -= 1 << 32
+    return "%s@0x%x#%d" % (name, ptr, pid)
 
 
 def move_string(src):
@@ -168,10 +166,10 @@ def move_string(src):
     return src, ""
 
 
-def fill_snapshot(seq, chain_head, name, ptr, pid, produce70,
+def fill_snapshot(seq, start_micros, name, ptr, pid, produce70,
                   produce78, produce88=None, produce80=None):
     """Model of 0x5eef380: reset the snapshot record. The body
-    is zeroed, the sequence increments by one, the chain head is
+    is zeroed, the sequence increments by one, the start time is
     stored, the name string is built, and the four header values
     come from the slot chains (produce88 defaults to 0 and
     produce80 to -1, the constant identities)."""
@@ -186,7 +184,8 @@ def fill_snapshot(seq, chain_head, name, ptr, pid, produce70,
         "body_zero": True,
         "seq": (_exact(seq, "sequence", 0xFFFFFFFF) + 1) & 0xFFFFFFFF,
         "no_progress": 0,
-        "head": _exact(chain_head, "chain head"),
+        # Legacy field name for +0x128, written from RCX via R15.
+        "head": _exact(start_micros, "start time"),
         "last_value": 0,
     }
     return snapshot
@@ -208,7 +207,7 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
 
     state: dict with subobject_present (bool), counter_lo,
     counter_hi, snapshot (dict or None), published (dict or
-    None), no_progress (int), last_value (int).
+    None), no_progress (int), last_value (int), head (clock pointer).
     walk_results: iterator of successive slot +0x98 returns.
     produce: dict with produce70, produce78, produce88,
     produce80 for the fill (only consumed on the progress path).
@@ -233,17 +232,13 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
     gap = None
     if counter_lo < counter_hi:
         gap = counter_hi - counter_lo
-    _per_unit, _cap, allowed = budget(flag, gap)
+    _, _, allowed = budget(flag, gap)
     value = _exact(next(walk_results), "walk value")
     delta = (value - counter_hi) & MASK64
+    snapshot = _field(state, "snapshot")
+    no_progress = _exact(_field(state, "no_progress"), "no_progress", 0xFFFFFFFF)
+    _field(state, "published")
     if not is_progress(delta, allowed):
-        # Validate every field this arm reads/writes from its
-        # exact stored key before the first write-back.
-        snapshot = _field(state, "snapshot")
-        no_progress = _field(state, "no_progress")
-        _field(state, "published")
-        if type(no_progress) is not int:
-            raise ValueError("no_progress must be an exact integer")
         if snapshot is not None and (type(snapshot) is not dict
                                      or any(type(key) is not str
                                             for key in snapshot)):
@@ -252,19 +247,16 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
             _field(snapshot, "no_progress")
         state["counter_lo"] = counter_lo
         state["counter_hi"] = counter_hi
-        state["no_progress"] = no_progress + 1
+        # SkippedCollection at 0x5eee574: addl $1,0x124(%rdi).
+        state["no_progress"] = (no_progress + 1) & 0xFFFFFFFF
         if snapshot is not None:
             snapshot["no_progress"] = state["no_progress"]
         state["published"] = (publish_copy(snapshot)
                               if snapshot is not None else None)
         return {"path": "no-progress", "allowed": allowed,
                 "delta": delta}
-    snapshot = _field(state, "snapshot")
-    no_progress = _field(state, "no_progress")
-    if type(no_progress) is not int:
-        raise ValueError("no_progress must be an exact integer")
-    _field(state, "published")
-    head = _field(state, "head")
+    # RDX holds the clock pointer, separate from the start time in RCX.
+    _exact(_field(state, "head"), "clock pointer")
     _field(state, "last_value")
     if type(produce) is not dict:
         raise ValueError("produce must be an exact dict")
@@ -275,14 +267,15 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
     if snapshot is not None and type(snapshot) is not dict:
         raise ValueError("snapshot must be an exact dict")
     seq = _field(snapshot, "seq") if snapshot else 0
-    filled = fill_snapshot(seq, head, name, ptr, pid,
+    filled = fill_snapshot(seq, value, name, ptr, pid,
                            produce70, produce78,
                            produce88, produce80)
-    state["counter_lo"] = value
-    state["counter_hi"] = counter_hi
-    state["snapshot"] = filled
-    filled["no_progress"] = no_progress
     observed = _exact(next(walk_results), "observed value")
+    state["counter_lo"] = value
+    state["snapshot"] = filled
+    # BeginCollection clears both dwords at 0x5eef438, then writes
+    # only the new sequence at 0x5eef500. Keep the state mirror in sync.
+    state["no_progress"] = filled["no_progress"]
     state["counter_hi"] = observed
     filled["last_value"] = observed
     state["last_value"] = observed

@@ -30,7 +30,7 @@ class StaticPacketTests(unittest.TestCase):
                 offset, _ = collector.read(self.data, int(address, 16), len(bytes.fromhex(raw)))
                 mutated[offset] ^= 1
                 with self.assertRaisesRegex(ValueError, 'changed traffic-cycle anchor'):
-                    collector.anchors(mutated)
+                    collector.anchors(bytes(mutated))
                 mutated[offset] ^= 1
 
     def test_wrong_identity_fails_before_native_tools_and_output(self):

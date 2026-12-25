@@ -29,6 +29,10 @@ SOURCE_FILES = ('tools/node115_finite_ratio_clamp.py',
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -243,6 +247,8 @@ def source_location(data, secs, relocs, va):
 
 def inspect_static(data):
     """Internal certificate checks; public generate() additionally authenticates all bytes."""
+    if isinstance(data, mmap.mmap):
+        data = data[:]  # The ELF reader requires an immutable snapshot.
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     require((text['address'], text['size'], text['offset'], text['flags']) ==

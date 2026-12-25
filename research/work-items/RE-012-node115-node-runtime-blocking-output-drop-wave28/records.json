@@ -1,0 +1,39 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 94650768,
+   "end": 94650827,
+   "source_offset": 0,
+   "target_body_sha256": "5d782a3a9b6ab006d000e259920b3b8925194145ff2ba7e1a33a51136649fa7b",
+   "source_body_sha256": "7c93825e5a8c140232a8f58d3cd1845956819751cdc0292e7bf11e7fc941009c",
+   "bytes": 59,
+   "relocation_bytes": 4,
+   "non_relocation_bytes": 55,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 55,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0"
+   ],
+   "component": "consensus",
+   "dependency": "rust-core",
+   "owner_evidence": "only caller: cleanup pad 0x5a96612 in tokio 1.44.2 Harness::poll 0x5a96140 (task vtable 0x64ba480), whose blocking closure calls base read_from_file 0x50dc740 with a 20-byte element layout and frees a captured String; the vtable is referenced only from 0x5a79730, which uses the override_consensus_rpc_c_signers.json literal (0x43bf3f) and the consensus RPC literals rpc_clone_main_validators / rpc_client_get_peers",
+   "role": "argument-promoted drop glue of the blocking task output Poll<Result<Vec<[u8; 20]>, anyhow::Error>>: Err calls the anyhow vtable drop, Pending does nothing, Ok frees cap*20 bytes",
+   "rust_type": "core::ptr::drop_in_place::<Poll<Result<Vec<[u8; 20]>, anyhow::Error>>> (tokio 1.44.2 spawn_blocking output; anyhow 1.0.86), with its (capacity-or-niche, pointer) words passed by value",
+   "codegen_units": 1,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx"
+   },
+   "lsda_call_sites": null,
+   "lsda_equal": true
+  }
+ ]
+}

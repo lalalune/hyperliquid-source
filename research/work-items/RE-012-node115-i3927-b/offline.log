@@ -1,0 +1,144 @@
+RE-012 #3927 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 5a34440..5a3539f record=0x13a1ea0
+FDE 4f19fa0..4f1a938 record=0x130afbc
+FDE 4fbcb40..4fbd40a record=0x1313cb8
+FDE 522c0f0..522c53c record=0x13340d8
+FDE 584b8e0..584bc78 record=0x1381ba8
+FDE 5a451c0..5a451ec record=0xfc3de8
+FDE 4f304b0..4f304dc record=0xf36c40
+FDE 4f31950..4f3197c record=0xf36d38
+FDE 4f32140..4f3216c record=0xf36d84
+5a34dd1 488bb0a0000000 mov rsi, qword ptr [rax + 0xa0]
+5a34dd8 488d5610 lea rdx, [rsi + 0x10]
+5a34dfa 4881c640010000 add rsi, 0x140
+5a34e01 488dbc2490010000 lea rdi, [rsp + 0x190]
+5a34e09 488d4c2440 lea rcx, [rsp + 0x40]
+5a34e18 e883514eff call 0x4f19fa0
+4f19fb9 807e2000 cmp byte ptr [rsi + 0x20], 0
+4f19fbd 7457 je 0x4f1a016
+4f1a019 4889d6 mov rsi, rdx
+4f1a01c 4889ca mov rdx, rcx
+4f1a01f e81c2b0a00 call 0x4fbcb40
+4f1a0c8 4889942428010000 mov qword ptr [rsp + 0x128], rdx
+4f1a0d0 48898c2430010000 mov qword ptr [rsp + 0x130], rcx
+4f1a809 4c89f7 mov rdi, r14
+4f1a80c 488bb42428010000 mov rsi, qword ptr [rsp + 0x128]
+4f1a814 488b942430010000 mov rdx, qword ptr [rsp + 0x130]
+4f1a81c e81f230a00 call 0x4fbcb40
+4f1a829 e82231fbff call 0x4ecd950
+4fbcb59 4989f6 mov r14, rsi
+4fbcb5c 4889bc2410010000 mov qword ptr [rsp + 0x110], rdi
+4fbcb7b 4d8daea8060000 lea r13, [r14 + 0x6a8]
+4fbcbba 4c89ac24e8000000 mov qword ptr [rsp + 0xe8], r13
+4fbcc25 4181be2801000000ca9a3b cmp dword ptr [r14 + 0x128], 0x3b9aca00
+4fbcc30 0f85b8000000 jne 0x4fbccee
+4fbcc3f 493b86c0060000 cmp rax, qword ptr [r14 + 0x6c0]
+4fbcc46 0f816e010000 jno 0x4fbcdba
+4fbcd73 493b86c0060000 cmp rax, qword ptr [r14 + 0x6c0]
+4fbcd7a 7178 jno 0x4fbcdf4
+4fbcc3d 31c0 xor eax, eax
+4fbcd52 31c0 xor eax, eax
+4fbcc56 4983bed806000000 cmp qword ptr [r14 + 0x6d8], 0
+4fbcc5e 0f84cd010000 je 0x4fbce31
+4fbcd86 4983bed806000000 cmp qword ptr [r14 + 0x6d8], 0
+4fbcd8e 0f841f010000 je 0x4fbceb3
+4fbcc64 498bb6c8060000 mov rsi, qword ptr [r14 + 0x6c8]
+4fbcd94 498bb6c8060000 mov rsi, qword ptr [r14 + 0x6c8]
+4fbcc74 498b96d0060000 mov rdx, qword ptr [r14 + 0x6d0]
+4fbcda4 498b96d0060000 mov rdx, qword ptr [r14 + 0x6d0]
+4fbcdba 498db6c0060000 lea rsi, [r14 + 0x6c0]
+4fbcdf4 498db6c0060000 lea rsi, [r14 + 0x6c0]
+4fbcc6e 0f84c8060000 je 0x4fbd33c
+4fbcd9e 0f8498050000 je 0x4fbd33c
+522c115 488bb6c8010000 mov rsi, qword ptr [rsi + 0x1c8]
+522c127 e8c4ffffff call 0x522c0f0
+522c385 498d89e4000000 lea rcx, [r9 + 0xe4]
+522c38c 488d5008 lea rdx, [rax + 8]
+522c41a 4883c114 add rcx, 0x14
+584b8f1 4c8b7618 mov r14, qword ptr [rsi + 0x18]
+584b8f5 b928000000 mov ecx, 0x28
+584b961 488b4e10 mov rcx, qword ptr [rsi + 0x10]
+4fbcea5 f0490fc186a8060000 lock xadd qword ptr [r14 + 0x6a8], rax
+4fbd05d f0480fc101 lock xadd qword ptr [rcx], rax
+4fbd189 bf32000000 mov edi, 0x32
+4fbd289 488b842410010000 mov rax, qword ptr [rsp + 0x110]
+5a34eb6 488d8c2490010000 lea rcx, [rsp + 0x190]
+5a34ebe 48894c2478 mov qword ptr [rsp + 0x78], rcx
+5a34f03 488d742440 lea rsi, [rsp + 0x40]
+5a34f0d e8ee2941ff call 0x4e47900
+5a34fb8 488b8424a0010000 mov rax, qword ptr [rsp + 0x1a0]
+5a34fc0 48b90000000000000080 movabs rcx, 0x8000000000000000
+5a34fcd 7511 jne 0x5a34fe0
+5a34fcf 488dbc24a8010000 lea rdi, [rsp + 0x1a8]
+5a34fd7 e8840481ff call 0x5245460
+5a34fe3 7418 je 0x5a34ffd
+5a34fed 48c1e003 shl rax, 3
+5a34ff1 488d3480 lea rsi, [rax + rax*4]
+5a35207 488dbc2490010000 lea rdi, [rsp + 0x190]
+5a3520f e8acff0000 call 0x5a451c0
+4fbd386 e82531f7ff call 0x4f304b0
+4fbd38b eb49 jmp 0x4fbd3d6
+4fbd3e5 f0480fc107 lock xadd qword ptr [rdi], rax
+4fbd3f7 e854364301 call 0x63f0a50
+4fbd343 via 64df830 -> 1680c10
+4fbd18e via 64e1028 -> 1562120
+4fbd21e via 64e7058 -> 4771f70
+4fbd3fc via 64e0fe8 -> 5bb2110
+5a34ff7 via 64df4a0 -> 635de30
+LSDA 5a34e18 in 5a34d11..5a34e1d -> 5a3521b action=0
+LSDA 5a34e49 in 5a34e31..5a34f12 -> 5a35204 action=0
+LSDA 5a34f0d in 5a34e31..5a34f12 -> 5a35204 action=0
+LSDA 5a34fb3 in 5a34fa5..5a34fb8 -> 5a351fd action=0
+LSDA 5a34fd7 in 5a34fcf..5a34fdc -> 5a3521b action=0
+LSDA 4fbcc80 in 4fbcc7b..4fbce08 -> 4fbd3d3 action=0
+LSDA 4fbcdb0 in 4fbcc7b..4fbce08 -> 4fbd3d3 action=0
+LSDA 4fbcdc9 in 4fbcc7b..4fbce08 -> 4fbd3d3 action=0
+LSDA 4fbce03 in 4fbcc7b..4fbce08 -> 4fbd3d3 action=0
+LSDA 4fbd343 in 4fbd33c..4fbd349 -> 4fbd3d3 action=0
+LSDA 4fbcf81 in 4fbcf3f..4fbcf86 -> 4fbd37b action=0
+LSDA 4fbd0af in 4fbd070..4fbd0b4 -> 4fbd38d action=0
+LSDA 4fbd18e in 4fbd189..4fbd194 -> 4fbd34b action=0
+LSDA 4fbd21e in 4fbd213..4fbd224 -> 4fbd366 action=0
+5a451c0 488b4710 mov rax, qword ptr [rdi + 0x10]
+5a451d0 e98b0280ff jmp 0x5245460
+4f304b0 488b4710 mov rax, qword ptr [rdi + 0x10]
+4f304c0 e99b4f3100 jmp 0x5245460
+4f31950 488b4710 mov rax, qword ptr [rdi + 0x10]
+4f31960 e9fb3a3100 jmp 0x5245460
+4f32140 488b4710 mov rax, qword ptr [rdi + 0x10]
+4f32150 e90b333100 jmp 0x5245460
+projection False ring s6b0 s6b8 cap ptr head len s6e0 s6e8
+projection False tree s6b0 s6b8 0x8000000000000000 root height len s6e0 s6e8
+projection False empty s6b0 s6b8 0x8000000000000000 0x0 undefined 0x0 s6e0 s6e8
+projection True ring s6b0 s6b8 cap ptr head len s6e0 s6e8
+projection True tree s6b0 s6b8 0x8000000000000000 root height len s6e0 s6e8
+projection True empty s6b0 s6b8 0x8000000000000000 0x0 undefined 0x0 s6e0 s6e8
+rejected 4fbcdc9 call 0x1584b8e0: clone edge
+rejected 4fbd291 movups xmmword ptr [rax + 0x20], xmm3: result layout
+snapshot 1442 bytes
+17 0f1086b0060000 movups xmm0, xmmword ptr [rsi + 0x6b0]
+26 488baec0060000 mov rbp, qword ptr [rsi + 0x6c0]
+4d 498bb6c8060000 mov rsi, qword ptr [r14 + 0x6c8]
+5d 498b96d0060000 mov rdx, qword ptr [r14 + 0x6d0]
+3f 4983bed806000000 cmp qword ptr [r14 + 0x6d8], 0
+4f6 410f1086e0060000 movups xmm0, xmmword ptr [r14 + 0x6e0]
+35 49bf0000000000000080 movabs r15, 0x8000000000000000
+7a b928000000 mov ecx, 0x28
+50d 4c897b10 mov qword ptr [rbx + 0x10], r15
+516 48894318 mov qword ptr [rbx + 0x18], rax
+51f 48894320 mov qword ptr [rbx + 0x20], rax
+528 48894328 mov qword ptr [rbx + 0x28], rax
+4fe 0f114330 movups xmmword ptr [rbx + 0x30], xmm0
+release 203 bytes
+3 488b4f10 mov rcx, qword ptr [rdi + 0x10]
+7 488b7f18 mov rdi, qword ptr [rdi + 0x18]
+e 48f7da neg rdx
+11 7019 jo 0x2c
+19 48c1e103 shl rcx, 3
+1d 488d3489 lea rsi, [rcx + rcx*4]
+
+running 2 tests
+test tests::empty_leaf_and_internal ... ok
+test tests::wrapped_ring ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished

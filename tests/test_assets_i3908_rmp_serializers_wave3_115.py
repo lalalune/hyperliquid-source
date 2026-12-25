@@ -13,6 +13,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from registered_owner import owner  # noqa: E402
+from window_coverage import unqualified  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKET_DIR = ROOT / "research" / "work-items" / "RE-004-i3908-assets-rmp-serializers-wave3"
 VERIFY_PY = PACKET_DIR / "verify.py"
@@ -153,7 +157,12 @@ class AssetsRmpSerializersWave3Tests(unittest.TestCase):
 
         if not net_new:
             self.assertGreaterEqual(base_assets["bytes"], 11781)
-            self.assertEqual(base_assets["relocation_qualified_windows"], base_assets["windows"])
+            # Assets also holds other packets' recorded near misses, and some of these
+            # functions moved to another packet or component. Each must still have one
+            # owner over the same extent and target body, and that owner is qualified.
+            node = [w for w in all_windows if w["target"] == "node115"]
+            owners = [owner(node, int(r["start"]), int(r["end"]), r["target_body_sha256"]) for r in recs]
+            self.assertEqual(unqualified(ROOT, full_reg, owners), [])
             return
 
         staged = json.loads(json.dumps(base_scoped))
@@ -174,7 +183,8 @@ class AssetsRmpSerializersWave3Tests(unittest.TestCase):
             assets_cov = cov["components"]["assets"]
             self.assertEqual(assets_cov["windows"], base_assets["windows"] + 22)
             self.assertEqual(assets_cov["bytes"], base_assets["bytes"] + 11781)
-            self.assertEqual(assets_cov["relocation_qualified_windows"], assets_cov["windows"])
+            self.assertEqual(assets_cov["relocation_qualified_windows"],
+                             base_assets["relocation_qualified_windows"] + 22)
 
 
 if __name__ == "__main__":

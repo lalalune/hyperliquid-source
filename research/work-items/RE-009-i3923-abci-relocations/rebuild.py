@@ -435,6 +435,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -570,7 +572,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             # A later reattribution or rename keeps the live component and id; target, bounds and body stay strict.
             cur["component"] = w["component"]
             cur["id"] = w["id"]
-        ev_name = cur.get("evidence", "").split("/")[-2]
+        _ev_parts = cur.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name in ELIGIBLE_ABCI_PACKETS:
             raw_abci_windows.append(cur)
 
@@ -591,7 +593,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         for k in w["relocations"]["pointer"][:-1]:
             owner = owner[k]
         lbl = w["label"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         ri = region_idx(s)
         preds: dict[int, tuple[int, str]] = {}
 

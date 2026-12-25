@@ -6,6 +6,8 @@ use std::hint::black_box;
 #[path = "../RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1/src/err.rs"]
 pub mod err;
 use err::L1Err;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 #[repr(C)]
 pub struct Token {
@@ -49,7 +51,7 @@ pub fn lookup(id: usize, m: &SpotMeta) -> Option<usize> {
     let key = m.membership.validate(key).ok()?;
     let o = m.membership.get(key)?;
     let token = usize::from_ne_bytes(o.sides.as_flattened()[side..side + 8].try_into().unwrap());
-    let t = m.tokens.get(token).unwrap();
+    let t = m.token(token);
     (t.spots.len() == 1).then(|| t.spots[0])
 }
 use indexmap::IndexMap;

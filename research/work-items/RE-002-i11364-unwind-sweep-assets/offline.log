@@ -1,0 +1,794 @@
+$ (registry at a6231c7da0) UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --rustc-open --cargo-open --jobs 2
+rustc-open: 186 standalone .rs files across open packets (jobs=2)
+  rustc progress: 186/186 (compiled=47, new_windows=9, new_equal=0)
+cargo-open: 78 unbuilt Cargo.toml crates (min_open=1, jobs=2)
+  [1/78] (8w RE-004-i3908-b7-withdraw-and-burn) research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness: fn=3246 bound=7 +win=9 +eq=8 39s 
+  [2/78] (6w RE-004-node115-priv-qty-visitors) research/work-items/RE-004-node115-priv-qty-visitors/harness: fn=4906 bound=6 +win=6 +eq=6 40s 
+  [3/78] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness: fn=15356 bound=40 +win=37 +eq=35 76s 
+  [4/78] (6w RE-004-i3908-b6-user-totals) research/work-items/RE-004-i3908-b6-user-totals/harness: fn=513 bound=6 +win=6 +eq=6 2s 
+  [5/78] (5w RE-004-i3908-b5-prices-at-precision) research/work-items/RE-004-i3908-b5-prices-at-precision/harness: fn=454 bound=3 +win=5 +eq=5 2s 
+  [6/78] (5w RE-004-node115-perp-asset-writers) research/work-items/RE-004-node115-perp-asset-writers/harness: fn=633 bound=5 +win=11 +eq=11 6s 
+  [7/78] (5w RE-004-i3908-b4-order-and-position-values) research/work-items/RE-004-i3908-b4-order-and-position-values/harness: fn=531 bound=8 +win=12 +eq=11 3s 
+  [8/78] (5w RE-002-node115-state-sequence-writers) research/work-items/RE-002-node115-state-sequence-writers/harness: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `rmp-serde`
+  [9/78] (5w RE-004-i3908-b12-event-log-amount-and-collect) research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/harness: fn=469 bound=5 +win=5 +eq=5 2s 
+  [10/78] (4w RE-004-i3908-spot-meta-and-px-diff) research/work-items/RE-004-i3908-spot-meta-and-px-diff/harness: fn=452 bound=6 +win=8 +eq=8 2s 
+  [11/78] (4w RE-004-node115-address-ntl-totals) research/work-items/RE-004-node115-address-ntl-totals/harness: fn=3214 bound=4 +win=3 +eq=3 37s 
+  [12/78] (3w RE-001-node115-foundation-aqav2-visit-seq) research/work-items/RE-001-node115-foundation-aqav2-visit-seq/harness: fn=27231 bound=22 +win=17 +eq=15 90s 
+  [13/78] (3w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness: fn=27141 bound=22 +win=12 +eq=12 93s 
+  [14/78] (3w RE-001-node115-state-rmp-readers) research/work-items/RE-001-node115-state-rmp-readers/harness: fn=27187 bound=21 +win=14 +eq=14 93s 
+  [15/78] (3w RE-004-node115-ignored-check-wrappers) research/work-items/RE-004-node115-ignored-check-wrappers: fn=402 bound=2 +win=3 +eq=3 4s 
+  [16/78] (3w RE-001-node115-usdc-scale-rmp) research/work-items/RE-001-node115-usdc-scale-rmp/probe: fn=434 bound=0 +win=0 +eq=0 3s 
+  [17/78] (3w RE-004-i3908-b15-token-credit-events) research/work-items/RE-004-i3908-b15-token-credit-events/harness: fn=427 bound=2 +win=3 +eq=0 3s 
+  [18/78] (3w RE-008-alt-token-info-decoders) research/work-items/RE-008-alt-token-info-decoders/harness: fn=27905 bound=15 +win=9 +eq=9 97s 
+  [19/78] (3w RE-004-node115-spot-quote-lookup) research/work-items/RE-004-node115-spot-quote-lookup/harness: fn=480 bound=3 +win=3 +eq=2 6s 
+  [20/78] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness: fn=865 bound=26 +win=42 +eq=42 8s 
+  [21/78] (3w RE-002-i3929-p12-aqav2-record-rmp) research/work-items/RE-002-i3929-p12-aqav2-record-rmp: fn=492 bound=4 +win=12 +eq=12 13s 
+  [22/78] (3w RE-002-i3929-p12-aqav2-record-json) research/work-items/RE-002-i3929-p12-aqav2-record-json: fn=941 bound=3 +win=5 +eq=5 8s 
+  [23/78] (3w RE-004-i3908-b3-balance-and-spend-values) research/work-items/RE-004-i3908-b3-balance-and-spend-values/harness: fn=452 bound=3 +win=3 +eq=3 3s 
+  [24/78] (3w RE-004-i3908-b8-conversions-and-errors) research/work-items/RE-004-i3908-b8-conversions-and-errors/harness: fn=462 bound=3 +win=7 +eq=3 3s 
+  [25/78] (3w RE-004-i3908-b9-price-band-and-average) research/work-items/RE-004-i3908-b9-price-band-and-average/harness: fn=449 bound=3 +win=3 +eq=3 2s 
+  [26/78] (3w RE-004-i3908-b10-cap-count-scan-and-amount) research/work-items/RE-004-i3908-b10-cap-count-scan-and-amount/harness: fn=470 bound=4 +win=4 +eq=4 2s 
+  [27/78] (3w RE-004-i3908-b11-spendable-freeze-and-collect) research/work-items/RE-004-i3908-b11-spendable-freeze-and-collect/harness: fn=506 bound=5 +win=5 +eq=5 3s 
+  [28/78] (2w RE-009-i3923-assets-indexmap-entry-or-default-115) research/work-items/RE-009-i3923-assets-indexmap-entry-or-default-115/probe: fn=605 bound=2 +win=4 +eq=4 4s 
+  [29/78] (2w RE-004-i3908-a-perp-amounts) research/work-items/RE-004-i3908-a-perp-amounts/harness: fn=3549 bound=2 +win=2 +eq=1 54s 
+  [30/78] (2w RE-004-i3908-b-activation) research/work-items/RE-004-i3908-b-activation: fn=421 bound=2 +win=3 +eq=3 3s 
+  [31/78] (2w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness: fn=475 bound=11 +win=10 +eq=9 5s 
+  [32/78] (2w RE-004-i3908-p02n-history-window) research/work-items/RE-004-i3908-p02n-history-window/harness: fn=471 bound=2 +win=2 +eq=2 5s 
+  [33/78] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness: fn=429 bound=1 +win=2 +eq=0 3s 
+  [34/78] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness: fn=629 bound=0 +win=0 +eq=0 8s 
+  [35/78] (2w RE-004-node115-wei-two-leg-settle) research/work-items/RE-004-node115-wei-two-leg-settle/harness: fn=427 bound=1 +win=2 +eq=2 3s 
+  [36/78] (2w RE-004-node115-qty-aggregate-ratio) research/work-items/RE-004-node115-qty-aggregate-ratio/harness: fn=423 bound=1 +win=2 +eq=2 3s 
+  [37/78] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness: fn=541 bound=0 +win=0 +eq=0 4s 
+  [38/78] (2w RE-004-node115-perp-twap-trigger) research/work-items/RE-004-node115-perp-twap-trigger/harness: fn=427 bound=1 +win=2 +eq=2 4s 
+  [39/78] (2w RE-010-node115-exchange-state-serializers) research/work-items/RE-010-node115-exchange-state-serializers/harness: fn=711 bound=10 +win=12 +eq=12 7s 
+  [40/78] (2w RE-010-node115-wei-pair-closure-sum) research/work-items/RE-010-node115-wei-pair-closure-sum: fn=3150 bound=1 +win=2 +eq=2 44s 
+  [41/78] (2w RE-004-i3908-b17-balance-row-and-token-extras) research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/harness: fn=438 bound=2 +win=2 +eq=1 3s 
+  [42/78] (2w RE-004-i3908-b18-leg-market-and-totals) research/work-items/RE-004-i3908-b18-leg-market-and-totals/harness: fn=496 bound=3 +win=2 +eq=2 4s 
+  [43/78] (2w RE-004-i3908-b19-wire-asset-and-scaled-product) research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness: fn=439 bound=2 +win=2 +eq=2 3s 
+  [44/78] (2w RE-004-node115-perp-asset-rmp) research/work-items/RE-004-node115-perp-asset-rmp/harness: fn=469 bound=2 +win=2 +eq=2 3s 
+  [45/78] (2w RE-004-node115-token-info-rmp-decoders) research/work-items/RE-004-node115-token-info-rmp-decoders/harness: fn=22486 bound=16 +win=0 +eq=0 105s 
+  [46/78] (2w RE-004-i3908-b2-asset-lookups) research/work-items/RE-004-i3908-b2-asset-lookups/harness: fn=445 bound=2 +win=2 +eq=2 3s 
+  [47/78] (2w RE-004-i3908-b13-asset-display-names) research/work-items/RE-004-i3908-b13-asset-display-names/harness: fn=466 bound=2 +win=2 +eq=2 3s 
+  [48/78] (2w RE-004-i3908-b14-token-users-and-pairs) research/work-items/RE-004-i3908-b14-token-users-and-pairs/harness: fn=442 bound=2 +win=2 +eq=2 3s 
+  [49/78] (1w RE-010-node115-address-row-entry) research/work-items/RE-010-node115-address-row-entry/probe: fn=474 bound=2 +win=2 +eq=2 3s 
+  [50/78] (1w RE-004-i3908-b-ticks) research/work-items/RE-004-i3908-b-ticks: fn=439 bound=3 +win=0 +eq=2 4s 
+  [51/78] (1w RE-004-i3908-p02i-perp-scale) research/work-items/RE-004-i3908-p02i-perp-scale/harness: fn=423 bound=1 +win=2 +eq=2 2s 
+  [52/78] (1w RE-004-i3908-p02b-event-writers) research/work-items/RE-004-i3908-p02b-event-writers/harness: fn=462 bound=3 +win=3 +eq=2 3s 
+  [53/78] (1w RE-004-i3908-p02k-balance-event) research/work-items/RE-004-i3908-p02k-balance-event/harness: fn=512 bound=4 +win=1 +eq=1 3s 
+  [54/78] (1w RE-012-i3921-spot-event-record-2f145c0) research/work-items/RE-012-i3921-spot-event-record-2f145c0/harness: fn=422 bound=0 +win=0 +eq=0 3s 
+  [55/78] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe: fn=473 bound=2 +win=3 +eq=2 3s 
+  [56/78] (1w RE-004-i3908-assets-json-struct-readers-wave2b) research/work-items/RE-004-i3908-assets-json-struct-readers-wave2b: fn=755 bound=1 +win=0 +eq=0 3s 
+  [57/78] (1w RE-004-i3908-assets-json-struct-readers-wave2c) research/work-items/RE-004-i3908-assets-json-struct-readers-wave2c: fn=841 bound=1 +win=0 +eq=0 4s 
+  [58/78] (1w RE-004-node115-pair-indices) research/work-items/RE-004-node115-pair-indices/harness: fn=429 bound=1 +win=1 +eq=0 3s 
+  [59/78] (1w RE-007-i3920-qtys-result-option-wrapper) research/work-items/RE-007-i3920-qtys-result-option-wrapper/probe: fn=503 bound=1 +win=1 +eq=1 3s 
+  [60/78] (1w RE-001-node115-state-json-readers) research/work-items/RE-001-node115-state-json-readers/harness: fn=9307 bound=17 +win=3 +eq=3 57s 
+  [61/78] (1w RE-004-node115-perp-meta-rmp-decoders) research/work-items/RE-004-node115-perp-meta-rmp-decoders/harness: fn=22489 bound=20 +win=0 +eq=0 87s 
+  [62/78] (1w RE-008-node115-decimal-from-f64) research/work-items/RE-008-node115-decimal-from-f64/harness: fn=467 bound=1 +win=1 +eq=1 4s 
+  [63/78] (1w RE-004-node115-book-mid-fold) research/work-items/RE-004-node115-book-mid-fold/harness: fn=438 bound=1 +win=1 +eq=1 3s 
+  [64/78] (1w RE-023-i3924-spot-meta-price-override) research/work-items/RE-023-i3924-spot-meta-price-override/crate: fn=454 bound=1 +win=1 +eq=0 3s 
+  [65/78] (1w RE-017-node115-nonempty-row-values) research/work-items/RE-017-node115-nonempty-row-values/harness: fn=446 bound=2 +win=2 +eq=2 3s 
+  [66/78] (1w RE-004-i3908-spot-meta-px-check) research/work-items/RE-004-i3908-spot-meta-px-check: fn=697 bound=5 +win=1 +eq=1 3s 
+  [67/78] (1w RE-004-node115-signed-side-collect) research/work-items/RE-004-node115-signed-side-collect/harness: fn=428 bound=1 +win=1 +eq=1 3s 
+  [68/78] (1w RE-001-node115-unit-sweep) research/work-items/RE-001-node115-unit-sweep/h2-harness: fn=7515 bound=5 +win=7 +eq=4 60s 
+  [69/78] (1w RE-001-node115-unit-sweep) research/work-items/RE-001-node115-unit-sweep/web-harness: fn=4275 bound=7 +win=4 +eq=2 45s 
+  [70/78] (1w RE-009-node115-debug-forwarders) research/work-items/RE-009-node115-debug-forwarders: fn=433 bound=1 +win=1 +eq=1 3s 
+  [71/78] (1w RE-009-node115-asset-name-lookup) research/work-items/RE-009-node115-asset-name-lookup: fn=438 bound=1 +win=1 +eq=1 3s 
+  [72/78] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness: fn=476 bound=3 +win=3 +eq=0 4s 
+  [73/78] (1w RE-010-node115-tick-size-identity) research/work-items/RE-010-node115-tick-size-identity/probe: fn=531 bound=2 +win=2 +eq=1 4s 
+  [74/78] (1w RE-010-node115-token-freeze-identity) research/work-items/RE-010-node115-token-freeze-identity/harness: fn=436 bound=1 +win=0 +eq=0 3s 
+  [75/78] (1w RE-004-node115-token-index-collect) research/work-items/RE-004-node115-token-index-collect/harness: fn=427 bound=1 +win=1 +eq=0 3s 
+  [76/78] (1w RE-004-node115-token-pair-filter-collect) research/work-items/RE-004-node115-token-pair-filter-collect/harness: fn=427 bound=1 +win=1 +eq=0 3s 
+  [77/78] (1w RE-004-node115-token-enumerate-collect) research/work-items/RE-004-node115-token-enumerate-collect/harness: fn=430 bound=1 +win=1 +eq=0 3s 
+  [78/78] (1w RE-004-node115-perp-notional-cap) research/work-items/RE-004-node115-perp-notional-cap/harness: fn=425 bound=1 +win=0 +eq=1 3s 
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 76,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 76,
+  "lsda_bytes": 38,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 136,
+  "fde_bytes": 9508,
+  "lsda_bytes": 3045,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 17,
+  "fde_bytes": 1288,
+  "lsda_bytes": 365,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+156 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 76,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 76,
+  "lsda_bytes": 38,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 136,
+  "fde_bytes": 9508,
+  "lsda_bytes": 3045,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 17,
+  "fde_bytes": 1288,
+  "lsda_bytes": 365,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+$ (registry at 89aece05f3) UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --rustc-thinlto-open
+thinlto-open: 152 standalone .rs files
+  research/work-items/RE-001-node115-market-quantity-debug/qty.rs [thinlto cgu16]: bound 13, new 22, new equal 22
+  research/work-items/RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs [thinlto cgu16]: bound 8, new 6, new equal 6
+  research/work-items/RE-001-node115-trailing-retracement-debug/i17price.rs [thinlto cgu16]: bound 17, new 12, new equal 12
+  research/work-items/RE-004-i3908-perp-quantity-fmt/probe.rs [thinlto cgu16]: bound 8, new 3, new equal 3
+  research/work-items/RE-002-node115-core-debug-partials/probe/main.rs [thinlto cgu16]: bound 9, new 1, new equal 1
+  research/work-items/RE-004-node115-spot-iterator-compiled/probe.rs [thinlto cgu16]: bound 6, new 1, new equal 1
+$ UNWIND_SWEEP_WORK=$TMPDIR/uws python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 76,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 76,
+  "lsda_bytes": 38,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 164,
+  "fde_bytes": 11112,
+  "lsda_bytes": 3045,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 17,
+  "fde_bytes": 1288,
+  "lsda_bytes": 365,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+184 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.call-site-ranges": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 76,
+  "under_8_literal_bytes": 0
+ },
+ "open.cfa-and-table": {
+  "windows": 1,
+  "fde_bytes": 76,
+  "lsda_bytes": 38,
+  "under_8_literal_bytes": 0
+ },
+ "open.equal": {
+  "windows": 164,
+  "fde_bytes": 11112,
+  "lsda_bytes": 3045,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 17,
+  "fde_bytes": 1288,
+  "lsda_bytes": 365,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 rerun (assets-lead): ledger = previous ledger with the b15 and asset-name-parse harnesses removed, so they rebuild after their stub fixes
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --cargo-open --jobs 2
+cargo-open: 60 unbuilt Cargo.toml crates (min_open=1, jobs=2)
+  [1/60] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness/b: fn=15386 bound=51 +win=0 +eq=0 91s 
+  [2/60] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness/l: fn=0 bound=0 +win=0 +eq=0 47s 
+  [3/60] (6w RE-010-i3919-exchange-state-readers) research/work-items/RE-010-i3919-exchange-state-readers/harness/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [4/60] (5w RE-002-node115-state-sequence-writers) research/work-items/RE-002-node115-state-sequence-writers/harness/fu: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `rmp-serde`
+  [5/60] (5w RE-002-node115-state-sequence-writers) research/work-items/RE-002-node115-state-sequence-writers/harness/l: fn=0 bound=0 +win=0 +eq=0 0s error: failed to load source for dependency `rmp-serde`
+  [6/60] (3w RE-004-i3908-b15-token-credit-events) research/work-items/RE-004-i3908-b15-token-credit-events/harness: fn=3139 bound=8 +win=0 +eq=3 35s 
+  [7/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/b: fn=1019 bound=50 +win=13 +eq=13 8s 
+  [8/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/base: fn=0 bound=0 +win=0 +eq=0 0s 
+  [9/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/e: fn=0 bound=0 +win=0 +eq=0 0s 
+  [10/60] (3w RE-010-i3917-block-event-drain) research/work-items/RE-010-i3917-block-event-drain/harness/l: fn=0 bound=0 +win=0 +eq=0 1s 
+  [11/60] (3w RE-002-i3929-p12-aqav2-record-json) research/work-items/RE-002-i3929-p12-aqav2-record-json/prims: fn=0 bound=0 +win=0 +eq=0 2s 
+  [12/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/bin: fn=434 bound=7 +win=0 +eq=0 3s 
+  [13/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/book: fn=0 bound=0 +win=0 +eq=0 0s 
+  [14/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/ext: fn=0 bound=0 +win=0 +eq=0 0s 
+  [15/60] (2w RE-006-node115-side-size-walks) research/work-items/RE-006-node115-side-size-walks/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [16/60] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness/b: fn=637 bound=10 +win=0 +eq=0 8s 
+  [17/60] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [18/60] (2w RE-004-node115-spot-json-readers) research/work-items/RE-004-node115-spot-json-readers/harness/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [19/60] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness/bole: fn=0 bound=0 +win=0 +eq=0 0s 
+  [20/60] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [21/60] (2w RE-004-bole-summary-115) research/work-items/RE-004-bole-summary-115/harness/top: fn=548 bound=6 +win=0 +eq=0 3s 
+  [22/60] (2w RE-004-node115-asset-name-parse) research/work-items/RE-004-node115-asset-name-parse/harness: fn=483 bound=10 +win=2 +eq=0 2s 
+  [23/60] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness: fn=3217 bound=7 +win=0 +eq=0 42s 
+  [24/60] (2w RE-004-node115-perp-running-twap-record) research/work-items/RE-004-node115-perp-running-twap-record/harness: fn=3137 bound=7 +win=2 +eq=0 53s 
+  [25/60] (1w RE-004-i3908-a-perp-amounts) research/work-items/RE-004-i3908-a-perp-amounts/harness/bin: fn=3562 bound=8 +win=0 +eq=0 58s 
+  [26/60] (1w RE-004-i3908-a-perp-amounts) research/work-items/RE-004-i3908-a-perp-amounts/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [27/60] (1w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness/b: fn=27184 bound=35 +win=0 +eq=0 101s 
+  [28/60] (1w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness/l: fn=0 bound=0 +win=0 +eq=0 0s 
+  [29/60] (1w RE-001-node115-bytes-visit-seq-perpmeta) research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness/u: fn=0 bound=0 +win=0 +eq=0 0s 
+  [30/60] (1w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness/bin: fn=479 bound=17 +win=0 +eq=0 4s 
+  [31/60] (1w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [32/60] (1w RE-004-i3908-p02a-small-readers) research/work-items/RE-004-i3908-p02a-small-readers/harness/one: fn=0 bound=0 +win=0 +eq=0 0s 
+  [33/60] (1w RE-004-i3908-p02i-perp-scale) research/work-items/RE-004-i3908-p02i-perp-scale/harness/bin: fn=427 bound=7 +win=0 +eq=0 2s 
+  [34/60] (1w RE-004-i3908-p02i-perp-scale) research/work-items/RE-004-i3908-p02i-perp-scale/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [35/60] (1w RE-004-i3908-p02k-balance-event) research/work-items/RE-004-i3908-p02k-balance-event/harness/bin: fn=518 bound=11 +win=0 +eq=0 3s 
+  [36/60] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe/app: fn=478 bound=9 +win=0 +eq=0 3s 
+  [37/60] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe/jem: fn=0 bound=0 +win=0 +eq=0 0s 
+  [38/60] (1w RE-010-node115-spot-meta-diff-apply) research/work-items/RE-010-node115-spot-meta-diff-apply/probe/l1map: fn=0 bound=0 +win=0 +eq=0 0s 
+  [39/60] (1w RE-004-i3908-b17-balance-row-and-token-extras) research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/harness/bin: fn=442 bound=8 +win=0 +eq=0 3s 
+  [40/60] (1w RE-004-i3908-b17-balance-row-and-token-extras) research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [41/60] (1w RE-004-node115-pair-indices) research/work-items/RE-004-node115-pair-indices/harness/bin: fn=433 bound=7 +win=0 +eq=0 3s 
+  [42/60] (1w RE-004-node115-pair-indices) research/work-items/RE-004-node115-pair-indices/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [43/60] (1w RE-004-i3908-b4-order-and-position-values) research/work-items/RE-004-i3908-b4-order-and-position-values/harness/bin: fn=536 bound=14 +win=0 +eq=0 3s 
+  [44/60] (1w RE-004-i3908-b4-order-and-position-values) research/work-items/RE-004-i3908-b4-order-and-position-values/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [45/60] (1w RE-004-node115-spot-quote-lookup) research/work-items/RE-004-node115-spot-quote-lookup/harness/bin: fn=485 bound=10 +win=0 +eq=0 6s 
+  [46/60] (1w RE-004-node115-spot-quote-lookup) research/work-items/RE-004-node115-spot-quote-lookup/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [47/60] (1w RE-023-i3924-spot-meta-price-override) research/work-items/RE-023-i3924-spot-meta-price-override/crate/mt: fn=0 bound=0 +win=0 +eq=0 0s 
+  [48/60] (1w RE-004-node115-perp-px-check-wire-id) research/work-items/RE-004-node115-perp-px-check-wire-id/harness: fn=443 bound=7 +win=1 +eq=1 3s 
+  [49/60] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness/bin: fn=482 bound=11 +win=0 +eq=0 4s 
+  [50/60] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [51/60] (1w RE-004-node115-wire-qty-decimal-string) research/work-items/RE-004-node115-wire-qty-decimal-string/harness/rust_decimal-shim: fn=203 bound=11 +win=1 +eq=0 1s 
+  [52/60] (1w RE-004-i3908-b7-withdraw-and-burn) research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness/bin: fn=548 bound=14 +win=0 +eq=0 3s 
+  [53/60] (1w RE-004-i3908-b7-withdraw-and-burn) research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [54/60] (1w RE-010-node115-tick-size-identity) research/work-items/RE-010-node115-tick-size-identity/probe/jem: fn=0 bound=0 +win=0 +eq=0 0s 
+  [55/60] (1w RE-004-node115-token-index-collect) research/work-items/RE-004-node115-token-index-collect/harness/bin: fn=431 bound=7 +win=0 +eq=0 3s 
+  [56/60] (1w RE-004-node115-token-index-collect) research/work-items/RE-004-node115-token-index-collect/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [57/60] (1w RE-004-node115-token-pair-filter-collect) research/work-items/RE-004-node115-token-pair-filter-collect/harness/bin: fn=431 bound=7 +win=0 +eq=0 3s 
+  [58/60] (1w RE-004-node115-token-pair-filter-collect) research/work-items/RE-004-node115-token-pair-filter-collect/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+  [59/60] (1w RE-004-node115-token-enumerate-collect) research/work-items/RE-004-node115-token-enumerate-collect/harness/bin: fn=434 bound=7 +win=0 +eq=0 3s 
+  [60/60] (1w RE-004-node115-token-enumerate-collect) research/work-items/RE-004-node115-token-enumerate-collect/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s 
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --rustc-open --jobs 2; ... --rustc-thinlto-open
+rustc-open: 0 standalone .rs files across open packets (jobs=2)
+thinlto-open: 0 standalone .rs files
+(asset-name-parse harness removed from the ledger again after its stub fix)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --cargo-open --jobs 2
+(only the last 3 lines of this run were kept; the asset-name-parse rows of the report below come from it)
+  [2/4] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness/base: fn=0 bound=0 +win=0 +eq=0 0s
+  [3/4] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness/l1: fn=0 bound=0 +win=0 +eq=0 0s
+  [4/4] (2w RE-004-spot-quote-scales) research/work-items/RE-004-spot-quote-scales/harness/node: fn=511 bound=7 +win=0 +eq=0 3s
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 175,
+  "fde_bytes": 12024,
+  "lsda_bytes": 3654,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 19,
+  "fde_bytes": 1456,
+  "lsda_bytes": 429,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+194 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 175,
+  "fde_bytes": 12024,
+  "lsda_bytes": 3654,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 19,
+  "fde_bytes": 1456,
+  "lsda_bytes": 429,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 --ingest-objects (assets-lead): objects from the RE-001-node115-l1-quantity-json replay script
+$W = copy of the ledger after the previous section
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py size work/q115al-size
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py signed work/q115al-signed
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ python3 research/work-items/RE-001-node115-l1-quantity-json/build.py ntl work/q115al-ntl
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:size work/q115al-size
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:signed work/q115al-signed
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl work/q115al-ntl
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:size: 206 objects, fn=3758 bound=26 +win=5 +eq=5
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:signed: 206 objects, fn=3772 bound=30 +win=7 +eq=3
+ingest: research/work-items/RE-001-node115-l1-quantity-json/build.py:ntl: 206 objects, fn=3758 bound=26 +win=0 +eq=0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 183,
+  "fde_bytes": 12536,
+  "lsda_bytes": 4334,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+206 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 183,
+  "fde_bytes": 12536,
+  "lsda_bytes": 4334,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 --ingest-objects, second use (assets-lead). $W = copy of the ledger after the previous section
+$ python3 research/work-items/RE-001-node115-token-info-writers-dual/check.py --check work/tok64al    (exit 0; its output equals the packet offline.log after the cargo lines)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-001-node115-token-info-writers-dual/check.py work/tok64al
+ingest: research/work-items/RE-001-node115-token-info-writers-dual/check.py: 291 objects, fn=3251 bound=13 +win=8 +eq=8
+$ bash research/work-items/RE-004-pair-checks-115/replay.sh    (exit 0, objects in work/pair-check.J3w8qca6)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-004-pair-checks-115/replay.sh work/pair-check.J3w8qca6
+ingest: research/work-items/RE-004-pair-checks-115/replay.sh: 80 objects, fn=1616 bound=28 +win=3 +eq=3
+$ bash research/work-items/RE-010-i3919-exchange-state-readers/build.sh work/states/a
+    Finished `release` profile [optimized] target(s) in 1m 33s
+(the first ingest attempt raised ValueError on non-ELF .o files; --ingest-objects now skips files that are not x86-64 relocatable objects)
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:lo10 work/states/a-lo10/x86_64-unknown-linux-gnu/release/deps
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:hi16 work/states/a-hi16/x86_64-unknown-linux-gnu/release/deps
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rh3p work/states/a-rh3p/x86_64-unknown-linux-gnu/release/deps
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rj6p work/states/a-rj6p/x86_64-unknown-linux-gnu/release/deps
+ingest: skipped 98 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:lo10: 123 objects, fn=25642 bound=139 +win=107 +eq=103
+ingest: skipped 125 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:hi16: 150 objects, fn=26198 bound=127 +win=52 +eq=52
+ingest: skipped 44 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rh3p: 66 objects, fn=20672 bound=114 +win=109 +eq=109
+ingest: skipped 70 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-010-i3919-exchange-state-readers/build.sh:rj6p: 95 objects, fn=24930 bound=91 +win=27 +eq=27
+(+win and +eq count every #115 window the objects bind, any component; the report below keeps assets windows only)
+$ CARGO_TARGET_DIR=work/scm RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-spot-claim-and-moves/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 30.44s
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-004-node115-spot-claim-and-moves/census.py work/scm/x86_64-unknown-linux-gnu/release/deps
+ingest: skipped 11 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-004-node115-spot-claim-and-moves/census.py: 31 objects, fn=544 bound=11 +win=4 +eq=4
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 203,
+  "fde_bytes": 14184,
+  "lsda_bytes": 8256,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+226 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 203,
+  "fde_bytes": 14184,
+  "lsda_bytes": 8256,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 23,
+  "fde_bytes": 1712,
+  "lsda_bytes": 769,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 replay.sh batch (assets-lead). $W = copy of the ledger after the previous section
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --open | tail -n +2 > research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24.txt
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/ingest_replays.py replay.sh research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24.txt
+(this run used the scratch predecessor of ingest_replays.py: same steps and output lines, only the printed TMPDIR paths differ)
+== RE-004-account-credits-115 replay.sh exit 1 33s new ['work/credits.98BijNIy', 'work/rayon28t'] objects 187
+ingest: research/work-items/RE-004-account-credits-115/replay.sh: 187 objects, fn=2698 bound=3 +win=3 +eq=3
+== RE-004-node115-pdi-collectors replay.sh exit 101 0s new ['work/pdi-prices.AsH2Mi5L'] objects 0
+== RE-004-node115-spot-user-check replay.sh exit 0 12s new ['work/spot-user-check.2gLXqp2U'] objects 84
+ingest: research/work-items/RE-004-node115-spot-user-check/replay.sh: 84 objects, fn=1230 bound=22 +win=3 +eq=3
+== RE-004-node115-perp-amount-linked replay.sh exit 0 8s new ['work/perp-amount.7BKT16Sm'] objects 60
+ingest: research/work-items/RE-004-node115-perp-amount-linked/replay.sh: 60 objects, fn=1197 bound=20 +win=2 +eq=0
+== RE-004-node115-spot-amount-linked replay.sh exit 1 36s new ['work/spot-amount.lgFwL4is'] objects 288
+ingest: research/work-items/RE-004-node115-spot-amount-linked/replay.sh: 288 objects, fn=3993 bound=29 +win=4 +eq=4
+== RE-004-deploy-pair-115 replay.sh exit 0 9s new ['work/deploy-pair.bAnJvuBM', 'work/spot14'] objects 84
+ingest: research/work-items/RE-004-deploy-pair-115/replay.sh: 84 objects, fn=904 bound=16 +win=3 +eq=0
+== RE-004-bole-summary-115 replay.sh exit 0 7s new [] objects 0
+== RE-004-register-asset-content-115 replay.sh exit 1 28s new ['work/asset-content.FYRdejBp', 'work/asset-content-deps'] objects 273
+ingest: research/work-items/RE-004-register-asset-content-115/replay.sh: 248 objects, fn=3481 bound=11 +win=4 +eq=2
+ingest: skipped 25 files that are not x86-64 relocatable objects
+== RE-004-node115-spot-minimum replay.sh exit 0 33s new ['work/minimum.RQum8dpC'] objects 258
+ingest: research/work-items/RE-004-node115-spot-minimum/replay.sh: 258 objects, fn=3858 bound=21 +win=2 +eq=2
+== RE-004-token-amount-115 replay.sh exit 0 3s new ['work/token-amount.DlektFy2'] objects 2
+ingest: research/work-items/RE-004-token-amount-115/replay.sh: 2 objects, fn=14 bound=2 +win=2 +eq=2
+== RE-004-spot-product-115 replay.sh exit 0 5s new ['work/product.f59hU0it'] objects 52
+ingest: research/work-items/RE-004-spot-product-115/replay.sh: 52 objects, fn=848 bound=16 +win=2 +eq=2
+== RE-004-token-deduction-115 replay.sh exit 1 5s new ['work/scale.Fmfmg2Jl'] objects 14
+ingest: research/work-items/RE-004-token-deduction-115/replay.sh: 14 objects, fn=53 bound=6 +win=4 +eq=3
+== RE-004-token-flag-115 replay.sh exit 0 2s new ['work/token-flag.hGBV9t9s'] objects 12
+ingest: research/work-items/RE-004-token-flag-115/replay.sh: 12 objects, fn=10 bound=2 +win=1 +eq=0
+== RE-004-token-address-115 replay.sh exit 1 1s new ['work/addr-map.ya6lPdMV'] objects 16
+ingest: research/work-items/RE-004-token-address-115/replay.sh: 16 objects, fn=37 bound=4 +win=6 +eq=6
+== RE-004-token-collect-115 replay.sh exit 1 3s new ['work/token-collect.o8nybJd0'] objects 38
+ingest: research/work-items/RE-004-token-collect-115/replay.sh: 38 objects, fn=454 bound=9 +win=1 +eq=1
+== RE-004-token-annotation-115 replay.sh exit 1 3s new ['work/annotation.elks9id0'] objects 180
+ingest: research/work-items/RE-004-token-annotation-115/replay.sh: 180 objects, fn=440 bound=7 +win=1 +eq=0
+== RE-004-spot-price-115 replay.sh exit 1 5s new ['work/spot-price.Q9cqtqqj'] objects 49
+ingest: research/work-items/RE-004-spot-price-115/replay.sh: 49 objects, fn=451 bound=9 +win=1 +eq=1
+== RE-004-spot-scale-115 replay.sh exit 0 4s new ['work/scale.SV3VDhDr'] objects 6
+ingest: research/work-items/RE-004-spot-scale-115/replay.sh: 6 objects, fn=12 bound=6 +win=1 +eq=0
+== RE-004-size-crossing-115 replay.sh exit 0 4s new ['work/crossing.GnxFpRZQ'] objects 8
+ingest: research/work-items/RE-004-size-crossing-115/replay.sh: 8 objects, fn=22 bound=2 +win=1 +eq=1
+== RE-004-quote-install-115 replay.sh exit 1 0s new ['work/quote-install.l1UmEF8v'] objects 0
+== RE-004-genesis-existing-115 replay.sh exit 1 1s new ['work/genesis.S5NMVGdv'] objects 16
+ingest: research/work-items/RE-004-genesis-existing-115/replay.sh: 16 objects, fn=118 bound=3 +win=1 +eq=1
+== RE-004-event-route-115 replay.sh exit 1 6s new ['work/route.dUtPFEQs'] objects 219
+ingest: research/work-items/RE-004-event-route-115/replay.sh: 219 objects, fn=927 bound=19 +win=2 +eq=1
+== RE-004-aggregate-update-115 replay.sh exit 1 1s new ['work/aggregate.HRO3q2aj'] objects 2
+ingest: research/work-items/RE-004-aggregate-update-115/replay.sh: 2 objects, fn=12 bound=1 +win=1 +eq=1
+== RE-004-keyed-retention-115 replay.sh exit 1 38s new ['work/retention.U1r05OlO', 'work/rayon28t'] objects 281
+ingest: research/work-items/RE-004-keyed-retention-115/replay.sh: 281 objects, fn=4178 bound=24 +win=6 +eq=6
+== RE-004-interest-limit-115 replay.sh exit 0 38s new ['work/interest.ZkMD8jJ8', 'work/rayon28t'] objects 264
+ingest: research/work-items/RE-004-interest-limit-115/replay.sh: 264 objects, fn=3582 bound=18 +win=1 +eq=0
+== RE-004-node115-spot-pair-books replay.sh exit 0 36s new ['work/pair-books.aQDSG3W5'] objects 267
+ingest: research/work-items/RE-004-node115-spot-pair-books/replay.sh: 267 objects, fn=3966 bound=20 +win=1 +eq=1
+== RE-004-position-ratio-115 replay.sh exit 1 31s new ['work/rayon28t', 'work/ratio.DihE8T4j'] objects 243
+ingest: research/work-items/RE-004-position-ratio-115/replay.sh: 243 objects, fn=3110 bound=9 +win=1 +eq=1
+== RE-004-node115-spot-order-batch replay.sh exit 1 24s new ['work/order-batch.SmbijZvP'] objects 186
+ingest: research/work-items/RE-004-node115-spot-order-batch/replay.sh: 186 objects, fn=2676 bound=0 +win=0 +eq=0
+== RE-004-route-amounts-115 replay.sh exit 0 9s new ['work/routes.uO49tAUN'] objects 54
+ingest: research/work-items/RE-004-route-amounts-115/replay.sh: 54 objects, fn=838 bound=14 +win=1 +eq=1
+== RE-004-account-selector-115 replay.sh exit 0 35s new ['work/selector.BpT4mVlO', 'work/rayon28t'] objects 232
+ingest: research/work-items/RE-004-account-selector-115/replay.sh: 232 objects, fn=3454 bound=16 +win=2 +eq=1
+== RE-004-node115-pdi-rows replay.sh exit 101 0s new ['work/row-clone.1Pemqs8n'] objects 0
+== RE-004-paired-response-115 replay.sh exit 0 3s new ['work/paired-response.15LZzD71'] objects 16
+ingest: research/work-items/RE-004-paired-response-115/replay.sh: 16 objects, fn=80 bound=2 +win=1 +eq=1
+== RE-004-node115-spot-lot-remainder replay.sh exit 0 35s new ['work/lot-remainder.rfwLFgev'] objects 306
+ingest: research/work-items/RE-004-node115-spot-lot-remainder/replay.sh: 306 objects, fn=3999 bound=29 +win=1 +eq=1
+== RE-004-per-user-events-115 replay.sh exit 1 27s new ['work/per-user-events.N3YxC2AZ', 'work/asset-content-deps'] objects 265
+ingest: research/work-items/RE-004-per-user-events-115/replay.sh: 240 objects, fn=3246 bound=11 +win=1 +eq=1
+ingest: skipped 25 files that are not x86-64 relocatable objects
+== RE-004-capped-spot-order-115 replay.sh exit 0 6s new ['work/capped-order.GRo9Zn3b'] objects 8
+ingest: research/work-items/RE-004-capped-spot-order-115/replay.sh: 8 objects, fn=16 bound=6 +win=1 +eq=1
+== RE-004-outcome-token-guard-115 replay.sh exit 0 2s new ['work/outcome-token.uvwyTgQt'] objects 32
+ingest: research/work-items/RE-004-outcome-token-guard-115/replay.sh: 32 objects, fn=112 bound=8 +win=2 +eq=1
+== RE-004-node115-user-quantity-insert replay.sh exit 1 17s new ['work/credit.9tXv8xEG'] objects 168
+ingest: research/work-items/RE-004-node115-user-quantity-insert/replay.sh: 168 objects, fn=4284 bound=32 +win=8 +eq=8
+== RE-004-first-spot-115 replay.sh exit 0 2s new ['work/first-spot.rbYhVWr1'] objects 36
+ingest: research/work-items/RE-004-first-spot-115/replay.sh: 36 objects, fn=52 bound=2 +win=1 +eq=0
+== RE-004-pair-available-115 replay.sh exit 0 1s new ['work/pair-available.NPC2HXSL'] objects 26
+ingest: research/work-items/RE-004-pair-available-115/replay.sh: 26 objects, fn=48 bound=6 +win=1 +eq=1
+== RE-004-pair-totals-115 replay.sh exit 0 8s new ['work/pair-totals.gsovFuCr'] objects 12
+ingest: research/work-items/RE-004-pair-totals-115/replay.sh: 12 objects, fn=36 bound=6 +win=1 +eq=1
+== RE-004-node115-bole-pair-values replay.sh exit 0 10s new ['work/bole-pair-values.iPg3wxZY'] objects 86
+ingest: research/work-items/RE-004-node115-bole-pair-values/replay.sh: 86 objects, fn=1599 bound=26 +win=1 +eq=0
+== RE-004-bole-halves-115 replay.sh exit 0 2s new ['work/bole-halves.ZldxDmOA'] objects 28
+ingest: research/work-items/RE-004-bole-halves-115/replay.sh: 28 objects, fn=20 bound=2 +win=1 +eq=0
+== RE-004-spot-fee-request-115 replay.sh exit 0 2s new ['work/spot-fee.mxb2KjZc'] objects 24
+ingest: research/work-items/RE-004-spot-fee-request-115/replay.sh: 24 objects, fn=82 bound=4 +win=1 +eq=0
+== RE-004-gas-restart-115 replay.sh exit 0 1s new ['work/gas-restart.ChGsiRNz'] objects 4
+ingest: research/work-items/RE-004-gas-restart-115/replay.sh: 4 objects, fn=8 bound=4 +win=1 +eq=0
+== RE-004-perp-price-record-115 replay.sh exit 0 1s new ['work/perp-price.oWZDsV6w'] objects 16
+ingest: research/work-items/RE-004-perp-price-record-115/replay.sh: 16 objects, fn=32 bound=6 +win=1 +eq=1
+== RE-004-spot-recipient-115 replay.sh exit 0 4s new ['work/spot-recipient.GtiavR09'] objects 36
+ingest: research/work-items/RE-004-spot-recipient-115/replay.sh: 36 objects, fn=82 bound=6 +win=1 +eq=0
+== RE-004-spot-route-115 replay.sh exit 0 2s new ['work/paired-route.5zf0ueQl'] objects 12
+ingest: research/work-items/RE-004-spot-route-115/replay.sh: 12 objects, fn=126 bound=8 +win=1 +eq=1
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 241,
+  "fde_bytes": 17104,
+  "lsda_bytes": 8572,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 41,
+  "fde_bytes": 3076,
+  "lsda_bytes": 1063,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+282 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 241,
+  "fde_bytes": 17104,
+  "lsda_bytes": 8572,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 41,
+  "fde_bytes": 3076,
+  "lsda_bytes": 1063,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 check.sh batch (assets-lead). $W = copy of the ledger after the previous section
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --open | tail -n +2 > research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24b.txt
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/ingest_replays.py check.sh research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24b.txt
+== RE-004-node115-spot-trigger-removal check.sh exit 101 31s new ['work/removal.kWwu2Fdi'] objects 196
+ingest: research/work-items/RE-004-node115-spot-trigger-removal/check.sh: 186 objects, fn=2706 bound=0 +win=0 +eq=0
+== RE-004-node115-spot-twap-placement check.sh exit 1 44s new ['work/spot-views.XlTx2ZxH'] objects 240
+ingest: research/work-items/RE-004-node115-spot-twap-placement/check.sh: 224 objects, fn=3138 bound=8 +win=4 +eq=4
+== RE-004-node115-spot-iterator-compiled check.sh exit 0 20s new ['work/spot-iterator.TRaehG8a'] objects 92
+ingest: research/work-items/RE-004-node115-spot-iterator-compiled/check.sh: 92 objects, fn=1753 bound=27 +win=1 +eq=1
+== RE-004-node115-spot-slot-collection check.sh exit 1 30s new ['work/spot-slots.FXZoxLrm'] objects 218
+ingest: research/work-items/RE-004-node115-spot-slot-collection/check.sh: 215 objects, fn=3158 bound=8 +win=2 +eq=2
+== RE-004-node115-spot-sweep check.sh exit 101 25s new ['work/sweep.CIalJZWs'] objects 196
+ingest: research/work-items/RE-004-node115-spot-sweep/check.sh: 186 objects, fn=2706 bound=0 +win=0 +eq=0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 245,
+  "fde_bytes": 17432,
+  "lsda_bytes": 8730,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 41,
+  "fde_bytes": 3076,
+  "lsda_bytes": 1063,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+286 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 245,
+  "fde_bytes": 17432,
+  "lsda_bytes": 8730,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 41,
+  "fde_bytes": 3076,
+  "lsda_bytes": 1063,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 build.sh batch with --out-arg (assets-lead). $W = copy of the ledger after the previous section
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --open | tail -n +2 > research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24c.txt
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/ingest_replays.py build.sh research/work-items/RE-002-i11364-unwind-sweep-assets/open-2026-12-24c.txt --out-arg
+== RE-002-node115-state-sequence-writers build.sh exit 1 0s new ['work/ua3'] objects 0
+== RE-001-node115-foundation-map-price build.sh exit 0 27s new ['work/ua5'] objects 91
+ingest: research/work-items/RE-001-node115-foundation-map-price/build.sh: 91 objects, fn=2819 bound=12 +win=3 +eq=3
+== RE-002-i3929-elf-price-readers build.sh exit 0 16s new ['work/ua9'] objects 87
+ingest: research/work-items/RE-002-i3929-elf-price-readers/build.sh: 87 objects, fn=1313 bound=14 +win=3 +eq=0
+== RE-004-node115-spot-json-readers build.sh exit 0 330s new ['work/ua13'] objects 486
+ingest: research/work-items/RE-004-node115-spot-json-readers/build.sh: 268 objects, fn=25066 bound=60 +win=2 +eq=2
+== RE-010-i3919-exchange-perp-meta-clone build.sh exit 0 39s new ['work/ua16'] objects 249
+ingest: research/work-items/RE-010-i3919-exchange-perp-meta-clone/build.sh: 244 objects, fn=6199 bound=41 +win=4 +eq=4
+== RE-001-node115-spot-info-dual build.sh exit 0 49s new ['work/ua22'] objects 448
+ingest: research/work-items/RE-001-node115-spot-info-dual/build.sh: 448 objects, fn=3710 bound=17 +win=6 +eq=6
+== RE-004-spot-quote-scales build.sh exit 1 0s new ['work/ua25'] objects 0
+== RE-001-node115-harness-units build.sh exit 101 0s new ['work/ua26'] objects 0
+== RE-001-node115-bytes-visit-seq-perpmeta build.sh exit 1 0s new ['work/ua31'] objects 0
+== RE-001-node115-perp-meta-local build.sh exit 1 0s new [] objects 0
+== RE-001-node115-token-info-pretty build.sh exit 0 77s new ['work/ua57'] objects 293
+ingest: research/work-items/RE-001-node115-token-info-pretty/build.sh: 293 objects, fn=3203 bound=9 +win=2 +eq=2
+== RE-004-node115-token-info-shared-fields build.sh exit 0 43s new ['work/ua62'] objects 291
+ingest: research/work-items/RE-004-node115-token-info-shared-fields/build.sh: 291 objects, fn=3280 bound=13 +win=1 +eq=1
+== RE-001-node115-token-info-pretty-2926800 build.sh exit 0 71s new ['work/ua68'] objects 293
+ingest: research/work-items/RE-001-node115-token-info-pretty-2926800/build.sh: 293 objects, fn=3206 bound=8 +win=1 +eq=1
+== RE-001-node115-p06-flatmap-drops build.sh exit 0 6s new ['work/ua72'] objects 32
+ingest: research/work-items/RE-001-node115-p06-flatmap-drops/build.sh: 32 objects, fn=475 bound=9 +win=3 +eq=3
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 258,
+  "fde_bytes": 18392,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+302 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 258,
+  "fde_bytes": 18392,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected
+
+== 2026-12-24 RE-002-node115-state-sequence-writers, the 14 build.sh configurations of its README (assets-lead). $W = copy of the ledger after the previous section
+(each work/w-KIND-CGU was deleted after its ingest; the two agents builds exit 101 and leave no objects)
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-3 state 3
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-3 work/w-state-3
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-3: 66 objects, fn=3471 bound=80 +win=62 +eq=61
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-6 state 6
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-6 work/w-state-6
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-6: 69 objects, fn=3702 bound=176 +win=153 +eq=152
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-10 state 10
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-10 work/w-state-10
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-10: 73 objects, fn=4077 bound=140 +win=28 +eq=28
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-state-16 state 16
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-16 work/w-state-16
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:state-16: 79 objects, fn=4135 bound=152 +win=2 +eq=2
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-3 exchange 3
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-3 work/w-exchange-3
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-3: 66 objects, fn=3819 bound=161 +win=106 +eq=106
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-5 exchange 5
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-5 work/w-exchange-5
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-5: 68 objects, fn=4147 bound=146 +win=28 +eq=28
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-6 exchange 6
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-6 work/w-exchange-6
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-6: 69 objects, fn=4428 bound=161 +win=14 +eq=14
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-8 exchange 8
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-8 work/w-exchange-8
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-8: 71 objects, fn=4433 bound=150 +win=9 +eq=9
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-10 exchange 10
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-10 work/w-exchange-10
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-10: 73 objects, fn=4791 bound=197 +win=13 +eq=13
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-exchange-16 exchange 16
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-16 work/w-exchange-16
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:exchange-16: 79 objects, fn=4911 bound=194 +win=3 +eq=3
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-agents-10 agents 10
+exit 101
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-10 work/w-agents-10
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-10: 0 objects, fn=0 bound=0 +win=0 +eq=0
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-agents-12 agents 12
+exit 101
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-12 work/w-agents-12
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:agents-12: 0 objects, fn=0 bound=0 +win=0 +eq=0
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-records-10 records 10
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:records-10 work/w-records-10
+ingest: skipped 101 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:records-10: 315 objects, fn=31782 bound=404 +win=32 +eq=32
+$ bash research/work-items/RE-002-node115-state-sequence-writers/build.sh work/w-counters-16 counters 16
+exit 0
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --ingest-objects research/work-items/RE-002-node115-state-sequence-writers/build.sh:counters-16 work/w-counters-16
+ingest: skipped 125 files that are not x86-64 relocatable objects
+ingest: research/work-items/RE-002-node115-state-sequence-writers/build.sh:counters-16: 363 objects, fn=32056 bound=389 +win=5 +eq=5
+$ UNWIND_SWEEP_WORK=$W python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py --report
+REPORT: {
+ "open.equal": {
+  "windows": 263,
+  "fde_bytes": 18756,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+$ python3 -B research/work-items/RE-002-i11364-unwind-sweep-assets/verify.py
+307 windows rechecked against #115 (0 no longer registered assets)
+{
+ "open.equal": {
+  "windows": 263,
+  "fde_bytes": 18756,
+  "lsda_bytes": 9585,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 44,
+  "fde_bytes": 3268,
+  "lsda_bytes": 1318,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior already equal: rejected
+control: one equal window dropped: rejected
+control: duplicate window row: rejected
+control: differing window claimed equal: rejected

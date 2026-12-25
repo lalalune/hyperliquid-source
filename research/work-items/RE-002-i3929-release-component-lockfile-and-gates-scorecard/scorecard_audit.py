@@ -78,6 +78,14 @@ def build_scorecard(repo_root: Path) -> dict:
     components_doc = load_json(repo_root / 'research/components.json')
     progress_doc = load_json(repo_root / 'research/progress.json')
 
+    fork_rows = load_json(repo_root / 'research/work-items/RE-002-i3929-zforks-closure-and-license-audit/zforks_audit.json')['forks']
+    forks = {
+        'reconstructed_count': sum(r['source_reconstructed'] for r in fork_rows),
+        'matched': sum(r['location_fdes_matched'] for r in fork_rows),
+        'total': sum(r['location_fdes_total'] for r in fork_rows),
+        'unmatched': [f"{r['unmatched_location_fdes_count']} in {r['fork']}" for r in fork_rows if r['unmatched_location_fdes_count']],
+    }
+
     comp_ids = [c['id'] for c in components_doc['components']]
     prog_ids = list(progress_doc['components'].keys())
     missing_in_progress = sorted(set(comp_ids) - set(prog_ids))
@@ -203,10 +211,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Private forks and unassigned code',
             'status': 'open',
             'summary': (
-                'All 8 private z_forks crates audited (RE-002-i3929-zforks-closure-and-license-audit, '
-                'RE-002-i3929-zforks-behavior-emulation): 8/8 permissive upstream licenses, 184/382 Location-FDEs matched (incl. RE-002-i3929-zforks-byte-matches-wave5: reth-rpc-server-types 1/1 100%, revm-precompile 21/23, reth-rpc-eth-types 1/3), '
-                '1/8 reconstructed (bincode-fork), 3 reth-* forks live-emulated (58 vectors + 25/25 hardforks + 8/8 mutations), '
-                '7/8 bounded open (hyper-fork, hyper-tls-fork, revm-precompile, reth-*).'
+                f"{forks['reconstructed_count']}/8 private z_forks reconstructed in src/, "
+                f"{forks['matched']}/{forks['total']} Location-FDEs matched (RE-002-i3929-zforks-closure-and-license-audit); "
+                f"unmatched: {', '.join(forks['unmatched']) or 'none'}."
             ),
         },
         {
@@ -216,8 +223,7 @@ def build_scorecard(repo_root: Path) -> dict:
             'summary': (
                 f"src/hl-node/Cargo.lock has 0 external sources ({len(vendored)} vendored manifests in src/); "
                 f"{core_clean}/{len(core_locks)} core component lockfiles offline, external crates.io "
-                f"lock entries remain in: {', '.join(core_ext + [r[0] for r in nested_ext_locks]) or 'none'}; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) "
-                f"and 104/131 target z_vendor crates remain outside hl-node."
+                f"lock entries remain in: {', '.join(core_ext + [r[0] for r in nested_ext_locks]) or 'none'}; hl-node needs the same 7/7 shared libraries as #115 (RE-012-i3929-hl-node-integrated-executable)."
             ),
         },
         {
@@ -239,7 +245,7 @@ def build_scorecard(repo_root: Path) -> dict:
                 'Approved by verifier (e2f3def23c+3b97347786, RE-002-i3929-release-source-license-bom): 0 unlinked compatible src/ libs, '
                 f'{len(first_party) - len(unlicensed)}/{len(first_party)} first-party MIT manifests, '
                 f'{len(vendored)}/{len(vendored)} permissive vendored crates, 1,132 compiled C/C++ files (0 GPL-only), '
-                '37/37 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs.'
+                '63/63 container notices verified, 8/8 z_forks permissive upstream bases; 0 production include_bytes!/binary refs.'
             ),
         },
         {
@@ -247,9 +253,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Integrated executable',
             'status': 'approved',
             'summary': (
-                'Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable): offline Rust 1.95.0 + '
-                'LLD 22.1.2 build, 6/6 loader policies, 54 release test binaries (301 passed), 14/14 subcommands, '
-                'live startup/restart/POST /shutdown (0), corrupt lt_hashes.json fail-closed (4).'
+                'Approved by verifier (20fc48bec2, RE-012-i3929-hl-node-integrated-executable); repeated with native RocksDB '
+                'and OpenSSL: offline Rust 1.95.0 + LLD 22.1.2 build of 442 packages, 121 release test binaries (881 passed), '
+                '7/7 DT_NEEDED, 14/14 subcommands, restart, SIGKILL recovery and clean shutdown (0), corrupt lt_hashes.json refused (4).'
             ),
         },
         {
@@ -257,9 +263,9 @@ def build_scorecard(repo_root: Path) -> dict:
             'name': 'Docker delivery',
             'status': 'approved',
             'summary': (
-                'Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery): two independent '
-                '--no-cache --network=none linux/amd64 builds produce byte-identical hl-node, UID 10000, '
-                '/usr/share/doc/hl-node notices (37/37 + MIT + 6 stdlib), live /health+/info+/evm, clean & SIGKILL restart.'
+                'Approved by verifier (3eb5cd7ef7, RE-012-i3929-hl-node-docker-delivery); repeated with native RocksDB and OpenSSL: '
+                'two --no-cache --network=none linux/amd64 builds give the same hl-node and notices (63 packages + MIT + 7 Rust files), '
+                'UID 10000, live /health+/info+/evm, SIGKILL recovery, and block sync between two containers.'
             ),
         },
         {

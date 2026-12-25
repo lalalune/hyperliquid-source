@@ -657,6 +657,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -671,6 +672,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -761,12 +763,21 @@ class Machine:
             self.stub(hook)
             return self.pop()
         elif op == "imul1":
-            left = self.regs[RAX] - (1 << 64) if self.regs[RAX] & SIGN[8] else self.regs[RAX]
-            right = self.get(row.a, 8)
-            right = right - (1 << 64) if right & SIGN[8] else right
-            product = (left * right) & ((1 << 128) - 1)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            if left & SIGN[width]:
+                left -= 1 << bits
+            if right & SIGN[width]:
+                right -= 1 << bits
+            product = left * right
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not (-(1 << (bits - 1)) <= product < (1 << (bits - 1)))
         elif op == "jmp":
             return row.target
         elif op == "calli":
@@ -811,17 +822,29 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left = self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            product = left * row.target
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar", "rol"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
             if op == "rol":
-                result = (value << count | value >> (8 * width - count)) & MASK[width]
+                rotate = count % (8 * width)
+                result = (value << rotate | value >> (8 * width - rotate)) & MASK[width] if rotate else value
             elif op == "shl":
                 result = value << count
             elif op == "shr":
@@ -829,7 +852,28 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
-                self.set_logic(result, width)
+                if op == "rol":
+                    # CF is the last bit rotated; OF is defined for count 1.
+                    # SF/ZF/PF are not affected by rotates.
+                    self.cf = bool(result & 1)
+                    if count == 1:
+                        self.of = bool(result & SIGN[width]) != self.cf
+                else:
+                    bits = 8 * width
+                    self.set_logic(result, width)
+                    if op == "shl":
+                        self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                    elif count <= bits:
+                        self.cf = bool(value >> (count - 1) & 1)
+                    else:
+                        self.cf = op == "sar" and bool(value & SIGN[width])
+                    if count == 1:
+                        if op == "shl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        elif op == "shr":
+                            self.of = bool(value & SIGN[width])
+                        else:
+                            self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -855,11 +899,19 @@ class Machine:
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -2122,6 +2174,8 @@ def case_line(case, spec):
 
 
 def analyse(image, full=True, verbose=False):
+    if type(full) is not bool or type(verbose) is not bool or type(getattr(image, "blob", None)) is not bytes or type(getattr(image, "mapped", None)) is not list:
+        raise ValueError("analyse requires an exact image and bool full/verbose")
     harness = Harness(image)
     mismatches = []
     outcomes = {}
@@ -2244,7 +2298,31 @@ REASONS = {0x447AC15: FINITE, 0x447AC26: FINITE, 0x447AC41: RANGE, 0x447AC4B: RA
 REASON_RANGES = ((0x447ADB4, 0x447ADED, UNWIND), (0x366D14D, 0x366D1FE, UNWIND), (0x3D98AFE, 0x3D98B32, UNWIND), (0x366CDD9, 0x366CE1C, UNWIND))
 
 
+def _exact_evidence(evidence):
+    if type(evidence) is not dict or any(type(key) is not str for key in evidence) or any(key not in evidence for key in ("_sites", "_results", "_lines", "_controls", "_measure")):
+        raise ValueError("render requires an exact evidence dict")
+    sites, results, lines, controls, measure = (evidence[key] for key in ("_sites", "_results", "_lines", "_controls", "_measure"))
+    if type(sites) not in (list, tuple) or any(type(row) not in (list, tuple) or len(row) != 5 or any(type(row[i]) is not int for i in (0, 1, 3, 4)) or type(row[2]) is not str for row in sites):
+        raise ValueError("render requires exact site rows")
+    if type(results) not in (list, tuple) or any(type(row) is not dict or type(row.get("function")) is not int or type(row.get("va")) is not int or any(type(row.get(key)) is not str for key in ("kind", "result", "by")) for row in results):
+        raise ValueError("render requires exact result rows")
+    if type(lines) not in (list, tuple) or any(type(line) is not str for line in lines):
+        raise ValueError("render requires exact case lines")
+    if type(controls) not in (list, tuple) or any(type(row) is not dict or type(row.get("detected")) not in (bool, int) or any(type(row.get(key)) is not str for key in ("control", "kind", "by")) for row in controls):
+        raise ValueError("render requires exact control rows")
+    if type(measure) is not dict:
+        raise ValueError("render requires an exact measure dict")
+    try:
+        json.dumps({key: value for key, value in evidence.items() if not key.startswith("_")}, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        json.dumps(measure, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        for text in lines + [row[2] for row in sites] + [row[key] for row in results for key in ("kind", "result", "by")] + [row[key] for row in controls for key in ("control", "kind", "by")]:
+            text.encode("ascii")
+    except (TypeError, ValueError):
+        raise ValueError("render requires encodable evidence text")
+
+
 def render(evidence):
+    _exact_evidence(evidence)
     evidence = dict(evidence)
     sites = evidence.pop("_sites")
     results = evidence.pop("_results")
@@ -2267,6 +2345,15 @@ def render(evidence):
 
 
 def write_outputs(folder, files):
+    if not (type(folder) is str or isinstance(folder, pathlib.Path)) or not str(folder) or type(files) is not dict or any(type(name) is not str or not name or "/" in name or type(text) is not str for name, text in files.items()):
+        raise ValueError("write_outputs requires an exact folder and files map")
+    try:
+        str(folder).encode("utf-8")
+        for name, text in files.items():
+            name.encode("utf-8")
+            text.encode("ascii")
+    except UnicodeEncodeError:
+        raise ValueError("write_outputs requires an exact folder and files map")
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in sorted(files.items()):
@@ -2274,6 +2361,14 @@ def write_outputs(folder, files):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True, help="output folder")
     options = parser.parse_args(argv)

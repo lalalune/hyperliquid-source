@@ -1,0 +1,51 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 pyelftools 0.33
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5
+First replay
+Rust ThinLTO [209, 534, 709]
+MIR reader: expected metadata id after '!' on one dangling !range. Omitted only this load annotation.
+rustc outside [52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+ilpmax outside [107, 114, 132, 139]
+0x15d0080 raw 156 of 209 fields 14 placed exact
+0x15d2020 raw 470 of 534 fields 16 placed exact
+0x15e80d0 raw 605 of 709 fields 26 placed exact
+Rejected 1228 raw and 1452 placed literal flips, 56 omitted fields and 56 shifted targets
+2e6bef8be73e43981ed19d71635f2953db339d18b17f692f00c55e540c6146d4 bodies.bin
+06fcf4e33b37a1f2f1eae33e28dd6551d5f7f53f26b5343de4120d969f8e0cf3 placed.bin
+5fdcfb2886dd68de21b0a3097e5a47e959189b5157e3353ded2389e145730679 controls.bin
+9bc918047ad648265328d5825b9132dc1bb12de7eef8b3d306507f4a4a23847b records.json
+Second replay
+Rust ThinLTO [209, 534, 709]
+MIR reader: expected metadata id after '!' on one dangling !range. Omitted only this load annotation.
+rustc outside [52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+ilpmax outside [107, 114, 132, 139]
+0x15d0080 raw 156 of 209 fields 14 placed exact
+0x15d2020 raw 470 of 534 fields 16 placed exact
+0x15e80d0 raw 605 of 709 fields 26 placed exact
+Rejected 1228 raw and 1452 placed literal flips, 56 omitted fields and 56 shifted targets
+2e6bef8be73e43981ed19d71635f2953db339d18b17f692f00c55e540c6146d4 bodies.bin
+06fcf4e33b37a1f2f1eae33e28dd6551d5f7f53f26b5343de4120d969f8e0cf3 placed.bin
+5fdcfb2886dd68de21b0a3097e5a47e959189b5157e3353ded2389e145730679 controls.bin
+9bc918047ad648265328d5825b9132dc1bb12de7eef8b3d306507f4a4a23847b records.json
+Separate directory replay
+Rust ThinLTO [209, 534, 709]
+MIR reader: expected metadata id after '!' on one dangling !range. Omitted only this load annotation.
+rustc outside [52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+ilpmax outside [107, 114, 132, 139]
+0x15d0080 raw 156 of 209 fields 14 placed exact
+0x15d2020 raw 470 of 534 fields 16 placed exact
+0x15e80d0 raw 605 of 709 fields 26 placed exact
+Rejected 1228 raw and 1452 placed literal flips, 56 omitted fields and 56 shifted targets
+2e6bef8be73e43981ed19d71635f2953db339d18b17f692f00c55e540c6146d4 bodies.bin
+06fcf4e33b37a1f2f1eae33e28dd6551d5f7f53f26b5343de4120d969f8e0cf3 placed.bin
+5fdcfb2886dd68de21b0a3097e5a47e959189b5157e3353ded2389e145730679 controls.bin
+9bc918047ad648265328d5825b9132dc1bb12de7eef8b3d306507f4a4a23847b records.json

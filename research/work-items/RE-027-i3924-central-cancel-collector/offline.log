@@ -1,0 +1,41 @@
+$ python3 research/work-items/RE-027-i3924-central-cancel-collector/verify.py --write
+rebuilt: 2 functions equal the committed bodies
+0x231aec0..0x231b028   360 B,   5 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x7f call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0xee call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+    unproven +0x15c call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+0x231d1c0..0x231d2df   287 B,   8 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x4a call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0xe8 call -> 0x22fc7f0 (rebuilt: _ZN4core3ptr86drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$collect..Error$GT$$GT$$GT$17h02b9c35b8b5022ddE.llvm.3035293553989584180)
+    unproven +0x113 call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+OK: 2 functions, 647 bytes, 13 relocation fields, 6 destinations with unproven content
+$ python3 research/work-items/RE-027-i3924-central-cancel-collector/verify.py --build
+rebuilt: 2 functions equal the committed bodies
+0x231aec0..0x231b028   360 B,   5 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x7f call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0xee call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+    unproven +0x15c call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+0x231d1c0..0x231d2df   287 B,   8 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x4a call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0xe8 call -> 0x22fc7f0 (rebuilt: _ZN4core3ptr86drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$collect..Error$GT$$GT$$GT$17h02b9c35b8b5022ddE.llvm.3035293553989584180)
+    unproven +0x113 call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+OK: 2 functions, 647 bytes, 13 relocation fields, 6 destinations with unproven content
+$ CARGO_HOME=<empty dir> CARGO_NET_OFFLINE=true python3 research/work-items/RE-027-i3924-central-cancel-collector/verify.py --build   # second clean build
+rebuilt: 2 functions equal the committed bodies
+0x231aec0..0x231b028   360 B,   5 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x7f call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0xee call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+    unproven +0x15c call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+0x231d1c0..0x231d2df   287 B,   8 relocation fields, 3 unproven: equal outside relocations
+    unproven +0x4a call -> 0x64df480 (rebuilt: _rjem_je_malloc)
+    unproven +0xe8 call -> 0x22fc7f0 (rebuilt: _ZN4core3ptr86drop_in_place$LT$alloc..vec..Vec$LT$core..option..Option$LT$collect..Error$GT$$GT$$GT$17h02b9c35b8b5022ddE.llvm.3035293553989584180)
+    unproven +0x113 call -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+OK: 2 functions, 647 bytes, 13 relocation fields, 6 destinations with unproven content
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

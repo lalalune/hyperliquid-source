@@ -1,0 +1,71 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002: tokio task::spawn for three first-party futures, with its callees in the same unit",
+  "issues": "#11389, #3929",
+  "notes": "`tokio::task::spawn::spawn` (tokio 1.53.1) for futures of 0x3a8, 0x398 and 0xd00 bytes: `0x2b13a30` (515), `0x2b13c40` (515) and `0x5a8fd20` (563 bytes, with stack probes).\n\nObserved in the node code: the task id comes from an atomic counter; the closure of `spawn_inner` holds two references first and the future after them at `+0x10`, and it is moved through four `memcpy` calls; the thread-local context is entered, its handle tag (2 none, 1 multi-thread, otherwise current-thread) selects `bind_new_task` or `current_thread::Handle::spawn`, and the error path drops the future and panics with the caller's location. The futures are dropped by `0x2aa96b0`, `0x2aac510` and `0x5a59630`; `0x2aa96b0` and `0x2aac510` are known as the drop glue of two consensus connection readers. Each `spawn` has one caller (`0x29f7280`, `0x29f7780`, `0x5a7e540`).\n\nInferred: all names, and that the futures are `async` blocks. That follows from the layout: a coroutine has no niche, so the two references come first; a stand-in struct with a `Vec` puts the future first.\n\nWhat decided the match: `bind_new_task` and `current_thread::Handle::spawn` are `#[track_caller]` but do not use the location. The already matched `spawn` instances of other crates (for example `0x16bcda0`) load a `Location` into `rcx` for them; these three do not. LLVM replaces an unused argument in the callers only when caller and callee are in the same module, and it inlines both callees when everything is in one unit. The bodies are equal when `task::spawn`, `multi_thread::handle` and `current_thread` share a codegen unit and `scheduler::Handle::spawn` is in another one. The unit count of the library and the filler were searched for that partition with `-Zprint-mono-items`; variants with another partition gave `spawn` bodies of 479 to 1,156 bytes or inlined `spawn`.\n\nBuild devices: a library crate `tk` at three codegen units and a small driver that links it; three more spawned futures and the filler module `pad` (both only move the unit borders); `#[inline(never)]` spawners; stand-in futures whose size is set by an array length and whose drop glue is large enough to stay out of line; v0 symbol names, so that each instance has its own symbol."
+ },
+ "bindings": {
+  "^_RNvNvMs_NtNtNtCs[0-9A-Za-z]+_5tokio7runtime4task2idNtB6_2Id4next7NEXT_ID(\\.llvm\\.\\d+)?$": "0x64fee40",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNCNKNvNtNtCs[0-9A-Za-z]+_5tokio7runtime7context7CONTEXT0023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-4400",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvCs[0-9A-Za-z]+_2tk2sa0EBK_(\\.llvm\\.\\d+)?$": "0x2aa96b0",
+  "^_RNvXs3_NtNtCs[0-9A-Za-z]+_5tokio7runtime6handleNtB5_15TryCurrentErrorNtNtCs[0-9A-Za-z]+_4core3fmt7Display3fmt(\\.llvm\\.\\d+)?$": "0x5cf3050",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtNtNtNtCs[0-9A-Za-z]+_3std3sys12thread_local11destructors10linux_like8register(\\.llvm\\.\\d+)?$": "0x5ca0d20",
+  "^_RINvMNtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime9scheduler12multi_thread6handleNtB3_6Handle13bind_new_taskNCNvCs[0-9A-Za-z]+_2tk2sa0EB1D_(\\.llvm\\.\\d+)?$": "0x2b3f030",
+  "^_RINvMs2_NtNtNtCs[0-9A-Za-z]+_5tokio7runtime9scheduler14current_threadNtB6_6Handle5spawnNCNvCs[0-9A-Za-z]+_2tk2sa0EB1q_(\\.llvm\\.\\d+)?$": "0x2b3fb20",
+  "^_RNvNtCs[0-9A-Za-z]+_4core4cell30panic_already_mutably_borrowed(\\.llvm\\.\\d+)?$": "0x1680ba0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvCs[0-9A-Za-z]+_2tk2sb0EBK_(\\.llvm\\.\\d+)?$": "0x2aac510",
+  "^_RINvMNtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime9scheduler12multi_thread6handleNtB3_6Handle13bind_new_taskNCNvCs[0-9A-Za-z]+_2tk2sb0EB1D_(\\.llvm\\.\\d+)?$": "0x2b3f4e0",
+  "^_RINvMs2_NtNtNtCs[0-9A-Za-z]+_5tokio7runtime9scheduler14current_threadNtB6_6Handle5spawnNCNvCs[0-9A-Za-z]+_2tk2sb0EB1q_(\\.llvm\\.\\d+)?$": "0x2b3fd40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvCs[0-9A-Za-z]+_2tk2sc0EBK_(\\.llvm\\.\\d+)?$": "0x5a59630",
+  "^_RINvMNtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime9scheduler12multi_thread6handleNtB3_6Handle13bind_new_taskNCNvCs[0-9A-Za-z]+_2tk2sc0EB1D_(\\.llvm\\.\\d+)?$": "0x5aa6d90",
+  "^_RINvMs2_NtNtNtCs[0-9A-Za-z]+_5tokio7runtime9scheduler14current_threadNtB6_6Handle5spawnNCNvCs[0-9A-Za-z]+_2tk2sc0EB1q_(\\.llvm\\.\\d+)?$": "0x5aa7240"
+ },
+ "cases": [
+  {
+   "address": "0x2b13a30",
+   "build": "main",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_5tokio4task5spawn5spawnNCNvCs[0-9A-Za-z]+_2tk2sa0EBL_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "tokio::task::spawn::spawn::<tk::sa::{closure#0}> [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtNtNtNtCs[0-9A-Za-z]+_3std3sys12thread_local6native5eager7destroyNtNtNtCs[0-9A-Za-z]+_5tokio7runtime7context7ContextECs[0-9A-Za-z]+_2tk(\\.llvm\\.\\d+)?$": "0x26a05f0"
+   }
+  },
+  {
+   "address": "0x2b13c40",
+   "build": "main",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_5tokio4task5spawn5spawnNCNvCs[0-9A-Za-z]+_2tk2sb0EBL_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "tokio::task::spawn::spawn::<tk::sb::{closure#0}> [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtNtNtNtCs[0-9A-Za-z]+_3std3sys12thread_local6native5eager7destroyNtNtNtCs[0-9A-Za-z]+_5tokio7runtime7context7ContextECs[0-9A-Za-z]+_2tk(\\.llvm\\.\\d+)?$": "0x26a05f0"
+   }
+  },
+  {
+   "address": "0x5a8fd20",
+   "build": "main",
+   "symbol": "^_RINvNtNtCs[0-9A-Za-z]+_5tokio4task5spawn5spawnNCNvCs[0-9A-Za-z]+_2tk2sc0EBL_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "tokio::task::spawn::spawn::<tk::sc::{closure#0}> [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtNtNtNtCs[0-9A-Za-z]+_3std3sys12thread_local6native5eager7destroyNtNtNtCs[0-9A-Za-z]+_5tokio7runtime7context7ContextECs[0-9A-Za-z]+_2tk(\\.llvm\\.\\d+)?$": "0x4e39140"
+   }
+  }
+ ]
+}

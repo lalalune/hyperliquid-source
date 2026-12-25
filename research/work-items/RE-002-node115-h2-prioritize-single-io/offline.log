@@ -1,0 +1,22 @@
+$ cd research/work-items/RE-002-node115-h2-prioritize-single-io/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=<tmp>/h2pc RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 43.42s
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 census.py --generate <tmp>/h2pc/release/deps
+Generated 3 pure-vendor FDEs (15,762 B, 14,442 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 3 Location-proven, rejected_1p=0)
+  h2                  :    3 FDEs,   15,762 B
+$ python3 census.py --verify
+VERIFIED: 3 FDEs, 15,762 B (14,442 raw-equal), 0 overlaps, 0 first-party leaks.
+
+
+Controls (scratch builds; see README section Controls for each variant):
+$ python3 controls.py this-harness=... upstream-h2-0.14.29=... plain-client-0.14.29=... server-0.14.16=... server-0.14.29=... https-client-0.14.29=...
+this-harness                 poll_complete   10690 dword ptr [r9 + 0x120], 4
+upstream-h2-0.14.29          poll_complete    1510 dword ptr [r9 + 0xd8], 4
+upstream-h2-0.14.29          poll_complete    1513 dword ptr [r9 + 0x138], 4
+upstream-h2-0.14.29          pop_frame        9317 
+plain-client-0.14.29         poll_complete   10660 dword ptr [r9 + 0xd8], 4
+server-0.14.16               poll_complete   10660 dword ptr [r9 + 0x118], 4
+server-0.14.29               poll_complete   10660 dword ptr [r9 + 0x138], 4
+https-client-0.14.29         poll_complete   10707 dword ptr [r9 + 0x120], 4
+Target #115: poll_complete FDEs 0x1523050 10690 [r9+0x120], 0x1762510 10690 [r9+0x120], 0x2a73f60 11148 [r9+0x138], 0x2a76af0 11153 [r9+0x120]; no pop_frame FDE

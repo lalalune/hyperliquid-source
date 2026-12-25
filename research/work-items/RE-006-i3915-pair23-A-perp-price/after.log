@@ -1,0 +1,60 @@
+   Compiling node115-orderbook v0.1.0 (work/paired23/tasks/3915-A/sim/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+     Running tests/adversarial_matching.rs (work/paired23/tasks/3915-A/target/debug/deps/adversarial_matching-f63d0849d5b7cd8e)
+
+running 9 tests
+test tif_before_price_cap_non_crossing_market_tags_cancel ... ok
+test tif_before_price_cap_crossing_alo_returns_bbo ... ok
+test trigger_book_oco_peer_isolation_and_deterministic_queries ... ok
+test tif_before_price_cap_preserves_existing_admission_conflicts ... ok
+test same_price_modify_rejoins_the_tail_even_when_size_decreases ... ok
+test l2_bucketing_floors_bids_and_ceils_asks_deterministically ... ok
+test impact_walk_0x46a6370_overflow_zero_and_exact_cap_boundaries ... ok
+test matching_alo_ioc_stp_oi_cap_and_zero_validation ... ok
+test deterministic_open_orders_books_iter_and_modify_cloid_lifecycle ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration.rs (work/paired23/tasks/3915-A/target/debug/deps/integration-55f4d286a3453bf3)
+
+running 20 tests
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test append_keeps_repeated_client_ids_and_reduce_only_queue ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test taker_bound_equal_candidate_allows_uncrossed_residual ... ok
+test taker_bound_no_fill_preserves_self_cross_and_best_maker ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test modify_keeps_builder_for_both_roles_and_clears_priority ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test taker_bound_stops_at_equal_price_after_better_fill_and_self_cross ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+
+     Running tests/perp_match_emulation_115.rs (work/paired23/tasks/3915-A/target/debug/deps/perp_match_emulation_115-5bdd71047ff05e98)
+
+running 4 tests
+test bug2_post_fill_reconcile_cancels_and_trims_reduce_only_queue ... ok
+test vector_tampering_control_rejects_mutated_vector ... ok
+test matches_all_18_emulated_node115_perp_match_scenarios ... ok
+test bug1_post_sweep_ioc_zero_fill_returns_ioc_cancel_with_unlinked_makers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_price_115.rs (work/paired23/tasks/3915-A/target/debug/deps/perp_price_115-98015c00e4e051f1)
+
+running 2 tests
+test spot_does_not_consult_the_perp_band ... ok
+test crossing_levels_and_remainder_match_115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-001-i3925-p01-deposit-shares-narrow2/narrow2.py --rebuild
+node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target insns 543
+target call encoding sequence: e8 e8 ff15 e8 e8 e8 e8 e8 e8 ff15 e8 e8 ff15 ff15 ff15 e8 e8 e8 ff15
+registry windows overlapping 0x44ad9e0..0x44ae31f: []
+$ RUSTFLAGS='' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+recorded: rebuilt add_deposit 2594 B, 595 insns; target 2367 B, 543 insns; equal normalized insns 216
+recorded: call encodings (e8, ff15) (12, 7); sequence equal to target: False; out-of-line btree Iter::next calls: 0
+$ RUSTFLAGS='-Cllvm-args=-import-instr-limit=57' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+limit57: rebuilt add_deposit 1919 B, 436 insns; target 2367 B, 543 insns; equal normalized insns 117
+limit57: call encodings (e8, ff15) (16, 4); sequence equal to target: False; out-of-line btree Iter::next calls: 4
+$ RUSTFLAGS='-Cllvm-args=-import-instr-limit=58' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+limit58: rebuilt add_deposit 2338 B, 529 insns; target 2367 B, 543 insns; equal normalized insns 378
+limit58: call encodings (e8, ff15) (13, 6); sequence equal to target: True; out-of-line btree Iter::next calls: 1
+$ RUSTFLAGS='-Cllvm-args=-import-instr-limit=59' CARGO_TARGET_DIR=<fresh temp> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+limit59: rebuilt add_deposit 2626 B, 599 insns; target 2367 B, 543 insns; equal normalized insns 216
+limit59: call encodings (e8, ff15) (12, 7); sequence equal to target: False; out-of-line btree Iter::next calls: 0

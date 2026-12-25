@@ -261,10 +261,10 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for i, (va, row) in enumerate(zip(ROOTS, records, strict=True)):
         require(row["start"] == va and row["placed_matches"] == [va], "registration")
-        windows.append(dict(id=WINDOW_PREFIX + format(va, "x"), component="info-api",
-                            label=("openOrders " + ROOTS[va][0] + " trigger order rendering"
+        windows.append(dict(id=WINDOW_PREFIX + format(va, "x"), component="orderbook",
+                            label=("Shared " + ROOTS[va][0] + " trigger order row rendering (orderbook, risk and openOrders callers)"
                                    if MODES[va][0] != "distinct" else
-                                   "openOrders resting order and priority rendering for " + ROOTS[va][0] + " market"),
+                                   "Shared resting order and priority row rendering for " + ROOTS[va][0] + " market (orderbook, risk and openOrders callers)"),
                             target="node115", start=va, end=row["end"], evidence=evidence,
                             target_body_sha256=row["target_sha256"],
                             source_kind="Independent Rust market projection",

@@ -1,0 +1,28 @@
+$ python3 -B research/work-items/RE-007-i3920-dispatcher-copies/verify.py
+dispatcher 0x2c47660..0x2c4d2e9 23689 B sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+dispatcher 0x55aca20..0x55b271b 23803 B sha256 0eb530d8d2d0e20be4fdf87f8c735607d27a2226544042b307b2903d9429e1c7
+dispatcher 0x55b2720..0x55b841b 23803 B sha256 ca24931f2f5facf183f72e9e7757e8c492f17b2fffbe5cfbd427f5da8234223b
+0x55aca20 RE-007-i3920-set-fee-recipient              84 records,   38885 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55ace05 (23) 0, 0x55ad705 (11) 3
+0x55aca20 RE-007-i3920-set-margin-modes               57 records,  388648 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55acf80 (16) 1
+0x55aca20 RE-007-i3920-set-funding-values            142 records,  771039 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55acafe (23) 0, 0x55ad6d1 (22) 1, 0x55ad6d9 (15) 1, 0x55ad709 (18) 1
+0x55aca20 RE-007-i3920-set-margin-table-ids           79 records,  522103 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55ad018 (13) 1
+0x55aca20 RE-010-node115-set-sub-deployers-action     29 records,  220221 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55ace05 (23) 4
+0x55b2720 RE-007-i3920-set-fee-recipient              84 records,   38885 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55b2b05 (23) 0, 0x55b3405 (11) 3
+0x55b2720 RE-007-i3920-set-margin-modes               57 records,  388648 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55b2c80 (16) 1
+0x55b2720 RE-007-i3920-set-funding-values            142 records,  771039 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55b27fe (23) 0, 0x55b33d1 (22) 1, 0x55b33d9 (15) 1, 0x55b3409 (18) 1
+0x55b2720 RE-007-i3920-set-margin-table-ids           79 records,  522103 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55b2d18 (13) 1
+0x55b2720 RE-010-node115-set-sub-deployers-action     29 records,  220221 steps: equal to its oracle.tsv
+    records that change with another action number: 0x55b2b05 (23) 4
+control: 0x55aca20 with the layout of the other copy: 52/57 records of RE-007-i3920-set-margin-modes change
+control: 0x55b2720 with the layout of the other copy: 53/57 records of RE-007-i3920-set-margin-modes change
+bodies: 136 in 0x55aca20, 136 in 0x55b2720, 127 in both
+OK: both copies give the records of 0x2c47660

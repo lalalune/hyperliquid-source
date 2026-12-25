@@ -1,0 +1,24 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 5.0.7 GNU readelf (GNU Binutils for Ubuntu) 2.42
+['rustc', '--crate-type=staticlib', '--emit=obj', '-Clto=thin', '-Coverflow-checks=yes', '-Csave-temps', '-Copt-level=3', '-Cllvm-args=-dse-memoryssa-walklimit=1', 'tree.rs'] 7292ffc3538d724e2ed206181ac98900ae41962bfd8460a4a51ed7e93a7cd66f ['0000000000000003', '0000000200000002', 'R_X86_64_PC32', '0000000000000000', '.text._ZN4core3ptr108drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$$u5b$u64$u3b$$u20$4$u5d$$C$tree..Nested$GT$$GT$17hb77aa178441f07bcE', '-', '4'] ['0000000000000036', '0000000d00000004', 'R_X86_64_PLT32', '0000000000000000', '.text._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Dying$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$12drop_key_val17hbcb0fce1a19b5008E', '-', '4'] ['0000000000000131', '0000000e00000002', 'R_X86_64_PC32', '0000000000000000', '.gcc_except_table._ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Dying$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$12drop_key_val17hbcb0fce1a19b', '+', '0']
+FDE 0x13371a8 4c000000a89b2f004094f1038007000004174a06ff410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020313070e38410e30420e28420e20420e18420e10410e08410e60
+0x52507b0 r15, qword ptr [rdi + 0x160] 0f845c050000 0x5250d1c
+0x52509f0 r15, qword ptr [rdi] 0f8448030000 0x5250d44
+0x52505f0 1920 7d687842df26279094bd6303ff713f75c7ad8d6eed8bc746906e592224efc17e 4885c0b888040000bee8040000480f44f031d2ff156be72801488d3dac292501ff15eeea2801eb264885c0b800040000be60040000480f44f031d2ff1543e72801488d3d84292501ff15c6ea28010f0b0f0b0f0b ffff011100c50e0000c50e0dfe0e00ed0e0dfc0e00000000 [[0, 1861, 0, 0], [1861, 13, 1918, 0], [1901, 13, 1916, 0]]
+0x160 rbx, qword ptr [rdi + 0x160] 0f8405050000 0x675
+0x470 rbx, qword ptr [rdi] 0f8421020000 0x69d
+0x0 1737 57384ccce0a20515f771cda6d98bc6d05986e2d3c518d765c976e897ce285164 4885c0b888040000bee8040000480f44f031d2ff1500000000488d3d00000000ff1500000000eb264885c0b800040000be60040000480f44f031d2ff1500000000488d3d00000000ff15000000000f0b0f0b0f0b ffff0111008e0d00008e0d0dc70d00b60d0dc50d00000000 [[0, 1678, 0, 0], [1678, 13, 1735, 0], [1718, 13, 1733, 0]]
+location 00000000000000005f000000000000005802000030000000
+[['00000000064a36e8', '0000000000000008', 'R_X86_64_RELATIVE', '43a956'], ['00000000064df4a0', '0000000000000008', 'R_X86_64_RELATIVE', '635de30'], ['00000000064df830', '0000000000000008', 'R_X86_64_RELATIVE', '1680c10']]
+['000000000000068a', '0000001700000009', 'R_X86_64_GOTPCREL', '0000000000000000', 'release', '-', '4'] 0x64df4a0
+['0000000000000691', '0000001300000002', 'R_X86_64_PC32', '0000000000000000', '.data.rel.ro..Lanon.70b5b112ed27f375c7c14a356c8db5c1.1', '-', '4'] 0x64a36e8
+['0000000000000697', '0000001800000009', 'R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', '-', '4'] 0x64df830
+['00000000000006b2', '0000001700000009', 'R_X86_64_GOTPCREL', '0000000000000000', 'release', '-', '4'] 0x64df4a0
+['00000000000006b9', '0000001300000002', 'R_X86_64_PC32', '0000000000000000', '.data.rel.ro..Lanon.70b5b112ed27f375c7c14a356c8db5c1.1', '-', '4'] 0x64a36e8
+['00000000000006bf', '0000001800000009', 'R_X86_64_GOTPCREL', '0000000000000000', '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', '-', '4'] 0x64df830
+tail raw 60 resolved 84 negative bytes 132

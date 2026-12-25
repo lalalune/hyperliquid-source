@@ -1,0 +1,24 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p05-pending-removals-json/build.sh OUT1
+built OUT1
+$ bash research/work-items/RE-001-node115-p05-pending-removals-json/build.sh OUT2
+built OUT2
+$ python3 research/work-items/RE-001-node115-p05-pending-removals-json/compare.py OUT1 OUT2
+RE-001-node115-p05-pending-removals-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+node115 0x1e3c060 1730 B 374 insns; compiled 1704 B 370 insns; ratio 0.991935 ; hunks 3
+  insert ours@ 250 [] node115@ 250 ['movups xmm0,XMMWORD PTR [rsp+N]', 'movups xmm1,XMMWORD PTR [rsp+N]', 'movaps XMMWORD PTR [rsp+N],xmm1', 'movaps XMMWORD PTR [rsp+N],xmm0']
+  insert ours@ 254 [] node115@ 258 ['movaps XMMWORD PTR [rsp+N],xmm1']
+  delete ours@ 255 ['movaps XMMWORD PTR [rsp+N],xmm1'] node115@ 260 []
+$ python3 research/work-items/RE-001-node115-p05-pending-removals-json/compare.py
+RE-001-node115-p05-pending-removals-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+node115 0x1e3c060 1730 B 374 insns; compiled 1704 B 370 insns; ratio 0.991935 ; hunks 3
+  insert ours@ 250 [] node115@ 250 ['movups xmm0,XMMWORD PTR [rsp+N]', 'movups xmm1,XMMWORD PTR [rsp+N]', 'movaps XMMWORD PTR [rsp+N],xmm1', 'movaps XMMWORD PTR [rsp+N],xmm0']
+  insert ours@ 254 [] node115@ 258 ['movaps XMMWORD PTR [rsp+N],xmm1']
+  delete ours@ 255 ['movaps XMMWORD PTR [rsp+N],xmm1'] node115@ 260 []
+$ git grep -c 31703136 origin/main -- research/byte-windows research/byte-windows.json  (0x1e3c060 start, decimal)
+no registered window starts at 0x1e3c060
+$ objdump -d --no-show-raw-insn --start-address=0x1d00000 --stop-address=0x5800000 artifacts/node/115/hl-node | grep -E "call +243d6e0 "
+ 1e3c41c:	call   243d6e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x390ad50>
+$ objdump -d --no-show-raw-insn --start-address=0x1d00000 --stop-address=0x5800000 artifacts/node/115/hl-node | grep -E "call +1e3c060 "
+ 1dd1300:	call   1e3c060 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3f0c3d0>

@@ -1,0 +1,14 @@
+cwd research/work-items/RE-007-node115-dex-registry-tracker-apply
+$ python3 verify.py
+0x5aed910..0x5aedc44 820 B: 729 raw equal, 108 relocation, 712 single-byte changes rejected
+PASS 1 windows, 820 B, 729 raw equal, 108 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg fill_plain: 0x5aed910 lengths [820] against 820, not qualified
+control --cfg fee_plain: 0x5aed910 lengths [824] against 820, not qualified
+control --cfg no_company: 0x5aed910 lengths [808] against 820, not qualified
+0x5aed910..0x5aedc44 820 B: 729 raw equal, 108 relocation, 712 single-byte changes rejected
+PASS 1 windows, 820 B, 729 raw equal, 108 relocation
+exit 0

@@ -7,11 +7,11 @@ sha256sum artifacts/node/115/hl-node
 rustc +1.95.0 -Vv
 python3 -c 'import capstone, elftools, platform; print(platform.python_version(), capstone.__version__, elftools.__version__)'
 rustfmt +1.95.0 --edition 2021 --check "$p/probe.rs"
-rustc +1.95.0 --edition=2021 -O --test "$p/probe.rs" -o "$out/tests"
+rustc +1.95.0 --remap-path-prefix "$p/=" --edition=2021 -O --test "$p/probe.rs" -o "$out/tests"
 "$out/tests" --test-threads=1
 for pass in a b;do
     mkdir "$out/$pass"
-    rustc +1.95.0 --edition=2021 -Ccodegen-units=4 -Clto=thin -Cllvm-args=-inline-threshold=225 -Cllvm-args=-inlinehint-threshold=480 -Csave-temps -Copt-level=3 -Coverflow-checks=yes --out-dir "$out/$pass" "$p/probe.rs"
+    rustc +1.95.0 --remap-path-prefix "$p/=" --edition=2021 -Ccodegen-units=4 -Clto=thin -Cllvm-args=-inline-threshold=225 -Cllvm-args=-inlinehint-threshold=480 -Csave-temps -Copt-level=3 -Coverflow-checks=yes --out-dir "$out/$pass" "$p/probe.rs"
     python3 -B "$p/census.py" "$out/$pass" "$@"
     set --
 done
@@ -22,15 +22,17 @@ done
 # Independent failure modes. A wrong row stride must fail the code comparison.
 # A wrong side selector can leave the outer body unchanged.
 mkdir "$out/bad"
+cp -r "$p/l1" "$out/bad/l1"
+cp -r "$p/l1" "$out/l1"
 sed 's/Vec<\[u64; 4\]>/Vec<[u64; 3]>/g' "$p/probe.rs" > "$out/bad/probe.rs"
-rustc +1.95.0 --edition=2021 -Ccodegen-units=4 -Clto=thin -Cllvm-args=-inline-threshold=225 -Cllvm-args=-inlinehint-threshold=480 -Csave-temps -Copt-level=3 -Coverflow-checks=yes --out-dir "$out/bad" "$out/bad/probe.rs"
+rustc +1.95.0 --remap-path-prefix "$p/=" --edition=2021 -Ccodegen-units=4 -Clto=thin -Cllvm-args=-inline-threshold=225 -Cllvm-args=-inlinehint-threshold=480 -Csave-temps -Copt-level=3 -Coverflow-checks=yes --out-dir "$out/bad" "$out/bad/probe.rs"
 if python3 -B "$p/census.py" "$out/bad" >"$out/wrong-stride" 2>&1; then
     echo 'accepted 24-byte row' >&2
     exit 1
 fi
 grep -E '^ValueError: (STT_FUNC extent|instruction starts|unmasked differences)$' "$out/wrong-stride"
 sed 's/(!s.side) as usize/s.side as usize/' "$p/probe.rs" > "$out/wrong.rs"
-rustc +1.95.0 --edition=2021 -O --test "$out/wrong.rs" -o "$out/reversed"
+rustc +1.95.0 --remap-path-prefix "$p/=" --edition=2021 -O --test "$out/wrong.rs" -o "$out/reversed"
 if "$out/reversed" tests::order_filter --exact >"$out/wrong-side" 2>&1; then
     echo 'accepted reversed side' >&2
     exit 1
@@ -38,8 +40,9 @@ fi
 grep 'test tests::order_filter .* FAILED' "$out/wrong-side"
 # An equivalent fused filter_map can have the right size and wrong instructions.
 mkdir "$out/fused"
+cp -r "$p/l1" "$out/fused/l1"
 sed '/^            \.filter(move/,+1c\            .filter_map(move |s| (pair[(!s.side) as usize] == ctx).then_some((index, s.id)))' "$p/probe.rs" > "$out/fused/probe.rs"
-rustc +1.95.0 --edition=2021 -Ccodegen-units=4 -Clto=thin -Cllvm-args=-inline-threshold=225 -Cllvm-args=-inlinehint-threshold=480 -Csave-temps -Copt-level=3 -Coverflow-checks=yes --out-dir "$out/fused" "$out/fused/probe.rs"
+rustc +1.95.0 --remap-path-prefix "$p/=" --edition=2021 -Ccodegen-units=4 -Clto=thin -Cllvm-args=-inline-threshold=225 -Cllvm-args=-inlinehint-threshold=480 -Csave-temps -Copt-level=3 -Coverflow-checks=yes --out-dir "$out/fused" "$out/fused/probe.rs"
 python3 -B - "$p" "$out/fused" <<'PY'
 import sys
 from pathlib import Path

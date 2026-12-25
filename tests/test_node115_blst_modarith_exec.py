@@ -103,5 +103,42 @@ class Interpreter(unittest.TestCase):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes(), name)
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = m.Image.__new__(m.Image)
+        img.data = b"12345678"
+        img.text = {"address": 0x1000, "size": 8, "offset": 0}
+        img.fde = {0x1000: 0x1008}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().byte(0x1000), ord("1"))
+        self.assertEqual(self._image().extent(0x1000), (0x1000, 0x1008))
+        for field in ("data", "text"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.byte(0x1000)
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.window(0x1000, 1)
+        img = self._image()
+        del img.fde
+        with self.assertRaises(ValueError):
+            img.extent(0x1000)
+        cpu = m.Cpu.__new__(m.Cpu)
+        cpu.image = self._image()
+        cpu.patches = {}
+        self.assertEqual(cpu.fetch(0x1000), ord("1"))
+        for field in ("image", "patches"):
+            cpu = m.Cpu.__new__(m.Cpu)
+            cpu.image = self._image()
+            cpu.patches = {}
+            delattr(cpu, field)
+            with self.assertRaises(ValueError):
+                cpu.fetch(0x1000)
+
+
 if __name__ == '__main__':
     unittest.main()

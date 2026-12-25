@@ -143,6 +143,16 @@ def build_status(out, code, byte1, byte2, msg1, msg2):
     _exact_dict(out, "status out")
     if type(msg1) is not str or type(msg2) is not str:
         raise ValueError("status messages must be exact strings")
+    # The slices are native byte strings stored as a fresh
+    # NUL-terminated copy: a lone surrogate has no UTF-8
+    # encoding for that copy, and an embedded NUL would end
+    # the stored C string before the joined tail. Neither
+    # spelling can be the message the builder stores, so
+    # refuse both before any field is written.
+    if any(ord(ch) == 0 or 0xD800 <= ord(ch) <= 0xDFFF
+           for msg in (msg1, msg2) for ch in msg):
+        raise ValueError("status messages must be encodable "
+                         "NUL-free strings")
     # Code/bytes are single native bytes: validate all three
     # before writing any, so a refused byte leaves out untouched.
     fields = []

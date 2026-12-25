@@ -237,6 +237,24 @@ def test_exact_holder_out_inner_and_temp_shapes_refuse():
         assert holder.ops == ["acquire", "inner", "release"]
 
 
+
+def test_zero_old_ptr_qword_skips_conditional_delete():
+    for zero in (0, 1 << 64):
+        holder = Holder(flag="f")
+        out = Triple()
+        def inner(*_a, o=out, z=zero):
+            o.ptr = z
+            return Triple(code=3, tag=4, ptr="new")
+        guarded_query(holder, out, inner, "ks", "ca", "k16", "p16")
+        assert holder.freed == [] and out.ptr == "new"
+    holder2 = Holder(flag="f")
+    out2 = Triple()
+    def inner_nz(*_a, o=out2):
+        o.ptr = "old_alloc"
+        return Triple(code=3, tag=4, ptr="new")
+    guarded_query(holder2, out2, inner_nz, "ks", "ca", "k16", "p16")
+    assert holder2.freed == ["old_alloc"]
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

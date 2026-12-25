@@ -151,6 +151,9 @@ pub enum Leverage {
     Isolated { leverage: u32, raw_usd: i64 },
 }
 
+#[path = "l1/src/perp_meta.rs"]
+mod perp_meta;
+
 static DUMMY_TIERS: Map<u64, MarginTier> = Map::Small(VecDeque::new());
 
 /// Cross-CGU boundary stub matching `PerpMeta::margin_table` call at `0x420ae0c`.
@@ -167,7 +170,7 @@ pub fn margin_table_tier_lookup(m: &PerpMeta, id: u32) -> MarginTableTierView<'_
 /// `PerpMeta::default_leverage` (`0x420adb0..0x420af49`, 409 B).
 #[inline(never)]
 pub fn perp_default_leverage_420adb0(asset: usize, m: &PerpMeta) -> Leverage {
-    let info = m.asset_info(asset).unwrap();
+    let info = perp_meta::info(m, asset);
     let id = info.margin_table_id;
     let mode = info.margin_mode;
     let mt = margin_table_tier_lookup(m, id);

@@ -1,0 +1,39 @@
+RE-012 #3921 | #115 Linux x86-64 | L4 snapshot side cleanup
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+3.12.3 5.0.7 0.33
+bash research/work-items/RE-012-info-l4-sides-115/build.sh work/i93/A work/i93/deps
+2d5eaa83c4136ceb41c42a09eea18d803f809c273ee908542e631121d399092c  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+ef6bd0eeb4d9ada3eff95e1ef4cde526dabc96e31eab9409370e9199f48a95f7  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+07fe5a026dce56cda8a18749176f9c41f1a21927d985ac710ec5743ba4366b6f  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+1d399557a43703148d46b29dc020058e3493c84c26fb6ae51006a96cb0050646  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+30ff3605342304b3829cdefdcc36ad5d4fffe4afb835b8a26e55c876789d9af4  rows.rows.228848f345f7a5ab-cgu.2.rcgu.o
+python3 -B research/work-items/RE-012-info-l4-sides-115/census.py work/i93/A
+0x242aff0 327/364 raw, 10 fields, 364/364 placed
+68 candidates, one match, 324 mutations rejected
+0x243acd0 170/194 raw, 6 fields, 194/194 placed
+0x230af10 253/297 raw, 11 fields, 297/297 placed
+census.json 16ac542951668487eb8a814dfd385691156fbd7dd85512fe9987256329615925
+bodies.bin a2b299d2a918f6901006b4e3e2ed8b7f9605e16d2d7cce26018dab304fa5bd7a
+bash research/work-items/RE-012-info-l4-sides-115/build.sh work/i93/B work/i93/deps
+2d5eaa83c4136ceb41c42a09eea18d803f809c273ee908542e631121d399092c  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+ef6bd0eeb4d9ada3eff95e1ef4cde526dabc96e31eab9409370e9199f48a95f7  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+07fe5a026dce56cda8a18749176f9c41f1a21927d985ac710ec5743ba4366b6f  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+1d399557a43703148d46b29dc020058e3493c84c26fb6ae51006a96cb0050646  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+30ff3605342304b3829cdefdcc36ad5d4fffe4afb835b8a26e55c876789d9af4  rows.rows.228848f345f7a5ab-cgu.2.rcgu.o
+python3 -B research/work-items/RE-012-info-l4-sides-115/census.py work/i93/B
+0x242aff0 327/364 raw, 10 fields, 364/364 placed
+68 candidates, one match, 324 mutations rejected
+0x243acd0 170/194 raw, 6 fields, 194/194 placed
+0x230af10 253/297 raw, 11 fields, 297/297 placed
+census.json 16ac542951668487eb8a814dfd385691156fbd7dd85512fe9987256329615925
+bodies.bin a2b299d2a918f6901006b4e3e2ed8b7f9605e16d2d7cce26018dab304fa5bd7a
+cmp passed for all five objects

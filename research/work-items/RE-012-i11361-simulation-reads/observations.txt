@@ -1,0 +1,25 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# read context of the executor
+both adapters pass the builder the same addresses in the node state, and the executor the context it returns
+context +0x00: state +0x4630 (not followed)
+context +0x08: state +0x1330 (DEXes)
+context +0x10: state +0x80 (spot)
+context +0x18: state +0x1588 (vaults)
+context +0x20: state +0x18f8 (staking)
+context +0x28: state +0x4648 (not followed)
+context +0x30: state +0x0 (height at +0x28)
+context +0x38: state +0x4dc0 (disabled precompiles)
+context +0x40: state +0x14d8 (users)
+context +0x48: state +0x670 (not followed)
+# callbacks
+0x0801: 0x38e4880
+0x0803: 0x38df640
+0x0805: 0x38e7c90
+0x0809: 0x38e3b40
+0x0810: 0x38e3cf0
+178 calls (vectors.tsv): 48 Invalid input, 29 Invalid token, 89 ok, 12 out of gas
+# controls
+control height +0x28 -> +0x20: vectors differ
+control token count +0x38 -> +0x30: vectors differ
+control free stake below pending gives 0: cmovb -> cmovae: vectors differ
+control staking state at context +0x20 -> +0x10: vectors differ

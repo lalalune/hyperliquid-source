@@ -1,0 +1,30 @@
+host: Linux x86_64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ bash research/work-items/RE-001-node115-p05-core-writer-set-json/build.sh L75 75   (log tail)
+    Finished release (see work/p05-cwset/L75)
+$ bash research/work-items/RE-001-node115-p05-core-writer-set-json/build.sh L70 70   (log tail)
+    Finished release (see work/p05-cwset/L70)
+$ bash research/work-items/RE-001-node115-p05-core-writer-set-json/build.sh L100 100   (log tail)
+    Finished release (see work/p05-cwset/L100)
+
+$ python3 -B research/work-items/RE-001-node115-p05-core-writer-set-json/census.py --write work/p05-cwset/L75/target/x86_64-unknown-linux-gnu/release/deps
+('foundation', 'vendored-crates') 1 1643
+windows 1 bytes 1643 {'already registered': 3934}
+
+$ python3 -B research/work-items/RE-001-node115-p05-core-writer-set-json/census.py --verify --rebuild work/p05-cwset/L75/target/x86_64-unknown-linux-gnu/release/deps
+verified 1 windows 1643 bytes 1454 raw-equal
+
+$ nm -S --defined-only work/p05-cwset/L75/target/x86_64-unknown-linux-gnu/release/deps/*alt_state_decode-*.rcgu.o.rcgu.o | grep deserialize_seq.*SeqVisitorThjE   (import-instr-limit=75; size in decimal)
+1643 bytes _RINvXs5_NtCs6RygCoN3uoU_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCsyzXhTfrR65_10serde_cor
+
+$ nm -S --defined-only work/p05-cwset/L70/target/x86_64-unknown-linux-gnu/release/deps/*alt_state_decode-*.rcgu.o.rcgu.o | grep deserialize_seq.*SeqVisitorThjE   (import-instr-limit=70; size in decimal)
+1450 bytes _RINvXs5_NtCs6RygCoN3uoU_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCsyzXhTfrR65_10serde_cor
+
+$ nm -S --defined-only work/p05-cwset/L100/target/x86_64-unknown-linux-gnu/release/deps/*alt_state_decode-*.rcgu.o.rcgu.o | grep deserialize_seq.*SeqVisitorThjE   (import-instr-limit=100; size in decimal)
+1617 bytes _RINvXs5_NtCs6RygCoN3uoU_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCsyzXhTfrR65_10serde_cor
+

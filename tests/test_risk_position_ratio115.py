@@ -246,6 +246,34 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(tool.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
 
+
+
+class Surrogate0315Test(unittest.TestCase):
+    def test_refuses_malformed_input_0315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.signed('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.sat('\ud800')
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.signed(True)
+        with self.assertRaisesRegex(ValueError, "exact int"):
+            tool.sat(True)
+        self.assertEqual(tool.signed(1 << 63), -(1 << 63))
+        self.assertEqual(tool.sat(5), 5)
+        self.assertEqual(tool.sat(tool.MAX64 + 1), tool.MAX64)
 if __name__ == "__main__":
     unittest.main()

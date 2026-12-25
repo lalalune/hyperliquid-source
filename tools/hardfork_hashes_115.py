@@ -37,6 +37,12 @@ from artifacts import ROOT, check, manifest_item
 from fde_extents import fde_extents
 from freeze_snapshot_115 import direct_calls, fixed, read_va, relative_relocations, rip_target
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-hardfork-hashes-115'
@@ -122,6 +128,7 @@ REFERENCES = (
 
 
 def call_target(data, va):
+    _require_fields('read_va', 'struct')
     if type(data) is not bytes or type(va) is not int:
         raise ValueError('call target requires exact bytes data and int va')
     raw = read_va(data, va, 5)
@@ -131,6 +138,7 @@ def call_target(data, va):
 
 
 def bind(data, fdes):
+    _require_fields('BODY', 'CALLS', 'DIGEST_ROOT', 'DIGEST_SLOT', 'FIXED', 'PUSH', 'READ', 'REFERENCES', 'RELATIVE', 'SERIAL_CLOSURE', 'SERIAL_WRAP', 'SHA256', 'STRINGS', 'VALUE', 'WORKER', 'call_target', 'direct_calls', 'fixed', 'read_va', 'relative_relocations', 'rip_target', 'struct')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -197,6 +205,7 @@ def _exact_render_value(value, path_ids):
     # tokens NaN/Infinity for non-finite floats. The evidence
     # packet bind() builds holds only exact dict/list/str/int/
     # bool leaves, so refuse every other spelling before dumps.
+    _require_fields('_exact_render_value', 'math')
     kind = type(value)
     if kind is dict or kind is list:
         if id(value) in path_ids:
@@ -223,7 +232,30 @@ def _exact_render_value(value, path_ids):
         raise ValueError('render requires exact evidence leaves')
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    _require_fields('_refuse_surrogate_text')
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _require_fields('_exact_render_value', '_refuse_surrogate_text', 'json')
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
     _exact_render_value(result, set())
@@ -231,6 +263,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

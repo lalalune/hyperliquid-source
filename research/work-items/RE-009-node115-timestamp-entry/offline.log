@@ -1,0 +1,26 @@
+9904678c97b87ef3047a131d78efc6b4be624900
+artifacts/node/115/hl-node: OK
+Wed Dec 23 12:29:25 AM UTC 2026
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::layout_and_branch ... ok
+test tests::unix_fields_and_buffer_boundaries ... ok
+test tests::packed_words_are_not_calendar_validated ... ok
+test tests::full_gregorian_cycle_including_year_zero ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RE-009-node115-timestamp-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --release --offline --locked --bin root-timestamp -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+cargo +1.95.0 rustc --release --offline --locked --bin root-timestamp -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+two build hashes a0fca9160877ace82fb5b94b8cfb1b49c21e21ec76bd7026513d605035c5433c a0fca9160877ace82fb5b94b8cfb1b49c21e21ec76bd7026513d605035c5433c
+rejected 391 fixed-byte changes including all 31 entry bytes
+0x141b1e0 length=451 raw_equal=393 unmasked=391/391 fields_bound=15 rejected=33 fallback_fields=15
+rejected three unwind controls
+unwind comparison [] CFA 32 32 CIE 32 32 LSDA 53 53
+recorded raw bodies identical: True destination-qualified replay passed

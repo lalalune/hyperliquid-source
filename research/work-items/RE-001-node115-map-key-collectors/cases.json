@@ -1,0 +1,40 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/main_stub/Cargo.toml",
+   "target": "main_stub",
+   "units": 4,
+   "flags": [
+    "--cfg=k_box",
+    "--cfg=k_copy",
+    "--cfg=k_near",
+    "--cfg=k_next3",
+    "--cfg=k_set2"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Keys of a ring-or-tree map with 112-byte rows collected into a vector (0x5b93830)",
+  "issues": "#11390 #3929",
+  "notes": "`0x5b93830` (1,279 bytes) is `Vec<[u8; 20]>::from_iter` of rustc 1.95.0's standard library over `map.keys().copied()`. It is called from the two copies of the book's user snapshot, `0x58f8450` and `0x58f8620`.\n\nObserved in the node:\n\n- The iterator's first word is 2 for the ring (two slices with 112-byte rows, the second one entered when the first is used up) and 0 or 1 for a tree iterator with its remaining length at +0x40.\n- The edges of a tree node start at +0x4b0 and the keys at +0x3d0, which fits eleven 88-byte values and eleven 20-byte keys.\n- The first capacity is the larger of 4 and the remaining length plus one; rows of the output have 20 bytes and alignment 1.\n\nInferred: the value is modelled as `[u64; 11]`; it does not enter these bytes. `0x234ce70` (RE-009-node115-abci-signer-lists) is the same iterator collected on the way to a `BTreeSet`; the harness is that packet's, with other users.\n\nBuild devices: 4 codegen units; the users selected by the five cfg names in cases.json. Decisive were the caller of the collector in a module of its own (the function is then visible outside its unit and returns the result pointer in `rax`) and a zero-sized `Box::new(())` in the unit (it moves the allocation failure block to the end). The rest only steers inlining and says nothing about the node's callers."
+ },
+ "bindings": {
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_2l17AddressAyjb_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_9main_stub(\\.llvm\\.\\d+)?$": "0x5135280",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_9main_stub(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5b93830",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCs[0-9A-Za-z]+_2l17AddressEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtB22_3map3MapINtCs[0-9A-Za-z]+_9base_stub4IterB11_Ayjb_ENCNvMs1_B3b_INtB3b_5L1MapB11_B3I_E4keys0EEE9from_iterCs[0-9A-Za-z]+_9main_stub(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<l1::Address> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<l1::Address, core::iter::adapters::copied::Copied<core::iter::adapters::map::Map<ba [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

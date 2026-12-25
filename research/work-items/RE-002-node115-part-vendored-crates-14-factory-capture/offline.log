@@ -1,0 +1,24 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/packet.py
+2 functions, 543 bytes, 471 raw-equal, from 2 compiled bodies
+operands: 0 constants and jump tables equal, 19 recorded only
+callee sizes: 1 equal, 3 different
+negative controls rejected: 3/3
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/packet.py --rebuild BUILD
+520 functions compiled, 2 of 2 targets matched, missing: []
+rebuilt bodies equal the stored ones
+2 functions, 543 bytes, 471 raw-equal, from 2 compiled bodies
+operands: 0 constants and jump tables equal, 19 recorded only
+callee sizes: 1 equal, 3 different
+negative controls rejected: 3/3
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/packet.py --rebuild BUILD --plain   (control: bool declared last)
+520 functions compiled, 1 of 2 targets matched, missing: ['0x2cfe8a0']
+compiled sizes, Make::copy: [182]
+compiled sizes, Make::shared: [362]
+compiled sizes, Make::build: [111]
+$ overlaps.py | grep -v data-windows   (byte-window overlaps; pre-existing data-window overlaps on main omitted)
+175168 windows 0 overlaps
+exit: done

@@ -344,6 +344,49 @@ class SpecDomainsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call()
 
+    def test_byte_candidates_reject_non_exact_or_out_of_width_rows(self):
+        class Va(int):
+            pass
+        class Row(tuple):
+            pass
+        class Insn(dict):
+            pass
+        good = {"op": 0x74, "bytes": b"\x74\x05"}
+        self.assertEqual(t.byte_candidates({0x1000: [(0x1000, good)]}),
+                         [(0x1000, 0x75, "0x1000 short condition flipped")])
+        self.assertEqual(t.byte_candidates({0x1000: [(0x1000, {"op": 0xb8, "rex": 0x48,
+                                                                "bytes": b"\x48\xb8" + bytes(8)})]}),
+                         [(0x1002, 1, "0x1000 mov imm64 low byte 0x0 ^ 1")])
+        # The decoder stores rex 0 when an instruction has no prefix.
+        self.assertEqual(t.byte_candidates({0x1000: [(0x1000, {"op": 0xb8, "rex": 0,
+                                                                "bytes": b"\xb8" + bytes(4)})]}),
+                         [(0x1001, 1, "0x1000 mov imm32 low byte 0x0 ^ 1")])
+        bad = [
+            {True: [(0x1000, good)]}, {Va(0x1000): [(0x1000, good)]}, {1 << 64: [(0x1000, good)]},
+            {0x1000: ((0x1000, good),)}, {0x1000: [Row((0x1000, good))]},
+            {0x1000: [[0x1000, good]]}, {0x1000: [(True, good)]},
+            {0x1000: [(Va(0x1000), good)]}, {0x1000: [(1 << 64, good)]},
+            {0x1000: [(M64, good)]}, {0x1000: [(0x1000, Insn(good))]},
+            {0x1000: [(0x1000, {"op": Va(0x74), "bytes": b"\x74\x05"})]},
+            {0x1000: [(0x1000, {"op": 0x74, "bytes": bytearray(b"\x74\x05")})]},
+            {0x1000: [(0x1000, {"op": 0x83, "imm": 1, "bytes": [0x83, 0xc0, 0x105]})]},
+            {0x1000: [(0x1000, {"op": 0x74, "bytes": b"\x74"})]},
+            {0x1000: [(0x1000, {"op": 0x0f84, "bytes": b"\x84\x90" + bytes(4)})]},
+            {0x1000: [(0x1000, {"op": 0x83, "imm": True, "bytes": b"\x83\xc0\x01"})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "bytes": b"\xb8" + bytes(4)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x108, "bytes": b"\x48\xb8" + bytes(8)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": True, "bytes": b"\xb8" + bytes(4)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x48, "bytes": b"\x48\xb8" + bytes(7)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0x40, "bytes": b"\x40\xb8" + bytes(3)})]},
+            {0x1000: [(0x1000, {"op": 0xb8, "rex": 0, "bytes": b"\xb8" + bytes(3)})]},
+            {0x1000: [(0x1000, {"op": 0x81, "bytes": b"\x81\xc0" + bytes(3)})]},
+            {0x1000: [(0x1000, {"op": 0xc7, "bytes": b"\xc7\xc0" + bytes(3)})]},
+        ]
+        for decoded in bad:
+            with self.subTest(decoded=repr(decoded)):
+                with self.assertRaises(ValueError):
+                    t.byte_candidates(decoded)
+
     def test_honest_cases_still_model(self):
         for target in t.TARGETS:
             s = t.Stream("spec-" + target[0])

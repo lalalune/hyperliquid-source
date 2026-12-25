@@ -1,0 +1,13 @@
+$ build.sh $TMPDIR/rmout
+exit 0
+$ python3 -B tools/packet.py . --write --objects $TMPDIR/rmout/objects --lib $TMPDIR/rmout/lib   (run once before the build above, on the same objects; its output copied verbatim)
+objects 13 functions 39; free FDEs 3; hits 3 / 1848 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 3 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py . --rebuild --objects $TMPDIR/rmout/objects
+rebuild: all 2 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py . --check
+    1 functions    616 bytes  core (rustc 1.95.0) drop_in_place of a two-variant value: a vector of 0x278-byte records with a 20-byte-key ring-or-B-tree map of u64 vectors, or a string message (layout stand-ins)
+    2 functions   1232 bytes  core (rustc 1.95.0) drop_in_place of a two-variant value: a vector of 0x288-byte records with a 20-byte-key ring-or-B-tree map of u64 vectors, or a string message (layout stand-ins)
+check: 3 functions, 1848 bytes, 1756 raw-equal, 0 differences outside 24 relocation fields
+operands: {'stand-in': 3, 'equal': 15, 'registered': 6} ; controls: 99 one-bit changes and 3 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

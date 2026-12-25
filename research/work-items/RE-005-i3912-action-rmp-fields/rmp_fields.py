@@ -53,16 +53,7 @@ def schemas(symbols):
             need(i not in result and len(fields) == len(set(fields)), 'duplicate schema')
             result[i] = dict(name=name, keys=fields, types=types, module=module, source_sha256=sha(source.encode()))
     need(len(result) == 80, 'Rust struct inventory')
-    source = (SRC/'types.rs').read_text()
-    # The report hashed the entire file for the two cancel element types.
-    # Reverse only the unrelated OrderWireSerde changes for that file digest.
-    historical = source.replace('use crate::vote_global::{AssetWire, User};',
-                                'use crate::vote_global::User;', 1)
-    historical = historical.replace('struct OrderWireSerde {\n    pub a: AssetWire,',
-                                    'struct OrderWireSerde {\n    pub a: u32,', 1)
-    historical = historical.replace('a: AssetWire(asset),', 'a: asset,', 1)
-    need(sha(historical.encode()) == '75b19c9b46c9e424057aea0fe47babb5b75db7ea775744bd9868c430c0436ccd',
-         'historical cancel element source')
+    source = enum_calls.schema_source('types')
     for decl in result.values():
         if decl['keys'] != ['cancels', 'f']:
             continue
@@ -70,7 +61,7 @@ def schemas(symbols):
         fields, = re.findall(r'#\[derive\(Serialize\)\]\s*pub struct '+element+r' \{([^}]*)\}', source)
         need('#' not in fields and decl['name'] == element+'Action', 'cancel element')
         decl['element'] = dict(name=element, keys=re.findall(r'pub (\w+):', fields),
-                               source_sha256=sha(historical.encode()))
+                               source_sha256=sha(source.encode()))
     return result
 
 
@@ -296,7 +287,7 @@ def identify(schema, head, found):
 
 def signer(image, helper, pool):
     # The MessagePack instances materialize the stack length BEFORE the LEA.
-    source = (SRC/'user.rs').read_text().split('pub enum CSignerAction {', 1)[1].split('\n    }', 1)[0]
+    source = enum_calls.schema_source('user').split('pub enum CSignerAction {', 1)[1].split('\n    }', 1)[0]
     labels = re.findall(r'#\[serde\(rename = "(\w+)"\)\]', source)
     need(labels == ['unjailSelf', 'jailSelf', 'voteJail'], 'CSigner labels')
     results = []

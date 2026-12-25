@@ -1,0 +1,11 @@
+--- a/deploy.rs
++++ b/deploy.rs
+@@ -109,7 +109,7 @@
+         SetReduceOnly(bool),
+         Cancel(CancelAction),
+         CancelAll {
+-            assets: UnvalidatedVec<AssetWire>,
++            assets: Option<UnvalidatedVec<AssetWire>>,
+         },
+         Order(OrderAction),
+         SendAsset {

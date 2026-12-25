@@ -1,0 +1,22 @@
+# 2026-12-24T11:37:44Z Linux x86_64, Python 3.12.3, at 20487b62c1, node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-002-node115-unwind-data-windows/register.py --check
+136175 records recomputed from the committed files; shards and pins reproduce
+$ python3 -m unittest tests.test_unwind_data_windows_115 -v
+test_byte_edit_fails (tests.test_unwind_data_windows_115.UnwindDataWindows.test_byte_edit_fails) ... ok
+test_committed_files_reproduce (tests.test_unwind_data_windows_115.UnwindDataWindows.test_committed_files_reproduce) ... ok
+test_filled_fields_depend_on_the_addresses (tests.test_unwind_data_windows_115.UnwindDataWindows.test_filled_fields_depend_on_the_addresses) ... ok
+test_function_window_change_fails (tests.test_unwind_data_windows_115.UnwindDataWindows.test_function_window_change_fails) ... ok
+test_no_bytes_registered_twice (tests.test_unwind_data_windows_115.UnwindDataWindows.test_no_bytes_registered_twice) ... ok
+test_only_fdes_are_registered (tests.test_unwind_data_windows_115.UnwindDataWindows.test_only_fdes_are_registered) ... ok
+test_only_identifying_equal_records (tests.test_unwind_data_windows_115.UnwindDataWindows.test_only_identifying_equal_records) ... ok
+test_owner_change_alone_passes (tests.test_unwind_data_windows_115.UnwindDataWindows.test_owner_change_alone_passes) ... ok
+test_summary_counts_filled_bytes (tests.test_unwind_data_windows_115.UnwindDataWindows.test_summary_counts_filled_bytes) ... ok
+test_type_entries_depend_on_the_slot (tests.test_unwind_data_windows_115.UnwindDataWindows.test_type_entries_depend_on_the_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 25.858s
+
+OK
+(MANIFEST.sha256 was written after this run, from the files it checked; `shasum -a 256 -c MANIFEST.sha256` passes.)
+$ load_coverage on a root with only research/data-windows/unwind-eh-frame.json
+26241 data windows, 5,465,900 bytes, raw-equal 26241, 1.9 s

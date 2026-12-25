@@ -404,18 +404,20 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
+        if two in (0xA3, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xB3: "btr", 0xBB: "btc"}[two],
+                          rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 not in (4, 5, 6, 7):
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+                          rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -506,7 +508,7 @@ def decode(read, va):
             return finish("imul2", ("r", reg), rm, width)
         if two == 0xBD:
             reg, rm = modrm()
-            return finish("bsr", ("r", reg), rm, width)
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two == 0xA4:
             reg, rm = modrm()
             value = immediate(1) & 0xFF
@@ -671,6 +673,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -685,6 +688,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -796,28 +800,36 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
+        elif op in ("bt", "btsr", "btr", "btc"):
+            bit = (row.b[1] if row.b[0] == "i"
+                   else self.get(row.b, width)) & (8 * width - 1)
             value = self.get(row.a, width)
             self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            self.cf = bool(self.get(row.a, width) >> (self.get(row.b, width) & (8 * width - 1)) & 1)
+            if op == "btsr":
+                self.put(row.a, width, value | 1 << bit)
+            elif op == "btr":
+                self.put(row.a, width, value & ~(1 << bit))
+            elif op == "btc":
+                self.put(row.a, width, value ^ 1 << bit)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("ror", "rol"):
             bits = 8 * width
-            count = row.b[1] % bits
+            count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
+            rotate = count % bits
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = row.b[1] % bits
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
-        elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            if op == "ror":
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & SIGN[width]) if op == "ror" else bool(result & 1)
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != self.cf if op == "rol" else bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -850,18 +862,30 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "imul1":
-            left, right = self.regs[RAX], self.get(row.a, 8)
-            left -= (left >> 63) << 64
-            right -= (right >> 63) << 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
             product = left * right
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = (product >> 64) & MASK[8]
-            self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -880,7 +904,21 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
+                bits = 8 * width
                 self.set_logic(result, width)
+                if op == "shl":
+                    self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                elif count <= bits:
+                    self.cf = bool(value >> (count - 1) & 1)
+                else:
+                    self.cf = op == "sar" and bool(value & SIGN[width])
+                if count == 1:
+                    if op == "shl":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    elif op == "shr":
+                        self.of = bool(value & SIGN[width])
+                    else:
+                        self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":
@@ -914,6 +952,12 @@ class Machine:
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
             self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             count = (row.target if row.target is not None else self.regs[RCX]) & 63
             high, low = self.get(row.a, 8), self.get(row.b, 8)
@@ -926,11 +970,19 @@ class Machine:
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -1156,13 +1208,46 @@ class DataMemory(Memory):
         return bytes(raw)
 
 
+
+_KNOWN_FLAWS = frozenset((
+    "reverse_order", "first_16_bytes", "no_link_fix", "centre_low", "median_kept_left",
+    "height_not_raised", "length_not_counted", "internal_size_as_leaf", "preorder_free",
+    "skip_internal_free", "internal_freed_as_leaf", "no_dedupe", "last_key_dropped",
+))
+
+
+def _check_int(value, label, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("%s must be an exact integer in %d..%d" % (label, low, high))
+
+
+def _check_key(key):
+    if type(key) is not bytes or len(key) != KEY:
+        raise ValueError("key must be exact 20-byte bytes")
+
+
+def _check_flaws(flaws):
+    if type(flaws) not in (tuple, frozenset):
+        raise ValueError("flaws must be an exact tuple or frozenset")
+    for flaw in flaws:
+        if type(flaw) is not str or flaw not in _KNOWN_FLAWS:
+            raise ValueError("unknown flaw %r" % (flaw,))
+
+
+def _check_order(order):
+    if type(order) is not str or order not in ("asc", "desc", "shuffled", "outside_in"):
+        raise ValueError("order must be one of asc, desc, shuffled, outside_in")
+
+
 class Stream:
     """xorshift64: the same numbers on every Python version."""
 
     def __init__(self, seed):
+        _check_int(seed, "seed", 0, MASK[8])
         self.state = (seed * 0x9E3779B97F4A7C15 + 0x1234567) & MASK[8] or 1
 
     def next(self, bound):
+        _check_int(bound, "bound", 1, 1 << 64)
         x = self.state
         x ^= x << 13 & MASK[8]
         x ^= x >> 7
@@ -1173,6 +1258,7 @@ class Stream:
 
 def key_of(value):
     """A 20 byte key ordered like its integer: 2 big-endian bytes then a hash tail."""
+    _check_int(value, "value", 0, 0xFFFF)
     return value.to_bytes(2, "big") + hashlib.sha256(b"k%d" % value).digest()[:KEY - 2]
 
 
@@ -1180,6 +1266,9 @@ class MNode:
     __slots__ = ("id", "internal", "parent", "pidx", "len", "keys", "edges")
 
     def __init__(self, nid, internal):
+        _check_int(nid, "nid", 0, MASK[8])
+        if type(internal) is not bool:
+            raise ValueError("internal must be an exact bool")
         self.id, self.internal = nid, internal
         self.parent, self.pidx, self.len = STALE, STALE, STALE
         self.keys = [FILLKEY] * CAP
@@ -1193,6 +1282,7 @@ class MTree:
     """The Rust B-tree insert rules written from the node layout: 11 keys per node, split around the centre."""
 
     def __init__(self, flaws=()):
+        _check_flaws(flaws)
         self.nodes, self.root, self.height, self.length = [], None, 0, 0
         self.flaws = frozenset(flaws)
         self.allocs = []
@@ -1214,6 +1304,8 @@ class MTree:
         return node
 
     def compare(self, a, b):
+        _check_key(a)
+        _check_key(b)
         if "reverse_order" in self.flaws:
             return (b > a) - (b < a)
         if "first_16_bytes" in self.flaws:
@@ -1222,6 +1314,7 @@ class MTree:
 
     def search(self, key):
         """('found', node, idx) or ('vacant', node, idx); node is None for an empty tree."""
+        _check_key(key)
         if self.root is None:
             return "vacant", None, 0
         node, level = self.nodes[self.root], self.height
@@ -1236,6 +1329,17 @@ class MTree:
             node, level = self.nodes[node.edges[idx]], level - 1
 
     def slot_insert(self, node, idx, key, edge=None):
+        _check_key(key)
+        if type(node) is not MNode or not 0 <= node.id < len(self.nodes) or self.nodes[node.id] is not node:
+            raise ValueError("node must belong to this tree")
+        _check_int(idx, "idx", 0, CAP - 1)
+        if node.len >= CAP:
+            raise ValueError("slot_insert needs a node below capacity")
+        if node.internal:
+            if edge is not None:
+                _check_int(edge, "edge", 0, len(self.nodes) - 1)
+        elif edge is not None:
+            raise ValueError("a leaf slot takes no edge")
         count = node.len
         if node.internal:
             for i in range(count, idx, -1):
@@ -1256,6 +1360,7 @@ class MTree:
             node.len = count + 1
 
     def split_point(self, idx):
+        _check_int(idx, "idx", 0, CAP)
         shift = 1 if "centre_low" in self.flaws else 0
         if idx < 5:
             return 4 - shift, ("left", idx)
@@ -1266,6 +1371,9 @@ class MTree:
         return 6 - shift, ("right", idx - (7 - shift))
 
     def split(self, node, mid):
+        if type(node) is not MNode or not 0 <= node.id < len(self.nodes) or self.nodes[node.id] is not node:
+            raise ValueError("node must belong to this tree")
+        _check_int(mid, "mid", 0, node.len - 1)
         old = node.len
         right = self.new_internal() if node.internal else self.new_leaf()
         median = node.keys[mid]
@@ -1286,6 +1394,10 @@ class MTree:
 
     def insert_into(self, node, idx, key, edge):
         """Handle::insert of a leaf edge or an internal kv edge; returns (split or None, node, idx of the key)."""
+        _check_key(key)
+        if type(node) is not MNode or not 0 <= node.id < len(self.nodes) or self.nodes[node.id] is not node:
+            raise ValueError("node must belong to this tree")
+        _check_int(idx, "idx", 0, node.len)
         if node.len < CAP:
             self.slot_insert(node, idx, key, edge)
             return None, node, idx
@@ -1297,6 +1409,13 @@ class MTree:
 
     def insert_vacant(self, node, idx, key):
         """VacantEntry::insert; returns (node id, idx) of the inserted key."""
+        _check_key(key)
+        if node is None:
+            _check_int(idx, "idx", 0, 0)
+        else:
+            if type(node) is not MNode or not 0 <= node.id < len(self.nodes) or self.nodes[node.id] is not node:
+                raise ValueError("node must belong to this tree")
+            _check_int(idx, "idx", 0, node.len)
         if node is None:
             leaf = self.new_leaf()
             leaf.keys[0] = key
@@ -1364,6 +1483,10 @@ class MTree:
 
 def model_tree(count, order, seed, flaws=()):
     """Tree grown by the model from `count` even key values in the named order."""
+    _check_int(count, "count", 0, 32767)
+    _check_order(order)
+    _check_int(seed, "seed", 0, MASK[8] - 1)
+    _check_flaws(flaws)
     values = [2 * n + 2 for n in range(count)]
     if order == "desc":
         values.reverse()
@@ -1382,6 +1505,7 @@ def model_tree(count, order, seed, flaws=()):
 
 
 def r16(size):
+    _check_int(size, "size", 0, MASK[8])
     return (size + 15) & ~15
 
 
@@ -1605,6 +1729,10 @@ SMALL = 36
 
 
 def gap_list(count, seed):
+    _check_int(count, "count", 0, MASK[8])
+    _check_int(seed, "seed", 0, MASK[8])
+    if seed * 31 + count > MASK[8]:
+        raise ValueError("seed * 31 + count must fit a u64 word")
     if count <= SMALL:
         return list(range(count + 1))
     stream = Stream(seed * 31 + count)
@@ -1661,6 +1789,9 @@ def all_cases():
 
 
 def grow_values(order, seed, total):
+    _check_order(order)
+    _check_int(seed, "seed", 0, MASK[8])
+    _check_int(total, "total", 0, 0xFFFF)
     values = list(range(1, total + 1))
     if order == "desc":
         values.reverse()
@@ -1675,6 +1806,9 @@ def grow_values(order, seed, total):
 
 
 def free_expectation(tree, flaws=()):
+    _check_flaws(flaws)
+    if type(tree) is not MTree:
+        raise ValueError("tree must be an exact MTree")
     out = []
     order = tree.post_order()
     if "preorder_free" in flaws:
@@ -1689,6 +1823,13 @@ def free_expectation(tree, flaws=()):
 
 
 def builder_model(keys, flaws=()):
+    _check_flaws(flaws)
+    if type(keys) not in (list, tuple):
+        raise ValueError("keys must be an exact list or tuple")
+    for key in keys:
+        _check_key(key)
+    if "last_key_dropped" in flaws and not keys:
+        raise ValueError("last_key_dropped needs at least one key")
     tree = MTree(flaws)
     seq = list(keys)
     if "last_key_dropped" in flaws:

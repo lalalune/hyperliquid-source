@@ -38,15 +38,17 @@ pub struct DailyLiner {
 }
 
 impl DailyLiner {
-    /// Reconstruct 0x1546700 with the resolved home, UTC clock and random
-    /// word source supplied by the caller. The initial date precedes registration.
+    /// Reconstruct 0x1546700 with the configured application directory
+    /// (STATIC_CONFIG.cham_dir at +24), UTC clock and random word source.
+    /// The first clock read precedes name validation. The second can unwind
+    /// through the copied directory, writer and finally the registration.
     ///
     /// # Panics
     /// A leading or trailing slash, two registration collisions, invalid
     /// configuration or failure to prepare the directory.
     #[must_use]
     pub fn open(
-        home: &str,
+        cham_dir: &str,
         name: &str,
         mut clock: impl FnMut() -> NaiveDateTime,
         draw: impl FnOnce() -> u32,
@@ -54,17 +56,18 @@ impl DailyLiner {
         let date = clock().date();
         assert!(!name.ends_with('/') && !name.starts_with('/'), "{name}");
         let registration =
-            Registration::with_fallback("daily_liner", &format!("{home}/data/{name}"), || {
+            Registration::with_fallback("daily_liner", &format!("{cham_dir}/data/{name}"), || {
                 name_suffix(generated_name(draw(), clock()))
             });
-        let stream = RecordWriter::open(daily(Day(date), registration.name()));
+        let stream = Some(RecordWriter::open(daily(Day(date), registration.name())));
         let directory = registration.name().to_owned();
+        let last_time = clock();
         Self {
-            directory,
             _registration: registration,
-            stream: Some(stream),
+            stream,
+            directory,
             date,
-            last_time: clock(),
+            last_time,
             hour: None,
             extra_flush: 0,
         }
@@ -87,7 +90,7 @@ impl DailyLiner {
             Hour(hour),
             &self.directory,
         )));
-        if is_file(&previous) && fs::metadata(&previous).is_ok_and(|m| m.len() == 0) {
+        if is_file(&previous) && fs::metadata(&previous).map_or_else(|_| false, |m| m.len() == 0) {
             remove_file_if_exists(&previous).unwrap();
         }
         self
@@ -306,23 +309,79 @@ pub fn is_file(path: &str) -> bool {
     }
 }
 
-// The unlink helper at 0x1502b80 tolerates a concurrent disappearance.
-fn remove_file_if_exists(path: &str) -> anyhow::Result<()> {
-    if is_file(path) {
+// At 0x1502cfb the success payload is the first is_file result. If
+// unlink failed and the file then disappeared, this still returns true.
+fn remove_file_if_exists(path: &str) -> anyhow::Result<bool> {
+    let present = is_file(path);
+    if present {
         if let Err(error) = fs::remove_file(path) {
             let _ = crate::build_mode::cached_arguments();
             if is_file(path) {
-                anyhow::bail!("remove_file_if_exists {path}: {error}");
+                // #115 passes the diagnostic to the 10,000-byte formatter at 0x14ce760.
+                let message = crate::limited_display::LimitedDisplay(format_args!(
+                    "remove_file_if_exists {path}: {error}"
+                ));
+                return Err(anyhow::Error::msg(format!("{message}")));
             }
         }
     }
-    Ok(())
+    Ok(present)
 }
 
 #[cfg(test)]
 mod tests {
     use super::DailyLiner;
     use std::mem::{offset_of, size_of};
+
+    #[test]
+    fn removal_reports_initial_presence_on_both_sides_of_the_short_path_limit() {
+        use std::fs;
+
+        let root = std::env::temp_dir().join(format!("daily-unlink-{}", std::process::id()));
+        let parent = root.join("a".repeat(180));
+        fs::create_dir_all(&parent).unwrap();
+        assert!(!super::remove_file_if_exists(parent.to_str().unwrap()).unwrap());
+        for length in [383, 384] {
+            let path = parent.join("b".repeat(length - parent.as_os_str().len() - 1));
+            let name = path.to_str().unwrap();
+            assert_eq!(name.len(), length);
+            assert!(!super::remove_file_if_exists(name).unwrap());
+            fs::write(&path, b"content").unwrap();
+            assert!(super::remove_file_if_exists(name).unwrap());
+            assert!(!path.exists());
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn second_clock_failure_drops_the_writer_and_releases_the_registered_directory() {
+        use std::{fs, panic::catch_unwind};
+
+        let root = std::env::temp_dir().join(format!("daily-open-{}", std::process::id()));
+        let configured = root.join("hl");
+        let base = configured.to_str().unwrap();
+        let day = chrono::NaiveDate::from_ymd_opt(2024, 2, 29)
+            .unwrap()
+            .and_hms_opt(23, 59, 59)
+            .unwrap();
+        let failed = catch_unwind(|| {
+            let mut once = Some(day);
+            DailyLiner::open(
+                base,
+                "abci",
+                || once.take().expect("second clock read"),
+                || unreachable!(),
+            )
+        });
+        let error = failed.err().expect("the second clock read must unwind");
+        assert_eq!(error.downcast_ref::<String>().unwrap(), "second clock read");
+        let dir = configured.join("data/abci");
+        assert_eq!(fs::metadata(dir.join("20240229")).unwrap().len(), 0);
+        let next = DailyLiner::open(base, "abci", || day, || panic!("name still held"));
+        assert_eq!(next.directory(), dir.to_str().unwrap());
+        drop(next);
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn nonzero_local_flag_flushes_and_a_missing_stream_skips_publication() {

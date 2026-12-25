@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-001",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "probes": [
+  {
+   "key": "vec_clone",
+   "tokens": [
+    "alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone"
+   ],
+   "anchor": "0x5b40120",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "alloc (rustc 1.95.0) <Vec<L1ToEvmErc20Transfer> as Clone>::clone, element derive(Clone) inlined (192-byte element; Option<SendToEvmData> holds a bytes::Bytes cloned through its vtable)",
+   "anchor_note": "caller 0x55ed4e2; unwind drops the partial Vec through drop_in_place<Vec<L1ToEvmErc20Transfer>> 0x5b28340 (registered)"
+  }
+ ],
+ "summary": {
+  "windows": 1,
+  "bytes": 950,
+  "raw_equal_bytes": 931,
+  "by_probe": {
+   "vec_clone": 1
+  },
+  "already_registered_controls": 0
+ },
+ "records": [
+  {
+   "id": "node115-erc20-transfer-vec-clone-5b40120",
+   "start": 95682848,
+   "end": 95683798,
+   "probe": "vec_clone",
+   "anchor": true,
+   "body": "_ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h3a77f7e69abefdf4E",
+   "source_offset": 0,
+   "source_body_sha256": "1ee6963cd9e0f9550cae610356a546d3f6910d2ba7720ce8300a75fc0dc8b4ba",
+   "target_body_sha256": "4488d395c6da0f588c8f465d22b59b0fe2ca744ab756c17b50a7e4057b698e34",
+   "comparison": {
+    "bytes": 950,
+    "raw_equal_bytes": 931,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 926,
+    "equal_non_relocation_bytes": 926,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "relocations": [
+    {
+     "offset": 54,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 91,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 909,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 932,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 940,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 946,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 54,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "got_slot": "0x64df498",
+     "va": "0x141e264"
+    },
+    {
+     "offset": 91,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "got_slot": "0x64df480",
+     "va": "0x6355830"
+    },
+    {
+     "offset": 909,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "got_slot": "0x64df498",
+     "va": "0x141e264"
+    },
+    {
+     "offset": 932,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr99drop_in_place$LT$alloc..vec..Vec$LT$p05_erc20_transfer_vec_clone..evm..L1ToEvmErc20Transfer$GT$$GT$17hcea100ef0e256344E",
+     "va": "0x5b28340",
+     "fde_start": true,
+     "registered_window_at_destination": "node115-alt-decode4-5b28340"
+    },
+    {
+     "offset": 940,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "va": "0x63f0a50",
+     "registered_window_at_destination": null
+    },
+    {
+     "offset": 946,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "got_slot": "0x64df4c0",
+     "va": "0x1680cab"
+    }
+   ]
+  }
+ ],
+ "already_registered_controls": [],
+ "captured_binary_executed": false
+}

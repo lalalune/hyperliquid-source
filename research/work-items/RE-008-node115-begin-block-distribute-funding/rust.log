@@ -1,0 +1,13 @@
+# cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test distribute_funding_115
+# box bx_k799be8p, main 3513cdb4ce plus this change; compile lines and warnings removed
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 01s
+     Running tests/distribute_funding_115.rs (work/t/debug/deps/distribute_funding_115-dc9fef0409b19710)
+test distribute_funding_rows_match_the_target_vectors ... ok
+test edited_distribute_vectors_are_detected ... ok
+test distribute_funding_phase_end_matches_the_target ... ok
+test edited_through_vectors_are_detected ... ok
+test edited_two_dex_vectors_are_detected ... ok
+test distribute_funding_btree_form_matches_the_target ... ok
+test distribute_funding_two_dexes_match_the_target ... ok
+test edited_btree_vectors_are_detected ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

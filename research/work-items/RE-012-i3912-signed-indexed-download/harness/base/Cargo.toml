@@ -1,0 +1,12 @@
+[package]
+name = "base"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.86"
+blake3 = "=1.7.0"
+chrono = "=0.4.38"
+serde = { version = "=1.0.229", features = ["derive"] }

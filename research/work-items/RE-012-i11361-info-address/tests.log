@@ -1,0 +1,44 @@
+Base with new tests
+running 3 tests
+test absent_and_null_preserve_the_two_optional_fields ... FAILED
+test bad_values_are_rejected_before_charging_any_variant ... FAILED
+test address_spellings_select_the_same_account_for_every_field ... FAILED
+
+failures:
+
+---- absent_and_null_preserve_the_two_optional_fields stdout ----
+
+thread 'absent_and_null_preserve_the_two_optional_fields' (712566) panicked at tests/info_address_115.rs:71:5:
+assertion `left == right` failed: {"type":"clearinghouseState"}
+  left: (422, "{\"error\":\"missing required address field `user`\"}", 0)
+ right: (422, "Failed to deserialize the JSON body into the target type", 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bad_values_are_rejected_before_charging_any_variant stdout ----
+
+thread 'bad_values_are_rejected_before_charging_any_variant' (712568) panicked at tests/info_address_115.rs:71:5:
+assertion `left == right` failed: {"type":"clearinghouseState","user":false}
+  left: (422, "{\"error\":\"missing required address field `user`\"}", 0)
+ right: (422, "Failed to deserialize the JSON body into the target type", 0)
+
+---- address_spellings_select_the_same_account_for_every_field stdout ----
+
+thread 'address_spellings_select_the_same_account_for_every_field' (712567) panicked at tests/info_address_115.rs:92:13:
+assertion `left == right` failed: clearinghouseState.user "AbCd000000000000000000000000000000000000"
+  left: (422, "{\"error\":\"invalid 20-byte hex address in field `user`\"}", 0)
+ right: (200, "{\"marginSummary\":{\"accountValue\":\"0.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"0.0\",\"totalMarginUsed\":\"0.0\"},\"crossMarginSummary\":{\"accountValue\":\"0.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"0.0\",\"totalMarginUsed\":\"0.0\"},\"crossMaintenanceMarginUsed\":\"0.0\",\"withdrawable\":\"0.0\",\"assetPositions\":[],\"time\":0}", 2)
+
+
+failures:
+    absent_and_null_preserve_the_two_optional_fields
+    address_spellings_select_the_same_account_for_every_field
+    bad_values_are_rejected_before_charging_any_variant
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Patched
+running 3 tests
+test absent_and_null_preserve_the_two_optional_fields ... ok
+test address_spellings_select_the_same_account_for_every_field ... ok
+test bad_values_are_rejected_before_charging_any_variant ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

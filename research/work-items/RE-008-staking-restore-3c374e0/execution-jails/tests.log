@@ -1,0 +1,107 @@
+   Compiling node115-staking v0.1.0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.04s
+     Running tests/execution_history.rs (src/node115-staking/target/debug/deps/execution_history-d06596489459f1a5)
+
+running 2 tests
+test capture_preserves_both_lanes_and_projects_against_later_profiles ... ok
+test tree_replacement_and_eviction_preserve_descending_unsigned_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/execution_jails.rs (src/node115-staking/target/debug/deps/execution_jails-2079b83d7a464316)
+
+running 1 test
+test independent_bounds_keep_empty_jail_clears ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/execution_signers.rs (src/node115-staking/target/debug/deps/execution_signers-b46f79fceb9a85aa)
+
+running 1 test
+test member_projection_is_single_step_and_independent_of_selection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fork_captures.rs (src/node115-staking/target/debug/deps/fork_captures-ce19fa8860587ce4)
+
+running 2 tests
+test same_round_replaces_and_each_capacity_still_applies ... ok
+test fork_bypasses_deadlines_and_restores_before_jail_capture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/history_membership.rs (src/node115-staking/target/debug/deps/history_membership-d7b39d1d4d8da5f0)
+
+running 8 tests
+test captured_minima_and_limit_drive_admission_until_replacement_or_eviction ... ok
+test fallback_admits_self_but_cannot_manufacture_a_peer_vote ... ok
+test historical_limit_overrides_live_and_zero_weight_is_a_member ... ok
+test allowlist_names_owners_and_resolves_current_signer_before_manual_errors ... ok
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... ok
+test pending_vote_across_history_wrap_and_signer_removal ... ok
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... ok
+test rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/register_validator_emulation_115.rs (src/node115-staking/target/debug/deps/register_validator_emulation_115-3381f3e1d1cc54ab)
+
+running 1 test
+test register_validator_and_retire_signer_match_all_115_emulated_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+   Compiling node115-staking v0.1.0
+    Finished `release` profile [optimized] target(s) in 13.61s
+     Running tests/execution_history.rs (src/node115-staking/target/release/deps/execution_history-178e74eab1dbc690)
+
+running 2 tests
+test tree_replacement_and_eviction_preserve_descending_unsigned_order ... ok
+test capture_preserves_both_lanes_and_projects_against_later_profiles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/execution_jails.rs (src/node115-staking/target/release/deps/execution_jails-48aafbdb58bce116)
+
+running 1 test
+test independent_bounds_keep_empty_jail_clears ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/execution_signers.rs (src/node115-staking/target/release/deps/execution_signers-b3e07f9df556b0d8)
+
+running 1 test
+test member_projection_is_single_step_and_independent_of_selection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fork_captures.rs (src/node115-staking/target/release/deps/fork_captures-f242eca1b116af75)
+
+running 2 tests
+test same_round_replaces_and_each_capacity_still_applies ... ok
+test fork_bypasses_deadlines_and_restores_before_jail_capture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/history_membership.rs (src/node115-staking/target/release/deps/history_membership-7bc15ae60abace64)
+
+running 8 tests
+test historical_limit_overrides_live_and_zero_weight_is_a_member ... ok
+test fallback_admits_self_but_cannot_manufacture_a_peer_vote ... ok
+test allowlist_names_owners_and_resolves_current_signer_before_manual_errors ... ok
+test captured_minima_and_limit_drive_admission_until_replacement_or_eviction ... ok
+test pending_vote_across_history_wrap_and_signer_removal ... ok
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... ok
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... ok
+test rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/register_validator_emulation_115.rs (src/node115-staking/target/release/deps/register_validator_emulation_115-35783f4ca25a6b3f)
+
+running 1 test
+test register_validator_and_retire_signer_match_all_115_emulated_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+register-validator replay matched offline.log

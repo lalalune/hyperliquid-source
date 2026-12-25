@@ -77,7 +77,7 @@ def _wrap64(value):
     # its __and__ could report a different masked value than it
     # holds -- so refuse it like bool/non-int.
     if type(value) is not int:
-        raise ValueError("field is not a qword: %r" % (value,))
+        raise ValueError("field is not a qword")
     return value & MASK64
 
 
@@ -171,7 +171,7 @@ def _append_scan(obj, record):
     if type(obj.scan_inline) is not list or type(
             obj.scan_heap) is not list:
         raise ValueError("scan lists must be exact lists")
-    if obj.scan_count <= 7:
+    if len(obj.scan_inline) <= 7:
         obj.scan_inline.append(record)
         return
     if len(obj.scan_heap) >= _wrap64(obj.scan_heap_capacity):
@@ -201,24 +201,28 @@ def filter_pass(obj, predicate):
         total = (_wrap64(obj.cursor) + len(obj.heap_slots)) & MASK64
         if total == 0 or i >= total:
             return
-        if i <= 7:
-            if i >= len(obj.inline_slots):
-                raise ValueError("group index beyond inline slots")
-            limit, base = obj.inline_slots[i]
-        else:
-            slot_index = i - 8
-            if slot_index >= len(obj.heap_slots):
-                raise ValueError("group index beyond heap slots")
-            limit, base = obj.heap_slots[slot_index]
-        # The slot's first qword is the limit, compared unsigned.
-        # The element base is a qword pointer when given as an int.
-        limit = _wrap64(limit)
-        if type(base) is int:
-            base = base & MASK64
         r12 = 0
-        while r12 < limit:
-            if type(obj.elements) is not dict:
-                raise ValueError("elements must be an exact dict")
+        while True:
+            # 0x5f6d780..0x5f6d795 (heap) and 0x5f6d7f8..0x5f6d809 (inline)
+            # reload the group slot (limit, base) from obj+0xc0 / obj+0xb8
+            # on every inner-loop iteration, after each predicate call.
+            _check_obj(obj)
+            if i <= 7:
+                if i >= len(obj.inline_slots):
+                    raise ValueError("group index beyond inline slots")
+                limit, base = obj.inline_slots[i]
+            else:
+                slot_index = i - 8
+                if slot_index >= len(obj.heap_slots):
+                    raise ValueError("group index beyond heap slots")
+                limit, base = obj.heap_slots[slot_index]
+            # The slot's first qword is the limit, compared unsigned.
+            # The element base is a qword pointer when given as an int.
+            limit = _wrap64(limit)
+            if r12 >= limit:
+                break
+            if type(base) is int:
+                base = base & MASK64
             element = obj.elements.get((base, r12))
             if element is not None and type(element) is not Element:
                 # A duck/subclass element spells the raw qwords

@@ -1,0 +1,13 @@
+{
+ "id": "i3924-validator-stream-inner",
+ "component": "action-dispatch",
+ "source_kind": "first-party clean-room rebuild (rustc 1.95.0, jemalloc ABI shim)",
+ "windows": [
+  {"start": "0x2befe20", "end": "0x2bf00e8", "symbol": "6direct12stream_inner",
+   "label": "direct validator_l1_stream inner handler: validator SmallSet check (0x95), rate <= 100 B (0x158), Decimal parse, to_f64 ok_or (0xaf), tracker vote at exchange +0x37f0; called by stream wrapper 0x285e110 and 0x2c1df30 (0x2befe20)"},
+  {"start": "0x54ccc20", "end": "0x54ccee8", "symbol": "5timed12stream_inner",
+   "label": "timed validator_l1_stream inner handler, same layout as the direct copy; called by timed stream wrapper 0x514b820 and 0x55214d0 (0x54ccc20)"},
+  {"start": "0x54cc950", "end": "0x54ccc18", "symbol": "9recording12stream_inner",
+   "label": "recording validator_l1_stream inner handler, exchange fields shifted by 0xb70 (set +0x1908, tracker +0x4360); called by recording stream wrapper 0x514b920 and 0x54fd170 (0x54cc950)"}
+ ]
+}

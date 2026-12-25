@@ -1,0 +1,149 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-alloy-block-roots-430d990",
+   "label": "alloy-trie 0.9.5 HashBuilder::update, proof retention inlined (0x430d990)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 70310288,
+   "end": 70336230,
+   "target_body_sha256": "a0d980cc1943b0ecdd536909909f6c5da4b0889f6ab4f2fbcb65ee3708db6fae",
+   "source": {
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/linked.bin",
+    "offset": 3738,
+    "length": 25942,
+    "encoding": "binary",
+    "body_sha256": "a0d980cc1943b0ecdd536909909f6c5da4b0889f6ab4f2fbcb65ee3708db6fae"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and ordered anonymous data sections, tracing metadata and existing helper anchors. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-alloy-block-roots-430d990",
+    "label": "alloy-trie 0.9.5 alloy_trie::hash_builder::HashBuilder<K>::update, proof retention inlined [callee size differs at +0x31f, +0x231a, +0x319b, +0x3687, +0x445b, +0x4a05] (0x430d990)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 70310288,
+    "end": 70336230,
+    "target_body_sha256": "a0d980cc1943b0ecdd536909909f6c5da4b0889f6ab4f2fbcb65ee3708db6fae",
+    "source": {
+     "path": "research/work-items/RE-002-alloy-block-roots/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "body_sha256": "6cd360232ffe03433dc64959c9587a86263781bd6b94b4d52a1df19f6b4247c4"
+    },
+    "source_kind": "published-crate rebuild (alloy-trie 0.9.5, alloy-consensus 2.1.1, ThinLTO, chosen codegen units)",
+    "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+    "evidence": "research/work-items/RE-002-alloy-block-roots/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-alloy-block-roots/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-alloy-block-roots-43140f0",
+   "label": "alloy-trie 0.9.5 ordered_trie_root_with_encoder for alloy-consensus 2.1.1 envelopes (0x43140f0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 70336752,
+   "end": 70337751,
+   "target_body_sha256": "267a4a8e2b565dcac822c764a4aab0ed0952d4d7f1f8cfe76438bb6a6881cf8c",
+   "source": {
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/linked.bin",
+    "offset": 29680,
+    "length": 999,
+    "encoding": "binary",
+    "body_sha256": "267a4a8e2b565dcac822c764a4aab0ed0952d4d7f1f8cfe76438bb6a6881cf8c"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and ordered anonymous data sections, tracing metadata and existing helper anchors. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-alloy-block-roots-43140f0",
+    "label": "alloy-trie 0.9.5 alloy_trie::root::ordered_trie_root_with_encoder, block root of a slice of EIP-2718 items [callee size differs at +0x22c, +0x32a] (0x43140f0)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 70336752,
+    "end": 70337751,
+    "target_body_sha256": "267a4a8e2b565dcac822c764a4aab0ed0952d4d7f1f8cfe76438bb6a6881cf8c",
+    "source": {
+     "path": "research/work-items/RE-002-alloy-block-roots/bodies.bin",
+     "encoding": "binary",
+     "offset": 25942,
+     "body_sha256": "cb0349c879b8b9584daccff793fbde53c32ece2f957d2920d65d4d64ca4fdf92"
+    },
+    "source_kind": "published-crate rebuild (alloy-trie 0.9.5, alloy-consensus 2.1.1, ThinLTO, chosen codegen units)",
+    "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+    "evidence": "research/work-items/RE-002-alloy-block-roots/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-alloy-block-roots/records.json",
+     "pointer": [
+      "records",
+      1,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-alloy-block-roots-43144e0",
+   "label": "alloy-trie 0.9.5 ordered_trie_root_with_encoder for alloy-consensus 2.1.1 receipts (0x43144e0)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 70337760,
+   "end": 70341242,
+   "target_body_sha256": "d686cedefb26c073904039187a73af782b19b26d28e41b028cac0316330050e5",
+   "source": {
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/linked.bin",
+    "offset": 30679,
+    "length": 3482,
+    "encoding": "binary",
+    "body_sha256": "d686cedefb26c073904039187a73af782b19b26d28e41b028cac0316330050e5"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and ordered anonymous data sections, tracing metadata and existing helper anchors. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-roots/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-alloy-block-roots-43144e0",
+    "label": "alloy-trie 0.9.5 alloy_trie::root::ordered_trie_root_with_encoder, block root of a slice of EIP-2718 items [callee size differs at +0xa4c, +0xa71, +0xa98, +0xabd, +0xae7, +0xb11, +0xb3b, +0xb69, +0xb8e, +0xbb8, +0xbe2, +0xc0a, +0xc34, +0xc63, +0xc82] (0x43144e0)",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 70337760,
+    "end": 70341242,
+    "target_body_sha256": "d686cedefb26c073904039187a73af782b19b26d28e41b028cac0316330050e5",
+    "source": {
+     "path": "research/work-items/RE-002-alloy-block-roots/bodies.bin",
+     "encoding": "binary",
+     "offset": 26941,
+     "body_sha256": "fd4779a18da0c1055ebc430f92fac483773d4a01320197d051b45c95831ef494"
+    },
+    "source_kind": "published-crate rebuild (alloy-trie 0.9.5, alloy-consensus 2.1.1, ThinLTO, chosen codegen units)",
+    "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+    "evidence": "research/work-items/RE-002-alloy-block-roots/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-alloy-block-roots/records.json",
+     "pointer": [
+      "records",
+      2,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  },
+  "more": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": [
+    "--cfg=more"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "FixedBytes<32> readers over the MessagePack extension reader",
+  "issues": "#11389",
+  "notes": "Observed: both functions fill 32 bytes from the extension reader of rmp-serde, one element at a time. The reader is 16 bytes long; its state is at +0xc, and state 2 is the end. An early end gives `invalid length` with the count so far. After the last byte one more element is read: if there is one, the error has the length 33 (0x21); an error of that read is dropped and ignored, which is what `if let Ok(Some(_))` in alloy-primitives does.\n- 0x26964e0 is called by 0x17f7c60, the reader of the newtype `EvmTxHash` (RE-008-node115-p02-evm-tx-hash). It works on the caller's reader in place.\n- 0x3d41050 is called by 0x2f71f60, the second copy of that reader (RE-001-node115-evm-broadcaster). It first copies the reader to its own frame, and it lies among the `deserialize` functions of `FixedBytes`, before the JSON readers from 0x3d411c0 on. So the harness function is `deserialize` with `visit_seq` inlined.\nThe third copy, 0x4e2f7a0 (419 bytes, RE-005-ext-reader-4e2f7a0), is not equal to either: it keeps a landing pad for the dropped element.\nHarness: the published crates alloy-primitives 1.6.1 and rmp-serde 1.3.0 (the source of this reader is the same in alloy-primitives 1.4.1 to 1.7.3), and the enum of RE-008-node115-p02-evm-tx-hash.\nWhat decided the match: (1) in the node the drop of `Result<Option<u8>, Error>` is inlined on the cleanup path too, where it does nothing, so the landing pad disappears. That needs a second user of the drop of the rmp-serde error in the codegen unit of the visitor. (2) in 0x3d41050 the drop of `io::Error` takes a pointer. LLVM passes the content instead when it sees every use of that function; it keeps the pointer when the address of the function is taken in the same unit.\nBuild devices: 3 codegen units; an untagged enum `Either` that reads the same type; a trait method for `FixedBytes<32>` that takes the address of the `io::Error` drop (rustc puts a method into the unit of its self type); and for 0x3d41050 six more readers behind `--cfg=more`. A search over optional code found them. They say nothing about the calls or units of the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers.\n"
+ },
+ "bindings": {
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x26964e0",
+   "build": "main",
+   "symbol": "^_RINvXNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtBa_5fixed10FixedBytesKpENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_12FixedVisitorKj20_ENtB1o_7Visitor9visit_seqINtNtCs[0-9A-Za-z]+_9rmp_serde6decode15ExtDeserializerINtB3a_13ReadRefReaderShENtNtB3c_6config13DefaultConfigEECs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloy-primitives FixedBytes<32> visit_seq over rmp-serde ExtDeserializer",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXsh_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_15ExtDeserializerINtB6_13ReadRefReaderShENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_anyNtNvXsY_NtB1V_5implshNtB1V_11Deserialize11deserialize16PrimitiveVisitorECs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$": "0x17f9830",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$": "0x26ae520",
+    "^_RNCINvXNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtBc_5fixed10FixedBytesKpENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB5_12FixedVisitorKj20_ENtB1q_7Visitor9visit_seqINtNtB1q_5value15SeqDeserializerINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtB3O_5slice4iter4IterhEENtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEE0Cs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$": "0x26970d0"
+   }
+  },
+  {
+   "address": "0x3d41050",
+   "build": "more",
+   "symbol": "^_RINvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB7_5fixed10FixedBytesKj20_ENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtNtCs[0-9A-Za-z]+_9rmp_serde6decode15ExtDeserializerINtB2m_13ReadRefReaderShENtNtB2o_6config13DefaultConfigEECs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloy-primitives FixedBytes<32> deserialize from rmp-serde ExtDeserializer, visit_seq inlined",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvXsh_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_15ExtDeserializerINtB6_13ReadRefReaderShENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_anyNtNvXsY_NtB1V_5implshNtB1V_11Deserialize11deserialize16PrimitiveVisitorECs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$": "0x2f7d8c0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$": "0x3d57fc0",
+    "^_RNCINvXNvXs_NtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtBc_5fixed10FixedBytesKpENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB5_12FixedVisitorKj20_ENtB1q_7Visitor9visit_seqINtNtB1q_5value15SeqDeserializerINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtB3O_5slice4iter4IterhEENtNtCs[0-9A-Za-z]+_9rmp_serde6decode5ErrorEE0Cs[0-9A-Za-z]+_19fixed_bytes_ext_seq(\\.llvm\\.\\d+)?$": "0x3d47380"
+   }
+  }
+ ]
+}

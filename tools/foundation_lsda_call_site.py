@@ -448,6 +448,9 @@ def parse_fde(blob, pos, cie, base_va, record_end=None):
 
 
 def walk_eh_frame(blob, base_va):
+    if type(blob) is bytearray:
+        # Corruption controls pass a slice of a mutable image copy.
+        blob = bytes(blob)
     if type(blob) is not bytes:
         raise ValueError('.eh_frame input is not exact bytes')
     _exact_int(base_va, '.eh_frame base address')

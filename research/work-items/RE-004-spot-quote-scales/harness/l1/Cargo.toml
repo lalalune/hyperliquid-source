@@ -1,0 +1,11 @@
+[package]
+name = "l1"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+base = { path = "../base" }
+chrono = { version = "=0.4.38", default-features = false }
+indexmap = "=2.10.0"
+
+[features]
+other_kind = []

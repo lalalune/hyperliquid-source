@@ -59,6 +59,8 @@ def _rip_target(va, instr_end, disp):
 def parse_sections(data):
     """Return (sections, rela) where sections maps name -> (addr, offset, size)
     and rela maps r_offset -> (type, addend) for R_X86_64_RELATIVE entries."""
+    if type(data) is not bytes:
+        raise ValueError("parse_sections requires exact bytes data")
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         raise ValueError("not a 64-bit little-endian ELF file")
     (e_shoff,) = struct.unpack_from("<Q", data, 0x28)
@@ -95,6 +97,22 @@ def va_to_off(by_name, va):
         if addr <= va < addr + size:
             return offset + (va - addr)
     raise ValueError("VA %#x not in any section" % va)
+
+
+def fde_range(data, by_name, start):
+    """Return (begin, end) decoded from the .eh_frame FDE that the
+    .eh_frame_hdr search table lists for start."""
+    (hdr, off, _size, _stype) = by_name[".eh_frame_hdr"]
+    # version 1, pcrel sdata4 frame pointer, udata4 count, datarel sdata4 table
+    if data[off:off + 4] != b"\x01\x1b\x03\x3b":
+        raise ValueError(".eh_frame_hdr encoding changed")
+    (count,) = struct.unpack_from("<I", data, off + 8)
+    for (loc, fde) in struct.iter_unpack("<ii", data[off + 12:off + 12 + 8 * count]):
+        if hdr + loc == start:
+            field = hdr + fde + 8  # past the length and CIE pointer words
+            (begin, size) = struct.unpack_from("<iI", data, va_to_off(by_name, field))
+            return field + begin, field + begin + size
+    raise ValueError("no FDE starts at %#x" % start)
 
 
 def census(data, by_name):
@@ -187,11 +205,16 @@ def verify(data=None):
         (0x5BB3BB1, 0x5BB3BB7, 0x92B8E9, 0x64DF4A0, "free slot changed"),
     ]
     for (va, end, disp, want, message) in rip_checks:
-        if _rip_target(va, end, disp) != want:
+        # every one of these instructions ends with its disp32
+        (shown,) = struct.unpack_from("<i", data, TEXT_OFF(end) - 4)
+        if shown != disp or _rip_target(va, end, shown) != want:
             raise ValueError("%s" % message)
 
-    # relocation addends for the family GOT slots
     by_name, rela = parse_sections(data)
+    if fde_range(data, by_name, FDE_START) != (FDE_START, FDE_END):
+        raise ValueError(".eh_frame FDE range changed")
+
+    # relocation addends for the family GOT slots
     want_addends = {
         0x64EC148: 0x64FFF28,  # table-pointer static (same static as #188 lookup)
         0x64EC150: 0x5BB66B0,  # cleanup

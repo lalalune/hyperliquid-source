@@ -1,0 +1,14 @@
+$ python3 -Bu research/work-items/RE-012-node115-computed-ips-collect/verify.py
+0x5b95f50 420 bytes, 392 / 392 outside 7 operands, {'instruction mismatch': 392, 'linked operand': 28, 'source symbol': 7}
+  call sites ['0x5b2aea6'] in ['unregistered FDE 0x5b2aa70']
+0x5ab7c60 512 bytes, 436 / 436 outside 19 operands, {'instruction mismatch': 436, 'linked operand': 76, 'source symbol': 19}
+  call sites ['0x5b95f6c', '0x5b96044'] in ['node115-node-runtime-computed-ips-collect-5b95f50', 'node115-node-runtime-computed-ips-collect-5b95f50']
+two builds agree; 2 records, 932 bytes
+rc=0
+
+$ python3 research/work-items/RE-012-node115-computed-ips-collect/register.py
+registered node115-node-runtime-computed-ips-collect-5b95f50 0x5b95f50 420 bytes
+registered node115-node-runtime-computed-ips-next-5ab7c60 0x5ab7c60 512 bytes
+$ overlaps.py
+203971 windows 0 overlaps
+rc=0

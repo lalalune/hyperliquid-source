@@ -1,0 +1,18 @@
+$ bash research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/build.sh $OUT/e1 ; bash research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/build.sh $OUT/e2   (tails of the two logs)
+$OUT/e1.log:    Finished `release` profile [optimized] target(s) in 2m 01s
+$OUT/e2.log:    Finished `release` profile [optimized] target(s) in 1m 40s
+objects digest e1: 1ea254a0272a0861d08e643f75936d3eb054998ed6186c5f511b42e0b3dc5fa4  -
+objects digest e2: 1ea254a0272a0861d08e643f75936d3eb054998ed6186c5f511b42e0b3dc5fa4  -
+$ python3 research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/census.py --write $OUT/e1/release/deps
+('foundation', 'rust-core') 5 2600
+windows 5 bytes 2600 {'already registered': 12146}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/census.py --register
+registered research/byte-windows/rust-core-p06-epoch-vote-drop.json 5 windows
+$ python3 research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/census.py --verify --rebuild $OUT/e2/release/deps
+verified 5 windows 2600 bytes 2351 raw-equal
+$ overlaps.py
+148509 windows 0 overlaps
+$ diff -r research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/harness research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/harness
+diff -r research/work-items/RE-001-node115-foundation-p07-cgu4-slice-drops/harness/l/src/lib.rs research/work-items/RE-001-node115-rust-core-p06-epoch-vote-drop/harness/l/src/lib.rs
+607a608
+>     std::hint::black_box(std::ptr::drop_in_place::<EpochVote> as unsafe fn(_));

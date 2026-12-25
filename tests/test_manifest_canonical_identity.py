@@ -57,7 +57,11 @@ class EvidenceManifestIdentityTests(unittest.TestCase):
         for name in ('./body.txt', 'sub/../body.txt', 'body.txt/',
                      'sub//../body.txt', '.\\body.txt', 'C:body.txt',
                      'body.txt:stream', 'body.txt.', 'body.txt ',
-                     ' body.txt', '/body.txt', '../body.txt'):
+                     ' body.txt', '/body.txt', '../body.txt',
+                     'CON', 'sub/nul.txt', 'sub/Com1.log', 'sub/lpt9',
+                     'sub/aux.tar.gz', 'sub/con .txt', 'sub/a<b.txt',
+                     'sub/a|b.txt', 'sub/a?b.txt', 'sub/a*b.txt',
+                     'sub/a"b.txt', 'sub/a>b.txt'):
             with self.subTest(name=name):
                 self.refuse(f'{self.digest}  {name}\n',
                             'canonical path|escapes its directory')
@@ -128,6 +132,15 @@ class ArtifactManifestIdentityTests(unittest.TestCase):
             artifacts.manifest_item(self.root, 'bin/node')['path'],
             'bin/node')
 
+    def test_reserved_lookalikes_still_load(self):
+        # Only the exact reserved stem is a device name on Windows;
+        # longer stems and two-digit ports are ordinary files there.
+        files = [self.item(path) for path in (
+            'bin/console', 'bin/conman.txt', 'bin/com10.log',
+            'bin/auxiliary', 'bin/null.txt', 'bin/lpt10')]
+        manifest = self.load(files)
+        self.assertEqual(manifest['files'], files)
+
     def test_live_manifest_loads_with_canonical_paths(self):
         live = Path(__file__).resolve().parents[1] / 'provenance/artifacts.json'
         if not live.is_file():
@@ -141,7 +154,11 @@ class ArtifactManifestIdentityTests(unittest.TestCase):
     def test_respelled_paths_are_refused_at_load(self):
         for path in ('./bin/node', 'bin//node', 'bin/./node', 'bin/node/',
                      'bin\\node', 'bin\\..\\outside', 'C:node',
-                     'bin/node:stream', 'bin/node.', 'bin/node '):
+                     'bin/node:stream', 'bin/node.', 'bin/node ',
+                     'bin/CON', 'bin/nul.txt', 'bin/com1.log', 'bin/LPT9',
+                     'bin/aux.tar.gz', 'bin/prn', 'bin/conin$',
+                     'bin/a<b', 'bin/a|b', 'bin/a?b', 'bin/a*b',
+                     'bin/a"b', 'bin/a>b'):
             with self.subTest(path=path):
                 self.refuse(
                     json.dumps({'signing_fingerprint': 'X',

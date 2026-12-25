@@ -209,6 +209,26 @@ class IndexedCallCalleeShape(unittest.TestCase):
                 subject.indexed_call_loop(
                     {"count": 2}, "a", "b", "c", 0, callee)
 
+    def test_exploding_call_lookup_refuses(self):
+        # callable() probes __call__ on the callee's type: a
+        # metaclass property that raises leaked the raw
+        # RuntimeError instead of the ValueError refusal every
+        # other malformed callee gets on the call arm.
+        class Meta(type):
+            @property
+            def __call__(cls):
+                raise RuntimeError("boom-call")
+
+        class ExplodingCallee(metaclass=Meta):
+            pass
+
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 1}, "a", "b", "c", 0, ExplodingCallee)
+        # Still unchecked on the no-call arm.
+        self.assertIsNone(subject.indexed_call_loop(
+            {"count": 0}, "a", "b", "c", 0, ExplodingCallee))
+
     def test_non_callable_callee_unchecked_on_no_call_arm(self):
         # count <= 0 returns before any call, so the callee is
         # never read on that arm.

@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-001-node115-row-clones-result-rows/rebuild.py --build BUILD_DIR   (fresh target dir; fails if a stored body changes)
+    Finished `release` profile [optimized] target(s) in 1m 56s
+{"functions": 12, "windows": 13, "bytes": 4065, "relocation_fields": 89, "call_mut": {"windows": 13, "bytes": 4065}}
+
+$ python3 -B research/work-items/RE-001-node115-row-clones-result-rows/rebuild.py --build BUILD_DIR --write --discover   (same target dir; records.json unchanged by it)
+    Finished `release` profile [optimized] target(s) in 0.14s
+{"functions": 12, "windows": 13, "bytes": 4065, "relocation_fields": 89, "call_mut": {"windows": 13, "bytes": 4065}}
+
+$ python3 -B research/work-items/RE-001-node115-row-clones-result-rows/rebuild.py
+{"functions": 12, "windows": 13, "bytes": 4065, "relocation_fields": 89, "call_mut": {"windows": 13, "bytes": 4065}}
+
+$ python3 tools/run_tests.py --only tests/test_node115_row_clones_result_rows.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ overlaps.py (repository overlap check): no overlapping code windows; the 1,096 lines it printed are all data-window
+pairs from research/data-windows (other packets, already on main before this change, not touched here)

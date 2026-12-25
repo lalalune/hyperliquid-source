@@ -1,0 +1,15 @@
+[package]
+name = "evm_rpc_rh"
+version = "0.0.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+rustc-hash = "=2.1.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

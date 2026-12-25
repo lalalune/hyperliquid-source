@@ -163,7 +163,9 @@ def _exact_int(value, label):
     # site, but refuse bool/non-integer inputs instead of letting
     # True/1.0 alias a dword/qword or crashing with TypeError.
     if type(value) is not int:
-        raise ValueError("%s is not an integer value: %r" % (label, value))
+        # Static message: rendering the refused value would let an
+        # exploding __repr__ replace this ValueError with its own.
+        raise ValueError("%s is not an integer value" % (label,))
     return value
 
 
@@ -314,9 +316,17 @@ def hex_encode(data, uppercase_flag):
 
 
 def format_double(value):
-    """Kind 10: "%f" via vsnprintf into a 328-byte buffer."""
+    """Kind 10: "%f" via vsnprintf into a 328-byte buffer.
+
+    Only NaN differs from Python's "%f": snprintf_string 0x60ba450
+    hands the raw f64 at *value to vsnprintf@GLIBC, and glibc prints
+    "-nan" when the NaN sign bit is set (the x86 default QNaN, e.g.
+    0.0 / 0.0), where Python drops the sign for both spellings.
+    """
     if type(value) is not float:
-        raise ValueError("double kind needs an exact float: %r" % (value,))
+        raise ValueError("double kind needs an exact float")
+    if math.isnan(value):
+        return "-nan" if math.copysign(1.0, value) < 0 else "nan"
     text = "%f" % value
     if len(text) >= DOUBLE_FORMAT_BUFFER:
         raise ValueError("%%f output exceeds the 328-byte buffer")

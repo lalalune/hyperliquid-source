@@ -6,11 +6,14 @@
 //! `research/work-items/RE-006-node115-whole-match-call/verify.py`. Here the
 //! Rust engine runs the same operations and has to print the same lines.
 use exchange::{
+    action_wire::user::orders::{Builder, BuilderShare},
     action_dispatch::{accounts::AccountState, vault::FeeRoutes},
     assets::{NoopOverflowSink, Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Px, Side, Sz},
-    clearinghouse::margin_user_state::MarginTier,
+    clearinghouse::{leverage_aggregate, margin_user_state::MarginTier},
     clock::ExchangeTime,
     dex_registry::{registry, schema::DexMetadata},
+    funding_settlement_user::Position as FundedPosition,
+    margin_acceptance::PositionTerms,
     fees::PRIVILEGED_OPEN_ORDER_ADDRESSES,
     orchestrator::{Exchange, PerpDexClearinghouse},
     orderbook::{
@@ -57,7 +60,25 @@ const ACTIVATION_CANCEL_MAP: &str = include_str!("data/activate_cancel_map_115.t
 /// `research/work-items/RE-006-i3915-trailing-activation/vectors.tsv`. Its Ok
 /// activations already carry the decoded per-owner map.
 const TRAILING_VECTORS: &str = include_str!("data/trailing_115.tsv");
+/// The stored-order scan 0x591c1e0 with `mark`, `scan` and `sweep`, a copy of
+/// `research/work-items/RE-006-i3915-trailing-scan/vectors.tsv`. A `sweep`
+/// prints the scan, then each activation it makes as its own `>` operation.
+const SCAN_VECTORS: &str = include_str!("data/scan_115.tsv");
+/// `modify` naming a stored trailing order, a copy of
+/// `research/work-items/RE-006-i3915-trailing-modify/vectors.tsv`.
+const TRAILING_MODIFY_VECTORS: &str = include_str!("data/modify_trailing_115.tsv");
+/// Orders with a builder fee (0x58fc770, 0x555d440, 0x58e0280, 0x58f1c20), a
+/// copy of `research/work-items/RE-006-i3915-builder-orders/vectors.tsv`.
+const BUILDER_VECTORS: &str = include_str!("data/builder_orders_115.tsv");
+/// Activations around the $10 minimum (0x5902858 in the engine), a copy of
+/// `research/work-items/RE-006-i3915-activation-minimum/vectors.tsv`.
+const MINIMUM_VECTORS: &str = include_str!("data/activation_minimum_115.tsv");
+/// Orders on an isolated position, with a cross position in a second market, a
+/// copy of `research/work-items/RE-006-i3915-isolated-orders/vectors.tsv`.
+const ISOLATED_VECTORS: &str = include_str!("data/isolated_orders_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
+/// The second market of `ISOLATED_VECTORS`. No order names it.
+const OTHER: PerpAsset = PerpAsset(1);
 const EPOCH_DAY: u32 = 0xf6401a;
 
 fn user(name: &str) -> Address {
@@ -170,14 +191,48 @@ fn status(kind: &str, s: &PerpOrderStatus) -> String {
 
 /// One line per fill: both sides (user, order ID, position before, fee),
 /// price, lots, notional, time and taker side.
+/// Recipient, amount and shares of a builder, as the vectors print them.
+fn builder_text<'a>(
+    recipient: &Address,
+    amount: u64,
+    shares: impl Iterator<Item = (&'a Address, u64)>,
+) -> String {
+    let shares: Vec<String> = shares.map(|(who, n)| format!("{}:{n}", name(who))).collect();
+    let shares = if shares.is_empty() { "-".into() } else { shares.join(",") };
+    format!("{} {amount} {shares}", name(recipient))
+}
+
+/// One line per fill side with a builder: what the side carries and what its
+/// fee record pays (none for a protected user).
+fn paid_lines(done: &PerpExecution) -> Vec<String> {
+    let mut out = vec![];
+    for (j, (fill, settled)) in done.sweep.fills.iter().enumerate() {
+        for (k, side) in fill.sides.iter().enumerate() {
+            let amount = settled.applied.fees.charges[k].and_then(|c| c.builder_amount);
+            let Some(b) = &side.builder else {
+                assert_eq!(amount, None);
+                continue;
+            };
+            let text = |n| builder_text(&b.builder, n, b.shares.iter().map(|s| (&s.builder, s.share)));
+            let paid = amount.map_or("-".into(), text);
+            out.push(format!("paid {j} {k} {} | {paid}", text(b.fee)));
+        }
+    }
+    out
+}
+
 fn fill_lines(done: &PerpExecution) -> Vec<String> {
-    done.sweep
+    let mut out: Vec<String> = done
+        .sweep
         .fills
         .iter()
         .map(|(fill, settled)| {
             let side = |i: usize| {
                 let s = &fill.sides[i];
-                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| c.net.to_string());
+                // Side +0xb0 is the charge without the builder's amount.
+                let fee = settled.applied.fees.charges[i].map_or("-".into(), |c| {
+                    (c.net - c.builder_amount.unwrap_or(0) as i64).to_string()
+                });
                 format!("{} {} {} {fee}", name(&s.user), s.oid, s.before)
             };
             format!(
@@ -191,7 +246,9 @@ fn fill_lines(done: &PerpExecution) -> Vec<String> {
                 fill.taker_side.as_u8(),
             )
         })
-        .collect()
+        .collect();
+    out.extend(paid_lines(done));
+    out
 }
 
 /// The sweep's resizes and removals, the closed taker or the resting
@@ -231,6 +288,10 @@ struct Replay {
     users: Vec<Address>,
     /// Print the trailing counters (vectors of RE-006-i3915-trailing-activation).
     trailing: bool,
+    /// The builder of the following `place` operations.
+    builder: Option<Builder>,
+    /// Byte +0x1c of the market row: isolated margin only.
+    only: u8,
 }
 
 impl Replay {
@@ -320,6 +381,8 @@ impl Replay {
             cash,
             users: users.chars().map(|c| user(&c.to_string())).collect(),
             trailing: false,
+            builder: None,
+            only: 0,
         };
         replay.set_clock(now);
         replay
@@ -333,6 +396,110 @@ impl Replay {
             .unwrap()
             .clearinghouse;
         house.funding.accounts.get_mut(&who).unwrap().cross_balance = cash;
+    }
+
+    /// `markets=<n>` of a scenario line: the second market, with the margin
+    /// table and price of the first, and `n` as clearinghouse byte +0x509.
+    fn second_market(&mut self, cap: u8) {
+        let house = self.house();
+        let first = house.perp_meta.universe[0].clone();
+        house.perp_meta = PerpMeta::new(Pdi(0), vec![first.clone(), PerpAssetMeta { name: "DEF".into(), ..first }]);
+        house.oracle_prices.push(50_000);
+        house.margin.table_ids.push(50);
+        house.margin.max_cross_leverage = cap;
+    }
+
+    fn house(&mut self) -> &mut PerpDexClearinghouse {
+        &mut self.ex.dex_registry.get_mut(registry::Pdi(0)).unwrap().clearinghouse
+    }
+
+    /// The row writer 0x4203000: mode, leverage and table. A cross row that
+    /// becomes isolated starts with balance 0.
+    fn write_leverage(&mut self, who: Address, asset: PerpAsset, isolated: bool, leverage: u32) {
+        let house = self.house();
+        house.funding.touched.insert(who);
+        let account = house.funding.accounts.entry(who).or_default();
+        let row = account.positions.entry(asset.0).or_insert(FundedPosition {
+            margin_mode: 0,
+            isolated_balance: 0,
+            size: 0,
+            funding_accumulators: [0; 3],
+        });
+        if isolated && row.margin_mode == 0 {
+            row.isolated_balance = 0;
+        }
+        row.margin_mode = isolated.into();
+        house.margin.terms.insert((who, asset), PositionTerms { leverage, table_id: 50 });
+        for index in [&mut house.margin.leverage_index, &mut house.funding.leverage_users] {
+            leverage_aggregate::update(index, &who, asset.0, leverage).unwrap();
+        }
+    }
+
+    /// What `leverage` (0x447c7d0) and `margin` (0x447d1d0) do in these
+    /// sequences. Both gates belong to RE-010-i3929-update-leverage and
+    /// RE-010-i3929-update-isolated-margin. A lower leverage of an open cross
+    /// position and the withdrawable balance (0x4e) are not modelled.
+    fn leverage(&mut self, who: Address, isolated: bool, leverage: u32) -> u16 {
+        let house = self.house();
+        if !isolated && house.match_bands[&ASSET].flagged {
+            return 0x47;
+        }
+        if leverage > 25 {
+            return 0x46;
+        }
+        let mark = house.oracle_prices[0];
+        let row = house.funding.accounts.get(&who).and_then(|a| a.positions.get(&ASSET.0));
+        if let Some(row) = row.filter(|row| row.size != 0) {
+            if (row.margin_mode == 1) != isolated {
+                return 0x48;
+            }
+            if leverage < house.margin.terms[&(who, ASSET)].leverage {
+                assert!(isolated, "a lower leverage of an open cross position");
+                let worth = row.isolated_balance + row.size * mark;
+                if worth < (row.size * mark).abs() / i64::from(leverage) {
+                    return 0x4a;
+                }
+            }
+        }
+        self.write_leverage(who, ASSET, isolated, leverage);
+        0x1a2
+    }
+
+    fn margin(&mut self, who: Address, amount: i64, only: u8) -> u16 {
+        let house = self.house();
+        let cap = house.margin.max_cross_leverage;
+        let mark = house.oracle_prices[0];
+        let Some(account) = house.funding.accounts.get(&who) else {
+            return 0x4b;
+        };
+        match (amount, only) {
+            (0, _) => return 0x4c,
+            (..0, 2) => return 0x51,
+            _ if amount > account.cross_balance => return 0x4e,
+            _ => (),
+        }
+        if !account.positions.contains_key(&ASSET.0) {
+            // 0x420adb0 makes a cross row.
+            self.write_leverage(who, ASSET, false, 20);
+        }
+        let house = self.house();
+        house.funding.touched.insert(who);
+        let leverage = house.margin.terms[&(who, ASSET)].leverage.min(cap.into());
+        let account = house.funding.accounts.get_mut(&who).unwrap();
+        let row = account.positions.get_mut(&ASSET.0).unwrap();
+        if row.size == 0 {
+            return 0x4d;
+        }
+        if row.margin_mode == 0 {
+            return 0x50;
+        }
+        let worth = row.isolated_balance + amount + row.size * mark;
+        if amount < 0 && worth < (row.size * mark).abs() / i64::from(leverage) {
+            return 0x4f;
+        }
+        row.isolated_balance += amount;
+        account.cross_balance -= amount;
+        0x1a2
     }
 
     fn set_clock(&mut self, now: ExchangeTime) {
@@ -352,6 +519,81 @@ impl Replay {
             "cancel" => self.cancel(user(f[1]), int(2)),
             "activate" => self.activate(user(f[1]), int(2)),
             "trail" => self.trail(user(f[1]), &f[2..]),
+            // The asset price at clearinghouse row +0x20 (the shaper's and the
+            // scan's price).
+            "mark" => {
+                self.ex
+                    .dex_registry
+                    .get_mut(registry::Pdi(0))
+                    .unwrap()
+                    .clearinghouse
+                    .oracle_prices[0] = int(1) as i64;
+                return vec![];
+            }
+            // Row word +0: the price the band of an order is taken from.
+            "seen" => {
+                let px = int(1);
+                let house = self.house();
+                house.order_caps.reference_prices.insert(ASSET, px);
+                let bands = house.match_bands.get_mut(&ASSET).unwrap();
+                bands.timed_price = bands.timed_price.map(|(_, at)| (Px(px), at));
+                return vec![];
+            }
+            // Bound, leverage and deduction of a second tier, and the limit of both.
+            "tiers" => {
+                let cap = (int(4) != 0).then(|| int(4));
+                let tier = |lower_bound, max_leverage, maintenance_deduction| TradeTier {
+                    margin: MarginTier { lower_bound, max_leverage, maintenance_deduction },
+                    cap,
+                };
+                let rows = vec![tier(0, 25, 0), tier(int(1), int(2) as u8, int(3))];
+                self.house().margin.trade_tiers.insert(50, rows);
+                return vec![];
+            }
+            "cash" => {
+                self.set_cash(user(f[1]), f[2].parse().unwrap());
+                return vec![];
+            }
+            "only" => {
+                self.only = int(1) as u8;
+                self.house().match_bands.get_mut(&ASSET).unwrap().flagged = self.only != 0;
+                return vec![];
+            }
+            "hold" => {
+                let who = user(f[1]);
+                self.write_leverage(who, OTHER, false, int(3) as u32);
+                self.set_cash(who, f[4].parse().unwrap());
+                let funding = &mut self.house().funding;
+                funding.active_users.as_mut().unwrap().insert(who);
+                let account = funding.accounts.get_mut(&who).unwrap();
+                account.positions.get_mut(&OTHER.0).unwrap().size = f[2].parse().unwrap();
+                vec![]
+            }
+            "leverage" => {
+                let tag = self.leverage(user(f[1]), f[2] == "i", int(3) as u32);
+                vec![format!("reply leverage {tag:#x}")]
+            }
+            "margin" => {
+                let tag = self.margin(user(f[1]), f[2].parse().unwrap(), self.only);
+                vec![format!("reply margin {tag:#x}")]
+            }
+            // The activations of a sweep follow as their own operations.
+            "scan" | "sweep" => self.scan(),
+            "builder" => {
+                self.builder = (f[1] != "-").then(|| Builder {
+                    builder: user(f[1]),
+                    fee: int(2),
+                    shares: f[3]
+                        .split(',')
+                        .filter_map(|v| v.split_once(':'))
+                        .map(|(who, n)| BuilderShare {
+                            builder: user(who),
+                            share: n.parse().unwrap(),
+                        })
+                        .collect(),
+                });
+                return vec![];
+            }
             // The trailing limit at exchange +0xa60.
             "cap" => {
                 self.ex.open_orders.perp_trailing.limit = int(1);
@@ -408,7 +650,17 @@ impl Replay {
                     price: int(3),
                     lots: int(4),
                     reduce_only: int(6) != 0,
-                    order_type: PreparedType::Limit(int(5) as u8),
+                    order_type: match f[5].strip_prefix('t') {
+                        Some(spec) => {
+                            let v: Vec<u64> = spec.split('/').map(|v| v.parse().unwrap()).collect();
+                            PreparedType::Trigger {
+                                price: v[0],
+                                market: v[1] != 0,
+                                kind: v[2] as u8,
+                            }
+                        }
+                        None => PreparedType::Limit(int(5) as u8),
+                    },
                     client_id: (f[7] != "-").then(|| {
                         std::array::from_fn(|i| {
                             u8::from_str_radix(&f[7][2 * i..2 * i + 2], 16).unwrap()
@@ -434,6 +686,8 @@ impl Replay {
             .perp_books
             .get_mut(&ASSET)
             .and_then(|b| b.order_terms(oid));
+        // An activated trigger order keeps its description when cancelled.
+        let kept = self.ex.open_orders.perp_triggered.get(&(ASSET, oid)).copied();
         let result = self
             .ex
             .cancel_perp_rest(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}"));
@@ -458,7 +712,10 @@ impl Replay {
                     cloid: row.cloid,
                     builder: None,
                 };
-                let closed = self.describe(&request, row.sz, unspecified, 2);
+                let mut closed = self.describe(&request, row.sz, unspecified, 2);
+                if let Some(description) = kept {
+                    closed.description = description;
+                }
                 vec![
                     "reply cancel 2".into(),
                     change(&removal.level_change()),
@@ -556,6 +813,20 @@ impl Replay {
         vec![line]
     }
 
+    fn scan(&mut self) -> Vec<String> {
+        match self.ex.scan_perp_stored(ASSET) {
+            Ok(None) => vec!["reply scan none".into()],
+            Ok(Some(scan)) => {
+                let mut line = format!("reply scan {} {} {}", scan.mid, scan.price, scan.asset.0);
+                for (who, oid) in &scan.selected {
+                    write!(line, " {}:{oid}", name(who)).unwrap();
+                }
+                vec![line]
+            }
+            Err(e) => vec![format!("rust error {e:?}")],
+        }
+    }
+
     fn activate(&mut self, who: Address, oid: u64) -> Vec<String> {
         self.context.user = who;
         let inputs = PerpPretrade {
@@ -598,6 +869,7 @@ impl Replay {
             }) => {
                 let code = match error {
                     OrderError::Market { reason, .. } => (reason ^ (1 << 63)).to_string(),
+                    OrderError::PerpMinimum { limit_bits, .. } => format!("1 {limit_bits:016x}"),
                     e => format!("rust {e:?}"),
                 };
                 let mut out = vec![format!("reply activate error {code}"), stored_status(&closed)];
@@ -657,12 +929,23 @@ impl Replay {
 
     fn place(&mut self, who: Address, order: &PreparedOrder<PerpAsset>, bid: u32) -> Vec<String> {
         self.context.user = who;
+        let builder = self.builder.clone();
+        if matches!(order.order_type, PreparedType::Trigger { .. }) {
+            let now = self.context.now;
+            return match self.ex.store_perp_trigger(who, order, builder.as_ref(), now) {
+                Ok(oid) => vec![format!("reply ok {oid} 1")],
+                Err(OrderError::Market { reason, .. }) => {
+                    vec![format!("reply error {}", reason ^ (1 << 63))]
+                }
+                Err(e) => vec![format!("rust error {e:?}")],
+            };
+        }
         let request = PlacementRequest {
             index: 0,
             user: who,
             order,
             bid,
-            builder: None,
+            builder: builder.as_ref(),
         };
         let inputs = PerpPretrade {
             context: &self.context,
@@ -760,8 +1043,9 @@ impl Replay {
         }
         out.push(status("order", &opened));
         out.push("event end".into());
-        let self_trade = done.statuses.iter().any(|s| s.status == 9);
-        out.push(format!("event open {}", u8::from(self_trade)));
+        // Record +0x18 is the length of the cancelled-maker map at result +0x18
+        // (cloned at 0x58fe013), whatever cancelled the makers.
+        out.push(format!("event open {}", done.sweep.progress.removals.len()));
         out
     }
 
@@ -924,8 +1208,8 @@ impl Replay {
         }
         let mut index = house.funding.leverage_users.clone();
         index.extend(house.margin.leverage_index.clone());
-        for (who, entry) in &index {
-            for r in entry.assets.values() {
+        for (who, entry) in index.by_key() {
+            for (_, r) in entry.assets.by_key() {
                 let [value_bid, value_ask] = r.side_values;
                 let [lots_bid, lots_ask] = r.side_quantities;
                 out.push(format!(
@@ -956,6 +1240,24 @@ impl Replay {
             out.push(format!("trailing-count {} {}", counts.total, counts.limit));
             for (who, count) in &counts.per_user {
                 out.push(format!("trailing-user {} {count}", name(who)));
+            }
+        }
+        // Orders with a builder, resting or stored.
+        let resting = self.ex.perp_books.get(&ASSET).map_or(vec![], |b| b.open_orders());
+        let resting = resting.into_iter().map(|o| (o.oid, &o.builder));
+        let stored = self.ex.open_orders.perp_stored.values().flatten();
+        let mut fees: Vec<_> = resting.chain(stored.map(|(oid, s)| (*oid, &s.order.builder))).collect();
+        fees.sort_by_key(|row| row.0);
+        for (oid, builder) in fees {
+            if let Some(b) = builder {
+                let shares = b.shares.iter().map(|(who, n)| (who, *n));
+                out.push(format!("fee {oid} {}", builder_text(&b.recipient, b.fee, shares)));
+            }
+        }
+        for (who, account) in &house.funding.accounts {
+            if let Some(p) = account.positions.get(&OTHER.0) {
+                let leverage = house.margin.terms[&(*who, OTHER)].leverage;
+                out.push(format!("held {} {} {leverage}", name(who), p.size));
             }
         }
         out
@@ -1011,6 +1313,10 @@ fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>
                 let mut next = Replay::new(f[2], f[3].parse().unwrap(), f[4] == "1");
                 for extra in &f[5..] {
                     let (who, cash) = extra.split_once('=').unwrap();
+                    if who == "markets" {
+                        next.second_market(cash.parse().unwrap());
+                        continue;
+                    }
                     next.set_cash(user(who), cash.parse().unwrap());
                 }
                 if trailing {
@@ -1148,6 +1454,135 @@ fn rust_trailing_matches_target_call_for_call() {
         failed.len(),
         failed.join("\n")
     );
+}
+
+#[test]
+fn rust_trailing_modify_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(TRAILING_MODIFY_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
+fn rust_builder_orders_match_target_call_for_call() {
+    let (operations, failed) = run_vectors(BUILDER_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
+fn rust_isolated_orders_match_target_call_for_call() {
+    let (operations, failed) = run_vectors(ISOLATED_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
+fn rust_activation_minimum_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(MINIMUM_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed line must make exactly its operation differ.
+#[test]
+fn edited_builder_and_trailing_modify_vectors_are_detected() {
+    let edits: [(&str, &str, &str, &str); 12] = [
+        // The fee in an isolated balance, the status of an activation short of
+        // margin, the losing close and a fill limited by the other market.
+        (ISOLATED_VECTORS, "user A 94000000 1 1 0 600 1 5 -24013500 50", "-24013500", "-24000000"),
+        (ISOLATED_VECTORS, "status A ABC Stop Market 102 25000 16138266/25/0 4013cccccccccccd 4034000000000000 4034000000000000 1 0 0 - 5 5", " 5 5 ", " 5 19 "),
+        (ISOLATED_VECTORS, "reply error 4", " 4", " 3"),
+        (ISOLATED_VECTORS, "fill A 101 0 495000 B 100 0 165000 50000 22000", " 22000 ", " 24000 "),
+        (MINIMUM_VECTORS, "reply activate error 1", " 1 ", " 2 "),
+        (TRAILING_MODIFY_VECTORS, "reply modify 0x3c", "0x3c", "0x3b"),
+        // The amount paid, the shares, and a protected user's missing record.
+        (BUILDER_VECTORS, "paid 0 1 E 7 F:40000 | E 1050", "1050", "1051"),
+        (BUILDER_VECTORS, "paid 0 1 E 7 F:40000 | E 1050", "| E 1050 F:40000", "| E 1050 -"),
+        (BUILDER_VECTORS, "paid 0 1 E 10 - | -", "| -", "| E 1500 -"),
+        // The builder a replacement and a stored order keep.
+        (BUILDER_VECTORS, "fee 102 E 7 F:40000", "E 7", "E 1"),
+        // Second fill of a taker short of margin: fees 10 and 100.
+        (BUILDER_VECTORS, "fill A 102 30000 217575 C 101", "9670", "9730"),
+        (BUILDER_VECTORS, "paid 1 1 E 100 - | E 456500 -", "456500", "456501"),
+    ];
+    for (vectors, line, from, to) in edits {
+        let row = vectors.lines().position(|l| l.starts_with(line)).expect(line);
+        let edited: Vec<String> = vectors
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], vectors.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn rust_scan_matches_target_call_for_call() {
+    let (operations, failed) = run_vectors(SCAN_VECTORS, "", true);
+    assert!(operations > 0);
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} operations differ\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+/// Each edit of a committed scan line must make its operation differ.
+#[test]
+fn edited_scan_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 7] = [
+        // The selection and its order (sizes 300, 300, 600, 900, 1500).
+        ("reply scan 50000 40000 0 B:105 A:107 C:106 A:104 C:108", "A:107 C:106", "C:106 A:107"),
+        // A price below the trigger (50960) of a sell is selected.
+        ("reply scan 50000 50959 0 A:104", " A:104", ""),
+        // No ask: none.
+        ("reply scan none", "none", "50000 52000 0"),
+        // The midpoint rounds down.
+        ("reply scan 49996 50000 0", "49996", "49997"),
+        // Best follows a rising price; the stored limit follows the trigger.
+        ("trailing A 104 1 400 45865 25000 0 0 2000 0 52000", " 52000", " 51000"),
+        ("trailing A 104 1 400 45865 25000 0 0 2000 0 52000", "45865", "45864"),
+        // A waiting order reaches its activation price: best set, not selected.
+        ("trailing A 104 1 300 44524 25000 0 0 3000 51000 51000", " 51000 51000", " 51000 0"),
+    ];
+    for (line, from, to) in edits {
+        let row = SCAN_VECTORS
+            .lines()
+            .position(|l| l.starts_with(line))
+            .expect(line);
+        let edited: Vec<String> = SCAN_VECTORS
+            .lines()
+            .enumerate()
+            .map(|(i, l)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() })
+            .collect();
+        assert_ne!(edited[row], SCAN_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
 }
 
 /// Each edit of a committed trailing line must make its operation differ.
@@ -1304,7 +1739,7 @@ fn edited_vectors_are_detected() {
             " 100",
         ),
         ("reply cancel 0", "cancel 0", "cancel 1"),
-        // The side record's mark and the self-trade flag of the accepted order.
+        // The side record's mark and the cancelled owners in the accepted order's record.
         ("event side 0 1 50000", "50000", "50001"),
         ("event open 1", "open 1", "open 0"),
     ];

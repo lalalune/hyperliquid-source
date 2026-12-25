@@ -1,0 +1,38 @@
+{
+ "builds": {
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "MessagePack reader of a two-variant enum (32-byte hash or no data), 0x3669cd0 and 0x535b1f0",
+  "issues": "#3912",
+  "notes": "The derived `Visitor::visit_enum` of an enum with two variants, for `rmp_serde::Deserializer<ReadRefReader<[u8]>>`, in two crates.\n\nObserved in the node code (both copies are the same instructions):\n\n- The variant identifier is read by `any_inner` (0x3140e50 and 0x4bdbcc0); identifier 1 takes the variant without data, the other one the variant with a payload.\n- The variant without data reads one marker byte: 0xc0 (nil) gives the value, end of input gives the I/O error \"failed to fill whole buffer\", every other marker a type mismatch.\n- The payload is a zeroed 32-byte buffer handed to a second `any_inner` (0x32e36c0 and 0x4981a70) as (0, pointer, 32). This is the argument of `impl_serde::serialize::deserialize_check_len` with `ExpectedLen::Between(0, ..)`, so the payload is a 32-byte hash of the `fixed-hash`/`primitive-types` family (H256).\n- The result has the error flag at +0, the variant at +1 and the hash at +2.\n- The callers of the caller are readers of unique sorted rows (0x31942c0, 0x49fe300).\n\nInferred: the names `HashOrUnit`, `Hash` and `Unit` are ours. The binary shows no name of the enum in these functions. The owner action-wire follows the module list, not a source path.\n\nBuild facts: rmp 0.8.14 is needed (the marker tests of rmp 0.8.15 compile to another order, 498 bytes). Equal at 3 to 16 units, not at 1 and 2. The other `from_slice` calls in `main` only give the shared helpers more than one user (build device)."
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x3669cd0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs0_NvXNvCs[0-9A-Za-z]+_19hash_or_unit_readers_1__NtBb_10HashOrUnitNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB18_7Visitor10visit_enumINtNtCs[0-9A-Za-z]+_9rmp_serde6decode13VariantAccessINtB2M_13ReadRefReaderShENtNtB2O_6config13DefaultConfigEEBb_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "<<hash_or_unit_reader::HashOrUnit as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::<rmp_serde::decode::VariantAccess<rmp_s [probe names]",
+   "bindings": {
+    "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCs[0-9A-Za-z]+_19hash_or_unit_readers_1__NtB1D_10HashOrUnitNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize14___FieldVisitorEB1D_(\\.llvm\\.\\d+)?$": "0x3140e50",
+    "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvNtCs[0-9A-Za-z]+_10impl_serde9serialize21deserialize_check_len7VisitorECs[0-9A-Za-z]+_19hash_or_unit_reader(\\.llvm\\.\\d+)?$": "0x32e36c0"
+   }
+  },
+  {
+   "address": "0x535b1f0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs0_NvXNvCs[0-9A-Za-z]+_19hash_or_unit_readers_1__NtBb_10HashOrUnitNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB18_7Visitor10visit_enumINtNtCs[0-9A-Za-z]+_9rmp_serde6decode13VariantAccessINtB2M_13ReadRefReaderShENtNtB2O_6config13DefaultConfigEEBb_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "<<hash_or_unit_reader::HashOrUnit as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::<rmp_serde::decode::VariantAccess<rmp_s [probe names]",
+   "bindings": {
+    "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCs[0-9A-Za-z]+_19hash_or_unit_readers_1__NtB1D_10HashOrUnitNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserialize14___FieldVisitorEB1D_(\\.llvm\\.\\d+)?$": "0x4bdbcc0",
+    "^_RINvMsi_NtCs[0-9A-Za-z]+_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvNtCs[0-9A-Za-z]+_10impl_serde9serialize21deserialize_check_len7VisitorECs[0-9A-Za-z]+_19hash_or_unit_reader(\\.llvm\\.\\d+)?$": "0x4981a70"
+   }
+  }
+ ]
+}

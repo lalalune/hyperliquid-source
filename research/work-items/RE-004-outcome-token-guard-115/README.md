@@ -103,3 +103,12 @@ Diagnostic source locations differ in the rebuild. Transitive helper
 targets, runtime allocator and unwinder, lazy state, personality binding,
 linked data and whole-component ownership remain open. Next compare the
 caller at 0x3c07de0, especially the error precedence after both checks.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x469f810; the harness had that code in `guard.rs`.
+It is now `Meta::pair and Meta::token` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The token lookup unwrap that #115 reports at l1/src/spot_meta.rs:119:33 moved there too (Meta::token). replay.sh also remaps the local rust-src to /rustc/COMMIT. bodies.bin and census.json are unchanged.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

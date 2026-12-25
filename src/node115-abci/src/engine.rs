@@ -32,6 +32,8 @@ pub const PRUNE_KEEP_EVM_CHECKPOINTS: usize = 100;
 
 mod archive_marker;
 pub use archive_marker::{TAR_COMPLETE_MARKER, mark_daily_evm_checkpoints};
+mod daily_archive;
+pub use daily_archive::{DailyArchiveIo, DailyArchiveWarning, archive_daily_evm_checkpoints};
 
 /// Per-checkpoint deletion sentinel checked by `0x3d5dca0` (`0x3d5dd85`, rodata `0x44c7fc`).
 pub const MARKED_FOR_DELETION_MARKER: &str = "MARKED_FOR_DELETION";
@@ -152,6 +154,38 @@ pub enum RootPlan {
     Skip,
     RawOnly,
     Checkpoint(CheckpointKind),
+}
+
+impl RootPlan {
+    /// Shared selector for the logical engine and both native history layouts.
+    pub(crate) fn select(
+        height: u64,
+        freeze_height: Option<u64>,
+        replay: bool,
+        cadence: u64,
+    ) -> Result<Self, RootPlanError> {
+        let fixed = height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS);
+        if let Some(freeze) = freeze_height
+            && freeze < height
+            && (!fixed || !replay)
+        {
+            return Err(RootPlanError::PastFreeze { height, freeze });
+        }
+        if replay {
+            return Ok(RootPlan::Skip);
+        }
+        if freeze_height == Some(height) {
+            return Ok(RootPlan::Checkpoint(CheckpointKind::Freeze));
+        }
+        if fixed {
+            return Ok(RootPlan::Checkpoint(CheckpointKind::Periodic));
+        }
+        match height.checked_rem(cadence) {
+            Some(0) => Ok(RootPlan::RawOnly),
+            Some(_) => Ok(RootPlan::Skip),
+            None => Err(RootPlanError::ZeroInterval),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -308,16 +342,24 @@ pub const fn evaluate_periodic_abci_cleanup(
         Ok(h) => h,
         Err(err) => return Err(err),
     };
+    Ok(periodic_cleanup_for_hour(hour, chain_tag, aws_name))
+}
+
+const fn periodic_cleanup_for_hour(
+    hour: u8,
+    chain_tag: u8,
+    aws_name: u8,
+) -> PeriodicCleanupDecision {
     if hour < 2 {
-        return Ok(PeriodicCleanupDecision::SkippedBeforeHourTwo { hour });
+        return PeriodicCleanupDecision::SkippedBeforeHourTwo { hour };
     }
     if chain_tag != ChainName::Testnet.tag() {
-        return Ok(PeriodicCleanupDecision::SkippedByGate);
+        return PeriodicCleanupDecision::SkippedByGate;
     }
     if aws_name <= 0x21 && ((PERIODIC_ABCI_CLEANUP_EXEMPT_AWS_MASK >> aws_name) & 1) != 0 {
-        return Ok(PeriodicCleanupDecision::SkippedByGate);
+        return PeriodicCleanupDecision::SkippedByGate;
     }
-    Ok(PeriodicCleanupDecision::EligibleForRemoval)
+    PeriodicCleanupDecision::EligibleForRemoval
 }
 
 /// Exact 64-byte `visor_abci_state` snapshot packed by `0x5a07ec0` (`0x5a081e0..0x5a08250`)
@@ -332,7 +374,8 @@ pub struct VisorAbciStateSnapshot {
     pub wall_clock_time: ClockWords,
 }
 
-/// External clock and host configuration inputs observed by `0x5a07ec0` / `0x5a08720`.
+/// Fixed-clock inputs for [`AbciEngine::select_end_of_block_root`].
+/// Use [`AbciEngine::select_end_of_block_root_with_clock`] when time can advance during a block.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct EndOfBlockSelectorEnv {
     pub now: ClockWords,
@@ -357,6 +400,15 @@ pub struct EndOfBlockSelectorReport {
     pub visor_snapshot: Option<VisorAbciStateSnapshot>,
     /// `Some(daily_tar)` iff `0x5a08351..0x5a084f1` triggers EVM checkpoint maintenance (`0x4d98c40`).
     pub evm_maintenance_daily_tar: Option<bool>,
+}
+
+/// Output of [`AbciEngine::select_end_of_block_root_with_clock`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TimedEndOfBlockSelection {
+    pub report: EndOfBlockSelectorReport,
+    /// Input to the cleanup directory's local-date conversion at `0x5a08148`.
+    /// Sampled after the hour check, even if the chain or AWS gate then skips removal.
+    pub cleanup_path_time: Option<ClockWords>,
 }
 
 /// Cohesive offline ABCI engine uniting `AbciState`, `HashSignatureTracker` (`S + 0x3e50`),
@@ -464,81 +516,86 @@ impl AbciEngine {
         }
     }
 
-    /// Execute the complete `#115` `0x5a07ec0` / `0x5a08720` end-of-block root selector pipeline
-    /// in binary order: root plan, raw digest + 50-entry raw history retention (`0x5a03fa0`),
-    /// checkpoint serialization + linked BLAKE3 digest (`0x457cf60`), `hour >= 2` daily cleanup
-    /// gate (`0x1563fc0`), `visor_abci_state` snapshot (`0x5942b40`), 50-entry linked history
-    /// retention (`0x5a046f0`), and 3-hour / date-change EVM maintenance scheduling (`0x5a08351`).
+    /// Execute the root selector with every clock read fixed to `env.now`.
     pub fn select_end_of_block_root(
         &mut self,
         env: EndOfBlockSelectorEnv,
         compute_raw: impl FnOnce(&AbciState) -> Digest,
         serialize: impl FnOnce(&AbciState, CheckpointKind) -> Vec<u8>,
     ) -> Result<EndOfBlockSelectorReport, EndOfBlockSelectorError> {
+        self.select_end_of_block_root_with_clock(
+            env.chain_tag,
+            env.aws_name,
+            || env.now,
+            compute_raw,
+            serialize,
+        )
+        .map(|selection| selection.report)
+    }
+
+    /// Execute the offline root selector with independent wall-clock reads in #115 order.
+    /// Both `0x5a07ec0` and `0x5a08720` call through GOT slot `0x64e0990` at four sites.
+    /// A checkpoint samples the cleanup hour, the directory date if the hour is at least
+    /// two, and the visor timestamp. Every successful plan outside mode 2 then samples
+    /// the maintenance clock, including skipped blocks. A plan error or mode 2 takes
+    /// no samples. The caller can use `cleanup_path_time` for local-date conversion.
+    pub fn select_end_of_block_root_with_clock(
+        &mut self,
+        chain_tag: u8,
+        aws_name: u8,
+        mut now: impl FnMut() -> ClockWords,
+        compute_raw: impl FnOnce(&AbciState) -> Digest,
+        serialize: impl FnOnce(&AbciState, CheckpointKind) -> Vec<u8>,
+    ) -> Result<TimedEndOfBlockSelection, EndOfBlockSelectorError> {
         let height = self.state.height();
         let plan = self
             .root_plan(height)
             .map_err(EndOfBlockSelectorError::Plan)?;
-        if self.root_context_mode == 2 {
-            return Ok(EndOfBlockSelectorReport {
-                plan,
-                raw_digest: None,
-                checkpoint: None,
-                periodic_cleanup: None,
-                visor_snapshot: None,
-                evm_maintenance_daily_tar: None,
-            });
-        }
-        if plan == RootPlan::Skip {
-            let evm_maintenance_daily_tar = self
-                .check_evm_maintenance_due(env.now)
-                .map_err(EndOfBlockSelectorError::CalendarHour)?;
-            return Ok(EndOfBlockSelectorReport {
-                plan,
-                raw_digest: None,
-                checkpoint: None,
-                periodic_cleanup: None,
-                visor_snapshot: None,
-                evm_maintenance_daily_tar,
-            });
-        }
-        let raw_digest = compute_raw(&self.state);
-        publish_into(&mut self.local_raw_history, height, raw_digest);
+        let mut report = EndOfBlockSelectorReport {
+            plan,
+            raw_digest: None,
+            checkpoint: None,
+            periodic_cleanup: None,
+            visor_snapshot: None,
+            evm_maintenance_daily_tar: None,
+        };
+        let mut cleanup_path_time = None;
+        if plan != RootPlan::Skip {
+            let raw_digest = compute_raw(&self.state);
+            publish_into(&mut self.local_raw_history, height, raw_digest);
+            report.raw_digest = Some(raw_digest);
 
-        let (checkpoint, periodic_cleanup, visor_snapshot) =
             if let RootPlan::Checkpoint(kind) = plan {
                 let serialized_state = serialize(&self.state, kind);
                 let linked_digest = compute_linked_l1_digest(&serialized_state, &raw_digest);
-                let cleanup = evaluate_periodic_abci_cleanup(env.now, env.chain_tag, env.aws_name)
+                // 0x5a080c1 and 0x5a08135. The second read precedes the gate at 0x1563fc0.
+                let hour = calendar_hour_115(now().seconds)
                     .map_err(EndOfBlockSelectorError::CalendarHour)?;
-                let visor = self.visor_abci_state_snapshot(env.now);
+                cleanup_path_time = (hour >= 2).then(&mut now);
+                report.periodic_cleanup =
+                    Some(periodic_cleanup_for_hour(hour, chain_tag, aws_name));
+                // 0x5a08218 writes the visor's wall clock before linked history publication.
+                report.visor_snapshot = Some(self.visor_abci_state_snapshot(now()));
                 publish_into(&mut self.linked_history, height, linked_digest);
-                (
-                    Some(LinkedCheckpoint {
-                        kind,
-                        serialized_state,
-                        height,
-                        linked_digest,
-                        raw_digest,
-                    }),
-                    Some(cleanup),
-                    Some(visor),
-                )
-            } else {
-                (None, None, None)
-            };
+                report.checkpoint = Some(LinkedCheckpoint {
+                    kind,
+                    serialized_state,
+                    height,
+                    linked_digest,
+                    raw_digest,
+                });
+            }
+        }
 
-        let evm_maintenance_daily_tar = self
-            .check_evm_maintenance_due(env.now)
-            .map_err(EndOfBlockSelectorError::CalendarHour)?;
-
-        Ok(EndOfBlockSelectorReport {
-            plan,
-            raw_digest: Some(raw_digest),
-            checkpoint,
-            periodic_cleanup,
-            visor_snapshot,
-            evm_maintenance_daily_tar,
+        // 0x5a08384. Mode 2 has already exited at 0x5a07f2e in the target.
+        if self.root_context_mode != 2 {
+            report.evm_maintenance_daily_tar = self
+                .check_evm_maintenance_due(now())
+                .map_err(EndOfBlockSelectorError::CalendarHour)?;
+        }
+        Ok(TimedEndOfBlockSelection {
+            report,
+            cleanup_path_time,
         })
     }
 
@@ -552,27 +609,12 @@ impl AbciEngine {
     /// Ordered checks in 0x5a07ec0. On a fixed-cadence height the first
     /// freeze check is bypassed, so mode 2 can return before the second.
     pub fn root_plan(&self, height: u64) -> Result<RootPlan, RootPlanError> {
-        let fixed = height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS);
-        if let Some(freeze) = self.state.hardfork_height
-            && freeze < height
-            && (!fixed || self.root_context_mode != 2)
-        {
-            return Err(RootPlanError::PastFreeze { height, freeze });
-        }
-        if self.root_context_mode == 2 {
-            return Ok(RootPlan::Skip);
-        }
-        if self.state.hardfork_height == Some(height) {
-            return Ok(RootPlan::Checkpoint(CheckpointKind::Freeze));
-        }
-        if fixed {
-            return Ok(RootPlan::Checkpoint(CheckpointKind::Periodic));
-        }
-        match height.checked_rem(self.state.periodic_root_cadence) {
-            Some(0) => Ok(RootPlan::RawOnly),
-            Some(_) => Ok(RootPlan::Skip),
-            None => Err(RootPlanError::ZeroInterval),
-        }
+        RootPlan::select(
+            height,
+            self.state.hardfork_height,
+            self.root_context_mode == 2,
+            self.state.periodic_root_cadence,
+        )
     }
 
     /// Compatibility predicate for synthetic fixtures where zero disables the interval.
@@ -1222,9 +1264,10 @@ pub fn select_checkpoints_to_prune(mut heights: Vec<u64>, keep: usize) -> Vec<u6
 /// Build the daily EVM checkpoint tar command after the selected rows and
 /// both output paths are known (node #115: `0x38c40f0`).
 ///
-/// A regular final tar suppresses work. A `TAR_COMPLETE` below an input
-/// member is instead excluded from the output. Heights retain their supplied
-/// order and multiplicity. This builds a command but does not run it.
+/// A regular final tar suppresses work. The exclusion argument retains
+/// both literal double quotes, so GNU tar includes nested `TAR_COMPLETE`
+/// markers. Heights retain their supplied order and multiplicity.
+/// This builds a command without running it.
 pub fn build_daily_evm_tar_command(
     db_home: &Path,
     selected_heights: &[u64],
@@ -1235,7 +1278,7 @@ pub fn build_daily_evm_tar_command(
         return None;
     }
     let mut cmd = Command::new("tar");
-    cmd.arg("--exclude=**/TAR_COMPLETE")
+    cmd.arg("--exclude=\"**/TAR_COMPLETE\"")
         .arg("-C")
         .arg(db_home.join("checkpoint"))
         .arg("-cf")

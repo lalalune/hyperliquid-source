@@ -94,6 +94,23 @@ fn add(dst: &mut u64, amount: u64) {
         None => Err(RiskError::Addition).unwrap(),
     };
 }
+impl Meta {
+    #[inline(always)]
+    fn token(&self, index: usize) -> &Token {
+        self.tokens.get(index).unwrap()
+    }
+}
+/// Optional narrowing stays separate from its unwrap. The target zeroes the
+/// pool offset in the division block, before the high quotient word is tested.
+#[inline(always)]
+fn quotient(raw: u64, asset: &Asset, price: NonZeroU64) -> Option<u64> {
+    let factor = scale(asset);
+    u64::try_from(raw as u128 * factor as u128 / price.get() as u128).ok()
+}
+#[inline(always)]
+fn convert(raw: u64, meta: &Meta, index: usize, price: NonZeroU64) -> u64 {
+    quotient(raw, &meta.token(index).asset, price).unwrap()
+}
 #[no_mangle]
 pub fn accumulate(
     p: &mut Pools,
@@ -111,17 +128,11 @@ pub fn accumulate(
         ..
     } = *f;
     let index = *index;
-    let convert = |raw: u64| {
-        let factor = scale(&meta.tokens.get(index).unwrap().asset);
-        u64::try_from(raw as u128 * factor as u128 / price.get() as u128)
-            .ok()
-            .unwrap()
-    };
     let fee = if raw_fee != 0 {
         let (i, a) = if ask {
             (Slot::QuoteFee, raw_fee)
         } else {
-            (Slot::BaseFee, convert(raw_fee))
+            (Slot::BaseFee, convert(raw_fee, meta, index, price))
         };
         add(p.field(i), a);
         Some(a)
@@ -130,7 +141,7 @@ pub fn accumulate(
     };
     let rebate = if raw_rebate != 0 {
         let (i, a) = if ask {
-            (Slot::BaseRebate, convert(raw_rebate))
+            (Slot::BaseRebate, convert(raw_rebate, meta, index, price))
         } else {
             (Slot::QuoteRebate, raw_rebate)
         };

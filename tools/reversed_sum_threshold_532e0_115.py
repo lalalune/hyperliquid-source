@@ -67,6 +67,12 @@ def _exact_int(value, name):
     return value
 
 
+def _is_null_pair(value):
+    # 0x5d532ea tests the full range-pointer qword (test %r9,%r9):
+    # an exact integer whose low 64 bits are zero is null, as None.
+    return value is None or (type(value) is int and not value & MASK64)
+
+
 def _elements(value, name):
     # A range is an exact list/tuple of element pairs: list()
     # alone would alias a dict to its keys, a str to its
@@ -91,14 +97,14 @@ def _second_field(element):
 class Holder:
     """The holder object the routine reads through rsi.
 
-    range_pair is None (null range pointer) or a list of
-    (first, second) element pairs; flag is the holder + 0x10 byte
+    range_pair is None or a zero qword (null range pointer) or a
+    list of (first, second) element pairs; flag is the holder + 0x10 byte
     (any nonzero byte counts as set, so only its low 8 bits are
     read: 256 is the byte 0, and 257 is the byte 1).
     """
 
     def __init__(self, range_pair, flag=0):
-        self.range_pair = None if range_pair is None else list(
+        self.range_pair = None if _is_null_pair(range_pair) else list(
             _elements(range_pair, "range_pair"))
         self.flag = _exact_int(flag, "flag") & 0xFF
 
@@ -182,7 +188,7 @@ def check(holder, global_pair=()):
     range_pair = slot("range_pair")
     if range_pair is missing:
         raise ValueError("holder is missing slot 'range_pair'")
-    if range_pair is None:
+    if _is_null_pair(range_pair):
         # Globals path: the flag byte is never read or written
         # (see the pinned behaviour above), so a flag slot that
         # was deleted or rewritten after construction must not

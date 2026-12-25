@@ -1,0 +1,49 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_HOME=<empty> python3 -B verify.py --build work/cn1 --write
+{"functions": 1, "bytes": 501, "raw_equal": 487, "relocations": 4}
+calls 4 through slot 0x64e6c10 from 0x28d8ad0, 0x28d8c30, 0x53a2970, 0x53a2ad0
+registered 1
+exit 0
+$ CARGO_HOME=<empty> python3 -B verify.py --build work/cn2
+{"functions": 1, "bytes": 501, "raw_equal": 487, "relocations": 4}
+calls 4 through slot 0x64e6c10 from 0x28d8ad0, 0x28d8c30, 0x53a2970, 0x53a2ad0
+exit 0
+$ python3 -B verify.py
+{"functions": 1, "bytes": 501, "raw_equal": 487, "relocations": 4}
+calls 4 through slot 0x64e6c10 from 0x28d8ad0, 0x28d8c30, 0x53a2970, 0x53a2ad0
+exit 0
+$ CARGO_HOME=<empty> cargo +1.95.0 test --offline --locked --manifest-path Cargo.toml
+test tests::a_decimal_without_a_float_value_is_error_0xaf ... ok
+test tests::length_limit_is_100_bytes ... ok
+test tests::parse_errors_keep_their_payload ... ok
+test tests::numbers_are_parsed ... ok
+test tests::only_the_optional_number_treats_zero_as_absent ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::only_long_or_negative_text_is_refused ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_HOME=<empty> python3 -B variants.py work/cnv
+{"form": "vA", "bytes": 512, "target_bytes": 501, "equal_outside_relocations": false}
+{"form": "vB", "bytes": 525, "target_bytes": 501, "equal_outside_relocations": false}
+{"form": "vC", "bytes": 501, "target_bytes": 501, "equal_outside_relocations": true}
+{"form": "vD", "bytes": 499, "target_bytes": 501, "equal_outside_relocations": false}
+{"form": "vE", "bytes": 486, "target_bytes": 501, "equal_outside_relocations": false}
+{"form": "vF", "bytes": 525, "target_bytes": 501, "equal_outside_relocations": false}
+exit 0
+$ python3 -B tests/test_vote_global_check_number_115.py -v
+test_bounds_and_source_are_checked (__main__.CheckNumber.test_bounds_and_source_are_checked) ... ok
+test_every_changed_byte_is_rejected (__main__.CheckNumber.test_every_changed_byte_is_rejected) ... ok
+test_every_destination_is_checked (__main__.CheckNumber.test_every_destination_is_checked) ... ok
+test_only_the_four_vote_global_parsers_use_it (__main__.CheckNumber.test_only_the_four_vote_global_parsers_use_it) ... ok
+test_replay (__main__.CheckNumber.test_replay) ... ok
+test_windows_come_from_the_records (__main__.CheckNumber.test_windows_come_from_the_records) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in Xs
+
+OK

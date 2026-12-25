@@ -1,0 +1,102 @@
+000000000000001b  000000040000002a R_X86_64_REX_GOTPCRELX 0000000000000000 main - 4
+0000000000000021  0000000800000029 R_X86_64_GOTPCRELX     0000000000000000 __libc_start_main - 4
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1419300 0x1419326 38 .text 0xca6ef0 0xca6ed8  0
+FDE 0x292c5c0 0x292c5cd 13 .text 0xd6d298 0xca6ed8  32970
+FDE 0x292e230 0x292e23d 13 .text 0xd6e2a4 0xca6ed8  33169
+FDE 0x2c7bb70 0x2c7bb75 5 .text 0xd87304 0xca6ed8  38170
+FDE 0x2cd8370 0x2cd83af 63 .text 0xd8be0c 0xca6ed8  39162
+FDE 0x2cef8f0 0x2cef917 39 .text 0xd8e218 0xca6ed8  39401
+FDE 0x5c99970 0x5c9a045 1749 .text 0x13ccf18 0x103d604 0x3ff828 121819
+0x1419300 f30f1efa31ed4989d15e4889e24883e4f050544531c031c9488d3dd1658d01ff1533610c05f4
+main operand 0x2cef8f0 libc 00000000064df458 0000000100000006 R_X86_64_GLOB_DAT 0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0x2cef8f0 504889f14863d7488d05728afeff48890424488d353f1275034889e74531c0ff151b737f0359c3
+app 0x2cd8370 63 table 0x6440b48 GOT 0x64e6c30 lang 0x5c99970 1749
+table 000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000 ['0x292e230', '0x292c5c0', '0x292c5c0']
+0x292e230 50488b3fe837d9340031c059c3
+0x292c5c0 50488b3fe8a7f5340031c059c3
+0x2c7bb70 50ffd758c3
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU nm (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3
+probe.cc dc7fcf96d4d421796a604b2dcbcc7dbfb6f2d715b3e656ae20f2132d1876ed02
+Scrt1.o 9438d15c4bac893a0e3aad2c2c86ccbceb59d5872bd07101949f237ee1c92a8b
+crtbeginS.o 667ff5f1edc931d44d1f2bb44d313907aa274bcc207c0beff71a398335f0d29f
+crtendS.o 9c8b2caad195193301ef072895dc89bea1d23371d4c19accd821debe27773063
+crti.o 077ccb6c68db1794da3ee262c4a16a3c6f8e902845dd0829110ad4b7065e5aa3
+crtn.o a2266079f95b84ccc2162ebbf279bcd78858a748aa1882e0bdb912316c76a58f
+states.o 842f6a7f19540d658d10dcf14c28a1dfc10c6f5d927e774c610b370e98b51068
+link default
+main dd93e8aba6720ead670e6ef2efd73027d32aa14ce39081ddd57eb05f5ede3a68
+['crtbeginS.o:(.fini_array)', 'libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o):(.init_array.00099)', 'crtbeginS.o:(.init_array)']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+plain PLT ['_Unwind_Resume@GCC_3.0', '_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@GLIBCXX_3.4.22', '_ZNSt6thread6_StateD2Ev@GLIBCXX_3.4.22', '_ZdlPvm@CXXABI_1.3.9', '_Znwm@GLIBCXX_3.4', '__cxa_finalize@GLIBC_2.2.5', '__stack_chk_fail@GLIBC_2.4']
+0x13ca0 f30f1efa31ed4989d15e4889e24883e4f050544531c031c9488d3d11010000ff1563f80300f4
+main operand 0x13dd0 libc 0000000000053528 0000000100000006 R_X86_64_GLOB_DAT 0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0x13dd0 504889f14863d7488d05e2ffffff48890424488d356fd903004889e74531c0ff1593f7030059c3
+app 0x13dc0 1 table 0x51758 GOT 0x53588 lang 0x38ce0 1739
+table 000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000 ['0x13db0', '0x13d90', '0x13d90']
+0x13db0 50488b3fe8e7ffffff31c059c3
+0x13d90 50488b3fe80700000031c059c3
+0x13da0 50ffd758c3
+0x1419300 raw 30 placed 38 wrong destinations rejected [27, 33]
+0x2cef8f0 raw 28 placed 39 wrong destinations rejected [10, 21, 33]
+0x292e230 raw 9 placed 13 wrong destinations rejected [5]
+0x292c5c0 raw 10 placed 13 wrong destinations rejected [5]
+0x2c7bb70 raw 5 placed 5 wrong destinations rejected []
+link --no-relax
+main 88fb28269045989068a6d63456548994148fcba54b3c2a26902d6d6b7aef825a
+['crtbeginS.o:(.fini_array)', 'libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o):(.init_array.00099)', 'crtbeginS.o:(.init_array)']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+plain PLT ['_Unwind_Resume@GCC_3.0', '_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@GLIBCXX_3.4.22', '_ZNSt6thread6_StateD2Ev@GLIBCXX_3.4.22', '_ZdlPvm@CXXABI_1.3.9', '_Znwm@GLIBCXX_3.4', '__cxa_finalize@GLIBC_2.2.5', '__stack_chk_fail@GLIBC_2.4']
+0x13ce0 f30f1efa31ed4989d15e4889e24883e4f050544531c031c9488b3d69f80300ff156bf80300f4
+main operand 0x53568 libc 0000000000053570 0000000100000006 R_X86_64_GLOB_DAT 0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0x13e10 504889f14863d7488d05e2ffffff48890424488d356fd903004889e74531c0ff159bf7030059c3
+app 0x13e00 1 table 0x51798 GOT 0x535d0 lang 0x38d20 1739
+table 000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000 ['0x13df0', '0x13dd0', '0x13dd0']
+0x13df0 50488b3fe8e7ffffff31c059c3
+0x13dd0 50488b3fe80700000031c059c3
+0x13de0 50ffd758c3
+different MOV/GOT path, no placement
+0x2cef8f0 raw 28 placed 39 wrong destinations rejected [10, 21, 33]
+0x292e230 raw 9 placed 13 wrong destinations rejected [5]
+0x292c5c0 raw 10 placed 13 wrong destinations rejected [5]
+0x2c7bb70 raw 5 placed 5 wrong destinations rejected []
+link --icf=all
+main 2455d644bdc340612e7b98a50f1e75d4ba88ef2c665679bb32e9d72fd962e42f
+['crtbeginS.o:(.fini_array)', 'libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o):(.init_array.00099)', 'crtbeginS.o:(.init_array)']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+plain PLT ['_Unwind_Resume@GCC_3.0', '_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@GLIBCXX_3.4.22', '_ZNSt6thread6_StateD2Ev@GLIBCXX_3.4.22', '_ZdlPvm@CXXABI_1.3.9', '_Znwm@GLIBCXX_3.4', '__cxa_finalize@GLIBC_2.2.5', '__stack_chk_fail@GLIBC_2.4']
+0x13a20 f30f1efa31ed4989d15e4889e24883e4f050544531c031c9488d3d01010000ff1543f50300f4
+main operand 0x13b40 libc 0000000000052f88 0000000100000006 R_X86_64_GLOB_DAT 0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0x13b40 504889f14863d7488d05e2ffffff48890424488d355fd603004889e74531c0ff1583f4030059c3
+app 0x13b30 1 table 0x511b8 GOT 0x52fe8 lang 0x38840 1739
+table 000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000 ['0x13b10', '0x13b10', '0x13b10']
+0x13b10 50488b3fe80700000031c059c3
+0x13b10 50488b3fe80700000031c059c3
+0x13b20 50ffd758c3
+0x1419300 raw 30 placed 38 wrong destinations rejected [27, 33]
+0x2cef8f0 raw 28 placed 39 wrong destinations rejected [10, 21, 33]
+0x292e230 raw 10 placed 13 wrong destinations rejected [5]
+no separate closure destination
+0x2c7bb70 raw 5 placed 5 wrong destinations rejected []
+link --icf=safe
+main dd93e8aba6720ead670e6ef2efd73027d32aa14ce39081ddd57eb05f5ede3a68
+['crtbeginS.o:(.fini_array)', 'libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o):(.init_array.00099)', 'crtbeginS.o:(.init_array)']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+plain PLT ['_Unwind_Resume@GCC_3.0', '_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@GLIBCXX_3.4.22', '_ZNSt6thread6_StateD2Ev@GLIBCXX_3.4.22', '_ZdlPvm@CXXABI_1.3.9', '_Znwm@GLIBCXX_3.4', '__cxa_finalize@GLIBC_2.2.5', '__stack_chk_fail@GLIBC_2.4']
+0x13ca0 f30f1efa31ed4989d15e4889e24883e4f050544531c031c9488d3d11010000ff1563f80300f4
+main operand 0x13dd0 libc 0000000000053528 0000000100000006 R_X86_64_GLOB_DAT 0000000000000000 __libc_start_main@GLIBC_2.34 + 0
+0x13dd0 504889f14863d7488d05e2ffffff48890424488d356fd903004889e74531c0ff1593f7030059c3
+app 0x13dc0 1 table 0x51758 GOT 0x53588 lang 0x38ce0 1739
+table 000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000 ['0x13db0', '0x13d90', '0x13d90']
+0x13db0 50488b3fe8e7ffffff31c059c3
+0x13d90 50488b3fe80700000031c059c3
+0x13da0 50ffd758c3
+0x1419300 raw 30 placed 38 wrong destinations rejected [27, 33]
+0x2cef8f0 raw 28 placed 39 wrong destinations rejected [10, 21, 33]
+0x292e230 raw 9 placed 13 wrong destinations rejected [5]
+0x292c5c0 raw 10 placed 13 wrong destinations rejected [5]
+0x2c7bb70 raw 5 placed 5 wrong destinations rejected []

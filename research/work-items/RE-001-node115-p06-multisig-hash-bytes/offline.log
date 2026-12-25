@@ -1,0 +1,38 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p06-multisig-hash-bytes/build.sh $TMPDIR/pm
+    Finished `release` profile [optimized] target(s) in 23.98s
+70
+$ nm -S $TMPDIR/pm/objects/*.o | grep multi_sig_hash_bytes17h   # #115 0x3d37e80 is 1709 = 0x6ad bytes
+0000000000000000 00000000000006ad t _ZN31node115_p06_multisig_hash_bytes20multi_sig_hash_bytes17h8c09d349a5af5547E
+$ python3 -B research/work-items/RE-001-node115-p06-multisig-hash-bytes/tools/candidate.py research/work-items/RE-001-node115-p06-multisig-hash-bytes --check
+check: 1 function, 1709 bytes, 1467 raw-equal, 102 bytes differ outside 38 relocation fields (offsets 0x183..0x1f0)
+operands: equal=30, registered=7, stand-in=1
+
+Negative control 1: the same source with codegen-units = 16 (rmp serialize_bytes is inlined into the encoder)
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 bash research/work-items/RE-001-node115-p06-multisig-hash-bytes/build.sh $TMPDIR/neg1
+    Finished `release` profile [optimized] target(s) in 24.08s
+161
+$ nm -S $TMPDIR/neg1/objects/*.o | grep multi_sig_hash_bytes17h
+0000000000000000 000000000000063d t _ZN31node115_p06_multisig_hash_bytes20multi_sig_hash_bytes17ha65b29974f8976e7E
+$ objdump -dr $TMPDIR/neg1/objects/*.o --disassemble=_ZN31node115_p06_multisig_hash_bytes20multi_sig_hash_bytes17ha65b29974f8976e7E | grep -c serialize_bytes
+1
+$ objdump -dr $TMPDIR/pm/objects/*.o --disassemble=_ZN31node115_p06_multisig_hash_bytes20multi_sig_hash_bytes17h8c09d349a5af5547E | grep -c serialize_bytes
+2
+
+Negative control 2: the RE-005 Error model without the u128 payload of E417 (8-byte aligned Error)
+$ sed -i s/E417\(u128\)/E417/ research/work-items/RE-001-node115-p06-multisig-hash-bytes/src/tags.rs && grep -o E416,E417. research/work-items/RE-001-node115-p06-multisig-hash-bytes/src/tags.rs
+E416,E417}
+$ bash research/work-items/RE-001-node115-p06-multisig-hash-bytes/build.sh $TMPDIR/neg2
+    Finished `release` profile [optimized] target(s) in 24.43s
+70
+$ nm -S $TMPDIR/neg2/objects/*.o | grep multi_sig_hash_bytes17h
+0000000000000000 00000000000006b6 t _ZN31node115_p06_multisig_hash_bytes20multi_sig_hash_bytes17h75d088ae40453372E
+$ git checkout -- research/work-items/RE-001-node115-p06-multisig-hash-bytes/src/tags.rs 2>/dev/null || cp $TMPDIR/tags.u128.rs research/work-items/RE-001-node115-p06-multisig-hash-bytes/src/tags.rs; grep -o E416,E417.u128. research/work-items/RE-001-node115-p06-multisig-hash-bytes/src/tags.rs
+E416,E417(u128)
+
+Call sites (static read of artifacts/node/115/hl-node): R_X86_64_RELATIVE slots whose addend is 0x3d37e80
+$ python3 -B research/work-items/RE-001-node115-p06-multisig-hash-bytes/tools/xrefs.py 0x3d37e80
+R_X86_64_RELATIVE slots with addend 0x3d37e80: ['0x64e8f88']
+call [rip+disp32] sites through those slots: ['0x36c5944']
+direct call/jmp rel32 sites to 0x3d37e80: []

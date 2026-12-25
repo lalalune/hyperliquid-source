@@ -16,6 +16,7 @@ use action_wire::Address;
 use chrono::{Datelike, NaiveDate};
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
+use exchange::action_dispatch::{referral_code, set_referrer};
 use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::sub_accounts;
 use exchange::action_dispatch::vault::{self, FeeRoutes};
@@ -35,6 +36,10 @@ use node115_fees::credit::compute_fill_fee_triple;
 use node115_staking::EpochSnapshot;
 use node115_staking::jailing::JailingTime;
 use node115_position_transition::{Fill, Origin, Row, select_side};
+
+mod referrals;
+pub use referrals::ReferralTerms;
+pub(crate) use referrals::ReferralLinks;
 
 use crate::fee_tiers::{self, FeeTiers};
 use crate::funding::Funding;
@@ -279,6 +284,10 @@ impl Trading {
 
         live.accounts.sub_accounts.default_rates = self.base_rates();
         live.accounts.sub_accounts.settings = self.fee_tiers.as_ref().map_or_else(BTreeMap::new, FeeTiers::settings);
+        if let Some(tiers) = &self.fee_tiers {
+            live.accounts.fees.referral_discount = tiers.referral_discount;
+            live.accounts.fees.discounts = tiers.stake.iter().map(|row| [row.bps_of_max_supply_staked, row.discount]).collect();
+        }
         let vaults = &mut live.accounts.vaults;
         vaults.price = Some(self.terms.quote_price);
         vaults.fee_routes = Some(FeeRoutes {
@@ -338,6 +347,7 @@ pub(crate) struct Live {
     /// Does the ledger have [`Trading`]?
     trades: bool,
     accounts: AccountState,
+    mode: u8,
     /// Entry values of positions by account and market.
     entries: BTreeMap<(Address, u64), u64>,
     /// The volume of each side of each fill, in order.
@@ -419,6 +429,15 @@ impl Live {
         &mut self.accounts.sub_accounts
     }
 
+    /// Both fee credits and registrations change this state during a block.
+    pub fn referrals(&mut self) -> &mut referral_code::State {
+        &mut self.accounts.referrals
+    }
+
+    pub fn assign_referrer(&mut self, user: Address, code: &str, now: set_referrer::Moment) -> set_referrer::Status {
+        self.accounts.assign_referrer(user, code, now)
+    }
+
     /// The price, the fees and the sum of the changes of balances, but no vault.
     pub fn vaults(&mut self) -> &mut vault::State {
         &mut self.accounts.vaults
@@ -442,8 +461,7 @@ impl Live {
         }
         let context = PerpExecutionContext {
             accounts: &mut self.accounts,
-            // Only referrals and builders read the mode, and there are none here.
-            mode: 0,
+            mode: self.mode,
             maker_builders: &BTreeMap::new(),
         };
         let result = ex.execute_perp_limit(request, inputs, context, &mut NoopOverflowSink, |_| {});
@@ -455,7 +473,11 @@ impl Live {
             // Books here do not store that the size follows the position.
             return Err("a resting order without a size is not implemented".into());
         }
-        for (fill, _) in &execution.sweep.fills {
+        for (fill, settled) in &execution.sweep.fills {
+            // 0x44896f0 updates both volumes and distributes the scaled
+            // referral payment before the next order can quote a fee.
+            ex.credit_perp_fill(&mut self.accounts, fill, settled, &mut NoopOverflowSink)
+                .map_err(|error| format!("perpetual fee credit: {error:?}"))?;
             for side in 0..2 {
                 self.record(ex, fill, side)?;
             }
@@ -469,14 +491,7 @@ impl Live {
         let user = fill.sides[side].user;
         let price = self.accounts.vaults.price.ok_or("no price of the collateral")?;
         // The main DEX has no third part.
-        let (scaled, raw, _) = compute_fill_fee_triple(fill.notional, price, false, false, None);
-        let volumes = &mut ex.open_orders.volumes.perpetual;
-        if volumes.is_empty() {
-            volumes.push(BTreeMap::new());
-        }
-        let volume = volumes[0].entry(user).or_default();
-        volume.scaled = volume.scaled.saturating_add(scaled);
-        volume.raw = volume.raw.saturating_add(raw);
+        let (scaled, _, _) = compute_fill_fee_triple(fill.notional, price, false, false, None);
         let [date, ..] = fill.time.words();
         let date = NaiveDate::from_yo_opt(date as i32 >> 13, date >> 4 & 0x1ff).ok_or("no date of a fill")?;
         let day = date.num_days_from_ce() - JailingTime::EPOCH.major;
@@ -513,6 +528,10 @@ fn fill_context(fill: &PerpFill) -> [u8; 0x240] {
 
 #[cfg(test)]
 impl Trading {
+    pub(crate) fn aggregate_for_test(&self) -> i64 {
+        self.aggregate
+    }
+
     pub(crate) fn sample() -> Self {
         let guard = |bucket_millis, last_bucket| BucketGuard { bucket_millis, last_bucket };
         Self {
@@ -1022,6 +1041,21 @@ mod tests {
         assert_eq!(set(&mut s, -17_000_000, 5, true), Ok((5, 51)));
         assert_eq!(positions(&s), before);
         assert_eq!(s.perps.trading.as_ref().unwrap().position(&B, 1).unwrap().size, 1_000);
+    }
+
+    #[test]
+    fn a_table_without_tiers_has_no_maintenance_margin() {
+        let mut s = State::new();
+        s.ok(A, order(false, 10_000, 1_000));
+        s.ok(B, order(true, 10_000, 1_000));
+        // The market moves to a table without tiers, whose largest leverage
+        // is 3. #115 stops at the maintenance margin of the open position
+        // under it (`0x447cbfb`, `0x38b55e4`), so the block is refused.
+        s.perps.markets[0].margin_table = 51;
+        s.perps.margin_tables.insert(51, vec![]);
+        let request = leverage::Request { asset: 0, is_cross: true, leverage: 3 };
+        let refused = s.run(|venue| leverage::update(venue, B, request)).unwrap_err();
+        assert!(refused.contains("NoMatchingTier"), "{refused}");
     }
 
     #[test]

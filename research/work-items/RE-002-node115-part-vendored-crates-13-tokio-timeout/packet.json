@@ -1,0 +1,43 @@
+{
+ "prefix": "node115-vc13-timeout-",
+ "shard": "research/byte-windows/dep-vendored-crates-p13.json",
+ "package": "p13n",
+ "binary": "p13app",
+ "harness": [
+  "p13n",
+  "p13app"
+ ],
+ "codegen_units": [
+  16
+ ],
+ "only": [
+  45171584,
+  45172000,
+  45172384,
+  45172768
+ ],
+ "versions": {
+  "tokio": "1.53.1",
+  "std": "rustc 1.95.0",
+  "core": "rustc 1.95.0",
+  "alloc": "rustc 1.95.0"
+ },
+ "attribute": {
+  "node115-vc13-timeout-2b14380": {
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 time::timeout::timeout<F> for a node-runtime 0x48-byte future without drop glue"
+  },
+  "node115-vc13-timeout-2b14520": {
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 time::timeout::timeout<F> for a node-runtime 0x4e0-byte future (drop 0x2ac0500)"
+  },
+  "node115-vc13-timeout-2b146a0": {
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 time::timeout::timeout<F> for a node-runtime 0x428-byte future (drop 0x2a9d0a0)"
+  },
+  "node115-vc13-timeout-2b14820": {
+   "dependency": "vendored-crates",
+   "label": "tokio 1.53.1 time::timeout::timeout<F> for a node-runtime 0x58-byte future without drop glue"
+  }
+ }
+}

@@ -1,7 +1,7 @@
 """Tests for the node #115 stats-snapshot refresh model (0x5eef8a0).
 
-Target-grounded expectations: the slow/fast budget regimes and
-their caps, the progress boundary (delta < allowed), the
+Target-grounded expectations: the foreground/background intervals
+and their duration factors, the refresh boundary (delta > allowed), the
 first-differing-link chain walks, the snapshot fill fields and
 name format, the string move, the publish-copy independence,
 the null-subobject early return, and the full refresh step on
@@ -41,43 +41,34 @@ def produce():
             "produce88": None, "produce80": None}
 
 
-def test_budget_slow():
-    per_unit, cap, allowed = budget(0, 100)
-    check("slow per-unit 500", per_unit == 500)
-    check("slow cap 180000000", cap == 180000000)
-    check("slow allowed 50000", allowed == 50000)
-    _p, _c, capped = budget(0, 10 ** 9)
-    check("slow allowed capped", capped == 180000000)
-    _p, _c, nocap = budget(0, None)
-    check("slow gapless allowed is cap", nocap == 180000000)
-
-
-def test_budget_fast():
-    per_unit, cap, allowed = budget(1, 100)
-    check("fast per-unit 10", per_unit == 10)
-    check("fast cap 10000000", cap == 10000000)
-    check("fast allowed 1000", allowed == 1000)
-    per_unit2, _c2, _a2 = budget(2, 0)
-    check("nonzero flag is fast", per_unit2 == 10)
+def test_budget():
+    # 0x5eefad3..0x5eefade compares the low qword of the product
+    # against the minimum interval, selecting the larger value.
+    for flag, factor, floor in ((0, 500, 180_000_000), (1, 10, 10_000_000)):
+        for gap in (None, 0, 100, floor // factor):
+            check("fixed minimum", budget(flag, gap) == (factor, floor, floor))
+        check("positive duration can extend the interval",
+              budget(flag, floor // factor + 1) == (factor, floor, floor + factor))
+    check("unsigned high bit in product", budget(1, 1 << 62)[2] == 1 << 63)
+    check("product wraps before comparison", budget(1, 1 << 63)[2] == 10_000_000)
 
 
 def test_flag_read_at_native_byte_width():
-    # cmp $0x1,%sil: 0x100 has a zero low byte -> slow regime;
-    # 0x101 has low byte 1 -> fast regime.
-    check("flag 0x100 is slow", budget(0x100, 100) == (500, 180000000, 50000))
-    check("flag 0x101 is fast", budget(0x101, 100) == (10, 10000000, 1000))
+    check("zero low byte is background",
+          budget(0x100, 100) == (500, 180_000_000, 180_000_000))
+    check("nonzero low byte is foreground",
+          budget(0x101, 100) == (10, 10_000_000, 10_000_000))
     # xor $0x1,%edx + movzbl %dl,%esi at the callers.
     check("caller flag 0x101 passes 0", caller_flag(0x101) == 0)
     check("caller flag 0x100 passes 1", caller_flag(0x100) == 1)
 
 
 def test_progress_boundary():
-    check("delta below allowed progresses", is_progress(199, 200))
-    check("delta zero progresses", is_progress(0, 200))
-    check("delta equal to allowed does not progress",
-          not is_progress(200, 200))
-    check("delta above allowed does not progress",
-          not is_progress(201, 200))
+    check("zero age skips", not is_progress(0, 200))
+    check("below interval skips", not is_progress(199, 200))
+    check("equal interval skips", not is_progress(200, 200))
+    check("above interval collects", is_progress(201, 200))
+    check("unsigned age", is_progress(1 << 63, 200))
 
 
 def test_walk_slots():
@@ -107,10 +98,25 @@ def test_format_name():
     check("name format zero ptr", format_name("x", 0, 1) == "x@0x0#1")
 
 
+def test_format_name_pid_is_signed():
+    # The pid wrapper sign-extends getpid's dword (cltq at
+    # 0x60d5e91) and the filler prints it through
+    # ostream::_M_insert<long> (0x5eef579), so bit 31 is a sign.
+    for pid, text in ((-5, "-5"), (0xFFFFFFFB, "-5"),
+                      (0x80000000, "-2147483648"),
+                      (0x7FFFFFFF, "2147483647"),
+                      ((1 << 32) + 42, "42")):
+        check("signed pid", format_name("db", 0x1234, pid)
+              == "db@0x1234#" + text)
+        check("signed pid in the filled name",
+              fill_snapshot(0, 0, "db", 0x1234, pid, 1, 2)["name"]
+              == "db@0x1234#" + text)
+
+
 def test_fill_snapshot():
     snap = fill_snapshot(41, 0x5EED000, "db", 0x1234, 42, 11, 22)
     check("fill seq increments", snap["seq"] == 42)
-    check("fill head stored", snap["head"] == 0x5EED000)
+    check("fill start stored", snap["head"] == 0x5EED000)
     check("fill name built", snap["name"] == "db@0x1234#42")
     check("fill produce70", snap["produce70"] == 11)
     check("fill produce78", snap["produce78"] == 22)
@@ -152,19 +158,21 @@ def test_refresh_noop():
 
 def test_refresh_progress():
     state = fresh_state(lo=100, hi=120)
-    result = refresh_step(state, 0, iter([150, 160]), produce(),
+    result = refresh_step(state, 0, iter([180_000_150, 180_000_160]), produce(),
                           "db", 0x1234, 42)
     check("progress path taken", result["path"] == "progress")
     check("progress stores value at counter_lo",
-          state["counter_lo"] == 150)
+          state["counter_lo"] == 180_000_150)
     check("progress stores observed at counter_hi",
-          state["counter_hi"] == 160)
+          state["counter_hi"] == 180_000_160)
     check("progress fills the snapshot",
           state["snapshot"]["name"] == "db@0x1234#42")
     check("progress snapshot seq starts at 1",
           state["snapshot"]["seq"] == 1)
+    check("first clock reading stored at +0x128",
+          state["snapshot"]["head"] == 180_000_150)
     check("progress snapshot last value",
-          state["snapshot"]["last_value"] == 160)
+          state["snapshot"]["last_value"] == 180_000_160)
     check("progress publishes a copy",
           state["published"] is not None
           and state["published"]["name"] == "db@0x1234#42")
@@ -186,32 +194,84 @@ def test_refresh_no_progress():
 
 
 def test_refresh_boundary():
-    # flag 1: allowed = min(10M, 20*10) = 200; delta exactly 200
-    # must take the no-progress path.
-    state = fresh_state(lo=100, hi=120)
-    result = refresh_step(state, 1, iter([320]), produce(),
+    # Both branch encodings skip on equality. Exercise the fixed
+    # interval, the scaled interval, and nonpositive durations.
+    for lo, hi, allowed in ((100, 120, 10_000_000),
+                            (1, 2_000_001, 20_000_000),
+                            (120, 120, 10_000_000),
+                            (121, 120, 10_000_000)):
+        for step in (-1, 0, 1):
+            state = fresh_state(lo, hi)
+            start = hi + allowed + step
+            times = iter([start, start + 1])
+            result = refresh_step(state, 1, times, produce(), "db", 0x1234, 42)
+            check("age limit", result["allowed"] == allowed)
+            check("age decision", result["path"] == (
+                "progress" if step == 1 else "no-progress"))
+            check("only a collection takes a second reading",
+                  list(times) == ([] if step == 1 else [start + 1]))
+    result = refresh_step(fresh_state(), 1, iter([119, 121]), produce(),
                           "db", 0x1234, 42)
-    check("delta equal to allowed takes no-progress",
-          result["path"] == "no-progress")
-    state = fresh_state(lo=100, hi=120)
-    result = refresh_step(state, 1, iter([319, 320]), produce(),
-                          "db", 0x1234, 42)
-    check("delta one below allowed progresses",
-          result["path"] == "progress")
+    check("unsigned age subtraction wraps",
+          result["delta"] == (1 << 64) - 1 and result["path"] == "progress")
 
 
-def test_refresh_gapless():
-    state = fresh_state(lo=120, hi=120)
-    result = refresh_step(state, 1, iter([150, 160]), produce(),
-                          "db", 0x1234, 42)
-    check("gapless refresh uses the cap",
-          result["allowed"] == 10000000)
-    check("gapless refresh progresses", result["path"] == "progress")
+def test_skip_counter_width_and_reset():
+    # 0x5eee574 adds to one dword. A skipped collection leaves
+    # both adjacent values intact, even when that dword wraps.
+    for initial, expected in ((0xFFFFFFFF, 0), (1 << 32, 1), (-2, 0xFFFFFFFF)):
+        snap = fill_snapshot(5, 100, "db", 0x1234, 42, 11, 22)
+        snap["no_progress"] = initial
+        state = fresh_state(snapshot=snap)
+        state["no_progress"] = initial
+        refresh_step(state, 1, iter([150]), None, "db", 0x1234, 42)
+        check("dword bump and publication", state["no_progress"] == expected
+              and snap["no_progress"] == expected
+              and state["published"]["no_progress"] == expected)
+        check("dword neighbours", snap["seq"] == 6 and snap["head"] == 100)
+
+    # A new collection clears +0x124 even for a noncanonical
+    # spelling. In particular -5 does not survive as 0xfffffffb.
+    state = fresh_state()
+    state["no_progress"] = -5
+    refresh_step(state, 1, iter([10_000_121, 10_000_125]), produce(),
+                 "db", 0x1234, 42)
+    check("fill clears skipped copies", state["no_progress"] == 0
+          and state["snapshot"]["no_progress"] == 0
+          and state["published"]["no_progress"] == 0)
+
+    snap = fill_snapshot(0xFFFFFFFE, 100, "db", 0x1234, 42, 11, 22)
+    state = fresh_state(snapshot=snap)
+    copies = []
+    for times in ([150], [10_000_121, 10_000_125], [10_000_130]):
+        refresh_step(state, 1, iter(times), produce(), "db", 0x1234, 42)
+        copies.append(state["published"])
+        check("state agrees with both copies", state["no_progress"]
+              == state["snapshot"]["no_progress"] == copies[-1]["no_progress"])
+    check("skip, collect, skip", [c["no_progress"] for c in copies] == [1, 0, 1])
+    check("collection count wraps independently",
+          [c["seq"] for c in copies] == [0xFFFFFFFF, 0, 0])
+    check("publication retains the correct clock samples",
+          [c["head"] for c in copies] == [100, 10_000_121, 10_000_121])
+
+
+def test_counter_validation_precedes_writeback():
+    for bad in (True, 1.5, "1"):
+        for times in ([150], [10_000_121, 10_000_125]):
+            state = fresh_state()
+            state["no_progress"] = bad
+            before = state.copy()
+            try:
+                refresh_step(state, 1, iter(times), produce(), "db", 0x1234, 42)
+            except ValueError:
+                check("bad counter leaves state intact", state == before)
+            else:
+                check("non-integer counter rejected", False)
 
 
 def test_caller_flag():
-    check("caller flag 1 selects fast", caller_flag(1) == 0)
-    check("caller flag 0 selects slow", caller_flag(0) == 1)
+    check("caller flag 1 selects background", caller_flag(1) == 0)
+    check("caller flag 0 selects foreground", caller_flag(0) == 1)
     check("identity constants",
           CONST_MINUS1 == 0x5D3EF70 and CONST_ZERO == 0x5D3EF80)
 
@@ -281,23 +341,23 @@ def test_state_fields_read_from_exact_stored_keys():
     state = fresh_state()
     state["subobject_present"] = "false"
     check("truthy subobject flag refused",
-          refused(state, [150, 160]))
+          refused(state, [180_000_150, 180_000_160]))
     check("dict-subclass state refused",
-          refused(LyingDict(fresh_state()), [150, 160]))
+          refused(LyingDict(fresh_state()), [180_000_150, 180_000_160]))
     for name in ("subobject_present", "counter_lo", "snapshot",
                  "no_progress", "published", "head",
                  "last_value"):
         state = respell(fresh_state(), name)
         check("str-subclass state %s refused" % name,
-              refused(state, [150, 160]))
+              refused(state, [180_000_150, 180_000_160]))
         check("refused %s leaves no exact-key write" % name,
               name not in [k for k in state if type(k) is str])
     for name in ("produce70", "produce88"):
         check("str-subclass %s refused" % name,
-              refused(fresh_state(), [150, 160],
+              refused(fresh_state(), [180_000_150, 180_000_160],
                       respell(produce(), name)))
     check("dict-subclass produce refused",
-          refused(fresh_state(), [150, 160], LyingDict(produce())))
+          refused(fresh_state(), [180_000_150, 180_000_160], LyingDict(produce())))
     # Unread arms stay unread: a null subobject reads only the
     # flag, and the no-progress arm never loads head/produce.
     state = respell(fresh_state(), "counter_lo")

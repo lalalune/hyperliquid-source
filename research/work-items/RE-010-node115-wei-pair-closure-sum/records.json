@@ -1,0 +1,294 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "5e5313294dbc8977da5573104d48e0905cef78bd94971c39387486affc6f8ff8",
+ "records": [
+  {
+   "id": "node115-re010-wei-pair-closure-sum-2c622f0",
+   "label": "Wei pair closure sum: a = f(3), b = f(0) of one out-of-line closure over (&self, &other, &amount, &flag, &mut Cow<book>, &mut accumulator); returns (a, b + a) with the Wei add of l1/src/qtys/impl_wei.rs:6 (overflow event kind 0, saturating); drops the accumulator L1Map<u64, 176-byte value> and the Cow of a 56-byte L1Map<u64, 32-byte value> book. The 0x55ded30 copy calls a different closure body (0x55defd0, 9,978 B, more inlined) than 0x2c622f0 (0x2c62590, 650 B) (0x2c622f0)",
+   "component": "assets",
+   "dependency": null,
+   "start": 46539504,
+   "end": 46540165,
+   "symbol": "_ZN20wei_pair_closure_sum2Ex6settle17hd5f3edcc86bddcefE",
+   "source_offset": 0,
+   "source_body_sha256": "5e5313294dbc8977da5573104d48e0905cef78bd94971c39387486affc6f8ff8",
+   "raw_equal_bytes": 619,
+   "relocations": [
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN20wei_pair_closure_sum2Ex6settle28_$u7b$$u7b$closure$u7d$$u7d$17hc70a5f6b2539a1fbE",
+     "destination": 46540176,
+     "section": ".text",
+     "callee_bytes": 650,
+     "callee_equal": false
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN20wei_pair_closure_sum2Ex6settle28_$u7b$$u7b$closure$u7d$$u7d$17hc70a5f6b2539a1fbE",
+     "destination": 46540176,
+     "section": ".text",
+     "callee_bytes": 650,
+     "callee_equal": false
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hf84d874f5afa5b54E.llvm.9282668948696879761",
+     "destination": 38038816,
+     "section": ".text",
+     "callee_bytes": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.d31e44233b61fc2782978a91da249553.1.llvm.14379804728354521490",
+     "destination": 105411704,
+     "section": ".data.rel.ro",
+     "location": {
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "ov_event",
+     "destination": 105795240,
+     "section": ".got",
+     "got_value": 72502848
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_value": 104193584
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_value": 104193584
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h187b2b53ff3f9c7dE.llvm.9282668948696879761",
+     "destination": 38031264,
+     "section": ".text",
+     "callee_bytes": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 625,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$wei_pair_closure_sum..Acc$GT$17hf05a267daabadbdaE",
+     "destination": 46731680,
+     "section": ".text",
+     "callee_bytes": 171,
+     "callee_equal": true
+    },
+    {
+     "offset": 643,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr73drop_in_place$LT$alloc..borrow..Cow$LT$wei_pair_closure_sum..Book$GT$$GT$17h6aec722f0d038c8aE",
+     "destination": 46806912,
+     "section": ".text",
+     "callee_bytes": 187,
+     "callee_equal": true
+    },
+    {
+     "offset": 651,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 657,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got",
+     "got_value": 23596203
+    }
+   ]
+  },
+  {
+   "id": "node115-re010-wei-pair-closure-sum-55ded30",
+   "label": "Wei pair closure sum: a = f(3), b = f(0) of one out-of-line closure over (&self, &other, &amount, &flag, &mut Cow<book>, &mut accumulator); returns (a, b + a) with the Wei add of l1/src/qtys/impl_wei.rs:6 (overflow event kind 0, saturating); drops the accumulator L1Map<u64, 176-byte value> and the Cow of a 56-byte L1Map<u64, 32-byte value> book. The 0x55ded30 copy calls a different closure body (0x55defd0, 9,978 B, more inlined) than 0x2c622f0 (0x2c62590, 650 B) (0x55ded30)",
+   "component": "assets",
+   "dependency": null,
+   "start": 90041648,
+   "end": 90042309,
+   "symbol": "_ZN20wei_pair_closure_sum2Ex6settle17hd5f3edcc86bddcefE",
+   "source_offset": 0,
+   "source_body_sha256": "5e5313294dbc8977da5573104d48e0905cef78bd94971c39387486affc6f8ff8",
+   "raw_equal_bytes": 625,
+   "relocations": [
+    {
+     "offset": 155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN20wei_pair_closure_sum2Ex6settle28_$u7b$$u7b$closure$u7d$$u7d$17hc70a5f6b2539a1fbE",
+     "destination": 90042320,
+     "section": ".text",
+     "callee_bytes": 9978,
+     "callee_equal": false
+    },
+    {
+     "offset": 170,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN20wei_pair_closure_sum2Ex6settle28_$u7b$$u7b$closure$u7d$$u7d$17hc70a5f6b2539a1fbE",
+     "destination": 90042320,
+     "section": ".text",
+     "callee_bytes": 9978,
+     "callee_equal": false
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hf84d874f5afa5b54E.llvm.9282668948696879761",
+     "destination": 85874576,
+     "section": ".text",
+     "callee_bytes": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.d31e44233b61fc2782978a91da249553.1.llvm.14379804728354521490",
+     "destination": 105411704,
+     "section": ".data.rel.ro",
+     "location": {
+      "file": "l1/src/qtys/impl_wei.rs",
+      "line": 6,
+      "column": 1
+     }
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "ov_event",
+     "destination": 105795240,
+     "section": ".got",
+     "got_value": 72502848
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_value": 104193584
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_value": 104193584
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h187b2b53ff3f9c7dE.llvm.9282668948696879761",
+     "destination": 85853904,
+     "section": ".text",
+     "callee_bytes": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 625,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$wei_pair_closure_sum..Acc$GT$17hf05a267daabadbdaE",
+     "destination": 90324880,
+     "section": ".text",
+     "callee_bytes": 171,
+     "callee_equal": true
+    },
+    {
+     "offset": 643,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr73drop_in_place$LT$alloc..borrow..Cow$LT$wei_pair_closure_sum..Book$GT$$GT$17h6aec722f0d038c8aE",
+     "destination": 90432288,
+     "section": ".text",
+     "callee_bytes": 187,
+     "callee_equal": true
+    },
+    {
+     "offset": 651,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 657,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got",
+     "got_value": 23596203
+    }
+   ]
+  }
+ ]
+}

@@ -8,6 +8,7 @@
 pub mod metadata_reader;
 pub mod permissions;
 pub mod registry;
+pub mod reload;
 pub mod scan;
 pub mod schema;
 pub mod schema_reader;

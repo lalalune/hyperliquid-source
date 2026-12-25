@@ -98,6 +98,7 @@ byte-identical snapshot whose path is replaced by
 
 import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -161,8 +162,10 @@ WRITEBACK = 0x5BBB8A9
 def hx(value):
     # A bool/int-subclass value formatted unchecked (True ->
     # '0x1'), recording a malformed address in the evidence.
-    if type(value) is not int:
-        raise ValueError('hx requires exact int value')
+    # Likewise a negative or wider-than-qword value renders as
+    # '0x-1' / a 17+-digit word no native address can hold.
+    if type(value) is not int or not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
+        raise ValueError('hx requires exact int value in u64 range')
     return f"0x{value:x}"
 
 
@@ -1170,7 +1173,43 @@ def authenticate(data):
         raise ValueError("input is not the pinned node #115 capture")
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('dispatcher.objdump.txt', 'frames.txt', 'records.json', 'targets.objdump.txt'))
     data = Path(binary).read_bytes()
     authenticate(data)
     records, frames_text, targets_text, dispatcher_text = analyse(data)

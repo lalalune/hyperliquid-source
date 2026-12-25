@@ -1,0 +1,74 @@
+{
+ "records": [
+  {
+   "builds": [
+    "first",
+    "second"
+   ],
+   "bytes": 660,
+   "end": 59502868,
+   "label": "CoreWriter action 9: admission of the ABI head (address, string)",
+   "locations": [],
+   "raw_equal_bytes": 660,
+   "relocations": [],
+   "source_body_sha256": "b89fd5561edfa0f240a499fd2339100f839c30dcc5f7bab02e29fb136c594513",
+   "source_offset": 0,
+   "start": 59502208,
+   "symbol": "action9_admits",
+   "target_body_sha256": "b89fd5561edfa0f240a499fd2339100f839c30dcc5f7bab02e29fb136c594513"
+  },
+  {
+   "builds": [
+    "first",
+    "second"
+   ],
+   "bytes": 363,
+   "end": 70572699,
+   "label": "EVM account view: nonce, balance and code hash, None for empty code",
+   "locations": [],
+   "raw_equal_bytes": 347,
+   "relocations": [
+    {
+     "addend": -4,
+     "kind": 4,
+     "offset": 41,
+     "resolved": 64260464,
+     "symbol": "_ZN6engine11raw_account17hc0c3b8270c0f535dE.llvm.39309558495123439",
+     "symbol_va": 64260464,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 9,
+     "offset": 104,
+     "resolved": 104193584,
+     "symbol": "_rjem_sdallocx",
+     "symbol_va": 105772192,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 200,
+     "symbol": ".LCPI0_0",
+     "symbol_va": 4530208,
+     "width": 4
+    },
+    {
+     "addend": -4,
+     "kind": 2,
+     "offset": 208,
+     "symbol": ".LCPI0_1",
+     "symbol_va": 4536304,
+     "width": 4
+    }
+   ],
+   "source_body_sha256": "a7b33b91af8477163f0b34156a1ab0c5c911b449354709ab75b71d27eba8bd16",
+   "source_offset": 660,
+   "start": 70572336,
+   "symbol": "account_view",
+   "target_body_sha256": "c75ce3258df0b02348a002dc6b5221c2bbda879f97265e50942bf04bcb4ae31e"
+  }
+ ],
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

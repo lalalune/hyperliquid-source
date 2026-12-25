@@ -1,0 +1,17 @@
+[workspace]
+members = ["w", "l", "b"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+[patch.crates-io]
+serde = { path = "../../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../../../../src/node-runtime/vendor/serde_json-1.0.154" }
+rmp = { path = "../../../../src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+alloy-primitives = { path = "../../../../src/node115-db/vendor/alloy-primitives-1.7.3" }
+ruint = { path = "../../../../src/node115-db/vendor/ruint-1.21.1" }

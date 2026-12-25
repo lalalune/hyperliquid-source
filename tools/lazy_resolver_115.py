@@ -50,6 +50,12 @@ INLINE_LEVELS = 4
 CANONICAL_LEVELS = 8
 
 
+def _is_null_qword(value):
+    """True for None or a zero 64-bit pointer qword (exact int, bool refused).
+    0x5f075bf tests the owned pointer in %rdi with 64-bit test before _ZdaPv."""
+    return value is None or (type(value) is int and (value & SENTINEL) == 0)
+
+
 def _qword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -202,7 +208,7 @@ def resolve(owner, chain, invoked=None, lock=None):
             owner["cb8"] = value
             installed = True
     owned = _field(out, "owned")
-    if owned is not None:
+    if not _is_null_qword(owned):
         freed.append(owned)
     return (installed, freed)
 

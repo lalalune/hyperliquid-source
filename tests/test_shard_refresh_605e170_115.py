@@ -144,3 +144,30 @@ class TestNativeWidthExactIntegers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTamperedPinnedConstants(unittest.TestCase):
+    def test_tampered_constants_refused_1945(self):
+        # A rebound M31 folded the Park-Miller step at the
+        # wrong modulus; a narrow U64 truncated the entry
+        # address; a deleted U32 crashed raw.
+        from tools import shard_refresh_605e170_115 as subject
+        saved = (subject.M31, subject.U32, subject.U64)
+        try:
+            subject.M31 = 0xFFFF
+            with self.assertRaises(ValueError):
+                park_miller_step(1)
+            subject.M31 = saved[0]
+            subject.U64 = 0xFFFF
+            with self.assertRaises(ValueError):
+                refresh(ARRAY, 8, 5, 999)
+            subject.U64 = saved[2]
+            del subject.U32
+            with self.assertRaises(ValueError):
+                index_mask(5)
+        finally:
+            subject.M31, subject.U32, subject.U64 = saved
+        self.assertEqual(park_miller_step(1), 16807)
+        entry, tls, seed = refresh(ARRAY, 8, 5, 999)
+        self.assertEqual(entry, ARRAY + 5 * 64)
+        self.assertEqual(seed, 999)

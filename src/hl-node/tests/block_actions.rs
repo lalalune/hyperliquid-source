@@ -245,10 +245,13 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     // The vault address is signed too, so another key signs this one.
     let vault = SignedAction { vault_address: Some([3; 20]), ..one };
     place(&mut engine, signer(&one), 1, None);
-    open_accounts(&mut engine, &[one, vault]);
+    let trigger = cancel(&[8], false);
+    let trigger = signed(&trigger, NOW);
+    open_accounts(&mut engine, &[one, vault, trigger]);
     engine.trigger_book_mut().insert(TriggerOrder {
         oid: 8,
-        user: [1; 20],
+        // Only the acting account's own trigger order refuses the block.
+        user: signer(&trigger),
         side: Side::Ask,
         limit_px: Px(1),
         sz: Sz(1),
@@ -277,11 +280,11 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
     }
     .encode(ContainerMode::Map)
     .unwrap();
-    let (fast, trigger) = (cancel(&[1], true), cancel(&[8], false));
+    let fast = cancel(&[1], true);
     for (bad, reason) in [
         (signed(&order, NOW), "action 1: order is not implemented"),
         (signed(&fast, NOW), "action 1: cancel is not implemented"),
-        (signed(&trigger, NOW), "action 1: cancelling a trigger order is not implemented"),
+        (trigger, "action 1: cancelling a trigger order is not implemented"),
     ] {
         // The valid cancel before it must not take effect.
         let error = apply(&mut engine, encode_payload(NOW, &[one, bad]).unwrap()).unwrap_err();
@@ -321,6 +324,63 @@ fn a_multi_sig_action_is_rejected() {
     let noop = signed(NOOP, NOW);
     open_accounts(&mut engine, &[noop]);
     assert_eq!(run(&mut engine, NOW, &[one, noop]), [ActionResult::Rejected(0x12b), ActionResult::Noop]);
+}
+
+#[test]
+fn link_staking_user_checks_presence_and_charges_the_nonce_even_on_rejection() {
+    let dir = Dir::new("link-staking-user");
+    let mut engine = dir.open();
+    let peer = [0x61; 20];
+    let encode = |nonce, is_finalize| {
+        let action = UserAction::LinkStakingUser { user: peer, is_finalize, nonce };
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let chain = ChainSelector::Testnet;
+        UserSignedAction { signature_chain_id_le, chain, action }.encode(ContainerMode::Map, DataMode::Binary).unwrap()
+    };
+    let absent = encode(NOW, false);
+    let first = signed(&absent, NOW);
+    assert_eq!(run(&mut engine, NOW, &[first, first]), [ActionResult::Rejected(0x16f), ActionResult::Rejected(0xcd)]);
+    engine.credit_staking_balance(peer, 0);
+    let request = encode(NOW + 1, false);
+    let next = signed(&request, NOW + 1);
+    assert_ne!(signer(&next), peer);
+    let finish = encode(NOW + 2, true);
+    let wrong = signed(&finish, NOW + 2);
+    let named = SignedAction { vault_address: Some(peer), ..next };
+    assert_eq!(
+        run(&mut engine, NOW + 2, &[named, next, wrong]),
+        [ActionResult::Rejected(0x15), ActionResult::Applied, ActionResult::Rejected(0x16f)]
+    );
+    let pending = Some(hl_node::user_fees::StakingLink::Requested { staking_user: peer });
+    assert_eq!(engine.staking_link(&signer(&next)), pending);
+    assert_eq!(engine.staking_link(&peer), None);
+    engine.persist_checkpoint().unwrap();
+    let root = engine.abci_state_root();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!(engine.abci_state_root(), root);
+    assert_eq!(engine.staking_link(&signer(&next)), pending);
+    assert_eq!(run(&mut engine, NOW + 3, &[next, first]), [ActionResult::Rejected(0xcd), ActionResult::Rejected(0xcd)]);
+}
+
+#[test]
+fn disabling_an_unlinked_trader_refuses_one_action_and_spends_its_nonce() {
+    let dir = Dir::new("disable-trader");
+    let mut engine = dir.open();
+    let action = UserAction::StakingLinkDisableTradingUser { trading_user: [0x62; 20], nonce: NOW };
+    let mut signature_chain_id_le = [0; 32];
+    signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+    let chain = ChainSelector::Testnet;
+    let body = UserSignedAction { signature_chain_id_le, chain, action }.encode(ContainerMode::Map, DataMode::Binary).unwrap();
+    let request = signed(&body, NOW);
+    let named = SignedAction { vault_address: Some([0x77; 20]), ..request };
+    let noop = signed(NOOP, NOW);
+    open_accounts(&mut engine, &[noop]);
+    assert_eq!(
+        run(&mut engine, NOW, &[named, request, request, noop]),
+        [ActionResult::Rejected(0x15), ActionResult::Rejected(0x16f), ActionResult::Rejected(0xcd), ActionResult::Noop]
+    );
 }
 
 fn convert(signers: &str, nonce: u64) -> Vec<u8> {

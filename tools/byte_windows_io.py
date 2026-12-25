@@ -69,7 +69,8 @@ def _window_rows(registry, what, required):
     return rows
 
 
-def _load_registry_file(root, relative, what, windows_required):
+def _load_registry_file(root, relative, what, windows_required,
+                        allow_shards=False):
     """Load and validate one registry file; return (path, object, rows)."""
     path = _contained_file(root, relative, what)
     registry = json.loads(path.read_text(encoding="utf-8"),
@@ -86,6 +87,14 @@ def _load_registry_file(root, relative, what, windows_required):
             and type(registry["data_windows"]) is not list:
         raise ValueError(
             "%s \"data_windows\" is not a list of records" % what)
+    if not allow_shards and registry.get("shards"):
+        # Only the index lists shards (the reader refuses a
+        # nested list): rewriting such a shard preserved the
+        # nested list while the windows it names stayed outside
+        # the replacement, leaving a registry load_registry
+        # refuses and rows replace_windows never reached.
+        raise ValueError(
+            "%s lists nested shards: only the registry index may" % what)
     return path, registry, _window_rows(registry, what, windows_required)
 
 
@@ -128,7 +137,8 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
         raise ValueError("evidence_sha256 must map paths to digests")
     root = Path(root).resolve()
     index_path, index, index_rows = _load_registry_file(
-        root, registry_rel, "byte registry index", windows_required=False)
+        root, registry_rel, "byte registry index", windows_required=False,
+        allow_shards=True)
     # Read and validate every shard and resolve every requested id before
     # writing anything: a malformed shard or a missing id must not leave
     # earlier shards rewritten while the index still describes the old
@@ -138,16 +148,24 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     # just the first one.
     pending = set(by_id)
     shards = []
-    seen_paths = {index_path}
+    # Identity, not spelling: resolved paths catch respellings
+    # and symlinks, but a hardlinked repeat of a shard is a
+    # second name for the same inode -- the registry then lists
+    # one shard twice, its windows materialize twice, and both
+    # payloads land on the shared inode. Compare (device, inode).
+    index_stat = index_path.stat()
+    seen_identities = {(index_stat.st_dev, index_stat.st_ino)}
     for shard_rel in _shard_paths(index):
         path, shard, rows = _load_registry_file(
             root, shard_rel, "byte registry shard %s" % shard_rel,
             windows_required=True)
-        if path in seen_paths:
+        stat = path.stat()
+        identity = (stat.st_dev, stat.st_ino)
+        if identity in seen_identities:
             raise ValueError(
                 "byte registry shard resolves to another registry file: %s"
                 % shard_rel)
-        seen_paths.add(path)
+        seen_identities.add(identity)
         hit = [row["id"] for row in rows if row["id"] in by_id]
         if hit:
             shard["windows"] = [by_id.get(row["id"], row) for row in rows]
@@ -158,8 +176,21 @@ def replace_windows(root, by_id, evidence_sha256=None, registry_rel=REGISTRY):
     pending.difference_update(hit)
     if pending:
         raise KeyError("windows not in registry: " + ", ".join(sorted(pending)))
-    for path, shard in shards:
-        path.write_text(json.dumps(shard, separators=(",", ":")) + "\n", encoding="utf-8")
     if evidence_sha256 is not None:
         index["evidence_sha256"] = evidence_sha256
-    index_path.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    # Serialize every payload before writing any file: a replacement
+    # value JSON cannot spell (a set, bytes, ...) or a non-finite float
+    # (which json.dumps would otherwise write as the invalid JSON
+    # tokens NaN/Infinity) must refuse the whole registry, not leave
+    # earlier shards rewritten when a later payload fails to encode.
+    payloads = [
+        (path, json.dumps(shard, separators=(",", ":"), allow_nan=False) + "\n")
+        for path, shard in shards
+    ]
+    payloads.append((
+        index_path,
+        json.dumps(index, separators=(",", ":"), ensure_ascii=False,
+                   allow_nan=False) + "\n",
+    ))
+    for path, payload in payloads:
+        path.write_text(payload, encoding="utf-8")

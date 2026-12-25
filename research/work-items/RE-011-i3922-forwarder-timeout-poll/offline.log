@@ -1,0 +1,76 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
+
+$ grep -A1 -E "name = .(tokio|hyper|bytes|http|http-body|h2).$" harness/Cargo.lock
+name = "bytes"
+version = "1.11.1"
+--
+name = "h2"
+version = "0.3.27"
+--
+name = "http"
+version = "0.2.12"
+--
+name = "http-body"
+version = "0.4.6"
+--
+name = "hyper"
+version = "0.14.16"
+--
+name = "tokio"
+version = "1.53.1"
+
+$ tail -2 harness/Cargo.toml
+[profile.release.package.h174d300]
+codegen-units = 4
+
+$ (cd harness && CARGO_TARGET_DIR=$T/t4 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 58.93s
+
+$ for f in $T/t4/release/deps/h174d300-*cgu*.rcgu.o; do nm -S --defined-only $f 2>/dev/null | grep -E "Timeout.*4poll|time7timeout7timeout"; done
+0000000000000000 00000000000001c0 T _ZN5tokio4time7timeout7timeout17hfb29c832d0967115E
+0000000000000000 0000000000000677 T _ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hdc1fdc07b5ea5ff9E
+
+NEGATIVE CONTROL 1: the matcher of RE-002-i3922-openssl-bio-new (no jump-table support) on the same build
+$ python3 - <<PY
+import json
+d=json.load(open("packet.json")); d["window_prefix"]="node115-negctl-"
+json.dump(d,open("/home/user/tmp/evm-rpc-p01/tp/neg/packet.json","w"))
+PY
+
+$ mkdir -p ../ZZ-negctl && cp $T/neg/* ../ZZ-negctl/ && (cd ../ZZ-negctl && python3 match.py --generate $T/t4/release/deps --packet . | cut -c1-200); rm -rf ../ZZ-negctl
+0x2e6f390 490 444 alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h49c8cf8b0a6ce627E {"callee-equal": 5, "callee-not-in-build": 7, "data-not-in-build": 1}
+1 windows, 490 bytes, 444 raw-equal bytes, 0 raw-equal windows, 1 distinct bodies, references {"callee-equal": 5, "callee-not-in-build": 7, "data-not-in-build": 1}
+
+NEGATIVE CONTROL 2: harness crate at the profile default (codegen-units 256, override removed)
+$ (cd $T/h256 && CARGO_TARGET_DIR=$T/t256 RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 56.44s
+
+$ for f in $T/t256/release/deps/h174d300-*cgu*.rcgu.o; do nm -S --defined-only $f 2>/dev/null | grep -E "Timeout.*4poll"; done
+0000000000000000 000000000000066b T _ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll17h309eb957d2c4c606E
+
+$ python3 match.py --generate $T/t4/release/deps $T/t256/release/deps --packet . | cut -c1-400
+0x16f6a00 448 409 tokio 1.53.1 _ZN5tokio4time7timeout7timeout17hfb29c832d0967115E {"callee-differs": 1, "callee-equal": 7, "data-equal": 1, "data-not-in-build": 1}
+0x16fbea0 1655 1504 tokio 1.53.1 _ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hdc1fdc07b5 {"callee-differs": 2, "callee-equal": 17, "callee-not-in-build": 4, "data-equal": 5, "data-not-in-build": 2, "jump-table-equal": 2, "location-equal-below-crate": 4, "tls": 1}
+0x2b14010 448 408 tokio 1.53.1 _ZN5tokio4time7timeout7timeout17hfb29c832d0967115E {"callee-differs": 1, "callee-equal": 7, "data-equal": 1, "data-not-in-build": 1}
+0x2b69280 1643 1493 tokio 1.53.1 _ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll17h309eb957d2 {"callee-differs": 2, "callee-equal": 17, "callee-not-in-build": 4, "data-equal": 5, "data-not-in-build": 2, "jump-table-equal": 2, "location-equal-below-crate": 4, "tls": 1}
+0x2e6f390 490 444 alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h49c8cf8b0a6ce627E {"callee-equal": 5, "callee-not-in-build": 7, "data-not-in-build": 1}
+5 windows, 4684 bytes, 4258 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 6, "callee-equal": 53, "callee-not-in-build": 15, "data-equal": 12, "data-not-in-build": 7, "jump-table-equal": 4, "location-equal-below-crate": 8, "tls": 2}
+
+$ python3 match.py --packet . | cut -c1-400
+0x16f6a00 448 409 tokio 1.53.1 _ZN5tokio4time7timeout7timeout17hfb29c832d0967115E {"callee-differs": 1, "callee-equal": 7, "data-equal": 1, "data-not-in-build": 1}
+0x16fbea0 1655 1504 tokio 1.53.1 _ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll17hdc1fdc07b5 {"callee-differs": 2, "callee-equal": 17, "callee-not-in-build": 4, "data-equal": 5, "data-not-in-build": 2, "jump-table-equal": 2, "location-equal-below-crate": 4, "tls": 1}
+0x2b14010 448 408 tokio 1.53.1 _ZN5tokio4time7timeout7timeout17hfb29c832d0967115E {"callee-differs": 1, "callee-equal": 7, "data-equal": 1, "data-not-in-build": 1}
+0x2b69280 1643 1493 tokio 1.53.1 _ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll17h309eb957d2 {"callee-differs": 2, "callee-equal": 17, "callee-not-in-build": 4, "data-equal": 5, "data-not-in-build": 2, "jump-table-equal": 2, "location-equal-below-crate": 4, "tls": 1}
+0x2e6f390 490 444 alloc (rustc-1.95.0-sysroot) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h49c8cf8b0a6ce627E {"callee-equal": 5, "callee-not-in-build": 7, "data-not-in-build": 1}
+5 windows, 4684 bytes, 4258 raw-equal bytes, 0 raw-equal windows, 4 distinct bodies, references {"callee-differs": 6, "callee-equal": 53, "callee-not-in-build": 15, "data-equal": 12, "data-not-in-build": 7, "jump-table-equal": 4, "location-equal-below-crate": 8, "tls": 2}
+
+
+$ python3 tools/register_census_delta.py research/work-items/RE-011-i3922-forwarder-timeout-poll
+registered 5 windows from research/work-items/RE-011-i3922-forwarder-timeout-poll
+
+$ overlaps.py
+148582 windows 0 overlaps

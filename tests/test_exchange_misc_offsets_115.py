@@ -145,5 +145,29 @@ class ExactTypeControls(unittest.TestCase):
         self.assertFalse(packet.arm('byte == 0', 255))
         self.assertTrue(packet.arm('byte & 1 != 0', 255))
 
+
+class ExchangeMiscOffsetsRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
 if __name__ == '__main__':
     unittest.main()

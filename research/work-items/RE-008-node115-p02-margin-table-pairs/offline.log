@@ -1,0 +1,39 @@
+2026-12-23 rerun after RE-008-node115-container-instances registered the three 384-byte visit_seq extents (same body digest 70825454...); plan.json now lists only the three any_inner callers.
+$ bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh $TMPDIR/mt 64
+exit 0 (cargo output, compiler warnings only, not kept)
+$ python3 research/work-items/RE-008-node115-p02-margin-table-pairs/census.py --write $TMPDIR/mt/build/x86_64-unknown-linux-gnu/release/deps
+('foundation', 'vendored-crates') 3 8493
+windows 3 bytes 8493 {}
+$ python3 research/work-items/RE-008-node115-p02-margin-table-pairs/census.py --verify --rebuild $TMPDIR/mt/build/x86_64-unknown-linux-gnu/release/deps
+verified 3 windows 8493 bytes 8048 raw-equal
+
+earlier run (2026-12-23 02:00, six windows including the three visit_seq bodies), kept for the codegen-unit controls:
+$ bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh $TMPDIR/mt 64
+exit 0 (cargo output, compiler warnings only, not kept)
+$ python3 research/work-items/RE-008-node115-p02-margin-table-pairs/census.py --write $TMPDIR/mt/build/x86_64-unknown-linux-gnu/release/deps
+('foundation', 'vendored-crates') 6 9645
+windows 6 bytes 9645 {}
+$ python3 research/work-items/RE-008-node115-p02-margin-table-pairs/census.py --verify --rebuild $TMPDIR/mt/build/x86_64-unknown-linux-gnu/release/deps
+verified 6 windows 9645 bytes 9108 raw-equal
+
+sizes in decimal; #115: visit_seq 384 (three), any_inner 2831 (three), MarginTableId::deserialize::<U8Deserializer> 114 (0x5aecff0, registered by RE-002-node115-serde-expected-tables-link)
+64 codegen units (packet build):
+114    <votes::MarginTableId as Deserialize>::deserialize::<value::U8Deserializer<rmp_serde::decode::Error>>
+2831    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable>>
+384    <<(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice
+712    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable>>
+
+control: 2 codegen units
+$ bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh $TMPDIR/mtc 2
+exit 0 (cargo output, compiler warnings only, not kept)
+2831    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable>>
+481    <<(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice
+712    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable>>
+
+control: 16 codegen units
+$ bash research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/build.sh $TMPDIR/mtc 16
+exit 0 (cargo output, compiler warnings only, not kept)
+114    <votes::MarginTableId as Deserialize>::deserialize::<value::U8Deserializer<rmp_serde::decode::Error>>
+2831    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable>>
+384    <<(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable> as Visitor>::visit_seq::<value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice
+712    rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <(_, _) as Deserialize>::deserialize::TupleVisitor<votes::MarginTableId, trackers::MarginTable>>

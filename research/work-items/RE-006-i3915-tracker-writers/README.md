@@ -9,7 +9,9 @@ Use --emit to regenerate. A temporary copy of the
 [p19 harness](../RE-002-node115-p19-l1map-rmp-encoders/harness/)
 adds a derived one-field struct, with the named borrowed serializer
 retained by address. Build locked and offline with ThinLTO and import
-limit 50. The linker is a no-op.
+limit 50. The linker is a no-op. The shared harness pins rmp 0.8.15
+since 006d790953, so this build does too. The bodies and records are
+byte-identical to those of the earlier rmp 0.8.14 build.
 
 | Parent call | Writer | user_to_data | Sequence |
 |---|---|---|---|

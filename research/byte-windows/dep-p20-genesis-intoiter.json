@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i11389-p20-genesis-intoiter-5bd5080",
+   "label": "alloc Vec IntoIter drop in the GenesisAccount probe (0x5bd5080)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 96292992,
+   "end": 96293266,
+   "target_body_sha256": "e8f5d7f1545275b691c1ef0619f49e7c9b0531cc283391a469b7a07d908cd6ec",
+   "source": {
+    "path": "research/work-items/RE-002-node115-tokio-alloy-trie-display/linked.bin",
+    "offset": 6883,
+    "length": 274,
+    "encoding": "binary",
+    "body_sha256": "e8f5d7f1545275b691c1ef0619f49e7c9b0531cc283391a469b7a07d908cd6ec"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, rust-lld 22.1.2 target-layout link",
+   "boundary_basis": "Complete Linux node 115 .eh_frame FDE. All linked bytes agree without exclusions. Compiler fields withheld for candidate selection. Placement depends on the observed ELF layout and source locations, dynamic tables and existing helper anchors. Original source identity unresolved.",
+   "evidence": "research/work-items/RE-002-node115-tokio-alloy-trie-display/links.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-i11389-p20-genesis-intoiter-5bd5080",
+    "label": "alloc (rustc 1.95.0) for (32-byte drop-free key, alloy-genesis (2.1.1) GenesisAccount), B256 in the harness: _ZN86_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 96292992,
+    "end": 96293266,
+    "target_body_sha256": "e8f5d7f1545275b691c1ef0619f49e7c9b0531cc283391a469b7a07d908cd6ec",
+    "source": {
+     "path": "research/work-items/RE-002-i11389-p20-genesis-intoiter/bodies.bin",
+     "encoding": "binary",
+     "offset": 107,
+     "length": 274,
+     "body_sha256": "d23da876bc97a6e402ad66f15e2c60c20b9e25544bfb0a6c07754e103904f64d"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Complete .eh_frame .text FDE; rustc 1.95.0 ThinLTO (4 codegen units) build of unmodified alloc vec::IntoIter Drop over (B256, GenesisAccount) of alloy-genesis 2.1.1",
+    "evidence": "research/work-items/RE-002-i11389-p20-genesis-intoiter/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-002-i11389-p20-genesis-intoiter/records.json",
+     "pointer": [
+      "models",
+      1,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

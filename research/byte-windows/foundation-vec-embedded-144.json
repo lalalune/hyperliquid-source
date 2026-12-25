@@ -1,1 +1,81 @@
-{"schema_version":1,"windows":[{"id":"node115-vec-embedded-144-4c29b40","target":"node115","component":"foundation","dependency":"rust-alloc","label":"vec embedded 144 model, original type unknown (first)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":79862592,"end":79862720,"target_body_sha256":"695ebf46eebd0d528f8cba6014060ef8a1e0b0e774f66b8e6753ccbf01f6c1eb","evidence":"research/work-items/RE-001-i3906-vec-embedded-144/records.json","boundary_basis":"Complete FDE and compiler function, checked callee and destinations","source":{"path":"research/work-items/RE-001-i3906-vec-embedded-144/bodies.bin","encoding":"binary","offset":0,"length":128,"body_sha256":"57282df070160c806023f00cb997ebf8de12cc0a447fb49a90e50b8d2698cdba"},"relocations":{"path":"research/work-items/RE-001-i3906-vec-embedded-144/records.json","pointer":["records",0,"relocations"]}},{"id":"node115-vec-embedded-144-57d7290","target":"node115","component":"foundation","dependency":"rust-alloc","label":"vec embedded 144 model, original type unknown (first)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":92107408,"end":92107536,"target_body_sha256":"c6f182e3bc244643a2ff88f500a27824a4f8b7f7b1965c3b8764c803da43e454","evidence":"research/work-items/RE-001-i3906-vec-embedded-144/records.json","boundary_basis":"Complete FDE and compiler function, checked callee and destinations","source":{"path":"research/work-items/RE-001-i3906-vec-embedded-144/bodies.bin","encoding":"binary","offset":128,"length":128,"body_sha256":"57282df070160c806023f00cb997ebf8de12cc0a447fb49a90e50b8d2698cdba"},"relocations":{"path":"research/work-items/RE-001-i3906-vec-embedded-144/records.json","pointer":["records",1,"relocations"]}}]}
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-vec-embedded-144-4c29b40",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "vec embedded 144 model, original type unknown (first)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 79862592,
+      "end": 79862720,
+      "target_body_sha256": "695ebf46eebd0d528f8cba6014060ef8a1e0b0e774f66b8e6753ccbf01f6c1eb",
+      "evidence": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+      "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-vec-embedded-144/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 128,
+        "body_sha256": "57282df070160c806023f00cb997ebf8de12cc0a447fb49a90e50b8d2698cdba"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-vec-embedded-144-57d7290",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "vec embedded 144 model, original type unknown (first)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 92107408,
+      "end": 92107536,
+      "target_body_sha256": "c6f182e3bc244643a2ff88f500a27824a4f8b7f7b1965c3b8764c803da43e454",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1288536,
+        "length": 128,
+        "body_sha256": "c6f182e3bc244643a2ff88f500a27824a4f8b7f7b1965c3b8764c803da43e454"
+      },
+      "prior_candidate": {
+        "id": "node115-vec-embedded-144-57d7290",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "label": "vec embedded 144 model, original type unknown (first)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 92107408,
+        "end": 92107536,
+        "target_body_sha256": "c6f182e3bc244643a2ff88f500a27824a4f8b7f7b1965c3b8764c803da43e454",
+        "evidence": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-vec-embedded-144/bodies.bin",
+          "encoding": "binary",
+          "offset": 128,
+          "length": 128,
+          "body_sha256": "57282df070160c806023f00cb997ebf8de12cc0a447fb49a90e50b8d2698cdba"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-vec-embedded-144/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

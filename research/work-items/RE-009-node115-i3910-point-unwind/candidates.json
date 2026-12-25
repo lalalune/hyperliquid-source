@@ -1,0 +1,50 @@
+{
+  "data_windows": [
+    {
+      "address": 18288636,
+      "boundary_basis": "Complete compiler record bounded by adjacent indexed frames",
+      "component": "storage",
+      "dependency": "rust-core",
+      "evidence": "research/work-items/RE-009-node115-i3910-point-unwind/records.json",
+      "id": "node115-storage-point-result-fde-1170ffc",
+      "label": "Archive point result drop FDE (0x2a978d0)",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 120,
+      "source": {
+        "body_sha256": "bed02d403dfee29eb5806a18b8895ea497ebd3d6f402812308daee24f87dca28",
+        "encoding": "binary",
+        "length": 120,
+        "offset": 0,
+        "path": "research/work-items/RE-009-node115-i3910-point-unwind/unwind.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive point result drop glue",
+      "target": "node115",
+      "target_body_sha256": "bed02d403dfee29eb5806a18b8895ea497ebd3d6f402812308daee24f87dca28"
+    },
+    {
+      "address": 2451768,
+      "boundary_basis": "Complete compiler section between neighboring exception tables",
+      "component": "storage",
+      "dependency": "rust-core",
+      "evidence": "research/work-items/RE-009-node115-i3910-point-unwind/records.json",
+      "id": "node115-storage-point-result-lsda-256938",
+      "label": "Archive point result drop LSDA (0x2a978d0)",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 92,
+      "source": {
+        "body_sha256": "01e0cc21c97ff21a614cb1fd94f25a3afd00d88bdd3e264bf48fe2d238d2ed26",
+        "encoding": "binary",
+        "length": 92,
+        "offset": 120,
+        "path": "research/work-items/RE-009-node115-i3910-point-unwind/unwind.bin"
+      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO archive point result drop glue",
+      "target": "node115",
+      "target_body_sha256": "01e0cc21c97ff21a614cb1fd94f25a3afd00d88bdd3e264bf48fe2d238d2ed26"
+    }
+  ],
+  "schema_version": 1,
+  "windows": []
+}

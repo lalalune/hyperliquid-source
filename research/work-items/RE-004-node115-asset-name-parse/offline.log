@@ -1,0 +1,45 @@
+== 2026-12-23T13:42Z rustc 1.95.0 (59807616e 2026-04-14)
+$ env CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$T RUSTFLAGS=-C save-temps cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-asset-name-parse/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 27.41s
+exit 0
+$ python3 research/work-items/RE-004-node115-asset-name-parse/census.py --generate $T/x86_64-unknown-linux-gnu/release/deps
+Generated 2 windows (1880 B, raw_equal=1780 B, unique_bodies=2, bodies.bin=1880 B)
+exit 0
+$ python3 research/work-items/RE-004-node115-asset-name-parse/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 27.10s
+Verified 2 complete FDEs, 2 first-party (1880 B, raw_equal=1780 B / 94.68%)
+exit 0
+
+== 2026-12-24 unwind records (assets-lead): LSDA call-site table
+Before (RE-002-i11364-unwind-sweep-assets ledger, same harness without the change): 0x2c6fa00 and 0x2c6fdb0 call-site-ranges.
+compiled ff9b1d0117a903128e0700bb03d603000091070da607019e070e00007f00000000
+target   ff9b21011c00a9030000a9036e8e07009704fa02000091070da607019e070e00007f000000
+#115 has (0x0,+0x1a9,lp 0) over the calls to 0x46aa760/0x46aa570 and lp 0x38e over (0x1a9,+0x6e), which also covers the GOT calls
+0x64e6a68/0x64e69b8 at +0x1e9/+0x211. The four boundary stubs only called black_box and were inferred nounwind; each now has a black_box(false) panic path.
+$ cargo build --release --offline --locked --manifest-path research/work-items/RE-004-node115-asset-name-parse/harness/Cargo.toml --target-dir $T
+    Finished `release` profile [optimized] target(s) in 0.01s
+$ python3 tools/unwind_compare_115.py $T/release/hl_assets_nameparse_bin parse_2c6fa00 0x2c6fa00
+symbol _ZN22hl_assets_nameparse_l15parse13parse_2c6fa0017h<hash>E
+code outside relocation fields not checked (linked image)
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+$ python3 tools/unwind_compare_115.py $T/release/hl_assets_nameparse_bin parse_2c6fdb0 0x2c6fdb0
+symbol _ZN22hl_assets_nameparse_l15parse13parse_2c6fdb017h<hash>E
+code outside relocation fields not checked (linked image)
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+$ python3 research/work-items/RE-004-node115-asset-name-parse/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 29.11s
+Verified 2 complete FDEs, 2 first-party (1880 B, raw_equal=1780 B / 94.68%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-node115-asset-name-parse
+RE-004-node115-asset-name-parse first-party locations 0 without harness code 0

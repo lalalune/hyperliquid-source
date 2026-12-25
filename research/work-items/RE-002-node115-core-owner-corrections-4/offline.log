@@ -1,0 +1,41 @@
+== 2026-12-23 rust-core-lead, on origin/main c0f7d8c0ce plus this change
+$ python3 -B research/work-items/RE-002-node115-core-owner-corrections-4/check.py
+OK   0x27755c0 119 rust-core symbol census.json: _ZN4core3ptr75drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$app..Row$GT$$GT$1
+OK   0x34a5eb0 206 rust-core symbol census.json: _ZN4core3ptr177drop_in_place$LT$core..option..Option$LT$core..option..Option$LT$$LP$bulkpu
+OK   0x34a6ba0 206 rust-core symbol census.json: _ZN4core3ptr146drop_in_place$LT$core..option..Option$LT$core..option..Option$LT$$LP$u64$C$
+OK   0x34a9970 238 rust-core symbol census.json: _ZN4core3ptr324drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedI
+OK   0x34aa870 238 rust-core symbol census.json: _ZN4core3ptr262drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedI
+OK   0x5b271c0 268 rust-core symbol census.json: _ZN4core3ptr87drop_in_place$LT$$LP$bulkpush_lib..Bytes$LT$20_usize$GT$$C$bulkpush_lib..Cho
+OK   0x5b28ff0 412 rust-core symbol census.json: _ZN4core3ptr97drop_in_place$LT$$u5b$$LP$bulkpush_lib..Bytes$LT$20_usize$GT$$C$bulkpush_lib
+OK   0x1c5a1b0 91 rust-core writer-rule match.py selects only: if not name.startswith("core::ptr::drop_in_place<") or len(b
+OK   0x1c5a210 210 rust-core writer-rule match.py selects only: if not name.startswith("core::ptr::drop_in_place<") or len(b
+OK   0x1c5b150 244 rust-core writer-rule match.py selects only: if not name.startswith("core::ptr::drop_in_place<") or len(b
+OK   0x1c5b380 91 rust-core writer-rule match.py selects only: if not name.startswith("core::ptr::drop_in_place<") or len(b
+OK   0x2476ae0 247 rust-core symbol census.json: _ZN4core3ptr82drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u8$C$hl_bw..V$G
+OK   0x247ed90 372 rust-core symbol census.json: _ZN4core3ptr115drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$hl_btvd..K$C$a
+OK   0x524b5d0 372 rust-core symbol census.json: _ZN4core3ptr115drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$hl_btvd..K$C$a
+OK   0x2433fc0 1014 rust-core symbol census.json: _ZN4core3ptr337drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$
+OK   0x1537f70 225 rust-core symbol windows.json: _ZN4core3ptr242drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$
+OK   0x3d55320 512 rust-core symbol match.json: _ZN4core3ptr169drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDstDataSrcBufDrop$LT$rec
+OK   0x148a450 246 rust-core name match.json: .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collecti
+OK   0x1c57de0 87 rust-core symbol census.json: _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5bt
+OK   0x34a74b0 87 rust-core symbol census.json: _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5bt
+OK   0x4c2d500 87 rust-core symbol census.json: _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5bt
+21 windows, 5572 bytes, 0 failures
+$ python3 -B research/work-items/RE-002-node115-btree-row-maps/census.py --register
+FileNotFoundError: work/index/node-115-fde.tsv (not rerun; NEGATIVE)
+$ pytest per test file
+tests/test_vendored_p05_l1map_callees_115.py: 3 passed in 12.33s
+tests/test_node115_p01_base_probe.py: 4 passed in 6.47s
+tests/test_receipt_in_place_collect_115.py: 4 passed in 3.93s
+tests/test_i11390_p03_btree_writer_drop_115.py: 2 passed in 1.58s
+tests/test_i11390_p03_key_tree_guard_115.py: 2 passed in 1.40s
+tests/test_cid_registry_dedup_bulk_push_115.py: 5 passed in 4.49s
+tests/test_dedup_iter_drops_p02_115.py: 5 passed in 7.49s
+tests/test_i11390_p03_btree_vec_drops_115.py: 2 passed in 1.62s
+$ overlaps.py
+199614 windows 0 overlaps
+$ python3 -B research/work-items/RE-001-node115-consensus-row-guard/census.py --register
+RE-001 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two identical builds per probe
+opcode, truncation, CFI, LSDA, twin, stride and all 13 root redirect controls passed
+registered 2 windows from research/work-items/RE-001-node115-consensus-row-guard

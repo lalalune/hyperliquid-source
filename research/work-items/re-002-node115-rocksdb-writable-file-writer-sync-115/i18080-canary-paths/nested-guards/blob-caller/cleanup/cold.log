@@ -1,0 +1,35 @@
+LSDA 0x40e019 ffff0115610600009c0105a80300cf01069c0300eb02270000
+0x5e26171 ff90f8000000 qword ptr [rax + 0xf8] -> 0x0
+0x5e261ac e84fc62200 0x6052800 -> 0x5e262b8
+0x5e261df ff90b0000000 qword ptr [rax + 0xb0] -> 0x5e262ac
+0x5e2627b ff9098000000 qword ptr [rax + 0x98] -> 0x0
+0x5e26290 ffd0 rax -> 0x0
+0x5e262a0 ffd2 rdx -> 0x0
+FDE 0x13e2ba4 18000000a0ba00002e35a40435000000047db402ff0e900183038602 0x5e260da 0x5e2610f edda72650b3077bb63905ebb4201b5ab5e7fbb76b4389f85f15049898ff4d60d
+0x5e260da 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x5e260de 4885ff test rdi, rdi
+0x5e260e1 7405 je 0x5e260e8
+0x5e260e3 e8d8ac5c00 call 0x63f0dc0
+0x5e260e8 488d7c2420 lea rdi, [rsp + 0x20]
+0x5e260ed e83e9ff2ff call 0x5d50030
+0x5e260f2 488b442468 mov rax, qword ptr [rsp + 0x68]
+0x5e260f7 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x5e26100 7508 jne 0x5e2610a
+0x5e26102 4889ef mov rdi, rbp
+0x5e26105 e846a95c00 call 0x63f0a50
+0x5e2610a e861ac5c00 call 0x63f0d70
+0x5e262ac f30f1efa endbr64
+0x5e262b0 4889c5 mov rbp, rax
+0x5e262b3 e922feffff jmp 0x5e260da
+0x5e262b8 f30f1efa endbr64
+0x5e262bc 4889c5 mov rbp, rax
+0x5e262bf e924feffff jmp 0x5e260e8
+post-copy landing pad rejected for Sync
+mismatch mask 0 ['0x63f0a50', '0x63f0a50', '0x63f0a50']
+mismatch mask 1 ['0x63f0d70']
+mismatch mask 2 ['0x63f0a50', '0x63f0d70']
+mismatch mask 3 ['0x63f0d70']
+mismatch mask 4 ['0x63f0a50', '0x63f0a50', '0x63f0d70']
+mismatch mask 5 ['0x63f0d70']
+mismatch mask 6 ['0x63f0a50', '0x63f0d70']
+mismatch mask 7 ['0x63f0d70']

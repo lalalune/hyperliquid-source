@@ -105,3 +105,32 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def test_tampered_uint32_max_refused_2015():
+    # UINT32_MAX=0 returned 0 for every count; a deleted
+    # constant crashed raw instead of refusing.
+    import refcount_increment_12a00_115 as subject
+    saved = subject.UINT32_MAX
+    try:
+        subject.UINT32_MAX = 0
+        try:
+            refcount_increment(5)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tampered UINT32_MAX accepted")
+        del subject.UINT32_MAX
+        try:
+            refcount_increment(5)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("deleted UINT32_MAX accepted")
+    finally:
+        subject.UINT32_MAX = saved
+    check(refcount_increment(41) == 42, "intact increment")
+    check(refcount_increment(0xFFFFFFFF) == 0, "intact wrap")
+
+
+if __name__ == "__main__":
+    test_tampered_uint32_max_refused_2015()

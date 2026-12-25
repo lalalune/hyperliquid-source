@@ -1,0 +1,19 @@
+[workspace]
+
+[package]
+name = "imins"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+indexmap = "=2.7.1"
+rustc-hash = "=2.1.0"
+
+[profile.release]
+codegen-units = 16
+overflow-checks = true

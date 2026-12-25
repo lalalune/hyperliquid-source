@@ -1,0 +1,14 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-006-node115-orderbook-modify-inline-23e7280/record.py --out <s1> --write
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23e7280 target 1726 frame 0x88 | built 1710 frame 0x88 10f4408f076b4db9ec533f8f9f0e91b56ea2a5cc07feacd1bba313050f1e1980 {"operands_exact": {"built_instructions": 409, "equal_instructions": 399, "target_instructions": 408}, "registers_masked": {"built_instructions": 409, "equal_instructions": 399, "target_instructions": 408}}
+0x23e7940 target 1726 frame 0x88 | built 1707 frame 0x88 b23de9dac9e8321813b150c6a60397aa4a8c397a89ae25f67b6e1628ceb60b9e {"operands_exact": {"built_instructions": 408, "equal_instructions": 396, "target_instructions": 408}, "registers_masked": {"built_instructions": 408, "equal_instructions": 396, "target_instructions": 408}}
+bodies.bin c0e1ec6f72cc86f9a612566067d222cb9f84e86dee55646dbed3e7133fb15778
+compiled.json 4c1c60b1c0b24c66bd3527d6be462e6afbe9b5de6a613e66b3ee98eae4edb537
+$ python3 research/work-items/RE-006-node115-orderbook-modify-inline-23e7280/record.py --out <s2> 
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23e7280 target 1726 frame 0x88 | built 1710 frame 0x88 10f4408f076b4db9ec533f8f9f0e91b56ea2a5cc07feacd1bba313050f1e1980 {"operands_exact": {"built_instructions": 409, "equal_instructions": 399, "target_instructions": 408}, "registers_masked": {"built_instructions": 409, "equal_instructions": 399, "target_instructions": 408}}
+0x23e7940 target 1726 frame 0x88 | built 1707 frame 0x88 b23de9dac9e8321813b150c6a60397aa4a8c397a89ae25f67b6e1628ceb60b9e {"operands_exact": {"built_instructions": 408, "equal_instructions": 396, "target_instructions": 408}, "registers_masked": {"built_instructions": 408, "equal_instructions": 396, "target_instructions": 408}}
+bodies.bin c0e1ec6f72cc86f9a612566067d222cb9f84e86dee55646dbed3e7133fb15778
+compiled.json 4c1c60b1c0b24c66bd3527d6be462e6afbe9b5de6a613e66b3ee98eae4edb537

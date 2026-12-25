@@ -65,3 +65,5 @@ cmp "\$p/offline.log" /tmp/owned-storage-115.log
 python3 -m unittest discover -s tests -p test_foundation_owned_storage_115.py
 python3 tools/byte_window_overlaps.py
 ```
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-8): verify.py now tags windows whose compiled symbol is core::ptr::drop_in_place glue rust-core (registry rule, RE-002-node115-alloc-owner-corrections-4) instead of rust-alloc. verify.py --emit was rerun: only the shard tags changed; records, bodies and offline.log are byte-identical.

@@ -48,10 +48,10 @@ check(db.persist_stats_to_disk is False, "persist_stats_to_disk false")
 check(db.enable_thread_tracking is False, "enable_thread_tracking false")
 check(db.enable_pipelined_write is False, "enable_pipelined_write false")
 check(db.unordered_write is False, "unordered_write false")
-check(db.allow_concurrent_memtable_write is False,
-      "allow_concurrent_memtable_write false")
-check(db.enable_write_thread_adaptive_yield is False,
-      "enable_write_thread_adaptive_yield false")
+check(db.allow_concurrent_memtable_write is True,
+      "allow_concurrent_memtable_write true (0x60b2fa6 movl $0x1010000)")
+check(db.enable_write_thread_adaptive_yield is True,
+      "enable_write_thread_adaptive_yield true (0x60b2fa6 movl $0x1010000)")
 
 # --- the +0x21b open unknown ---------------------------------------------
 check(db.write_dbid_to_manifest is None,
@@ -100,20 +100,21 @@ check(imm.compaction_service is None, "immutable compaction_service null")
 check(imm.lowest_used_cache_tier == 1, "immutable lowest tier")
 check(imm.enforce_single_del_contracts is True, "immutable single-del")
 check(imm.pack_197 == (0, False, False, False), "pack +0x197 defaults")
-check(imm.pack_158 == (False, False, False, False), "pack +0x158 defaults")
-check(imm.pack_15c is False, "pack +0x15c default")
+check(imm.pack_158 == (False, False, False, True), "pack +0x158 defaults")
+check(imm.pack_15c is True, "pack +0x15c default")
 
 # The pack groups follow their source fields.
 src2 = m.DBOptions()
 src2.atomic_flush = True
 src2.persist_stats_to_disk = True
 src2.enable_pipelined_write = True
-src2.enable_write_thread_adaptive_yield = True
+src2.allow_concurrent_memtable_write = False
+src2.enable_write_thread_adaptive_yield = False
 imm2 = m.ImmutableDBOptions(src2)
 check(imm2.pack_197 == (0, True, True, False), "pack +0x197 follows source")
 check(imm2.pack_158 == (False, True, False, False),
       "pack +0x158 follows source")
-check(imm2.pack_15c is True, "pack +0x15c follows source")
+check(imm2.pack_15c is False, "pack +0x15c follows source")
 
 # ImmutableDBOptions copy ctor: +0x1a0 -> +0x1a0 verbatim.
 imm3 = imm.copy()
@@ -135,6 +136,73 @@ check(built.max_open_files == 1000,
 built2 = m.build_db_options(m.ImmutableDBOptions(), m.MutableDBOptions())
 check(built2.log_readahead_size == 0, "BuildDBOptions default 0")
 check(built2.max_open_files == -1, "MutableDBOptions max_open_files -1")
+for raw, want in ((0xFFFFFFFF, -1), (0x80000000, -0x80000000),
+                  (2 ** 32 + 7, 7)):
+    check(m.build_db_options(
+        m.ImmutableDBOptions(),
+        m.MutableDBOptions(max_open_files=raw)).max_open_files == want,
+        "BuildDBOptions max_open_files %#x is signed dword" % raw)
+
+# BuildDBOptions (0x60c2e20) copies all modelled ImmutableDBOptions tail
+# and packed-bool fields back to DBOptions, while leaving uncopied fields
+# (avoid_unnecessary_blocking_io +0x21a, compaction_service +0x278) at defaults.
+custom = m.DBOptions()
+custom.wal_compression = 2
+custom.atomic_flush = True
+custom.avoid_unnecessary_blocking_io = True
+custom.persist_stats_to_disk = True
+custom.enable_thread_tracking = True
+custom.enable_pipelined_write = True
+custom.unordered_write = True
+custom.allow_concurrent_memtable_write = False
+custom.enable_write_thread_adaptive_yield = False
+custom.log_readahead_size = 0x40000
+custom.best_efforts_recovery = True
+custom.max_bgerror_resume_count = 42
+custom.bgerror_resume_retry_interval = 250000
+custom.allow_data_in_errors = True
+custom.db_host_id = "node-115-host"
+custom.checksum_handoff_file_types = frozenset({"wal"})
+custom.compaction_service = object()
+custom.lowest_used_cache_tier = 2
+custom.enforce_single_del_contracts = False
+rebuilt = m.build_db_options(
+    m.ImmutableDBOptions(custom), m.MutableDBOptions(max_open_files=512))
+check(rebuilt.wal_compression == 2, "BuildDBOptions wal_compression")
+check(rebuilt.atomic_flush is True, "BuildDBOptions atomic_flush")
+check(rebuilt.persist_stats_to_disk is True,
+      "BuildDBOptions persist_stats_to_disk")
+check(rebuilt.enable_thread_tracking is True,
+      "BuildDBOptions enable_thread_tracking")
+check(rebuilt.enable_pipelined_write is True,
+      "BuildDBOptions enable_pipelined_write")
+check(rebuilt.unordered_write is True, "BuildDBOptions unordered_write")
+check(rebuilt.allow_concurrent_memtable_write is False,
+      "BuildDBOptions allow_concurrent_memtable_write")
+check(rebuilt.enable_write_thread_adaptive_yield is False,
+      "BuildDBOptions enable_write_thread_adaptive_yield")
+check(rebuilt.log_readahead_size == 0x40000,
+      "BuildDBOptions log_readahead_size")
+check(rebuilt.best_efforts_recovery is True,
+      "BuildDBOptions best_efforts_recovery")
+check(rebuilt.max_bgerror_resume_count == 42,
+      "BuildDBOptions max_bgerror_resume_count")
+check(rebuilt.bgerror_resume_retry_interval == 250000,
+      "BuildDBOptions bgerror_resume_retry_interval")
+check(rebuilt.allow_data_in_errors is True,
+      "BuildDBOptions allow_data_in_errors")
+check(rebuilt.db_host_id == "node-115-host", "BuildDBOptions db_host_id")
+check(rebuilt.checksum_handoff_file_types == frozenset({"wal"}),
+      "BuildDBOptions checksum_handoff_file_types")
+check(rebuilt.lowest_used_cache_tier == 2,
+      "BuildDBOptions lowest_used_cache_tier")
+check(rebuilt.enforce_single_del_contracts is False,
+      "BuildDBOptions enforce_single_del_contracts")
+check(rebuilt.avoid_unnecessary_blocking_io is False,
+      "BuildDBOptions does not copy avoid_unnecessary_blocking_io (+0x21a)")
+check(rebuilt.compaction_service is None,
+      "BuildDBOptions does not copy compaction_service (+0x278)")
+check(rebuilt.max_open_files == 512, "BuildDBOptions max_open_files")
 
 # --- ConfigOptions defaults ----------------------------------------------
 cfg = m.ConfigOptions()
@@ -152,6 +220,11 @@ check(cfg0.file_readahead_size == 0x80000,
       "Persist keeps the 0x80000 default when log_readahead_size is 0")
 check(cfg0.delimiter == "\n  ", "Persist sets delimiter")
 check(cfg0.invoke_prepare_options is False, "Persist clears +0x03")
+check(cfg0.flag3 == 0, "Persist clears +0x03 byte (flag3 synced with invoke_prepare_options)")
+cfg0.flag3 = 256
+check(cfg0.invoke_prepare_options is False, "low byte 0x00 at +0x03 reads False")
+cfg0.flag3 = 1
+check(cfg0.invoke_prepare_options is True, "setting flag3=1 sets invoke_prepare_options")
 
 for value in (1, 0x80000, 0x100000, 2 ** 40, 2 ** 64 - 1):
     d = m.DBOptions()
@@ -294,5 +367,14 @@ except ValueError:
     check(True, "bool log_readahead_size refused")
 else:
     check(False, "bool log_readahead_size refused")
+
+# Regression: 0x60c3929..0x60c3950 copies +0x218..+0x21a then +0x220, skipping +0x21b.
+_dst, _src = m.DBOptions(), m.DBOptions()
+_dst.write_dbid_to_manifest = False
+_src.write_dbid_to_manifest = True
+_src.log_readahead_size = 77
+_dst.assign(_src)
+check(_dst.write_dbid_to_manifest is False and _dst.log_readahead_size == 77,
+      "DBOptions.assign keeps destination +0x21b (0x60c394a..0x60c3950)")
 
 print("%d tests passed" % N)

@@ -1,0 +1,67 @@
+$ sh research/work-items/RE-002-i11389-p20-rayon-into-result/build.sh A
+$ sh research/work-items/RE-002-i11389-p20-rayon-into-result/build.sh B
+$ python3 research/work-items/RE-002-i11389-p20-rayon-into-result/census.py --survey A
+5448770 313 bytes: qualified True, raw-equal 267, closest body length 313
+5448ea0 309 bytes: qualified True, raw-equal 262, closest body length 309
+$ python3 research/work-items/RE-002-i11389-p20-rayon-into-result/census.py --generate A B
+  5448770+72 got _ZN10rayon_core6unwind16resume_unwinding17h638303fdab02c4a4E -> 64e6ca0 (slot holds 5bbebc0) node115-rayon-5bbebc0
+  5448770+142 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448770+171 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448770+196 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.0 -> 928c8c 
+  5448770+203 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.2 -> 64a8868 
+  5448770+214 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  5448770+237 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448770+266 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448770+274 pc _Unwind_Resume -> 63f0a50 
+  5448770+280 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5448770+295 pc _ZN4core3ptr464drop_in_place$LT$core..cell..UnsafeCell$LT$core..option..Option$LT$rayon_co -> 5640540 node115-i3919-abci-rayon-job-vec-drop-5640540
+  5448770+303 pc _Unwind_Resume -> 63f0a50 
+  5448770+309 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5448ea0+72 got _ZN10rayon_core6unwind16resume_unwinding17h638303fdab02c4a4E -> 64e6ca0 (slot holds 5bbebc0) node115-rayon-5bbebc0
+  5448ea0+142 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448ea0+171 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448ea0+196 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.0 -> 928c8c 
+  5448ea0+203 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.2 -> 64a8868 
+  5448ea0+214 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  5448ea0+237 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448ea0+266 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448ea0+274 pc _Unwind_Resume -> 63f0a50 
+  5448ea0+280 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5448ea0+291 pc _ZN4core3ptr464drop_in_place$LT$core..cell..UnsafeCell$LT$core..option..Option$LT$rayon_co -> 5640540 node115-i3919-abci-rayon-job-vec-drop-5640540
+  5448ea0+299 pc _Unwind_Resume -> 63f0a50 
+  5448ea0+305 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+2 records, 622 bytes, 529 raw-equal, 2 compiled bodies, 9 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 313 bytes, 267 raw-equal; already registered elsewhere: node115-deps-wave-install-5448ea0
+$ sh research/work-items/RE-002-i11389-p20-rayon-into-result/build.sh C; python3 research/work-items/RE-002-i11389-p20-rayon-into-result/census.py --rebuild C
+  5448770+72 got _ZN10rayon_core6unwind16resume_unwinding17h638303fdab02c4a4E -> 64e6ca0 (slot holds 5bbebc0) node115-rayon-5bbebc0
+  5448770+142 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448770+171 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448770+196 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.0 -> 928c8c 
+  5448770+203 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.2 -> 64a8868 
+  5448770+214 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  5448770+237 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448770+266 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448770+274 pc _Unwind_Resume -> 63f0a50 
+  5448770+280 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5448770+295 pc _ZN4core3ptr464drop_in_place$LT$core..cell..UnsafeCell$LT$core..option..Option$LT$rayon_co -> 5640540 node115-i3919-abci-rayon-job-vec-drop-5640540
+  5448770+303 pc _Unwind_Resume -> 63f0a50 
+  5448770+309 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5448ea0+72 got _ZN10rayon_core6unwind16resume_unwinding17h638303fdab02c4a4E -> 64e6ca0 (slot holds 5bbebc0) node115-rayon-5bbebc0
+  5448ea0+142 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448ea0+171 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448ea0+196 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.0 -> 928c8c 
+  5448ea0+203 pc anon.a4c0338cf465e8669a7c43ca9a9a0c9e.2 -> 64a8868 
+  5448ea0+214 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 64df730 (slot holds 1680e60) node115-std-1680e60
+  5448ea0+237 pc _ZN49_$LT$rj..T24$u20$as$u20$core..ops..drop..Drop$GT$4drop17had0323e16e06badaE -> 5b0c670 node115-fp-abci-batch-input-vector-drop-5b0c670
+  5448ea0+266 got _rjem_sdallocx -> 64df4a0 (slot holds 635de30) node115-native-w3-tls-0320
+  5448ea0+274 pc _Unwind_Resume -> 63f0a50 
+  5448ea0+280 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+  5448ea0+291 pc _ZN4core3ptr464drop_in_place$LT$core..cell..UnsafeCell$LT$core..option..Option$LT$rayon_co -> 5640540 node115-i3919-abci-rayon-job-vec-drop-5640540
+  5448ea0+299 pc _Unwind_Resume -> 63f0a50 
+  5448ea0+305 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 64df4c0 (slot holds 1680cab) node115-std-1680cab
+fresh build contains all 2 bodies
+2 records, 622 bytes, 529 raw-equal, 2 compiled bodies, 9 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+1 new windows, 313 bytes, 267 raw-equal; already registered elsewhere: node115-deps-wave-install-5448ea0
+$ python3 research/work-items/RE-002-i11389-p20-rayon-into-result/data.py
+0x928c8c .rodata 'internal error: entered unreachable code'
+0x64a8868 .data.rel.ro Location file '/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs' line 230 column 32

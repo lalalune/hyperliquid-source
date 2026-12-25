@@ -13,7 +13,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare, digest, require  # noqa: E402
+from byte_progress import compare, digest, load_registry, require  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
@@ -99,6 +99,24 @@ def build(path, want, sizes):
     return body
 
 
+def check_archive(archived, fresh, want, report):
+    """Check the original raw image and compare both links to the same target."""
+    pins = load_registry(ROOT)["evidence_sha256"]
+    require(digest(archived) == pins[str((HERE / "body.bin").relative_to(ROOT))], "archived body digest")
+    require(digest((HERE / "records.json").read_bytes()) == pins[str((HERE / "records.json").relative_to(ROOT))],
+            "archived record digest")
+    original = compare(archived, want, ROWS)
+    require(original["relocation_qualified"], "archived target comparison")
+    pair = compare(fresh, archived, ROWS)
+    require(pair["relocation_qualified"], "fresh bytes outside linked fields")
+    # build() checks each fresh displacement against that build's linked ELF.
+    # Only the archived link can reproduce the recorded raw difference offsets.
+    row = report["functions"][hex(START)]
+    row["source_body_sha256"] = digest(archived)
+    row["comparison"] = original
+    return pair
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -108,9 +126,17 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body = build(Path(tmp) / "first", want, sizes)
         require(body == build(Path(tmp) / "second", want, sizes), "build drift")
-    result = compare(body, want, ROWS)
-    require(result["relocation_qualified"], "bytes differ")
     masked = {r["offset"] + i for r in ROWS for i in range(4)}
+    require(compare(body, want, ROWS)["relocation_qualified"], "bytes differ")
+    if not args.write:
+        # Linked field values follow the checkout path and the linker, so only they may
+        # differ from the committed body.
+        kept = (HERE / "body.bin").read_bytes()
+        require(len(body) == len(kept) and all(body[o] == kept[o] for o in range(len(kept)) if o not in masked),
+                "drift in body.bin")
+        body = kept
+    result = compare(body, want, ROWS)
+    require(result["relocation_qualified"], "committed bytes differ")
     rejected = 0
     for off in [o for o in range(len(want)) if o not in masked][::17]:
         bad = bytearray(want)
@@ -127,6 +153,11 @@ def main():
                   functions={hex(START): dict(fde=fde, probe_symbol=SYMBOL, body_offset=0, relocations=ROWS,
                                               target_body_sha256=digest(want), source_body_sha256=digest(body),
                                               comparison=result)})
+    if not args.write:
+        archived = (HERE / "body.bin").read_bytes()
+        pair = check_archive(archived, body, want, report)
+        print(json.dumps(dict(fresh_sha256=digest(body), fresh_target=result, fresh_archive=pair)))
+        body = archived
     for name, value in [("records.json", (json.dumps(report, indent=2) + chr(10)).encode()), ("body.bin", body)]:
         path = HERE / name
         if args.write:

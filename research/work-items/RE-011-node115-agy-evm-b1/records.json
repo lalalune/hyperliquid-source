@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "component": "evm",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "body_bin_sha256": "7a4de5c0f6c785fde2900be5a86c44b825e56376ff105774f7eb09c9d9b0e64e",
+  "inspector_location": {
+    "va": "0x64bc5e8",
+    "value": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs:296:51"
+  },
+  "operand_bindings": {
+    ".data.rel.ro..Lanon.1#1": "0x64bc5e8",
+    ".rodata._ZN4core3ptr97drop_in_place$LT$core..result..Result$LT$agy_evm_b1..TxEip1559Wire$C$agy_evm_b1..RmpError$GT$$GT$E#1": "0x6599d8",
+    ".rodata._ZN4core3ptr97drop_in_place$LT$core..result..Result$LT$agy_evm_b1..TxEip2930Wire$C$agy_evm_b1..RmpError$GT$$GT$E#1": "0x6599f4",
+    ".text._ZN10agy_evm_b111collect_pxsE#1": "0x3dc44c0",
+    ".text._ZN10agy_evm_b13bboE#1": "0x46df360",
+    ".text._ZN10agy_evm_b19median_pxE#1": "0x452aec0",
+    ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E#1": "0x3025e80",
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed#1": "0x64df830",
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1": "0x64df498",
+    "_Unwind_Resume#1": "0x63f0a50",
+    "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE#1": "0x64e8d40",
+    "_rjem_malloc#1": "0x64df480",
+    "_rjem_sdallocx#1": "0x64df4a0",
+    "memcpy#1": "0x64df508"
+  },
+  "controls": [
+    "flipped_byte_rejected",
+    "truncated_body_rejected",
+    "shifted_target_rejected",
+    "missing_relocation_rejected",
+    "split_operand_binding_rejected",
+    "wrong_location_rejected",
+    "wrong_target_digest_rejected"
+  ],
+  "records": [
+    {
+      "id": "node115-agy-evm-local-mark-px-38d2790",
+      "label": "HyperEVM Book::local_mark_px (BBO SideMap filter_map collect + push last_trade_px + median fallback) (0x38d2790)",
+      "start": 59582352,
+      "end": 59582584,
+      "source_offset": 0,
+      "length": 232,
+      "target_body_sha256": "7e7e728a033e606795a5fb344e3dd86ab636d6d66648e14b8e98ca040404f8f0",
+      "source_body_sha256": "be04b55062a848e89ae8aaa3ecb52c71b30d2007180f4d178f504a7708e0916e",
+      "raw_equal_bytes": 207,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 204,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 26,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN10agy_evm_b13bboE#1",
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN10agy_evm_b111collect_pxsE#1",
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "type": 9,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE#1",
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN10agy_evm_b19median_pxE#1",
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume#1",
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-evm-inspector-log-hook-5adf700",
+      "label": "HyperEVM revm-inspector Inspector::log hook (handler.rs:296:51, opcode guard + last log clone/drop) (0x5adf700)",
+      "start": 95287040,
+      "end": 95287468,
+      "source_offset": 232,
+      "length": 428,
+      "target_body_sha256": "3199b50263c00de2c4fe81c9de139dd5b4fb4fde1279a1ea5a403c90834f0e95",
+      "source_body_sha256": "8cedafe9fb181a8a24212f72f02281e8a36a578b33c8ee2a388930c1347babaa",
+      "raw_equal_bytes": 401,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 392,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 124,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1",
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_malloc#1",
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "type": 9,
+          "symbol": "memcpy#1",
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "type": 2,
+          "symbol": ".data.rel.ro..Lanon.1#1",
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed#1",
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "type": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error#1",
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "width": 4,
+          "type": 4,
+          "symbol": "_Unwind_Resume#1",
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-evm-eip1559-rmp-result-drop-3033dc0",
+      "label": "HyperEVM core::ptr::drop_in_place::<Result<TxEip1559Wire, rmp_serde::decode::Error>> (0x3033dc0)",
+      "start": 50544064,
+      "end": 50544337,
+      "source_offset": 660,
+      "length": 273,
+      "target_body_sha256": "7caaa0de0046f384e330cb36df61e554a771fa9b4089bc000031a3f68cd8f9d7",
+      "source_body_sha256": "e3fb9544300870f4c2ba3dabf69f236b4be3bcca5b9a97aa21edaec825fe3fd0",
+      "raw_equal_bytes": 253,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 253,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata._ZN4core3ptr97drop_in_place$LT$core..result..Result$LT$agy_evm_b1..TxEip1559Wire$C$agy_evm_b1..RmpError$GT$$GT$E#1",
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E#1",
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-agy-evm-eip2930-rmp-result-drop-3033ee0",
+      "label": "HyperEVM core::ptr::drop_in_place::<Result<TxEip2930Wire, rmp_serde::decode::Error>> (0x3033ee0)",
+      "start": 50544352,
+      "end": 50544609,
+      "source_offset": 933,
+      "length": 257,
+      "target_body_sha256": "24276902049cdc6d4e5e0c77e74bafa8387c5bd6cfc4eb4b8bf29a60c27dd9d2",
+      "source_body_sha256": "1f24e5bbf2c193517fd373cf1f780e3bdbd33c0b5c6096580aa169b84b752050",
+      "raw_equal_bytes": 237,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 237,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 2,
+          "symbol": ".rodata._ZN4core3ptr97drop_in_place$LT$core..result..Result$LT$agy_evm_b1..TxEip2930Wire$C$agy_evm_b1..RmpError$GT$$GT$E#1",
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "symbol": ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E#1",
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 9,
+          "symbol": "_rjem_sdallocx#1",
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

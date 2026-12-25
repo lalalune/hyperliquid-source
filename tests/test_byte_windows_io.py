@@ -1,5 +1,6 @@
 """replace_windows must not partially rewrite the registry on a missing id."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -68,6 +69,52 @@ class ReplaceWindowsTests(unittest.TestCase):
                 replace_windows(root, {"a": {"id": "renamed", "v": 9}})
             self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
 
+    def test_unserializable_replacement_writes_nothing(self):
+        # Serialization used to happen per file during the writes, so a
+        # value JSON cannot spell in the second shard left the first
+        # shard already rewritten.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "research").mkdir()
+            shards = []
+            for name, wid in (("shard1.json", "a"), ("shard2.json", "b")):
+                shard = root / "research" / name
+                shard.write_text(
+                    json.dumps({"windows": [{"id": wid, "v": 1}]}) + "\n",
+                    encoding="utf-8",
+                )
+                shards.append(shard)
+            index = root / "research" / "byte-windows.json"
+            index.write_text(
+                json.dumps(
+                    {
+                        "shards": ["research/shard1.json", "research/shard2.json"],
+                        "windows": [],
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            before = tuple(p.read_bytes() for p in (*shards, index))
+            with self.assertRaises(TypeError):
+                replace_windows(
+                    root,
+                    {"a": {"id": "a", "v": 9}, "b": {"id": "b", "v": {1, 2}}},
+                )
+            self.assertEqual(tuple(p.read_bytes() for p in (*shards, index)), before)
+
+    def test_non_finite_replacement_writes_nothing(self):
+        # json.dumps spells NaN/Infinity as bare tokens that are not
+        # valid JSON; the writer must refuse them, not record them.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._registry(root)
+            before = (shard.read_bytes(), index.read_bytes())
+            for value in (float("nan"), float("inf"), float("-inf")):
+                with self.assertRaises(ValueError):
+                    replace_windows(root, {"a": {"id": "a", "v": value}})
+                self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
+
     def test_known_ids_replace_in_shard_and_index(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -75,6 +122,23 @@ class ReplaceWindowsTests(unittest.TestCase):
             replace_windows(root, {"a": {"id": "a", "v": 9}, "b": {"id": "b", "v": 8}})
             self.assertEqual(json.loads(shard.read_text())["windows"], [{"id": "a", "v": 9}])
             self.assertEqual(json.loads(index.read_text())["windows"], [{"id": "b", "v": 8}])
+
+    def test_shard_listing_nested_shards_writes_nothing(self):
+        # Only the index lists shards: the reader refuses a
+        # nested list, so rewriting such a shard preserved it
+        # while the windows it names stayed outside the
+        # replacement.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._registry(root)
+            shard.write_text(json.dumps(
+                {"windows": [{"id": "a", "v": 1}],
+                 "shards": ["research/nested.json"]}) + "\n",
+                encoding="utf-8")
+            before = (shard.read_bytes(), index.read_bytes())
+            with self.assertRaisesRegex(ValueError, "nested shards"):
+                replace_windows(root, {"a": {"id": "a", "v": 9}})
+            self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
 
 
 class RegistryContractTests(unittest.TestCase):
@@ -145,6 +209,21 @@ class RegistryContractTests(unittest.TestCase):
             shard.unlink()
             shard.symlink_to(outside)
             self._refused(root, [outside, index])
+
+    def test_hardlinked_duplicate_shard_is_refused(self):
+        # A hardlinked second name for the shard resolves to a
+        # different path on the same inode, so the resolved-path
+        # check listed one shard twice and its windows would
+        # materialize twice. Identity is (device, inode).
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._write(
+                root,
+                {"shards": ["research/shard.json",
+                            "research/hard.json"],
+                 "windows": []})
+            os.link(shard, root / "research" / "hard.json")
+            self._refused(root, [shard, index])
 
     def test_registry_path_outside_repository_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

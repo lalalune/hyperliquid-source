@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-node-runtime-coroutine-drop-5a3c400",
+   "target": "node115",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of an async block: state +0x198; 0 drops the Vec<Split> upvar (0x5b4c550); 3 drops the nested Arc enum +0x118 and +0x128 (0x5a52490), then the Vec at +0x48, flags +0x19a/+0x199/+0x19b (0x5a3c400) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 94618624,
+   "end": 94618964,
+   "target_body_sha256": "dd9e49cb938c1404fccd1e86541777b95ed62ff50f9a2b84450c336441a0a515",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-coroutine-drop-5a3c400/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-coroutine-drop-5a3c400/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "9a814803bd306c128046a7cb92cce15854115983f7196f9a586d04190f459a20"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-coroutine-drop-5a3c400/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -28,10 +28,11 @@ for package in adler2-2.0.1 memchr-2.7.6 miniz_oxide-0.8.9 object-0.37.3; do
         { echo "collect-notices: no notice for $package" >&2; exit 1; }
 done
 
+# crate-paths must differ from PACKAGES by more than case: a case-insensitive disk makes them one file.
 tree=$(cargo tree --offline --locked --manifest-path src/hl-node/Cargo.toml \
     --target x86_64-unknown-linux-gnu --edges normal,no-proc-macro --prefix none --format '{p}')
-printf '%s\n' "$tree" | sed -n 's/^.* (\(.*\/vendor\/[^/)]*\)).*$/\1/p' | LC_ALL=C sort -u > "$out/packages"
-[ -s "$out/packages" ] || { echo "collect-notices: no vendored package found" >&2; exit 1; }
+printf '%s\n' "$tree" | sed -n 's/^.* (\(.*\/vendor\/[^/)]*\)).*$/\1/p' | LC_ALL=C sort -u > "$out/crate-paths"
+[ -s "$out/crate-paths" ] || { echo "collect-notices: no vendored package found" >&2; exit 1; }
 
 while IFS= read -r crate; do
     name=${crate##*/}
@@ -42,7 +43,17 @@ while IFS= read -r crate; do
         mkdir -p "$out/$name/$(dirname "$file")"
         cp "$crate/$file" "$out/$name/$file"
     done
-done < "$out/packages"
+    # Compiled files whose own header alone has a notice that binaries must include. The test derives them.
+    case $name in
+        librocksdb-sys-*) sources='rocksdb/util/xxhash.cc rocksdb/util/xxph3.h snappy/snappy-c.cc' ;;
+        zstd-sys-*) sources=zstd/lib/dictBuilder/divsufsort.c ;;
+        *) sources= ;;
+    esac
+    for file in $sources; do
+        mkdir -p "$out/$name/$(dirname "$file")"
+        cp "$crate/$file" "$out/$name/$file"
+    done
+done < "$out/crate-paths"
 
-sed "s|^$root/||" "$out/packages" > "$out/PACKAGES"
-rm "$out/packages"
+sed "s|^$root/||" "$out/crate-paths" > "$out/PACKAGES"
+rm "$out/crate-paths"

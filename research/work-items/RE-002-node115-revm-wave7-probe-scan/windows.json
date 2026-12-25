@@ -1,0 +1,129 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002-node115-revm-wave7-probe-scan",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "0c42e840375aabac00c2d5e6edf48c3ab1da0970b07fda5f2fea1bd023045766",
+ "windows": [
+  {
+   "id": "node115-revm-wave7-probe-4355f50",
+   "label": "core (rustc 1.95.0) drop_in_place for revm-context 41.0.0 Context (wave7 probe instance) (0x4355f50)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 70606672,
+   "end": 70606959,
+   "target_body_sha256": "4a56945521be9b8a88a7fe58c5058ae01a163a8489863303f09f6bf2e29c3bd5",
+   "source": {
+    "path": "research/work-items/RE-002-node115-revm-wave7-probe-scan/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "0c42e840375aabac00c2d5e6edf48c3ab1da0970b07fda5f2fea1bd023045766"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-revm-wave7-probe-scan/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-revm-wave7-probe-scan/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 15,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr44drop_in_place$LT$revm_context..tx..TxEnv$GT$17h57a2a03c1e024ab0E.llvm.3707600588560151470"
+   },
+   {
+    "offset": 41,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb5a5be6018279ee7E"
+   },
+   {
+    "offset": 53,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr131drop_in_place$LT$revm_context..journal..inner..JournalInner$LT$revm_context_interface..journaled_state..entry..JournalEntry$GT$$GT$17h4bdcbf13397f6910E.llvm.3707600588560151470"
+   },
+   {
+    "offset": 78,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc2rc15Rc$LT$T$C$A$GT$9drop_slow17hfb77e447997c4805E"
+   },
+   {
+    "offset": 105,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 139,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 177,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 218,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hb5a5be6018279ee7E"
+   },
+   {
+    "offset": 230,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr131drop_in_place$LT$revm_context..journal..inner..JournalInner$LT$revm_context_interface..journaled_state..entry..JournalEntry$GT$$GT$17h4bdcbf13397f6910E.llvm.3707600588560151470"
+   },
+   {
+    "offset": 242,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4core3ptr54drop_in_place$LT$revm_context..local..LocalContext$GT$17h3deb25891a6fcaf7E.llvm.3707600588560151470"
+   },
+   {
+    "offset": 269,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_rjem_sdallocx"
+   },
+   {
+    "offset": 277,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_Unwind_Resume"
+   },
+   {
+    "offset": 283,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   }
+  ]
+ ]
+}

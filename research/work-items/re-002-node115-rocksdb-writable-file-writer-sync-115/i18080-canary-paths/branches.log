@@ -1,0 +1,72 @@
+3.12.3 5.0.7 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1400794 34000000909602006420c504ee0100000494e201ff460e108c02410e188603410e208304470e50027e0a0e20440e18410e10420e08440b00 LSDA 0x41ea39 ffff01104305d60300a601050000d30121e20300
+LSDA call 0x6052843 pad 0x60529d6
+LSDA call 0x60528a6 pad 0x0
+LSDA call 0x60528d3 pad 0x60529e2
+LSDA call 0x60528ef pad 0x60529e2
+FDE 0x14007cc 1c000000c8960200d21fc504570000000470e201ff0e50830486038c02000000 LSDA 0x41ea4d ffff0104212c0000
+LSDA call 0x60527c7 pad 0x0
+LSDA call 0x60527d6 pad 0x0
+LSDA call 0x60527ee pad 0x0
+0x60527ad 7405 je 0x60527b4
+0x60527af e80ce63900 call 0x63f0dc0
+0x60527b9 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x60527c2 752f jne 0x60527f3
+0x60527c7 e884e23900 call 0x63f0a50
+0x60527d4 7405 je 0x60527db
+0x60527d6 e8e5e53900 call 0x63f0dc0
+0x60527e0 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x60527e9 750d jne 0x60527f8
+0x60527ee e85de23900 call 0x63f0a50
+0x60527f3 e878e53900 call 0x63f0d70
+0x60527f8 e873e53900 call 0x63f0d70
+0x605281f 0fb68689000000 movzx eax, byte ptr [rsi + 0x89]
+0x6052828 746e je 0x6052898
+0x6052843 e8e8e53900 call 0x63f0e30
+0x605286e 7405 je 0x6052875
+0x6052870 e84be53900 call 0x63f0dc0
+0x605287a 64482b042528000000 sub rax, qword ptr fs:[0x28]
+0x6052883 0f8548010000 jne 0x60529d1
+0x60528a6 e875f1ffff call 0x6051a20
+0x60528af 0f85eb000000 jne 0x60529a0
+0x60528c0 0f84ca000000 je 0x6052990
+0x60528ca 0f84c0000000 je 0x6052990
+0x60528d3 ff5060 call qword ptr [rax + 0x60]
+0x60528d8 757e jne 0x6052958
+0x60528da 80bd8800000000 cmp byte ptr [rbp + 0x88], 0
+0x60528e1 7475 je 0x6052958
+0x60528ef e80ca0ffff call 0x604c900
+0x6052937 7418 je 0x6052951
+0x6052939 e882e43900 call 0x63f0dc0
+0x6052946 7405 je 0x605294d
+0x6052948 e873e43900 call 0x63f0dc0
+0x6052953 754b jne 0x60529a0
+0x605295f c6858800000000 mov byte ptr [rbp + 0x88], 0
+0x605297b 0f85effeffff jne 0x6052870
+0x6052981 e9effeffff jmp 0x6052875
+0x6052994 e937ffffff jmp 0x60528d0
+0x60529a0 c6858900000001 mov byte ptr [rbp + 0x89], 1
+0x60529cc e9a4feffff jmp 0x6052875
+0x60529d1 e89ae33900 call 0x63f0d70
+0x60529dd e9c4fdffff jmp 0x60527a6
+0x60529e9 e9defdffff jmp 0x60527cc
+baseline df150c690fcc9c373b47e14d819a1d5d0c645cb9b88695dded35c506c1949c6f
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["pending_sync", "effective", "flush_called", "sync_internal_called"], "mode": "success", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": true}, "trace": ["flush", "target", "sync", "88=0", "0x6052883"], "tracer": null}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["seen_error", "effective", "flush_called", "sync_internal_called"], "mode": "failure", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": true, "sync_internal_called": true}, "trace": ["flush", "target", "sync", "89=1", "0x6052883"], "tracer": null}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called", "sync_internal_called"], "mode": "throw", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": true}, "trace": ["flush", "target", "sync", "0x60529e2", "0x60527e9"], "tracer": null}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["pending_sync", "effective", "flush_called"], "mode": "direct", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "target", "88=0", "0x6052883"], "tracer": null}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called"], "mode": "clear", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "target", "88=0", "0x6052883"], "tracer": null}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called"], "mode": "virtual_throw", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "target", "0x60529e2", "0x60527e9"], "tracer": null}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["pending_sync", "effective", "flush_called", "sync_internal_called"], "mode": "success", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": true}, "trace": ["flush", "target", "sync", "88=0", "0x6052883"], "tracer": {"tracing_enabled": false}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["seen_error", "effective", "flush_called", "sync_internal_called"], "mode": "failure", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": true, "sync_internal_called": true}, "trace": ["flush", "target", "sync", "89=1", "0x6052883"], "tracer": {"tracing_enabled": false}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called", "sync_internal_called"], "mode": "throw", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": true}, "trace": ["flush", "target", "sync", "0x60529e2", "0x60527e9"], "tracer": {"tracing_enabled": false}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["pending_sync", "effective", "flush_called"], "mode": "direct", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "target", "88=0", "0x6052883"], "tracer": {"tracing_enabled": false}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called"], "mode": "clear", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "target", "88=0", "0x6052883"], "tracer": {"tracing_enabled": false}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called"], "mode": "virtual_throw", "snapshot": {"effective": "target", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "target", "0x60529e2", "0x60527e9"], "tracer": {"tracing_enabled": false}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["pending_sync", "effective", "flush_called", "sync_internal_called"], "mode": "success", "snapshot": {"effective": "wrapper", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": true}, "trace": ["flush", "wrapper", "sync", "88=0", "0x6052883"], "tracer": {"tracing_enabled": true}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["seen_error", "effective", "flush_called", "sync_internal_called"], "mode": "failure", "snapshot": {"effective": "wrapper", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": true, "sync_internal_called": true}, "trace": ["flush", "wrapper", "sync", "89=1", "0x6052883"], "tracer": {"tracing_enabled": true}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called", "sync_internal_called"], "mode": "throw", "snapshot": {"effective": "wrapper", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": true}, "trace": ["flush", "wrapper", "sync", "0x60529e2", "0x60527e9"], "tracer": {"tracing_enabled": true}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["pending_sync", "effective", "flush_called"], "mode": "direct", "snapshot": {"effective": "wrapper", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "wrapper", "88=0", "0x6052883"], "tracer": {"tracing_enabled": true}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called"], "mode": "clear", "snapshot": {"effective": "wrapper", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": false, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "wrapper", "88=0", "0x6052883"], "tracer": {"tracing_enabled": true}}
+{"baseline": {"effective": null, "flush_called": false, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "delta": ["effective", "flush_called"], "mode": "virtual_throw", "snapshot": {"effective": "wrapper", "flush_called": true, "outcome": "stack_check_failed", "pending_sync": true, "seen_error": false, "sync_internal_called": false}, "trace": ["flush", "wrapper", "0x60529e2", "0x60527e9"], "tracer": {"tracing_enabled": true}}
+{'paired': 18, 'mismatch': 18, 'sync': 9, '0x6052883': 12, '0x60527e9': 6}

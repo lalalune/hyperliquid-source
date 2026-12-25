@@ -1,0 +1,26 @@
+{
+ "prefix": "node115-outcome-spec-pretty-",
+ "bin": "trading_state_encoders_bin",
+ "objects": "*ders_bin-*.o",
+ "crate": "trading_state_encoders",
+ "windows": [
+  {
+   "start": "0x2bb1680",
+   "symbol": [
+    "trading_state_encoders..exch..OutcomeSpec$GT$9serialize"
+   ],
+   "component": "exchange",
+   "label": "exchange trading state: Serialize for OutcomeSpec, serde_json PrettyFormatter (no skip_serializing_if on d, D, f)",
+   "dependency": null
+  },
+  {
+   "start": "0x2badf50",
+   "symbol": [
+    "trading_state_encoders..exch..PriorityRateDelayParams$GT$9serialize"
+   ],
+   "component": "orderbook",
+   "label": "orderbook trading state: Serialize for PriorityRateDelayParams, serde_json PrettyFormatter (no skip_serializing_if; Duration serde(transparent))",
+   "dependency": null
+  }
+ ]
+}

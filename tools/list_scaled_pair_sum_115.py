@@ -31,8 +31,11 @@ CALLEE = 0x5F09A50
 
 
 def _exact_qword(value, name):
+    # Do not render the refused value: a callee component whose
+    # __repr__ raises would escape as that exception instead of
+    # the ValueError every other malformed spelling refuses with.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK
 
 
@@ -108,11 +111,13 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
         if id(node) in seen:
             raise ValueError("list chain does not terminate at the header")
         seen.add(id(node))
-        # Snapshot both modelled fields before the callee runs, so
-        # a deleted payload/next_node refuses before this element
-        # reaches the callee instead of after its pair is summed.
+        # Preflight both modelled fields before the callee runs so a
+        # deleted/respelled field refuses before this element reaches
+        # the callee, then reload node->next AFTER pair_total returns
+        # to match 0x5f130ca (`call 5f09a50`) followed by 0x5f130cf
+        # (`mov (%rbx),%rbx`).
         payload = _field(node, "payload", "list node")
-        next_node = _field(node, "next_node", "list node")
+        _field(node, "next_node", "list node")
         if not callable(pair_total):
             raise ValueError("callee is not callable")
         result = pair_total(payload, arg1, arg2)
@@ -128,5 +133,5 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
                       + _exact_qword(scaled, "scaled")) & MASK
         clamped_sum = (clamped_sum
                        + _exact_qword(clamped, "clamped")) & MASK
-        node = next_node
+        node = _field(node, "next_node", "list node")
     return (scaled_sum, clamped_sum)

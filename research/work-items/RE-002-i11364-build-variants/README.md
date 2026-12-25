@@ -15,7 +15,7 @@
   `0x38907e0`)
 - Scope included: compared windows (registry, complete FDE) that
   [RE-002-node115-unwind-comparison/results.tsv](../RE-002-node115-unwind-comparison/results.tsv) lacks or gives a
-  worse verdict, that one of 70 variant builds of 18 `other-build` packets binds. Excluded: the other 110
+  worse verdict, that one of 72 variant builds of 20 `other-build` packets binds. Excluded: the other 108
   `other-build` packets, `not-built` placement packets as such, whole-section comparison.
 - No code window is registered and no gate changes. The bulk results.tsv is not edited; this packet is a
   supplement in the same verdict language.
@@ -35,20 +35,27 @@ outside relocation fields; `Ledger` imported from that file, not copied), and wr
 
 | Bulk status of the window | Windows | Result here | FDE bytes | Table bytes |
 | --- | ---: | --- | ---: | ---: |
-| other-build | 2,757 | equal | 182,084 | 105,004 |
+| other-build | 2,802 | equal | 186,220 | 107,916 |
 | other-build | 6 | call-site-ranges | 464 | 366 |
-| not-built (bodies placed by link packets, compiled here by their source packet's crate) | 1,491 | equal | 101,660 | 40,318 |
+| not-built (bodies placed by link packets, compiled here by their source packet's crate) | 1,510 | equal | 103,144 | 41,146 |
 | not-built | 6 | padding | 384 | 263 |
 | build-failed | 36 | equal | 2,276 | 613 |
 | registered after the bulk run | 556 | equal | 33,972 | 12,245 |
-| **all new, equal** | **4,840** | equal | **319,992** | **158,180** |
-| bulk `padding` | 11 | equal | 812 | 461 |
+| **all new, equal** | **4,904** | equal | **325,612** | **161,920** |
+| bulk `padding` | 14 | equal | 1,040 | 461 |
 | bulk `call-site-ranges` | 3 | equal | 180 | 36 |
 
 Round 4 added 9 builds of 3 packets (RE-010-i3912-direct-action-serializers, RE-007-node115-dex-registry-identity-batch-9,
 RE-008-fam-a-order-decoders): 760 more windows equal (+54,236 FDE bytes, +22,532 table bytes; 267, 62 and 431 of them
 first bound by the respective packet's builds), 3 more bulk `padding` windows equal, and one new call-site window,
 `0x38907e0` (below). No verdict of an earlier row changed.
+
+Round 4b (2026-12-23) added 2 builds of 2 packets (RE-012-i3927-node-runtime-first-party-logic-wave10, the build of
+its own verify.py with `-C save-temps`; RE-005-node115-wave20-rmp-serde-c-census, its README build): 64 more windows
+equal (+5,620 FDE bytes, +3,740 table bytes; 21 and 43 of them), 3 more bulk `padding` windows equal, no new
+difference. verify.py now passes `tools/unwind_compare_115.py`'s `require`, which since 2026-12-21 (`70c0f5ac88`)
+takes only an exact `bool`: two of its conditions were a list and an `or` with a string (lines 109 and 326, now
+`bool(...)`); before this change the committed packet stopped in its call-site check on main. No verdict depends on it.
 
 Round 3 added 33 builds of 8 packets (the last eight rows below): 1,140 more windows equal (+79,376 FDE bytes,
 +44,666 table bytes), 4 more bulk `padding` windows equal, 6 `padding` windows (only the end-of-object padding of
@@ -80,6 +87,8 @@ Per packet (windows of the packet in open.tsv / with a result here / equal):
 | RE-010-i3912-direct-action-serializers | 5/4/2 units, inline-maps 6, fixed path of RE-010-alt-action-serializers (direct-serializers.sh) | 104 | 104 | 104 |
 | RE-007-node115-dex-registry-identity-batch-9 | its README build: v0 mangling, `-import-instr-limit=70` | 40 | 40 | 39 |
 | RE-008-fam-a-order-decoders | its build.sh: state, second, exchange, wires | 23 | 23 | 23 |
+| RE-005-node115-wave20-rmp-serde-c-census | its README build (`--target`, `-C save-temps`, 16 units) | 24 | 24 | 24 |
+| RE-012-i3927-node-runtime-first-party-logic-wave10 | its verify.py build, no `--target`, with `-C save-temps` | 21 | 21 | 21 |
 
 **RE-010-i3912-direct-action-serializers records no build settings.** Its crate is the one of
 RE-010-alt-action-serializers, so the sweep built its harness through that packet's fixed path
@@ -93,7 +102,7 @@ different crates.
 
 These builds also bind windows of 20 further `other-build` packets (e.g. RE-010-alt-trading-state-json-trackers-and-value
 71 of 71, RE-002-i3929-dep-coverage-wave2 64 of 64); summary.json `packets` lists every packet with its counts. Of
-the 3,300 `other-build` windows, 2,763 now have a result (2,757 equal); 537 remain.
+the 3,300 `other-build` windows, 2,808 now have a result (2,802 equal); 492 remain.
 
 **Finding: where the packet's own build is used, the record follows the code.** Every window bound by these builds has
 the node's full record (range, call-frame program, CIE, personality, exception table, type entries) except 6.
@@ -170,6 +179,8 @@ python3 $P/verify.py --build RE-002-i3929-json-collect-seq-p10 RE-002-node115-el
     RE-008-alt-state-type-decoders RE-002-node115-elf-root-enums RE-001-node115-alt-l1map-insert --report  # ~50 min
 python3 $P/verify.py --build RE-010-i3912-direct-action-serializers RE-007-node115-dex-registry-identity-batch-9 \
     RE-008-fam-a-order-decoders --report     # ~15 min
+python3 $P/verify.py --build RE-012-i3927-node-runtime-first-party-logic-wave10 \
+    RE-005-node115-wave20-rmp-serde-c-census --report    # ~5 min
 python3 $P/verify.py --rebuild-callsites    # family_b with and without unix-millis-other-crate.patch, ~5 min
 ```
 
@@ -187,6 +198,6 @@ also recomputes callsites.json from the node and the kept compiled tables and re
 ## Next
 
 Add the next `other-build` packets to builds.json in open.tsv order: RE-002-node115-rust-vendor-wave6-census (30; its
-harnesses take registry crates, so check the box cache first), RE-008-node115-consensus-referenced-helpers (27),
-RE-005-node115-wave20-rmp-serde-c-census (24), RE-012-i3927-node-runtime-first-party-logic-wave10 (21), and rerun
+harnesses take registry crates, so check the box cache first), RE-008-node115-consensus-referenced-helpers (27; built from single files by its verify_*.py scripts),
+RE-001-node115-upper-l1map-drop-variants (19), RE-004-i3908-assets-token-info-serializers-wave1 (19), and rerun
 `--build ... --report`. Rebuild `0x18de720` with the rmp helper in another crate, as for `unix_millis`.

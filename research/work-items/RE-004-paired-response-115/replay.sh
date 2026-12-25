@@ -11,7 +11,7 @@ cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path "$dep/Carg
 d=work/spot-pair-deps/release/deps
 libs=("$d"/libindexmap-*.rlib)
 test "${#libs[@]}" = 1
-flags=(--edition 2024 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -L "dependency=$d" --extern "indexmap=${libs[0]}" -A dead_code)
+flags=(--remap-path-prefix "$p/=" --edition 2024 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16 -L "dependency=$d" --extern "indexmap=${libs[0]}" -A dead_code)
 for b in first second; do
     mkdir "$out/$b"
     rustc +1.95.0 "${flags[@]}" --crate-type lib --emit=obj --out-dir "$out/$b" "$p/paired.rs"

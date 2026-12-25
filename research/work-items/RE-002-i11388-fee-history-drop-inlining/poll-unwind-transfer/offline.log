@@ -1,0 +1,77 @@
+RE-002 #11388 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+FDE 0x116b71c 8c0100001ce11200fc458b014d1f0000042b500eff 0x2a1fd20 8013 0bc56ac13e111c463248040e60f6654e91eff695fde3caa0b04a0108f389ec0d
+LSDA 0x250758 ff9b8802018202a50310c4380094070db43700a1090dde3700a90e138e3800a41008983700b31005ac3700901305e239009513b5030000ca16d701803900b01c0bd237008c1d0ed03700971e17ce3700c41e0bcc3700c51f0eca37009c200dc83700e12115bc3700e8240eee38009d270ee9380090280deb3600d6280eed3600ad29058d3900902a18db3600c32b06e93600b62c1aa23700962e0ee93600bd2e0be53600cd2f37e736009d300be336008a3405e83700913522be3a00b3351f0000d2351cf33800f0351ccf38008e3619a03700c33616ed3a00f4370f8838019b3819be3801d2380ac73e0195390cdc3901f5390fb83a018e3b1ac73e01c33d08c13e01cb3d820100007f000000000000
+decoded rows 43
+2a1fd20 55                   push rbp
+2a1fd21 4157                 push r15
+2a1fd23 4156                 push r14
+2a1fd25 4155                 push r13
+2a1fd27 4154                 push r12
+2a1fd29 53                   push rbx
+2a1fd2a 4881ecd8020000       sub rsp, 0x2d8
+2a1fd31 4989d7               mov r15, rdx
+2a1fd34 4989f5               mov r13, rsi
+2a1fd37 4889bc24d8010000     mov qword ptr [rsp + 0x1d8], rdi
+2a1fd3f 0fb686f0020000       movzx eax, byte ptr [rsi + 0x2f0]
+2a1fd46 488d0dc316befd       lea rcx, [rip - 0x241e93d]
+2a1fd4d 48630481             movsxd rax, dword ptr [rcx + rax*4]
+2a1fd51 4801c8               add rax, rcx
+2a1fd54 4889742408           mov qword ptr [rsp + 8], rsi
+2a1fd59 ffe0                 jmp rax
+2a201c1 488dbc24b0000000     lea rdi, [rsp + 0xb0]
+2a201c9 e86263feff           call 0x2a06530
+2a20442 4d8db5d8010000       lea r14, [r13 + 0x1d8]
+2a20449 488dbc24b0000000     lea rdi, [rsp + 0xb0]
+2a20451 4c89f6               mov rsi, r14
+2a20454 4c89fa               mov rdx, r15
+2a20457 e864a8feff           call 0x2a0acc0
+2a2045c 0fb6ac24b0000000     movzx ebp, byte ptr [rsp + 0xb0]
+2a20464 4080fd29             cmp bpl, 0x29
+2a20468 7537                 jne 0x2a204a1
+2a2053a 4180bdc802000003     cmp byte ptr [r13 + 0x2c8], 3
+2a20542 7508                 jne 0x2a2054c
+2a20544 4c89f7               mov rdi, r14
+2a20547 e8346efcff           call 0x29e7380
+2a2054c 498dbd60010000       lea rdi, [r13 + 0x160]
+2a20553 e8b846fcff           call 0x29e4c10
+2a218b8 4989c7               mov r15, rax
+2a218bb e983000000           jmp 0x2a21943
+2a218cc 4989c7               mov r15, rax
+2a218cf e980000000           jmp 0x2a21954
+2a218fe 4c89742460           mov qword ptr [rsp + 0x60], r14
+2a21903 4989c7               mov r15, rax
+2a21906 eb4c                 jmp 0x2a21954
+2a2192e 4989c7               mov r15, rax
+2a21931 4180bdc802000003     cmp byte ptr [r13 + 0x2c8], 3
+2a21939 7508                 jne 0x2a21943
+2a2193b 4c89f7               mov rdi, r14
+2a2193e e83d5afcff           call 0x29e7380
+2a21943 488b442408           mov rax, qword ptr [rsp + 8]
+2a21948 488db860010000       lea rdi, [rax + 0x160]
+2a2194f e8bc32fcff           call 0x29e4c10
+2a21954 488b442460           mov rax, qword ptr [rsp + 0x60]
+2a21959 c60002               mov byte ptr [rax], 2
+2a2195c eb14                 jmp 0x2a21972
+2a2195e ff155cdbab03         call qword ptr [rip + 0x3abdb5c]
+2a21972 488b7c2410           mov rdi, qword ptr [rsp + 0x10]
+2a21977 e83480fcff           call 0x29e99b0
+2a2197c 4c8b6c2408           mov r13, qword ptr [rsp + 8]
+2a21981 4d89fe               mov r14, r15
+2a21984 e93f010000           jmp 0x2a21ac8
+2a21c67 ff1553d8ab03         call qword ptr [rip + 0x3abd853]
+0x2a201c9 0x2a201c1 0x2a201ce 0x2a218fe 0x0
+0x2a20457 0x2a20449 0x2a2045c 0x2a2192e 0x0
+0x2a20547 0x2a20544 0x2a2054c 0x2a218b8 0x0
+0x2a20553 0x2a20553 0x2a20558 0x2a218cc 0x0
+0x2a2193e 0x2a2193b 0x2a21954 0x2a2195e 0x1
+0x2a2194f 0x2a2193b 0x2a21954 0x2a2195e 0x1
+0x2a21977 0x2a21972 0x2a2197c 0x2a21c67 0x1
+rustc 1.95.0 (59807616e 2026-04-14)
+0x2a218fe Counter({'write2 outer': 256})
+0x2a2192e Counter({'tables write2 outer': 255, 'child tables write2 outer': 1})
+0x2a218b8 Counter({'tables write2 outer': 256})
+0x2a218cc Counter({'write2 outer': 256})
+rejected skip table release
+rejected repeat table release
+rejected state 3 -> 2
+PASS 1024 conditional traces, 3 controls

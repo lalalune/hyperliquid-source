@@ -94,6 +94,8 @@ pub fn lookup<'a>(root: Option<&'a Node<'a>>, height: u64, query: u32) -> Lookup
     }
 }
 
+pub mod image;
+
 #[cfg(test)]
 extern crate std;
 

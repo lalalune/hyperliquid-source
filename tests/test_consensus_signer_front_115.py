@@ -289,5 +289,55 @@ class DeletedFieldControls(unittest.TestCase):
         mem.write(tool.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(tool.HEAP_BASE, 8), 0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+
+class PinnedConstants2215Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2215(self):
+        # SENT=0 asked the stake set for the +0xa8 round;
+        # OK_TAG=0 spelled the success record a seeded error
+        # record; KEY=2 spelled a 2-byte address; CAP=0
+        # spelled the B-tree leaf capacity zero; a rebound
+        # SHA256 spelled another binary as node #115.
+        block = {'a': tool.SENT, 'b': 0, 'rounds': (1, 2, 3)}
+        keys = [tool.addr_of(v) for v in range(5)]
+        saved = (tool.SENT, tool.OK_TAG, tool.KEY, tool.CAP,
+                 tool.SHA256)
+        fields = ('SENT', 'OK_TAG', 'KEY', 'CAP', 'SHA256')
+        try:
+            for field, bad, call in (
+                    ('SENT', 0, lambda: tool.block_round(block)),
+                    ('OK_TAG', 0,
+                     lambda: tool.record_bytes(46, 7)),
+                    ('KEY', 2, lambda: tool.addr_of(1)),
+                    ('CAP', 0, lambda: tool.build_tree(
+                        keys, 1, tool.Stream(1))),
+                    ('SHA256', '0' * 64, lambda: tool.load_image())):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[fields.index(field)])
+        finally:
+            (tool.SENT, tool.OK_TAG, tool.KEY, tool.CAP,
+             tool.SHA256) = saved
+        self.assertEqual(tool.block_round(block), 1)
+        self.assertEqual(tool.record_bytes(46, 7), bytes([46]))
+        self.assertEqual(len(tool.addr_of(1)), 20)
+        root = tool.build_tree(keys, 1, tool.Stream(1))
+        self.assertGreaterEqual(len(root.edges), 2)
+
 if __name__ == "__main__":
     unittest.main()

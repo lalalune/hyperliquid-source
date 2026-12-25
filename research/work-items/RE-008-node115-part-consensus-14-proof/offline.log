@@ -1,0 +1,136 @@
+RE-008 #3926 part-consensus-14
+2d65fbbc2e27abef5b81df19bac953bd982b7eb6
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -u research/work-items/RE-008-node115-part-consensus-14-proof/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 117caa8 [2af7150,2af77ee) 9a3489a933e479e7e732196a69289e100a48c282589953df8468b7af4383e9f7
+FDE 1198d5c [2cedc50,2ceddf8) 73e5a222a05e0c52da2a1ad1f2ba5faf572956ca69175581e517a5e0ee120707
+FDE 11946e4 [2ca03a0,2ca0751) 11b2f25d55fc8a16945695d524b70d8078b1691ff60e4081ce34179b39d7844f
+cleanup reachable instructions 162
+2af76e6 e865651f00 call 0x2cedc50
+2cedc61 4c8b7708 mov r14, qword ptr [rdi + 8]
+2cedc65 f049ff4610 lock inc qword ptr [r14 + 0x10]
+2cedc6a 4c8b26 mov r12, qword ptr [rsi]
+2cedc90 a801 test al, 1
+2cedc92 0f85db000000 jne 0x2cedd73
+2cedd8e 4c89e0 mov rax, r12
+2cedd91 48f7d8 neg rax
+2cedd94 7104 jno 0x2cedd9a
+2cedd96 b005 mov al, 5
+2cedd98 eb2e jmp 0x2ceddc8
+2cedda7 baa8000000 mov edx, 0xa8
+2ceddb2 4c89642408 mov qword ptr [rsp + 8], r12
+2ceddb7 488d7c2408 lea rdi, [rsp + 8]
+2ceddbc e8df25fbff call 0x2ca03a0
+2ceddc1 f049ff4e10 lock dec qword ptr [r14 + 0x10]
+2ceddc6 31c0 xor eax, eax
+2ceddd6 c3 ret
+2ca03b3 488b4710 mov rax, qword ptr [rdi + 0x10]
+2ca03bf 0f84c0000000 je 0x2ca0485
+2ca03ca 488b5808 mov rbx, qword ptr [rax + 8]
+2ca03f3 48c1e005 shl rax, 5
+2ca03f7 488b4c0308 mov rcx, qword ptr [rbx + rax + 8]
+2ca0466 e8257b7aff call 0x2447f90
+2ca0471 75ed jne 0x2ca0460
+2ca047f 0f856bffffff jne 0x2ca03f0
+2ca048a 488b33 mov rsi, qword ptr [rbx]
+2ca0490 7410 je 0x2ca04a2
+2ca0492 488b7b08 mov rdi, qword ptr [rbx + 8]
+2ca0496 48c1e605 shl rsi, 5
+2ca049a 31d2 xor edx, edx
+2ca049c ff15feef8303 call qword ptr [rip + 0x383effe]
+2ca04a2 488b7b20 mov rdi, qword ptr [rbx + 0x20]
+2ca04a6 488b5b28 mov rbx, qword ptr [rbx + 0x28]
+2ca04aa 4883c708 add rdi, 8
+2ca04ae 48ffc3 inc rbx
+2ca04c0 4883fb01 cmp rbx, 1
+2ca04c4 7411 je 0x2ca04d7
+2ca04c6 4c8d7f40 lea r15, [rdi + 0x40]
+2ca04ca 48ffcb dec rbx
+2ca04cd e80e0767ff call 0x2310be0
+2ca04d5 ebe9 jmp 0x2ca04c0
+2ca04dc 488b7318 mov rsi, qword ptr [rbx + 0x18]
+2ca04e3 7410 je 0x2ca04f5
+2ca04e5 488b7b20 mov rdi, qword ptr [rbx + 0x20]
+2ca04e9 48c1e606 shl rsi, 6
+2ca04ed 31d2 xor edx, edx
+2ca04ef ff15abef8303 call qword ptr [rip + 0x383efab]
+2ca04f5 488b8b98000000 mov rcx, qword ptr [rbx + 0x98]
+2ca04ff 743b je 0x2ca053c
+2ca0501 488b93a0000000 mov rdx, qword ptr [rbx + 0xa0]
+2ca0508 488b83a8000000 mov rax, qword ptr [rbx + 0xa8]
+2ca0566 e8257a7aff call 0x2447f90
+2ca0571 75ed jne 0x2ca0560
+2ca0578 488b7030 mov rsi, qword ptr [rax + 0x30]
+2ca057c 4889f0 mov rax, rsi
+2ca057f 48f7d8 neg rax
+2ca0582 702b jo 0x2ca05af
+2ca0584 48b80100000000000080 movabs rax, 0x8000000000000001
+2ca058e 4839c6 cmp rsi, rax
+2ca0591 742a je 0x2ca05bd
+2ca0593 4885f6 test rsi, rsi
+2ca0596 7425 je 0x2ca05bd
+2ca059d 488b7838 mov rdi, qword ptr [rax + 0x38]
+2ca05a1 48c1e605 shl rsi, 5
+2ca05a5 31d2 xor edx, edx
+2ca05a7 ff15f3ee8303 call qword ptr [rip + 0x383eef3]
+2ca05ad eb0e jmp 0x2ca05bd
+2ca05b4 488d7838 lea rdi, [rax + 0x38]
+2ca05b8 e8b3427dff call 0x2474870
+2ca05c2 488d7b50 lea rdi, [rbx + 0x50]
+2ca05c6 e8f5207dff call 0x24726c0
+2ca05cb 488b4b68 mov rcx, qword ptr [rbx + 0x68]
+2ca05d2 7435 je 0x2ca0609
+2ca05d4 488b5370 mov rdx, qword ptr [rbx + 0x70]
+2ca05d8 488b4378 mov rax, qword ptr [rbx + 0x78]
+2ca0636 e855797aff call 0x2447f90
+2ca0641 75ed jne 0x2ca0630
+2ca0651 c3 ret
+rejected 2ca0582 jno 0x2ca05af expected jo 0x2ca05af
+rejected 2ca0584 movabs rax, 0x8000000000000000 expected movabs rax, 0x8000000000000001
+rejected 2ca04e9 shl rsi, 7 expected shl rsi, 6
+rejected 2ceddc1 lock dec qword ptr [r14 + 0x11] expected lock dec qword ptr [r14 + 0x10]
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests lib.rs (work/c14-build/debug/deps/node115_execution_publication-b1c82997039d7c8d)
+
+running 8 tests
+test tests::projection_remains_on_closed_and_overflow_boundaries ... ok
+test cleanup::tests::closed_cleanup_order_and_tag_split ... ok
+test cleanup::tests::empty_payload_and_bypass_paths ... ok
+test tests::closed_sentinel_returns_five_without_queue_or_decrement ... ok
+test tests::distinct_projection_and_full_record ... ok
+test tests::replacement_preserves_alias_and_empty_is_new_state ... ok
+test tests::wake_boundary_after_publication_and_busy_state_preserves_waker ... ok
+test tests::three_hundred_records_preserve_every_byte_and_retirement ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_execution_publication
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running unittests lib.rs (work/c14-build/release/deps/node115_execution_publication-d5e27e2b6690149b)
+
+running 8 tests
+test cleanup::tests::empty_payload_and_bypass_paths ... ok
+test tests::distinct_projection_and_full_record ... ok
+test tests::wake_boundary_after_publication_and_busy_state_preserves_waker ... ok
+test cleanup::tests::closed_cleanup_order_and_tag_split ... ok
+test tests::projection_remains_on_closed_and_overflow_boundaries ... ok
+test tests::replacement_preserves_alias_and_empty_is_new_state ... ok
+test tests::three_hundred_records_preserve_every_byte_and_retirement ... ok
+test tests::closed_sentinel_returns_five_without_queue_or_decrement ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests node115_execution_publication
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-008 complete offline replay

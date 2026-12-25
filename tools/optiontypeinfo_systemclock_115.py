@@ -46,6 +46,13 @@ def _is_null_qword(value):
                              and value & _MASK64 == 0)
 
 
+def _low_byte_set(value):
+    # cmpb / test %al,%al read only the low byte of the operand.
+    if type(value) is int:
+        return value & 0xFF != 0
+    return bool(value)
+
+
 TYPE_CUSTOM_SHARED_PTR = 22
 RECORD_SIZE = 0xB8
 
@@ -137,6 +144,11 @@ def manager(op, functor_ptr=None):
     no-op, returns 0 (the lambda is empty: nothing to copy or free).
     Returns (written_value_or_None, return_code).
     """
+    # 0x5fcc664 test %edx,%edx and 0x5fcc668 cmp $0x1,%edx: the op
+    # is a dword, so the bits above 31 select nothing.
+    if type(op) is not int:
+        raise ValueError("manager op must be an exact integer")
+    op &= 0xFFFFFFFF
     if op == 0:
         return TYPEINFO_OBJECT, 0
     if op == 1:
@@ -159,7 +171,8 @@ def copy_record(out, src):
     type+verification (8 bytes at +0xa8) and flags (4 bytes at
     +0xb0). The +0x04 padding dword is never written. Returns out.
     """
-    out["+0x00"] = src["+0x00"]
+    out["+0x00"] = (src["+0x00"] & 0xFFFFFFFF
+                    if isinstance(src["+0x00"], int) else src["+0x00"])
     for off in range(0x08, 0xA8, 0x20):
         m = f"+0x{off:02x}"
         out[m] = {"functor": None, "manager": None, "invoker": None}
@@ -181,9 +194,12 @@ def copy_record(out, src):
             manager(2)
             out[m]["manager"] = hook
             out[m]["invoker"] = src[f"+0x{off + 24:02x}"]
-    out["+0xa8"] = src["+0xa8"]
-    out["+0xac"] = src["+0xac"]
-    out["+0xb0"] = src["+0xb0"]
+    out["+0xa8"] = (src["+0xa8"] & 0xFFFFFFFF
+                    if isinstance(src["+0xa8"], int) else src["+0xa8"])
+    out["+0xac"] = (src["+0xac"] & 0xFFFFFFFF
+                    if isinstance(src["+0xac"], int) else src["+0xac"])
+    out["+0xb0"] = (src["+0xb0"] & 0xFFFFFFFF
+                    if isinstance(src["+0xb0"], int) else src["+0xb0"])
     return out
 
 
@@ -213,15 +229,19 @@ def status_move(dst, src):
     """The Status move-assignment 0x5fcdf70 (dst = std::move(src)).
 
     dst == src returns dst at once. Otherwise: copy bytes 0..5 from
-    src to dst; zero src bytes 1..5 (src byte 0, the code, is left
-    intact); move the state pointer from src to dst, freeing dst's
+    src to dst, zeroing src bytes 0..5 (the code byte is cleared at
+    0x5fcdf86); move the state pointer from src to dst, freeing dst's
     old state when non-null; src state becomes null. Returns dst.
     """
     if dst is src:
         return dst
-    dst.code, dst.subcode = src.code, src.subcode
+    # 0x5fcdf7d..0x5fcdf89: movzbl (%rsi),%eax; mov %al,(%rdi) and
+    # movzbl 0x1(%rsi),%eax; mov %al,0x1(%rdi) copy both code and subcode
+    # as single unsigned bytes.
+    dst.code, dst.subcode = src.code & 0xFF, src.subcode & 0xFF
     old_state = dst.state
     dst.state = src.state
+    src.code = 0
     src.subcode = 0
     src.state = None
     if not _is_null_qword(old_state):
@@ -242,9 +262,9 @@ class CountedBase:
         self.destroyed = False
 
     def packed(self):
-        return (self.weak << 32) | self.use
+        return ((self.weak & 0xFFFFFFFF) << 32) | (self.use & 0xFFFFFFFF)
 
-    def release(self, selector_zero, dispose_fn):
+    def release(self, selector_zero, dispose_fn=None):
         """The counted release _M_release 0x5d350c0 (pinned by open
         PR #3674).
 
@@ -252,8 +272,10 @@ class CountedBase:
         slot 0x10) then destroy (vtable slot 0x18). Otherwise
         decrement the use count (lock xadd when the 0x64ed290
         selector byte is 0, plain decrement otherwise); when the old
-        use-count was 1, call dispose_fn (0x5d35070). Returns True
-        when the object was disposed, else False.
+        use-count was 1, call dispose_fn (or the default 0x5d35070
+        cold path: dispose, then reload/decrement weak_count and call
+        destroy if old weak was 1). Returns True when the object was
+        disposed, else False.
         """
         if self.packed() == PACKED_LAST:
             self.use = 0
@@ -263,13 +285,25 @@ class CountedBase:
             self.destroy(self)
             self.destroyed = True
             return True
-        old_use = self.use
+        old_use = self.use & 0xFFFFFFFF
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
-        self.use = old_use - 1
+        self.use = (old_use - 1) & 0xFFFFFFFF
         if old_use == 1:
-            dispose_fn(self)
-            self.disposed = True
+            if dispose_fn is not None:
+                dispose_fn(self)
+                self.disposed = True
+            else:
+                # 0x5d350c0 -> 0x5d35070 (_M_release_last_use_cold): call
+                # _M_dispose (*0x10), then reload and decrement 32-bit
+                # weak_count (+0x0c) and call _M_destroy (*0x18) iff old_weak == 1.
+                self.dispose(self)
+                self.disposed = True
+                old_weak = self.weak & 0xFFFFFFFF
+                self.weak = (old_weak - 1) & 0xFFFFFFFF
+                if old_weak == 1:
+                    self.destroy(self)
+                    self.destroyed = True
             return True
         return False
 
@@ -356,6 +390,15 @@ def default_init(registry):
     return b"SystemClock"
 
 
+def _cstr_bytes(value):
+    """Truncate a const char* byte string at the first NUL byte per strlen@plt."""
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value).split(b"\x00", 1)[0]
+    if isinstance(value, str):
+        return value.split("\x00", 1)[0]
+    return value
+
+
 def default_slot_0x80_predicate(clock, name_string):
     """The default slot-0x80 name predicate 0x5d2e770 (FDE
     0x5d2e770..0x5d2e832), read in full.
@@ -370,9 +413,10 @@ def default_slot_0x80_predicate(clock, name_string):
     """
     if len(name_string) == 0:
         return False
-    if name_string == clock.name_70:
+    if name_string == _cstr_bytes(clock.name_70):
         return True
-    if not _is_null_qword(clock.name_90) and name_string == clock.name_90:
+    if (not _is_null_qword(clock.name_90)
+            and name_string == _cstr_bytes(clock.name_90)):
         return True
     return False
 
@@ -392,7 +436,7 @@ def _reset_slot(slot, selector_zero, dispose_fn):
     slot.obj = None
     slot.control = None
     if not _is_null_qword(control):
-        control.release(selector_zero, dispose_fn or (lambda cb: None))
+        control.release(selector_zero, dispose_fn)
 
 
 def invoker(out, config_options, id_string, name_string, dest, create_host,
@@ -461,16 +505,20 @@ def create_host(out, config_options, name_string, slot, current_slot,
     current = saved.obj
     control = saved.control
     if not _is_null_qword(control):
-        control.use += 1
+        control.use = (control.use + 1) & 0xFFFFFFFF
     # A custom predicate returns directly to adoption or translation.
     # Only the inlined default predicate reads the two names.
     if current.predicate_80 is not None:
-        adopt = current.predicate_80(name_string)
+        # 0x5fd4990 test %al,%al
+        adopt = _low_byte_set(current.predicate_80(name_string))
     else:
+        # 0x5fd4750 and 0x5fd4a40 measure Name()/NickName() (const char*)
+        # with strlen@plt before comparing against std::string name_string.
         adopt = bool(name_string) and (
-            name_string == current.name_70 or
+            name_string == _cstr_bytes(current.name_70) or
             (not current.slot_90_is_default and
-             not _is_null_qword(current.name_90) and name_string == current.name_90))
+             not _is_null_qword(current.name_90)
+             and name_string == _cstr_bytes(current.name_90)))
     if adopt:
         result = _adopt(out, slot, saved, selector_zero)
     else:
@@ -479,7 +527,7 @@ def create_host(out, config_options, name_string, slot, current_slot,
                                error_status_builder, selector_zero)
     # 0x5fd48ec..0x5fd48f9 is common to all normal returns.
     if not _is_null_qword(control):
-        control.release(selector_zero, lambda cb: None)
+        control.release(selector_zero)
     return result
 
 
@@ -490,9 +538,9 @@ def _adopt(out, slot, current_slot, selector_zero):
     # The old control is visible during its release at 0x5fd49c3.
     if old is not new and not (_is_null_qword(old) and _is_null_qword(new)):
         if not _is_null_qword(new):
-            new.use += 1
+            new.use = (new.use + 1) & 0xFFFFFFFF
         if not _is_null_qword(old):
-            old.release(selector_zero, lambda cb: None)
+            old.release(selector_zero)
         slot.control = new
     out.code, out.subcode, out.state = 0, 0, None
     return out
@@ -503,14 +551,17 @@ def _default_path(out, config_options, name_string, slot, current_slot,
                   error_status_builder, selector_zero):
     trans_status, translated_name, option_count = translator(
         config_options, name_string)
-    if trans_status.code != 0:
+    # 0x5fd489f cmpb $0x0,0x20(%rsp)
+    if trans_status.code & 0xFF:
         return status_move(out, trans_status)
     if len(translated_name) != 0:
         factory_status = factory(config_options.get("field_0x40"),
                                  translated_name, slot)
         intermediate = Status()
         status_move(intermediate, factory_status)
-        if intermediate.code == 3 and config_options.get("byte_1"):
+        # 0x5fd4ac9 cmpb $0x0,0x1(%r14); 0x5fd4ad9 cmp $0x3,%al
+        if intermediate.code == 3 \
+                and _low_byte_set(config_options.get("byte_1")):
             out.code, out.subcode, out.state = 0, 0, None
             return out
         if intermediate.code == 0:

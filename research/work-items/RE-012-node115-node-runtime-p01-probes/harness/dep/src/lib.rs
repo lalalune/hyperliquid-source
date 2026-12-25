@@ -11,4 +11,4 @@ impl Drop for $n {
 #[inline(never)]
 pub fn exercise(f: bool) { if !f { $( drop(black_box(Arc::new($n([0; 4])))); )* } }
 } }
-up! { P0 P1 }
+up! { P0 P1 P2 P3 P4 P5 P6 }

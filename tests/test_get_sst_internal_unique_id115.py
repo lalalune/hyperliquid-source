@@ -440,3 +440,25 @@ def test_exact_input_types_rejected():
     assert m.hash2x64(db, seed=7) == m.hash2x64_model(db, seed=7)
     r = m.get_sst_internal_unique_id(db, sess, 7, True, False)
     assert r["status_code"] == 0 and r["out2"] is not None
+
+
+def test_deleted_module_fields():
+    cases = [
+        ('M64', lambda: m._exact_qword(1, "x")),
+        ('struct', lambda: m._u64(b"\x00" * 8, 0)),
+        ('M32', lambda: m._rotl32(1, 1)),
+        ('_xxh3_128', lambda: m.xxh3_128bits(b"a")),
+        ('PRIME64_3', lambda: m._xxh3_avalanche(1)),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), field
+            else:
+                raise AssertionError("deleted %s accepted" % field)
+        finally:
+            setattr(m, field, saved)

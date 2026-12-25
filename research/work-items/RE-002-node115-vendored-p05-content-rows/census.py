@@ -70,7 +70,7 @@ def functions(build):
     found = defaultdict(set)
     for name in BUILDS:
         objects = sorted((Path(build) / f"{name}/cgu1/release/deps").glob("*.o"))
-        require(objects, "missing build objects")
+        require(bool(objects), "missing build objects")
         for path in objects:
             for names, body, rels in helper["object_functions_xindex"](path.read_bytes()):
                 found[bytes(body), tuple(rels)].update((n, name) for n in names)

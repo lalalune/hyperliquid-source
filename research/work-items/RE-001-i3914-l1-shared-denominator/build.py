@@ -26,7 +26,8 @@ def load_owners():
 
 WI = ROOT / "research/work-items"
 STRONG_GRADES = {"own-location", "field-names", "named-string", "value-constants", "sole-caller-in-file",
-                 "same-code-copy", "prior-packet"}
+                 "same-code-copy", "prior-packet", "field-chain", "static-reader"}
+USER_GRADES = {"sole-caller-owned": ("O",), "callers-owned": ("A", "UP"), "private-callee": ("SH",)}
 
 
 def tsv_rows(path):
@@ -47,6 +48,23 @@ def packet_evidence():
         if r["owner"] == COMP and r["grade"] in STRONG_GRADES:
             ev[int(r["start_va"], 16)] = "residual-ownership " + r["grade"]
     return ev
+
+
+def sole_callers():
+    """Residual-ownership verdicts that rest on who uses the function: start -> (grade, users, how many must be tied).
+
+    sole-caller-owned and callers-owned need every user tied (the last one of a chain, anchor UP). private-callee needs
+    one tied function among the other users of the callee.
+    """
+    out = {}
+    for r in tsv_rows(WI / "RE-001-i3914-l1-shared-residual-ownership/verdicts.tsv"):
+        if r["owner"] != COMP or r["grade"] not in USER_GRADES:
+            continue
+        (anchor,) = [a for a in r["anchors"].split() if a.split(":")[0] in USER_GRADES[r["grade"]]]
+        kind, _, rest = anchor.partition(":")
+        users = rest.split(":")[-1] if kind in ("UP", "SH") else rest
+        out[int(r["start_va"], 16)] = (r["grade"], [int(x, 16) for x in users.split("+")], any if kind == "SH" else all)
+    return out
 
 
 def reviewed_elsewhere():
@@ -76,6 +94,27 @@ def build():
     evidence = packet_evidence()
     elsewhere = reviewed_elsewhere()
     by_id = {w["id"]: w for ws in live.values() for w in ws}
+
+    def tied_here(va):
+        """The caller counts only when it is itself proved here, or packet-proved, or a copy of such a window."""
+        o = owners.get(va)
+        if o and o["class"] == "proved" and o["owner"] == "component:" + COMP:
+            return True
+        if va in evidence:
+            return True
+        return any(src in by_id and by_id[src]["start"] in evidence
+                   for src in (copy_source(w) for w in live.get(va, []) if w["component"] == COMP))
+
+    pending = sole_callers()
+    while True:
+        done = {va: (grade, [u for u in users if tied_here(u)]) for va, (grade, users, enough) in pending.items()
+                if enough(tied_here(u) for u in users)}
+        if not done:
+            break
+        for va, (grade, tied) in done.items():
+            word = "only referrer" if grade == "sole-caller-owned" else "tied users"
+            evidence[va] = "residual-ownership %s (%s %s)" % (grade, word, "+".join("%#x" % u for u in tied))
+            del pending[va]
     starts = set()
     for va, row in owners.items():
         if row["owner"] == "component:" + COMP:
@@ -98,11 +137,11 @@ def build():
             ev = "copy of %#x: " % by_id[src]["start"] + evidence[by_id[src]["start"]]
         if w is not None and w["end"] - w["start"] != size:
             state = "extent-mismatch"
+        elif dep:
+            state = "registered-with-dependency-tag"
         elif owner != "component:" + COMP and not (ev and (o or {}).get("class") != "proved" and w is not None
                                                      and w["component"] == COMP):
             state = "registered-here-owned-elsewhere"
-        elif dep:
-            state = "registered-with-dependency-tag"
         elif o["class"] != "proved" and va in elsewhere and (w is None or w["component"] != COMP):
             state, ev = "reviewed-owned-elsewhere", elsewhere[va]
         elif w is not None and w["component"] != COMP and o["rule"] == "registered-claim":

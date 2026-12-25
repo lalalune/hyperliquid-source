@@ -1,0 +1,87 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7
+FDE 0x11223f4 0x25ddf30 0x25de4a9 1401 3bf3b68539cec1c85ee58e629ad1ac38cdda285fca3d4108eb727ee5ea5ca37a unknown
+edge 0x25de191 e8ea170300 0x260f980
+25de187 498b5678 mov rdx, qword ptr [r14 + 0x78]
+25de18b 4889e7 mov rdi, rsp
+25de18e 4c89fe mov rsi, r15
+source _ZN18alt_action_harness5stamp17h0d130874de9e681bE bee2a73fc22e4e1f75fefe2ed64e59219f2a7bd43ca58af193e8337809fa4f40 41574156534883ec104889fb807e1b007443488b0e488b46104839c17473488b7e08c60407a948ffc0488946104829c14883f9080f868a00000048b974696d657374616d48890c07c6440708704883c0094889461049be00000000000000804889e7e800000000488b04244883f80275064983c604eb0d488b4c24084889430848894b104c89334883c4105b415e415fc34989d6ba01000000b90100000041b8010000004889f74989f74889c6e8000000004c89fe4c89f2498b0f498b4710e95affffff4989d6ba09000000b90100000041b8010000004889f74989f74889c6e8000000004c89fe4c89f2498b7f08498b4710e942ffffff
+FDE 0xd2eec8 0x260f980 0x260fa78 248 4fca9db8562ba78a7ce14d19ec82941c18966158aa51b45616ca987024f9ec22 unknown
+node115-info-l4-timestamp-260f980 L4 direct-buffer MessagePack timestamp field
+260f980 4157 push r15
+260f982 4156 push r14
+260f984 53 push rbx
+260f985 4883ec10 sub rsp, 0x10
+260f989 4889fb mov rbx, rdi
+260f98c 807e1b00 cmp byte ptr [rsi + 0x1b], 0
+260f990 7443 je 0x260f9d5
+260f992 488b0e mov rcx, qword ptr [rsi]
+260f995 488b4610 mov rax, qword ptr [rsi + 0x10]
+260f999 4839c1 cmp rcx, rax
+260f99c 7473 je 0x260fa11
+260f99e 488b7e08 mov rdi, qword ptr [rsi + 8]
+260f9a2 c60407a9 mov byte ptr [rdi + rax], 0xa9
+260f9a6 48ffc0 inc rax
+260f9a9 48894610 mov qword ptr [rsi + 0x10], rax
+260f9ad 4829c1 sub rcx, rax
+260f9b0 4883f908 cmp rcx, 8
+260f9b4 0f868a000000 jbe 0x260fa44
+260f9ba 48b974696d657374616d movabs rcx, 0x6d617473656d6974
+260f9c4 48890c07 mov qword ptr [rdi + rax], rcx
+260f9c8 c644070870 mov byte ptr [rdi + rax + 8], 0x70
+260f9cd 4883c009 add rax, 9
+260f9d1 48894610 mov qword ptr [rsi + 0x10], rax
+260f9d5 49be0000000000000080 movabs r14, 0x8000000000000000
+260f9df 4889e7 mov rdi, rsp
+260f9e2 e829a5fdff call 0x25e9f10
+260f9e7 488b0424 mov rax, qword ptr [rsp]
+260f9eb 4883f802 cmp rax, 2
+260f9ef 7506 jne 0x260f9f7
+260f9f1 4983c604 add r14, 4
+260f9f5 eb0d jmp 0x260fa04
+260f9f7 488b4c2408 mov rcx, qword ptr [rsp + 8]
+260f9fc 48894308 mov qword ptr [rbx + 8], rax
+260fa00 48894b10 mov qword ptr [rbx + 0x10], rcx
+260fa04 4c8933 mov qword ptr [rbx], r14
+260fa07 4883c410 add rsp, 0x10
+260fa0b 5b pop rbx
+260fa0c 415e pop r14
+260fa0e 415f pop r15
+260fa10 c3 ret
+260fa11 4989d6 mov r14, rdx
+260fa14 ba01000000 mov edx, 1
+260fa19 b901000000 mov ecx, 1
+260fa1e 41b801000000 mov r8d, 1
+260fa24 4889f7 mov rdi, rsi
+260fa27 4989f7 mov r15, rsi
+260fa2a 4889c6 mov rsi, rax
+260fa2d e81ee6d0ff call 0x231e050
+260fa32 4c89fe mov rsi, r15
+260fa35 4c89f2 mov rdx, r14
+260fa38 498b0f mov rcx, qword ptr [r15]
+260fa3b 498b4710 mov rax, qword ptr [r15 + 0x10]
+260fa3f e95affffff jmp 0x260f99e
+260fa44 4989d6 mov r14, rdx
+260fa47 ba09000000 mov edx, 9
+260fa4c b901000000 mov ecx, 1
+260fa51 41b801000000 mov r8d, 1
+260fa57 4889f7 mov rdi, rsi
+260fa5a 4989f7 mov r15, rsi
+260fa5d 4889c6 mov rsi, rax
+260fa60 e8ebe5d0ff call 0x231e050
+260fa65 4c89fe mov rsi, r15
+260fa68 4c89f2 mov rdx, r14
+260fa6b 498b7f08 mov rdi, qword ptr [r15 + 8]
+260fa6f 498b4710 mov rax, qword ptr [r15 + 0x10]
+260fa73 e942ffffff jmp 0x260f9ba
+99 4 .text._ZN3rmp6encode4uint10write_uint17h67ccaebab6b783bbE 0x25e9f10
+174 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h98e9851acd7f7433E 0x231e050
+225 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h98e9851acd7f7433E 0x231e050
+fixed candidates 1 selected 0x260f980
+raw 236 placed 248 rejected 248
+FDE 0xd2c61c 0x25e9f10 0x25ea295 901 b0338053ae3e0ba94c5822ff4a24ce6c121e7db2b3781a4967d9bcb8870d3a9f proved
+node115-w20-rmp-serde-a-25e9f10 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+FDE 0xcff7d4 0x231e050 0x231e0de 142 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484 proved
+node115-coll-w12-231e050 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+local write_uint size 920
+initial flag size 121
+timestamx differences [76]

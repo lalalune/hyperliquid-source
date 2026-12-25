@@ -1,0 +1,116 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-001-node115-foundation-sampled-histogram/callers.py 15494d0
+GOT slots holding 0x15494d0: 0x64e1030
+direct calls: 0
+indirect calls through those slots: 1
+0x2e3fd4b
+$ python3 -B research/work-items/RE-001-node115-foundation-sampled-histogram/rebuild.py --build WORK1 --write --callees
+registered 1 windows, 306 bytes
+{"bytes": 306, "callees_equal_size": 2, "callees_other_size": 3, "callees_unsized": 1, "functions": 1, "literal_operands_equal": 0, "raw_equal_bytes": 274}
+negative controls rejected: 5
+0x15494d0 306 units16 _ZN4base7sampled16SampledHistogram7observe
+    _ZN4base7sampler6one_in 20 -> 0x1562120 469 Random one-in-N sampler (0x1562120)
+    _ZN4base9histogram9Histogram7observe 139 -> 0x1547530 5747 base latency observer record (Sample and Stats JSON line writers, daily rotation), unmatched extent-mismatch candidate (0x1547530)
+    _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow 885 -> 0x5bb5650 885 parking_lot (0.12.3,0.12.5) _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h85d992166f0209eeE
+    _ZN11parking_lot9raw_mutex8RawMutex9lock_slow 1709 -> 0x5bb59d0 1693 IP registry parking_lot contended lock (0x5bb59d0)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ python3 -B research/work-items/RE-001-node115-foundation-sampled-histogram/rebuild.py --build WORK2
+build reproduces the stored result
+{"bytes": 306, "callees_equal_size": 2, "callees_other_size": 3, "callees_unsized": 1, "functions": 1, "literal_operands_equal": 0, "raw_equal_bytes": 274}
+negative controls rejected: 5
+$ python3 -B research/work-items/RE-001-node115-foundation-sampled-histogram/sweep.py WORK3
+packet                  306 B   83 insns   83/83 normalized instructions equal
+few-first-or            306 B   82 insns   75/83 normalized instructions equal
+if-else-stride          306 B   83 insns   83/83 normalized instructions equal
+max-stride              299 B   82 insns   80/83 normalized instructions equal
+negated-and             306 B   83 insns   79/83 normalized instructions equal
+short-circuit-or        300 B   84 insns   66/83 normalized instructions equal
+store-in-both-arms      300 B   84 insns   66/83 normalized instructions equal
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x15494d0 --stop-address=0x1549602 artifacts/node/115/hl-node
+ 15494d0:	push   r15
+ 15494d2:	push   r14
+ 15494d4:	push   rbx
+ 15494d5:	sub    rsp,0x10
+ 15494d9:	movsd  QWORD PTR [rsp+0x8],xmm0
+ 15494df:	mov    rbx,rdi
+ 15494e2:	mov    r15,QWORD PTR [rdi+0x268]
+ 15494e9:	mov    r14d,0x1
+ 15494ef:	cmp    r15,0x7d0
+ 15494f6:	jb     154950f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fef21>
+ 15494f8:	mov    rax,r15
+ 15494fb:	shr    rax,0x4
+ 15494ff:	movabs rcx,0x20c49ba5e353f7d
+ 1549509:	mul    rcx
+ 154950c:	mov    r14,rdx
+ 154950f:	mov    rdi,r14
+ 1549512:	call   QWORD PTR [rip+0x4f97b10]        # 64e1028 <__register_atfork@plt+0xef498>
+ 1549518:	test   al,al
+ 154951a:	je     15495b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee80>
+ 1549520:	mov    cl,0x1
+ 1549522:	xor    eax,eax
+ 1549524:	lock cmpxchg BYTE PTR [rbx],cl
+ 1549528:	jne    15495ba <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee76>
+ 154952e:	lea    rdi,[rbx+0x8]
+ 1549532:	movsd  xmm0,QWORD PTR [rsp+0x8]
+ 1549538:	mov    rsi,r14
+ 154953b:	call   QWORD PTR [rip+0x4f97acf]        # 64e1010 <__register_atfork@plt+0xef480>
+ 1549541:	mov    rcx,QWORD PTR [rbx+0x18]
+ 1549545:	mov    r14,QWORD PTR [rbx+0x20]
+ 1549549:	mov    rax,QWORD PTR [rbx+0x28]
+ 154954d:	mov    QWORD PTR [rbx+0x18],0x0
+ 1549555:	cmp    rcx,0x1
+ 1549559:	jne    1549581 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47feeaf>
+ 154955b:	cmp    r15,0x7d1
+ 1549562:	setae  cl
+ 1549565:	cmp    rax,0xc8
+ 154956b:	setb   dl
+ 154956e:	cmp    rax,0x4e20
+ 1549574:	ja     154959f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee91>
+ 1549576:	and    cl,dl
+ 1549578:	jne    154959f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee91>
+ 154957a:	mov    QWORD PTR [rbx+0x268],r14
+ 1549581:	xor    ecx,ecx
+ 1549583:	mov    al,0x1
+ 1549585:	lock cmpxchg BYTE PTR [rbx],cl
+ 1549589:	je     15495b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee80>
+ 154958b:	mov    rdi,rbx
+ 154958e:	xor    esi,esi
+ 1549590:	add    rsp,0x10
+ 1549594:	pop    rbx
+ 1549595:	pop    r14
+ 1549597:	pop    r15
+ 1549599:	jmp    QWORD PTR [rip+0x4f97999]        # 64e0f38 <__register_atfork@plt+0xef3a8>
+ 154959f:	xor    ecx,ecx
+ 15495a1:	mov    al,0x1
+ 15495a3:	lock cmpxchg BYTE PTR [rbx],cl
+ 15495a7:	jne    15495cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee63>
+ 15495a9:	mov    QWORD PTR [rbx+0x268],r14
+ 15495b0:	add    rsp,0x10
+ 15495b4:	pop    rbx
+ 15495b5:	pop    r14
+ 15495b7:	pop    r15
+ 15495b9:	ret
+ 15495ba:	mov    rdi,rbx
+ 15495bd:	mov    edx,0x3b9aca00
+ 15495c2:	call   QWORD PTR [rip+0x4f96c30]        # 64e01f8 <__register_atfork@plt+0xee668>
+ 15495c8:	jmp    154952e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fef02>
+ 15495cd:	mov    rdi,rbx
+ 15495d0:	xor    esi,esi
+ 15495d2:	call   QWORD PTR [rip+0x4f97960]        # 64e0f38 <__register_atfork@plt+0xef3a8>
+ 15495d8:	jmp    15495a9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee87>
+ 15495da:	mov    r14,rax
+ 15495dd:	xor    ecx,ecx
+ 15495df:	mov    al,0x1
+ 15495e1:	lock cmpxchg BYTE PTR [rbx],cl
+ 15495e5:	jne    15495ef <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee41>
+ 15495e7:	mov    rdi,r14
+ 15495ea:	call   63f0a50 <_Unwind_Resume@plt>
+ 15495ef:	mov    rdi,rbx
+ 15495f2:	xor    esi,esi
+ 15495f4:	call   QWORD PTR [rip+0x4f9793e]        # 64e0f38 <__register_atfork@plt+0xef3a8>
+ 15495fa:	jmp    15495e7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47fee49>
+ 15495fc:	call   QWORD PTR [rip+0x4f95ebe]        # 64df4c0 <__register_atfork@plt+0xed930>

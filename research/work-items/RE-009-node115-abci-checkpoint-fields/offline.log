@@ -1,0 +1,57 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+pt 2cbedaaafd1d8981bc5da535a4145d773e051adc490ea5f6dc2f5469bbbdaab9 census ['0x2ce7b40', '0x5676590']
+0x2ce7b40 1442 raw 1264 fixed 1262 operands 45 CIE/FDE 24 76 all controls passed
+0x5676590 1442 raw 1285 fixed 1262 operands 45 CIE/FDE 24 76 all controls passed
+blp 4815ff2ee4e0ec6bbd820badcca881016e243d14088ded9e0aa39b53f0b703c0 census ['0x5674790']
+0x5674790 1886 raw 1711 fixed 1670 operands 54 CIE/FDE 24 76 all controls passed
+msc d80e919f9cd04379d3bbfff1092af46772743dbe19697137b153f02ae530b7eb census ['0x5677a50']
+0x5677a50 978 raw 894 fixed 874 operands 26 CIE/FDE 24 76 all controls passed
+0x22283f0 collect_seq 2003 1955 different
+0x226a240 serialize_bool 242 242 match
+0x226a420 serialize_none 232 232 match
+0x226ab90 serialize_struct 118 118 match
+0x226f620 serialize_newtype_struct 915 935 different
+0x231dc90 finish_grow 233 233 match
+0x231e050 do_reserve_and_handle 142 142 match
+0x25e7670 write_map_len 713 713 match
+0x25e7940 write_array_len 713 713 match
+0x25e85a0 write_f64 417 417 different
+0x25e8750 write_str 1270 1184 different
+0x25e9c70 write_uint 788 658 different
+0x2ce85b0 A 311 311 match
+0x4e380c0 write_f64 417 417 match
+0x5290590 collect_seq 2003 2125 different
+0x52eff10 serialize_bool 242 242 match
+0x52f0080 serialize_none 232 232 match
+0x52f06e0 serialize_struct 118 118 match
+0x52fd150 serialize_newtype_struct 915 935 different
+0x56736b0 pmmu 133 133 match
+0x56737a0 limits 86 86 match
+0x5673c40 mbs 133 133 match
+0x5677190 uobc 92 92 match
+0x5677e30 u 298 298 match
+0x5678170 f64 120 120 match
+0x56781f0 bog 86 86 match
+0x5678310 pma 133 133 match
+0x56783a0 bool 285 285 match
+0x5678670 A 311 311 match
+0x5678e40 r 92 92 match
+0x5678fb0 b 92 92 match
+0x5679530 pmv 145 145 match
+0x5679bf0 uts 280 280 match
+0x57ce100 write_map_len 713 735 different
+0x57ceba0 write_array_len 713 735 different
+0x57cf860 write_str 1270 1201 different
+0x57d00b0 write_uint 788 405 different
+0x57d0b20 to_u8 78 78 match
+0x5963650 finish_grow 233 233 match
+0x5963a10 do_reserve_and_handle 142 142 match
+keys blp 1886 mask passes True
+keys msc 978 mask passes True
+keys pt 1442 mask passes True
+shape blp 1715 mask passes False
+shape msc 804 mask passes False
+shape pt 1426 mask passes False
+cf6bf6b51b98a8548c3f6030a2ab2b401f91961f0d62c79cae46b46b5012fd57 bodies.bin
+4d5a7ade75f757c496500a70cb31f4afdd28c70c9fb26fb2da0b3885f69b3c2c records.json
+87a0262576e5b8abd2de3122d7afcaec6a0a563d91fe2ad1a5aaf2ff3730eb55 abci-checkpoint-fields.json

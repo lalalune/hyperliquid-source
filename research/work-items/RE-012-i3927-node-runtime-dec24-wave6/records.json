@@ -1,0 +1,445 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave6",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "5a4da7dd752e9c30c1f1b7f5fabdc458ba63d743e8a7678a7777e1054a9dd724",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w6-4d6d450",
+   "key": "resps",
+   "label": "derived Serialize of the replica message's resps enum (Full, Hash) for a rmp-serde serializer (0x4d6d450)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 81187920,
+   "end": 81188274,
+   "compiled_symbol": "_ZN24node_runtime_dec24_wave61_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node_runtime_dec24_wave6..Resps$GT$9serializeE",
+   "source_offset": 0,
+   "length": 354,
+   "source_body_sha256": "19190b5eaf8447e755b4363f65ce873a98c062d4caca1960a79514d7a201b0ee",
+   "target_body_sha256": "47617c9e2b84ecdfb22666d0a07f9f4296687142a82671404baa72de823b7396",
+   "raw_equal_bytes": 324,
+   "relocation_bytes": 36,
+   "relocations": [
+    {
+     "offset": 51,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 72,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 85,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 152,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 163,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 201,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 218,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 231,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 256,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 51,
+     "symbol": "_ZN3rmp6encode13write_map_lenE",
+     "destination": "57ce100"
+    },
+    {
+     "offset": 72,
+     "symbol": "anon.12",
+     "destination": "459e7c"
+    },
+    {
+     "offset": 85,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 152,
+     "symbol": "_ZN10impl_serde9serialize10to_hex_rawE",
+     "destination": "2eabb50"
+    },
+    {
+     "offset": 163,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 201,
+     "symbol": "_ZN3rmp6encode13write_map_lenE",
+     "destination": "57ce100"
+    },
+    {
+     "offset": 218,
+     "symbol": "anon.11",
+     "destination": "459ff0"
+    },
+    {
+     "offset": 231,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 256,
+     "symbol": "_ZN24node_runtime_dec24_wave64rowsE",
+     "destination": "531bff0"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w6-4d6d890",
+   "key": "message",
+   "label": "derived Serialize of the replica stream message (abci_block, resps, height) for a rmp-serde serializer, with the six-field block inlined (0x4d6d890)",
+   "component": "node-runtime",
+   "dependency": null,
+   "start": 81189008,
+   "end": 81189836,
+   "compiled_symbol": "_ZN24node_runtime_dec24_wave61_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node_runtime_dec24_wave6..Message$GT$9serializeE",
+   "source_offset": 354,
+   "length": 828,
+   "source_body_sha256": "7d45138d6f5d6b4da365aef0f45a0f0548615e3bb386bf7c5face865b28e7669",
+   "target_body_sha256": "d5377347f6624575e789b85523e266a9a0be8336c83c1b2e4f02f563d5d21c88",
+   "raw_equal_bytes": 739,
+   "relocation_bytes": 108,
+   "relocations": [
+    {
+     "offset": 52,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 102,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 127,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 140,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 175,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 209,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 238,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 251,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 298,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 331,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 344,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 370,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 411,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 438,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 467,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 480,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 507,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 543,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 570,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 594,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 607,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 639,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 669,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 697,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 732,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 52,
+     "symbol": "_ZN3rmp6encode13write_map_lenE",
+     "destination": "57ce100"
+    },
+    {
+     "offset": 102,
+     "symbol": "_ZN3rmp6encode15write_array_lenE",
+     "destination": "57ceba0"
+    },
+    {
+     "offset": 127,
+     "symbol": "section+2d20",
+     "destination": "916931"
+    },
+    {
+     "offset": 140,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 175,
+     "symbol": "_ZN3rmp6encode13write_map_lenE",
+     "destination": "57ce100"
+    },
+    {
+     "offset": 209,
+     "symbol": "_ZN3rmp6encode15write_array_lenE",
+     "destination": "57ceba0"
+    },
+    {
+     "offset": 238,
+     "symbol": "anon.3",
+     "destination": "459e8c"
+    },
+    {
+     "offset": 251,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 298,
+     "symbol": "_ZN10serde_core3ser10Serializer11collect_strE",
+     "destination": "5307510"
+    },
+    {
+     "offset": 331,
+     "symbol": "section+2cd8",
+     "destination": "916910"
+    },
+    {
+     "offset": 344,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 370,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE",
+     "destination": "52af290"
+    },
+    {
+     "offset": 398,
+     "symbol": "section+2ced",
+     "destination": "9160ff"
+    },
+    {
+     "offset": 411,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 438,
+     "symbol": "_ZN3rmp6encode4uint10write_uintE",
+     "destination": "57d00b0"
+    },
+    {
+     "offset": 467,
+     "symbol": "section+2cf2",
+     "destination": "916925"
+    },
+    {
+     "offset": 480,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 507,
+     "symbol": "_ZN3rmp6encode4uint10write_uintE",
+     "destination": "57d00b0"
+    },
+    {
+     "offset": 543,
+     "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE",
+     "destination": "4e0bdb0"
+    },
+    {
+     "offset": 570,
+     "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE#1",
+     "destination": "4e0dfc0"
+    },
+    {
+     "offset": 594,
+     "symbol": "section+2d2a",
+     "destination": "91693b"
+    },
+    {
+     "offset": 607,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 639,
+     "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_noneE",
+     "destination": "52f0080"
+    },
+    {
+     "offset": 669,
+     "symbol": "_ZN24node_runtime_dec24_wave61_88_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node_runtime_dec24_wave6..Resps$GT$9serializeE",
+     "destination": "4d6d450"
+    },
+    {
+     "offset": 697,
+     "symbol": "section+2d2f",
+     "destination": "9160f9"
+    },
+    {
+     "offset": 710,
+     "symbol": "_ZN3rmp6encode3str9write_strE",
+     "destination": "57cf860"
+    },
+    {
+     "offset": 732,
+     "symbol": "_ZN3rmp6encode4uint10write_uintE",
+     "destination": "57d00b0"
+    }
+   ]
+  }
+ ]
+}

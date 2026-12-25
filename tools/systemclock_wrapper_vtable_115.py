@@ -36,6 +36,31 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
 # --- vtable geometry ---------------------------------------------------
 
+MASK64 = (1 << 64) - 1
+SIGN64 = 1 << 63
+
+
+def _is_null_qword(value):
+    # 0x609dc7b / 0x5fcf5ad / 0x5fcdb5a / 0x5d2e770 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _u64(value):
+    return value & MASK64
+
+
+def _i64(value):
+    v = value & MASK64
+    return v - (1 << 64) if v >= SIGN64 else v
+
+
+def _cstr(value):
+    """Truncate a const char* C-string at the first NUL byte per strlen@plt."""
+    if isinstance(value, str):
+        return value.split("\x00", 1)[0]
+    return value
+
+
 WRAPPER_VTABLE = 0x64CDD88
 EMULATED_VTABLE = 0x64D1650
 POSIX_VTABLE = 0x64CE930
@@ -206,7 +231,7 @@ class PosixClock(Clock):
             5: self._prepare_options,
             12: self._serialize_options,
             14: lambda: self.name,
-            15: lambda: self.name,
+            15: lambda: _cstr(self.name),
             16: self._is_instance_of,
             17: lambda: None,
             18: lambda: self.secondary_name,
@@ -229,7 +254,14 @@ class PosixClock(Clock):
         return Status(True)
 
     def _is_instance_of(self, name):
-        return name in ("DefaultClock", "PosixClock")
+        """0x5d2e770 (Customizable::IsInstanceOf): empty query returns
+        False (0x5d2e774), then checks slot 14 (Name) and slot 18
+        (NickName) without delegating to a wrapped clock."""
+        if not name:
+            return False
+        # 0x5d2e770 measures slot 14 (Name) and slot 18 (NickName) const char*
+        # results with strlen@plt before memcmp against std::string name.
+        return name == _cstr(self.call_slot(14)) or name == _cstr(self.call_slot(18))
 
     def _sleep(self, micros):
         self.slept_micros += micros
@@ -282,29 +314,35 @@ class SystemClockWrapper(Clock):
 
     def _get_option(self, name):
         """Slot 2 GetOption: the "id" fast path. Name length 2 with
-        bytes "id" (0x6469) calls slot 15 (GetId) on this and returns
-        the id string with an OK Status; any other name goes to the
-        generic path 0x6099030 (modelled as a miss)."""
+        bytes "id" (0x6469) calls virtual slot 15 (GetId, 0x609d7c0
+        call *0x78(%rax)) on this and returns the id string with an
+        OK Status; any other name goes to the generic path 0x6099030
+        (modelled as a miss)."""
         if len(name) == 2 and name == "id":
-            return self._get_id(), Status(True)
+            return self.call_slot(15), Status(True)
         return None, Status(False, "unknown option")
 
     def _are_equivalent(self, other):
         """Slot 3 AreEquivalent: config flag <= 1 or this == other
-        returns 1; a null other returns 0; otherwise memcmp the two
-        GetId() strings. Equal ids with flag <= 2 return 1; equal
-        ids with flag > 2 tail-jump to the deeper check 0x60996a0
-        (the hook); different ids write "id" into the out string
-        and return 0."""
-        if self.config_flag <= 1 or self is other:
+        returns 1; a null other returns 0; otherwise calls other's
+        slot 15 (0x609dc98) then this's slot 15 (0x609dca7) and
+        memcmps the two GetId() strings. Equal ids with flag <= 2
+        return 1; equal ids with flag > 2 tail-jump to the deeper
+        check 0x60996a0 (the hook); different ids write "id" into
+        the out string and return 0."""
+        # areequivalent-609dc40.objdump.txt 0x609dc62 (cmpb $0x1,0x2c(%rsi); jbe)
+        # and 0x609dd0a (cmpb $0x2,0x2c(%r12)): compare only the unsigned low byte.
+        flag = self.config_flag & 0xFF
+        if flag <= 1 or self is other:
             return 1, ""
-        if other is None:
+        if _is_null_qword(other):
             return 0, ""
-        mine = self.call_slot(15)
+        # 0x609dc98 calls other->GetId() before 0x609dca7 calls this->GetId().
         theirs = other.call_slot(15)
+        mine = self.call_slot(15)
         if mine != theirs:
             return 0, "id"
-        if self.config_flag <= 2:
+        if flag <= 2:
             return 1, ""
         if self.deeper_check is not None:
             return self.deeper_check(self, other), ""
@@ -315,7 +353,7 @@ class SystemClockWrapper(Clock):
         is null, install the default PosixClock via the accessor
         0x5fe2680 with shared_ptr refcounting, then call the base
         Configurable::PrepareOptions 0x6095e70."""
-        if self.target is None:
+        if _is_null_qword(self.target):
             self.target = default_clock_accessor()
         return Status(True)
 
@@ -325,19 +363,27 @@ class SystemClockWrapper(Clock):
         slot 14 is null, so a bare wrapper has no id of its own:
         the id comes from the wrapped clock's Name when one is
         installed (see the open unknown in the packet README)."""
-        if self.name is not None:
-            return self.name
-        if self.target is not None:
+        if not _is_null_qword(self.name):
+            return _cstr(self.name)
+        if not _is_null_qword(self.target):
             return self.target.call_slot(15)
         return ""
 
     def _is_instance_of(self, name):
-        """Slot 16 IsInstanceOf: the wrapper answers for its own
-        names and defers to the wrapped clock otherwise."""
-        if name in ("SystemClockWrapper",):
-            return True
-        if self.target is not None:
-            return self.target.call_slot(16, name)
+        """Slot 16 IsInstanceOf (0x5d2e770, Customizable::IsInstanceOf):
+        empty name returns False (0x5d2e774); otherwise compares against
+        slot 14 (Name, 0x5d2e792) and slot 18 (NickName, 0x5d2e7b0) and
+        returns False on miss without delegating to self.target."""
+        if not name:
+            return False
+        if not _is_null_qword(_slot_value(_field(self, "vtable"), 14)):
+            own_name = self.call_slot(14)
+            if not _is_null_qword(own_name) and _cstr(own_name) == name:
+                return True
+        if not _is_null_qword(_slot_value(_field(self, "vtable"), 18)):
+            nick = self.call_slot(18)
+            if not _is_null_qword(nick) and _cstr(nick) == name:
+                return True
         return False
 
     def _serialize_options(self, config, prefix):
@@ -349,7 +395,7 @@ class SystemClockWrapper(Clock):
         wrapped clock's serialization is emitted. The exact branch
         outcome is open; the model emits the wrapped identity when
         the target is present and is not the default clock."""
-        if self.target is None:
+        if _is_null_qword(self.target):
             return Status(True), prefix
         if self.target.call_slot(16, "DefaultClock"):
             return Status(True), prefix
@@ -363,7 +409,7 @@ class SystemClockWrapper(Clock):
         calls the 9th unconditionally when all 8 match."""
         chain = [self]
         node = self.target
-        while node is not None and len(chain) < 9:
+        while not _is_null_qword(node) and len(chain) < 9:
             chain.append(node)
             node = getattr(node, "target", None)
         return chain
@@ -420,14 +466,15 @@ class EmulatedSystemClock(SystemClockWrapper):
     extra state is the emulated offset at +0x40, the sleep counter
     at +0x38, the CPU counter at +0x3c and the flags at +0x48/+0x49."""
 
-    def __init__(self, target=None):
+    def __init__(self, target=None, base_epoch_seconds=0):
         super().__init__(target)
         self.name = "TimeEmulatedSystemClock"
-        self.emulated_offset = 0  # +0x40
-        self.sleep_count = 0  # +0x38
-        self.cpu_count = 0  # +0x3c
+        self.base_epoch_seconds = base_epoch_seconds  # +0x30
+        self.emulated_offset = 0  # +0x40 (microseconds)
+        self.sleep_count = 0  # +0x38 (u32)
+        self.cpu_count = 0  # +0x3c (u32)
         self.frozen = False  # flag +0x48: emulated time is frozen
-        self.sleep_advances = False  # flag +0x49
+        self.sleep_advances = False  # flag +0x49: skip real sleep and advance +0x40
         self.vtable.update({
             14: lambda: self.name,
             19: self._emu_now_micros,
@@ -441,45 +488,64 @@ class EmulatedSystemClock(SystemClockWrapper):
             self.slot_fn[slot] = entry
 
     def _emu_now_micros(self):
-        """Slot 19: flag +0x48 set -> return *(node+0x40); else the
-        wrapped slot 19 plus *(node+0x40)."""
-        if self.frozen:
-            return self.emulated_offset
-        return self.target.call_slot(19) + self.emulated_offset
+        """Slot 19 (0x60259e0): flag +0x48 set -> return *(node+0x40);
+        else the wrapped slot 19 plus *(node+0x40) (64-bit wrap)."""
+        # emu-nowmicros-60259e0.objdump.txt 0x60259ea (movzbl 0x48(%rdi),%edx; test %dl,%dl)
+        # and 0x6025a03 (add %rdx,%rax, 64-bit).
+        base = 0 if (int(self.frozen) & 0xFF) else self.target.call_slot(19)
+        return _u64(base + self.emulated_offset)
 
     def _emu_now_nanos(self):
-        """Slot 20: same, but the offset is scaled by 1000."""
-        if self.frozen:
-            return self.emulated_offset * 1000
-        return self.target.call_slot(20) + self.emulated_offset * 1000
+        """Slot 20 (0x60259a0): same, with offset scaled by 1000 (64-bit wrap)."""
+        # emu-nownanos-60259a0.objdump.txt 0x60259aa (movzbl 0x48(%rdi),%eax; test %al,%al)
+        # and 0x60259c6..0x60259cd (imul $0x3e8,%rax,%rax; add %rdx,%rax).
+        base = 0 if (int(self.frozen) & 0xFF) else self.target.call_slot(20)
+        return _u64(base + _u64(self.emulated_offset * 1000))
 
     def _emu_cpu_micros(self):
-        """Slot 21: lock addl $1, +0x3c, then forward to wrapped
-        slot 21."""
-        self.cpu_count += 1
+        """Slot 21 (0x6025a30): lock addl $1, +0x3c (32-bit), then
+        forward to wrapped slot 21."""
+        self.cpu_count = (self.cpu_count + 1) & 0xFFFFFFFF
         return self.target.call_slot(21)
 
     def _emu_cpu_nanos(self):
-        """Slot 22: lock addl $1, +0x3c, then forward to wrapped
-        slot 22."""
-        self.cpu_count += 1
+        """Slot 22 (0x6025a10): lock addl $1, +0x3c (32-bit), then
+        forward to wrapped slot 22."""
+        self.cpu_count = (self.cpu_count + 1) & 0xFFFFFFFF
         return self.target.call_slot(22)
 
     def _emu_sleep(self, micros):
-        """Slot 23: lock addl $1, +0x38 and lock add %rax, +0x40
-        (the slept time accumulates into the emulated offset), then
-        the wrapped slot 23 runs. The +0x48/+0x49 flags are also
-        read here; their exact role in Sleep is open, so the model
-        accumulates unconditionally and records the flags as an
-        open unknown."""
-        self.sleep_count += 1
-        self.emulated_offset += micros
+        """Slot 23 (0x6025b40): lock addl $1, +0x38 (32-bit).
+        When flag +0x49 (sleep_advances) or +0x48 (frozen) is nonzero,
+        sign-extend 32-bit micros (movslq %esi,%rax at 0x6025b70) and
+        lock add %rax, +0x40 (64-bit signed wrap). Then check +0x49
+        again (0x6025b78): if +0x49 is nonzero, return without calling
+        wrapped slot 23; otherwise tail-call wrapped slot 23."""
+        self.sleep_count = (self.sleep_count + 1) & 0xFFFFFFFF
+        advances = (int(self.sleep_advances) & 0xFF) != 0
+        frozen = (int(self.frozen) & 0xFF) != 0
+        if advances or frozen:
+            # movslq %esi,%rax sign-extends 32-bit int micros to 64-bit;
+            # lock add %rax,0x40(%rdi) wraps at 64 bits.
+            s32 = ((micros + 0x80000000) & 0xFFFFFFFF) - 0x80000000
+            self.emulated_offset = _i64(self.emulated_offset + s32)
+        if advances:
+            return None
         return self.target.call_slot(23, micros)
 
     def _emu_get_current_time(self):
-        """Slot 24: the emulated GetCurrentTime (315 B); it reads
-        the emulated offset and the flags the same way slot 19
-        does and otherwise follows the wrapped slot 24."""
-        if self.frozen:
-            return self.emulated_offset
-        return self.target.call_slot(24) + self.emulated_offset
+        """Slot 24 (0x6025eb0): when flag +0x48 (frozen) is nonzero,
+        load base seconds from *(this+0x30) (0x6025ef1); otherwise
+        call wrapped slot 24. On OK status (0x6025f92..0x6025fae),
+        add signed truncating quotient *(this+0x40) / 1_000_000
+        (magic multiplier 0x431bde82d7b634db, sar $0x12) to the
+        seconds value (64-bit signed wrap)."""
+        if (int(self.frozen) & 0xFF) != 0:
+            base = _i64(self.base_epoch_seconds)
+        else:
+            base = _i64(self.target.call_slot(24))
+        # Signed trunc-toward-zero division by 1_000_000 matching
+        # 0x6025f92..0x6025fae (imul 0x431bde82d7b634db; sar $18; sub sign; add %rdx,(%r12)).
+        off = _i64(self.emulated_offset)
+        delta_sec = (off // 1_000_000) if off >= 0 else -((-off) // 1_000_000)
+        return _i64(base + delta_sec)

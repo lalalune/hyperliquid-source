@@ -475,7 +475,10 @@ class Machine:
                 a = self.get(ins.rm, size)
                 n = ins.imm & 0x1f
                 r = (a << n) & m
-                self.setflags(r, size, bool(n and (a >> (8 * size - n)) & 1))
+                if n:
+                    cf = bool(n <= 8 * size and (a >> (8 * size - n)) & 1)
+                    of = bool(((r >> (8 * size - 1)) & 1) ^ cf) if n == 1 else False
+                    self.setflags(r, size, cf, of)
                 self.put(ins.rm, r, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
@@ -1468,7 +1471,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     return {

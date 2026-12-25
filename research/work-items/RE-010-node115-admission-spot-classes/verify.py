@@ -30,6 +30,7 @@ TABLE = 0x60a744
 
 def inputs():
     return {"roots.rs": HERE / "roots.rs", "other.rs": HERE / "other.rs",
+            "l1/src/spot_meta.rs": HERE / "l1/src/spot_meta.rs",
             "classes.rs": ROOT / "src/action-dispatch/src/spot_classes.rs"}
 
 
@@ -47,6 +48,7 @@ def compile_roots(deps):
     with tempfile.TemporaryDirectory(dir=work) as temp:
         out = Path(temp)
         for name, path in inputs().items():
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
             (out / name).write_bytes(path.read_bytes())
         subprocess.run(["rustc", "+1.95.0", *FLAGS, "-L", f"dependency={deps}",
                         "--extern", f"indexmap={lib}", "roots.rs"], cwd=out, check=True)

@@ -122,5 +122,24 @@ class BillionRemainderTests(unittest.TestCase):
             bind.checked_records(BytesSubclass(b''))
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cie = bytes.fromhex('1400000000000000017a5200017810011b0c070890010000')
+        cases = [('START', lambda: bind.check_reference(0, b'\xe8\0\0\0\0')),
+                 ('FDE', lambda: bind.frame(bytes(20), cie)),
+                 ('CIE', lambda: bind.frame(bytes(20), cie)),
+                 ('TEXT_START', lambda: bind.scan(b'')),
+                 ('DIGEST', lambda: bind.checked_records(b'')),
+                 ('PACKET', lambda: bind.generate(None, None))]
+        for field, call in cases:
+            saved = getattr(bind, field)
+            delattr(bind, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(bind, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

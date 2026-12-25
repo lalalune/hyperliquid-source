@@ -1,0 +1,134 @@
+$ python3 -B research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/verify.py --write
+0x2ce9840..0x2ce9cbf 1151 B rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 1: 1027/1027 non-relocation bytes equal, 31 relocations bound (11 by identified callee)
+    +42 string 'msc'
+    +55 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +90 0x25e7670 body equal to _ZN3rmp6encode13write_map_len
+    +144 0x25e7940 body equal to _ZN3rmp6encode15write_array_len
+    +169 string 'uta'
+    +182 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +441 0x2269110 identified callee $RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq [body differs; serde collect_seq of the L1Map<User, (usize, UtaKind)> iterator for field uta (unregistered, 3348 B in #115; harness instance 2,020 B). Identified by its only role here: the call at the uta position receives the 9-word L1Map iterator built inline, and the body opens with the same exact-length computation (VecDeque stride 40 B, BTreeMap length at +0x40) and write_array_len as the harness instance. Entry serialization is inlined differently, so the body is NOT compiled equal]
+    +466 string 'mou'
+    +479 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +506 0x29a08e0 identified callee _ZN3ctx1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..OracleUpdates$GT$9serialize [body differs; registered window node115-fp-i3923-abci-w9-29a08e0 (abci <S353 as Serialize>::serialize (OracleKindMap/OracleKind, copy 1) (0x29a08e0)); the harness instance of the same function compiles differently]
+    +531 string 'sgd'
+    +544 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +570 0x25e85a0 identified callee _ZN3rmp6encode3dec9write_f64 [body differs; registered window node115-w20-rmp-serde-a-25e85a0 (rmp (0.8.14) _ZN3rmp6encode3dec9write_f6417h38c1c6714bcc6793E); the harness instance of the same function compiles differently]
+    +663 0x226a420 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none
+    +691 string 'sog'
+    +704 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +734 0x2c7dd90 body equal to _ZN4base1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..BucketGuard$GT$9serialize
+    +767 string 'tde'
+    +780 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +807 0x226a240 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool
+    +833 string 'tce'
+    +851 0x2ce8da0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +882 0x2ce8220 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [callee 0x226a6d0 / $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some; registered window node115-fp-i3923-abci-w8-2ce8220 (abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 1) (0x2ce8220)); the harness instance of the same function compiles differently]
+    +907 string 'mtpt'
+    +925 0x2cea770 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +950 string 'pmc'
+    +968 0x2ce8ab0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; registered window node115-i3929-spw1-2ce8ab0 (foundation node115-i3929-spw1-2ce8ab0 (0x2ce8ab0)); the harness instance of the same function compiles differently]
+    +993 string 'sre'
+    +1011 0x2ce6de0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1038 0x2ce67b0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1065 0x2ce8b10 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+0x5675850..0x5675ccf 1151 B rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 2: 1027/1027 non-relocation bytes equal, 31 relocations bound (12 by identified callee)
+    +42 string 'msc'
+    +55 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +90 0x57ce100 identified callee _ZN3rmp6encode13write_map_len [body differs; rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +144 0x57ceba0 identified callee _ZN3rmp6encode15write_array_len [body differs; rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +169 string 'uta'
+    +182 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +441 0x52b8430 identified callee $RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq [body differs; serde collect_seq of the L1Map<User, (usize, UtaKind)> iterator for field uta (unregistered, 3755 B in #115; harness instance 2,020 B). Identified by its only role here: the call at the uta position receives the 9-word L1Map iterator built inline, and the body opens with the same exact-length computation (VecDeque stride 40 B, BTreeMap length at +0x40) and write_array_len as the harness instance. Entry serialization is inlined differently, so the body is NOT compiled equal (second crate copy)]
+    +466 string 'mou'
+    +479 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +506 0x517ec20 identified callee _ZN3ctx1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..OracleUpdates$GT$9serialize [body differs; registered window node115-fp-i3923-abci-w9-517ec20 (abci <S353 as Serialize>::serialize (OracleKindMap/OracleKind, copy 2) (0x517ec20)); the harness instance of the same function compiles differently]
+    +531 string 'sgd'
+    +544 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +570 0x4e380c0 body equal to _ZN3rmp6encode3dec9write_f64
+    +663 0x52f0080 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none
+    +691 string 'sog'
+    +704 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +734 0x5617020 body equal to _ZN4base1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..BucketGuard$GT$9serialize
+    +767 string 'tde'
+    +780 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +807 0x52eff10 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool
+    +833 string 'tce'
+    +851 0x56783a0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +882 0x5674ef0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [callee 0x52f01e0 / $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some; registered window node115-fp-i3923-abci-w8-5674ef0 (abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 2) (0x5674ef0)); the harness instance of the same function compiles differently]
+    +907 string 'mtpt'
+    +925 0x56736b0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +950 string 'pmc'
+    +968 0x5676bd0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; registered window node115-i3929-spw1-5676bd0 (foundation node115-i3929-spw1-5676bd0 (0x5676bd0)); the harness instance of the same function compiles differently]
+    +993 string 'sre'
+    +1011 0x5677400 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1038 0x56762d0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1065 0x5675d90 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+PASS 2 windows, 2302 B; 0 rejected
+
+$ python3 -B research/work-items/RE-009-i3923-exchange-misc-rmp-field-115/verify.py --two-builds
+16 units, two builds: 1522 named functions identical
+0x2ce9840..0x2ce9cbf 1151 B rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 1: 1027/1027 non-relocation bytes equal, 31 relocations bound (11 by identified callee)
+    +42 string 'msc'
+    +55 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +90 0x25e7670 body equal to _ZN3rmp6encode13write_map_len
+    +144 0x25e7940 body equal to _ZN3rmp6encode15write_array_len
+    +169 string 'uta'
+    +182 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +441 0x2269110 identified callee $RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq [body differs; serde collect_seq of the L1Map<User, (usize, UtaKind)> iterator for field uta (unregistered, 3348 B in #115; harness instance 2,020 B). Identified by its only role here: the call at the uta position receives the 9-word L1Map iterator built inline, and the body opens with the same exact-length computation (VecDeque stride 40 B, BTreeMap length at +0x40) and write_array_len as the harness instance. Entry serialization is inlined differently, so the body is NOT compiled equal]
+    +466 string 'mou'
+    +479 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +506 0x29a08e0 identified callee _ZN3ctx1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..OracleUpdates$GT$9serialize [body differs; registered window node115-fp-i3923-abci-w9-29a08e0 (abci <S353 as Serialize>::serialize (OracleKindMap/OracleKind, copy 1) (0x29a08e0)); the harness instance of the same function compiles differently]
+    +531 string 'sgd'
+    +544 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +570 0x25e85a0 identified callee _ZN3rmp6encode3dec9write_f64 [body differs; registered window node115-w20-rmp-serde-a-25e85a0 (rmp (0.8.14) _ZN3rmp6encode3dec9write_f6417h38c1c6714bcc6793E); the harness instance of the same function compiles differently]
+    +663 0x226a420 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none
+    +691 string 'sog'
+    +704 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +734 0x2c7dd90 body equal to _ZN4base1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..BucketGuard$GT$9serialize
+    +767 string 'tde'
+    +780 0x25e8750 identified callee _ZN3rmp6encode3str9write_str [body differs; registered window node115-w20-rmp-serde-a-25e8750 (rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E); the harness instance of the same function compiles differently]
+    +807 0x226a240 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool
+    +833 string 'tce'
+    +851 0x2ce8da0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +882 0x2ce8220 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [callee 0x226a6d0 / $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some; registered window node115-fp-i3923-abci-w8-2ce8220 (abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 1) (0x2ce8220)); the harness instance of the same function compiles differently]
+    +907 string 'mtpt'
+    +925 0x2cea770 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +950 string 'pmc'
+    +968 0x2ce8ab0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; registered window node115-i3929-spw1-2ce8ab0 (foundation node115-i3929-spw1-2ce8ab0 (0x2ce8ab0)); the harness instance of the same function compiles differently]
+    +993 string 'sre'
+    +1011 0x2ce6de0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1038 0x2ce67b0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1065 0x2ce8b10 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+0x5675850..0x5675ccf 1151 B rmp_serde Compound::serialize_field::<ExchangeMisc> (key msc; 12 fields uta..aci), copy 2: 1027/1027 non-relocation bytes equal, 31 relocations bound (12 by identified callee)
+    +42 string 'msc'
+    +55 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +90 0x57ce100 identified callee _ZN3rmp6encode13write_map_len [body differs; rmp 0.8.14 write_map_len; #115 body registered as node115-rmp-encode-57ce100 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +144 0x57ceba0 identified callee _ZN3rmp6encode15write_array_len [body differs; rmp 0.8.14 write_array_len; #115 body registered as node115-rmp-encode-57ceba0 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +169 string 'uta'
+    +182 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +441 0x52b8430 identified callee $RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq [body differs; serde collect_seq of the L1Map<User, (usize, UtaKind)> iterator for field uta (unregistered, 3755 B in #115; harness instance 2,020 B). Identified by its only role here: the call at the uta position receives the 9-word L1Map iterator built inline, and the body opens with the same exact-length computation (VecDeque stride 40 B, BTreeMap length at +0x40) and write_array_len as the harness instance. Entry serialization is inlined differently, so the body is NOT compiled equal (second crate copy)]
+    +466 string 'mou'
+    +479 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +506 0x517ec20 identified callee _ZN3ctx1_75_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ctx..OracleUpdates$GT$9serialize [body differs; registered window node115-fp-i3923-abci-w9-517ec20 (abci <S353 as Serialize>::serialize (OracleKindMap/OracleKind, copy 2) (0x517ec20)); the harness instance of the same function compiles differently]
+    +531 string 'sgd'
+    +544 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +570 0x4e380c0 body equal to _ZN3rmp6encode3dec9write_f64
+    +663 0x52f0080 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none
+    +691 string 'sog'
+    +704 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +734 0x5617020 body equal to _ZN4base1_74_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$base..BucketGuard$GT$9serialize
+    +767 string 'tde'
+    +780 0x57cf860 identified callee _ZN3rmp6encode3str9write_str [body differs; rmp 0.8.14 write_str; #115 body registered as node115-rmp-encode-57cf860 (RE-002-node115-rmp-encode-link); the harness instance of the same function inlines its writer differently]
+    +807 0x52eff10 body equal to $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool
+    +833 string 'tce'
+    +851 0x56783a0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +882 0x5674ef0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [callee 0x52f01e0 / $mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some; registered window node115-fp-i3923-abci-w8-5674ef0 (abci Compound::serialize_field<Option<NicheBoolAt8Col>> key='i' (copy 2) (0x5674ef0)); the harness instance of the same function compiles differently]
+    +907 string 'mtpt'
+    +925 0x56736b0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +950 string 'pmc'
+    +968 0x5676bd0 identified callee _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field [body differs; registered window node115-i3929-spw1-5676bd0 (foundation node115-i3929-spw1-5676bd0 (0x5676bd0)); the harness instance of the same function compiles differently]
+    +993 string 'sre'
+    +1011 0x5677400 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1038 0x56762d0 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+    +1065 0x5675d90 body equal to _$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field
+PASS 2 windows, 2302 B; 0 rejected

@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-002-node115-p07-book-user-states/verify.py --rebuild --controls
+rebuilt 4 bodies equal to bodies.bin
+0x2207b60 1581 bytes 1499 raw equal 24 fields 60 lsda
+0x2254550 1581 bytes 1498 raw equal 24 fields 60 lsda
+0x2454c10 371 bytes 330 raw equal 12 fields 48 lsda
+0x2454d90 371 bytes 330 raw equal 12 fields 48 lsda
+verified 4 functions 3904 bytes
+controls rejected: 28 not applicable: 8
+exit 0
+$ diff -r research/work-items/RE-002-node115-state-tree-writers/harness research/work-items/RE-002-node115-p07-book-user-states/harness
+diff -r research/work-items/RE-002-node115-state-tree-writers/harness/l/src/book.rs research/work-items/RE-002-node115-p07-book-user-states/harness/l/src/book.rs
+63c63,64
+< #[derive(Ser, PartialEq, Clone)] #[serde(bound = "")] #[serde(into = "UserStateSerde<M>")] pub struct BookUserState<M: Market> { pub(crate) b: BTreeSet<BookOrderKey>, pub(crate) r: std::collections::VecDeque<Oid>, pub(crate) U: L1Map<Oid, UntriggeredOrder<M>> }
+---
+> #[derive(Ser, PartialEq)] #[serde(bound = "")] #[serde(into = "UserStateSerde<M>")] pub struct BookUserState<M: Market> { pub(crate) b: BTreeSet<BookOrderKey>, pub(crate) r: std::collections::VecDeque<Oid>, pub(crate) U: L1Map<Oid, UntriggeredOrder<M>> }
+> impl<M: Market> Clone for BookUserState<M> { #[inline(never)] fn clone(&self) -> Self { BookUserState { b: self.b.clone(), r: self.r.clone(), U: self.U.clone() } } }
+exit 1
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)

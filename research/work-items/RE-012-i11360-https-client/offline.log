@@ -1,0 +1,31 @@
+# offline checks on Linux x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py --self-test
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+requests=9 flows=9 client_sites=3 functions=46 texts=22 controls=5
+$ cargo test --offline --locked --test http_client --test tls_client
+     Running tests/http_client.rs
+running 9 tests
+test request_bytes_match_node115 ... ok
+test only_loopback_addresses_are_dialled ... ok
+test two_matching_patterns_panic_and_the_path_is_not_matched ... ok
+test the_override_does_not_replace_a_failed_lookup ... ok
+test the_second_address_family_is_tried_when_the_first_fails ... ok
+test certificates_are_checked_against_name_and_root ... ok
+test replies_are_read_by_length_chunks_or_close_and_the_status_is_ignored ... ok
+test an_override_sends_a_public_url_to_the_loopback_tls_server ... ok
+test head_and_body_have_separate_time_limits ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+     Running tests/tls_client.rs
+running 4 tests
+test linux_tls_tests::corrupt_pem_and_der_certificates_fail_closed ... ok
+test parse_https_url_accepts_valid_endpoints_and_rejects_invalid ... ok
+test linux_tls_tests::loopback_non_tls_peer_fails_handshake_cleanly_via_openssl ... ok
+test linux_tls_tests::default_openssl_native_tls_connector_initializes_offline ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+$ cargo test --offline --locked (src/hyper-fork)
+test client::connect::http::tests::two_matching_urls_panics_with_node115_message ... ok
+test client::connect::http::tests::single_override_replaces_dns_and_formats_notice ... ok
+test client::connect::http::tests::none_override_passes_through_dns_addrs ... ok
+test client::connect::http::tests::utf8_and_empty_pattern_matching ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

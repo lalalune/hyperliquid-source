@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p20-tvexec-5660fb0",
+   "component": "foundation",
+   "target": "node115",
+   "start": 90574768,
+   "end": 90575584,
+   "label": "<rayon_core::job::StackJob<SpinLatch, join_context::call_b<Result<(), Fault>, ..>> as Job>::execute (0x5660fb0)",
+   "target_body_sha256": "99b772483a85b355fda33056b4999670e23078986f8b6a1fb9bd0718142b6349",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 816,
+    "body_sha256": "0954b72ea0c575f0bbfd95244621044fd33b9a8e1870f80d3bff88b2876b4e8a"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-p20-tvexec-5663bf0",
+   "component": "foundation",
+   "target": "node115",
+   "start": 90586096,
+   "end": 90586960,
+   "label": "<rayon_core::job::StackJob<SpinLatch, join_context::call_b<Result<(), Fault>, ..>> as Job>::execute (0x5663bf0)",
+   "target_body_sha256": "71bd3fa2b7e50dc4259658dad88b753e143d964699caab919e84fdb7cafc9303",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/bodies.bin",
+    "encoding": "binary",
+    "offset": 816,
+    "length": 864,
+    "body_sha256": "5248ef6de413dc057e5e3a0682d954aedf182b2527ca08e01860f6c652377c88"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "id": "node115-p20-tvexec-5664ce0",
+   "component": "foundation",
+   "target": "node115",
+   "start": 90590432,
+   "end": 90591340,
+   "label": "<rayon_core::job::StackJob<SpinLatch, join_context::call_b<Result<(), Fault>, ..>> as Job>::execute (0x5664ce0)",
+   "target_body_sha256": "e08816f58de105dce6408be6a27235ed77b37573c63c2639fd2ec9d60c8bcf1a",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/bodies.bin",
+    "encoding": "binary",
+    "offset": 1680,
+    "length": 908,
+    "body_sha256": "6eab326b6eb7817d3baca9b2849d13e46c9ca6286be2614b0ae2cd0fe9a4ab76"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p20-timeout-verify-execute/records.json",
+    "pointer": [
+     "models",
+     2,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

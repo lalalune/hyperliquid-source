@@ -1,0 +1,348 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+capstone 5.0.7
+replay_lifecycle.py
+owner_0 8 39456
+compatible_0 17 153833
+replace_rejection_0 10 78953
+reduce_0 12 170611
+both_lists_0 12 145093
+limits_0 11 123464
+reserve_0 9 84910
+stale_0 10 150048
+growth_0 22 384538
+owner_1 8 39336
+compatible_1 17 153720
+replace_rejection_1 10 79216
+reduce_1 12 170462
+both_lists_1 12 144813
+limits_1 11 123216
+reserve_1 9 84634
+stale_1 10 149887
+growth_1 22 383023
+ops Counter({'place': 138, 'modify': 28, 'cancel': 22, 'cash': 16, 'activate': 12, 'position': 4, 'clock': 2}) stubs Counter({'memcpy': 6674, 'memcmp': 2146, 'alloc': 1924, 'free': 470, 'realloc': 180, 'memset': 178, 'getrandom': 18}) instructions 2659213
+book.tsv de070620963259d82907714702cce337cbcc5666967109ec984016b355fb9224
+exchange.tsv 66547cf47e95115c99284322e1328524b21e8d213459facd225f71b67eb5409f
+records.json 4726e5a22f69a161cb2d42488e7a57ab2dfd6f1a54fe42b4a9e437d4f82672c4
+observations.json 82e9c3c86acbf2792aefd76c156f9b9c2d0a7634909f21a5cbac6a046860fcc3
+controls.py
+compatible_0 6 0x58f9c6e owner differed Book Exchange
+compatible_0 3 0x58f9c95 reduce_only stopped AssertionError compatible_0 modify A 100 0 50000 300 2 1 - 1: unsampled rejection 5
+compatible_1 2 0x58f9efb side differed Book Exchange
+owner_0 3 0x58f1d8a missing owner differed Book Exchange
+owner_1 2 0x590463b affected users differed Book Exchange
+both_lists_0 7 0x5903a47 status rows differed Book Exchange
+both_lists_1 7 0x5903b50 cancellation rows differed Book Exchange
+both_lists_0 7 0x5903b12 margin tag differed Book Exchange
+limits_0 5 0x59120d6 maker cap differed Book
+limits_1 5 0x59121b3 taker cap differed Book Exchange
+stale_0 9 0x5911f83 zero position differed Book Exchange
+stale_1 9 0x5911fe0 clamp differed Book Exchange
+reserve_0 1 0x5903d91 reserve result stopped AssertionError reserve_0 place B 1 49995 50500 2 0 - 0: reservation failure prior fill count
+reserve_1 1 0x5904282 optional cleanup unchanged (negative)
+reserve_1 1 0x59042f6 prior fills stopped AssertionError reserve_1 place B 0 50005 50500 2 0 - 0: reservation failure prior fill count
+reduce_0 3 0x5904b78 reduction direction differed Book Exchange
+event legacy detected tag 10 head
+event missing key detected tag 10 repeats engine removal map
+event wrong order detected tag 10 repeats engine removal map
+event vector length detected OID vec bounds
+event key order detected map keys
+rust_controls.py
+Book unmodified exit 0 OK
+Book owner creation exit 101 assertion `left == right` failed: scenario owner_0 ABCDE 100000000 0 > 101 place B 1 50000 500 2 0 - 0
+Book removal order exit 101 assertion `left == right` failed: scenario both_lists_0 ABCDE 100000000 0 > 105 place A 1 50000 1250 2 0 - 0
+Book reduce-only rest exit 101 assertion `left == right` failed: scenario reduce_0 ABCDE 100000000 0 > 103 place B 0 50000 800 2 1 07070707070707070707070707070701 0
+Book modify side exit 101 unexpected risk query
+Book modify reduce-only exit 101 unexpected risk query
+Book reservation refusal exit 101 assertion `left == right` failed: scenario replace_rejection_0 ABCDE 100000000 0 > 106 modify B 105 1 50005 50000 2 0 - 1
+Book reservation size exit 101 assertion `left == right` failed
+Book reservation after fill exit 101 assertion failed: risk.fills.is_empty()
+compare_exchange.py
+running 1 test
+0 of 222 operations differ
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.04s
+
+cargo debug
+running 2 tests
+test matching::unbounded_risk_oracle_tests::unbounded_risk_oracle_on_fill_handles_large_sz_without_panic_or_sign_inversion ... ok
+test priority_level::default_priority_window_expires_at_400_ms ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test deterministic_open_orders_books_iter_and_modify_cloid_lifecycle ... ok
+test matching_alo_ioc_stp_oi_cap_and_zero_validation ... ok
+test impact_walk_0x46a6370_overflow_zero_and_exact_cap_boundaries ... ok
+test l2_bucketing_floors_bids_and_ceils_asks_deterministically ... ok
+test same_price_modify_rejoins_the_tail_even_when_size_decreases ... ok
+test tif_before_price_cap_crossing_alo_returns_bbo ... ok
+test tif_before_price_cap_non_crossing_market_tags_cancel ... ok
+test tif_before_price_cap_preserves_existing_admission_conflicts ... ok
+test trigger_book_oco_peer_isolation_and_deterministic_queries ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test aggregate_l2_levels_preserves_unsigned_price_order_when_bucket_exceeds_i64_max ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test failed_append_resting_leaves_no_phantom_level_blocking_bbo_or_matching ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test matches_all_426_emulated_node115_orderbook_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test zero_key_can_saturate_the_fill_count ... ok
+test zero_key_contributes_size_before_partial_fill ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 20 tests
+test append_keeps_repeated_client_ids_and_reduce_only_queue ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test modify_keeps_builder_for_both_roles_and_clears_priority ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag ... ok
+test taker_bound_equal_candidate_allows_uncrossed_residual ... ok
+test taker_bound_no_fill_preserves_self_cross_and_best_maker ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test taker_bound_stops_at_equal_price_after_better_fill_and_self_cross ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+running 2 tests
+test book_follows_115_through_replace_match_and_reuse ... ok
+test rejects_damaged_lifecycle_records ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 3 tests
+test unchanged_size_skips_sign_check_and_arithmetic_without_level ... ok
+test present_level_bypasses_sign_check_even_on_total_borrow ... ok
+test absent_level_checks_sign_after_record_diff_and_total ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test bug1_post_sweep_ioc_zero_fill_returns_ioc_cancel_with_unlinked_makers ... ok
+test bug2_post_fill_reconcile_cancels_and_trims_reduce_only_queue ... ok
+test vector_tampering_control_rejects_mutated_vector ... ok
+test matches_all_18_emulated_node115_perp_match_scenarios ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not ... ok
+test cancel_checks_slot_and_price_before_aging ... ok
+test cursor_advance_resets_even_fresh_priority_without_unlinking ... ok
+test cancelled_key_does_not_drain_live_prefix ... ok
+test cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement ... ok
+test later_bid_cannot_jump_expired_prefix ... ok
+test deadline_does_not_wrap_and_nonfinite_window_is_zero ... ok
+test rejected_price_does_not_expire_the_level ... ok
+test insertion_expires_before_splicing_and_keeps_both_samples ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test insert_rejects_missing_prev_without_self_cycle_or_partial_mutation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test failed_unlink_leaves_slab_level_and_caller_total_unchanged ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test missing_reference_reschedules_then_finishes ... ok
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test signed_niches_and_two_release_ordering ... ok
+test byte_subtags_and_nested_niches ... ok
+test owned_box_and_dynamic_unwind_guards ... ok
+test all_native_top_level_dispatch_destinations ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+running 4 tests
+test overflow_precedes_key_rejection_and_stores ... ok
+test wide_integer_reference_boundaries ... ok
+test aggregate_validation_and_key_rejection ... ok
+test complete_error_bit_gate_and_non_success_tags ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test empty_secondary_user_pruned_on_miss_before_live_fallback ... ok
+test misses_preserve_other_records_and_live_failure_ordering ... ok
+test secondary_precedes_live_and_market_validation_for_both_routes ... ok
+test all_tags_and_ordered_removal_boundaries ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test strict_spot_threshold_and_ceil_minimum ... ok
+test exact_price_scale_relation_preserves_shared_schedule ... ok
+test terminal_rounding_guard_and_filled_guard ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+passed 82 failed 0
+cargo release
+running 2 tests
+test priority_level::default_priority_window_expires_at_400_ms ... ok
+test matching::unbounded_risk_oracle_tests::unbounded_risk_oracle_on_fill_handles_large_sz_without_panic_or_sign_inversion ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test matching_alo_ioc_stp_oi_cap_and_zero_validation ... ok
+test same_price_modify_rejoins_the_tail_even_when_size_decreases ... ok
+test tif_before_price_cap_crossing_alo_returns_bbo ... ok
+test tif_before_price_cap_non_crossing_market_tags_cancel ... ok
+test tif_before_price_cap_preserves_existing_admission_conflicts ... ok
+test impact_walk_0x46a6370_overflow_zero_and_exact_cap_boundaries ... ok
+test trigger_book_oco_peer_isolation_and_deterministic_queries ... ok
+test deterministic_open_orders_books_iter_and_modify_cloid_lifecycle ... ok
+test l2_bucketing_floors_bids_and_ceils_asks_deterministically ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test aggregate_l2_levels_preserves_unsigned_price_order_when_bucket_exceeds_i64_max ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test failed_append_resting_leaves_no_phantom_level_blocking_bbo_or_matching ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test matches_all_426_emulated_node115_orderbook_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test zero_key_contributes_size_before_partial_fill ... ok
+test zero_key_can_saturate_the_fill_count ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 20 tests
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test append_keeps_repeated_client_ids_and_reduce_only_queue ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test modify_keeps_builder_for_both_roles_and_clears_priority ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag ... ok
+test taker_bound_equal_candidate_allows_uncrossed_residual ... ok
+test taker_bound_no_fill_preserves_self_cross_and_best_maker ... ok
+test taker_bound_stops_at_equal_price_after_better_fill_and_self_cross ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 2 tests
+test book_follows_115_through_replace_match_and_reuse ... ok
+test rejects_damaged_lifecycle_records ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 3 tests
+test unchanged_size_skips_sign_check_and_arithmetic_without_level ... ok
+test present_level_bypasses_sign_check_even_on_total_borrow ... ok
+test absent_level_checks_sign_after_record_diff_and_total ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test bug2_post_fill_reconcile_cancels_and_trims_reduce_only_queue ... ok
+test matches_all_18_emulated_node115_perp_match_scenarios ... ok
+test bug1_post_sweep_ioc_zero_fill_returns_ioc_cancel_with_unlinked_makers ... ok
+test vector_tampering_control_rejects_mutated_vector ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 9 tests
+test cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not ... ok
+test cancel_checks_slot_and_price_before_aging ... ok
+test cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement ... ok
+test cursor_advance_resets_even_fresh_priority_without_unlinking ... ok
+test cancelled_key_does_not_drain_live_prefix ... ok
+test deadline_does_not_wrap_and_nonfinite_window_is_zero ... ok
+test insertion_expires_before_splicing_and_keeps_both_samples ... ok
+test rejected_price_does_not_expire_the_level ... ok
+test later_bid_cannot_jump_expired_prefix ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test insert_rejects_missing_prev_without_self_cycle_or_partial_mutation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test failed_unlink_leaves_slab_level_and_caller_total_unchanged ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test signed_niches_and_two_release_ordering ... ok
+test byte_subtags_and_nested_niches ... ok
+test owned_box_and_dynamic_unwind_guards ... ok
+test all_native_top_level_dispatch_destinations ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+running 4 tests
+test complete_error_bit_gate_and_non_success_tags ... ok
+test overflow_precedes_key_rejection_and_stores ... ok
+test wide_integer_reference_boundaries ... ok
+test aggregate_validation_and_key_rejection ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test empty_secondary_user_pruned_on_miss_before_live_fallback ... ok
+test secondary_precedes_live_and_market_validation_for_both_routes ... ok
+test all_tags_and_ordered_removal_boundaries ... ok
+test misses_preserve_other_records_and_live_failure_ordering ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test exact_price_scale_relation_preserves_shared_schedule ... ok
+test terminal_rounding_guard_and_filled_guard ... ok
+test strict_spot_threshold_and_ceil_minimum ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test spot_small_notional_flushes_into_matcher_and_finishes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+passed 82 failed 0
+cargo whole
+running 11 tests
+test edited_modify_vectors_are_detected ... ok
+test edited_activation_cancel_maps_are_detected ... ok
+test edited_trigger_vectors_are_detected ... ok
+test edited_activation_vectors_are_detected ... ok
+test rust_engine_matches_target_call_for_call ... ok
+test edited_trailing_vectors_are_detected ... ok
+test rust_modify_matches_target_call_for_call ... ok
+test rust_trigger_modify_matches_target_call_for_call ... ok
+test rust_trigger_activation_matches_target_call_for_call ... ok
+test rust_trailing_matches_target_call_for_call ... ok
+test edited_vectors_are_detected ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+passed 11 failed 0

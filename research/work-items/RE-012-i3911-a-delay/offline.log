@@ -44,3 +44,23 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 python3 tools/byte_window_overlaps.py
 exit 0
+
+== 2026-12-23 rerun on main c1c88e04ff: serde_json =1.0.152 (src/global-constants/vendor), pinned delay_report.rs
+$ python3 research/work-items/RE-012-i3911-a-delay/build.py work
+exit 0
+    Finished `release` profile [optimized] target(s) in 50.55s
+$ python3 -B research/work-items/RE-012-i3911-a-delay/verify_delay.py work
+RE-012-i3911-a-delay a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x47744e0 {'bytes': 791, 'raw_equal_bytes': 743, 'relocation_bytes': 56, 'non_relocation_bytes': 735, 'equal_non_relocation_bytes': 735, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [27, 28, 29, 30, 82, 83, 341, 342, 372, 373, 374, 375, 407, 408, 409, 410, 418, 419, 434, 435, 436, 437, 578, 579, 580, 581, 621, 622, 623, 654, 655, 656, 689, 690, 691, 692, 720, 721, 722, 723, 779, 780, 781, 782, 787, 788, 789, 790], 'non_relocation_difference_offsets': []} bindings 14
+LSDA 40 bytes. Same frame with Total rejected.
+exit 0
+$ python3 research/work-items/RE-012-i3911-a-delay/callee_brackets.py
+0x47744e0 791 B | stores 0x477451f:[ 0x4774557:, 0x47746c1:] | direct callers 0x4771af3
+0x4776230 2988 B | stores 0x47762a7:[ 0x4776318:] 0x47765d5:[ 0x4776631:, 0x4776680:] 0x47768d0:, 0x47768ef:[ 0x4776948:, 0x4776a95:] 0x4776c32:, | direct callers 0x4774634
+0x4771750 326 B | stores 0x4771770:{ 0x477181d:} | direct callers 0x4776656
+exit 0
+$ python3 research/work-items/RE-012-i3911-a-delay/variants.py work   (cargo warnings omitted)
+collect_map_mapped (pinned delay_report.rs) | bytes 791 (native 791) | equal to rebuilt.hex
+collect_seq_mapped (src/ since 043376195c) | bytes 781 (native 791) | differs from rebuilt.hex
+collect_seq_raw | bytes 795 (native 791) | differs from rebuilt.hex
+exit 0

@@ -226,6 +226,9 @@ a margin of 3 in 16,542 (body), so sizes must be exact. Five fixes made them exa
 
 The test's corruption controls show that one wrong size changes the partition.
 
+[link.sh](link.sh) links build scripts with `cc` (host and target triples are equal, so cargo
+uses the stand-in linker for them too); crates whose dependencies have build scripts need this.
+
 Rule for the fleet: before sweeping "company" users or unit counts, run the tool on the
 model at the planned unit count. Read the `show` rows for the functions that must share or
 avoid a unit. Then simulate candidates offline: users of an upstream module enlarge its
@@ -254,6 +257,10 @@ Round 4 negative results, no window changed:
   the eighth instruction, #115 keeps the third argument (`rdx`) in `r14` and the first in `rbp`.
   The rebuild keeps the first in `r14` and spills `rdx` to `rsp+0x30`. This is a register
   allocation difference from the entry, so the IR differs. No source change was tried.
+
+Status on 2026-12-23: both windows are parked as open and their registered windows are not replaced. The
+closest rebuilds are 1,618 bytes with 125 differing bytes (0x2951bf0) and 1,212 bytes (0x4772530). The lz4-timing lock now passes
+`cargo metadata --offline --locked` on main, so the 0x4772530 replay no longer needs the unlocked resolution.
 
 ## Reproduce
 

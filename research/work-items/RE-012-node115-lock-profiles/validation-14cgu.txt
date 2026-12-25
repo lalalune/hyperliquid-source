@@ -1,0 +1,12 @@
+Rerun after PR 17979 (b4bf70bf4e), tree = origin/main fb5fa0cdb6 merged with PR head eea1bed181, Cargo.toml codegen-units=14.
++ packet=research/work-items/RE-012-node115-lock-profiles
++ CARGO_TARGET_DIR=$TMPDIR/lpclean RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --manifest-path $packet/Cargo.toml
++ python3 -B $packet/replay.py $TMPDIR/lpclean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1080 extent mismatch

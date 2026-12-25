@@ -1,0 +1,92 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ HLM_TARGET=<scratch> python3 verify.py --rebuild
+rebuilt 3 bodies equal to bodies.bin
+0x5660fb0 816 bytes 760 raw equal 18 fields 64 lsda
+0x5663bf0 864 bytes 808 raw equal 18 fields 52 lsda
+0x5664ce0 908 bytes 852 raw equal 18 fields 60 lsda
+verified 3 functions 2588 bytes
+$ python3 verify.py --controls
+0x5660fb0 816 bytes 760 raw equal 18 fields 64 lsda
+0x5663bf0 864 bytes 808 raw equal 18 fields 52 lsda
+0x5664ce0 908 bytes 852 raw equal 18 fields 60 lsda
+verified 3 functions 2588 bytes
+controls rejected: 21 not applicable: 6
+
+real	0m0.417s
+user	0m0.222s
+sys	0m0.174s
+$ fields per model (records.json): offset kind target symbol
+model 0x5660fb0 816 bytes
+  +0x78 4  0x5b3bd10 _RINvNvNtNtCsf5d8qkLzPTa_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec
+  +0x153 9  0x635de30 _rjem_sdallocx
+  +0x16a 9  0x635de30 _rjem_sdallocx
+  +0x1fb 4  0x5bc0de0 _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h650cb77287ad70acE.llvm.121829029839030
+  +0x216 9  0x5bc2520 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  +0x22f 2  0x64ab630 .data.rel.ro..Lanon.33f63c61677f2f5d999219c971ec1541.13
+  +0x235 9  0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  +0x241 2  0x64ab228 anon.33f63c61677f2f5d999219c971ec1541.5.llvm.14809456778577488025
+  +0x247 9  0x1681e40 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  +0x276 9  0x635de30 _rjem_sdallocx
+  +0x2d9 9  0x5bc2520 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  +0x2e1 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x2ec 9  0x5bb19f0 _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+  +0x2f3 9  0x6500090 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+  +0x300 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x310 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x324 9  0x5bbf660 _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h427
+  +0x32c 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+model 0x5663bf0 864 bytes
+  +0x44 4  0x5bbd780 _ZN4core3ops8function6FnOnce9call_once17h0556248744c2aeaeE.llvm.2983512468488452498
+  +0x5a 9  0x5bbc210 _ZN10rayon_core8registry15global_registry17hb5d4b80e8a26c0e5E
+  +0xb3 4  0x5b37b70 _RINvNvNtNtCsf5d8qkLzPTa_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5sli
+  +0x19d 9  0x635de30 _rjem_sdallocx
+  +0x1b4 9  0x635de30 _rjem_sdallocx
+  +0x242 4  0x5bc0de0 _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h650cb77287ad70acE.llvm.121829029839030
+  +0x25d 9  0x5bc2520 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  +0x276 2  0x64ab630 .data.rel.ro..Lanon.33f63c61677f2f5d999219c971ec1541.13
+  +0x27c 9  0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  +0x2ab 9  0x635de30 _rjem_sdallocx
+  +0x30b 9  0x5bc2520 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  +0x313 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x31c 9  0x5bb19f0 _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+  +0x323 9  0x6500090 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+  +0x330 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x340 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x354 9  0x5bbf660 _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h427
+  +0x35c 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+model 0x5664ce0 908 bytes
+  +0xa1 4  0x5b37b70 _RINvNvNtNtCsf5d8qkLzPTa_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5sli
+  +0x19f 9  0x635de30 _rjem_sdallocx
+  +0x1b6 9  0x635de30 _rjem_sdallocx
+  +0x250 4  0x5bc0de0 _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h650cb77287ad70acE.llvm.121829029839030
+  +0x26b 9  0x5bc2520 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  +0x284 2  0x64ab630 .data.rel.ro..Lanon.33f63c61677f2f5d999219c971ec1541.13
+  +0x28a 9  0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  +0x296 2  0x64ab228 anon.33f63c61677f2f5d999219c971ec1541.5.llvm.14809456778577488025
+  +0x29c 9  0x1681e40 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  +0x2cb 9  0x635de30 _rjem_sdallocx
+  +0x337 9  0x5bc2520 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  +0x33f 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  +0x348 9  0x5bb19f0 _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+  +0x34f 9  0x6500090 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+  +0x35c 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x36c 23  tls:-1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_ST
+  +0x380 9  0x5bbf660 _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h427
+  +0x388 9  0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ referents basis
+  0x5b3bd10 different body: 1614 bytes built, 1299 in the node _RINvNvNtNtCsf5d8qkLzPTa_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec
+  0x5b37b70 different body: 1545 bytes built, 1444 in the node _RINvNvNtNtCsf5d8qkLzPTa_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5sli
+  0x5bb19f0 equal body _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+  0x1680c10 equal body _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  0x1680cab equal body _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x1681e40 equal body _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+  0x6500090 static or table _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+  0x5bc0de0 equal body _ZN10rayon_core5sleep5Sleep20wake_specific_thread17h650cb77287ad70acE.llvm.121829029839030
+  0x5bbc210 equal body _ZN10rayon_core8registry15global_registry17hb5d4b80e8a26c0e5E
+  0x5bbd780 equal body _ZN4core3ops8function6FnOnce9call_once17h0556248744c2aeaeE.llvm.2983512468488452498
+  0x5bc2520 equal body _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h425fd18cb68f8829E
+  0x5bbf660 equal body _ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h427
+  0x635de30 not compiled by this harness _rjem_sdallocx

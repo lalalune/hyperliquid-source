@@ -1,0 +1,71 @@
+{
+ "builds": {
+  "main-u6": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "Rayon bridge helpers that collect the keys of empty rows (0x5b34860, 0x5b38120, 0x5b39ef0, 0x5b3b930)",
+  "issues": "#11389, #3929",
+  "notes": "The harness collects the 20-byte keys of the rows whose two tables are both empty, over a compact table (`VecDeque<(key, row)>`,\n112-byte rows) and over a tree table (`BTreeMap<key, row>`), once into a `Vec` and once into a `BTreeSet`.\n\n- 0x5b38120 and 0x5b39ef0 (980 bytes each) are `bridge_producer_consumer::helper` for the tree form: `BTreeMap::par_iter` drains a\n  `Vec` of (key, row) reference pairs (16-byte items, panic location rayon/src/vec.rs:221:35), the filter reads the words at +0x38 and\n  +0x50 of the row, and a key is pushed when both are zero. They call their own `in_worker` (0x59eded0, 0x59ee150).\n- 0x5b34860 and 0x5b3b930 (978 bytes each) are the same helper over a slice of 112-byte rows (rayon/src/slice/mod.rs:843:40): key at\n  +0, row at +0x18, the same two words at +0x50 and +0x68. They call `in_worker` 0x59eed20 and 0x59ee850. The chain joins that call them\n  are in RE-002-node115-rayon-deque-chain.\n- All four contain `ListVecFolder::complete` and the reduce step of two `LinkedList<Vec<key>>`, and call `RawVec::grow_one` 0x43bc600 and,\n  on the unwind path, `LinkedList::drop` 0x567a550.\n- Observed: offsets, strides, call targets and panic locations. Inferred: that the two words are table lengths (they are compared with\n  zero only), and the names. The 88-byte row type is a stand-in.\n- What decided the match is how rustc splits the crate into codegen units. In the node, `rayon_core::job`, `rayon_core::registry`,\n  `alloc::collections::linked_list` and `alloc::raw_vec` are not in the unit of the helpers: `in_worker` stays a call, `complete` is\n  inlined before `LinkedList::push_back` is, and `RawVec::drop` is still a call when dead stores are removed (that is why the slice\n  form does not store the split count on entry and the tree form does).\n- Build devices: 6 codegen units; filler functions that only add weight to those four modules (`extra`, `drop_list`, `hold_vec`, and\n  `weight` in the second crate `base`); `RawVec::grow_one` for the key type is instantiated in `base`; `#[inline(never)]` on the entry points."
+ },
+ "bindings": {
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bc600",
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvXs7_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecAhj14_EENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_26node115_abci_prune_helpers(\\.llvm\\.\\d+)?$": "0x567a550",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x5b34860",
+   "build": "main-u6",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTAhj14_NtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1O_5prune0ENCB4d_s_0EEB1O_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u8; 20], node115_abci_prune_helpers::Account)>, rayon::iter::map::MapConsumer<rayon [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerTAhj14_NtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvB38_5prune0ENCB5A_s_0EE0NCB1i_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6g_3vec3VecB30_EEB69_E0TB69_B69_EEB38_(\\.llvm\\.\\d+)?$": "0x59eed20"
+   }
+  },
+  {
+   "address": "0x5b38120",
+   "build": "main-u6",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1P_5prune0EEB1P_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u8; 20], &node115_abci_prune_helpers::Account)>, rayon::iter::filter_map::FilterMap [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvB39_5prune0EE0NCB1i_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5H_3vec3VecB30_EEB5A_E0TB5A_B5A_EEB39_(\\.llvm\\.\\d+)?$": "0x59eded0"
+   }
+  },
+  {
+   "address": "0x5b39ef0",
+   "build": "main-u6",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1P_5prune0EEB1P_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::vec::DrainProducer<(&[u8; 20], &node115_abci_prune_helpers::Account)>, rayon::iter::filter_map::FilterMap [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_3vec13DrainProducerTRAhj14_RNtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvB39_5prune0EE0NCB1i_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5H_3vec3VecB30_EEB5A_E0TB5A_B5A_EEB39_(\\.llvm\\.\\d+)?$": "0x59ee150"
+   }
+  },
+  {
+   "address": "0x5b3b930",
+   "build": "main-u6",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTAhj14_NtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB1O_5prune0ENCB4d_s_0EEB1O_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<([u8; 20], node115_abci_prune_helpers::Account)>, rayon::iter::map::MapConsumer<rayon [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_10rayon_core8registry9in_workerNCINvNtB4_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1r_5slice12IterProducerTAhj14_NtCs[0-9A-Za-z]+_26node115_abci_prune_helpers7AccountEEINtNtB1p_3map11MapConsumerINtNtB1p_10filter_map17FilterMapConsumerNtNtB1p_6extend15ListVecConsumerNCNvB38_5prune0ENCB5A_s_0EE0NCB1i_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6g_3vec3VecB30_EEB69_E0TB69_B69_EEB38_(\\.llvm\\.\\d+)?$": "0x59ee850"
+   }
+  }
+ ]
+}

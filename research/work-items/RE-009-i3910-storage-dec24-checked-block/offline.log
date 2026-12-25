@@ -1,0 +1,33 @@
+OK 0x41d5d90 828 B, 764 non-relocation bytes equal, 770 raw-equal, 16 relocations
+    offset=23 destination=0x64e22d8 got=0x176cc20 registered=node115-evm-block-node-176cc20
+    offset=89 destination=0x64df880 got=0x1426dc0 registered=node115-w3-thinlto-vendored-crates-1426dc0
+    offset=160 destination=0x432b940 registered=node115-alloy-ommers-432b940
+    offset=184 destination=0x43140f0 registered=node115-alloy-block-roots-43140f0
+    offset=226 destination=0x1439bc0 registered=node115-i3929-p01awr-1439bc0
+    offset=330 destination=0x457c50 equal_data_bytes=16
+    offset=342 destination=0x457c40 equal_data_bytes=32
+    offset=561 destination=0x4231a30 registered=node115-rust-core-storage-archive-value-ownership-4231a30
+    offset=591 destination=0x457c40 equal_data_bytes=32
+    offset=737 destination=0x64df508 got=memcpy registered=None
+    offset=770 destination=0x43ccd70 registered=node115-unmined-w19-43ccd70
+    offset=786 destination=0x4231a30 registered=node115-rust-core-storage-archive-value-ownership-4231a30
+    offset=794 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=810 destination=0x4232010 registered=node115-rust-core-storage-archive-value-ownership-4232010
+    offset=818 destination=0x63f0a50 registered=None
+    offset=824 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 828, "relocations": 16}
+NEGATIVE 0x41d5d90 bit 0 at +0x0 rejected: FAIL: 0x41d5d90: non-relocation differences at [0]
+NEGATIVE 0x41d5d90 bit 3 at +0xd rejected: FAIL: 0x41d5d90: non-relocation differences at [13]
+NEGATIVE 0x41d5d90 bit 1 at +0x20 rejected: FAIL: 0x41d5d90: non-relocation differences at [32]
+NEGATIVE 0x41d5d90 bit 5 at +0x48 rejected: FAIL: 0x41d5d90: non-relocation differences at [72]
+NEGATIVE 0x41d5d90 bit 7 at +0x70 rejected: FAIL: 0x41d5d90: non-relocation differences at [112]
+NEGATIVE 0x41d5d90 bit 2 at +0x90 rejected: FAIL: 0x41d5d90: non-relocation differences at [144]
+NEGATIVE 0x41d5d90 bit 4 at +0xc0 rejected: FAIL: 0x41d5d90: non-relocation differences at [192]
+NEGATIVE 0x41d5d90 bit 6 at +0xf0 rejected: FAIL: 0x41d5d90: non-relocation differences at [240]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x41d5d90: non-relocation differences at [23]
+SELF-TEST OK: 8 bit controls, 8 E8/E9 destinations at FDE starts
+NEGATIVE source control (body reference taken after the hash check) 0x41d5d90 rejected: FAIL: 0x41d5d90: compiled 830 B, FDE 828 B
+NEGATIVE source control (checks in a function returning bool) 0x41d5d90 rejected: FAIL: 0x41d5d90: compiled 857 B, FDE 828 B
+NEGATIVE source control (roots bound one by one) 0x41d5d90 rejected: FAIL: 0x41d5d90: compiled 855 B, FDE 828 B
+NEGATIVE source control (plain != on the withdrawals root) 0x41d5d90 rejected: FAIL: 0x41d5d90: non-relocation differences at [640, 641]
+REBUILD OK: two identical builds, 0 registry crates

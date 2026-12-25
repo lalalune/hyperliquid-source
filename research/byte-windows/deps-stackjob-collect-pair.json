@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-stackjob-collect-pair-3d05af0",
+   "label": "rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R are probe stand-ins of equal layout and drop shape; the node closure and result are not named)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 63986416,
+   "end": 63986793,
+   "target_body_sha256": "1a88748dfafa7cd73c3579675e177d7345240a106ffd9edfc043266340993cd1",
+   "source": {
+    "path": "research/work-items/RE-002-i3928-stackjob-collect-pair-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 377,
+    "body_sha256": "825a633b24eb05e9c264e33f71ae9d5af0458d809a2dd4411d7f529787c354be"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+   "evidence": "research/work-items/RE-002-i3928-stackjob-collect-pair-115/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3928-stackjob-collect-pair-115/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-stackjob-collect-pair-3f36520",
+   "label": "rayon_core 1.12.1 core::ptr::drop_in_place<rayon_core::job::StackJob<L, F, R>> (L, F and R are probe stand-ins of equal layout and drop shape; the node closure and result are not named)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 66282784,
+   "end": 66283161,
+   "target_body_sha256": "a6201864a35c2c11b8cde561f02dcab4763fed3574fe99e5ecbbcf5f65d60b1a",
+   "source": {
+    "path": "research/work-items/RE-002-i3928-stackjob-collect-pair-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 377,
+    "length": 377,
+    "body_sha256": "289b7e08723b462b12369e0306f7547766abb584a5050e938b9a5afcd11b38ba"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon-core with a layout probe (drop glue of rayon_core::job::StackJob)",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+   "evidence": "research/work-items/RE-002-i3928-stackjob-collect-pair-115/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i3928-stackjob-collect-pair-115/census.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,195 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "asset_setting",
+      "component": "dex-registry",
+      "start": 71948272,
+      "end": 71948619,
+      "symbol": "<dexreg_asset_setting::DexCore>::asset_setting",
+      "source_sha256": "38ca53b5f8d0c6f8bee72b52bb6dfa02c86fbe01e4e375fe8ec730c9107f7504",
+      "target_body_sha256": "5c616dd3506151cacf564d5dec44366d1906bd8707b2ea10cb9d94f9e693a6d1",
+      "raw_equal": 312,
+      "non_relocation_equal": 311,
+      "differing_offsets": [
+        65,
+        66,
+        67,
+        68,
+        114,
+        115,
+        116,
+        117,
+        125,
+        126,
+        127,
+        128,
+        162,
+        163,
+        164,
+        178,
+        179,
+        180,
+        181,
+        193,
+        194,
+        195,
+        196,
+        270,
+        271,
+        272,
+        273,
+        328,
+        329,
+        330,
+        331,
+        343,
+        344,
+        345,
+        346
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          43071312,
+          43073897
+        ],
+        [
+          46409168,
+          46413102
+        ],
+        [
+          49382448,
+          49383082
+        ],
+        [
+          84751664,
+          84754233
+        ],
+        [
+          84754240,
+          84756809
+        ],
+        [
+          89795152,
+          89798942
+        ],
+        [
+          89798944,
+          89802734
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 328,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 65,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 114,
+          "source": "data:.rodata.cst32",
+          "target": "data:.rodata.cst32 bytes 00000000000000000000000000000000 at 4577d0 equal"
+        },
+        {
+          "offset": 125,
+          "source": "data:.rodata.cst32",
+          "target": "data:.rodata.cst32 bytes 0000000000001440000000000000000000000000000000000000000000000000 at 4577c0 equal"
+        },
+        {
+          "offset": 162,
+          "source": "<indexmap::map::IndexMap<u64, dexreg_asset_setting::AssetSetting>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 178,
+          "source": "<indexmap::map::core::IndexMapCore<u64, dexreg_asset_setting::AssetSetting>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2910..3ed2a04"
+        },
+        {
+          "offset": 193,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 270,
+          "source": "data:.rodata.cst8",
+          "target": "data:.rodata.cst8 bytes 000000000000f03f at 4592b0 equal"
+        },
+        {
+          "offset": 328,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 343,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "65": "000000000000f03f",
+        "114": "00000000000000000000000000000000",
+        "125": "0000000000001440000000000000000000000000000000000000000000000000",
+        "193": "000000000000f03f",
+        "270": "000000000000f03f",
+        "328": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}

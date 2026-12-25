@@ -21,8 +21,11 @@ REL = HERE.relative_to(join.ROOT).as_posix()
 ONE = "cgu1/release/deps/*.o"
 KINDS = dict([(ONE, "rustc 1.95.0 ThinLTO build (one codegen unit) of once_cell 1.21.4 OnceCell<B256> caching alloy-consensus 2.5.0 Header::hash_slow")])
 SHIM = "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h"
+CLOSURE = "_ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize28_$u7b$$u7b$closure$u7d$$u7d$17h"
 LABEL = ("once_cell OnceCell<B256>::initialize closure shim for get_or_init(|| header.hash_slow()) (alloy-consensus 2.5.0 Header "
          "RLP into a Vec, keccak256); used by evm-rpc handlers 0x2a238e0 and 0x2a26d40 through once_cell initialize 0x2b7b530")
+CLOSURE_LABEL = ("once_cell OnceCell<B256>::initialize closure body (the call_mut entry of the same vtable 0x644b068) for "
+                 "get_or_init(|| header.hash_slow()) (alloy-consensus 2.5.0 Header RLP into a Vec, keccak256)")
 # GOT slot -> registered target: Header Encodable::encode, keccak256, sdallocx
 ENCODE_GOT, ENCODE = 0x64DF888, 0x1427910
 KECCAK_GOT, KECCAK = 0x64DFB98, 0x144FE30
@@ -32,6 +35,7 @@ GOTS = ((ENCODE_GOT, ENCODE), (KECCAK_GOT, KECCAK), (SDALLOCX_GOT, SDALLOCX))
 CHECKS = ((0, 0x63F44F0), (1, ENCODE_GOT), (2, KECCAK_GOT), (3, SDALLOCX_GOT), (4, SDALLOCX_GOT), (5, "_Unwind_Resume"))
 TARGETS = dict((row[0], row[1:]) for row in [
     (0x2A92A50, ONE, SHIM, LABEL, "vendored-crates", CHECKS),
+    (0x2B7B580, ONE, CLOSURE, CLOSURE_LABEL, "vendored-crates", CHECKS),
 ])
 
 
@@ -109,7 +113,7 @@ def extract(build):
                     continue
                 if res["relocation_qualified"]:
                     found.append((name, bytes(body), tuple(rels), res["raw_equal_bytes"]))
-        require(found, "no match for " + hex(start))
+        require(bool(found), "no match for " + hex(start))
         name, body, rels, equal = min(found)
         records.append(dict(
             id=f"node115-header-hash-cell-{start:x}", start=start, end=end, symbol=name, source_offset=len(blob),

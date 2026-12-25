@@ -36,10 +36,15 @@ binary behaviour here: the binary reads past the array
 unchecked, and the model raises instead.
 """
 
+import numbers
+
 CALLEE = 0x5D8CE30
 ARRAY_FIELD_OFFSET = 0xD10
 DEFAULT_FIELD_OFFSET = 0xD08
 MASK64 = (1 << 64) - 1
+# Entry indexes that differ only above bit 60 scale (by 8) to the
+# same 64-bit byte offset.
+ENTRY_INDEX_MASK = MASK64 >> 3
 
 
 def _ptr(value, name):
@@ -48,14 +53,13 @@ def _ptr(value, name):
     # A float or complex spelling is neither: 0.0/0j is not the
     # null qword and 1.0/1+0j hashes/compares equal to pointer
     # 1, so it would alias a distinct slot instead of naming one.
-    if isinstance(value, (float, complex)):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
-    if isinstance(value, bool):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # Decimal/Fraction spellings alias the same way as float/complex.
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        raise ValueError("%s is not a pointer value" % name)
     if isinstance(value, int) and type(value) is not int:
         # An int subclass is a qword spelling, not an opaque
         # token: a subclass 0 must not pass as a non-null slot.
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
@@ -98,10 +102,10 @@ def fallback_lookup(obj, query, index, callee):
     index &= MASK64
     if type(query) is int:
         query &= MASK64
-    elif isinstance(query, (int, float, complex)):
+    elif isinstance(query, numbers.Number):
         # Bool, int-subclass, float and complex spellings never
         # reach the callee as the qword they claim to be.
-        raise ValueError("query is not a pointer value: %r" % (query,))
+        raise ValueError("query is not a pointer value")
     if not callable(callee):
         raise ValueError("callee is not callable")
     result = _ptr(callee(query, index), "callee result")
@@ -128,9 +132,11 @@ def fallback_lookup(obj, query, index, callee):
     # subclass spells the entry it yields.
     if type(array) is not list:
         raise ValueError("array must be an exact list")
-    # A masked -1 is the maximum qword: out of range, raising
+    # The load at 0x5d52b97 is (%rax,%rbx,8): the scaled offset
+    # wraps at 64 bits, so index bits 61-63 do not select the entry.
+    # A masked -1 becomes 2**61 - 1: still out of range, raising
     # IndexError from the list rather than wrapping to the end.
-    entry = _ptr(array[index], "array entry")
+    entry = _ptr(array[index & ENTRY_INDEX_MASK], "array entry")
     if entry is not None:
         return entry
     return _ptr(_field(obj, "default_0xd08"), "default")

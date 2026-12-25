@@ -61,8 +61,10 @@ class SystemErrorThrow(Exception):
         # past dword width kept bits the native argument never
         # had. Wrap genuine ints to signed 32-bit width.
         if type(code) is not int:
-            raise ValueError(
-                "throw code is not an integer value: %r" % (code,))
+            # No repr of the rejected value: a subclass whose
+            # __repr__ raises would escape as that exception
+            # instead of this refusal.
+            raise ValueError("throw code is not an integer value")
         code &= 0xFFFFFFFF
         if code >= 0x80000000:
             code -= 1 << 32
@@ -92,9 +94,11 @@ def guard_release(slot, mem):
     # is not held) and drop the owns store through
     # __setitem__ after the lock byte is already cleared.
     if type(slot) is not bytearray or len(slot) < SLOT_SIZE:
+        # No repr of the rejected slot (exploding __repr__ on a
+        # subclass would replace this refusal).
         raise ValueError(
-            "slot must be a bytearray of at least %#x bytes: %r"
-            % (SLOT_SIZE, slot))
+            "slot must be a bytearray of at least %#x bytes"
+            % SLOT_SIZE)
     if slot[OWNS_OFFSET] == 0:
         raise SystemErrorThrow(THROW_CODE)
     device = _load_qword(slot, DEVICE_OFFSET)
@@ -105,9 +109,10 @@ def guard_release(slot, mem):
         # a subclass dropping the lock-byte store through
         # __setitem__ would clear owns while the lock stays set.
         if type(mem) is not bytearray or device >= len(mem):
+            # No repr of mem: same exploding-__repr__ escape, and
+            # a genuine large mem would be dumped whole.
             raise ValueError(
-                "device offset %#x names no byte of mem: %r"
-                % (device, mem))
+                "device offset %#x names no byte of mem" % device)
         mem[device] = 0
         slot[OWNS_OFFSET] = 0
     return None

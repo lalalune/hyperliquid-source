@@ -1,0 +1,9 @@
+$ census.py --select --register   # base d84ba342be (origin/main of 2026-12-23)
+search {"partial windows": 85, "no equal qualified body": 61, "already qualified against its current source": 19, "not one complete FDE": 2}
+verified {"bytes": 606, "distinct_bodies": 3, "equal_destinations": 8, "raw_equal_bytes": 555, "relocations": 14, "replaced_differences": 84, "rust-core": 1, "vendored-crates": 2, "windows": 3}
+replaced 3 windows
+$ census.py
+search {"partial windows": 85, "no equal qualified body": 61, "already qualified against its current source": 19, "not one complete FDE": 2}
+verified {"bytes": 606, "distinct_bodies": 3, "equal_destinations": 8, "raw_equal_bytes": 555, "relocations": 14, "replaced_differences": 84, "rust-core": 1, "vendored-crates": 2, "windows": 3}
+$ verify.py
+{"bytes": 606, "distinct_bodies": 3, "edit_rejections": 18, "equal_destinations": 8, "mutation_rejections": 9, "raw_equal_bytes": 555, "registry_rows": 3, "relocations": 14, "replaced_differences": 84, "replaced_still_partial": 3, "rust-core": 1, "vendored-crates": 2, "windows": 3}

@@ -1,0 +1,23 @@
+cwd research/work-items/RE-007-i3920-order-admission-b99
+$ python3 verify.py 
+0x2753840..0x2753a6a 554 B: 546 raw equal, 8 relocation, 546 single-byte changes rejected
+0x5aed270..0x5aed49a 554 B: 548 raw equal, 8 relocation, 546 single-byte changes rejected
+PASS 2 windows, 1108 B, 1094 raw equal, 16 relocation
+exit 0
+
+$ python3 verify.py --rebuild 
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg and_guard: 0x2753840 lengths [554] against 554, further from the target than the probe
+control --cfg and_guard: 0x5aed270 lengths [554] against 554, further from the target than the probe
+control --cfg plain_wire: 0x2753840 lengths [550] against 554, further from the target than the probe
+control --cfg plain_wire: 0x5aed270 lengths [550] against 554, further from the target than the probe
+control --cfg mode_1709: 0x2753840 lengths [554] against 554, further from the target than the probe
+control --cfg mode_1709: 0x5aed270 lengths [554] against 554, further from the target than the probe
+control --cfg old_wire: 0x2753840 lengths [554] against 554, further from the target than the probe
+control --cfg old_wire: 0x5aed270 lengths [554] against 554, further from the target than the probe
+control --cfg direct_cross: 0x2753840 lengths [554] against 554, further from the target than the probe
+control --cfg direct_cross: 0x5aed270 lengths [554] against 554, further from the target than the probe
+0x2753840..0x2753a6a 554 B: 546 raw equal, 8 relocation, 546 single-byte changes rejected
+0x5aed270..0x5aed49a 554 B: 548 raw equal, 8 relocation, 546 single-byte changes rejected
+PASS 2 windows, 1108 B, 1094 raw equal, 16 relocation
+exit 0

@@ -25,12 +25,16 @@ def plan():
         inputs.append(f"reject {addr}\n")
         record("socket", LABEL, addr)
 
-    # Share a four-permit pool between plain and IPv4-mapped peers. The
-    # wire record must retain the original spelling and the port.
+    # The listener keys its four permits on the socket IP as received
+    # (0x2afa5ff..0x2afa691, RE-012-i3911-ip-key-cadence), so a mapped peer
+    # is admitted while its plain spelling is full and has its own limit.
+    # The wire record must retain the original spelling and the port.
     for host in (1, 17, 99, 253):
         addr = f"192.0.2.{host}"
         for port in range(100, 104):
             hold(f"{addr}:{port}")
+        for port in range(100, 104):
+            hold(f"[::ffff:{addr}]:{port}")
         deny(f"[::ffff:{addr}]:65535")
         deny(f"{addr}:0")
         inputs.append("clear\n")

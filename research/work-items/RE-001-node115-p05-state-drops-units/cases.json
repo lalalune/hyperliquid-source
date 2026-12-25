@@ -1,0 +1,54 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #3929: functions of node #115 from the p05-state-drops harness at other codegen-unit counts",
+  "issues": "#3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "alt_state_decode_bin-u6": {
+   "manifest": "../RE-001-node115-p05-state-drops/harness/Cargo.toml",
+   "package": "alt_state_decode_bin",
+   "target": "alt_state_decode_bin",
+   "cargo": [
+    "--bin",
+    "alt_state_decode_bin",
+    "--config",
+    "profile.release.package.allocator-api2.codegen-units=6",
+    "--config",
+    "profile.release.package.alt_state_decode.codegen-units=6",
+    "--config",
+    "profile.release.package.alt_state_decode_bin.codegen-units=6",
+    "--config",
+    "profile.release.package.alt_u256.codegen-units=6",
+    "--config",
+    "profile.release.package.serde_bytes.codegen-units=6"
+   ],
+   "own_units": 6
+  }
+ },
+ "bindings": {
+  "^_RNvNCNKNvNvMNtNtCs[0-9A-Za-z]+_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-1104",
+  "^_ZN9hashbrown3raw21RawTable\\$LT\\$T\\$C\\$A\\$GT\\$16with_capacity_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4efeeb0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN3std3sys12thread_local6native4lazy20Storage\\$LT\\$T\\$C\\$D\\$GT\\$16get_or_init_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e39080",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.536(\\.llvm\\.\\d+)?$": "0x649d610",
+  "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4bbfaa0",
+  "^_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$11insert_full17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4ef04f0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x48921e0",
+  "^_ZN4core3ptr116drop_in_place\\$LT\\$indexmap\\.\\.map\\.\\.IndexMap\\$LT\\$alt_state_decode\\.\\.Address\\$C\\$alt_state_decode\\.\\.trackers\\.\\.NonceSet\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e4e0f0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN4core3ptr61drop_in_place\\$LT\\$hashbrown\\.\\.table\\.\\.HashTable\\$LT\\$usize\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e51280",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x4ed74f0",
+   "build": "alt_state_decode_bin-u6",
+   "symbol": "^_ZN175_\\$LT\\$\\$LT\\$alt_state_decode\\.\\.exch\\.\\.SeqMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$GT\\$\\.\\.deserialize\\.\\.Pairs\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "<<alt_state_decode::exch::SeqMap<K,V,S> as serde_core::de::Deserialize>::deserialize::Pairs<K,V,S> as ser [probe names]"
+  }
+ ]
+}

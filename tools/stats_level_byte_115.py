@@ -79,6 +79,15 @@ def _dword(value):
     return _exact(value, "id/code", 0xFFFFFFFF)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x606fbf9 / 0x606ff5f / 0x6070054 / 0x606ca6d / 0x606ca76 /
+    # 0x606ccdd / 0x606cce6 / 0x606cf4f / 0x606cf58 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _qword(value):
     """An unsigned register or counter at the native qword width."""
     return _exact(value, "counter", 0xFFFFFFFFFFFFFFFF)
@@ -145,8 +154,9 @@ class Statistics:
         self.level = level
 
     def get_stats_level(self):
-        # Non-virtual inline: relaxed atomic load == plain byte load.
-        return self.level
+        # Non-virtual inline: relaxed atomic load == plain byte load
+        # (movzbl 0x20(%rdi), matching recordTick/recordHistogram).
+        return _level_byte(self.level)
 
     def record_tick(self, ticker_id, count=1):
         ticker_id = _dword(ticker_id)
@@ -156,7 +166,7 @@ class Statistics:
         count = _qword(count)
         self.ticks[ticker_id] = _qword(
             self.ticks.get(ticker_id, 0) + count)
-        if self.delegate is not None:
+        if not _is_null_qword(self.delegate):
             self.delegate.record_tick(ticker_id, count)
         return True
 
@@ -164,9 +174,11 @@ class Statistics:
         hist_id = _dword(hist_id)
         if not record_hist_allowed(self.level):
             return False
-        value = _double(value, "histogram value")
+        # 0x606ff06/0x606ff38 (0x606fef0) and 0x606ffe1/0x607002d (0x606ffd0):
+        # value arrives in %rdx and is forwarded in %rsi (uint64_t, never %xmm0).
+        value = _qword(value)
         self.hists.setdefault(hist_id, []).append(value)
-        if self.delegate is not None and hist_id <= HIST_ID_MAX:
+        if not _is_null_qword(self.delegate) and hist_id <= HIST_ID_MAX:
             self.delegate.record_hist(hist_id, value)
         return True
 
@@ -208,9 +220,11 @@ class InstrumentedMutex:
         self.wait_micros = 0  # time spent blocked in Lock()
 
     def lock(self, wait_micros=0):
-        if timed_lock_allowed(self.stats is not None,
-                              self.clock is not None,
-                              self.stats.level if self.stats else 0,
+        stats_present = not _is_null_qword(self.stats)
+        clock_present = not _is_null_qword(self.clock)
+        if timed_lock_allowed(stats_present,
+                              clock_present,
+                              self.stats.level if stats_present else 0,
                               self.code):
             # The wait is read only on the timed arm.
             wait_micros = _qword(wait_micros)
@@ -247,9 +261,11 @@ class InstrumentedCondVar:
         self.code = code
 
     def wait(self, wait_micros=0):
-        if timed_lock_allowed(self.stats is not None,
-                              self.clock is not None,
-                              self.stats.level if self.stats else 0,
+        stats_present = not _is_null_qword(self.stats)
+        clock_present = not _is_null_qword(self.clock)
+        if timed_lock_allowed(stats_present,
+                              clock_present,
+                              self.stats.level if stats_present else 0,
                               self.code):
             wait_micros = _qword(wait_micros)
             start = _qword(self.clock.now_micros())

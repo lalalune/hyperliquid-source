@@ -47,6 +47,14 @@ pub struct TrailingCounts {
 }
 
 impl TrailingCounts {
+    /// An activated trailing order that rests stays counted
+    /// (RE-006-i3915-trailing-scan, `rest_then_cancel`): 0x5913430 takes
+    /// the count off only when an order of kind 10 leaves.
+    pub(crate) fn hold(&mut self, user: Address) {
+        self.total += 1;
+        *self.per_user.entry(user).or_default() += 1;
+    }
+
     /// One order left the book (activation or cancel). A user row goes
     /// when its count reaches zero.
     pub(crate) fn release(&mut self, user: Address) {

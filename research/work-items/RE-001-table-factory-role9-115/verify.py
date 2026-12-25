@@ -440,7 +440,7 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_table_factory_role9_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "all 99 checks passed" not in out.stdout:
+    if out.returncode != 0 or "all 140 checks passed" not in out.stdout:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
     print("model tests ok (99 checks)")
 

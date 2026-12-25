@@ -35,57 +35,57 @@ FORK_SPECS = {
         "upstream_crate": "hyper",
         "upstream_version_basis": "0.14.16",
         "upstream_spdx": "MIT",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/hyper-fork",
+        "rr02_state": "reconstructed_fdes_open",
     },
     "hyper-tls-fork": {
         "upstream_crate": "hyper-tls",
         "upstream_version_basis": "0.5.0",
         "upstream_spdx": "MIT OR Apache-2.0",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/hyper-tls-fork",
+        "rr02_state": "reconstructed_and_verified",
     },
     "reth-chainspec": {
         "upstream_crate": "reth-chainspec",
         "upstream_version_basis": "reth v2.3.0 / v2.4.1 (revm 40.0.3 era)",
         "upstream_spdx": "MIT OR Apache-2.0",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/reth-chainspec",
+        "rr02_state": "reconstructed_and_verified",
     },
     "reth-ethereum-forks": {
         "upstream_crate": "reth-ethereum-forks",
         "upstream_version_basis": "reth v2.3.0 / v2.4.1",
         "upstream_spdx": "MIT OR Apache-2.0",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/reth-ethereum-forks",
+        "rr02_state": "reconstructed_and_verified",
     },
     "reth-rpc-eth-types": {
         "upstream_crate": "reth-rpc-eth-types",
         "upstream_version_basis": "reth v2.3.0 / v2.4.1",
         "upstream_spdx": "MIT OR Apache-2.0",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/reth-rpc-eth-types",
+        "rr02_state": "reconstructed_fdes_open",
     },
     "reth-rpc-server-types": {
         "upstream_crate": "reth-rpc-server-types",
         "upstream_version_basis": "reth v2.3.0 / v2.4.1",
         "upstream_spdx": "MIT OR Apache-2.0",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/reth-rpc-server-types",
+        "rr02_state": "reconstructed_and_verified",
     },
     "revm-precompile": {
         "upstream_crate": "revm-precompile",
         "upstream_version_basis": "36.0.0 / 36.0.1 (revm 40.0.3 era)",
         "upstream_spdx": "MIT",
-        "source_reconstructed": False,
-        "local_crate_path": None,
-        "rr02_state": "bounded_open",
+        "source_reconstructed": True,
+        "local_crate_path": "src/revm-precompile",
+        "rr02_state": "reconstructed_and_verified",
     },
 }
 
@@ -301,7 +301,7 @@ def build_audit(repo_root: pathlib.Path) -> dict:
             "location_fdes_relocation_qualified": tot_reloc,
             "location_fdes_bytes_total": tot_bytes,
             "location_fdes_bytes_matched": tot_matched_bytes,
-            "rr02_status": "open" if open_forks else "closed",
+            "rr02_status": "open" if (open_forks or tot_matched < tot_fdes) else "closed",
             "rr05_fork_license_compliance": "permissive_8_of_8",
         },
         "forks": forks_out,
@@ -341,8 +341,8 @@ def assert_invariants(doc: dict, repo_root: pathlib.Path | None = None) -> None:
     s = doc["summary"]
     if s["non_permissive_upstream_licenses"] != 0 or s["permissive_upstream_licenses"] != 8:
         raise ValueError("expected 8/8 permissive upstream licenses")
-    if s["open_forks_count"] > 0 and s["rr02_status"] != "open":
-        raise ValueError("RR-02 cannot be closed while open_forks_count > 0")
+    if (s["open_forks_count"] > 0 or s["location_fdes_matched"] < s["location_fdes_total"]) and s["rr02_status"] != "open":
+        raise ValueError("RR-02 cannot be closed while open_forks_count > 0 or unmatched Location-FDEs remain")
     if s["location_fdes_matched"] != sum(f["location_fdes_matched"] for f in doc["forks"]):
         raise ValueError("summary matched FDE sum mismatch")
 

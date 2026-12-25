@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-node-runtime-alt-deque-map-drop-51b5450",
+   "target": "node115",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<enum { Map(BTreeMap<K 8 B, V 0x260 B>), List(VecDeque<(K, T 0x260 B)>) }> (None 0x8000000000000001, Map 0x8000000000000000; BTreeMap::drop inlined, VecDeque::drop out of line) (0x51b5450) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 85677136,
+   "end": 85677437,
+   "target_body_sha256": "d6b93aeb2d3a0655a615c41b3a6fcc249938e561351e8ad3b689c0f77fff7406",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "body_sha256": "e575e6eea95b8d4da10b420ce7b4ff023658c097d471735197d6412ba242688c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-node-runtime-alt-deque-map-drop-51b5fd0",
+   "target": "node115",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "label": "core (rustc 1.95.0) drop_in_place of Option<enum { Map(BTreeMap<K 8 B, V 0x260 B>), List(VecDeque<(K, T 0x260 B)>) }> (None 0x8000000000000001, Map 0x8000000000000000; BTreeMap::drop inlined, VecDeque::drop out of line) (0x51b5fd0) [layout stand-in types]",
+   "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, verify.py)",
+   "start": 85680080,
+   "end": 85680381,
+   "target_body_sha256": "5b74a48894d2c42cfd82b5978965235e8302541409c14259bc2df515b1903b34",
+   "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+   "evidence": "research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/records.json",
+   "source": {
+    "path": "research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 301,
+    "body_sha256": "e575e6eea95b8d4da10b420ce7b4ff023658c097d471735197d6412ba242688c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-alt-deque-map-drop-51b5450/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

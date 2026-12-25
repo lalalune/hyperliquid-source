@@ -1,0 +1,717 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "functions": [
+  {
+   "role": "subject",
+   "start": "0x23db9b0",
+   "end": "0x23dbe85",
+   "size": 1237,
+   "location_refs": 2,
+   "location_files": {
+    "l1/src/perp_meta.rs": 2
+   },
+   "crates": {
+    "l1": 2
+   },
+   "direct_callers": [
+    {
+     "site": "0x22ef6e0",
+     "fde": "0x22ef4c0",
+     "size": 720,
+     "location_files": {}
+    },
+    {
+     "site": "0x23672fb",
+     "fde": "0x2367170",
+     "size": 2152,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x23677de",
+     "fde": "0x2367170",
+     "size": 2152,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x23cfcd0",
+     "fde": "0x23ce3e0",
+     "size": 8730,
+     "location_files": {
+      "l1/src/qtys/impl_sz.rs": 1,
+      "l1/src/book/book_orders.rs": 2,
+      "l1/src/book/level.rs": 2,
+      "base/src/l1_map/entry.rs": 1,
+      "l1/src/dex_registry/clearinghouses.rs": 1,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 2
+     }
+    },
+    {
+     "site": "0x23db463",
+     "fde": "0x23dafd0",
+     "size": 2524,
+     "location_files": {}
+    },
+    {
+     "site": "0x23eedb6",
+     "fde": "0x23ebea0",
+     "size": 19413,
+     "location_files": {
+      "l1/src/book/book/impl_insert_order.rs": 4,
+      "l1/src/qtys/impl_sz.rs": 3,
+      "l1/src/qtys/mod.rs": 2,
+      "l1/src/book/level.rs": 2,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 5,
+      "l1/src/dex_registry/clearinghouses.rs": 4,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 2,
+      "base/src/l1_map/entry.rs": 1
+     }
+    },
+    {
+     "site": "0x2427b93",
+     "fde": "0x2427800",
+     "size": 955,
+     "location_files": {
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x23dbe90",
+   "end": "0x23dc4db",
+   "size": 1611,
+   "location_refs": 4,
+   "location_files": {
+    "l1/src/spot_meta.rs": 4
+   },
+   "crates": {
+    "l1": 4
+   },
+   "direct_callers": [
+    {
+     "site": "0x22ef9b0",
+     "fde": "0x22ef790",
+     "size": 720,
+     "location_files": {}
+    },
+    {
+     "site": "0x236299b",
+     "fde": "0x2362850",
+     "size": 2056,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x2362e5e",
+     "fde": "0x2362850",
+     "size": 2056,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x23d1e84",
+     "fde": "0x23d0600",
+     "size": 8586,
+     "location_files": {
+      "l1/src/qtys/impl_sz.rs": 1,
+      "l1/src/book/book_orders.rs": 2,
+      "l1/src/book/level.rs": 2,
+      "base/src/l1_map/entry.rs": 1,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 2
+     }
+    },
+    {
+     "site": "0x23daa83",
+     "fde": "0x23da5f0",
+     "size": 2524,
+     "location_files": {}
+    },
+    {
+     "site": "0x23f3e2b",
+     "fde": "0x23f0a80",
+     "size": 18899,
+     "location_files": {
+      "l1/src/book/book/impl_insert_order.rs": 5,
+      "l1/src/qtys/impl_sz.rs": 3,
+      "l1/src/qtys/mod.rs": 1,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 6,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 5,
+      "l1/src/spot_meta.rs": 5,
+      "l1/src/book/level.rs": 1,
+      "base/src/l1_map/entry.rs": 1
+     }
+    },
+    {
+     "site": "0x24277c3",
+     "fde": "0x2427470",
+     "size": 897,
+     "location_files": {
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x23de9f0",
+   "end": "0x23def69",
+   "size": 1401,
+   "location_refs": 4,
+   "location_files": {
+    "l1/src/perp_meta.rs": 4
+   },
+   "crates": {
+    "l1": 4
+   },
+   "direct_callers": [
+    {
+     "site": "0x236723b",
+     "fde": "0x2367170",
+     "size": 2152,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x2367583",
+     "fde": "0x2367170",
+     "size": 2152,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x23cf3bb",
+     "fde": "0x23ce3e0",
+     "size": 8730,
+     "location_files": {
+      "l1/src/qtys/impl_sz.rs": 1,
+      "l1/src/book/book_orders.rs": 2,
+      "l1/src/book/level.rs": 2,
+      "base/src/l1_map/entry.rs": 1,
+      "l1/src/dex_registry/clearinghouses.rs": 1,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 2
+     }
+    },
+    {
+     "site": "0x23db6f5",
+     "fde": "0x23dafd0",
+     "size": 2524,
+     "location_files": {}
+    },
+    {
+     "site": "0x23dd49e",
+     "fde": "0x23dcd80",
+     "size": 2260,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 4
+     }
+    },
+    {
+     "site": "0x23e130e",
+     "fde": "0x23e0ef0",
+     "size": 9402,
+     "location_files": {
+      "l1/src/qtys/mod.rs": 3,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 2,
+      "l1/src/dex_registry/clearinghouses.rs": 2
+     }
+    },
+    {
+     "site": "0x2427b36",
+     "fde": "0x2427800",
+     "size": 955,
+     "location_files": {
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x23de360",
+   "end": "0x23de9e7",
+   "size": 1671,
+   "location_refs": 6,
+   "location_files": {
+    "l1/src/spot_meta.rs": 6
+   },
+   "crates": {
+    "l1": 6
+   },
+   "direct_callers": [
+    {
+     "site": "0x23dad15",
+     "fde": "0x23da5f0",
+     "size": 2524,
+     "location_files": {}
+    },
+    {
+     "site": "0x23e02f0",
+     "fde": "0x23e02c0",
+     "size": 1890,
+     "location_files": {
+      "l1/src/spot_meta.rs": 7
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x23ddd90",
+   "end": "0x23de35b",
+   "size": 1483,
+   "location_refs": 4,
+   "location_files": {
+    "l1/src/perp_meta.rs": 4
+   },
+   "crates": {
+    "l1": 4
+   },
+   "direct_callers": [
+    {
+     "site": "0x2367264",
+     "fde": "0x2367170",
+     "size": 2152,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x236759a",
+     "fde": "0x2367170",
+     "size": 2152,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+     }
+    },
+    {
+     "site": "0x23cf3e1",
+     "fde": "0x23ce3e0",
+     "size": 8730,
+     "location_files": {
+      "l1/src/qtys/impl_sz.rs": 1,
+      "l1/src/book/book_orders.rs": 2,
+      "l1/src/book/level.rs": 2,
+      "base/src/l1_map/entry.rs": 1,
+      "l1/src/dex_registry/clearinghouses.rs": 1,
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 2
+     }
+    },
+    {
+     "site": "0x23dd4c3",
+     "fde": "0x23dcd80",
+     "size": 2260,
+     "location_files": {
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 4
+     }
+    },
+    {
+     "site": "0x23e139c",
+     "fde": "0x23e0ef0",
+     "size": 9402,
+     "location_files": {
+      "l1/src/qtys/mod.rs": 3,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 2,
+      "l1/src/dex_registry/clearinghouses.rs": 2
+     }
+    },
+    {
+     "site": "0x23fd019",
+     "fde": "0x23fcd50",
+     "size": 1838,
+     "location_files": {
+      "l1/src/dex_registry/clearinghouses.rs": 1
+     }
+    },
+    {
+     "site": "0x2427b4f",
+     "fde": "0x2427800",
+     "size": 955,
+     "location_files": {
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x234e5f0",
+   "end": "0x234e7fb",
+   "size": 523,
+   "location_refs": 0,
+   "location_files": {},
+   "crates": {},
+   "direct_callers": [
+    {
+     "site": "0x23dbc53",
+     "fde": "0x23db9b0",
+     "size": 1237,
+     "location_files": {
+      "l1/src/perp_meta.rs": 2
+     }
+    },
+    {
+     "site": "0x23ded4f",
+     "fde": "0x23de9f0",
+     "size": 1401,
+     "location_files": {
+      "l1/src/perp_meta.rs": 4
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x236a2e0",
+   "end": "0x236a4eb",
+   "size": 523,
+   "location_refs": 0,
+   "location_files": {},
+   "crates": {},
+   "direct_callers": [
+    {
+     "site": "0x23dc1ff",
+     "fde": "0x23dbe90",
+     "size": 1611,
+     "location_files": {
+      "l1/src/spot_meta.rs": 4
+     }
+    },
+    {
+     "site": "0x23de78f",
+     "fde": "0x23de360",
+     "size": 1671,
+     "location_files": {
+      "l1/src/spot_meta.rs": 6
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2427800",
+   "end": "0x2427bbb",
+   "size": 955,
+   "location_refs": 1,
+   "location_files": {
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+   },
+   "crates": {
+    "z_vendor:indexmap": 1
+   },
+   "direct_callers": [
+    {
+     "site": "0x234e646",
+     "fde": "0x234e5f0",
+     "size": 523,
+     "location_files": {}
+    },
+    {
+     "site": "0x234e6f8",
+     "fde": "0x234e5f0",
+     "size": 523,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2427470",
+   "end": "0x24277f1",
+   "size": 897,
+   "location_refs": 1,
+   "location_files": {
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+   },
+   "crates": {
+    "z_vendor:indexmap": 1
+   },
+   "direct_callers": [
+    {
+     "site": "0x236a336",
+     "fde": "0x236a2e0",
+     "size": 523,
+     "location_files": {}
+    },
+    {
+     "site": "0x236a3e8",
+     "fde": "0x236a2e0",
+     "size": 523,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x58ec4f0",
+   "end": "0x58ecabb",
+   "size": 1483,
+   "location_refs": 4,
+   "location_files": {
+    "l1/src/perp_meta.rs": 4
+   },
+   "crates": {
+    "l1": 4
+   },
+   "direct_callers": [
+    {
+     "site": "0x58e2d90",
+     "fde": "0x58e2a80",
+     "size": 3136,
+     "location_files": {
+      "l1/src/book/level.rs": 1,
+      "l1/src/dex_registry/clearinghouses.rs": 2
+     }
+    },
+    {
+     "site": "0x58e39d0",
+     "fde": "0x58e36c0",
+     "size": 3136,
+     "location_files": {
+      "l1/src/book/level.rs": 1,
+      "l1/src/dex_registry/clearinghouses.rs": 2
+     }
+    },
+    {
+     "site": "0x58efc2c",
+     "fde": "0x58ef750",
+     "size": 9423,
+     "location_files": {
+      "l1/src/qtys/mod.rs": 3,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 2,
+      "l1/src/dex_registry/clearinghouses.rs": 2
+     }
+    },
+    {
+     "site": "0x58f20fc",
+     "fde": "0x58f1c20",
+     "size": 9423,
+     "location_files": {
+      "l1/src/qtys/mod.rs": 3,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 2,
+      "l1/src/dex_registry/clearinghouses.rs": 2
+     }
+    },
+    {
+     "site": "0x5919a83",
+     "fde": "0x5919780",
+     "size": 2109,
+     "location_files": {
+      "l1/src/dex_registry/clearinghouses.rs": 1
+     }
+    },
+    {
+     "site": "0x591a2c3",
+     "fde": "0x5919fc0",
+     "size": 2109,
+     "location_files": {
+      "l1/src/dex_registry/clearinghouses.rs": 1
+     }
+    },
+    {
+     "site": "0x5944bc3",
+     "fde": "0x59448b0",
+     "size": 892,
+     "location_files": {
+      "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs": 1
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2367170",
+   "end": "0x23679d8",
+   "size": 2152,
+   "location_refs": 2,
+   "location_files": {
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+   },
+   "crates": {
+    "sysroot": 2
+   },
+   "direct_callers": [
+    {
+     "site": "0x23d37e3",
+     "fde": "0x23d3510",
+     "size": 749,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2362850",
+   "end": "0x2363058",
+   "size": 2056,
+   "location_refs": 2,
+   "location_files": {
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs": 2
+   },
+   "crates": {
+    "sysroot": 2
+   },
+   "direct_callers": [
+    {
+     "site": "0x23d3ad3",
+     "fde": "0x23d3800",
+     "size": 749,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x23d3510",
+   "end": "0x23d37fd",
+   "size": 749,
+   "location_refs": 0,
+   "location_files": {},
+   "crates": {},
+   "direct_callers": [
+    {
+     "site": "0x22b53bb",
+     "fde": "0x22b5310",
+     "size": 538,
+     "location_files": {}
+    },
+    {
+     "site": "0x22b5452",
+     "fde": "0x22b5310",
+     "size": 538,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x23d3800",
+   "end": "0x23d3aed",
+   "size": 749,
+   "location_refs": 0,
+   "location_files": {},
+   "crates": {},
+   "direct_callers": [
+    {
+     "site": "0x229ade0",
+     "fde": "0x229ac90",
+     "size": 842,
+     "location_files": {}
+    },
+    {
+     "site": "0x229ae9c",
+     "fde": "0x229ac90",
+     "size": 842,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x514d080",
+   "end": "0x514d953",
+   "size": 2259,
+   "location_refs": 9,
+   "location_files": {
+    "l1/src/perp_meta.rs": 3,
+    "l1/src/qtys/impl_ntl.rs": 2,
+    "l1/src/dex_registry/clearinghouses.rs": 1,
+    "info_server/src/f_types/position.rs": 1,
+    "l1/src/clearinghouse/oracle/oracle.rs": 1,
+    "l1/src/qtys/mod.rs": 1
+   },
+   "crates": {
+    "l1": 8,
+    "info_server": 1
+   },
+   "direct_callers": [
+    {
+     "site": "0x544013f",
+     "fde": "0x54400d0",
+     "size": 372,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2c7fd80",
+   "end": "0x2c80666",
+   "size": 2278,
+   "location_refs": 9,
+   "location_files": {
+    "l1/src/perp_meta.rs": 3,
+    "l1/src/qtys/impl_ntl.rs": 2,
+    "l1/src/dex_registry/clearinghouses.rs": 1,
+    "info_server/src/f_types/position.rs": 1,
+    "l1/src/clearinghouse/oracle/oracle.rs": 1,
+    "l1/src/qtys/mod.rs": 1
+   },
+   "crates": {
+    "l1": 8,
+    "info_server": 1
+   },
+   "direct_callers": [
+    {
+     "site": "0x2371089",
+     "fde": "0x2370ff0",
+     "size": 1262,
+     "location_files": {}
+    },
+    {
+     "site": "0x23712df",
+     "fde": "0x2370ff0",
+     "size": 1262,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "control",
+   "start": "0x2e3ed10",
+   "end": "0x2e414d3",
+   "size": 10179,
+   "location_refs": 15,
+   "location_files": {
+    "info_server/src/handle_request.rs": 6,
+    "info_server/src/user_ip.rs": 2,
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/axum/src/handler/mod.rs": 2,
+    "info_server/src/router.rs": 2,
+    "info_server/src/handler.rs": 2,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 1
+   },
+   "crates": {
+    "info_server": 12,
+    "z_vendor:axum": 2,
+    "sysroot": 1
+   },
+   "direct_callers": []
+  },
+  {
+   "role": "control",
+   "start": "0x29738e0",
+   "end": "0x2977559",
+   "size": 15481,
+   "location_refs": 4,
+   "location_files": {
+    "info_server/src/abci_state_info_handler.rs": 4
+   },
+   "crates": {
+    "info_server": 4
+   },
+   "direct_callers": []
+  }
+ ]
+}

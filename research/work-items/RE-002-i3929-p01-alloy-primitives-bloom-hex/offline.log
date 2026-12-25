@@ -1,0 +1,40 @@
+RE-002 i3929 p01 alloy bloom/hex/BlockId packet: offline log (2026-12-23T16:13Z, rustc 1.95.0)
+$ sh research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/build.sh WORK/b
+    Finished `release` profile [optimized] target(s) in 2m 25s
+exit 0
+$ mkdir WORK/out
+exit 0
+$ env PYTHONPATH=research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex python3 -B research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/extract.py WORK/b/target/release/deps/evm_rpc_api-*.rcgu.o WORK/out 0x144f630 0x144fb50 0x1450870 0x1450260 0x143e330 0x1453330 0x143de20 
+objects 795 nodes 582 code 218 bytes 75693
+exit 0
+$ cmp WORK/out/objects.bin research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/objects.bin
+exit 0
+$ cmp WORK/out/objects.json research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/objects.json
+exit 0
+$ python3 -B research/work-items/RE-002-i3929-p01-alloy-primitives-bloom-hex/verify.py
+functions 7 of 7 bytes 2801
+relocations 52 {'equal': 42, 'open': 10} | functions without any 0
+functions with every reference equal 2 bytes 448
+functions with more than one equal instance 2
+control: one code byte changed in 0x144f630 -> functions lost 1
+control: one code byte changed in 0x144fb50 -> functions lost 1
+control: one code byte changed in 0x1450870 -> functions lost 1
+control: one code byte changed in 0x1450260 -> functions lost 1
+control: one code byte changed in 0x143e330 -> functions lost 1
+control: one code byte changed in 0x1453330 -> functions lost 1
+control: one code byte changed in 0x143de20 -> functions lost 1
+control: two data references swapped -> functions lost 1
+ok
+exit 0
+$ nm -S --defined-only WORK/b/target/release/deps/*alloy_eips*.rcgu.o | grep BlockId.*Debug
+0000000000000000 00000000000001e7 T _RNvXsA_NtCscDZ4aZfjDGj_10alloy_eips7eip1898NtB5_7BlockIdNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+$ overlaps.py
+200066 windows 0 overlaps
+exit 0
+--- recorded in the first version of this log (six functions, before blockid_dyn_debug was added):
+--- negative control: the RE-011 harness without the added callers in src/lib.rs
+$ sh research/work-items/RE-011-i3922-evm-rpc-log-bloom-filters/build.sh WORK/n
+    Finished `release` profile [optimized] target(s) in 50.52s
+exit 0
+$ symbols named accrue_raw_log, FixedBytes<20> fmt_hex, Address Debug::fmt, Bytes Debug/LowerHex::fmt or FixedBytes<32> Debug::fmt or Panic Display::fmt in its post-LTO objects
+0

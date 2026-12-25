@@ -1,0 +1,103 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the i11389-p12-reforacle-change-json harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "trading_state_encoders_one-committed": {
+   "manifest": "../RE-002-i11389-p12-reforacle-change-json/harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "cargo": [
+    "--bin",
+    "trading_state_encoders_one"
+   ],
+   "own_units": 0
+  },
+  "trading_state_encoders_one-u2": {
+   "manifest": "../RE-002-i11389-p12-reforacle-change-json/harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "cargo": [
+    "--bin",
+    "trading_state_encoders_one",
+    "--config",
+    "profile.release.package.trading_state_encoders.codegen-units=2",
+    "--config",
+    "profile.release.package.trading_state_encoders_bin.codegen-units=2"
+   ],
+   "own_units": 2
+  }
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e7670",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e7940",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e8750",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e9c70",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3dec9write_f64QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e85a0",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_somebECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x226aa10",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionbEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x282e6d0",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x231dc90",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x2752bf0",
+   "build": "trading_state_encoders_one-committed",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one8trackerssf_1__NtB5_27ReferenceOracleConfigChangeNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2w_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<trading_state_encoders_one::trackers::ReferenceOracleConfigChange as serde_core::ser::Serialize>::serial [probe names]",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x231e050"
+   }
+  },
+  {
+   "address": "0x2753230",
+   "build": "trading_state_encoders_one-committed",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one8trackerssf_1__NtB5_27ReferenceOracleConfigChangeNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<trading_state_encoders_one::trackers::ReferenceOracleConfigChange as serde_core::ser::Serialize>::serial [probe names]",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x231e050",
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e7540",
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e7c10",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one5votessu_1__NtB5_19ReferenceOracleModeNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$": "0x2751510",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e9f10",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e8bf0",
+    "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_somebECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x226a990",
+    "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1u_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionbEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x282f800"
+   }
+  },
+  {
+   "address": "0x41d03d0",
+   "build": "trading_state_encoders_one-u2",
+   "symbol": "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1r_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRdECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rmp_serde::encode::Tuple<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::Defa",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50540",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d51450"
+   }
+  },
+  {
+   "address": "0x4208860",
+   "build": "trading_state_encoders_one-committed",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one8trackerssf_1__NtB5_27ReferenceOracleConfigChangeNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<trading_state_encoders_one::trackers::ReferenceOracleConfigChange as serde_core::ser::Serialize>::serial [probe names]",
+   "bindings": {
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d4f9a0",
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50540",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one5votessu_1__NtB5_19ReferenceOracleModeNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$": "0x4207240",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d51450",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41c6610",
+    "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_somebECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x4199bd0",
+    "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1u_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionbEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x4308c80"
+   }
+  }
+ ]
+}

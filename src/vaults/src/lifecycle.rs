@@ -171,21 +171,42 @@ pub fn max_withdrawable_for_user(
     share_fraction: f64,
     is_leader: bool,
 ) -> u64 {
+    max_withdrawable_reporting(total_equity, share_fraction, is_leader, |_| {})
+}
+
+/// Distinct calls to the same arithmetic diagnostic at 0x44ac5cd and 0x44ac5f4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LeaderOverflow {
+    FollowerEquity,
+    Reserve,
+}
+
+pub(crate) fn max_withdrawable_reporting(
+    total_equity: i64,
+    share_fraction: f64,
+    is_leader: bool,
+    mut report: impl FnMut(LeaderOverflow),
+) -> u64 {
     let user_equity = finite_clamp_i64(share_fraction * (total_equity as f64));
-    if user_equity <= 0 {
-        return 0;
-    }
     if !is_leader {
-        return user_equity as u64;
+        return user_equity.max(0) as u64;
     }
-    let (follower_equity, _) = sat_sub_i64(total_equity, user_equity);
+    // Even a negative leader share reaches both subtractions before
+    // 0x44ac549 floors the result. Each saturation reports independently.
+    let (follower_equity, overflow) = sat_sub_i64(total_equity, user_equity);
+    if overflow {
+        report(LeaderOverflow::FollowerEquity);
+    }
     let ratio_keep = if follower_equity > 0 {
         sat_trunc_i64((follower_equity as f64) * LEADER_MIN_KEEP_RATIO_OF_FOLLOWERS)
     } else {
         0
     };
     let min_keep = ratio_keep.max(LEADER_MIN_REMAINING_USD);
-    let (withdrawable, _) = sat_sub_i64(user_equity, min_keep);
+    let (withdrawable, overflow) = sat_sub_i64(user_equity, min_keep);
+    if overflow {
+        report(LeaderOverflow::Reserve);
+    }
     withdrawable.max(0) as u64
 }
 
@@ -204,5 +225,37 @@ mod tests {
         assert_eq!(cap(-200_000_001, -1.0, true), 100_000_001);
         assert_eq!(cap(-2, -0.5, false), 1);
         assert_eq!(cap(-2, 0.5, false), 0);
+    }
+}
+
+/// Opaque input to the helper selected after the initial move returns.
+/// References denote initialized offline images, never native owned pointers.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CreateCleanup<'a> {
+    /// 0x44ae654 calls 0x44e0b60 on the candidate vault.
+    Candidate(&'a [u8; 184]),
+    /// 0x44ae7bf calls 0x44e1250 on a staged copy of the move result.
+    Move(&'a [u8; 176]),
+}
+
+/// Finish the normal initial-deposit return at 0x44ae5b3. The callback
+/// represents the selected helper and may interrupt the path by unwinding.
+/// Supply the candidate *after* the move and the complete caller scratch
+/// image, including bytes left inactive by the move's result stores.
+pub fn finish_initial_move(
+    candidate: &[u8; 184],
+    result: &[u8; 176],
+    output: &mut [u8; 192],
+    cleanup: impl FnOnce(CreateCleanup<'_>),
+) {
+    if result[..8] == node115_vault_identity_guards::FAILURE_HEAD.to_le_bytes() {
+        output[16..128].copy_from_slice(&result[16..128]);
+        output[..8].copy_from_slice(&1u64.to_le_bytes());
+        cleanup(CreateCleanup::Candidate(candidate));
+    } else {
+        let staged = *result;
+        cleanup(CreateCleanup::Move(&staged));
+        output[8..].copy_from_slice(candidate);
+        output[..8].fill(0);
     }
 }

@@ -1,0 +1,337 @@
+{
+  "chains": {
+    "assets": 56,
+    "churn": 72,
+    "sides": 38,
+    "users": 56
+  },
+  "frees": {
+    "free:160": 3,
+    "free:2304": 2,
+    "free:288": 1,
+    "free:304": 2,
+    "free:52": 33,
+    "free:576": 1,
+    "free:592": 1,
+    "free:72": 28,
+    "free:88": 4
+  },
+  "functions": {
+    "0x3ddd030": {
+      "end": "0x3ddd0d2",
+      "sha256": "56d8e7710c71217c4824450af0bebc813aadddae1a080902ad6e7ec9247f1795"
+    },
+    "0x3ec9730": {
+      "end": "0x3ec996e",
+      "sha256": "823336d082bd4b95b5d0f47cbb87a529e28df62bdf6e7cf4adf0d16a4306d96b"
+    },
+    "0x3ec9970": {
+      "end": "0x3ec9b40",
+      "sha256": "e8fdf59f6ab5b331fa12fa162f64303809750e272ec7f0ec37a13e4c9428e832"
+    },
+    "0x4483bb0": {
+      "end": "0x448446f",
+      "sha256": "5693bd16b549026d484bd5cec399db79dde75fde56ccb1a5f076bd16f9195d7e"
+    },
+    "0x4487db0": {
+      "end": "0x4487f9a",
+      "sha256": "e868d36c074312b8d965d5d615b4341bf24dd811e0342542f011daebd2dc2988"
+    },
+    "0x4718140": {
+      "end": "0x471822b",
+      "sha256": "83e3a936bad02dd6982af4ca3cba367c3e0d41d8b2a5c0434b6d916a51484fd3"
+    },
+    "0x4718230": {
+      "end": "0x471831b",
+      "sha256": "3d942d634b93a779780308ad010fd16b6a4bc6dcdee29738d13309c3e3b72cf6"
+    }
+  },
+  "last_row_erases": {
+    "deleted": 1,
+    "empty": 31
+  },
+  "mutations": [
+    {
+      "at": "0x4718189",
+      "chain": "assets",
+      "change": "mov r11w,0x1f -> 0x0f: the count used when no EMPTY byte lies before the slot",
+      "original": 31,
+      "outcome": "stopped: asset index: counters 32 22 32 4 22 -> 32 21 32 5 21 slot 17 tag 0x80 row 11 ff7b0c4c48287",
+      "replacement": 15
+    },
+    {
+      "at": "0x47181aa",
+      "chain": "assets",
+      "change": "cmp r10w,0xf -> 0x1f: the EMPTY-or-DELETED threshold",
+      "original": 15,
+      "outcome": "stopped: asset index: counters 32 27 32 1 27 -> 32 26 32 2 26 slot 7 tag 0x80 row 14 ff7b0c4c482877",
+      "replacement": 31
+    },
+    {
+      "at": "0x47181a5",
+      "chain": "assets",
+      "change": "mov dil,0x80 -> 0x81: the DELETED control byte",
+      "original": 128,
+      "outcome": "stopped: asset index: one control byte and its mirror",
+      "replacement": 129
+    },
+    {
+      "at": "0x47181c0",
+      "chain": "assets",
+      "change": "mov dil,0xff -> 0x80: the EMPTY control byte",
+      "original": 255,
+      "outcome": "stopped: asset index: one control byte and its mirror",
+      "replacement": 128
+    },
+    {
+      "at": "0x47181b9",
+      "chain": "assets",
+      "change": "inc rdi -> dec rdi: spare slots after an EMPTY erase",
+      "original": 199,
+      "outcome": "stopped: asset index: counters 32 28 32 0 28 -> 32 27 32 18446744073709551615 27 slot 23 tag 0xff r",
+      "replacement": 207
+    },
+    {
+      "at": "0x47181db",
+      "chain": "assets",
+      "change": "dec rdx -> inc rdx: the item count",
+      "original": 202,
+      "outcome": "stopped: asset index: counters 32 28 32 0 28 -> 32 27 32 1 29 slot 23 tag 0xff row 5 ff7b0c4c482877",
+      "replacement": 194
+    },
+    {
+      "at": "0x3ec99c5",
+      "chain": "assets",
+      "change": "dec rsi -> inc rsi: the last row's number",
+      "original": 206,
+      "outcome": "stopped: unmodelled indirect call at 0x3ec9b2d",
+      "replacement": 198
+    },
+    {
+      "at": "0x3ec9a12",
+      "chain": "assets",
+      "change": "jae -> jb: whether a moved row needs its slot renumbered",
+      "original": 131,
+      "outcome": "stopped: lookup 27",
+      "replacement": 130
+    },
+    {
+      "at": "0x3ec9a22",
+      "chain": "assets",
+      "change": "mov r8,[r8+r9*8+0x38] -> +0x30: the moved row's stored hash",
+      "original": 56,
+      "outcome": "stopped: unmodelled indirect call at 0x3ec9b2d",
+      "replacement": 48
+    },
+    {
+      "at": "0x3ec9a30",
+      "chain": "assets",
+      "change": "shr r10,57 -> shr r10,56: the moved row's slot tag",
+      "original": 57,
+      "outcome": "stopped: unmodelled indirect call at 0x3ec9b2d",
+      "replacement": 56
+    },
+    {
+      "at": "0x3ec9ad1",
+      "chain": "assets",
+      "change": "mov [rax+r11*8-8],rdx -> -16: which slot is renumbered",
+      "original": 248,
+      "outcome": "stopped: lookup 2",
+      "replacement": 240
+    },
+    {
+      "at": "0x4484277",
+      "chain": "sides",
+      "change": "jne -> je at the second half of the all-zero test",
+      "original": 117,
+      "outcome": "stopped: row order",
+      "replacement": 116
+    },
+    {
+      "at": "0x44842a4",
+      "chain": "assets",
+      "change": "cmp qword [rax+0x30],0 -> +0x28: the count that lets a user leave",
+      "original": 48,
+      "outcome": "stopped: user index: the last row fills the gap, the rest stay",
+      "replacement": 40
+    },
+    {
+      "at": "0x4718279",
+      "chain": "users",
+      "change": "mov r11w,0x1f -> 0x0f in the user erase",
+      "original": 31,
+      "outcome": "stopped: user index: counters 32 27 32 1 27 -> 32 26 32 2 26 slot 3 tag 0x80 row 0 504a467f6536ff6e",
+      "replacement": 15
+    },
+    {
+      "at": "0x471829a",
+      "chain": "users",
+      "change": "cmp r10w,0xf -> 0x1f in the user erase",
+      "original": 15,
+      "outcome": "stopped: user index: counters 32 27 32 1 27 -> 32 26 32 2 26 slot 3 tag 0x80 row 0 504a467f6536ff6e",
+      "replacement": 31
+    },
+    {
+      "at": "0x47182a9",
+      "chain": "users",
+      "change": "inc rdi -> dec rdi in the user erase",
+      "original": 199,
+      "outcome": "stopped: user index: counters 32 28 32 0 28 -> 32 27 32 18446744073709551615 27 slot 13 tag 0xff ro",
+      "replacement": 207
+    },
+    {
+      "at": "0x47182cb",
+      "chain": "users",
+      "change": "dec rdx -> inc rdx in the user erase",
+      "original": 202,
+      "outcome": "stopped: user index: counters 32 28 32 0 28 -> 32 27 32 1 29 slot 13 tag 0xff row 1 504a467f6536ff6",
+      "replacement": 194
+    },
+    {
+      "at": "0x3ec97a9",
+      "chain": "users",
+      "change": "imul r10,rsi,0x70 -> 0x68: user row size at the last row",
+      "original": 112,
+      "outcome": "stopped: unmodelled indirect call at 0x3ec994d",
+      "replacement": 104
+    },
+    {
+      "at": "0x3ec981c",
+      "chain": "users",
+      "change": "mov r8,[rcx+r8+0x50] -> +0x48: the moved user's stored hash",
+      "original": 80,
+      "outcome": "stopped: unmodelled indirect call at 0x3ec994d",
+      "replacement": 72
+    },
+    {
+      "at": "0x3ec98d7",
+      "chain": "users",
+      "change": "mov [rcx+r14*8-8],rdx -> -16: which user slot is renumbered",
+      "original": 248,
+      "outcome": "stopped: user index: one slot renumbered",
+      "replacement": 240
+    }
+  ],
+  "reached": [
+    "0x3ddd030",
+    "0x3ec9730",
+    "0x3ec9970",
+    "0x4483bb0",
+    "0x4487db0",
+    "0x4718140",
+    "0x4718230"
+  ],
+  "releases": {
+    "-": 13,
+    "deleted": 22,
+    "deleted*": 4,
+    "empty": 43,
+    "user-deleted": 16,
+    "user-deleted*": 5,
+    "user-empty": 11
+  },
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sites": {
+    "0x3ec9a0e": {
+      "bytes": "4839f20f83bb000000",
+      "meaning": "cmp rdx,rsi; jae 0x3ec9ad2: the last row needs no renumbering"
+    },
+    "0x3ec9acd": {
+      "bytes": "4a8954d8f8",
+      "meaning": "mov [rax+r11*8-8],rdx"
+    },
+    "0x4484266": {
+      "bytes": "488b4500490b07",
+      "meaning": "mov rax,[rbp]; or rax,[r15]: both side values"
+    },
+    "0x448426d": {
+      "bytes": "7524",
+      "meaning": "jne 0x4484293"
+    },
+    "0x448426f": {
+      "bytes": "488b4720480b4718",
+      "meaning": "mov rax,[rdi+0x20]; or rax,[rdi+0x18]: both side quantities"
+    },
+    "0x4484277": {
+      "bytes": "751a",
+      "meaning": "jne 0x4484293"
+    },
+    "0x4484289": {
+      "bytes": "e8b23e2900",
+      "meaning": "call 0x4718140"
+    },
+    "0x4484293": {
+      "bytes": "4885db",
+      "meaning": "test rbx,rbx: the user's aggregate"
+    },
+    "0x44842a1": {
+      "bytes": "4883783000",
+      "meaning": "cmp qword [rax+0x30],0: the user's remaining rows"
+    },
+    "0x44842bc": {
+      "bytes": "e86f3f2900",
+      "meaning": "call 0x4718230"
+    },
+    "0x4718186": {
+      "bytes": "6641bb1f00",
+      "meaning": "mov r11w,0x1f"
+    },
+    "0x471818b": {
+      "bytes": "66440fbddf",
+      "meaning": "bsr r11w,di"
+    },
+    "0x4718190": {
+      "bytes": "4183f30f",
+      "meaning": "xor r11d,0xf"
+    },
+    "0x4718194": {
+      "bytes": "4181ca00000100",
+      "meaning": "or r10d,0x10000"
+    },
+    "0x471819b": {
+      "bytes": "f3450fbcd2",
+      "meaning": "tzcnt r10d,r10d"
+    },
+    "0x47181a3": {
+      "bytes": "40b780",
+      "meaning": "mov dil,0x80"
+    },
+    "0x47181a6": {
+      "bytes": "664183fa0f",
+      "meaning": "cmp r10w,0xf"
+    },
+    "0x47181be": {
+      "bytes": "40b7ff",
+      "meaning": "mov dil,0xff"
+    },
+    "0x47181f6": {
+      "bytes": "e875177bff",
+      "meaning": "call 0x3ec9970"
+    },
+    "0x4718276": {
+      "bytes": "6641bb1f00",
+      "meaning": "mov r11w,0x1f"
+    },
+    "0x471827b": {
+      "bytes": "66440fbddf",
+      "meaning": "bsr r11w,di"
+    },
+    "0x47182e6": {
+      "bytes": "e845147bff",
+      "meaning": "call 0x3ec9730"
+    }
+  },
+  "slots": {
+    "0x64df480": "0x6355830",
+    "0x64df4a0": "0x635de30",
+    "0x64df588": "0x635a7a0",
+    "0x64e6250": "0x3ee4340"
+  },
+  "steps": 327712,
+  "vectors": 222,
+  "vectors_sha256": "408949f66665d1e311739131d63a47f716719735e28d084c205a1e85c51d1b11",
+  "zero_source_bsr": {
+    "asset": 4,
+    "user": 5
+  }
+}

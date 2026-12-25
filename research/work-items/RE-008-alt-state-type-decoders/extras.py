@@ -40,7 +40,8 @@ LIBRARY_MIN = 128
 
 
 def occupied():
-    iv = sorted((w['start'], w['end']) for w in byte_progress.load_registry(ROOT)['windows'] if not w['id'].startswith(PREFIX))
+    iv = [(w['start'], w['end']) for w in byte_progress.load_registry(ROOT)['windows'] if not w['id'].startswith(PREFIX)]
+    iv = sorted(iv + [(w['start'], w['end']) for w in json.loads((HERE / 'census.json').read_text())['windows']])  # the first unit
     starts = [a for a, _ in iv]
     return lambda a, e: any(y > a for _, y in iv[max(0, bisect.bisect_left(starts, e) - 3):bisect.bisect_left(starts, e)])
 
@@ -56,11 +57,12 @@ def attribution(symbol, text, size):
     if size < LIBRARY_MIN:
         return None
     head = re.sub(r'^[<&]*(mut )?', '', symbol)
-    for prefix, dep in (('core::ptr::drop_in_place', 'rust-core'), ('core::', 'rust-core'), ('alloc::', 'rust-alloc'), ('std::', 'rust-std')):
-        if head.startswith(prefix) and not re.match(r'(alloc::vec::Vec|alloc::collections::vec_deque::VecDeque|core::option::Option)<_> as serde_core', head):
+    # serde's impls for standard types (`<Option<T> as Deserialize>`, `<PhantomData<T> as DeserializeSeed>`, tuples)
+    serde_impl = re.match(r'(\(_(, _)*\)|(core|alloc|std)::[\w:]+(<.*?>)?) as serde_core::de::', head)
+    for prefix, dep in (('core::', 'rust-core'), ('alloc::', 'rust-alloc'), ('std::', 'rust-std')):
+        if head.startswith(prefix) and not serde_impl:
             return 'foundation', dep
-    if re.match(r'(serde_json|rmp_serde|serde_core|serde|rmp)::', head) \
-            or re.match(r'(\(_(, _)*\)|alloc::vec::Vec<_>|alloc::collections::vec_deque::VecDeque<_>|core::option::Option<\w[^ ]*>) as serde_core::de::Deserialize>', head):
+    if re.match(r'(serde_json|rmp_serde|serde_core|serde|rmp)::', head) or serde_impl:
         # library code that reads one record of a harness: the owner of the record if the target names it
         inner = re.search(r'<+(?:alt_\w+|node_artifacts)::(?:\w+::)*(\w+)(?:<[^>]*>)? as serde_core::de::Deserialize>::deserialize::__Visitor', symbol)
         if inner and inner[1] in OWNER and any(inner[1].encode() in x for x in text):

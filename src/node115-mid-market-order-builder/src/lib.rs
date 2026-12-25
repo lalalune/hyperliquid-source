@@ -103,6 +103,12 @@ pub enum BuildError {
 
 /// Reconstruct one builder, including its observable record bytes and early exits.
 pub fn build(input: Inputs) -> Result<Outcome, BuildError> {
+    build_for_user(input, core::array::from_fn(|i| i as u8 + 1))
+}
+
+/// Copy the caller's 20 bytes into the insert record. The original build()
+/// entry point retains the RE-014 fixture identity.
+pub fn build_for_user(input: Inputs, user: [u8; 20]) -> Result<Outcome, BuildError> {
     let copy = *COPIES.get(input.copy).ok_or(BuildError::InvalidCopy)?;
     let dex = input.asset / 10_000;
     let local = input.asset % 10_000;
@@ -166,9 +172,7 @@ pub fn build(input: Inputs) -> Result<Outcome, BuildError> {
     record[0xa0..0xa2].copy_from_slice(&1u16.to_le_bytes());
     record[0xb2] = input.side as u8;
     put_u64(&mut record, 0xb8, 0);
-    for (i, byte) in (1u8..=20).enumerate() {
-        record[0xc8 + i] = byte;
-    }
+    record[0xc8..0xdc].copy_from_slice(&user);
     record[0xdc] = copy.source;
     Ok(Outcome::Insert {
         asset: input.asset,

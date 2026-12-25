@@ -1,0 +1,51 @@
+{
+ "v0": {
+  "what": "committed shape (no change)",
+  "edits": []
+ },
+ "v1": {
+  "what": "char pattern split(':') instead of the str pattern \":\"",
+  "edits": [
+   {
+    "file": "l1/src/exchange/impl_ledger.rs",
+    "old": "name.split(\":\")",
+    "new": "name.split(':')"
+   }
+  ]
+ },
+ "v2": {
+  "what": "H128 passed by reference to token_id_to_token",
+  "edits": [
+   {
+    "file": "errm/src/lib.rs",
+    "old": "id: H128) -> Result<usize, Error>",
+    "new": "id: &H128) -> Result<usize, Error>"
+   },
+   {
+    "file": "l1/src/exchange/impl_ledger.rs",
+    "old": "token_id_to_token(id)",
+    "new": "token_id_to_token(&id)"
+   }
+  ]
+ },
+ "v3": {
+  "what": "split result matched in place (Vec temporary) instead of the qualified() helper",
+  "edits": [
+   {
+    "file": "l1/src/exchange/impl_ledger.rs",
+    "old": "let q = qualified(name);",
+    "new": "let q = match name.split(\":\").collect::<Vec<&str>>()[..] { [sym, id] => Some((sym, id)), _ => None };"
+   }
+  ]
+ },
+ "v4": {
+  "what": "outcome key check not folded into a Result<u64, Error>",
+  "edits": [
+   {
+    "file": "l1/src/exchange/impl_ledger.rs",
+    "old": "let k = outcome_key(&m.outcome_and_token_classes, n / 10).ok()?;",
+    "new": "crate::ext::check_outcome(&m.outcome_and_token_classes, n / 10).ok()?; let k = n / 10;"
+   }
+  ]
+ }
+}

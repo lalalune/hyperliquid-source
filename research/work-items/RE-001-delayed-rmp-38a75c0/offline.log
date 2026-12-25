@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+e772ee710ee95d4deb43c5e8cd23f08a5c8fbd7770f52d821efeb3f5e317bf21  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/Cargo.lock
+df908fdcd1617d87e5358aa6904fb28425b4d9e569a9f18c5edceb5e73fc2338  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/Cargo.toml
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-delayed-rmp-38a75c0/../RE-001-node115-l1map-sampler/jem.rs
+9f54f24c7bee250c8dddc788ed8a7ce41978ddffa34f502c8db75e5389471f2b  research/work-items/RE-001-delayed-rmp-38a75c0/../RE-001-node115-residual-delayed-visitor/layout.rs
+ac7e4c8ada4fcd21bba4ea5361172a32409132520bba9008fbc093300ba68017  research/work-items/RE-001-delayed-rmp-38a75c0/../RE-001-delayed-json-38aeb70/row.rs
+python3 -B research/work-items/RE-001-delayed-rmp-38a75c0/census.py work/delayed-rmp-{a,b}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+0x320c817 e8a4ad6900 calls 0x38a75c0
+Rows-only control 3f1abf42887299c36a34eb5ba0aeaa4cd301a432b393c261b6ad28be679f11a8 non-field differences [433, 434, 436, 437, 438, 439, 545]
+visitor 0x38a75c0 raw 609 /669 outside 605 fields 16
+helper lengths (object, target) [('0x31ed0f0', [10030, 9824]), ('0x3d8e910', [730, 4365]), ('0x38f74f0', [730, 4108]), ('0x38fd410', [194, 194])]
+CFI equal, FDE lengths 84 84 LSDA ff9b41013d00b1010000b10112840500c301780000bb02099a0400d00305b20400d503500000a50405ac0401c5040ffe0401d4043300008705089705018f050e00007f0000000000
+Rows-only control 3f1abf42887299c36a34eb5ba0aeaa4cd301a432b393c261b6ad28be679f11a8 non-field differences [433, 434, 436, 437, 438, 439, 545]
+visitor 0x38a75c0 raw 609 /669 outside 605 fields 16
+helper lengths (object, target) [('0x31ed0f0', [10030, 9824]), ('0x3d8e910', [730, 4365]), ('0x38f74f0', [730, 4108]), ('0x38fd410', [194, 194])]
+CFI equal, FDE lengths 84 84 LSDA ff9b41013d00b1010000b10112840500c301780000bb02099a0400d00305b20400d503500000a50405ac0401c5040ffe0401d4043300008705089705018f050e00007f0000000000
+two builds agree, shifts, length changes, 669 bit flips and both twins rejected
+bodies.bin 1973acb13a4c167186134c8fceba7f1a6ce494a96e79a62d2b85fff5057dba95
+census.json 6c5a4f6c0a458b2b34dea5fac90a655303e159e38ec8e426d0e4b3589aa4814d

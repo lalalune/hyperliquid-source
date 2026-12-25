@@ -3,3 +3,18 @@ $ census.py --verify --rebuild
    Compiling hl_i3908_b5_bin v0.0.0 (research/work-items/RE-004-i3908-b5-prices-at-precision/harness/bin)
     Finished `release` profile [optimized] target(s) in 3.55s
 Verified 5 complete FDEs, 5 first-party (2017 B, raw_equal=1851 B / 91.77%)
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b5-prices-at-precision/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b5-prices-at-precision $T/x86_64-unknown-linux-gnu/release/deps
+0x2891af0 436 node115-fp-i3908-b5-assets-2891af0 ok _ZN14hl_i3908_b5_l15parse15spot_px_2891af017h8f680e425df1b4cdE 9
+0x3be28a0 423 node115-fp-i3908-b5-assets-3be28a0 ok _ZN14hl_i3908_b5_l15parse15perp_px_3be28a017h0d2cb1343ca4248bE 7
+0x5a22ef0 299 node115-fp-i3908-b5-assets-5a22ef0 ok _ZN14hl_i3908_b5_l14text20trigger_text_5a22ef017hf3cd84122af6b08bE 15
+windows 3 checked 3 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b5-prices-at-precision/census.py --verify --rebuild
+   Compiling hl_i3908_b5_bin v0.0.0 (research/work-items/RE-004-i3908-b5-prices-at-precision/harness/bin)
+    Finished `release` profile [optimized] target(s) in 2.97s
+Verified 5 complete FDEs, 5 first-party (2017 B, raw_equal=1851 B / 91.77%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b5-prices-at-precision
+RE-004-i3908-b5-prices-at-precision first-party locations 8 without harness code 0

@@ -40,10 +40,52 @@ three four-byte fields: GOTPCREL at offsets 68 and 119 and PLT32 at 127,
 all with addend -4. It reproduces the entire stored comparison, including
 difference offsets. The complete canonical peer row is pinned to SHA-256
 `d8e2f72d74981dc7b94355319fe86be2419feac9725a740a46460f758c342439`
-(JSON sorted keys, compact separators). The scanner admits this observation
+(JSON sorted keys, compact separators).
+15a8312ce7 later rebuilt the peer with serde_json 1.0.152. The row pin is now
+`fbab1299826bc38ac457c2758aa6f01abefc6e943df6cd0b49cd70a6ab6af702` and the
+source body `42b557b5f68364cc478c8a0f639c7f782315b1f13ae3aad1cc10fb8fe451f0c0`;
+only the symbol hash and source-side addresses changed, while the extent,
+target digest, relocations and stored comparison are the same. The scanner admits this observation
 only at its exact packet path, with the existing owner ID, extent and target
 hash, authenticated full node bytes, and source/target body digests.
 All other peer and registry overlap checks remain intact.
+
+## Peer rebuild of 2026-12-19
+
+15a8312ce7 rebuilt the peer with serde_json 1.0.152, so its row no longer had the
+pin above and `write_sampling_recomparison` refused the unchanged experiment.
+Only link-dependent values of the row moved: `source_va`, the symbol hash, the
+source addresses of the three bindings and `source_body_sha256`, now
+`42b557b5f68364cc478c8a0f639c7f782315b1f13ae3aad1cc10fb8fe451f0c0`.
+Old and new bodies differ at offsets 68, 69, 119, 120, 127 and 128, all inside
+the three recorded fields. Extent, source offset, relocations, call sites,
+target digest and target bindings are equal, and both bodies give the same
+comparison with #115 (119/131 raw, 119/119 outside the fields). The canonical
+row is now pinned to
+`fbab1299826bc38ac457c2758aa6f01abefc6e943df6cd0b49cd70a6ab6af702`.
+This replay recomputes both rows from the #115 bytes:
+
+```sh
+python3 -B - <<'PY'
+import sys,json,subprocess
+sys.path.insert(0,'tools')
+import byte_progress as bp
+from elf_index import sections
+peer='research/work-items/RE-012-i3911-b-write-sampling/'
+elf=open('artifacts/node/115/hl-node','rb').read()
+text=next(s for s in sections(elf) if s['name']=='.text')
+off=text['offset']+0x47837f0-text['address'];bodies=[]
+for rev in ('15a8312ce7^','15a8312ce7'):
+ def blob(name):return subprocess.check_output(['git','show',rev+':'+peer+name])
+ row=next(r for r in json.loads(blob('records.json'))['records'] if r['start']==0x47837f0)
+ body=bytes.fromhex(blob('rebuilt.hex').decode())[row['source_offset']:][:131]
+ assert bp.digest(body)==row['source_body_sha256']
+ result=bp.compare(body,elf[off:off+131],row['relocations'])
+ assert result==row['comparison'] and result['relocation_qualified'];bodies.append(body)
+ print(rev,result['raw_equal_bytes'],bp.digest(json.dumps(row,sort_keys=True,separators=(',',':')).encode()))
+print([i for i in range(131) if bodies[0][i]!=bodies[1][i]])
+PY
+```
 
 ## Controls and original acceptance
 

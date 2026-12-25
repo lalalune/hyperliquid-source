@@ -1,0 +1,24 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-tokio-tx-drop/packet.py
+4 functions, 2324 bytes, 2260 raw-equal, from 4 compiled bodies
+operands: 0 constants and jump tables equal, 16 recorded only
+callee sizes: 0 equal, 0 different
+negative controls rejected: 3/3
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-tokio-tx-drop/packet.py --rebuild BUILD
+4199 functions compiled, 4 of 4 targets matched, missing: []
+rebuilt bodies equal the stored ones
+4 functions, 2324 bytes, 2260 raw-equal, from 4 compiled bodies
+operands: 0 constants and jump tables equal, 16 recorded only
+callee sizes: 0 equal, 0 different
+negative controls rejected: 3/3
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-tokio-tx-drop/packet.py --rebuild BUILD --plain   (control: filler moved to its own module)
+4182 functions compiled, 0 of 4 targets matched, missing: ['0x2cdacc0', '0x2cdaf10', '0x2cdb160', '0x2cdb3b0']
+compiled sizes, chan::Tx::drop: []
+compiled sizes, list::Tx::close: []
+compiled sizes, drop_in_place Sender/UnboundedSender: [636]
+$ overlaps.py | grep -v data-windows   (byte-window overlaps; pre-existing data-window overlaps on main omitted)
+
+exit: done

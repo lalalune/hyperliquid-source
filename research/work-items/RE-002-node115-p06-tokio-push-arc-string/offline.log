@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-002-node115-p06-tokio-push-arc-string/record.py --out $TMPDIR/push
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x581aab0..0x581aca9 505 B, target sha256 5ee90c04bc76c53019bc962efeceac4e4f4786ff91eb1f8cd7c957870d02625b
+cleanup GOT slot 0x64e4cb8 R_X86_64_RELATIVE -> 0x5a8e7c0 (Arc<String>::drop_slow)
+compiled push bodies: 14 distinct byte strings: 1
+chosen _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h0f45003fbe8dffa1E 505 900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c
+{'bytes': 505, 'source_bytes': 505, 'relocation_bytes': 28, 'raw_equal_bytes': 472, 'non_relocation_bytes': 477, 'differing_non_relocation_bytes': 12, 'differing_offsets': [386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397], 'same_length': True, 'relocation_qualified': False}
+   {'op': 'insert', 'node': [], 'rebuild': ['+0x182 movups xmm0, xmmword ptr [rsi]']}
+   {'op': 'delete', 'node': ['0x581ac3b movups xmm0, xmmword ptr [rsi]'], 'rebuild': []}
+  reloc 141 R_X86_64_GOTPCREL -4 -> 0x64df480 0x6355830 _rjem_malloc
+  reloc 448 R_X86_64_GOTPCREL -4 -> 0x64df490 0x141e251 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+  reloc 457 R_X86_64_PC32 -4 -> 0x64b68e0  anon.5718101fd61cb0efe51f199ce655b49f.6.llvm.15396327508270825578
+  reloc 463 R_X86_64_GOTPCREL -4 -> 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  reloc 487 R_X86_64_GOTPCREL -4 -> 0x64e4cb8 0x5a8e7c0 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h1e1d10bde265e227E
+  reloc 495 R_X86_64_PLT32 -4 -> 0x63f0a50  _Unwind_Resume
+  reloc 501 R_X86_64_GOTPCREL -4 -> 0x64df4c0 0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+differing non-relocation bytes per compiled body: [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]
+bodies.bin 900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c
+records.json 453712ab797b1060f980c08403db5e876cf1e7dea11647a47fdcfa8bdec487fb
+exit 0

@@ -453,6 +453,23 @@ class DeletedFieldControls(unittest.TestCase):
         h.write(b'abc')
         self.assertEqual(h.finish(), t.siphash(1, 2, b'abc'))
 
+class ImageOffGuard(unittest.TestCase):
+    def _image(self):
+        img = object.__new__(t.Image)
+        img.data = bytes(0x100)
+        img.sec = {".text": (0x1000, 0, 0x100, 1)}
+        img.patches = {}
+        return img
+
+    def test_off_requires_exact_int_va_size(self):
+        img = self._image()
+        self.assertEqual(img.off(0x1000, 8), 0)
+        self.assertEqual(img.off(0x10F8, 8), 0xF8)
+        for va, size in ((float(0x1000), 8), (0x1000, 8.0), ("4096", 8),
+                         (True, 8), (0x1000, True), (0x1000, -1)):
+            with self.assertRaises(ValueError):
+                img.off(va, size)
+
 
 if __name__ == '__main__':
     unittest.main()

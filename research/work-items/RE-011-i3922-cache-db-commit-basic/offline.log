@@ -1,0 +1,14 @@
+objects 120 nodes 624 code 220 bytes 76473
+objects 120 nodes 669 code 247 bytes 86379
+objects 120 nodes 624 code 220 bytes 76473
+objects 120 nodes 669 code 247 bytes 86379
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x294e890 0x294ef80 1776 raw equal 1684 outside fields 1684 fields 23 {'differs': 3, 'equal': 13, 'open': 7} LSDA rows 6 data objects 3 thread-local [-1400] extra CFA nops 0
+  <revm_database::in_memory_db::CacheDB<&evmdb::Store> as revm_database_interface::Database>::basic
+  differs 0x43c8f80 _RNvXs_CskzahFCPUk8y_5evmdbNtB4_5StoreNtCs1zjq3TVSA8m_23revm_database_interface11DatabaseRef9basic_ref
+  differs 0x4efcfc0 _RINvMs6_NtCsgvbsrvnw3yD_9hashbrown3rawINtB6_8RawTableTNtNtNtCs2sn7rIjJhTb_16alloy_primitives4bits7address7AddressNtNtCs9ZqpoqbxiiB_13revm_database12in_memory_db9DbAccountEE14reserve_rehashNCINvNtB8_3map11make_hasherBQ_B1N_INtNtNtBW_3map5fixed13FbBuildHasherKj14_EE0ECsfn7M8ZVKJwh_11evm_rpc_api
+  differs 0x5be5c20 _RNvMs6_NtCs9ZqpoqbxiiB_13revm_database12in_memory_dbNtB5_9DbAccount16new_not_existing
+0x2950340 0x2951481 4417 raw equal 4252 outside fields 4245 fields 43 {'differs': 2, 'equal': 28, 'open': 13} LSDA rows 17 data objects 5 thread-local [] extra CFA nops 4
+  <revm_database::in_memory_db::CacheDB<&evmdb::Store> as revm_database_interface::DatabaseCommit>::commit
+  differs 0x4efcfc0 _RINvMs6_NtCsgvbsrvnw3yD_9hashbrown3rawINtB6_8RawTableTNtNtNtCs2sn7rIjJhTb_16alloy_primitives4bits7address7AddressNtNtCs9ZqpoqbxiiB_13revm_database12in_memory_db9DbAccountEE14reserve_rehashNCINvNtB8_3map11make_hasherBQ_B1N_INtNtNtBW_3map5fixed13FbBuildHasherKj14_EE0ECsayDKVCn0Zqg_11evm_rpc_api
+two builds of each variant equal; code, data, frame and omitted-field controls rejected

@@ -1,45 +1,44 @@
 $ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py
 functions 135313 Locations 8475 not decoded to the end []
 exchange lines in more than 3 functions [('exchange/exchange.rs', 607, 16), ('exchange/impl_abstraction.rs', 279, 16), ('exchange/impl_outcome.rs', 355, 16), ('exchange/impl_trading.rs', 401, 6), ('exchange/stake_requirement.rs', 5, 6)]
-TOTAL open uncompared bytes 67904
-TOTAL open uncompared functions 26
-TOTAL other uncompared bytes 127334
-TOTAL other uncompared functions 13
-TOTAL owned compared bytes 1274866
-TOTAL owned compared functions 865
-TOTAL owned uncompared bytes 887604
-TOTAL owned uncompared functions 74
-open-location-shared-line uncompared bytes 67904
-open-location-shared-line uncompared functions 26
-other-location-specific uncompared bytes 127334
-other-location-specific uncompared functions 13
-owned-location uncompared bytes 390091
-owned-location uncompared functions 35
-owned-reviewed-window compared bytes 1245083
-owned-reviewed-window compared functions 860
-owned-type compared bytes 29783
-owned-type compared functions 5
-owned-type uncompared bytes 497513
-owned-type uncompared functions 39
-owned here, registered elsewhere [('0x1864ff0', 'dex-registry', ''), ('0x19d6150', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
+TOTAL other compared bytes 4280
+TOTAL other compared functions 2
+TOTAL other uncompared bytes 137592
+TOTAL other uncompared functions 14
+TOTAL owned compared bytes 2001364
+TOTAL owned compared functions 1145
+TOTAL owned uncompared bytes 1102664
+TOTAL owned uncompared functions 192
+other-caller-chain uncompared bytes 14538
+other-caller-chain uncompared functions 3
+other-location-specific compared bytes 4280
+other-location-specific compared functions 2
+other-location-specific uncompared bytes 123054
+other-location-specific uncompared functions 11
+owned-caller-evidence uncompared bytes 238235
+owned-caller-evidence uncompared functions 111
+owned-copy-instance uncompared bytes 3668
+owned-copy-instance uncompared functions 2
+owned-derived-visitor uncompared bytes 338954
+owned-derived-visitor uncompared functions 5
+owned-domain-message uncompared bytes 17895
+owned-domain-message uncompared functions 10
+owned-generic-instance uncompared bytes 20804
+owned-generic-instance uncompared functions 12
+owned-location uncompared bytes 388799
+owned-location uncompared functions 34
+owned-open-callers uncompared bytes 21621
+owned-open-callers uncompared functions 5
+owned-reviewed-window compared bytes 1933066
+owned-reviewed-window compared functions 1136
+owned-shared-message uncompared bytes 20251
+owned-shared-message uncompared functions 9
+owned-type compared bytes 68298
+owned-type compared functions 9
+owned-type uncompared bytes 52437
+owned-type uncompared functions 4
+owned here, registered elsewhere [('0x19d6150', 'dependency vendored-crates', ''), ('0x1c1e610', 'dependency vendored-crates', ''), ('0x1f28d90', 'dependency vendored-crates', ''), ('0x2090cc0', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3a1b0b0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x40fa5e0', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
 callers of open 0x2adce40 0x2af45f0 0x2b41b70
-callers of open 0x2c21ec0 0x2c5fa80 0x2c607e0
-callers of open 0x2c2cf50 0x25bfd90
-callers of open 0x2c2d6f0 0x25c0200
-callers of open 0x2c2f930 0x285e890
-callers of open 0x2c39080 0x283b5b0
-callers of open 0x2c39ab0 0x283c6b0
-callers of open 0x2c3a010 0x2c26ca0 0x2c6a640
-callers of open 0x2c3a5e0 0x22e7620
-callers of open 0x2c3adf0 0x2c675a0
-callers of open 0x2c3b470 0x22e7ad0
-callers of open 0x2c3bd50 0x246cd10
-callers of open 0x2c3c2b0 0x2705070 0x276e270
-callers of open 0x2c3c800 0x2bdd3b0
-callers of open 0x2c5bac0 0x2c59960 0x2c5be90
-callers of open 0x2c5d4b0 0x2706850 0x2c5fa80 0x2c607e0 0x2c60f60
-callers of open 0x2c6a640 0x2703230 0x2c28f20
-callers of open 0x2c6b3b0 0x2703da0 0x2c28f20
 callers of open 0x2c71eb0 0x22ed900
 callers of open 0x2cc1120 0x2cbbbe0
 callers of open 0x2d23610 0x2774590
@@ -48,12 +47,6 @@ callers of open 0x4fcb590 0x4f122c0
 callers of open 0x5443930 0x565dd80 0x56696e0
 callers of open 0x5486720 0x5a06600
 callers of open 0x54897e0 0x5a04e40
-callers of open 0x55d7010 0x55db650 0x55dd690 0x55dde10 0x58683b0
-callers of open 0x55d8810 0x55dc2b0 0x55dcf10 0x55de450 0x5867d20
-callers of open 0x55f7090 0x5561980 0x5862ea0
-callers of open 0x55f7e00 0x55650b0 0x5864200
-callers of open 0x55f8b70 0x55650b0 0x5864c60
-callers of open 0x55f9290 0x5561980 0x58655d0
 callers of open 0x59ec200 0x4fcac10
 callers of open 0x5a04e40 0x56185e0
 callers of open 0x5a06600 0x56186c0
@@ -61,8 +54,133 @@ callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
 callers of open 0x5a08720 0x5a06600 0x5a6bfb0
 callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
 callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
-candidates called only by owned functions 283 bytes 834865
-  [('no Location', 144), ('library', 84), ('assets', 9), ('assets library', 9), ('dex-registry', 5), ('foundation', 4), ('dex-registry library risk', 3), ('assets dex-registry library risk', 3)]
-candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 274), ('risk', 2), ('vaults', 2)] bytes 67566
-earlier inventory, only bracketed [('candidate', 18), ('no exchange evidence', 125), ('owned-reviewed-window', 8)]
-earlier inventory, only src_cited [('candidate', 17), ('no exchange evidence', 126), ('owned-reviewed-window', 3)]
+candidates called only by owned functions 70 bytes 145218
+  [('no Location', 37), ('library', 16), ('assets library risk', 4), ('dex-registry orderbook', 2), ('bridge library', 2), ('evm', 1), ('assets library', 1), ('assets', 1)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 61), ('risk', 3), ('vaults', 1)] bytes 70957
+candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:l1-shared', 2), ('component:node-runtime', 1), ('component:risk', 5), ('component:vaults', 1)] functions 11 bytes 72090
+registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'rust-core'), 3), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
+candidates that are rmp_serde next_element specializations (rule 9) 0 bytes 0
+candidates left after rules 5, 7 and 9 58 bytes 60129
+callers of owned code outside the rows and candidates (rule 17) 123 bytes 670181 [('abci', 1), ('action-dispatch', 44), ('action-wire', 8), ('assets', 4), ('dex-registry', 1), ('info-api', 4), ('l1-shared', 6), ('node-runtime', 1), ('open', 43), ('risk', 11)]
+  by bytes [('abci', 2675), ('action-dispatch', 209661), ('action-wire', 150778), ('assets', 22791), ('dex-registry', 1244), ('info-api', 9175), ('l1-shared', 31319), ('node-runtime', 40220), ('open', 165251), ('risk', 37067)]
+earlier inventory, only bracketed [('candidate', 4), ('no exchange evidence', 115), ('owned-caller-evidence', 7), ('owned-domain-message', 3), ('owned-reviewed-window', 16), ('owned-shared-message', 6)]
+earlier inventory, only src_cited [('candidate', 4), ('no exchange evidence', 115), ('owned-caller-evidence', 20), ('owned-reviewed-window', 7)]
+exit 0
+$ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/inventory.py --check
+functions 135313 Locations 8475 not decoded to the end []
+exchange lines in more than 3 functions [('exchange/exchange.rs', 607, 16), ('exchange/impl_abstraction.rs', 279, 16), ('exchange/impl_outcome.rs', 355, 16), ('exchange/impl_trading.rs', 401, 6), ('exchange/stake_requirement.rs', 5, 6)]
+TOTAL other compared bytes 4280
+TOTAL other compared functions 2
+TOTAL other uncompared bytes 137592
+TOTAL other uncompared functions 14
+TOTAL owned compared bytes 2001364
+TOTAL owned compared functions 1145
+TOTAL owned uncompared bytes 1102664
+TOTAL owned uncompared functions 192
+other-caller-chain uncompared bytes 14538
+other-caller-chain uncompared functions 3
+other-location-specific compared bytes 4280
+other-location-specific compared functions 2
+other-location-specific uncompared bytes 123054
+other-location-specific uncompared functions 11
+owned-caller-evidence uncompared bytes 238235
+owned-caller-evidence uncompared functions 111
+owned-copy-instance uncompared bytes 3668
+owned-copy-instance uncompared functions 2
+owned-derived-visitor uncompared bytes 338954
+owned-derived-visitor uncompared functions 5
+owned-domain-message uncompared bytes 17895
+owned-domain-message uncompared functions 10
+owned-generic-instance uncompared bytes 20804
+owned-generic-instance uncompared functions 12
+owned-location uncompared bytes 388799
+owned-location uncompared functions 34
+owned-open-callers uncompared bytes 21621
+owned-open-callers uncompared functions 5
+owned-reviewed-window compared bytes 1933066
+owned-reviewed-window compared functions 1136
+owned-shared-message uncompared bytes 20251
+owned-shared-message uncompared functions 9
+owned-type compared bytes 68298
+owned-type compared functions 9
+owned-type uncompared bytes 52437
+owned-type uncompared functions 4
+owned here, registered elsewhere [('0x19d6150', 'dependency vendored-crates', ''), ('0x1c1e610', 'dependency vendored-crates', ''), ('0x1f28d90', 'dependency vendored-crates', ''), ('0x2090cc0', 'dependency vendored-crates', ''), ('0x30865f0', 'dependency vendored-crates', ''), ('0x3a1b0b0', 'dependency vendored-crates', ''), ('0x3feea40', 'dependency vendored-crates', ''), ('0x40fa5e0', 'dependency vendored-crates', ''), ('0x493b470', 'dependency vendored-crates', '')]
+callers of open 0x2adce40 0x2af45f0 0x2b41b70
+callers of open 0x2c71eb0 0x22ed900
+callers of open 0x2cc1120 0x2cbbbe0
+callers of open 0x2d23610 0x2774590
+callers of open 0x2d25620 0x2d23610 0x2d275d0
+callers of open 0x4fcb590 0x4f122c0
+callers of open 0x5443930 0x565dd80 0x56696e0
+callers of open 0x5486720 0x5a06600
+callers of open 0x54897e0 0x5a04e40
+callers of open 0x59ec200 0x4fcac10
+callers of open 0x5a04e40 0x56185e0
+callers of open 0x5a06600 0x56186c0
+callers of open 0x5a07ec0 0x5a04e40 0x5a08f80
+callers of open 0x5a08720 0x5a06600 0x5a6bfb0
+callers of open 0x5af2180 0x55746e0 0x558bb80 0x558cc90
+callers of open 0x5af3990 0x5573d40 0x5590380 0x5591ce0
+candidates called only by owned functions 70 bytes 145218
+  [('no Location', 37), ('library', 16), ('assets library risk', 4), ('dex-registry orderbook', 2), ('bridge library', 2), ('evm', 1), ('assets library', 1), ('assets', 1)]
+candidates by specific Location owner [('bridge', 2), ('evm', 1), ('l1-shared', 1), ('node-runtime', 1), ('none', 61), ('risk', 3), ('vaults', 1)] bytes 70957
+candidates proved for another owner (rule 7) [('component:bridge', 2), ('component:l1-shared', 2), ('component:node-runtime', 1), ('component:risk', 5), ('component:vaults', 1)] functions 11 bytes 72090
+registered windows with the next_element body (rule 9 control) [(('exchange', 'vendored-crates'), 30), (('foundation', 'rust-core'), 3), (('foundation', 'vendored-crates'), 253), (('risk', 'vendored-crates'), 6)]
+candidates that are rmp_serde next_element specializations (rule 9) 0 bytes 0
+candidates left after rules 5, 7 and 9 58 bytes 60129
+callers of owned code outside the rows and candidates (rule 17) 123 bytes 670181 [('abci', 1), ('action-dispatch', 44), ('action-wire', 8), ('assets', 4), ('dex-registry', 1), ('info-api', 4), ('l1-shared', 6), ('node-runtime', 1), ('open', 43), ('risk', 11)]
+  by bytes [('abci', 2675), ('action-dispatch', 209661), ('action-wire', 150778), ('assets', 22791), ('dex-registry', 1244), ('info-api', 9175), ('l1-shared', 31319), ('node-runtime', 40220), ('open', 165251), ('risk', 37067)]
+earlier inventory, only bracketed [('candidate', 4), ('no exchange evidence', 115), ('owned-caller-evidence', 7), ('owned-domain-message', 3), ('owned-reviewed-window', 16), ('owned-shared-message', 6)]
+earlier inventory, only src_cited [('candidate', 4), ('no exchange evidence', 115), ('owned-caller-evidence', 20), ('owned-reviewed-window', 7)]
+committed Location rows that changed []
+exit 0
+$ python3 research/work-items/RE-010-i3919-exchange-owned-inventory/instances.py
+similarity 0x2c6a640 0x55f7090 instructions 342 342 ratio 1.000
+similarity 0x2c6a640 0x55f7e00 instructions 342 342 ratio 0.971
+similarity 0x2c6b3b0 0x55f8b70 instructions 353 353 ratio 0.955
+similarity 0x2c6b3b0 0x55f9290 instructions 353 353 ratio 1.000
+similarity 0x2c6a640 0x2c6b3b0 instructions 342 353 ratio 0.435
+0x5af2180 0x5af3990 instructions 1169 1169 differing 5 operand deltas ['0xb70']
+wrapper 0x59d6926 mov qword ptr [rsp + 0x10], rcx
+wrapper 0x59d6ad4 mov rsi, qword ptr [rsp + 0x10]
+wrapper 0x59d6ad9 call 0x5561980
+batch 0x55619a6 mov qword ptr [rsp + 0x18], rsi
+batch 0x5561b59 cmp rdx, qword ptr [rax + 0x7d0] | 0x5565289 cmp rdx, qword ptr [rax + 0x1340] | preceded by mov rax, qword ptr [rsp + 0x18]
+batch 0x5561b6d add r14, qword ptr [rax + 0x7c8] | 0x556529d add r14, qword ptr [rax + 0x1338] | preceded by jae 0x55647ca
+batch 0x5561d57 cmp byte ptr [rcx + 0x42ac], 0 | 0x5565487 cmp byte ptr [rcx + 0x4e1c], 0 | preceded by mov rcx, qword ptr [rsp + 0x18]
+batch 0x556372d cmp rcx, qword ptr [rax + 0x3ae8] | 0x5566e5d cmp rcx, qword ptr [rax + 0x4658] | preceded by mov rax, qword ptr [rsp + 0x18]
+batch 0x5563742 add rbx, qword ptr [rax + 0x3ae0] | 0x5566e72 add rbx, qword ptr [rax + 0x4650] | preceded by lea rbx, [rcx + rcx*8]
+batch 0x5563e2a cmp rdi, qword ptr [rsi + 0x3ae8] | 0x556755a cmp rdi, qword ptr [rsi + 0x4658] | preceded by mov rsi, qword ptr [rsp + 0x18]
+batch 0x5563e4e add rdi, qword ptr [rsi + 0x3ae0] | 0x556757e add rdi, qword ptr [rsi + 0x4650] | preceded by lea rdi, [rdi + rdi*8]
+exit 0
+$ python3 tools/run_tests.py --only tests/test_exchange_owned_inventory_115.py
+
+[1/1] test_exchange_owned_inventory_115.py
+test_boundary_own_evidence_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_boundary_own_evidence_rule) ... ok
+test_boundary_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_boundary_rule) ... ok
+test_caller_chain_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_caller_chain_rule) ... ok
+test_caller_evidence_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_caller_evidence_rule) ... ok
+test_candidate_specific_owners (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_candidate_specific_owners) ... ok
+test_candidates_proved_elsewhere (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_candidates_proved_elsewhere) ... ok
+test_copy_instance_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_copy_instance_rule) ... ok
+test_corrected_owners (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_corrected_owners) ... ok
+test_derived_exchange_visitors (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_derived_exchange_visitors) ... ok
+test_domain_message_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_domain_message_rule) ... ok
+test_generic_instance_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_generic_instance_rule) ... ok
+test_locations_are_in_the_functions (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_locations_are_in_the_functions) ... ok
+test_manifest (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_manifest) ... ok
+test_next_element_specializations (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_next_element_specializations) ... ok
+test_open_rows_by_callers (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_open_rows_by_callers) ... ok
+test_other_component_rows (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_other_component_rows) ... ok
+test_progress_denominator (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_progress_denominator) ... ok
+test_rows_are_distinct_complete_functions (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_rows_are_distinct_complete_functions) ... ok
+test_shared_message_rule (test_exchange_owned_inventory_115.ExchangeOwnedInventory.test_shared_message_rule) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 18.257s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+exit 0

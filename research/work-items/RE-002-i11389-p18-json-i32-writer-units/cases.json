@@ -1,0 +1,36 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the i11389-p18-json-i32-writer harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hl_i11389_json_i32-u2": {
+   "manifest": "../RE-002-i11389-p18-json-i32-writer/harness/Cargo.toml",
+   "package": "hl_i11389_json_i32",
+   "target": "hl_i11389_json_i32",
+   "cargo": [
+    "--bin",
+    "hl_i11389_json_i32"
+   ],
+   "units": 2
+  }
+ },
+ "bindings": {
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer13serialize_i64Cs[0-9A-Za-z]+_18hl_i11389_json_i32(\\.llvm\\.\\d+)?$": "0x1599120",
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer13serialize_u64Cs[0-9A-Za-z]+_18hl_i11389_json_i32(\\.llvm\\.\\d+)?$": "0x1599300",
+  "^_ZN45_\\$LT\\$f64\\$u20\\$as\\$u20\\$zmij\\.\\.private\\.\\.Sealed\\$GT\\$20write_to_zmij_buffer17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5d0e4c0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_18hl_i11389_json_i32(\\.llvm\\.\\d+)?$": "0x14cac50"
+ },
+ "cases": [
+  {
+   "address": "0x15b4300",
+   "build": "hl_i11389_json_i32-u2",
+   "symbol": "^_RINvXs4_NtCs[0-9A-Za-z]+_10serde_json6numberNtB6_6NumberNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtB8_3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_18hl_i11389_json_i32(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::number::Number as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

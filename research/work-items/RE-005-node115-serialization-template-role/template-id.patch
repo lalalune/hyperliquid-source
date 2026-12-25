@@ -1,0 +1,22 @@
+--- a/l/src/votes.rs
++++ b/l/src/votes.rs
+@@ -74,15 +74,15 @@
+ #[derive(De)] pub struct TemplateId(pub String);
+ #[derive(De, Clone, Copy)] #[serde(rename_all = "camelCase")] pub enum KeywordHint { DateTime, Date, String, ShortString, HlPerp, UInt, UDecimal }
+ #[derive(De)] #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")] pub enum UnvalidatedTemplateRole {
+-    StandaloneOutcome { side_names: SideNames }, Question, QuestionOutcome { parent: TemplateId } }
++    StandaloneOutcome { side_names: SideNames }, Question, QuestionOutcome { parent: Un<TemplateId> } }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTokensAndOutcomeArgs { pub quote_token: Un<Token>, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTokensAndQuestionArgs { pub quote_token: Un<Token>, pub question_name_and_description: UnvalidatedOutcomeNameAndDescription, pub fallback_name_and_description: UnvalidatedOutcomeNameAndDescription, pub named_outcomes: UnvalidatedVec<UnvalidatedOutcomeNameAndDescription> }
+ #[derive(De, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub struct SettleOutcomeArgs { pub outcome: Un<u64>, pub settle_fraction: Un<String>, pub details: UnvalidatedString, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct SettleQuestionArgs { pub question: Un<u64>, pub outcome_settlements: UnvalidatedSet<SettleOutcomeArgs>, pub name_and_description: UnvalidatedOutcomeNameAndDescription }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateArgs { pub id: TemplateId, pub role: UnvalidatedTemplateRole, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub keyword_to_hint: L1Map<String, KeywordHint> }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateArgs { pub id: Un<TemplateId>, pub role: UnvalidatedTemplateRole, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub keyword_to_hint: L1Map<String, KeywordHint> }
+ #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateGroupArgs { pub question_template: RegisterTemplateArgs, pub named_outcome_templates: UnvalidatedVec<RegisterTemplateArgs> }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedTemplateInstance { pub id: TemplateId, pub keyword_to_value: L1Map<String, String>, pub deployer_fee_scale: Un<FpDecimalString> }
+-#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedNamedOutcomeTemplateInstance { pub id: TemplateId, pub keyword_to_value: L1Map<String, String> }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedTemplateInstance { pub id: Un<TemplateId>, pub keyword_to_value: L1Map<String, String>, pub deployer_fee_scale: Un<FpDecimalString> }
++#[derive(De)] #[serde(rename_all = "camelCase")] pub struct UnvalidatedNamedOutcomeTemplateInstance { pub id: Un<TemplateId>, pub keyword_to_value: L1Map<String, String> }
+ #[derive(De)] #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")] pub enum OutcomeDeployOperation {
+     RegisterTokensAndStandaloneOutcome(RegisterTokensAndOutcomeArgs), RegisterTokensAndQuestion(RegisterTokensAndQuestionArgs), SettleOutcome(SettleOutcomeArgs), SettleQuestion2(SettleQuestionArgs),
+     ChangeOutcomeDescription { outcome: Un<u64>, description: UnvalidatedString }, RegisterAndAssociateNamedOutcome { question: Un<u64>, args: RegisterTokensAndOutcomeArgs },

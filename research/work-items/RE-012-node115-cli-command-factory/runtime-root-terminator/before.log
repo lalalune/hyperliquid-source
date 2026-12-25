@@ -1,0 +1,78 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6df77b17e051f2294a9f42529b6661eaafb577db259eefa92d850ad7b1c647ea  src/node-runtime/Cargo.lock
+432de0e3ea004fd11b8ceb2eff94cc08330069364e89f1bc9ee7523bdbed745d  src/node-runtime/src/cli.rs
+489d00d1fff10f776eb7530607214921e19e356328c772101866e40d391e7b26  src/node-runtime/tests/end_options.rs
+running 2 tests
+test root_terminator_routes_the_next_token_to_the_empty_positional_table ... ["--", "run-validator", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "--help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "-V", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "--chain=Local", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "--", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "-", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--", "", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "run-validator", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "--help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "-V", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "--chain=Local", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "--", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "-", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=Local", "--", "", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "run-validator", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "--help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "-V", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "--chain=Local", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "--", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "-", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain=bad", "--", "", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "run-validator", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "--help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "-V", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "--chain=Local", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "--", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "-", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "Testnet", "--key=label", "--", "", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "--", "run-validator", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--chain", "--", "help", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--chain", "--", "--help", "--help"] => failed to parse hl-node args: unexpected top-level flag: --help
+["--chain", "--", "-V", "--help"] => failed to parse hl-node args: unexpected top-level flag: -V
+["--chain", "--", "--chain=Local", "--help"] => failed to parse hl-node args: unexpected top-level flag: --help
+["--chain", "--", "--", "--help"] => failed to parse hl-node args: unexpected top-level flag: --
+["--chain", "--", "-", "--help"] => failed to parse hl-node args: unexpected top-level flag: -
+["--chain", "--", "", "--help"] => failed to parse hl-node args: Found argument '--help' which wasn't expected, or isn't valid in this context
+["--key", "--", "run-validator", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "help", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "--help", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "-V", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "--chain=Local", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "--", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "-", "--help"] => failed to parse hl-node args: missing value for --key
+["--key", "--", "", "--help"] => failed to parse hl-node args: missing value for --key
+
+thread 'root_terminator_routes_the_next_token_to_the_empty_positional_table' (160853) panicked at tests/end_options.rs:31:5:
+assertion `left == right` failed
+  left: 48
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test terminator_boundaries ...
+thread 'terminator_boundaries' (160854) panicked at tests/end_options.rs:38:9:
+assertion `left == right` failed
+  left: "failed to parse hl-node args: unexpected top-level flag: --"
+ right: "failed to parse hl-node args: The chain is required"
+FAILED
+
+failures:
+
+failures:
+    root_terminator_routes_the_next_token_to_the_empty_positional_table
+    terminator_boundaries
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test end_options`
+101

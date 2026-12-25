@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-revm-wave7-probe-4355f50",
+   "label": "core (rustc 1.95.0) drop_in_place for revm-context 41.0.0 Context (wave7 probe instance) (0x4355f50)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 70606672,
+   "end": 70606959,
+   "target_body_sha256": "4a56945521be9b8a88a7fe58c5058ae01a163a8489863303f09f6bf2e29c3bd5",
+   "source": {
+    "path": "research/work-items/RE-002-node115-revm-wave7-probe-scan/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "0c42e840375aabac00c2d5e6edf48c3ab1da0970b07fda5f2fea1bd023045766"
+   },
+   "source_kind": "independent Rust rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE; whole compiled function of the same length (rustc 1.95.0, thin LTO)",
+   "evidence": "research/work-items/RE-002-node115-revm-wave7-probe-scan/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-revm-wave7-probe-scan/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ]
+}

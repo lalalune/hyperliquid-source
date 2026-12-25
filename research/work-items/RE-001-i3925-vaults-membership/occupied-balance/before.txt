@@ -1,0 +1,13 @@
+error[E0599]: no method named `apply_occupied` found for enum `Movement` in the current scope
+  --> research/work-items/RE-001-i3925-vaults-membership/occupied-balance/probe.rs:41:14
+   |
+40 |           let changed = movement
+   |  _______________________-
+41 | |             .apply_occupied(
+   | |             -^^^^^^^^^^^^^^ method not found in `Movement`
+   | |_____________|
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

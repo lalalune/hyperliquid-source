@@ -1,0 +1,116 @@
+$ git rev-parse HEAD
+a928db34582b4af944a7e7fb60ec2a0ef412988e
+$ python3 research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/extract.py --build-root $TMPDIR/uwb   (cargo warnings of the harness builds included as printed)
+warning: field `pad` is never read
+  --> src/lib.rs:83:26
+   |
+83 | pub struct ChainConfig { pad: [u64; 113], chain_id: U64 }
+   |            -----------   ^^^
+   |            |
+   |            field in this struct
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+  --> src/lib.rs:86:15
+   |
+86 | pub struct SA(u64);
+   |            -- ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+
+warning: field `0` is never read
+  --> src/lib.rs:87:15
+   |
+87 | pub struct SB(u64);
+   |            -- ^^^
+   |            |
+   |            field in this struct
+   |
+   = help: consider removing this field
+
+warning: fields `v1`, `v2`, `v3`, and `w` are never read
+  --> src/lib.rs:89:12
+   |
+89 | struct X { v1: Vec<String>, v2: Vec<String>, v3: Vec<String>, w: [u64; 6] }
+   |        -   ^^               ^^               ^^               ^
+   |        |
+   |        fields in this struct
+
+warning: fields `v` and `w` are never read
+  --> src/lib.rs:91:12
+   |
+91 | struct Y { v: [Vec<String>; 4], w: [[u64; 32]; 3] }
+   |        -   ^                    ^
+   |        |
+   |        fields in this struct
+
+wanted evm-rpc windows without an .eh_frame data window 430
+RE-011-i3922-evm-rpc-batch4-objects objects 1 records kept 33
+RE-011-i3922-evm-rpc-server-macro objects 792 records kept 66
+RE-011-i3922-evm-rpc-register-error-debug objects 529 records kept 3
+RE-011-i3922-evm-rpc-log-bloom-filters objects 795 records kept 71
+RE-011-i3922-evm-rpc-json-from-str objects 91 records kept 5
+RE-011-i3922-evm-rpc-method-map-insert objects 529 records kept 3
+RE-011-i3922-evm-rpc-tokio-timeouts objects 144 records kept 6
+RE-011-i3922-evm-rpc-url-query-drop objects 190 records kept 5
+RE-011-i3922-evm-rpc-tcp-connect-drop objects 294 records kept 3
+RE-011-i3922-evm-rpc-fxhash-str objects 28 records kept 2
+RE-011-i3922-forwarder-response-drops objects 659 records kept 30
+RE-011-i3922-jsonrpsee-server-glue objects 382 records kept 110
+$ python3 research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/register.py   (build run; it printed summary.json)
+$ cat research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/summary.json
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "left_out": {},
+ "sections": {
+  ".eh_frame": {
+   "section_bytes": 7803772,
+   "registered": true,
+   "records": 176,
+   "windows": 120,
+   "windows_if_registered": 120,
+   "bytes": 11712,
+   "filled_link_field_bytes": 1956,
+   "compiled_bytes": 9756,
+   "owners": {
+    "evm-rpc/vendored-crates": 111,
+    "evm-rpc/-": 47,
+    "evm-rpc/rust-core": 17,
+    "evm-rpc/rust-std": 1
+   }
+  },
+  ".gcc_except_table": {
+   "section_bytes": 2900276,
+   "registered": false,
+   "records": 137,
+   "windows": 0,
+   "windows_if_registered": 135,
+   "bytes": 7292,
+   "filled_link_field_bytes": 0,
+   "compiled_bytes": 7292,
+   "owners": {
+    "evm-rpc/vendored-crates": 75,
+    "evm-rpc/-": 46,
+    "evm-rpc/rust-core": 15,
+    "evm-rpc/rust-std": 1
+   },
+   "tables_found_once_in_the_section": 52
+  }
+ }
+}
+$ python3 research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/register.py --check
+313 records recomputed from the committed files; shards and pins reproduce
+$ overlaps.py
+200185 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_evm_rpc_unwind_data_windows_115.py
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+$ python3 research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/inventory_cover.py
+inventory rows 211 with an FDE 211
+FDE inside an .eh_frame data window, other shards only: 10
+FDE inside an .eh_frame data window, with this packet: 57

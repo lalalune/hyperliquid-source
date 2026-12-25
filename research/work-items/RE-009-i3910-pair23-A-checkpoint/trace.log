@@ -1,0 +1,59 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+FDE 2ad7140..2adce3a sha256=eab07e49a79bfe3de2f5e51d312ef9163f4a5f78f04240982b6a3e5b9c922e7e
+2ad90c6 488d351bc998fd lea rsi, [rip - 0x26736e5]
+2ad90cd 488dbc2450030000 lea rdi, [rsp + 0x350]
+2ad90d5 ba0a000000 mov edx, 0xa
+2ad90da 31c9 xor ecx, ecx
+2ad90dc e84f84a8fe call 0x1561530 -> 1561530
+2ad9155 ff15fddaa003 call qword ptr [rip + 0x3a0dafd] -> 5d35660 slot=64e6c58
+2ad918a ff15e8e1a003 call qword ptr [rip + 0x3a0e1e8] -> 5d34c50 slot=64e7378
+2ad9197 ff15e3e1a003 call qword ptr [rip + 0x3a0e1e3] -> 5d34c70 slot=64e7380
+2ad9269 e8a24ef3ff call 0x2a0e110 -> 2a0e110
+2ad965e ff1504d9a003 call qword ptr [rip + 0x3a0d904] -> 5d34700 slot=64e6f68
+2ad9768 ff157272a003 call qword ptr [rip + 0x3a07272] -> 1505a50 slot=64e09e0
+2ad9d6c 488d3575bc98fd lea rsi, [rip - 0x267438b]
+2ad9d73 488dbc2450030000 lea rdi, [rsp + 0x350]
+2ad9d7b ba0a000000 mov edx, 0xa
+2ad9d80 31c9 xor ecx, ecx
+2ad9d82 e8a977a8fe call 0x1561530 -> 1561530
+2ada3ec 488d35f5b598fd lea rsi, [rip - 0x2674a0b]
+2ada3f3 488dbc2450030000 lea rdi, [rsp + 0x350]
+2ada3fb ba0a000000 mov edx, 0xa
+2ada400 31c9 xor ecx, ecx
+2ada402 e82971a8fe call 0x1561530 -> 1561530
+2adb052 ff1540c3a003 call qword ptr [rip + 0x3a0c340] -> 5d34a50 slot=64e7398
+2adbd48 e83329f3ff call 0x2a0e680 -> 2a0e680
+FDE 2a0e680..2a0e7f2 sha256=8ff760444b9a3b651148e64eefb670f11971cd02cd975e382f996600b1ed85eb
+2a0e697 ff15d388ad03 call qword ptr [rip + 0x3ad88d3] -> 5d34d60 slot=64e6f70
+2a0e6a6 4989c6 mov r14, rax
+2a0e6a9 498b7c2430 mov rdi, qword ptr [r12 + 0x30]
+2a0e6ae 48c744240800000000 mov qword ptr [rsp + 8], 0
+2a0e6b7 488d4c2408 lea rcx, [rsp + 8]
+2a0e6bc 4889c6 mov rsi, rax
+2a0e6bf 4c89ea mov rdx, r13
+2a0e6c2 ff15b088ad03 call qword ptr [rip + 0x3ad88b0] -> 5d34410 slot=64e6f78
+FDE 5d34c70..5d34c79 sha256=864309c914fa11b1d623f6fdefc8f3bf6350054bcfcd7a187b631c044e4cb1ab
+5d34c74 e9f7d43700 jmp 0x60b2170 -> 60b2170
+FDE 1505a50..1505b69 sha256=f149d57e89e48be0d6ad84c97c42ec09aa7b2b939b8b9ddd07cf3c19cd379c06
+1505b27 bf01000000 mov edi, 1
+1505b2c 31f6 xor esi, esi
+1505b2e 4c89fa mov rdx, r15
+1505b31 4c89f1 mov rcx, r14
+1505b34 4989d8 mov r8, rbx
+1505b37 ff15abaefd04 call qword ptr [rip + 0x4fdaeab] -> 15024a0 slot=64e09e8
+FDE 15024a0..15026d1 sha256=c6dde6a5bd3291ee39eeeb72b131d975272458eef151ec90ee8f2c3325bed742
+150264b ff15afe3fd04 call qword ptr [rip + 0x4fde3af] -> 1502da0 slot=64e0a00
+FDE 5d34d60..5d34d92 sha256=dee75a4e45e3c2adaf1f1701bd150aa6bb616cfff7890b600b05d826586ef2fc
+5d34d60 f30f1efa endbr64
+5d34d64 4883ec08 sub rsp, 8
+5d34d68 bf18000000 mov edi, 0x18
+5d34d6d e85ec06b00 call 0x63f0dd0
+5d34d72 31d2 xor edx, edx
+5d34d74 c70000000000 mov dword ptr [rax], 0
+5d34d7a 66895004 mov word ptr [rax + 4], dx
+5d34d7e c7400804000000 mov dword ptr [rax + 8], 4
+5d34d85 48c7401000000000 mov qword ptr [rax + 0x10], 0
+5d34d8d 4883c408 add rsp, 8
+5d34d91 c3 ret
+16 edges verified, 10 slots, 16 bad displacements rejected
+Options size and fields 24 0 0 0 0 0 0 4 0

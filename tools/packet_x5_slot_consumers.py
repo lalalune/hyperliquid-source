@@ -53,6 +53,10 @@ SCAN_TARGETS = (('slot', SLOT), ('caller', CALLER),
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence.
+    if type(value) is not int:
+        raise ValueError('hx requires exact int value')
     return '0x%x' % value
 
 
@@ -237,7 +241,7 @@ def pair_add_before(data, segs, body, limit_va):
     begin_off = va_offset(segs, begin)
     limit_off = va_offset(segs, limit_va)
     best = None
-    for p in range(begin_off, limit_off - 7):
+    for p in range(begin_off, limit_off - 6):
         if data[p] in (0x48, 0x49, 0x4c, 0x4d) and data[p + 1] == 0x81 \
                 and 0xc0 <= data[p + 2] <= 0xc7 \
                 and data[p + 3:p + 7] == b'\xf8\x01\x00\x00':

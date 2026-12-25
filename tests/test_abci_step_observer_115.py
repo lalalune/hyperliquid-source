@@ -192,7 +192,15 @@ class TruncatedInputRegressionTests(unittest.TestCase):
 
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
-        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+        # The one float bind() emits (saturation constant 2.0 ** 64)
+        # must render, byte-identical to the committed evidence;
+        # every other float stays fabricated.
+        self.assertEqual(
+            packet.render({'a': 2.0 ** 64}),
+            b'{\n  "a": 1.8446744073709552e+19\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5},
+                    {'a': float('inf')}, {'a': float('nan')},
+                    {'a': [{'b': b'x'}]}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
@@ -236,6 +244,38 @@ class ReadVaRangeTest(unittest.TestCase):
         with mock.patch.object(packet, 'sections', lambda data: wrap):
             with self.assertRaises(ValueError):
                 packet.read_va(data, (1 << 64) - 4, 8)
+
+
+class RenderCycleTest(unittest.TestCase):
+    def test_cyclic_evidence_refuses_shared_renders(self):
+        # The recursive render check had no cycle guard: a cyclic
+        # exact dict/list recursed until RecursionError instead of
+        # refusing with ValueError. A shared acyclic sub-record
+        # still renders in each place it appears.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+class AbciStepObserverSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
 
 if __name__ == '__main__':
     unittest.main()

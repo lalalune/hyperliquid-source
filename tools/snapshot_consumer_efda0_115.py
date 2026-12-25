@@ -75,13 +75,13 @@ def _qword(name, value):
     # included), so the snapshot field read would not be the
     # native qword the caller wrote.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
 def _dword(name, value):
     if type(value) is not int:
-        raise ValueError("%s is not a dword: %r" % (name, value))
+        raise ValueError("%s is not a dword" % name)
     return value & 0xFFFFFFFF
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
 _NEG_QNAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8000000000000))[0]
@@ -122,12 +122,15 @@ def format_human_size(value):
 
 def elapsed_ns(last_value, prev_value):
     """The 0x5eee580 helper (elapsed.txt): last - prev when prev < last,
-    else last.  Unsigned 64-bit arithmetic."""
+    else 0.  Unsigned 64-bit arithmetic.  The sibling consumer model
+    (tools/snapshot_consumer_8360_115.py) pins the same helper:
+    `mov $0x0,%edx; cmovae %rdx,%rax` with rdx just zeroed, so the
+    prev >= last arm returns 0, not last."""
     last_value = _qword("last_value", last_value)
     prev_value = _qword("prev_value", prev_value)
     if prev_value < last_value:
         return (last_value - prev_value) & MASK64
-    return last_value
+    return 0
 
 
 def divide_by_1e6(value):

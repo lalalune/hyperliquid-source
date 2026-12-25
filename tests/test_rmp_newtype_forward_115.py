@@ -367,5 +367,68 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedImageFieldTests(_ut.TestCase):
+    def make_image(self):
+        img = object.__new__(TOOL_MOD.Image)
+        data = bytearray(256)
+        data[0:4] = (1).to_bytes(4, "little")
+        data[100:105] = b"\0foo\0"
+        img.data = bytes(data)
+        img.secs = [{"name": ".dynsym", "offset": 0},
+                    {"name": ".dynstr", "offset": 100}]
+        img.mapped = [(0x1000, 0, 256, ".text")]
+        img.relative = {0x1000: 42}
+        img.imports = {0x5000: 0}
+        img.text = {"address": 0x1000, "offset": 0, "size": 256}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.import_name(0x5000), "foo")
+        self.assertEqual(img.section_of(0x1000), (".text", 0))
+        self.assertEqual(img.word(0x1000), 42)
+        self.assertEqual(img.code(0x1000, 4), img.data[:4])
+        for field, call in (("secs", lambda i: i.import_name(0x5000)),
+                            ("imports", lambda i: i.import_name(0x5000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("mapped", lambda i: i.section_of(0x1000)),
+                            ("relative", lambda i: i.word(0x1000)),
+                            ("text", lambda i: i.code(0x1000, 4))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class Surrogate1215Test(unittest.TestCase):
+    def test_refuses_malformed_input_1215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('')
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('\ud800')
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', per_body=-1)
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', per_body=True)
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', per_body='\ud800')
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['--out', ''])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

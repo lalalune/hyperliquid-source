@@ -189,6 +189,90 @@ CENSUS_21B_STRUCT_FIELD_SITES = (
 CENSUS_21B_STRUCT_FIELD_FDE = (0x5A897E0, 0x5A8A1CC)
 CENSUS_21B_RSP_SLOTS = 20
 
+
+def _pinned(name, expected):
+    # DBOPTIONS_TAIL is the corrected tail table: dropped,
+    # dboptions_tail_field spelled every tail byte as no
+    # field; deleted, it crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # MAP/CTOR_PACK/BUILDDBOPTIONS_READS entries are the
+    # initializer/ctor/BuildDBOptions facts: dropping the
+    # table spelled a real option as unknown, a packed
+    # tail byte as padding, or a mutable read as absent.
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_map():
+    _pinned_keys('MAP', {
+        'allow_os_buffer', 'base_background_compactions',
+        'max_background_jobs', 'max_background_compactions',
+        'max_subcompactions', 'avoid_flush_during_shutdown',
+        'writable_file_max_buffer_size', 'delayed_write_rate',
+        'max_total_wal_size', 'delete_obsolete_files_period_micros',
+        'stats_dump_period_sec', 'stats_persist_period_sec',
+        'stats_history_buffer_size', 'max_open_files', 'bytes_per_sync',
+        'wal_bytes_per_sync', 'strict_bytes_per_sync',
+        'compaction_readahead_size', 'max_background_flushes',
+        'advise_random_on_open', 'allow_mmap_reads', 'allow_fallocate',
+        'allow_mmap_writes', 'use_direct_reads', 'use_direct_writes',
+        'use_direct_io_for_flush_and_compaction', 'allow_2pc',
+        'create_if_missing', 'create_missing_column_families',
+        'disableDataSync', 'disable_data_sync',
+        'enable_thread_tracking', 'error_if_exists',
+        'experimental_allow_mempurge', 'experimental_mempurge_policy',
+        'experimental_mempurge_threshold', 'is_fd_close_on_exec',
+        'paranoid_checks', 'flush_verify_memtable_count',
+        'track_and_verify_wals_in_manifest',
+        'verify_sst_unique_id_in_manifest',
+        'skip_log_error_on_recovery', 'skip_stats_update_on_db_open',
+        'skip_checking_sst_file_sizes_on_db_open',
+        'new_table_reader_for_compaction_inputs',
+        'random_access_max_buffer_size', 'use_adaptive_mutex',
+        'use_fsync', 'max_file_opening_threads',
+        'table_cache_numshardbits', 'db_write_buffer_size',
+        'keep_log_file_num', 'recycle_log_file_num',
+        'log_file_time_to_roll', 'manifest_preallocation_size',
+        'max_log_file_size', 'db_log_dir', 'wal_dir',
+        'WAL_size_limit_MB', 'WAL_ttl_seconds',
+        'max_manifest_file_size', 'persist_stats_to_disk',
+        'fail_if_options_file_error', 'enable_pipelined_write',
+        'unordered_write', 'allow_concurrent_memtable_write',
+        'enable_write_thread_adaptive_yield',
+        'write_thread_slow_yield_usec',
+        'max_write_batch_group_size_bytes',
+        'write_thread_max_yield_usec', 'dump_malloc_stats',
+        'avoid_flush_during_recovery', 'allow_ingest_behind',
+        'preserve_deletes', 'concurrent_prepare', 'two_write_queues',
+        'manual_wal_flush', 'wal_compression', 'seq_per_batch',
+        'atomic_flush', 'avoid_unnecessary_blocking_io',
+        'write_dbid_to_manifest', 'log_readahead_size',
+        'best_efforts_recovery', 'max_bgerror_resume_count',
+        'bgerror_resume_retry_interval', 'db_host_id', 'rate_limiter',
+        'rate_limiter_bytes_per_sec', 'allow_data_in_errors',
+        'listeners', 'enforce_single_del_contracts'})
+
+
+def _pinned_ctor_pack():
+    _pinned_keys('CTOR_PACK', {
+        0x158, 0x15c, 0x190, 0x194, 0x196, 0x197, 0x108, 0x10c, 0x10e})
+
+
+def _pinned_reads():
+    _pinned_keys('BUILDDBOPTIONS_READS',
+                 {
+                 'max_background_compactions', 'max_subcompactions',
+                 'max_total_wal_size', 'delete_obsolete_files_period_micros',
+                 'max_open_files', 'bytes_per_sync', 'wal_bytes_per_sync',
+                 'strict_bytes_per_sync', 'max_background_flushes'})
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -214,17 +298,20 @@ def _offset(value, name="offset"):
 
 def lookup(name):
     """(offset, flags, group) for a map entry name, or None."""
+    _pinned_map()
     return MAP.get(_name(name))
 
 
 def offset_of(name):
     """The map offset for a name, or None."""
+    _pinned_map()
     entry = MAP.get(_name(name))
     return entry[0] if entry else None
 
 
 def names_at(offset, group=None):
     """Names whose map offset is `offset` (optionally in one group)."""
+    _pinned_map()
     offset = _offset(offset)
     if group is not None:
         _name(group)
@@ -237,6 +324,7 @@ def names_at(offset, group=None):
 
 def group_entries(group):
     """Names in one group, in initializer (block) order."""
+    _pinned_map()
     _name(group)
     return [name for name, (_off, _flags, grp) in MAP.items()
             if grp == group]
@@ -246,17 +334,23 @@ def ctor_pack_source(dst_offset):
     """DBOptions source bytes the ImmutableDBOptions ctor packs into
     the destination slot `dst_offset`, or None if the ctor does not
     pack that slot from a different offset."""
+    _pinned_ctor_pack()
     return CTOR_PACK.get(_offset(dst_offset, "destination offset"))
 
 
 def mutable_offset(name):
     """The MutableDBOptions offset BuildDBOptions reads for a group-A
     option name, or None."""
+    _pinned_reads()
     return BUILDDBOPTIONS_READS.get(_name(name))
 
 
 def dboptions_tail_field(dboptions_offset):
     """Field name at a DBOptions tail offset, or None."""
+    _pinned('DBOPTIONS_TAIL', {0x217: "wal_compression",
+                               0x218: "atomic_flush",
+                               0x219: "avoid_unnecessary_blocking_io",
+                               0x21A: "write_dbid_to_manifest"})
     return DBOPTIONS_TAIL.get(_offset(dboptions_offset))
 
 
@@ -272,6 +366,7 @@ def is_padding(dboptions_offset):
 def map_offset_for_dboptions_tail(dboptions_offset):
     """The map (ImmutableDBOptions) offset for a DBOptions tail byte,
     via the ctor pack, or None if the byte is padding."""
+    _pinned_ctor_pack()
     dboptions_offset = _offset(dboptions_offset)
     if is_padding(dboptions_offset):
         return None

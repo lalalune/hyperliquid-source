@@ -1,0 +1,17 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3, Capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 -B research/work-items/RE-012-i11361-simulation-reads/verify.py | diff -u research/work-items/RE-012-i11361-simulation-reads/observations.txt - && echo same
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml   (all targets: 788 passed, 0 failed)
+test engine::read_precompiles::tests::a_read_without_state_is_reported ... ok
+test engine::read_precompiles::tests::reads_find_what_they_find_in_115 ... ok
+test simulations_read_the_core_state ... ok
+test evm_state_fork_bounds_read_precompiles_and_rpc_batch_with_413_limit ... ok
+
+$ bash research/work-items/RE-012-i11361-simulation-reads/controls.sh
+control spot words in another order: rejected
+control one token too many: rejected
+control missing state reported as a failed precompile: rejected
+control free and delegated stake swapped: rejected

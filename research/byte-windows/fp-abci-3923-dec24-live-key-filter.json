@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-3923-dec24-live-keys-5b36980",
+   "target": "node115",
+   "component": "exchange",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper over IndexMap keys (0x60-byte rows): filter of 20-byte account keys, predicate inlined",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95644032,
+   "end": 95645256,
+   "target_body_sha256": "0279923bb92a5fe435b6a09f8558cffbf6e532b4382f4bfd94546217aff5bd09",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-live-key-filter/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1224,
+    "body_sha256": "9a41ed51c42b0cf9e96a0a9f1ce689cdbaa67c7380e5754a59a862aac411ecca"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-abci-3923-dec24-live-keys-5b36e50",
+   "target": "node115",
+   "component": "exchange",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper over IndexMap keys (0x60-byte rows): filter of 20-byte account keys, predicate inlined",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95645264,
+   "end": 95646488,
+   "target_body_sha256": "e021231ea8b248808e0553ceaf7af086872b28c1014d56e609138eba27a460f7",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-live-key-filter/bodies.bin",
+    "encoding": "binary",
+    "offset": 1224,
+    "length": 1224,
+    "body_sha256": "83ba345565fc20e20fc5f2b6de7b91990f1c42b509832a318c0d10900b155d82"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-live-key-filter/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

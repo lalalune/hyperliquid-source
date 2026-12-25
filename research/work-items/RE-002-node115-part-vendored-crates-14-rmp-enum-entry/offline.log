@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-rmp-enum-entry/packet.py --rebuild $TMPDIR/ee --write
+37434 functions compiled, 3 of 3 targets matched, missing: []
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-rmp-enum-entry/packet.py    (replay of the stored bodies)
+3 functions, 2088 bytes, 1976 raw-equal, from 2 compiled bodies
+operands: 0 constants and jump tables equal, 32 recorded only
+callee sizes: 18 equal, 0 different
+negative controls rejected: 3/3
+
+$ python3 research/work-items/RE-002-node115-part-vendored-crates-14-rmp-enum-entry/packet.py --rebuild $TMPDIR/ee --plain   (append and main_call removed: no keep.rs, no broadcaster.rs)
+37388 functions compiled, 0 of 3 targets matched, missing: ['0x2f34460', '0x2f39250', '0x2f3c1b0']
+compiled sizes, deserialize_enum: [404, 509, 534, 537, 541, 549, 554, 555, 567, 638, 656, 661, 718]
+compiled sizes, drop_in_place<io::Error>: [206]

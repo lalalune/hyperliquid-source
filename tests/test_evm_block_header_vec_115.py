@@ -496,5 +496,64 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(t.Image)
+        img.data = bytes(64)
+        img.secs = []
+        img.mapped = [(0x1000, 0, 64, '.text')]
+        img.relative = {}
+        img.imports = {}
+        img.text = dict(name='.text', type=1, address=0x1000, size=64, offset=0)
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.section_of(0x1000), ('.text', 0))
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.word(0x1000), 0)
+        self.assertEqual(img.code(0x1000, 4), bytes(4))
+        for field, call in (('mapped', lambda i: i.section_of(0x1000)),
+                            ('data', lambda i: i.read(0x1000, 4)),
+                            ('relative', lambda i: i.word(0x1000)),
+                            ('text', lambda i: i.code(0x1000, 4)),
+                            ('secs', lambda i: i.import_name(0x1000)),
+                            ('imports', lambda i: i.import_name(0x1000))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class Surrogate1245Test(unittest.TestCase):
+    def test_refuses_malformed_input_1245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate(t.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('')
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('\ud800')
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', per_body=-1)
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', head_cases=True)
+        with self.assertRaisesRegex(t.ToolError, "generate"):
+            t.generate('out', per_body='\ud800')
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main(['\ud800'])
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main(['--out', ''])
+        with self.assertRaisesRegex(t.ToolError, "main"):
+            t.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            t.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

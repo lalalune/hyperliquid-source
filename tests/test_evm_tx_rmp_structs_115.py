@@ -249,8 +249,8 @@ class InlineTests(unittest.TestCase):
         st = bytes(T.ST_SIZE)
         ser = bytearray(0x20)
         ser[T.VFLAG_AT] = 1
-        base = {"body": 0x22f2c20, "family": "a", "k": 0, "st": st, "ser": ser, "flag": 1, "prefix": b"",
-                "extra": 0, "fault": -1, "plan": [], "okplan": []}
+        base = {"body": 0x22f2c20, "family": "a", "struct": "destination_call_vec", "k": 0,
+                "st": st, "ser": ser, "flag": 1, "prefix": b"", "extra": 0, "fault": -1, "plan": [], "okplan": []}
         # after the header byte and the 0xb5 marker the spare room is slack - 2; 21 bytes fit only if spare >= 21
         c = dict(base, cap=23)
         self.assertNotIn(("vec_reserve", 2, 21), T.inline_model(c)[0])
@@ -421,5 +421,34 @@ class DeletedFieldControls(_ut.TestCase):
         self.assertEqual(machine.load(addr, 8), 0x1122334455667788)
 
 
+
+class Surrogate1245Test(unittest.TestCase):
+    def test_refuses_malformed_input_1245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate(T.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('')
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('\ud800')
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', per_body=-1)
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', per_body=True)
+        with self.assertRaisesRegex(T.ToolError, "generate"):
+            T.generate('out', per_body='\ud800')
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main(['--out', ''])
+        with self.assertRaisesRegex(T.ToolError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

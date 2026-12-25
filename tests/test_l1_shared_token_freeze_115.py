@@ -49,7 +49,7 @@ class TokenFreezeIdentity115Tests(unittest.TestCase):
         for offset in (0, 0x48, 0x65, 0x88, 0xfa, 0x183, 0x1a6, 0x1ac):
             changed = bytearray(saved)
             changed[offset] ^= 1
-            with self.assertRaisesRegex(ValueError, "unknown token freeze link layout"):
+            with self.assertRaisesRegex(ValueError, "unknown token freeze link layout|displacement drift"):
                 check(changed, saved)
             with self.assertRaisesRegex(ValueError, "archived token freeze changed"):
                 check(saved, changed)

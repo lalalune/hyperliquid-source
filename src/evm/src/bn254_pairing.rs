@@ -20,9 +20,10 @@
 //!   `multi_miller_loop` (`0x5c331e0..0x5c3424f`) + `final_exponentiation`
 //!   (`0x5c26360..0x5c26462`, `0x5c26470..0x5c26562`) over `Fp2 -> Fp6 -> Fp12`.
 
-use crate::bn254::{decode_g1_affine, BN254_P, BN254_R_BE};
+use crate::bn254::{decode_g1_affine, field, BN254_P, BN254_R_BE};
 use crate::field256::Fp;
 use crate::interpreter::PrecompileResult;
+use crate::precompile_error::PrecompileError;
 
 /// EIP-1108 Istanbul base gas cost of BN254 `ecPairing` (`#115` `0x46e87a8: mov $0xafc8, %r8d`).
 pub const BN254_PAIRING_BASE_GAS: u64 = 45_000;
@@ -692,24 +693,24 @@ impl G2Jacobian {
 /// Decode a 128-byte EIP-197 BN254 G2 point (`x_im || x_re || y_im || y_re`),
 /// enforcing `< p`, on-curve `y^2 == x^3 + 3 / (9 + u)` (`#115` `0x5bee7d0`),
 /// and `r`-torsion subgroup membership `r * Q == O` (`#115` `0x145df00`).
-fn decode_g2_affine(bytes: &[u8; 128]) -> Option<Option<(Fp2, Fp2)>> {
-    let x_im = Fp::from_be_bytes_strict(bytes[0..32].try_into().expect("32B"), &BN254_P)?;
-    let x_re = Fp::from_be_bytes_strict(bytes[32..64].try_into().expect("32B"), &BN254_P)?;
-    let y_im = Fp::from_be_bytes_strict(bytes[64..96].try_into().expect("32B"), &BN254_P)?;
-    let y_re = Fp::from_be_bytes_strict(bytes[96..128].try_into().expect("32B"), &BN254_P)?;
+fn decode_g2_affine(bytes: &[u8; 128]) -> Result<Option<(Fp2, Fp2)>, PrecompileError> {
+    let x_im = field(bytes[0..32].try_into().expect("32B"))?;
+    let x_re = field(bytes[32..64].try_into().expect("32B"))?;
+    let y_im = field(bytes[64..96].try_into().expect("32B"))?;
+    let y_re = field(bytes[96..128].try_into().expect("32B"))?;
     let x = Fp2 { c0: x_re, c1: x_im };
     let y = Fp2 { c0: y_re, c1: y_im };
     if x.is_zero() && y.is_zero() {
-        return Some(None);
+        return Ok(None);
     }
     let b_twist = Fp2::from_limbs(B_TWIST_LIMBS);
     if y.square() != x.square().mul(x).add(b_twist) {
-        return None;
+        return Err(PrecompileError::Bn254AffineGFailedToCreate);
     }
     if !G2Jacobian::from_affine(x, y).scalar_mul(&BN254_R_BE).is_infinity() {
-        return None;
+        return Err(PrecompileError::Bn254AffineGFailedToCreate);
     }
-    Some(Some((x, y)))
+    Ok(Some((x, y)))
 }
 
 type G1Affine = (Fp, Fp);
@@ -809,11 +810,11 @@ pub const fn bn254_pairing_gas(input_len: usize) -> Option<u64> {
 }
 
 /// Validate all `(G1, G2)` pairs and evaluate the EIP-197 pairing product check.
-/// Returns `None` if `input.len() % 192 != 0` or any `G1` or `G2` point is invalid
+/// Returns an error if `input.len() % 192 != 0` or any `G1` or `G2` point is invalid
 /// (including off-subgroup `G2` points paired with `G1 == O`).
-pub fn bn254_pairing_check(input: &[u8]) -> Option<bool> {
+pub fn bn254_pairing_check(input: &[u8]) -> Result<bool, PrecompileError> {
     if !input.len().is_multiple_of(BN254_PAIRING_PAIR_LEN) {
-        return None;
+        return Err(PrecompileError::Bn254PairLength);
     }
     let mut pairs = Vec::with_capacity(input.len() / BN254_PAIRING_PAIR_LEN);
     for chunk in input.chunks_exact(BN254_PAIRING_PAIR_LEN) {
@@ -826,11 +827,11 @@ pub fn bn254_pairing_check(input: &[u8]) -> Option<bool> {
         }
     }
     if pairs.is_empty() {
-        return Some(true);
+        return Ok(true);
     }
     let miller = multi_miller_loop(&pairs);
-    let final_val = final_exponentiation(miller)?;
-    Some(final_val == Fp12::ONE)
+    // The product of the line values of points on the curve is not 0, so it has an inverse.
+    Ok(final_exponentiation(miller) == Some(Fp12::ONE))
 }
 
 /// Execute precompile `0x08` (`ecPairing`) matching `#115` `0x46e87a0 -> 0x5c162b0 -> 0x5bec910`.
@@ -843,12 +844,12 @@ pub fn run_bn254_pairing(input: &[u8], gas_limit: u64) -> PrecompileResult {
         return PrecompileResult::OutOfGas;
     }
     match bn254_pairing_check(input) {
-        Some(ok) => {
+        Ok(ok) => {
             let mut out = vec![0u8; 32];
             out[31] = u8::from(ok);
             PrecompileResult::Ok { gas_used, output: out }
         }
-        None => PrecompileResult::Failed,
+        Err(error) => PrecompileResult::Failed(Some(error)),
     }
 }
 
@@ -885,10 +886,10 @@ mod tests {
     fn gas_precedes_length_check_matching_node115() {
         // len = 1 -> k = 0 -> gas = 45_000: OOG at 44_999, Failed at 45_000.
         assert_eq!(run_bn254_pairing(&[1], BN254_PAIRING_BASE_GAS - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bn254_pairing(&[1], BN254_PAIRING_BASE_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_pairing(&[1], BN254_PAIRING_BASE_GAS), PrecompileResult::Failed(Some(_))));
         // len = 193 -> k = 1 -> gas = 79_000: OOG at 78_999, Failed at 79_000.
         let gas1 = BN254_PAIRING_BASE_GAS + BN254_PAIRING_PER_PAIR_GAS;
         assert_eq!(run_bn254_pairing(&[0; 193], gas1 - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bn254_pairing(&[0; 193], gas1), PrecompileResult::Failed);
+        assert!(matches!(run_bn254_pairing(&[0; 193], gas1), PrecompileResult::Failed(Some(_))));
     }
 }

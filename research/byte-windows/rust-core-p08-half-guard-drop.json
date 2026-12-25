@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-p08-half-guard-drop-2778020",
+      "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<Half>>, the unwind cleanup of a two-element [Half; 2] array build (0x120-byte elements) [layout-equivalent stand-in element type; called from 0x276dfa3 and 0x276dfd2 (landing pads)] (0x2778020)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 41386016,
+      "end": 41386156,
+      "target_body_sha256": "f76840b02b067d4cd94b6d1190a66d8a57b21ac7515add944c55a9210995a394",
+      "source": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 140,
+        "body_sha256": "612217454ca2da98fea49e7368981d7b1b99cd3e5809955e320a0b2efc6d50a4"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+      "evidence": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-p08-half-guard-drop-29e3a80",
+      "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<Half>>, the unwind cleanup of a two-element [Half; 2] array build (0x120-byte elements) [layout-equivalent stand-in element type; called from the 0x278-row map fold 0x294b130+0x23b with the initialised count 0 or 1] (0x29e3a80)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 43924096,
+      "end": 43924236,
+      "target_body_sha256": "e101cf5103064383c72ce7a0305b1a241e21667e3ebee9d266d2fb3932ce9413",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 214716,
+        "length": 140,
+        "body_sha256": "e101cf5103064383c72ce7a0305b1a241e21667e3ebee9d266d2fb3932ce9413"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "prior_candidate": {
+        "id": "node115-p08-half-guard-drop-29e3a80",
+        "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<Half>>, the unwind cleanup of a two-element [Half; 2] array build (0x120-byte elements) [layout-equivalent stand-in element type; called from the 0x278-row map fold 0x294b130+0x23b with the initialised count 0 or 1] (0x29e3a80)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 43924096,
+        "end": 43924236,
+        "target_body_sha256": "e101cf5103064383c72ce7a0305b1a241e21667e3ebee9d266d2fb3932ce9413",
+        "source": {
+          "path": "research/work-items/RE-002-node115-p08-half-guard-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 140,
+          "body_sha256": "612217454ca2da98fea49e7368981d7b1b99cd3e5809955e320a0b2efc6d50a4"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+        "evidence": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-p08-half-guard-drop-29e5650",
+      "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<WideHalf>>, the unwind cleanup of a two-element [WideHalf; 2] array build (0x128-byte elements) [layout-equivalent stand-in element type; called from 0x294b8a8, 0x294bcab (0x288-row map fold 0x294ba70+0x23b) and 0x29ae8a9] (0x29e5650)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 43931216,
+      "end": 43931356,
+      "target_body_sha256": "3a8211194938da937d3211158117d6b5d90a6e4fc56f9a4fb7f8257390886788",
+      "source": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 140,
+        "length": 140,
+        "body_sha256": "854a0d497837fe9f9465025f62dfccc6ba916a4f9a631349966aaab207d75356"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+      "evidence": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-p08-half-guard-drop-3cf4c10",
+      "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<WideHalf>>, the unwind cleanup of a two-element [WideHalf; 2] array build (0x128-byte elements) [layout-equivalent stand-in element type; called from 0x3c0da4d] (0x3cf4c10)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 63917072,
+      "end": 63917212,
+      "target_body_sha256": "f9ddd90275f749ddd2338b73e38865ef09eadaaaa3fa0a711afdf664cec92a97",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1037421,
+        "length": 140,
+        "body_sha256": "f9ddd90275f749ddd2338b73e38865ef09eadaaaa3fa0a711afdf664cec92a97"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "prior_candidate": {
+        "id": "node115-p08-half-guard-drop-3cf4c10",
+        "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<WideHalf>>, the unwind cleanup of a two-element [WideHalf; 2] array build (0x128-byte elements) [layout-equivalent stand-in element type; called from 0x3c0da4d] (0x3cf4c10)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 63917072,
+        "end": 63917212,
+        "target_body_sha256": "f9ddd90275f749ddd2338b73e38865ef09eadaaaa3fa0a711afdf664cec92a97",
+        "source": {
+          "path": "research/work-items/RE-002-node115-p08-half-guard-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 140,
+          "length": 140,
+          "body_sha256": "854a0d497837fe9f9465025f62dfccc6ba916a4f9a631349966aaab207d75356"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+        "evidence": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-p08-half-guard-drop-50eeea0",
+      "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<Half>>, the unwind cleanup of a two-element [Half; 2] array build (0x120-byte elements) [layout-equivalent stand-in element type; called from the 0x278-row map fold 0x4fcef30+0x23b with the initialised count 0 or 1] (0x50eeea0)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 84864672,
+      "end": 84864812,
+      "target_body_sha256": "c54143f947302e3eb573d94b0b6aaca0b8bbc53e39b72e37f42df0cd64947557",
+      "source": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 140,
+        "body_sha256": "612217454ca2da98fea49e7368981d7b1b99cd3e5809955e320a0b2efc6d50a4"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+      "evidence": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-p08-half-guard-drop-50ef0b0",
+      "label": "core (rustc 1.95.0 sysroot) core::ptr::drop_in_place::<core::array::Guard<WideHalf>>, the unwind cleanup of a two-element [WideHalf; 2] array build (0x128-byte elements) [layout-equivalent stand-in element type; called from 0x4fce478 and from the 0x288-row map fold 0x4fceb70+0x23b] (0x50ef0b0)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 84865200,
+      "end": 84865340,
+      "target_body_sha256": "d6ec229fa865ab39ebfeaa12fdd17a823da10c6de06686d9abcdab6e636ade0c",
+      "source": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 140,
+        "length": 140,
+        "body_sha256": "854a0d497837fe9f9465025f62dfccc6ba916a4f9a631349966aaab207d75356"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame FDE equals the Rust 1.95.0 ThinLTO function (codegen-units = 16) of the probe program outside its relocation fields; both operands resolve to the jemalloc sdallocx GOT slot",
+      "evidence": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-p08-half-guard-drop/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

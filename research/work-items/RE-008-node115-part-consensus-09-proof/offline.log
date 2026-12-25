@@ -1,0 +1,171 @@
+RE-008 #3926 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.32
+FDE 0xca7208 0x141e264+21 decoded=6
+141e268 4885ff test rdi, rdi
+141e26b 7506 jne 0x141e273
+141e26d ff153d140c05 call qword ptr [rip + 0x50c143d]
+  RELATIVE 0x64df6b0 -> 0x141e280
+141e273 ff1517120c05 call qword ptr [rip + 0x50c1217]
+  RELATIVE 0x64df490 -> 0x141e251
+FDE 0xca7224 0x141e280+29 decoded=6
+141e284 488d3de88a03ff lea rdi, [rip - 0xfc7518]
+0x456d73 capacity overflow
+FDE 0xca71ec 0x141e251+19 decoded=6
+141e255 4889f8 mov rax, rdi
+141e258 4889f7 mov rdi, rsi
+141e25b 4889c6 mov rsi, rax
+141e25e ff1544140c05 call qword ptr [rip + 0x50c1444]
+  RELATIVE 0x64df6a8 -> 0x5c827a0
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x12fb394 0x4de6470+453 decoded=104
+FDE 0x130f4c4 0x4f39140+247 decoded=73
+4de64cb 4883fe02 cmp rsi, 2
+4de64cf 0f83f4000000 jae 0x4de65c9
+4de64d5 488d7c2430 lea rdi, [rsp + 0x30]
+4de64da e8e172d400 call 0x5b2d7c0
+4de65c9 4883fe15 cmp rsi, 0x15
+4de65cd 7317 jae 0x4de65e6
+4de65cf 488d4c2410 lea rcx, [rsp + 0x10]
+4de65d4 ba01000000 mov edx, 1
+4de65d9 4c89f7 mov rdi, r14
+4de65dc e8bf046000 call 0x53e6aa0
+4de65e1 e9effeffff jmp 0x4de64d5
+4de65e6 488d542410 lea rdx, [rsp + 0x10]
+4de65eb 4c89f7 mov rdi, r14
+4de65ee ff15e4227001 call qword ptr [rip + 0x17022e4]
+  RELATIVE 0x64e88d8 -> 0x4f39140
+4de65f4 e9dcfeffff jmp 0x4de64d5
+4f3914b 4889f0 mov rax, rsi
+4f3914e 48d1e8 shr rax, 1
+4f39151 4889f1 mov rcx, rsi
+4f39154 4829c1 sub rcx, rax
+4f39157 4881fe85450100 cmp rsi, 0x14585
+4f3915e b885450100 mov eax, 0x14585
+4f39163 480f42c6 cmovb rax, rsi
+4f39167 4839c8 cmp rax, rcx
+4f3916a 480f46c1 cmovbe rax, rcx
+4f3916e 4883f831 cmp rax, 0x31
+4f39172 41be30000000 mov r14d, 0x30
+4f39178 4c0f43f0 cmovae r14, rax
+4f3917c 4c89f0 mov rax, r14
+4f3917f 48c1e005 shl rax, 5
+4f39183 4c8d2440 lea r12, [rax + rax*2]
+4f39187 48b85555555555555501 movabs rax, 0x155555555555555
+4f39191 4839c1 cmp rcx, rax
+4f39194 760b jbe 0x4f391a1
+4f39196 31ff xor edi, edi
+4f39198 4c89e6 mov rsi, r12
+4f3919b ff15f7625a01 call qword ptr [rip + 0x15a62f7]
+  RELATIVE 0x64df498 -> 0x141e264
+4f391a1 4889d3 mov rbx, rdx
+4f391a4 4d85e4 test r12, r12
+4f391a7 741f je 0x4f391c8
+4f391a9 4989fd mov r13, rdi
+4f391ac 4889f5 mov rbp, rsi
+4f391af 4c89e7 mov rdi, r12
+4f391b2 ff15c8625a01 call qword ptr [rip + 0x15a62c8]
+  RELATIVE 0x64df480 -> 0x6355830
+4f391b8 4885c0 test rax, rax
+4f391bb 744e je 0x4f3920b
+4f391bd 4989c7 mov r15, rax
+4f391c0 4889ee mov rsi, rbp
+4f391c3 4c89ef mov rdi, r13
+4f391c6 eb09 jmp 0x4f391d1
+4f3920b bf08000000 mov edi, 8
+4f39210 4c89e6 mov rsi, r12
+4f39213 ff157f625a01 call qword ptr [rip + 0x15a627f]
+  RELATIVE 0x64df498 -> 0x141e264
+4f391d1 4531c0 xor r8d, r8d
+4f391d4 4883fe41 cmp rsi, 0x41
+4f391d8 410f92c0 setb r8b
+4f391dc 4c89fa mov rdx, r15
+4f391df 4c89f1 mov rcx, r14
+4f391e2 4989d9 mov r9, rbx
+4f391e5 e8361e0700 call 0x4fab020
+QC 20 short
+QC 21 48 4608 1
+QC 64 64 6144 1
+QC 65 65 6240 0
+QC 83334 83333 7999968 0
+QC 166666 83333 7999968 0
+QC 166667 83334 8000064 0
+QC 192153584101141162 96076792050570581 9223372036854775776 0
+QC 192153584101141163 overflow
+QC 166678 Rust comparisons, zero mismatches
+4f391d4 4883fe40 cmp rsi, 0x40
+QC mutant rejected at [64]
+FDE 0x12f825c 0x4dbf950+289 decoded=74
+FDE 0x130fcc0 0x4f3ada0+232 decoded=69
+4dbf971 4883fe02 cmp rsi, 2
+4dbf975 0f8390000000 jae 0x4dbfa0b
+4dbf97b 4c89ff mov rdi, r15
+4dbf97e e8ade9d600 call 0x5b2e330
+4dbfa0b 4883fe15 cmp rsi, 0x15
+4dbfa0f 7317 jae 0x4dbfa28
+4dbfa11 488d4c2410 lea rcx, [rsp + 0x10]
+4dbfa16 ba01000000 mov edx, 1
+4dbfa1b 4c89f7 mov rdi, r14
+4dbfa1e e8ada96200 call 0x53ea3d0
+4dbfa23 e953ffffff jmp 0x4dbf97b
+4dbfa28 488d542410 lea rdx, [rsp + 0x10]
+4dbfa2d 4c89f7 mov rdi, r14
+4dbfa30 ff15aa8e7201 call qword ptr [rip + 0x1728eaa]
+  RELATIVE 0x64e88e0 -> 0x4f3ada0
+4dbfa36 e940ffffff jmp 0x4dbf97b
+4f3adab 4889f0 mov rax, rsi
+4f3adae 48d1e8 shr rax, 1
+4f3adb1 4889f1 mov rcx, rsi
+4f3adb4 4829c1 sub rcx, rax
+4f3adb7 4881fe7b2c0100 cmp rsi, 0x12c7b
+4f3adbe b87b2c0100 mov eax, 0x12c7b
+4f3adc3 480f42c6 cmovb rax, rsi
+4f3adc7 4839c8 cmp rax, rcx
+4f3adca 480f46c1 cmovbe rax, rcx
+4f3adce 4883f831 cmp rax, 0x31
+4f3add2 41be30000000 mov r14d, 0x30
+4f3add8 4c0f43f0 cmovae r14, rax
+4f3addc 4d6be668 imul r12, r14, 0x68
+4f3ade0 48b83bb1133bb1133b01 movabs rax, 0x13b13b13b13b13b
+4f3adea 4839c1 cmp rcx, rax
+4f3aded 760b jbe 0x4f3adfa
+4f3adef 31ff xor edi, edi
+4f3adf1 4c89e6 mov rsi, r12
+4f3adf4 ff159e465a01 call qword ptr [rip + 0x15a469e]
+  RELATIVE 0x64df498 -> 0x141e264
+4f3adfa 4889d3 mov rbx, rdx
+4f3adfd 4d85e4 test r12, r12
+4f3ae00 741f je 0x4f3ae21
+4f3ae02 4989fd mov r13, rdi
+4f3ae05 4889f5 mov rbp, rsi
+4f3ae08 4c89e7 mov rdi, r12
+4f3ae0b ff156f465a01 call qword ptr [rip + 0x15a466f]
+  RELATIVE 0x64df480 -> 0x6355830
+4f3ae11 4885c0 test rax, rax
+4f3ae14 744a je 0x4f3ae60
+4f3ae16 4989c7 mov r15, rax
+4f3ae19 4889ee mov rsi, rbp
+4f3ae1c 4c89ef mov rdi, r13
+4f3ae1f eb09 jmp 0x4f3ae2a
+4f3ae60 bf08000000 mov edi, 8
+4f3ae65 4c89e6 mov rsi, r12
+4f3ae68 ff152a465a01 call qword ptr [rip + 0x15a462a]
+  RELATIVE 0x64df498 -> 0x141e264
+4f3ae2a 4531c0 xor r8d, r8d
+4f3ae2d 4883fe41 cmp rsi, 0x41
+4f3ae31 410f92c0 setb r8b
+4f3ae35 4c89fa mov rdx, r15
+4f3ae38 4c89f1 mov rcx, r14
+4f3ae3b 4989d9 mov r9, rbx
+4f3ae3e e8bd7d0600 call 0x4fa2c00
+TC 20 short
+TC 21 48 4992 1
+TC 64 64 6656 1
+TC 65 65 6760 0
+TC 76924 76923 7999992 0
+TC 153846 76923 7999992 0
+TC 153847 76924 8000096 0
+TC 177372539170284150 88686269585142075 9223372036854775800 0
+TC 177372539170284151 overflow
+TC 153858 Rust comparisons, zero mismatches
+4f3ae2d 4883fe40 cmp rsi, 0x40
+TC mutant rejected at [64]

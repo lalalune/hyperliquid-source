@@ -38,11 +38,24 @@ def _qword(name, value):
     masked to 64 bits, so wide/negative inputs wrap as the register does."""
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
+    # MASK64 is the native qword width: a rebound or deleted
+    # module constant is not that width -- MASK64=0 read the
+    # buffer count as 0, so the memset/free sizes collapsed
+    # to 0, and a deleted constant crashed raw.
+    if type(globals().get("MASK64")) is not int or \
+            globals().get("MASK64") != (1 << 64) - 1:
+        raise ValueError("teardown mask constant is not the qword mask")
     return value & MASK64
 
 
 def destroy_node():
     """Ordered ops for one 0x38-byte list node: just the node free."""
+    # NODE_SIZE is the sized-delete size the binary passes:
+    # rebound, the model freed a size no node has; deleted,
+    # it crashed raw.
+    if type(globals().get("NODE_SIZE")) is not int or \
+            globals().get("NODE_SIZE") != 0x38:
+        raise ValueError("node size constant is not 0x38")
     return [("free_node", NODE_SIZE)]
 
 
@@ -54,11 +67,14 @@ def destroy_holder(nodes, begin, count):
     "inline" (begin == holder+0x30, no buffer free) or "heap"
     (buffer freed). count: the element count at holder+0x08.
     """
+    # count is the qword at holder+0x08, read at native width.
+    count = _qword("count", count)
+    # 0x5d5a940 holder+0x00 begin pointer: a 64-bit zero qword aliases null.
+    if type(begin) is int and _qword("begin", begin) == 0:
+        begin = None
     if begin is not None and (type(begin) is not str
                               or begin not in ("inline", "heap")):
         raise ValueError("begin must be None, \"inline\" or \"heap\"")
-    # count is the qword at holder+0x08, read at native width.
-    count = _qword("count", count)
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:

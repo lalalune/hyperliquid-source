@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/build.sh $TMPDIR/mtb2
+    Finished `release` profile [optimized] target(s) in 50.72s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/census.py --write $TMPDIR/mtb2/release/deps
+('foundation', 'rust-core') 1 326
+windows 1 bytes 326 {'already registered': 810}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/census.py --verify --rebuild $TMPDIR/mtb2/release/deps
+verified 1 windows 326 bytes 300 raw-equal
+$ sha256sum research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/bodies.bin research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/census.json
+b96a9d208a31b87df3fd6734b211bf1167d9fb488080fb0a58f916b91f2482b3  research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/bodies.bin
+cf0c720943ca26177d80215860defbefbcb276d742a0b77d8ec662cb687c657a  research/work-items/RE-001-node115-rust-core-p06-margin-pair-result-drop/census.json

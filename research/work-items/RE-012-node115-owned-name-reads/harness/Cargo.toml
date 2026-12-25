@@ -1,0 +1,16 @@
+[package]
+name = "owned_read"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+parking_lot = "=0.12.5"
+sampler = {path="../../RE-012-info-profiled-reply-reads-115/harness/sampler"}
+myinner = {path="../../RE-015-node115-info-api-identity-batch-11/harness/myinner"}
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

@@ -1,0 +1,53 @@
+RE-009-node115-i3910-pair-a  #3910  storage
+Initial HEAD f4e5fbc811a78e03a8e687943a2c8276e93a1d5f
+Replay HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+Linux x86_64
+Python 3.14.10
+GNU ar (GNU Binutils) 2.47
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+export CARGO_BUILD_JOBS=1
+python3 -B research/work-items/RE-009-node115-i3910-pair-a/replay.py --record
+RE-009-node115-i3910-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc +1.95.0 --edition=2021 --crate-name=storage_capacity --crate-type=rlib -Copt-level=3 -Ccodegen-units=16 -Coverflow-checks=yes research/work-items/RE-009-node115-i3910-pair-a/reserve.rs -o work/i3910-pair-a/reserve.rlib
+caller 0x422f320 bytes 834 original / wave4 / placed [770, 805, 834] masks 0
+reserve 0x43bd910 bytes 142 matched outside 3 RELAs
+restore 0x446878f e88c6bdcff -> 0x422f320
+writer 0x3d517e0 direct calls 8 body identity open
++251 savep sibling field 0x422f11b 0x4659e5 -> 0x4659e5
++261 savep sibling field 0x422f125 0x159fca0 -> 0x159fca0
++340 unsigned element PLT32 fields +141 and +214 0x3d517e0 -> 0x3d517e0
++432 nearest matching complete FDE 0x4301950 -> 0x4301950
++498 savep sibling field 0x422f223 0x64e0028 -> 0x15020f0
++532 savep sibling field 0x422f23d 0x64e09e8 -> 0x15024a0
++642 savep sibling field 0x422f2cb 0x422f740 -> 0x422f740
++673 nearest matching complete FDE 0x43bd910 -> 0x43bd910
++743 savep sibling field 0x422f28b 0x422f670 -> 0x422f670
+rejected 9 destination shifts, 5 alternatives, 834 flips and 2 truncations
+PASS
+python3 -B research/work-items/RE-009-node115-i3910-pair-a/replay.py
+RE-009-node115-i3910-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc +1.95.0 --edition=2021 --crate-name=storage_capacity --crate-type=rlib -Copt-level=3 -Ccodegen-units=16 -Coverflow-checks=yes research/work-items/RE-009-node115-i3910-pair-a/reserve.rs -o work/i3910-pair-a/reserve.rlib
+caller 0x422f320 bytes 834 original / wave4 / placed [770, 805, 834] masks 0
+reserve 0x43bd910 bytes 142 matched outside 3 RELAs
+restore 0x446878f e88c6bdcff -> 0x422f320
+writer 0x3d517e0 direct calls 8 body identity open
++251 savep sibling field 0x422f11b 0x4659e5 -> 0x4659e5
++261 savep sibling field 0x422f125 0x159fca0 -> 0x159fca0
++340 unsigned element PLT32 fields +141 and +214 0x3d517e0 -> 0x3d517e0
++432 nearest matching complete FDE 0x4301950 -> 0x4301950
++498 savep sibling field 0x422f223 0x64e0028 -> 0x15020f0
++532 savep sibling field 0x422f23d 0x64e09e8 -> 0x15024a0
++642 savep sibling field 0x422f2cb 0x422f740 -> 0x422f740
++673 nearest matching complete FDE 0x43bd910 -> 0x43bd910
++743 savep sibling field 0x422f28b 0x422f670 -> 0x422f670
+rejected 9 destination shifts, 5 alternatives, 834 flips and 2 truncations
+PASS

@@ -1,0 +1,37 @@
+RE-012-i11360-pair23-A-rpc-framing
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14
+GNU objdump (GNU Binutils) 2.47.20260726
+Darwin 25.6.0 arm64
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2 4002 body 149 charged 412 frame 154 compressed 0 03d0d9addcf5e7a37ce5daf5f228f17922927eb79928d2fa8ddacc1b6459b8a6
+2 3999 body 149 charged 412 frame 154 compressed 0 03d0d9addcf5e7a37ce5daf5f228f17922927eb79928d2fa8ddacc1b6459b8a6
+13 4002 body 952 charged 2590 frame 957 compressed 0 74c22264f579b9544eea980b91543fbedabbbcbbc395538b42790d1a73e2c124
+13 3999 body 952 charged 2590 frame 957 compressed 0 74c22264f579b9544eea980b91543fbedabbbcbbc395538b42790d1a73e2c124
+14 4002 body 1025 charged 2788 frame 195 compressed 1 177c9f1c3a34537e4c2b1c17baf54e55e99ab357ce60d8350f54a0ecbbe537ee
+rejected change at 0x5ab6d10 marker=0
+14 3999 body 1025 charged 2788 frame 1030 compressed 0 b7976041116b27833a3e81fdb345f9049da561e8dd34c2816a602fcefd005dc9
+rejected change at 0x5ab6d21 marker=1
+warning: function `serve` is never used
+  --> isolated/loopback_sync/client_rpc.rs:14:15
+   |
+14 | pub(super) fn serve(
+   |               ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+running 4 tests
+test loopback_sync::client_rpc::tests::client_blocks_across_processes ... ok
+test loopback_sync::client_rpc::tests::interrupted_reply_is_not_retried ... ok
+test loopback_sync::client_rpc::tests::malformed_or_over_limit_frames_never_dispatch ... ok
+test loopback_sync::client_rpc::tests::prefixes_and_range_rejections ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+test loopback_sync::client_rpc::tests::client_blocks_across_processes ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+forced port 3999 control failed as expected

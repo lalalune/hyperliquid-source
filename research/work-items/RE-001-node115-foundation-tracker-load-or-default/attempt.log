@@ -4,6 +4,21 @@
     node 980 B 210 insns | ours [units16-named] _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 980 B 210 insns | differing normalized lines 0 | raw equal 875 | equal outside relocation fields (844, 844) | accepted True
 0x2c7e4d0 load_or_default::<IpOverrides> (node.rs:303:96 callers)
     node 1276 B 281 insns | ours [units16] _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 1276 B 281 insns | differing normalized lines 0 | raw equal 1102 | equal outside relocation fields (1100, 1100) | accepted True
+0x16e5710 load_or_default::<EvmRpcConfig> (expensive_call_limiter.rs:46:98 caller, round 7)
+    node 1155 B 256 insns | ours [units16-named] _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$15load_or_default 1155 B 256 insns | differing normalized lines 0 | raw equal 993 | equal outside relocation fields (991, 991) | accepted True
+0x16e5ba0 reload_if_changed::<EvmRpcConfig> (round 7)
+    node 640 B 153 insns | ours [units16] _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$17reload_if_changed 640 B 153 insns | differing normalized lines 4 | raw equal 558 | equal outside relocation fields (557, 560) | accepted False
+        --- node
+        +++ ours
+        @@ -55,4 +55,4 @@
+         call T
+        -cmp byte ptr [rsp + 0x80], 0
+        -je T
+        +cmp dword ptr [rsp + 0x80], 1
+        +jne T
+         mov rax, qword ptr [rsp + 0x88]
+0x1740070 read_from_file::<EvmRpcConfig> (round 7)
+    node 857 B 199 insns | ours [units16] _ZN4base1u14read_from_file 857 B 199 insns | differing normalized lines 0 | raw equal 771 | equal outside relocation fields (761, 761) | accepted True
 0x57d25e0 load::<GossipConfig> (out of line, also called by 0x5644c40)
     node 488 B 110 insns | ours [units16] _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$4load 488 B 110 insns | differing normalized lines 0 | raw equal 448 | equal outside relocation fields (436, 436) | accepted True
 0x57d37c0 control: reload_if_changed::<LatencyJail>, registered by RE-012

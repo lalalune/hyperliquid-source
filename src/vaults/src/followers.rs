@@ -20,6 +20,37 @@ pub enum FollowerMap<V> {
     Large(BTreeMap<Address, V>),
 }
 
+/// Two persisted follower rows have the same 20-byte address.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DuplicateFollower;
+
+impl std::fmt::Display for DuplicateFollower {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("duplicate key")
+    }
+}
+
+impl std::error::Error for DuplicateFollower {}
+
+/// Both user_states readers call 0x2da01c0 after decoding all entries.
+/// See RE-010-node115-vault-withdrawal/follower-map for the duplicate
+/// check and the 64-entry cutoff at 0x2da026f.
+impl<V> TryFrom<Vec<(Address, V)>> for FollowerMap<V> {
+    type Error = DuplicateFollower;
+
+    fn try_from(mut rows: Vec<(Address, V)>) -> Result<Self, Self::Error> {
+        rows.sort_by_key(|row| row.0);
+        if rows.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+            return Err(DuplicateFollower);
+        }
+        if rows.len() <= 64 {
+            Ok(Self::Small(rows.into()))
+        } else {
+            Ok(Self::Large(rows.into_iter().collect()))
+        }
+    }
+}
+
 impl<V> FollowerMap<V> {
     /// Looks up `user` in either the sorted `VecDeque` (`0x45578e0`) or the `BTreeMap`.
     pub fn get(&self, user: &Address) -> Option<&V> {
@@ -371,6 +402,14 @@ fn encode_chrono_date_from_days(days: i64) -> Option<i32> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FollowerLockup {
     pub lockup_start: NaiveTimestamp,
+}
+
+impl FollowerMap<FollowerLockup> {
+    /// Follower expiry at 0x44acdc0. Only a hit converts vault +0x78
+    /// through the same duration helper as the withdrawal gate.
+    pub fn lockup_until(&self, user: &Address, lockup_secs: f64) -> NaiveTimestamp {
+        follower_lockup_until(self, user, lockup_secs, crate::lockup_duration)
+    }
 }
 
 /// Reconstructs `Vault::relationship_equity_helper` (`0x44acdc0..0x44ad02c`, follower lockup expiry).

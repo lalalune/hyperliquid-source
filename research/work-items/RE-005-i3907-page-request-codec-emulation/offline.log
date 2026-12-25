@@ -1,0 +1,23 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main d40ce4420b
+$ python3 -B research/work-items/RE-005-i3907-page-request-codec-emulation/verify.py
+OK: 3016 inputs; outcomes {'ok': 692, 'UnexpectedEnd': 514, 'LimitExceeded': 1102, 'InvalidBytesLength': 41, 'UnexpectedVariant': 34, 'InvalidIntegerType': 56, 'overflow': 554, 'noreturn': 23}; 1442 of 1744 instructions of 19 codec functions; 127 of 129 inverted branches detected
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-page-request-codec-emulation/rust_mutants.py
+net-utils/src/stream_protocols.rs: row count read as usize -> fails evm_kvs_page_emulation_115
+net-utils/src/stream_protocols.rs: rows charged at the size of two vectors -> fails evm_kvs_page_emulation_115
+net-utils/src/stream_protocols.rs: end marker is 2 -> fails evm_kvs_page_emulation_115
+bincode-fork/src/de.rs: request numbers swapped -> fails page_request_emulation_115
+bincode-fork/src/de.rs: request 2 refused -> fails page_request_emulation_115
+bincode-fork/src/de.rs: reply rows charged at their Rust size -> fails page_request_emulation_115
+bincode-fork/src/de.rs: blob charged as a vector -> fails page_request_emulation_115
+bincode-fork/src/de.rs: reply names another type -> fails page_request_emulation_115
+killed 8 of 8 Rust mutants
+exit 0
+$ cargo test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --test page_request_emulation_115
+test page_request_and_reply_codecs_match_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+exit 0
+$ cargo test --offline --locked --manifest-path src/net-utils/Cargo.toml --test evm_kvs_page_emulation_115
+test pages_match_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+exit 0

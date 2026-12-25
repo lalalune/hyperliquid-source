@@ -1,0 +1,18 @@
+$ bash research/work-items/RE-001-node115-rust-core-p06-p05-drops/build.sh $OUT/o1 ; bash research/work-items/RE-001-node115-rust-core-p06-p05-drops/build.sh $OUT/o2   (tails of the two logs)
+$OUT/o1.log:    Finished `release` profile [optimized] target(s) in 2m 26s
+$OUT/o1.log:    Finished `release` profile [optimized] target(s) in 2m 17s
+$OUT/o2.log:    Finished `release` profile [optimized] target(s) in 2m 00s
+$OUT/o2.log:    Finished `release` profile [optimized] target(s) in 2m 28s
+objects digest o1/a: bba82efa1a5967d5d27d9f6100fada90013ed0c8e15cc4aa0320a20e3ee9911a  -
+objects digest o1/b: 7b7f841ea552199c9e60a184b7b1fd7bd16cebcdbfb426dda26502b75d447567  -
+objects digest o2/a: bba82efa1a5967d5d27d9f6100fada90013ed0c8e15cc4aa0320a20e3ee9911a  -
+objects digest o2/b: 7b7f841ea552199c9e60a184b7b1fd7bd16cebcdbfb426dda26502b75d447567  -
+$ python3 research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.py --write $OUT/o1/a/release/deps,$OUT/o1/b/release/deps
+('foundation', 'rust-core') 12 3235
+windows 12 bytes 3235 {'already registered': 13581}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.py --register
+registered research/byte-windows/rust-core-p06-p05-drops.json 12 windows
+$ python3 research/work-items/RE-001-node115-rust-core-p06-p05-drops/census.py --verify --rebuild $OUT/o2/a/release/deps,$OUT/o2/b/release/deps
+verified 12 windows 3235 bytes 2926 raw-equal
+$ overlaps.py
+147888 windows 0 overlaps

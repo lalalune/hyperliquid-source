@@ -4,7 +4,7 @@
   "component_id": "action-dispatch",
   "priority": "P2",
   "task_source": "docs/TASKS.md RE-010 Exchange handlers; map dispatch tags to #115 real boundaries and distinguish agent splits from original functions",
-  "bounded_question": "What is the exact boundary contract of the unregistered 865-byte node #115 success-reply dispatcher FDE 0x36aec00..0x36aef61: its 199 instructions, 15-word relative jump table at 0x799db0, tag-15 word landing inside the call at 0x36aef5b, single-letter tag load/store at +0x0c and +0x31f, 12 direct callers with first-level owners 0x27048a0/0x2705280/0x2c70fe0, the unresolved by-value versus by-reference caller ABI conflict, the five unresolved success tags 3/4/6/12/13, and the handoff boundary to the downstream JSON/MessagePack writers?",
+  "bounded_question": "What is the exact boundary contract of the unregistered 865-byte node #115 success-reply dispatcher FDE 0x36aec00..0x36aef61: its 199 instructions, 15-word relative jump table at 0x799db0, the next function's table that follows it at 0x799dec, single-letter tag load/store at +0x0c and +0x31f, 12 direct callers with first-level owners 0x27048a0/0x2705280/0x2c70fe0, the unresolved by-value versus by-reference caller ABI conflict, the five unresolved success tags 3/4/6/12/13, and the handoff boundary to the downstream JSON/MessagePack writers?",
   "target": {
     "release": "Linux x86-64 hl-node #115",
     "path": "artifacts/node/115/hl-node",
@@ -27,7 +27,8 @@
     "jump_table": "0x799db0",
     "jump_table_words": 15,
     "tag_store_va": "0x36aef1f",
-    "word_15_landing_va": "0x36aef5b",
+    "next_table": "0x799dec",
+    "word_15_landing_va": "0x36aef5a",
     "direct_caller_count": 12,
     "first_level_caller_samples": ["0x27048a0", "0x2705280", "0x2c70fe0"],
     "nested_error_copy": "0x46de430",

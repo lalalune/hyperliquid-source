@@ -85,11 +85,14 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
     assert_eq!([fee("fe"), fee("33"), fee("0a")], ["12", "0", "0"]);
 
     // Full names, contracts and fee shares of tokens are not stored.
+    // Debug details are part of a token row, so without tokens the reply is the same.
+    let debug = r#"{"type":"spotMeta","includeDebugDetails":true}"#;
     assert_eq!(ask("spotMeta").body, r#"{"universe":[],"tokens":[]}"#);
-    assert_eq!(send(r#"{"type":"spotMeta","includeDebugDetails":true}"#).status_code, 500);
+    assert_eq!(send(debug).body, r#"{"universe":[],"tokens":[]}"#);
     let usdc = SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 };
     engine.write().unwrap().register_spot_token(usdc);
     assert_eq!(ask("spotMeta").status_code, 500);
+    assert_eq!(send(debug).status_code, 500);
     server.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

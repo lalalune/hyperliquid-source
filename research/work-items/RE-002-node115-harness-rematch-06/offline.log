@@ -1,0 +1,14 @@
+$ census.py --register
+skipped {"claimed by another task": 57, "fewer than 24 literal bytes": 5, "harness function without a settled reference": 6, "not generic and a reference names something else": 4, "owner of the harness function unknown": 4}
+verified {"bytes": 98753, "bytes evm": 1728, "bytes evm-rpc": 325, "bytes foundation": 4049, "bytes node-runtime": 481, "bytes rust-alloc": 7969, "bytes rust-core": 10856, "bytes vendored-crates": 73345, "distinct bodies": 70, "raw_equal_bytes": 91681, "references different": 36, "references equal": 1257, "references open": 328, "references same function": 281, "replaced": 0, "windows": 80, "windows evm": 3, "windows evm-rpc": 1, "windows foundation": 6, "windows node-runtime": 1, "windows rust-alloc": 7, "windows rust-core": 21, "windows vendored-crates": 41}
+registered 80 new windows, replaced 0
+$ python3 -m unittest tests/test_harness_rematch_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.107s
+
+OK
+
+$ census.py   (2026-12-23 follow-up: 0x4801c00, a serde-derived __Visitor::visit_seq standing in for node type UsdcNtlScaleSerde, gets dependency vendored-crates like its derived siblings 0x1828850 and 0x2fae740)
+skipped {"claimed by another task": 57, "fewer than 24 literal bytes": 5, "harness function without a settled reference": 6, "not generic and a reference names something else": 4, "owner of the harness function unknown": 4}
+verified {"bytes": 98753, "bytes evm": 1728, "bytes evm-rpc": 325, "bytes foundation": 3738, "bytes node-runtime": 481, "bytes rust-alloc": 7969, "bytes rust-core": 10856, "bytes vendored-crates": 73656, "distinct bodies": 70, "raw_equal_bytes": 91681, "references different": 36, "references equal": 1257, "references open": 328, "references same function": 281, "replaced": 0, "windows": 80, "windows evm": 3, "windows evm-rpc": 1, "windows foundation": 5, "windows node-runtime": 1, "windows rust-alloc": 7, "windows rust-core": 21, "windows vendored-crates": 42}

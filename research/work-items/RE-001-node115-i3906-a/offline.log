@@ -1,0 +1,20 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5a6ea10 -> 0x4f122c0 ecx=0
+0x4e47a7c -> 0x4f152a0 ecx=0
+0x4e47b9b -> 0x4f152a0 ecx=0
+0x4f122c0 diag->0x4f12b3f apply->0x4f12bd7 release then conditional drop
+payload pad -1 rejected
+inverted ownership rejected
+0x4f152a0 diag->0x4f15b1f apply->0x4f15bb7 release then conditional drop
+payload pad -1 rejected
+inverted ownership rejected
+inner stride=112 skip=0x1a2 normal and suffix
+empty policy@1 caught@0
+bypass apply@0 caught@0 1=1a1@0 3=1a3@0 5=0@0 6=a2@0 7=ffff@0
+before policy@1 1=1a1@0 3=1a3@0 5=0@0 6=a2@0 7=ffff@0 caught@0
+during policy@1 apply@1 caught@0 1=1a1@0 3=1a3@0 5=0@0 6=a2@0 7=ffff@0
+return policy@1 apply@1 return@0 1=1a1@0 3=1a3@0 5=0@0 6=a2@0 7=ffff@0
+element policy@1 apply@1 1=1a1@1 3=1a3@1 5=0@1 6=a2@1 7=ffff@1 caught@0
+nested policy@2 1=1a1@1 3=1a3@1 5=0@1 6=a2@1 7=ffff@1 caught@1
+wrong_tag rejected ['bypass', 'before', 'during', 'return', 'element', 'nested']
+late_policy rejected ['bypass', 'before', 'nested']

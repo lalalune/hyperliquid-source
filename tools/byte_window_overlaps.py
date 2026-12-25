@@ -22,6 +22,14 @@ def malformed(path, what):
     sys.exit(2)
 
 
+class _Unreadable(Exception):
+    """A registry path exists but cannot be read (not absent)."""
+
+    def __init__(self, path):
+        super().__init__(path)
+        self.path = path
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -71,7 +79,15 @@ def _shards(path, registry, seen):
         malformed(path, '"shards" is not a list of paths')
     for shard in shards:
         parts = PurePosixPath(shard).parts
-        if (not shard or shard in (REG, DATA_REG) or '..' in parts
+        # Only the canonical spelling names a shard: "./s.json",
+        # "a//b.json", "a/./b.json" and "s.json/" read the same file
+        # as "s.json"/"a/b.json", so an alias listed beside the
+        # canonical path (or aliasing an index itself, e.g.
+        # "./research/byte-windows.json") slipped past the
+        # listed-once and index checks below and was read twice.
+        if (not shard or not parts
+                or PurePosixPath(shard).as_posix() != shard
+                or shard in (REG, DATA_REG) or '..' in parts
                 or PurePosixPath(shard).is_absolute()
                 or PureWindowsPath(shard).drive
                 or PureWindowsPath(shard).anchor
@@ -178,13 +194,28 @@ def main(argv):
             return r.stdout if r.returncode == 0 else None
         try:
             return open(path, 'rb').read()
-        except OSError:
+        except FileNotFoundError:
+            # Absent is the documented optional-companion case
+            # (and, for the main index, the not-readable report
+            # below). Any other OSError -- a directory where the
+            # companion registry should be, a permission error --
+            # means the registry exists but cannot be read:
+            # folding it into "absent" produced the documented
+            # clean result (empty output, exit 0) while every
+            # window in that registry went unchecked.
             return None
+        except OSError:
+            raise _Unreadable(path) from None
 
     # An unreadable registry must not read as "no overlaps": a mistyped
     # revision (or a missing index) previously produced empty output and
     # exit 0, the documented clean result.
-    if rev:
+    # An explicitly empty revision is still a revision argument:
+    # `if rev:` folded "" into the no-argument worktree read, so
+    # a caller passing an empty rev (an unset variable) got the
+    # worktree report -- possibly the clean exit 0 -- instead of
+    # the unknown-revision error for the revision it named.
+    if rev is not None:
         r = subprocess.run(
             ['git', 'rev-parse', '--verify', '--quiet', rev + '^{tree}'],
             capture_output=True, text=True)
@@ -192,7 +223,12 @@ def main(argv):
             print(f'byte_window_overlaps: unknown revision {rev}',
                   file=sys.stderr)
             return 2
-    ws = collect(read)
+    try:
+        ws = collect(read)
+    except _Unreadable as error:
+        print(f'byte_window_overlaps: {error.path} exists but '
+              'is not readable', file=sys.stderr)
+        return 2
     if ws is None:
         where = f'at {rev}' if rev else 'in the worktree'
         print(f'byte_window_overlaps: {REG} not readable {where}',

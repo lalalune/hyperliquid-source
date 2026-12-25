@@ -1,0 +1,79 @@
+RE-009 #3923 | node #115 | selected Linux output
+Rust source base ed7c5833411ba9da7436e5bfc359aa2d2780c215
+Cargo.lock from the offline metadata refresh, identical to 412ccaedb906cc3243c229ddebd0e340b5e2d46f
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bd731645e9a3406af87e7b5e269661f1c562f3a7012ba5246c6aeb66075e5bb2  src/hl-node/Cargo.toml
+fc524be780be19d25161c52e3c9e0229d509b85818b45364bd3edf5b3d4564c0  src/hl-node/Cargo.lock
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+08a44002d814413f81fdd0a70027f6727eeb44a26ab9d66cce1b7d845636cefe  tools/abci_hash_slots_115.py
+525edca51943acaf45058d391999fb99f3862345b8514c2acd83cd5467d13a62  research/work-items/RE-009-i11359-compact-book-records/verify.py
+a506be29cff87c47c46eb315dcb0b14bd8610af6aa59872c15b089674e147be6  research/work-items/RE-009-node115-hash-signature-tracker-root/reference.py
+89dab0fdc2baac927fa937d228a3e611c1a0a6db3b47651c6c8b5d9a851676bf  research/work-items/RE-009-node115-complete-compact-roots/oracle.json
+$ python3 -B research/work-items/RE-009-node115-complete-compact-roots/replay.py
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+662 FDEs, 16 Locus children, 59 Exchange slots, 4 roots
+$ python3 -B research/work-items/RE-009-node115-abci-compact-map-branches/replay.py
+146 reached FDEs
+59-slot root e6f5ed0a2d67d17bd47623cb30338cdf829a61f172bca00974dfffbb774ded84
+oracle.json 824de79cb672630d1da3499f982a24516e19172e61aa4d878e646f4d83ed5d9e
+146 reached FDEs
+59-slot root c940a6381300b69ca8ad4a9434ff3fe4fb953e197b2b33f4bece5b75173866a5
+large.json a706493122b9bb798ee0ae3b57dea3fed522852240e421bb5c7a5026a75530a9
+native.log
+7462ec15b7f7fc81aabea8888555ba6cb69ce161cf4a7e432ab07d727e74464a  -
+CARGO_BUILD_JOBS=1 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 RUST_TEST_THREADS=1
+Baseline after the offline lock correction
+     Running tests/checkpoint_root.rs (../hl-target/debug/deps/checkpoint_root-05616d8c9868a1a8)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.90s
+Baseline with the new fixture and test only
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_compact_map_branches -- mixed_map_representations_preserve_every_leaf_and_complete_root
+     Running tests/checkpoint_compact_map_branches.rs (../hl-target/debug/deps/checkpoint_compact_map_branches-cabdca5f158cdea6)
+
+running 1 test
+test mixed_map_representations_preserve_every_leaf_and_complete_root ... FAILED
+
+failures:
+
+---- mixed_map_representations_preserve_every_leaf_and_complete_root stdout ----
+
+thread 'mixed_map_representations_preserve_every_leaf_and_complete_root' (1685280) panicked at tests/checkpoint_compact_map_branches.rs:117:5:
+all-tree layout missing [9, 18, 22, 36, 58]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mixed_map_representations_preserve_every_leaf_and_complete_root
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test checkpoint_compact_map_branches`
+Patched source
+726bcf3236d317f70521ba5535aa452d8c082f2c1cde51ac7a3c280206c15335  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+0e9159dee68e10b9f692884d8911c345594cfc294e1022345f9817e47c755b8a  src/hl-node/src/checkpoint_root/staking.rs
+d55e83fdbd5d9350638ae65c22a97de47b324d31f9f46564a7fcc9387a567da0  src/hl-node/src/checkpoint_root/spot_twap.rs
+9c5d1b640aecb7d0118a9f2b9f52964cbf000b046b67449d31856f8514a4fc35  src/hl-node/src/checkpoint_root/hyperliquidity.rs
+cdf3fc2d86e235a6eb065c254d0d2d70067a3eaa147c57734715b5270f9d6037  src/hl-node/src/checkpoint_root/reserve_accumulators.rs
+dc1a239e5ad586a8c3a7654d40f5de6c9d4ae4d3e592677107d03f906795f610  src/hl-node/src/checkpoint_root/exchange_msc.rs
+cd694c78e82f4b42e02ed3d61112274f8ed32da3210afc1cebacedb282fe5981  src/hl-node/tests/checkpoint_compact_map_branches.rs
+rustfmt --edition 2024 --check on the seven files passed
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_compact_map_branches --test checkpoint_root --test checkpoint_compact_roots --test checkpoint_perp_dex_maps --test checkpoint_book_records --test checkpoint_spot_books_orders
+     Running tests/checkpoint_book_records.rs (../hl-target/debug/deps/checkpoint_book_records-d15ac84fe5c35cab)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+     Running tests/checkpoint_compact_map_branches.rs (../hl-target/debug/deps/checkpoint_compact_map_branches-cabdca5f158cdea6)
+test absent_or_inconsistent_storage_preserves_only_the_unaffected_slots ... ok
+test mixed_map_representations_preserve_every_leaf_and_complete_root ... ok
+test sixty_five_rows_per_map_with_populated_member_sets ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.54s
+     Running tests/checkpoint_compact_roots.rs (../hl-target/debug/deps/checkpoint_compact_roots-44a59562671077d3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/checkpoint_perp_dex_maps.rs (../hl-target/debug/deps/checkpoint_perp_dex_maps-b43e96a0fc3d47f1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/checkpoint_root.rs (../hl-target/debug/deps/checkpoint_root-05616d8c9868a1a8)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.13s
+     Running tests/checkpoint_spot_books_orders.rs (../hl-target/debug/deps/checkpoint_spot_books_orders-965e9c5fe6a2abb3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s

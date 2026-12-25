@@ -112,6 +112,8 @@ pub enum Unexpected {
     Bytes,
     Unit,
     NewtypeStruct,
+    /// An enum variant name or index without its payload.
+    UnitVariant,
     /// An array (only the `Time` reader names it; see `state_times`).
     Seq,
     Map,
@@ -128,6 +130,7 @@ impl fmt::Display for Unexpected {
             Self::Bytes => f.write_str("bytes"),
             Self::Unit => f.write_str("unit"),
             Self::NewtypeStruct => f.write_str("newtype_struct"),
+            Self::UnitVariant => f.write_str("unit_variant"),
             Self::Seq => f.write_str("seq"),
             Self::Map => f.write_str("map"),
         }
@@ -340,7 +343,9 @@ pub(super) fn unexpected(token: Token) -> Option<Unexpected> {
     })
 }
 
-fn refuse(marker: u8, token: Token) -> ScalarError {
+/// A token a scalar reader does not take: containers, str, bin and ext are
+/// refused by marker, before their length is read.
+pub(super) fn refuse(marker: u8, token: Token) -> ScalarError {
     unexpected(token).map_or(ScalarError::Marker(marker), ScalarError::InvalidType)
 }
 

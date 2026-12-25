@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-i3906-dec24-w8-1508f20",
+   "component": "foundation",
+   "target": "node115",
+   "label": "MessagePack encoder, Ignore record into a sequence of unknown length (serde_derive expansion) (0x1508f20)",
+   "start": 22056736,
+   "end": 22057280,
+   "target_body_sha256": "adcc2d56a1f4c3ae177c538957b7c5234c0f8de0924b9203bf1be5ccff0d4dc3",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 544,
+    "body_sha256": "32d5f92e5914a138cdd81e7635aa37cdd0c51a7f5a3085a77ec001acbe2e8000"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-dec24-w8-15095d0",
+   "component": "foundation",
+   "target": "node115",
+   "label": "MessagePack encoder, BugAlertAck record into a sequence of unknown length (serde_derive expansion) (0x15095d0)",
+   "start": 22058448,
+   "end": 22059040,
+   "target_body_sha256": "9869dfcdc1daeb9cc4713137eb87010f6fa323665a7618caa16a9b06ac57f92a",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 544,
+    "length": 592,
+    "body_sha256": "ef59b3599de119fc2c232cbe9aee592f55856440fd832f82747b289962404713"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-dec24-w8-1599750",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 collect_seq over Vec<String> (0x1599750)",
+   "start": 22648656,
+   "end": 22649453,
+   "target_body_sha256": "9ac3707096da49bd4d86682a5d951c67b03938d4e3e880043d280c24430d298f",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 1136,
+    "length": 797,
+    "body_sha256": "2f2f00bca27d415a04d6b6802235d80640a01a6bd95d1b61c85cb760be3929f2"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-dec24-w8-1599a70",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 serialize_struct (0x1599a70)",
+   "start": 22649456,
+   "end": 22650295,
+   "target_body_sha256": "2fb34246d0da658d2c3bb1b8be9c1fc8c1c6ab915931825039e150eb12a61ab5",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 1933,
+    "length": 839,
+    "body_sha256": "5147a3d9f0f69b27fb711b1080a7c092dd4debb976617034443afba6e7ee05b9"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-dec24-w8-1599dc0",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 serialize_newtype_struct for CritMsgIgnores (0x1599dc0)",
+   "start": 22650304,
+   "end": 22651235,
+   "target_body_sha256": "3554c4afa8ad3593e96debb7b7b6219bd7440bef0585587ff83605b6488ee253",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 2772,
+    "length": 931,
+    "body_sha256": "c02a76860ebed90963493c17350a7cc474877ae41b26950836bb7db6daf4aea6"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-dec24-w8-159a170",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "vendored-crates",
+   "label": "MessagePack encoder, rmp-serde 1.3.0 serialize_newtype_struct for BugAlertAcks (0x159a170)",
+   "start": 22651248,
+   "end": 22652179,
+   "target_body_sha256": "e94ace3c5f95e3faaa75a880403b359a80739cf8740cf3f82e4322001c5ecfa9",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 3703,
+    "length": 931,
+    "body_sha256": "c02a76860ebed90963493c17350a7cc474877ae41b26950836bb7db6daf4aea6"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3906-dec24-w8-15064f0",
+   "component": "foundation",
+   "target": "node115",
+   "label": "next unique millisecond timestamp, following the clock when over five minutes behind (0x15064f0)",
+   "start": 22045936,
+   "end": 22046467,
+   "target_body_sha256": "c02b51711b4a47ddc52e55961a2cf34351db5bf0a96a1ced11008b06e556e8ac",
+   "source": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 4634,
+    "length": 531,
+    "body_sha256": "fecf9a8211b58a249b1a2f010fc43ef984f63a64a2dc89dcf73c34ddea7da739"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     6,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

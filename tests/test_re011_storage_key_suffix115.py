@@ -109,5 +109,37 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        self.assertEqual(subject._hex_bytes('x', 'abcd', 2), b'\xab\xcd')
+        for field, call in (
+                ('HEX_FIELD', lambda: subject._hex_bytes('x', 'abcd', 2)),
+                ('WINDOWS', lambda: subject.verify_windows(b'')),
+                ('TARGET_SIZE', lambda: subject.verify_binary(b'')),
+                ('PREFIX_HEX', lambda: subject.verify_vectors('x')),
+                ('EXPECTED_VECTOR_COUNT', lambda: subject.verify_vectors('x')),
+                ('TARGET', lambda: subject.verify(vectors='x')),
+                ('VECTORS', lambda: subject.verify(data=b''))):
+            saved = getattr(subject, field)
+            delattr(subject, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(subject, field, saved)
+
+
+class Surrogate2345Test(unittest.TestCase):
+    def test_refuses_surrogate_text_2345(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re011_storage_key_suffix115 as _mod2345
+        for value in ('00', 'zz'):
+            with self.assertRaises(ValueError):
+                _mod2345._hex_bytes('\ud800', value)
+        self.assertEqual(_mod2345._hex_bytes('checked field', '00'), b'\x00')
+
+
 if __name__ == "__main__":
     unittest.main()

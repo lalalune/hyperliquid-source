@@ -1,0 +1,568 @@
+{
+ "packet": "RE-011-i3922-alloy-recover-signer",
+ "component": "evm-rpc",
+ "issue": 3922,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0, opt-level 3, ThinLTO, overflow checks, codegen-units 8, save-temps",
+ "bodies_sha256": "3cbcd8dbf89ef890b069c4e262d43baa853571f66d29909b44105806833c0dfd",
+ "records": [
+  {
+   "label": "alloy-consensus 2.1.1 <EthereumTxEnvelope<TxEip4844> as SignerRecoverable>::recover_signer_unchecked (0x1756b90)",
+   "start": 24472464,
+   "end": 24473420,
+   "codegen_units": 8,
+   "length": 956,
+   "source_offset": 0,
+   "symbol": "_ZN152_$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$Eip4844$GT$$u20$as$u20$alloy_consensus..transaction..recovered..SignerRecoverable$GT$24recover_signer_unchecked17hf99e29e1fbcbc815E",
+   "source_body_sha256": "72b7f548239c95c48c8591943811a05ee48e6366fa65cbe6c381dffc844b842d",
+   "target_body_sha256": "89b94f21976c7024286ffd02b43b6d8baab234886b04f1a64fae00b630368985",
+   "raw_equal_bytes": 908,
+   "raw_difference_offsets": [
+    30,
+    31,
+    32,
+    33,
+    52,
+    53,
+    54,
+    55,
+    68,
+    69,
+    70,
+    71,
+    214,
+    215,
+    216,
+    217,
+    230,
+    231,
+    232,
+    233,
+    380,
+    381,
+    382,
+    383,
+    419,
+    420,
+    421,
+    422,
+    435,
+    436,
+    437,
+    438,
+    581,
+    582,
+    583,
+    584,
+    727,
+    728,
+    729,
+    730,
+    743,
+    744,
+    745,
+    746,
+    893,
+    894,
+    895,
+    896
+   ],
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 52,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 68,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 230,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 435,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 581,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 727,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 893,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "recover.aa96a33c0a6e1bf6-cgu.1.rcgu.o:.rodata._ZN152_$LT$alloy_consensus..transaction..envelope..EthereumTxEnvelope$LT$Eip4844$GT$$u20$as$u20$alloy_consensus..transaction..recovered..SignerRecoverable$GT$24recover_signer_unchecked17hf99e29e1fbcbc815E",
+    "_ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17h4a0c9e85ae9ce9e1E",
+    "_ZN16alloy_primitives5utils9keccak25617h247e86db4f11adbaE",
+    "_ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17hb185d4e6a97269a1E",
+    "_ZN16alloy_primitives5utils9keccak25617h247e86db4f11adbaE",
+    "_ZN15alloy_consensus6crypto14impl_secp256k124recover_signer_unchecked17h9e61c5c8272d7c2cE",
+    "_ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17h07d7c3b56aa0cc5bE",
+    "_ZN16alloy_primitives5utils9keccak25617h247e86db4f11adbaE",
+    "_ZN15alloy_consensus11transaction19SignableTransaction14signature_hash17h5a5245270f0ffe19E",
+    "_ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17h497f1bbb88344bf4E",
+    "_ZN16alloy_primitives5utils9keccak25617h247e86db4f11adbaE",
+    "_ZN15alloy_consensus6crypto14impl_secp256k124recover_signer_unchecked17h9e61c5c8272d7c2cE"
+   ],
+   "call_sites": []
+  },
+  {
+   "label": "alloy-consensus 2.1.1 <TxEip7702 as SignableTransaction<Signature>>::encoded_for_signing (0x172e060)",
+   "start": 24305760,
+   "end": 24306293,
+   "codegen_units": 8,
+   "length": 533,
+   "source_offset": 956,
+   "symbol": "_ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17hb185d4e6a97269a1E",
+   "source_body_sha256": "da2e36cd2c6b9eccdd8037a1f161ca5dec31cee07fbc2cbb364b0febf86b057e",
+   "target_body_sha256": "4543a8a272eae7679d39037c5c80db8cb2edb8c6aac9cc26ee379d26b003f523",
+   "raw_equal_bytes": 468,
+   "raw_difference_offsets": [
+    20,
+    21,
+    22,
+    23,
+    87,
+    88,
+    89,
+    90,
+    98,
+    99,
+    100,
+    101,
+    181,
+    182,
+    183,
+    184,
+    212,
+    213,
+    214,
+    215,
+    340,
+    341,
+    347,
+    348,
+    349,
+    350,
+    359,
+    360,
+    361,
+    362,
+    412,
+    413,
+    414,
+    415,
+    446,
+    447,
+    448,
+    449,
+    463,
+    464,
+    465,
+    466,
+    469,
+    470,
+    471,
+    472,
+    477,
+    478,
+    479,
+    482,
+    483,
+    484,
+    485,
+    496,
+    497,
+    498,
+    499,
+    521,
+    522,
+    523,
+    524,
+    529,
+    530,
+    531,
+    532
+   ],
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 212,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 412,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 446,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 469,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 476,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 482,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 521,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 529,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "_ZN123_$LT$alloy_consensus..transaction..eip7702..TxEip7702$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17h2fd5b87317ec799eE",
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "_rjem_malloc",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3b21469176960283E",
+    "_ZN123_$LT$alloy_consensus..transaction..eip7702..TxEip7702$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$25rlp_encoded_fields_length17h2fd5b87317ec799eE",
+    "_ZN73_$LT$alloc..vec..Vec$LT$u8$GT$$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hbe46912498e69211E.llvm.7228412485580682261",
+    "anon.559edcbedfbefe2a3aecb2c4ddb89f2b.0.llvm.7228412485580682261",
+    "_ZN123_$LT$alloy_consensus..transaction..eip7702..TxEip7702$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17rlp_encode_fields17hf1d00984acab62daE",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3b21469176960283E",
+    "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3b21469176960283E",
+    "anon.557579dbc308f0f97e4bddaf574fe4cf.43.llvm.14959678396165945199",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "anon.557579dbc308f0f97e4bddaf574fe4cf.19.llvm.14959678396165945199",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+    "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "call_sites": [
+    [
+     0,
+     159,
+     0,
+     0
+    ],
+    [
+     159,
+     291,
+     500,
+     0
+    ],
+    [
+     450,
+     83,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "label": "alloy-consensus 2.1.1 crypto::impl_secp256k1::recover_signer_unchecked (0x14353b0)",
+   "start": 21189552,
+   "end": 21190641,
+   "codegen_units": 8,
+   "length": 1089,
+   "source_offset": 1489,
+   "symbol": "_ZN15alloy_consensus6crypto14impl_secp256k124recover_signer_unchecked17h9e61c5c8272d7c2cE",
+   "source_body_sha256": "18d66e50708da974b7e6623a49d1d07602951647093eb1a8767ffa9d5dda4912",
+   "target_body_sha256": "d7050377391afd479a30ba5f110d62478efbd14f212f39bbf21c9b4e7dad9346",
+   "raw_equal_bytes": 1029,
+   "raw_difference_offsets": [
+    82,
+    83,
+    84,
+    85,
+    99,
+    100,
+    101,
+    102,
+    242,
+    243,
+    244,
+    245,
+    257,
+    258,
+    259,
+    260,
+    341,
+    342,
+    343,
+    344,
+    548,
+    549,
+    550,
+    551,
+    926,
+    927,
+    928,
+    929,
+    950,
+    951,
+    952,
+    953,
+    1029,
+    1030,
+    1031,
+    1032,
+    1036,
+    1037,
+    1038,
+    1039,
+    1043,
+    1044,
+    1045,
+    1046,
+    1056,
+    1057,
+    1058,
+    1059,
+    1063,
+    1064,
+    1065,
+    1066,
+    1079,
+    1080,
+    1081,
+    1082,
+    1085,
+    1086,
+    1087,
+    1088
+   ],
+   "relocations": [
+    {
+     "offset": 82,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 548,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 926,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 950,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1029,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1043,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1056,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1063,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1085,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "symbols": [
+    "rustsecp256k1_v0_10_0_context_no_precomp",
+    "rustsecp256k1_v0_10_0_ecdsa_recoverable_signature_parse_compact",
+    "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref4ONCE17h0b7226cb06303702E.llvm.11813983805962764851",
+    "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h326cd7e05c523ef2E.llvm.11813983805962764851",
+    "rustsecp256k1_v0_10_0_ecdsa_recover",
+    "rustsecp256k1_v0_10_0_ec_pubkey_serialize",
+    "KECCAK_ASM_SHA3_absorb",
+    "KECCAK_ASM_SHA3_squeeze",
+    "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref4ONCE17h0b7226cb06303702E.llvm.11813983805962764851",
+    "anon.96240bd9bfcb7ead5b1ac18a87c5ede3.0.llvm.11813983805962764851",
+    "anon.96240bd9bfcb7ead5b1ac18a87c5ede3.6.llvm.11813983805962764851",
+    "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+    "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h326cd7e05c523ef2E.llvm.11813983805962764851",
+    "anon.96240bd9bfcb7ead5b1ac18a87c5ede3.7.llvm.11813983805962764851",
+    "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   ],
+   "call_sites": []
+  }
+ ]
+}

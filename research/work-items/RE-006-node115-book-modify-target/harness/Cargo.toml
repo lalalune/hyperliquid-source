@@ -1,0 +1,23 @@
+[package]
+name = "node115_book_modify_target"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+indexmap = "=2.10.0"
+rustc-hash = "=2.1.0"
+order_ids = { path = "ids" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[lints.rust]
+unexpected_cfgs = "allow"
+
+[workspace]

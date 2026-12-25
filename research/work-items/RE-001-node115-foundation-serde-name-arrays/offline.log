@@ -1,0 +1,27 @@
+$ python3 names.py --scan
+0x6432b78 4 of run 4 ['l', 'leverage', 'raw_usd', 'u'] referenced by 0x25d70f0
+0x643e1b8 2 of run 2 ['last_bucket', 'bucket_millis'] referenced by 0x2895850
+0x6440920 2 of run 2 ['user', 'usd'] referenced by 0x289b1a0
+0x6440940 2 of run 2 ['destination', 'usd'] referenced by 0x289ae20
+0x6483c28 4 of run 4 ['l', 'leverage', 'raw_usd', 'u'] referenced by 0x420aa40
+0x648c390 2 of run 2 ['user', 'usd'] referenced by 0x36784f0
+0x648c3b0 2 of run 2 ['destination', 'usd'] referenced by 0x3678c30
+0x64915e8 2 of run 2 ['last_bucket', 'bucket_millis'] referenced by 0x469b8c0
+8 name arrays referenced only by foundation code windows; 4 distinct; 320 B; skipped {'a referencing function is not an untagged foundation window': 969, 'no element count common to all referencing functions': 3, 'overlaps a registered data window': 2}
+$ python3 names.py --build $TMPDIR/fna
+   Compiling foundation_name_arrays v0.1.0 ($TMPDIR/fna)
+    Finished `release` profile [optimized] target(s) in 0.48s
+$ python3 names.py --objects $TMPDIR/fna
+probe name arrays 4 for 8 #115 records
+$ python3 names.py --verify
+0x6432b78 64 B raw_equal True ['l', 'leverage', 'raw_usd', 'u']
+0x643e1b8 32 B raw_equal True ['last_bucket', 'bucket_millis']
+0x6440920 32 B raw_equal True ['user', 'usd']
+0x6440940 32 B raw_equal True ['destination', 'usd']
+0x6483c28 64 B raw_equal True ['l', 'leverage', 'raw_usd', 'u']
+0x648c390 32 B raw_equal True ['user', 'usd']
+0x648c3b0 32 B raw_equal True ['destination', 'usd']
+0x64915e8 32 B raw_equal True ['last_bucket', 'bucket_millis']
+8 of 8 arrays raw-equal, 320 B
+$ python3 names.py --register
+registered 8 data windows 320 B

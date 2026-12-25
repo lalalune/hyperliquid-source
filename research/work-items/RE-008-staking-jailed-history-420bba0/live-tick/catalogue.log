@@ -1,0 +1,19 @@
+python3 tools/catalogue.py --check
+Traceback (most recent call last):
+  File "tools/catalogue.py", line 683, in <module>
+    main()
+  File "tools/catalogue.py", line 258, in main
+    for relative, content in generate().items():
+                             ^^^^^^^^^^
+  File "tools/catalogue.py", line 621, in generate
+    coverage = load_coverage(root, 'research/byte-windows.json', components)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 447, in load_coverage
+    rows.append({**item, **compare(source, captured, relocations)})
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 189, in compare
+    require(0 <= min(field) and offset + width <= len(target) and not masks & field,
+  File "tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Overlapping/out-of-bounds relocation field
+make: *** [Makefile:32: catalogue-check] Error 1

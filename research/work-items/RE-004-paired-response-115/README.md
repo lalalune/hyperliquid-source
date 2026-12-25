@@ -91,3 +91,12 @@ data and panic implementation identity are open. No vtable calls observed
 in this body. Component ownership closure, linked ELF and original build
 graph remain unresolved. Next compare the tree and deque iterator paths
 of 0x469f430 with the 0x37c5dd0 step out of line.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x3c4a9b0; the harness had that code in `paired.rs`.
+It is now `Meta::spot (used by quote and peer, so both index sites share the one Location node 115 has)` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+bodies.bin is byte-identical. census.json was regenerated with replay.sh --generate: one anonymous rodata symbol index changed (the Location constant). offline.log also shows a new digest of src/node115-base/src/l1_map.rs, which main changed after this packet landed.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

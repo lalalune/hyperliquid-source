@@ -32,7 +32,7 @@ heapsort fallback.
   at +0x8; vtable `0x64cc638+0x10` (`rocksdb::MemTableIterator`, 24
   slots, typeinfo `N7rocksdb16MemTableIteratorE`); the owner fields
   at +0x30 (owner+0xc58), +0x48 (owner+0x10, the user comparator),
-  +0x5a (owner+0x31 ^ 1), +0x60 (owner+0x6c), +0x78 (owner+0x60);
+  +0x5a (owner+0x31 ^ 1), +0x60 (32→64 zero-extended `mov 0x6c(%rbx),%eax`), +0x78 (owner+0x60);
   an embedded `MemTable::KeyComparator` at +0x38 (vtable
   `0x64cc600+0x10`, 5 slots) whose `InternalKeyComparator` member
   sits at +0x40 (vtable `0x64c8fe8+0x10`, 3 slots) with its
@@ -63,7 +63,9 @@ heapsort fallback.
   index vector (16-byte entries, vector triple at cache+0xc0/+0xc8/
   +0xd0) is sorted lexicographically by (first, second) with
   `std::sort` — `__introsort_loop` `0x5f053d0` (no-op at or below 16
-  entries, median-of-three pivot, `__unguarded_partition`, recurse
+  entries, `__move_median_to_first(first, first+1, mid, last-1)` at
+  `0x5f05400..0x5f05591`, in-place `__unguarded_partition` over
+  `[first+1, last)` around `*first` at `0x5f05475..0x5f055b0`, recurse
   right / loop left, heapsort fallback at depth 0 via
   `__adjust_heap` `0x5f04f80`), then `__insertion_sort` `0x5f05120`
   plus the host's inlined unguarded insertion loop
@@ -72,11 +74,13 @@ heapsort fallback.
   compacted in place (inlined at 0x5f0a823) and the vector end
   (+0xc8) is updated.
 - **Old-cache teardown**: when the old cache's +0xb8 ready flag is
-  set, the sorted/deduped index entries are invoked one by one as
-  entry[1](entry[0]); then the +0x98 head cleanup fn runs as
-  fn(+0xa0, +0xa8), each 0x20-byte node of the +0xb0 chain runs as
-  fn(+0x8, +0x10) and is freed (0x20 bytes), and +0x98/+0xb0 are
-  zeroed. When the flag is clear, the +0xc0 array is freed without
+  set, `movb $0x0,0xb8(%r12)` (`0x5f0a6a8`) clears +0xb8, the sorted/deduped
+  index entries are invoked one by one as entry[1](entry[0]) and index end
+  (+0xc8) is reset to begin (`0x5f0a799`); then when the +0x98 head cleanup
+  fn is non-null (`0x5f0a7a1..0x5f0a7ac`) it runs as fn(+0xa0, +0xa8) and
+  each 0x20-byte node of the +0xb0 chain runs as fn(+0x8, +0x10) and is
+  freed (0x20 bytes), after which +0x98 and +0xb0 (only, leaving +0xa0/+0xa8
+  untouched) are zeroed (`0x5f0a7f8..0x5f0a80b`). When the flag is clear, the +0xc0 array is freed without
   invoking its entries. The common tail then frees the +0xc0 array
   (operator delete[], size +0xd0 - +0xc0), runs DoCleanup(+0x98)
   (a no-op after the ready path zeroed it), walks the +0x80 list

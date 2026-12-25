@@ -1,0 +1,193 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "9b51005a25f062302a019afd4efbcef3aabc2713be1593d8edda49cb6ca62002",
+ "records": [
+  {
+   "id": "node115-p05-httpext-2e55800",
+   "start": 48584704,
+   "end": 48586050,
+   "symbol": "_ZN4http10extensions10Extensions6extend17h10f45718fd78f29cE",
+   "demangled": [
+    "http::extensions::Extensions::extend"
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "9b51005a25f062302a019afd4efbcef3aabc2713be1593d8edda49cb6ca62002",
+   "target_body_sha256": "4b0e965648631e615b12258b1a2753233417edbbf884fdd306239c7962ef2f67",
+   "relocations": [
+    {
+     "offset": 678,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 918,
+     "width": 4,
+     "kind": 2,
+     "addend": -5
+    },
+    {
+     "offset": 1000,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1075,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1108,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1127,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1166,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1205,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1213,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1298,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1308,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1326,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1336,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1342,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 678,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 918,
+     "detail": "data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff'",
+     "field_target": 4523920
+    },
+    {
+     "offset": 1000,
+     "detail": "callee hashbrown::raw::RawTable<T,A>::reserve_rehash",
+     "field_target": 105803568
+    },
+    {
+     "offset": 1075,
+     "detail": "callee <hashbrown::raw::RawIntoIter<T,A> as core::ops::drop::Drop>::drop",
+     "field_target": 48586064
+    },
+    {
+     "offset": 1108,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1127,
+     "detail": "callee hashbrown::raw::RawTable<T,A>::reserve_rehash",
+     "field_target": 105803568
+    },
+    {
+     "offset": 1155,
+     "detail": "callee <hashbrown::raw::RawIntoIter<T,A> as core::ops::drop::Drop>::drop",
+     "field_target": 48586064
+    },
+    {
+     "offset": 1166,
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1205,
+     "detail": "callee core::ptr::drop_in_place<alloc::boxed::Box<dyn core::any::Any+core::marker::Sync+core::mar",
+     "field_target": 48584560
+    },
+    {
+     "offset": 1213,
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1298,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1308,
+     "detail": "callee <hashbrown::raw::RawIntoIter<T,A> as core::ops::drop::Drop>::drop",
+     "field_target": 48586064
+    },
+    {
+     "offset": 1326,
+     "detail": "allocator _rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1336,
+     "detail": "plt _Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1342,
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "windows": 1,
+  "bytes": 1346,
+  "equal_bytes_before_relocation": 1294,
+  "relocations": 15
+ }
+}

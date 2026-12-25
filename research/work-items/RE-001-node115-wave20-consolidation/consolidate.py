@@ -1345,7 +1345,7 @@ def as_planned(registered, merged):
         if fix and w['label'] == fix['label'] and w['start'] == int(fix['start'], 16):
             w = dict(w, label=fix['old_label'])
         row, prior = plan_rows.get(w['id']), w.get('prior_candidate')
-        if (row is not None and w != row and prior == row and w['relocations'] is None
+        if (row is not None and w != row and prior == row and w.get('relocations') is None
                 and all(w[k] == row[k] for k in ('id', 'start', 'end', 'target', 'target_body_sha256'))
                 and w['source']['body_sha256'] == w['target_body_sha256']):
             w = row

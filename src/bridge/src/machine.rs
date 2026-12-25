@@ -413,9 +413,10 @@ pub struct Bridge2State {
     pub finished_withdrawal_to_time: BTreeMap<BridgeRequestKey, BridgeTime>,
     pub validator_set_signatures: BTreeMap<u64, SignatureRound>,
     pub validator_set_finalized_votes: BTreeMap<u64, EpochVotes>,
-    /// `dvp` (+0x60), written by `0x413b940`. Nothing in the crate changes it yet.
+    /// `dvp` (+0x60), written by `0x413b940`: the finished deposits whose votes wait for
+    /// [`Bridge2State::settle_deposits`], oldest first.
     pub dvp: VecDeque<DvpRecord>,
-    /// `dvpd` (+0x1c0), written by `0x4199450`.
+    /// `dvpd` (+0x1c0), written by `0x4199450`: how many seconds a record stays in `dvp`.
     pub dvpd: f64,
     /// `dvs` (+0x180), written by `0x3c6f090`.
     pub dvs: SmallMap<[u8; 20], DvsValue>,
@@ -497,11 +498,21 @@ impl Bridge2State {
         Ok(DepositOutcome::Finished { credited })
     }
 
-    /// `0x44d6680`: store the finished deposit and, from 5 USDC, add it to `bal`.
+    /// `0x44d6680`: store the finished deposit, append it to `dvp` and, from 5 USDC, add it to
+    /// `bal`. A deposit that is finished already changes nothing (`0x44d670b`), and one at or below
+    /// the last pruned block is not credited (`0x44d691b`). A vote on such a block is refused, but
+    /// the recheck of open deposits can still finish one.
     fn finish_deposit(&mut self, event: EthEventKey, payload: &DepositVotePayload, now: BridgeTime) -> bool {
-        self.finished_deposits_data
-            .insert(event, FinishedDeposit { payload: payload.clone(), finalized_time: now });
-        let credited = payload.usd >= MIN_CREDITED_DEPOSIT_USD;
+        let Entry::Vacant(slot) = self.finished_deposits_data.entry(event) else {
+            return false;
+        };
+        slot.insert(FinishedDeposit { payload: payload.clone(), finalized_time: now });
+        let EthEventKey { block_number, t, log_index, tx_hash, .. } = event;
+        // Only deposits get votes (0x44d6453).
+        let event_type = Node115BridgeEvent::Deposit;
+        self.dvp.push_back((now, EthEventId { block_number, t, event_type, log_index, tx_hash }));
+        let credited = block_number > self.last_pruned_deposit_block_number
+            && payload.usd >= MIN_CREDITED_DEPOSIT_USD;
         if credited {
             // #115 reports an overflow and then saturates (0x44d69c8..0x44d69e5).
             self.bal = self.bal.saturating_add(payload.usd);

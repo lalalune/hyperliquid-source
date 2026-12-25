@@ -1,0 +1,40 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ca55c0	0x5ca55d2	18	.text	0xfe2984	0xca6ed8		121893
+RELATIVE 59534 [(('.data', True), 701), (('.data.rel.ro', True), 51345), (('.fini_array', True), 1), (('.got', True), 7319), (('.init_array', True), 168)]
+0x63f36c0 ['0x14193a0', '0x5ca55c0', '0x14193e0'] 0000000000000000 00000000000000000000000000000000
+argv 4863c748890536aa850048893537aa8500c3 ['0x6500000', '0x6500008'] frame f30f1efae977ffffff 0x1419360
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU nm (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+3.12.3
+probe.cc dc7fcf96d4d421796a604b2dcbcc7dbfb6f2d715b3e656ae20f2132d1876ed02
+Scrt1.o 9438d15c4bac893a0e3aad2c2c86ccbceb59d5872bd07101949f237ee1c92a8b
+crtbeginS.o 667ff5f1edc931d44d1f2bb44d313907aa274bcc207c0beff71a398335f0d29f
+crtendS.o 9c8b2caad195193301ef072895dc89bea1d23371d4c19accd821debe27773063
+crti.o 077ccb6c68db1794da3ee262c4a16a3c6f8e902845dd0829110ad4b7065e5aa3
+crtn.o a2266079f95b84ccc2162ebbf279bcd78858a748aa1882e0bdb912316c76a58f
+states.o 842f6a7f19540d658d10dcf14c28a1dfc10c6f5d927e774c610b370e98b51068
+link default
+main dd93e8aba6720ead670e6ef2efd73027d32aa14ce39081ddd57eb05f5ede3a68
+['crtbeginS.o:(.fini_array)', 'libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o):(.init_array.00099)', 'crtbeginS.o:(.init_array)']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+plain PLT ['_Unwind_Resume@GCC_3.0', '_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@GLIBCXX_3.4.22', '_ZNSt6thread6_StateD2Ev@GLIBCXX_3.4.22', '_ZdlPvm@CXXABI_1.3.9', '_Znwm@GLIBCXX_3.4', '__cxa_finalize@GLIBC_2.2.5', '__stack_chk_fail@GLIBC_2.4']
+RELATIVE 579 [(('.data', True), 5), (('.data.rel.ro', True), 372), (('.fini_array', True), 1), (('.got', True), 199), (('.init_array', True), 2)]
+0x51740 ['0x13d40', '0x3d330', '0x13d80'] 0000000000000000 00000000000000000000000000000000
+argv 4863c7488905a6840100488935a7840100c3 ['0x557e0', '0x557e8'] frame f30f1efae977ffffff 0x13d00
+argv raw 12 placed 18 frame raw 9
+link --apply-dynamic-relocs
+main 92ba36c33602fa34158e1b5470a0934a361383c2ae528f78f77804d14e992dd3
+['crtbeginS.o:(.fini_array)', 'libstd-d1237ef7159db0a2.rlib(std-d1237ef7159db0a2.std.e28293b1aa0f68bd-cgu.0.rcgu.o):(.init_array.00099)', 'crtbeginS.o:(.init_array)']
+libstd-d1237ef7159db0a2.rlib 2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+plain PLT ['_Unwind_Resume@GCC_3.0', '_ZNSt6thread15_M_start_threadESt10unique_ptrINS_6_StateESt14default_deleteIS1_EEPFvvE@GLIBCXX_3.4.22', '_ZNSt6thread6_StateD2Ev@GLIBCXX_3.4.22', '_ZdlPvm@CXXABI_1.3.9', '_Znwm@GLIBCXX_3.4', '__cxa_finalize@GLIBC_2.2.5', '__stack_chk_fail@GLIBC_2.4']
+RELATIVE 579 [(('.data', True), 5), (('.data.rel.ro', True), 372), (('.fini_array', True), 1), (('.got', True), 199), (('.init_array', True), 2)]
+0x51740 ['0x13d40', '0x3d330', '0x13d80'] 403d010000000000 30d3030000000000803d010000000000
+argv 4863c7488905a6840100488935a7840100c3 ['0x557e0', '0x557e8'] frame f30f1efae977ffffff 0x13d00
+argv raw 12 placed 18 frame raw 9
+rejected changed word .init_array 0x63f36c8
+rejected changed word .fini_array 0x63f36c0
+rejected changed word .got 0x64df480
+rejected changed word .data 0x64efa20
+rejected changed word .data.rel.ro 0x63f3c20

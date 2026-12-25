@@ -55,13 +55,18 @@ CONTROLS = {
 
 
 def read(data, va, n):
-    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) is not bytes or type(va) is not int or type(n) is not int:
-        raise ValueError('read requires exact bytes data and int va/n')
+    # va/n are native qwords: a negative n satisfied va + n <= end
+    # and silently returned b'' instead of refusing.
+    if (type(data) not in (bytes, bytearray) or type(va) is not int
+            or type(n) is not int or not 0 <= va < 1 << 64
+            or not 0 <= n < 1 << 64 or va + n > 1 << 64):
+        raise ValueError('read requires exact bytes/bytearray data and int va/n')
     matches = [s['offset'] + va - s['address'] for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
+               if s['type'] != 8 and s['address'] + s['size'] <= 1 << 64
+               and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('expected unique file-backed mapping')
     off = matches[0]
@@ -107,11 +112,17 @@ def has_path(edges, start, end, blocked=None):
     # exactly like the node addresses they alias, a str/tuple
     # adjacency iterates as foreign nodes, and a node missing
     # from the graph crashed with KeyError instead of refusing.
+    # Nodes are native qword addresses: negative or wider-than-64-bit
+    # spellings are not addresses the certificate can name.
     if (type(edges) is not dict or type(start) is not int
-            or type(end) is not int
-            or (blocked is not None and type(blocked) is not int)
-            or any(type(node) is not int or type(nexts) is not list
-                   or any(type(n) is not int for n in nexts)
+            or not 0 <= start < 1 << 64
+            or type(end) is not int or not 0 <= end < 1 << 64
+            or (blocked is not None and (type(blocked) is not int
+                                         or not 0 <= blocked < 1 << 64))
+            or any(type(node) is not int or not 0 <= node < 1 << 64
+                   or type(nexts) is not list
+                   or any(type(n) is not int or not 0 <= n < 1 << 64
+                          for n in nexts)
                    for node, nexts in edges.items())):
         raise ValueError('has_path requires an exact int graph')
     pending, seen = [start], set()

@@ -25,7 +25,7 @@ class NumericSelectorTests(unittest.TestCase):
 
     def edit(self,name,value,data=None):
         result=bytearray(self.data if data is None else data);va,fmt=n.FIELDS[name]
-        struct.pack_into('<'+fmt,result,self.offset(va),value);return result
+        struct.pack_into('<'+fmt,result,self.offset(va),value);return bytes(result)
 
     def test_full_four_fdes_native_regeneration_and_imports(self):
         self.assertEqual(self.report,json.loads((n.PACKET/'records.json').read_text()))
@@ -110,6 +110,7 @@ class NumericSelectorTests(unittest.TestCase):
             self.assertNotEqual(n.lookup_projection(raw,p),n.lookup_projection(raw,self.params))
             with self.assertRaisesRegex(ValueError,'parameters changed'):n.analyze(image)
         image=bytearray(self.data);image[self.offset(0x46ea12)+3]=ord('A')
+        image=bytes(image)
         table=bytes(image[self.offset(0x46ea12):self.offset(0x46ea12)+200])
         self.assertEqual(n.render_integer(1,self.params,table),b'A')
         self.assertNotEqual(n.numeric_projection(b'@1',self.params,table),n.numeric_projection(b'@1',self.params,self.table))
@@ -118,10 +119,12 @@ class NumericSelectorTests(unittest.TestCase):
     def test_actual_caller_zero_branch_and_direct_call_bindings(self):
         image=bytearray(self.data);site=0x2c6fa59;target=0x2c6fa5f
         struct.pack_into('<i',image,self.offset(site)+2,target-(site+6))
+        image=bytes(image)
         self.assertEqual(n.caller_branches(image)[str(site)],target)
         self.assertNotEqual(n.caller_branches(image),self.spec['caller_zero_branches'])
         with self.assertRaisesRegex(ValueError,'destination changed'):n.analyze(image)
         image=bytearray(self.data);image[self.offset(0x2c6fa2e)]^=1
+        image=bytes(image)
         facts,_=n.extract(image)
         owner=next(f for f in facts['functions'] if f['start']==0x2c6fa00)
         old=next(f for f in self.spec['functions'] if f['start']==0x2c6fa00)
@@ -132,14 +135,17 @@ class NumericSelectorTests(unittest.TestCase):
         image=bytearray(self.data);s=next(s for s in self.sections if s['name']=='.rela.dyn')
         off=next(o for o in range(s['offset'],s['offset']+s['size'],24) if struct.unpack_from('<Q',image,o)[0]==0x64df9f8)
         struct.pack_into('<Q',image,off+8,(7<<32)|6)
+        image=bytes(image)
         facts,_=n.extract(image)
         self.assertEqual(facts['relocations'][str(0x64df9f8)]['symbol'],'memcpy')
         with self.assertRaisesRegex(ValueError,'relocations bindings'):n.analyze(image)
         image=bytearray(self.data);f=self.spec['functions'][0];image[self.offset(f['fde'])+12]^=1
+        image=bytes(image)
         with self.assertRaises(ValueError):n.analyze(image)
         image=bytearray(self.data);text=next(s for s in self.sections if s['name']=='.text');index=self.sections.index(text)
         shoff=struct.unpack_from('<Q',image,40)[0];stride=struct.unpack_from('<H',image,58)[0]
         image[shoff+index*stride+8]^=4
+        image=bytes(image)
         with self.assertRaises(ValueError):n.analyze(image)
 
     def test_public_input_identity_precedes_native_calls_and_output(self):
@@ -164,4 +170,28 @@ class RequireExactTests(unittest.TestCase):
         mod.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
+
+class RequireExactTests_pr14284(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                n.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                n.require(True, message)
+        n.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            n.require(False, 'checked fact')
+
+
+class RequireSurrogate2215Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2215(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import numeric_selector_static as _mod2215
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2215.require(ok, '\ud800')
+        _mod2215.require(True, 'checked fact')
 

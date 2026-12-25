@@ -1,0 +1,25 @@
+# Offline log, 2026-12-23. Nothing from the target was executed.
+
+## python3 -B research/work-items/RE-012-i11358-state-file-locus-ust/verify.py (Mac, Python 3.12.14)
+field 4 ust custom=5 duplicate_field=2 eof_data=4 eof_marker=5 invalid_length=8 invalid_type=65 invalid_value=14 length_mismatch=4 marker=24 ok=98 parse=4 unknown_variant=5 utf8=2
+control 1 (0x332cb7e call -> 0x30afe30 + 1): caught
+control 2 (0x47043e8 duplicate test je -> jne): caught
+control 3 (row key R -> Q): caught
+control 4 (records row edited): caught
+rows=240 values=240 controls=4/4 OK
+
+## Build box bx_k799be8p, Rust 1.95.0, at d9cabab1ed (on main 6d794d14f3), under bin/slot
+cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_locus_ust --test state_multi_sig_tracker --test state_trackers
+test result: ok. 1 passed; 0 failed   (state_locus_ust: 240 rows, 98 accepted)
+test result: ok. 2 passed; 0 failed   (state_multi_sig_tracker)
+test result: ok. 3 passed; 0 failed   (state_trackers)
+cargo clippy --offline --locked --manifest-path src/node115-abci/Cargo.toml --lib: exit 0, no finding in state_ust.rs
+cargo test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml --lib --test abci_state_file --test evm_rpc_synchronized_ops_w2 (stdout appended to a 20 KB file)
+test result: ok. 281 passed; 0 failed   (lib)
+test result: ok. 12 passed; 0 failed    (abci_state_file, with locus_ust_rows_are_read_as_115_does)
+test result: ok. 3 passed; 0 failed     (evm_rpc_synchronized_ops_w2)
+cargo fmt --check: state_ust.rs and state_locus_ust.rs clean; the two new asserts in tests/abci_state_file.rs were then wrapped as rustfmt asked.
+
+## Control: the Rust duplicate check disabled (if false && ...) in state_ust.rs
+4 of 240 differ:
+test result: FAILED. 0 passed; 1 failed

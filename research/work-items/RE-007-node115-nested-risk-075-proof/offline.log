@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+incoming 0x2346efb 0x2346f3f predicate 0x2427bc0
++059 type=4 add=-4 get_index_of operand=0x26f5c10 dest=0x26f5c10
+  helper node=244 probe=244 raw_equal_prefix_aligned=212
++0d0 type=9 add=-4 reader8user_szi operand=0x64e4e80 dest=0x44895f0
+  helper node=253 probe=326 raw_equal_prefix_aligned=5
++0f5 type=9 add=-4 grow_one operand=0x64e5048 dest=0x43bbcd0
+  helper node=100 probe=100 raw_equal_prefix_aligned=94
++119 type=2 add=-4 anon. operand=0x644ac08 dest=0x644ac08
+  indexmap/src/map.rs line,col node (762, 26) probe (716, 26)
++125 type=9 add=-4 panic_bounds_check operand=0x64df620 dest=0x1680cbf
+  helper node=61 probe=61 raw_equal_prefix_aligned=49
+compiler hex 415741564154534883ec284c8b274c8b3e4c897c24084d8b3424498b5e104885db0f84e10000004883fb017511498b4e0831c04c3b79087440e9cc00000048bec5a9622eea7a35f1490faff748c1c614488d5424084c89f7e8000000004889c1f6c1010f849f0000004889d04839da0f83a1000000498b4e08488d0440488b4cc110498b442408483b4810737b488b40084869c910010000833c0802746a4801c8498b4c2410498b7c2418488b11498b4c24208b7110897424200f10010f294424100fb698d2000000488d742410ff15000000004885c00f9fc0740630d8b0017428498b5c24284c8b73104c3b3375094889dfff1500000000488b43084e893cf049ffc64c89731031c04883c4285b415c415e415fc3488d15000000004889c74889deff1500000000
+raw equal 278 / 297, outside fields 277/277, differing offsets 59 5a 5b d0 d1 d2 d3 f5 f6 f7 f8 119 11a 11b 11c 125 126 127 128
+rejected signed condition - non-relocation difference
+rejected reader replaced by grow_one - relocation

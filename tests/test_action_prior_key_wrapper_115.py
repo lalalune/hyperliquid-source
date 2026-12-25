@@ -170,5 +170,47 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: T.digest(False, b'', [])), ('SHA256', lambda: T.check_digest(b'')), ('Fail', lambda: T.check_digest(b'')), ('FRAME', lambda: T.norm(0)), ('OUT', lambda: T.norm(0)), ('elf_index', lambda: T.load_binary('/nonexistent')), ('Path', lambda: T.load_binary('/nonexistent')), ('json', lambda: T.write_outputs('/tmp', b'', {})), ('M64', lambda: T.Machine(T.Code(b'', {}), {}).setr(0, 8, 1)), ('STACK', lambda: T.Machine(T.Code(b'', {}), {}).run(0, ()))]
+        for field, call in cases:
+            saved = getattr(T, field)
+            delattr(T, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(T, field, saved)
+
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "load_binary"):
+            T.load_binary(Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "load_binary"):
+            T.load_binary('')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate('\ud800', {})
+        with self.assertRaisesRegex(ValueError, "generate"):
+            T.generate(b"", {'name': '\ud800'})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            T.write_outputs(Path('\ud800'), b"", {})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            T.write_outputs('', b"", {})
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaises(T.Fail):
+            T.check_digest(b"")
 if __name__ == '__main__':
     unittest.main()

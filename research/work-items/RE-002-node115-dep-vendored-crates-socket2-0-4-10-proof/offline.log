@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14) 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+socket2 0.4.10 9f7916fc008ca5542385b89a3d3ce689953c143e9304a9bf8beec1de48994c0d libc 0.2.191 65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a
+Socket$GT$11from_raw_fd17h test edi, edi js ('socket.rs', 105, 17, b'tried to create a `Socket` with an invalid fd') _RINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReEB4_
+raw_fd 85ff780389f8c350488d3d00000000488d1500000000be2d000000ff1500000000 RELA [(11, 2, -4), (18, 2, -4), (29, 9, -4)]
+path/message/location/std/slot 0x4435cb 0x9472ea 0x64c2ad0 0x5c75b60 0x64e0d10
+raw_fd RELA symbols ['', '', '_RINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReEB4_']
+keepalive 4156534883ec184989f689fb817e1000ca9a3b7439498b4608483dffffff7fb9ffffff7f480f42c8894c240c488d4c240c89dfbe06000000ba0400000041b804000000ff150000000083f8ff747d41817e2000ca9a3b7439498b4618483dffffff7fb9ffffff7f480f42c8894c2410488d4c241089dfbe06000000ba0500000041b804000000ff150000000083f8ff743a41833e01752a418b460489442414488d4c241489dfbe06000000ba0600000041b804000000ff150000000083f8ff740a31c04883c4185b415ec3ff15000000008b0048c1e0204883c8024883c4185b415ec3
+[(69, 9, -4, 'setsockopt'), (136, 9, -4, 'setsockopt'), (184, 9, -4, 'setsockopt'), (205, 9, -4, '__errno_location')]
+FDE 0x2e6ba40..0x2e6c57d js 0x2e6bfaf->0x2e6c4a2 normal 0x2e6bff2->0x5c68520 msg 0x61fe18 loc 0x6458ff8 slot 0x64df730->0x1680e60 /home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.5.7/src/sockref.rs 89 9 b'assertion failed: fd >= 0'
+remaining helper 0x5c68610 raw differences 12
+placed helper sha256 a4a4b51ea5f4bd093ebcfd1c57ee2b7bab3b73d9f15969ef021c1630146c8fc2
++82 type=9 A=-4 socket 0x64e8a10 6aae6603
++116 type=9 A=-4 fcntl 0x64e8a18 50ae6603
++152 type=9 A=-4 fcntl 0x64e8a18 2cae6603
++265 type=9 A=-4 setsockopt 0x64e1410 b3376603
++289 type=4 A=-4 _ZN7socket23sys17set_tcp_keepalive17h887 0x5c68610 9ba9de02
++309 type=9 A=-4 __errno_location 0x64dffc8 3f236603
++446 type=9 A=-4 __errno_location 0x64dffc8 b6226603
++548 type=9 A=-4 __errno_location 0x64dffc8 50226603
++1012 type=9 A=-4 bind 0x64e8a20 d8aa6603
++1176 type=9 A=-4 bind 0x64e8a20 34aa6603
++1191 type=9 A=-4 __errno_location 0x64dffc8 cd1f6603
++1321 type=9 A=-4 close 0x64dfe78 fb1d6603
++1387 type=9 A=-4 setsockopt 0x64e1410 51336603
++1402 type=9 A=-4 __errno_location 0x64dffc8 fa1e6603
++1775 type=9 A=-4 setsockopt 0x64e1410 cd316603
++1790 type=9 A=-4 __errno_location 0x64dffc8 761d6603
++2179 type=9 A=-4 setsockopt 0x64e1410 39306603
++2194 type=9 A=-4 __errno_location 0x64dffc8 e21b6603
++2596 type=2 A=-4 anon.14f8b835fdcdffdf40ef768450b709bc.9. 0x9472ea 728dacfd
++2603 type=2 A=-4 anon.14f8b835fdcdffdf40ef768450b709bc.11 0x64c2ad0 51456403
++2614 type=9 A=-4 _RINvNtCsjrHSEGnQ3l9_3std9panicking11beg 0x64e0d10 86276603
++2981 type=9 A=-4 close 0x64dfe78 7f176603
++3165 type=9 A=-4 close 0x64dfe78 c7166603
+FDE 0x2e7db50..0x2e7e7ed instructions=628 raw=2747/3229 predicted=23/122 corrected= 92 remaining= 390
+unresolved offsets [331, 389, 424, 468, 487, 498, 520, 570, 590, 612, 621, 636, 714, 726, 760, 823, 843, 1218, 1237, 1266, 1302, 1423, 1443, 1465, 1474, 1489, 1565, 1577, 1614, 1689, 1708, 1812, 1832, 1854, 1863, 1878, 1954, 1966, 2011, 2086, 2108, 2216, 2236, 2258, 2267, 2282, 2358, 2370, 2407, 2482, 2504, 2630, 2651, 2672, 2684, 2690, 2710, 2717, 2728, 2740, 2746, 2766, 2772, 2792, 2798, 2818, 2825, 2836, 2845, 2852, 2863, 2872, 2879, 2890, 2908, 2926, 2944, 2957, 2968, 2989, 3000, 3011, 3022, 3033, 3045, 3059, 3073, 3088, 3096, 3112, 3125, 3141, 3157, 3173, 3179, 3195, 3211, 3219, 3225]
+0x2e7db50..0x2e7dc83 raw differences=20 placed=0
+0x2e7e571..0x2e7e58a raw differences=12 placed=0
+CONTROL server helper rejected aba8de02 differences 2
+CONTROL corrupt Location rejected at [2603]

@@ -1,0 +1,31 @@
+$ git rev-parse --short HEAD
+331b304c64
+$ python3 -B research/work-items/RE-001-i3925-vaults-src-locations/locations.py --scan
+0x6468aa8 l1/src/sub_account.rs 75 13
+0x648c110 l1/src/vault/mod.rs 517 50
+0x648c128 l1/src/vault/mod.rs 525 50
+0x648c140 l1/src/vault/mod.rs 526 79
+0x648c158 l1/src/vault/mod.rs 618 93
+0x648c170 l1/src/vault/mod.rs 623 71
+0x648c188 l1/src/vault/mod.rs 382 34
+0x648c1a0 l1/src/vault/mod.rs 401 58
+0x648c1b8 l1/src/vault/mod.rs 745 58
+9 Location records name vaults files
+$ python3 -B research/work-items/RE-001-i3925-vaults-src-locations/locations.py --build $TMPDIR/locb
+   Compiling l1 v0.1.0 ($TMPDIR/locb/l1)
+    Finished `release` profile [optimized] target(s) in 0.11s
+$ python3 -B research/work-items/RE-001-i3925-vaults-src-locations/locations.py --objects $TMPDIR/locb
+probe Location sections 9 for 9 #115 records
+$ python3 -B research/work-items/RE-001-i3925-vaults-src-locations/locations.py --verify
+0x6468aa8 24 B raw_equal True l1/src/sub_account.rs 75 13
+0x648c110 24 B raw_equal True l1/src/vault/mod.rs 517 50
+0x648c128 24 B raw_equal True l1/src/vault/mod.rs 525 50
+0x648c140 24 B raw_equal True l1/src/vault/mod.rs 526 79
+0x648c158 24 B raw_equal True l1/src/vault/mod.rs 618 93
+0x648c170 24 B raw_equal True l1/src/vault/mod.rs 623 71
+0x648c188 24 B raw_equal True l1/src/vault/mod.rs 382 34
+0x648c1a0 24 B raw_equal True l1/src/vault/mod.rs 401 58
+0x648c1b8 24 B raw_equal True l1/src/vault/mod.rs 745 58
+9 of 9 records raw-equal, 216 B
+$ python3 -B research/work-items/RE-001-i3925-vaults-src-locations/locations.py --register
+registered 9 data windows 216 B

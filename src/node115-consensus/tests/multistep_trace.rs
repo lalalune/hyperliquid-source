@@ -330,6 +330,7 @@ fn kind_tag(kind: OutboundMessageKind, labels: &BTreeMap<[u8; 32], String>) -> S
         OutboundMessageKind::LocalTimeout => "2".to_string(),
         OutboundMessageKind::LastTimeoutCertificate => "3".to_string(),
         OutboundMessageKind::CommittedBlock(hash) => format!("0={}", labels[&hash]),
+        OutboundMessageKind::BlockRequest { .. } => unreachable!("only the event handler asks"),
     }
 }
 
@@ -374,7 +375,8 @@ fn commit_effects(
     match &report.outcome {
         CommitOutcome::ZeroHighestQc
         | CommitOutcome::GenesisParent
-        | CommitOutcome::NotConsecutive => {}
+        | CommitOutcome::NotConsecutive
+        | CommitOutcome::SkipsCommittedRound => {}
         CommitOutcome::MissingCertifiedBlock(hash) | CommitOutcome::MissingParent(hash) => {
             out.push(format!("request:0:{}", labels[hash]));
         }
@@ -548,8 +550,18 @@ fn highest(vote: &HotStuffVoteState) -> QcSummary {
 
 #[test]
 fn multistep_traces_match_node115() {
-    let rows = table(TRACE);
-    assert_eq!(rows.len(), 321);
+    check_trace(TRACE, 412);
+}
+
+#[test]
+fn restricted_admission_and_commit_reclassification() {
+    let trace = include_str!("../../../research/work-items/RE-008-i3926-pair23-A-mempool/trace.tsv");
+    check_trace(trace, 23);
+}
+
+fn check_trace(trace: &str, count: usize) {
+    let rows = table(trace);
+    assert_eq!(rows.len(), count);
     let mut state: Option<(HotStuffVoteState, RoundState)> = None;
     let mut labels: BTreeMap<[u8; 32], String> = BTreeMap::new();
     // Trace I: the Keccak-256 key of each transaction add_tx saw, and those it sent on its channel.
@@ -563,10 +575,10 @@ fn multistep_traces_match_node115() {
         let effects: Vec<&str> = match row["effects"] {
             "-" => vec![],
             // Frees come from the map's representation change (ring -> tree), which the
-            // model's BTreeMap does not have.
+            // model's BTreeMap does not have; so do the `form:` records of trace J.
             text => text
                 .split(';')
-                .filter(|e| !e.starts_with("free:"))
+                .filter(|e| !e.starts_with("free:") && !e.starts_with("form:"))
                 .collect(),
         };
         let mut expected_effects: Vec<String> = Vec::new();
@@ -722,6 +734,10 @@ fn multistep_traces_match_node115() {
                 }
             }
             "committed" => vote.committed_round = num(row["input"]),
+            "restricted" => {
+                vote.restricted_broadcasters.insert(broadcaster(row["input"]));
+                vote.broadcaster_fast_path = None;
+            }
             "allow" => {
                 for name in row["input"].split(',') {
                     vote.allowed_broadcasters.insert(broadcaster(name));
@@ -742,6 +758,9 @@ fn multistep_traces_match_node115() {
                         h(f[0])
                     };
                     labels.insert(hash, f[0].to_string());
+                    // The harness builds a fresh backing Arc (strong count 1), also for a hash
+                    // add_tx once sent on its channel (trace J re-adds the committed n9).
+                    sent.remove(&hash);
                     vote.local_tx_sizes.remove(&hash);
                     vote.fallback_tx_sizes.remove(&hash);
                     let arrival = f.get(5).map(|t| packed(&t.split(':').collect::<Vec<_>>()));
@@ -759,6 +778,7 @@ fn multistep_traces_match_node115() {
                             // The aux word +0x40 is the weight 0x2e215f0 stores (trace I).
                             weight: num(f[2]),
                             fast_path: None,
+                            secondary_eligible: false,
                         },
                     );
                 }
@@ -1033,7 +1053,7 @@ fn multistep_traces_match_node115() {
         assert_eq!(row["batches"], batch_view(vote, &labels, &sent), "{id}: batch state");
         checked += 1;
     }
-    assert_eq!(checked, 321);
+    assert_eq!(checked, count);
 }
 
 /// verify.py `tx_bytes`: the label, then '/' up to the size.
@@ -1056,6 +1076,7 @@ fn actions(text: &str) -> Vec<TxAction> {
             let (kind, count) = item.split_once('x').unwrap_or((item, "0"));
             TxAction {
                 kind: u64::from_str_radix(kind, 16).unwrap(),
+                subtype: 0,
                 list_len: num(count),
                 word_38: 0,
             }

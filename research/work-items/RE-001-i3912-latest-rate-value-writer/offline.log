@@ -1,0 +1,32 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-i3912-latest-rate-value-writer/build.sh $TMPDIR/lv
+patched rmp-serde serialize_f64 of &mut Serializer at byte 19844
+    Finished `release` profile [optimized] target(s)
+0000000000000000 0000000000000003 T <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 00000000000003be T <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000224 T <p06f64::EmaTracker as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000000000 0000000000000003 T <p06f64::Latest as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 00000000000001f7 T <p06f64::Latest as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000136 T <p06f64::Latest as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000000000 0000000000000342 T <p06f64::VmbFloat as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+$ python3 research/work-items/RE-001-i3912-latest-rate-value-writer/census.py --write $TMPDIR/lv/obj
+('abci', '') 1 310
+windows 1 bytes 310 {'already registered': 251}
+$ python3 research/work-items/RE-001-i3912-latest-rate-value-writer/census.py --verify --rebuild $TMPDIR/lv/obj
+verified 1 windows 310 bytes 280 raw-equal
+$ python3 research/work-items/RE-001-i3912-latest-rate-value-writer/census.py --verify
+verified 1 windows 310 bytes 280 raw-equal
+$ objdump -d -Mintel --start-address=0x4198cb9 --stop-address=0x4198cc7 artifacts/node/115/hl-node  (only caller, inside registered 0x4198940)
+ 4198cb9:	48 89 e7             	mov    rdi,rsp
+ 4198cbc:	4c 89 e6             	mov    rsi,r12
+ 4198cbf:	4c 89 ea             	mov    rdx,r13
+ 4198cc2:	e8 39 8f 4d ff       	call   3671c00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x26d6830>
+$ objdump -d -Mintel --start-address=0x3671c76 --stop-address=0x3671cc9 artifacts/node/115/hl-node | grep lea  (key t, Time name, key v)
+ 3671c76:	48 8d 35 5f aa 12 fd 	lea    rsi,[rip+0xfffffffffd12aa5f]        # 79c6dc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55abd54>
+ 3671c94:	48 8d 15 dd 82 de fc 	lea    rdx,[rip+0xfffffffffcde82dd]        # 459f78 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee4b8>
+ 3671cc2:	48 8d 35 1b aa 12 fd 	lea    rsi,[rip+0xfffffffffd12aa1b]        # 79c6e4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x55abd4c>
+$ python3 (bytes at 0x79c6dc, 0x459f78, 0x79c6e4 via section offsets)
+0x79c6dc b't'
+0x459f78 b'Time'
+0x79c6e4 b'v'

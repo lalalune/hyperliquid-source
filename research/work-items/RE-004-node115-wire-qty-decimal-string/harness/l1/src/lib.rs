@@ -11,11 +11,6 @@
 //! (Location `alloc/src/string.rs:2916:14`); and a jemalloc `sdallocx` unwind drop.
 //! MIT.
 
-use rust_decimal::Decimal;
+pub mod wire_qty;
 
-/// Render a non-negative 1e-8 fixed-point quantity as its normalized decimal text.
-#[inline(never)]
-pub fn wire_qty_to_string(raw: u64) -> String {
-    let raw: i64 = raw.try_into().unwrap();
-    Decimal::new(raw, 8).normalize().to_string()
-}
+pub use wire_qty::wire_qty_to_string;

@@ -1,0 +1,139 @@
+# Archive reader probe, from this repository only. verify.py copies it to a scratch folder with a copy of
+# src/node115-db/archive-block, fills in the repository path and applies the patch of the source packet.
+[workspace]
+
+[package]
+name = "archive-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "archive-probe"
+path = "probe.rs"
+
+[dependencies]
+alloy-consensus = { version = "=2.1.1", default-features = false, features = ["serde", "std"] }
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["serde"] }
+node115-archive-block = { path = "archive-block", features = ["archive-index"] }
+node115-db = { path = "@ROOT@/src/node115-db" }
+node115-rocksdb-checkpoint = { path = "@ROOT@/src/node115-db/rocksdb-checkpoint" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+alloy-consensus = { path = "@ROOT@/src/node115-db/vendor/alloy-consensus-2.1.1" }
+alloy-eip2124 = { path = "@ROOT@/src/node115-db/vendor/alloy-eip2124-0.2.0" }
+alloy-eip2930 = { path = "@ROOT@/src/node115-db/vendor/alloy-eip2930-0.2.4" }
+alloy-eip7702 = { path = "@ROOT@/src/node115-db/vendor/alloy-eip7702-0.6.4" }
+alloy-eip7928 = { path = "@ROOT@/src/node115-db/vendor/alloy-eip7928-0.4.13" }
+alloy-eips = { path = "@ROOT@/src/node115-db/vendor/alloy-eips-2.1.1" }
+alloy-primitives = { path = "@ROOT@/src/node115-db/vendor/alloy-primitives-1.7.3" }
+alloy-rlp = { path = "@ROOT@/src/node115-db/vendor/alloy-rlp-0.3.17" }
+alloy-rlp-derive = { path = "@ROOT@/src/node115-db/vendor/alloy-rlp-derive-0.3.17" }
+alloy-serde = { path = "@ROOT@/src/node115-db/vendor/alloy-serde-2.6.1" }
+alloy-trie = { path = "@ROOT@/src/node115-db/vendor/alloy-trie-0.9.9" }
+alloy-tx-macros = { path = "@ROOT@/src/node115-db/vendor/alloy-tx-macros-2.6.1" }
+arrayvec = { path = "@ROOT@/src/hl-node/vendor/arrayvec-0.7.9" }
+auto_impl = { path = "@ROOT@/src/node115-db/vendor/auto_impl-1.4.0" }
+autocfg = { path = "@ROOT@/src/node-runtime/vendor/autocfg-1.5.1" }
+base64 = { path = "@ROOT@/src/node115-db/vendor/base64-0.20.0" }
+bindgen = { path = "@ROOT@/src/node115-db/vendor/bindgen-0.65.1" }
+bitflags = { path = "@ROOT@/src/node115-db/vendor/bitflags-1.3.2" }
+block-buffer-0-10-4 = { package = "block-buffer", path = "@ROOT@/src/node115-db/vendor/block-buffer-0.10.4" }
+block-buffer-0-12-1 = { package = "block-buffer", path = "@ROOT@/src/node115-db/vendor/block-buffer-0.12.1" }
+byteorder = { path = "@ROOT@/src/node115-db/vendor/byteorder-1.5.1" }
+bytes = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+cc = { path = "@ROOT@/src/node115-db/vendor/cc-1.13.0" }
+cexpr = { path = "@ROOT@/src/node115-db/vendor/cexpr-0.6.0" }
+cfg-if = { path = "@ROOT@/src/net-utils/vendor/cfg-if-1.0.5" }
+clang-sys = { path = "@ROOT@/src/node115-db/vendor/clang-sys-1.9.1" }
+const-hex = { path = "@ROOT@/src/node115-db/vendor/const-hex-1.20.0" }
+convert_case = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0" }
+cpufeatures-0-2-17 = { package = "cpufeatures", path = "@ROOT@/src/node115-db/vendor/cpufeatures-0.2.17" }
+cpufeatures-0-3-2 = { package = "cpufeatures", path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/cpufeatures-0.3.2" }
+crc = { path = "@ROOT@/src/node115-db/vendor/crc-3.4.0" }
+crc-catalog = { path = "@ROOT@/src/node115-db/vendor/crc-catalog-2.5.0" }
+crypto-common-0-1-6 = { package = "crypto-common", path = "@ROOT@/src/node115-db/vendor/crypto-common-0.1.6" }
+crypto-common-0-2-2 = { package = "crypto-common", path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2" }
+darling-0-23-0 = { package = "darling", path = "@ROOT@/src/node115-db/vendor/darling-0.23.0" }
+darling-0-24-1 = { package = "darling", path = "@ROOT@/src/node115-db/vendor/darling-0.24.1" }
+darling_core-0-23-0 = { package = "darling_core", path = "@ROOT@/src/node115-db/vendor/darling_core-0.23.0" }
+darling_core-0-24-1 = { package = "darling_core", path = "@ROOT@/src/node115-db/vendor/darling_core-0.24.1" }
+darling_macro-0-23-0 = { package = "darling_macro", path = "@ROOT@/src/node115-db/vendor/darling_macro-0.23.0" }
+darling_macro-0-24-1 = { package = "darling_macro", path = "@ROOT@/src/node115-db/vendor/darling_macro-0.24.1" }
+derive_more = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1" }
+derive_more-impl = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1" }
+digest-0-10-7 = { package = "digest", path = "@ROOT@/src/node115-db/vendor/digest-0.10.7" }
+digest-0-11-3 = { package = "digest", path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/digest-0.11.3" }
+either = { path = "@ROOT@/src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+equivalent = { path = "@ROOT@/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+find-msvc-tools = { path = "@ROOT@/src/node115-db/vendor/find-msvc-tools-0.1.17" }
+foldhash = { path = "@ROOT@/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }
+generic-array = { path = "@ROOT@/src/node115-db/vendor/generic-array-0.14.9" }
+glob = { path = "@ROOT@/src/node115-db/vendor/glob-0.3.4" }
+hashbrown = { path = "@ROOT@/src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2" }
+hybrid-array = { path = "@ROOT@/src/node115-db/vendor/hybrid-array-0.4.15" }
+ident_case = { path = "@ROOT@/src/node115-db/vendor/ident_case-1.0.1" }
+indexmap = { path = "@ROOT@/src/node115-db/vendor/indexmap-2.14.2" }
+itoa = { path = "@ROOT@/src/node-runtime/vendor/itoa-1.0.19" }
+keccak = { path = "@ROOT@/src/node115-db/vendor/keccak-0.2.2" }
+lazy_static = { path = "@ROOT@/src/node115-db/vendor/lazy_static-1.5.1" }
+lazycell = { path = "@ROOT@/src/node115-db/vendor/lazycell-1.3.0" }
+libc = { path = "@ROOT@/src/net-utils/vendor/libc-0.2.191" }
+libloading = { path = "@ROOT@/src/node115-db/vendor/libloading-0.8.9" }
+librocksdb-sys = { path = "@ROOT@/research/work-items/RE-009-node115-archive-index-clone/rocks-sys" }
+memchr = { path = "@ROOT@/src/node115-db/vendor/memchr-2.8.4" }
+minimal-lexical = { path = "@ROOT@/src/node115-db/vendor/minimal-lexical-0.2.1" }
+nom = { path = "@ROOT@/src/node115-db/vendor/nom-7.1.3" }
+num-traits = { path = "@ROOT@/src/node-runtime/vendor/num-traits-0.2.19" }
+nybbles = { path = "@ROOT@/src/node115-db/vendor/nybbles-0.4.9" }
+once_cell = { path = "@ROOT@/src/node115-db/vendor/once_cell-1.21.4" }
+paste = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+peeking_take_while = { path = "@ROOT@/src/node115-db/vendor/peeking_take_while-0.1.2" }
+pin-project-lite = { path = "@ROOT@/src/net-utils/vendor/pin-project-lite-0.2.19" }
+prettyplease = { path = "@ROOT@/src/node115-db/vendor/prettyplease-0.2.37" }
+proc-macro2 = { path = "@ROOT@/src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "@ROOT@/src/node-runtime/vendor/quote-1.0.47" }
+regex = { path = "@ROOT@/src/node115-db/vendor/regex-1.13.2" }
+regex-automata = { path = "@ROOT@/src/node115-db/vendor/regex-automata-0.4.19" }
+regex-syntax = { path = "@ROOT@/src/node115-db/vendor/regex-syntax-0.8.12" }
+rmp = { path = "@ROOT@/src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "@ROOT@/src/node-runtime/vendor/rmp-serde-1.3.0" }
+rocksdb = { path = "@ROOT@/src/node115-db/vendor/rocksdb-0.21.0" }
+ruint = { path = "@ROOT@/src/node115-db/vendor/ruint-1.21.1" }
+ruint-macro = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
+rustc-hash = { path = "@ROOT@/src/node115-db/vendor/rustc-hash-1.1.0" }
+rustc_version = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/rustc_version-0.4.1" }
+semver = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/semver-1.0.28" }
+serde = { path = "@ROOT@/src/node115-db/vendor/serde-1.0.228" }
+serde_core = { path = "@ROOT@/src/node115-db/vendor/serde_core-1.0.228" }
+serde_derive = { path = "@ROOT@/src/node115-db/vendor/serde_derive-1.0.228" }
+serde_json = { path = "@ROOT@/src/node115-db/vendor/serde_json-1.0.157" }
+serde_with = { path = "@ROOT@/src/node115-db/vendor/serde_with-3.25.0" }
+serde_with_macros = { path = "@ROOT@/src/node115-db/vendor/serde_with_macros-3.25.0" }
+sha2 = { path = "@ROOT@/src/node115-db/vendor/sha2-0.10.9" }
+sha3 = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/sha3-0.11.0" }
+shlex-1-3-0 = { package = "shlex", path = "@ROOT@/src/node115-db/vendor/shlex-1.3.0" }
+shlex-2-0-1 = { package = "shlex", path = "@ROOT@/src/node115-consensus/vendor/shlex-2.0.1" }
+smallvec = { path = "@ROOT@/src/net-utils/vendor/smallvec-1.16.6" }
+strsim = { path = "@ROOT@/src/node115-db/vendor/strsim-0.11.1" }
+syn-2-0-119 = { package = "syn", path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+syn-3-0-10 = { package = "syn", path = "@ROOT@/src/node-runtime/vendor/syn-3.0.10" }
+thiserror = { path = "@ROOT@/src/node115-db/vendor/thiserror-2.0.21" }
+thiserror-impl = { path = "@ROOT@/src/node115-db/vendor/thiserror-impl-2.0.21" }
+tokio = { path = "@ROOT@/src/node115-db/vendor/tokio-1.52.3" }
+tracing = { path = "@ROOT@/src/node115-db/vendor/tracing-0.1.44" }
+tracing-core = { path = "@ROOT@/src/node115-db/vendor/tracing-core-0.1.36" }
+typenum = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/typenum-1.20.1" }
+unicode-ident = { path = "@ROOT@/src/node-runtime/vendor/unicode-ident-1.0.27" }
+unicode-segmentation = { path = "@ROOT@/src/node115-db/vendor/unicode-segmentation-1.13.3" }
+unicode-xid = { path = "@ROOT@/src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }
+version_check = { path = "@ROOT@/src/node115-db/vendor/version_check-0.9.5" }
+zmij = { path = "@ROOT@/src/node-runtime/vendor/zmij-1.0.23" }
+tikv-jemalloc-sys = { path = "@ROOT@/research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "@ROOT@/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

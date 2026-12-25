@@ -10,9 +10,11 @@ python3 -c "import importlib.util; ..." or via the packet verify.py.
 
 import sys
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools import chain_dispatch_notifier_1bca30_115 as m
 from tools.chain_dispatch_notifier_1bca30_115 import (
     EXPECTED_SLOT, LengthError_, append_checked, build_frame,
     build_message, caller_once, dispatch, uleb128_encode,
@@ -122,12 +124,28 @@ def test_dispatch_end_to_end():
     slots = [EXPECTED_SLOT] * 5
     trace = dispatch(slots, b"AB", 0x1122334455667788, "owner", "target")
     kinds = [t[0] for t in trace]
+    # The 11-byte message stays in its SSO buffer: only the frame frees.
     assert kinds == ["select", "message", "frame", "deliver",
-                     "free", "free", "return"]
+                     "free", "return"]
     assert trace[0] == ("select", 4, EXPECTED_SLOT)
     assert trace[3][1] == "owner" and trace[3][2] == "target"
     assert trace[3][3]["data"] == trace[2][1]
-    assert trace[6] == ("return", "owner")
+    assert trace[5] == ("return", "owner")
+
+
+def test_dispatch_free_order_and_sso_guard():
+    # 0x61bcc3a..0x61bcc4d frees the frame (rsp+0x30) first;
+    # 0x61bcc52..0x61bcc65 frees the message (rsp+0x68) second, and
+    # 0x61bcc5a skips that delete while the data is still in the SSO
+    # buffer (at most 15 bytes).  Message = 1 + len(tag) + 8 bytes.
+    for size, expected in ((0, [("free", "frame")]),
+                           (6, [("free", "frame")]),
+                           (7, [("free", "frame"), ("free", "message")]),
+                           (40, [("free", "frame"), ("free", "message")])):
+        trace = dispatch([EXPECTED_SLOT] * 5, b"x" * size, 1,
+                         "owner", "target")
+        assert len(trace[1][1]) == size + 9
+        assert [t for t in trace if t[0] == "free"] == expected, size
 
 
 def test_caller_skips_notify_when_slot_present():
@@ -221,6 +239,13 @@ def test_walk_stops_at_selected_slot_and_dispatch_uses_saved_value():
 
 def test_prefix_width_and_full_length_guard():
     # Synthetic lengths check register widths without allocating huge strings.
+    # The buffer gate refuses them (bytes subclasses), so bypass it here.
+    with mock.patch("tools.chain_dispatch_notifier_1bca30_115._bytes_like",
+                    lambda value, name: value):
+        _check_synthetic_lengths()
+
+
+def _check_synthetic_lengths():
     class Long(bytes):
         def __len__(self):
             return (1 << 32) + 128
@@ -388,3 +413,34 @@ def test_chain_refuses_list_tuple_subclass_spellings():
     assert walk_chain([EXPECTED_SLOT] * 5) == 4
     assert walk_chain(tuple([EXPECTED_SLOT] * 5)) == 4
     assert walk_expected([EXPECTED_SLOT] * 9) == 8
+
+
+def test_deleted_module_fields_refused():
+    cases = [
+        ("MASK64", lambda: m.append_checked(0, 1)),
+        ("MAX_STRING", lambda: m.append_checked(0, 1)),
+        ("LengthError_", lambda: m.append_checked(0, 1)),
+        ("_qword", lambda: m.append_checked(0, 1)),
+        ("_bytes_like", lambda: m.build_message(b"AB")),
+        ("uleb128_encode", lambda: m.build_message(b"AB")),
+        ("append_checked", lambda: m.build_frame(0, 1, b"msg")),
+        ("_select", lambda: m.walk_chain([EXPECTED_SLOT] * 5)),
+        ("build_message", lambda: m.dispatch(
+            [EXPECTED_SLOT] * 5, b"AB", 1, "owner", "target")),
+        ("build_frame", lambda: m.dispatch(
+            [EXPECTED_SLOT] * 5, b"AB", 1, "owner", "target")),
+        ("dispatch", lambda: m.caller_once(
+            False, [EXPECTED_SLOT] * 5, b"AB", 1, "owner", "target")),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), (field, exc)
+            else:
+                raise AssertionError("deleted field accepted: %s" % field)
+        finally:
+            setattr(m, field, saved)

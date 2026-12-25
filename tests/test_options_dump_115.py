@@ -83,8 +83,13 @@ class TestByteWidthReads(unittest.TestCase):
             "kCompactionStyleUniversal")
         self.assertEqual(model.registry_name(
             model.COMPACTION_STYLE_NAMES, 300), "unknown_44")
+        # 0x60b6b20 / 0x60b6870 use movsbl: high-bit bytes format as signed int8.
         self.assertEqual(model.registry_name(
-            model.COMPACTION_STYLE_NAMES, -1), "unknown_255")
+            model.COMPACTION_STYLE_NAMES, -1), "unknown_-1")
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_STYLE_NAMES, 0xFF), "unknown_-1")
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_PRI_NAMES, 0x80), "unknown_-128")
 
     def test_bool_reads_byte_width(self):
         self.assertEqual(model.bool_str(256), "false")
@@ -129,11 +134,12 @@ class TestByteWidthReads(unittest.TestCase):
             self.assertEqual(
                 model.bool_str(value),
                 "true" if value else "false")
+            signed_v = value - 0x100 if value >= 0x80 else value
             self.assertEqual(
                 model.registry_name(
                     model.COMPACTION_STYLE_NAMES, value),
                 model.COMPACTION_STYLE_NAMES.get(
-                    value, "unknown_%d" % value))
+                    signed_v, "unknown_%d" % signed_v))
 
 
 class TestHelperGate(unittest.TestCase):
@@ -146,6 +152,22 @@ class TestHelperGate(unittest.TestCase):
         self.assertTrue(model.should_log(0, 1))
         self.assertFalse(model.should_log(2, 1))
         self.assertFalse(model.should_log(5, 1))
+
+
+    def test_should_log_compares_unsigned_low_bytes(self):
+        # 0x5fcee42..0x5fcee48: call *0x40(%rax); cmp %bpl,%al; ja 5fcee63
+        self.assertFalse(model.should_log(-1, 5))   # 0xff > 0x05 -> ja skips
+        self.assertFalse(model.should_log(6, 5))    # 0x06 > 0x05 -> ja skips even HEADER
+        self.assertTrue(model.should_log(5, -1))    # 0x05 <= 0xff -> emits
+        self.assertTrue(model.should_log(256, 5))   # 0x00 <= 0x05 -> emits
+        self.assertFalse(model.should_log(258, 1))  # 0x02 > 0x01 -> skips
+
+    def test_malformed_levels_refused(self):
+        for bad in (True, 1.0, "1", None):
+            with self.assertRaises(ValueError):
+                model.should_log(bad, 5)
+            with self.assertRaises(ValueError):
+                model.should_log(1, bad)
 
     def test_level_constants(self):
         self.assertEqual((model.DEBUG_LEVEL, model.INFO_LEVEL,
@@ -211,6 +233,29 @@ class TestDumpLines(unittest.TestCase):
         self.assertIn("blob_cache prepopulated: flush only", flush)
         self.assertIn("blob_cache prepopulated: disabled", disabled)
 
+    def test_malformed_scalars_refused(self):
+        # bool/float/str must not coerce into integer struct fields.
+        for bad in (True, 2.9, "7"):
+            with self.assertRaises(ValueError):
+                model.dump_lines({"num_levels": bad})
+            with self.assertRaises(ValueError):
+                model.dump_lines(
+                    {"max_bytes_for_level_multiplier_additional": [bad]})
+            with self.assertRaises(ValueError):
+                model.dump_lines({"blob_cache": "C",
+                                  "blob_cache_prepopulated": bad})
+        for bad in (True, "1.5"):
+            with self.assertRaises(ValueError):
+                model.dump_lines({"max_bytes_for_level_multiplier": bad})
+        # Controls: exact values and missing/None defaults still work.
+        lines = model.dump_lines({"num_levels": 7,
+                                  "max_bytes_for_level_multiplier": 1.5})
+        self.assertIn("Options.num_levels: 7", lines)
+        self.assertIn("Options.max_bytes_for_level_multiplier: 1.500000",
+                      lines)
+        self.assertIn("Options.num_levels: 0",
+                      model.dump_lines({"num_levels": None}))
+
     def test_line_counts(self):
         # 91 main-body lines; each loop adds (n - 1) over its single
         # call site in the count, and the blob-cache null skip
@@ -230,6 +275,94 @@ class TestDumpLines(unittest.TestCase):
         self.assertEqual(len(full), 94)
 
 
+    def test_stop_style_is_signed_i32_and_scalar_c_widths(self):
+        # 0x60b5aea (`mov 0x100(%rbx),%edi`) + 0x60b6500 cold block:
+        # stop_style is a 32-bit signed int, not a byte.
+        self.assertEqual(
+            model.registry_name(model.COMPACTION_STOP_STYLE_NAMES, 0x100),
+            "unknown_256")
+        self.assertEqual(
+            model.registry_name(model.COMPACTION_STOP_STYLE_NAMES, -1),
+            "unknown_-1")
+        lines = model.dump_lines({
+            "compaction_options_universal.stop_style": 0x100,
+            "compaction_style": 0xFF,
+            "disable_auto_compactions": -1,
+            "max_write_buffer_number": 0x1_0000_0007,
+            "compression_opts.max_dict_bytes": -1,
+            "write_buffer_size": -1,
+            "max_bytes_for_level_multiplier_additional": [0xFFFFFFFF],
+            "blob_cache": "C",
+            "blob_cache_prepopulated": 0x101,
+        })
+        self.assertIn(
+            "Options.compaction_options_universal.stop_style: unknown_256",
+            lines)
+        self.assertIn("Options.compaction_style: unknown_-1", lines)
+        # movzbl 0x2b0(%rbx),%ecx -> 255
+        self.assertIn("Options.disable_auto_compactions: 255", lines)
+        # signed 32-bit %d
+        self.assertIn("Options.max_write_buffer_number: 7", lines)
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier_addtl[0]: -1", lines)
+        # unsigned 32-bit %u and unsigned 64-bit %zu
+        self.assertIn(
+            "Options.compression_opts.max_dict_bytes: 4294967295", lines)
+        self.assertIn(
+            "Options.write_buffer_size: 18446744073709551615", lines)
+        # cmpb $0x1, 0x1e0(%rbx) -> low byte 1 => flush only
+        self.assertIn("blob_cache prepopulated: flush only", lines)
+
+
+class TestStringArgumentsStopAtNul(unittest.TestCase):
+    # "%s" gets a bare char pointer: 0x60b5269 loads the table_factory
+    # options std::string data pointer into %rcx, 0x60b7086 the
+    # blob_cache one, and the name lines pass slot 0x70 / 0x10 results.
+    def test_percent_s_stops_at_first_nul(self):
+        lines = model.dump_lines({
+            "table_factory_options": "  a: 1\n\x00  b: 2\n",
+            "blob_cache": "Cache\x00x",
+            "blob_cache_options": "cap: 8\x00junk",
+            "comparator": "cmp\x00tail",
+        })
+        self.assertIn("table_factory options:   a: 1\n", lines)
+        self.assertIn("Options.blob_cache: Cache", lines)
+        self.assertIn("blob_cache options: cap: 8", lines)
+        self.assertIn("Options.comparator: cmp", lines)
+        self.assertFalse(any("\x00" in line for line in lines))
+
+    def test_nul_free_strings_unchanged(self):
+        lines = model.dump_lines({"table_factory_options": "  a: 1\n"})
+        self.assertIn("table_factory options:   a: 1\n", lines)
+        self.assertIn("table_factory options: ", model.dump_lines({}))
+
+
+class TestTablePropertiesCollectors(unittest.TestCase):
+    PREFIX = "Options.table_properties_collectors: "
+
+    def line(self, opts):
+        lines = [text for text in model.dump_lines(opts)
+                 if text.startswith(self.PREFIX)]
+        self.assertEqual(len(lines), 1)
+        return lines[0][len(self.PREFIX):]
+
+    def test_every_name_is_followed_by_a_semicolon(self):
+        # The loop 0x60b5d70..0x60b5e63 writes the name, then one 0x3b
+        # byte, for every element; the copy at 0x60b5ec2 trims nothing.
+        for names, expected in (
+                (["A"], "A;"),
+                (["A", "B"], "A;B;"),
+                (["A", "B", "C"], "A;B;C;")):
+            with self.subTest(names=names):
+                self.assertEqual(
+                    self.line({"table_properties_collectors": names}),
+                    expected)
+
+    def test_empty_vector_prints_no_separator(self):
+        self.assertEqual(self.line({"table_properties_collectors": []}), "")
+        self.assertEqual(self.line({}), "")
+
+
 class TestFieldTableSync(unittest.TestCase):
     def test_model_fields_match_records(self):
         records = json.loads((PACKET / "records.json").read_text())
@@ -241,6 +374,35 @@ class TestFieldTableSync(unittest.TestCase):
         self.assertEqual(model_fields, packet_fields)
         self.assertEqual(len(model.FIELDS), 93)
         self.assertEqual(model.FIELD_COUNT, 93)
+
+    def test_zero_pointer_qwords(self):
+        for z in (0, 1 << 64):
+            opts = {
+                "comparator": "cmp",
+                "memtable_factory": "SkipListFactory",
+                "table_factory": "BlockBasedTable",
+                "merge_operator": z,
+                "compaction_filter": z,
+                "compaction_filter_factory": z,
+                "sst_partitioner_factory": z,
+                "prefix_extractor": z,
+                "memtable_insert_with_hint_prefix_extractor": z,
+                "blob_cache": z,
+            }
+            lines = model.dump_lines(opts)
+            self.assertIn("Options.merge_operator: None", lines)
+            self.assertIn("Options.compaction_filter: None", lines)
+            self.assertIn("Options.compaction_filter_factory: None", lines)
+            self.assertIn("Options.sst_partitioner_factory: None", lines)
+            self.assertIn("Options.prefix_extractor: nullptr", lines)
+            self.assertIn(
+                "Options.memtable_insert_with_hint_prefix_extractor: nullptr",
+                lines)
+            self.assertFalse(any(l.startswith("Options.blob_cache:") for l in lines))
+            self.assertFalse(any(l.startswith("blob_cache options:") for l in lines))
+            self.assertFalse(any(l.startswith("blob_cache prepopulated:") for l in lines))
+        # bool False must not alias a null pointer qword
+        self.assertFalse(model._is_null_qword(False))
 
     def test_function_ranges(self):
         self.assertEqual(model.DUMP_FUNCTION, (0x60B50C0, 0x60B79A6))

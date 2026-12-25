@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "node-runtime-dec24-wave2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+dep = { path = "dep" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+# verify.py builds a second time with two codegen units for `fetch`.
+codegen-units = 16

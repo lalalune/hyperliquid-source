@@ -1,0 +1,142 @@
+{
+ "objects": "perpdex_rmp-*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x276ac10",
+   "size": 1386,
+   "symbol": "FundingTracker",
+   "component": "risk",
+   "label": "FundingTracker{asset_to_premiums, override_impact_usd, default_clamp, default_impact_usd, hl_only_perps, use_binance_formula, perp_to_funding_*}::serialize (rmp Serializer<Vec<u8>>) (0x276ac10)",
+   "context": "field funding_tracker of PerpDex writer 0x2895bb0",
+   "call_sites": [
+    "0x2895cfb"
+   ]
+  },
+  {
+   "start": "0x44d98d0",
+   "size": 1386,
+   "symbol": "FundingTracker",
+   "component": "risk",
+   "label": "FundingTracker{asset_to_premiums, override_impact_usd, default_clamp, default_impact_usd, hl_only_perps, use_binance_formula, perp_to_funding_*}::serialize (rmp Serializer<Vec<u8>>) (0x44d98d0)",
+   "context": "field funding_tracker of PerpDex writer 0x4201050",
+   "call_sites": [
+    "0x420119b"
+   ]
+  },
+  {
+   "start": "0x5b00190",
+   "size": 1386,
+   "symbol": "FundingTracker",
+   "component": "risk",
+   "label": "FundingTracker{asset_to_premiums, override_impact_usd, default_clamp, default_impact_usd, hl_only_perps, use_binance_formula, perp_to_funding_*}::serialize (rmp Serializer<Vec<u8>>) (0x5b00190)",
+   "context": "field funding_tracker of PerpDex writer 0x535f0d0",
+   "call_sites": [
+    "0x535f21b"
+   ]
+  },
+  {
+   "start": "0x2895bb0",
+   "size": 855,
+   "symbol": "PerpDex",
+   "component": "dex-registry",
+   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x2895bb0)",
+   "context": "single caller 0x226e0fb",
+   "call_sites": [
+    "0x226e0fb"
+   ]
+  },
+  {
+   "start": "0x4201050",
+   "size": 855,
+   "symbol": "PerpDex",
+   "component": "dex-registry",
+   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x4201050)",
+   "context": "single caller 0x419d74b",
+   "call_sites": [
+    "0x419d74b"
+   ]
+  },
+  {
+   "start": "0x535f0d0",
+   "size": 855,
+   "symbol": "PerpDex",
+   "component": "dex-registry",
+   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<Vec<u8>>) (0x535f0d0)",
+   "context": "single caller 0x52fa2bb",
+   "call_sites": [
+    "0x52fa2bb"
+   ]
+  },
+  {
+   "start": "0x2895f10",
+   "size": 446,
+   "symbol": "PerpDex",
+   "component": "dex-registry",
+   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<&mut Vec<u8>>, to_vec_named) (0x2895f10)",
+   "context": "callers 0x226df8c 0x226dfc9 0x226e0cd",
+   "call_sites": [
+    "0x226df8c"
+   ]
+  },
+  {
+   "start": "0x4200e90",
+   "size": 446,
+   "symbol": "PerpDex",
+   "component": "dex-registry",
+   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<&mut Vec<u8>>, to_vec_named) (0x4200e90)",
+   "context": "copy in another codegen unit"
+  },
+  {
+   "start": "0x535ef10",
+   "size": 446,
+   "symbol": "PerpDex",
+   "component": "dex-registry",
+   "label": "PerpDex{books, funding_tracker, twap_tracker, perp_to_annotation (skipped when empty)}::serialize (rmp Serializer<&mut Vec<u8>>, to_vec_named) (0x535ef10)",
+   "context": "copy in another codegen unit"
+  }
+ ],
+ "controls": [
+  {
+   "why": "no company caller of the bool field writer (BoolCompany not instantiated)",
+   "file": "src/main.rs",
+   "old": "    pin::<BoolCompany>();\n",
+   "new": "",
+   "min_lost": 3
+  },
+  {
+   "why": "SeqMap serializes self.0.iter() instead of &self.0",
+   "file": "src/lib.rs",
+   "old": "s.collect_seq(&self.0)",
+   "new": "s.collect_seq(self.0.iter())",
+   "min_lost": 3
+  },
+  {
+   "why": "default_impact_usd as f64 instead of Ntl",
+   "file": "src/lib.rs",
+   "old": "pub default_impact_usd: Ntl,",
+   "new": "pub default_impact_usd: f64,",
+   "min_lost": 3
+  },
+  {
+   "why": "codegen at opt-level 2",
+   "file": "Cargo.toml",
+   "old": "opt-level = 3",
+   "new": "opt-level = 2",
+   "min_lost": 3
+  },
+  {
+   "why": "perp_to_annotation without skip_serializing_if",
+   "file": "src/lib.rs",
+   "old": "        #[serde(skip_serializing_if = \"L1Map::is_empty\")]\n",
+   "new": "",
+   "min_lost": 6
+  },
+  {
+   "why": "L1Map Serialize marked inline",
+   "file": "base_l1map/src/lib.rs",
+   "old": "impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {\n",
+   "new": "impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {\n    #[inline]\n",
+   "min_lost": 6
+  }
+ ]
+}

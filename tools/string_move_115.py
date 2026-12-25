@@ -56,7 +56,7 @@ def _qword(name, value):
     # 3-byte source size as 0), so refuse it instead of letting
     # the spelling drive the copy/allocation.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -70,7 +70,7 @@ def _exact_bytes(data, name):
         # A strided/multi-dimensional view would be compacted or
         # flattened by bytes(), spelling contents the caller
         # never supplied.
-        raise ValueError("%s is not exact bytes: %r" % (name, data))
+        raise ValueError("%s is not exact bytes" % name)
     return bytes(data)
 
 
@@ -104,8 +104,7 @@ def _ptr_kind(ptr):
         return "null"
     if type(ptr) is HeapBuffer:
         return "heap"
-    raise ValueError("string pointer is not a modelled pointer: %r"
-                     % (ptr,))
+    raise ValueError("string pointer is not a modelled pointer")
 
 
 def _check_heap_buffer(buf):
@@ -155,7 +154,12 @@ class HeapBuffer:
         self.data[len(data)] = 0
 
     def content(self):
-        return bytes(self.data)
+        # Read the stored allocation exactly, as buffer() does:
+        # a data slot mutated to a lone surrogate string died
+        # raw in bytes(), a list spelled contents nobody
+        # stored, and a deleted slot crashed with AttributeError.
+        _check_heap_buffer(self)
+        return bytes(_slot(self, "data"))
 
 
 class StringObj:
@@ -189,8 +193,12 @@ class StringObj:
 
     @property
     def is_inline(self):
-        ptr = getattr(self, "ptr", None)
-        return type(ptr) is str and ptr == "inline"
+        # The pointer-equality outcome reads the exact stored
+        # pointer, as move_assign/buffer() do: a deleted slot
+        # silently answered False (non-inline) and a lone
+        # surrogate or nonzero-address spelling did the same,
+        # claiming a heap/null arm for a pointer never modelled.
+        return _ptr_kind(_slot(self, "ptr")) == "inline"
 
     def buffer(self):
         """The bytearray the pointer currently names."""

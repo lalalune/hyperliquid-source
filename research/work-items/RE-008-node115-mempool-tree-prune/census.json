@@ -1,0 +1,58 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 37337904,
+      "end": 37338695,
+      "fde": {
+        "fde": 13656888,
+        "cie": 13266648,
+        "start": 37337904,
+        "end": 37338695,
+        "lsda": null
+      },
+      "symbol": "_ZN125_$LT$alloc..collections..btree..map..ExtractIf$LT$K$C$V$C$R$C$F$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h0fe14048f3830345E",
+      "source_offset": 0,
+      "source_body_sha256": "b49dd6271315a88389c2a161dc18ed41846dd2a8b746a28055f003ac321c5fb2",
+      "target_body_sha256": "7a9b99425dd4d87be8fd5cb33e8f6a1b98131cebfff4318e7f8f0aaeab7aa81a",
+      "comparison": {
+        "bytes": 791,
+        "raw_equal_bytes": 783,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 783,
+        "equal_non_relocation_bytes": 783,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          227,
+          228,
+          229,
+          230,
+          646,
+          647,
+          648,
+          649
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 227,
+          "width": 4,
+          "type": 9,
+          "symbol": "memcmp",
+          "addend": -4,
+          "endpoint": "0x64dfb50"
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "type": 4,
+          "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h3e4451626ea16402E",
+          "addend": -4,
+          "endpoint": "0x1d5d160"
+        }
+      ]
+    }
+  ]
+}

@@ -103,7 +103,7 @@ class ContextResultEvidenceTests(unittest.TestCase):
         changed[off] ^= 1
         with mock.patch.object(evidence, 'check_identity'):
             with self.assertRaisesRegex(ValueError, 'window mismatch'):
-                evidence.analyze(changed)
+                evidence.analyze(bytes(changed))
 
     def test_actual_fde_range_mutation_is_rejected(self):
         rows = json.loads(self.outputs['functions.json'])
@@ -113,7 +113,7 @@ class ContextResultEvidenceTests(unittest.TestCase):
         changed[off + 12] ^= 1
         with mock.patch.object(evidence, 'check_identity'):
             with self.assertRaisesRegex(ValueError, 'FDE extent or header mismatch'):
-                evidence.analyze(changed)
+                evidence.analyze(bytes(changed))
 
     def test_select_fde_rejects_duplicate_overlap_and_header_mismatch(self):
         good = [{'start': 10, 'end': 20, 'fde': 100}]
@@ -192,7 +192,7 @@ class ContextResultEvidenceTests(unittest.TestCase):
         changed[off] ^= 1
         with mock.patch.object(evidence, 'check_identity'):
             with self.assertRaisesRegex(ValueError, 'cleanup landing mismatch'):
-                evidence.analyze(changed)
+                evidence.analyze(bytes(changed))
 
     def test_real_failure_landings_cover_the_relevant_calls(self):
         rows = [line.split('\t') for line in self.outputs['landings.tsv'].splitlines()[1:]]
@@ -218,7 +218,7 @@ class ContextResultEvidenceTests(unittest.TestCase):
         changed[off] ^= 1
         with mock.patch.object(evidence, 'check_identity'):
             with self.assertRaisesRegex(ValueError, 'Location mismatch'):
-                evidence.analyze(changed)
+                evidence.analyze(bytes(changed))
 
     def test_decoded_transfer_targets_and_out_of_range(self):
         target, raw = evidence.relative_target(self.read, 0x5a8b15e, branch=True)
@@ -286,7 +286,7 @@ class ContextResultEvidenceTests(unittest.TestCase):
             changed[off] ^= 1
             with self.subTest(va=hex(va)), mock.patch.object(evidence, 'check_identity'):
                 with self.assertRaisesRegex(ValueError, 'window mismatch'):
-                    evidence.analyze(changed)
+                    evidence.analyze(bytes(changed))
 
     def test_callback_cleanup_and_height_read_edges(self):
         edges = {r['label']: r for r in csv.DictReader(
@@ -419,6 +419,17 @@ class ExactFileMappingTest(unittest.TestCase):
                 call()
         self.assertEqual(evidence.file_mapping([dict(row)], 110, 5, True),
                          (20, 'code'))
+
+
+class AbciContextResultSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(evidence.json_text({'a': 'x'}), '{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                evidence.json_text(bad)
 
 if __name__ == '__main__':
     unittest.main()

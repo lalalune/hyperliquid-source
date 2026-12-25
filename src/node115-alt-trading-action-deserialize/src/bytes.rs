@@ -53,26 +53,20 @@ impl<'de> Visitor<'de> for HexBytes<'_> {
         let out = match self.len {
             ExpectedLen::Exact(b) | ExpectedLen::Between(_, b) => b,
         };
-        let mut modulus = v.len() % 2;
-        let mut buf = 0u8;
-        let mut pos = 0usize;
-        for &c in v {
-            let nibble = match c {
-                b'0'..=b'9' => c - b'0',
-                b'a'..=b'f' => c - b'a' + 10,
-                b'A'..=b'F' => c - b'A' + 10,
-                _ => return Err(E::custom("invalid hex")),
-            };
-            buf = (buf << 4) | nibble;
-            modulus += 1;
-            if modulus == 2 {
-                modulus = 0;
-                out[pos] = buf;
-                pos += 1;
-                buf = 0;
+        for (i, pair) in v.chunks(2).enumerate() {
+            let mut x = 0;
+            for c in pair {
+                x = x << 4
+                    | match c {
+                        b'0'..=b'9' => c - b'0',
+                        b'a'..=b'f' => c - b'a' + 10,
+                        b'A'..=b'F' => c - b'A' + 10,
+                        _ => return Err(E::custom("invalid hex")),
+                    };
             }
+            out[i] = x;
         }
-        Ok(pos)
+        Ok(v.len() / 2)
     }
     fn visit_bytes<E: de::Error>(self, v: &[u8]) -> Result<usize, E> {
         let ok = match &self.len {

@@ -1,0 +1,210 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2ac2bf0 0x2ac2c0b e840f4ffff call 0x2ac2050
+0x2adce5c 4889bc2408020000 mov qword ptr [rsp + 0x208], rdi
+0x2adce64 48bd0000000000000080 movabs rbp, 0x8000000000000000
+0x2add160 49be0000000000000080 movabs r14, 0x8000000000000000
+0x2add16a 4983c603 add r14, 3
+0x2add16e c683890f000000 mov byte ptr [rbx + 0xf89], 0
+0x2add175 e952070000 jmp 0x2add8cc
+0x2add838 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x2add83d 488ba8a8000000 mov rbp, qword ptr [rax + 0xa8]
+0x2add844 4885ed test rbp, rbp
+0x2add847 7435 je 0x2add87e
+0x2add849 4c8ba8a0000000 mov r13, qword ptr [rax + 0xa0]
+0x2add850 4c8d34ad00000000 lea r14, [rbp*4]
+0x2add858 4c89f7 mov rdi, r14
+0x2add85b ff151f1ca003 call qword ptr [rip + 0x3a01c1f]
+0x2add861 4885c0 test rax, rax
+0x2add864 0f842c0e0000 je 0x2ade696
+0x2add86a 4989c7 mov r15, rax
+0x2add86d 4889c7 mov rdi, rax
+0x2add870 4c89ee mov rsi, r13
+0x2add873 4c89f2 mov rdx, r14
+0x2add876 ff158c1ca003 call qword ptr [rip + 0x3a01c8c]
+0x2add87c eb06 jmp 0x2add884
+0x2add87e 41bf01000000 mov r15d, 1
+0x2add884 4889ac24f0010000 mov qword ptr [rsp + 0x1f0], rbp
+0x2add88c 4c89e7 mov rdi, r12
+0x2add88f e8ec61feff call 0x2ac3a80
+0x2add894 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x2add899 488da8890f0000 lea rbp, [rax + 0xf89]
+0x2add8a0 488b33 mov rsi, qword ptr [rbx]
+0x2add8a3 4885f6 test rsi, rsi
+0x2add8a6 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+0x2add8ab 7413 je 0x2add8c0
+0x2add8ad 488bbba0000000 mov rdi, qword ptr [rbx + 0xa0]
+0x2add8b4 48c1e602 shl rsi, 2
+0x2add8b8 31d2 xor edx, edx
+0x2add8ba ff15e01ba003 call qword ptr [rip + 0x3a01be0]
+0x2add8c0 c6450000 mov byte ptr [rbp], 0
+0x2add8c4 4c8bb424f0010000 mov r14, qword ptr [rsp + 0x1f0]
+0x64df508 GLOB_DAT memcpy
+0x2add8cc 488b842408020000 mov rax, qword ptr [rsp + 0x208]
+0x2add8d4 4c8930 mov qword ptr [rax], r14
+0x2add8d7 4c897808 mov qword ptr [rax + 8], r15
+0x2add8db 4c897010 mov qword ptr [rax + 0x10], r14
+0x2add8df b001 mov al, 1
+0x2add8e1 e917240000 jmp 0x2adfcfd
+0x2adfcbd 48bd0000000000000080 movabs rbp, 0x8000000000000000
+0x2adfcc7 488b8c2400020000 mov rcx, qword ptr [rsp + 0x200]
+0x2adfccf 8801 mov byte ptr [rcx], al
+0x2adfcd1 488b8424a8010000 mov rax, qword ptr [rsp + 0x1a8]
+0x2adfcd9 c60003 mov byte ptr [rax], 3
+0x2adfcdc 488b8424b0010000 mov rax, qword ptr [rsp + 0x1b0]
+0x2adfce4 c60003 mov byte ptr [rax], 3
+0x2adfce7 4883c504 add rbp, 4
+0x2adfceb 488b842408020000 mov rax, qword ptr [rsp + 0x208]
+0x2adfcf3 488928 mov qword ptr [rax], rbp
+0x2adfcf6 b003 mov al, 3
+0x2adfcf8 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+0x2adfcfd 88838a0f0000 mov byte ptr [rbx + 0xf8a], al
+0x2af4782 4c8db390000000 lea r14, [rbx + 0x90]
+0x2af4789 488dbc24f8020000 lea rdi, [rsp + 0x2f8]
+0x2af4791 4c89f6 mov rsi, r14
+0x2af4794 4c89e2 mov rdx, r12
+0x2af4797 e8a486feff call 0x2adce40
+0x2af479c 48b80000000000000080 movabs rax, 0x8000000000000000
+0x2af47a6 488d4804 lea rcx, [rax + 4]
+0x2af47aa b003 mov al, 3
+0x2af47ac 48398c24f8020000 cmp qword ptr [rsp + 0x2f8], rcx
+0x2af47b4 0f8442060000 je 0x2af4dfc
+0x2af47ba 66c783890000000101 mov word ptr [rbx + 0x89], 0x101
+0x2af47c3 f30f6f8424f8020000 movdqu xmm0, xmmword ptr [rsp + 0x2f8]
+0x2af47cc f30f7f4358 movdqu xmmword ptr [rbx + 0x58], xmm0
+0x2af47d1 488b842408030000 mov rax, qword ptr [rsp + 0x308]
+0x2af47d9 48894368 mov qword ptr [rbx + 0x68], rax
+0x2af47dd 4c89f7 mov rdi, r14
+0x2af47e0 4c896c2428 mov qword ptr [rsp + 0x28], r13
+0x2af47e5 e8b6f3f9ff call 0x2a93ba0
+0x2af4dfc 418807 mov byte ptr [r15], al
+0x2af4821 49be0000000000000080 movabs r14, 0x8000000000000000
+0x2af4882 4c8d7b58 lea r15, [rbx + 0x58]
+0x2af4897 498b07 mov rax, qword ptr [r15]
+0x2af489a 4889c1 mov rcx, rax
+0x2af489d 4c31f1 xor rcx, r14
+0x2af48a0 4885c0 test rax, rax
+0x2af48a3 b802000000 mov eax, 2
+0x2af48a8 480f48c1 cmovs rax, rcx
+0x2af48b3 488b0cc1 mov rcx, qword ptr [rcx + rax*8]
+0x2af48be 48630482 movsxd rax, dword ptr [rdx + rax*4]
+0x2af48c2 4801d0 add rax, rdx
+0x2af48c5 4889842450010000 mov qword ptr [rsp + 0x150], rax
+0x2af48cd 48898c2458010000 mov qword ptr [rsp + 0x158], rcx
+0x2af48ac 488d0ded3f96fd rcx 0x4588a0
+0x2af48b7 488d158a26b1fd rdx 0x606f48
+0 0f00000000000000 bde9ffff 0x605905 b'network upgrade'
+1 0500000000000000 cce9ffff 0x605914 b'fresh'
+2 0500000000000000 d1e9ffff 0x605919 b'stale'
+3 0700000000000000 d6e9ffff 0x60591e b'missing'
+0x2af45f0 0x2af5c79 e8d2c3fcff call 0x2ac2050
+0x2af45f0 0x2af619f e81c3bfcff call 0x2ab9cc0
+0x2af45f0 0x2af63fd e85e39fcff call 0x2ab9d60
+0x2af45f0 0x2af6483 e8c8bbfcff call 0x2ac2050
+0x2ac2050 0x2ac2258 e8637affff call 0x2ab9cc0
+0x2ac2050 0x2ac228d e8ce7affff call 0x2ab9d60
+0x2ac2181 4839c6 rsi, rax jl 0x2ac21bd
+0x2ac2284 4839c7 rdi, rax jl 0x2ac2292
+uncredited iterator 0x24415c0 850 vs 834 f405dbd81feb1ffcfa24dfefb6004531bcfd2423a2fabd98669bd31fd070c9dd 2e3e22202ddee28add7338806872eea9844c49f0df2270824eeacb05317c1157
+0x2a94e10 507 465 raw 86f363010d7d9643a6ec69bf2150fe0513f496f09f219de6f7bf2352e167092c
+0x2a93ba0 176 152 raw 1035d3bdd5ff4ce9659f58c9376dcca46003c84dea18eb1ba0d9317b524fba8d
+0x2ac3a80 3464 3087 raw 9ccffa65e4d4f4ac5772cc8802ab300b813e29254fdc6a449de5d81f06c8af15
+0x2ab9cc0 155 147 raw 0b8f8e002211ad6384dcb303c0baeb6b22ea07f62baa4f650869735223aac4a3
+0x2ab9cc0 31 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ab9cc0 135 4 -4 0x24415c0 0x0 <alloc::collections::btree::map::IntoIter<u32, ()>>::dying_next
+0xca6ed8 1400000000000000017a5200017810011b0c070890010000 1400000000000000017a5200017810011b0c070890010000
+0xd7cf7c 28000000a8600d003ccdd3019b00000000420e10410e18440e800183038e0202900e18410e10420e08000000 28000000c4020000000000009b00000000420e10410e18440e800183038e0202900e18410e10420e08000000
+0x2ab9cc0 0xd7cf7c 0x0 0 LSDA bytes
+0x2ab9d60 77 71 raw 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+0x2ab9d60 64 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ab9d60 72 4 -4 0x2ac3a80 0x0 core::ptr::drop_in_place::<alloc::boxed::Box<app::Outer<app::F13>>>
+0xca6ed8 1400000000000000017a5200017810011b0c070890010000 1400000000000000017a5200017810011b0c070890010000
+0xd7cfa8 10000000d4600d00b0cdd3014d00000000000000 10000000f0020000000000004d00000000000000
+0x2ab9d60 0xd7cfa8 0x0 0 LSDA bytes
+rejected 77 flips 2 redirects, shift, short and long
+0x2ac2050 668 586 raw addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38
+0x2ac2050 55 4 -4 0x2a94e10 0x0 core::ptr::drop_in_place::<app::cycle::{closure#0}>
+0x2ac2050 80 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ac2050 161 4 -4 0x2a93ba0 0x0 core::ptr::drop_in_place::<app::setup::{closure#0}>
+0x2ac2050 186 9 -4 0x64e7280 0x5a8e230 <alloc::sync::Arc<dep::Provider>>::drop_slow
+0x2ac2050 206 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 242 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 279 4 -4 0x24415c0 0x0 <alloc::collections::btree::map::IntoIter<u32, ()>>::dying_next
+0x2ac2050 340 4 -4 0x2ac3a80 0x0 core::ptr::drop_in_place::<alloc::boxed::Box<app::Outer<app::F13>>>
+0x2ac2050 361 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ac2050 387 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 411 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 433 9 -4 0x64e7280 0x5a8e230 <alloc::sync::Arc<dep::Provider>>::drop_slow
+0x2ac2050 477 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 504 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 521 4 -4 0x2ab9cc0 0x0 core::ptr::drop_in_place::<app::Rows>
+0x2ac2050 574 4 -4 0x2ab9d60 0x0 core::ptr::drop_in_place::<app::Outcome>
+0x2ac2050 600 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 624 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 646 9 -4 0x64e7280 0x5a8e230 <alloc::sync::Arc<dep::Provider>>::drop_slow
+0x2ac2050 658 4 -4 0x63f0a50 0x0 _Unwind_Resume
+0x2ac2050 664 9 -4 0x64df4c0 0x1680cab core::panicking::panic_in_cleanup
+0x2ac2050 0x117a238 0x25bf74 84 LSDA bytes
+rejected 668 flips 21 redirects, shift, short and long
+borrow 0x2ac2050 641 07e564ba8899f69fcc246400b2e7f37d510c63309584e6b5d74ecdb34c9a7823
+borrow 0x2ab9d60 77 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+short 0x2ac2050 632 4a7c46153e73aa62d03e688214a56b1dd80007371ead8e50abceec3da1645126
+short 0x2ab9d60 71 3497d8d0de3e3fb9cefba15e6de32e7f4b15a8a39f8614ce1a223027344db7cc
+extra 0x2ac2050 668 addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38
+extra 0x2ab9d60 77 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+word 0x2ac2050 668 addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38
+word 0x2ab9d60 77 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+moved empty pointer 1 b801000000c3
+word empty pointer 4 b804000000c3
+uncredited iterator 0x24415c0 850 vs 834 f405dbd81feb1ffcfa24dfefb6004531bcfd2423a2fabd98669bd31fd070c9dd 2e3e22202ddee28add7338806872eea9844c49f0df2270824eeacb05317c1157
+0x2a94e10 507 465 raw 86f363010d7d9643a6ec69bf2150fe0513f496f09f219de6f7bf2352e167092c
+0x2a93ba0 176 152 raw 1035d3bdd5ff4ce9659f58c9376dcca46003c84dea18eb1ba0d9317b524fba8d
+0x2ac3a80 3464 3087 raw 9ccffa65e4d4f4ac5772cc8802ab300b813e29254fdc6a449de5d81f06c8af15
+0x2ab9cc0 155 147 raw 0b8f8e002211ad6384dcb303c0baeb6b22ea07f62baa4f650869735223aac4a3
+0x2ab9cc0 31 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ab9cc0 135 4 -4 0x24415c0 0x0 <alloc::collections::btree::map::IntoIter<u32, ()>>::dying_next
+0xca6ed8 1400000000000000017a5200017810011b0c070890010000 1400000000000000017a5200017810011b0c070890010000
+0xd7cf7c 28000000a8600d003ccdd3019b00000000420e10410e18440e800183038e0202900e18410e10420e08000000 28000000c4020000000000009b00000000420e10410e18440e800183038e0202900e18410e10420e08000000
+0x2ab9cc0 0xd7cf7c 0x0 0 LSDA bytes
+0x2ab9d60 77 71 raw 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+0x2ab9d60 64 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ab9d60 72 4 -4 0x2ac3a80 0x0 core::ptr::drop_in_place::<alloc::boxed::Box<app::Outer<app::F13>>>
+0xca6ed8 1400000000000000017a5200017810011b0c070890010000 1400000000000000017a5200017810011b0c070890010000
+0xd7cfa8 10000000d4600d00b0cdd3014d00000000000000 10000000f0020000000000004d00000000000000
+0x2ab9d60 0xd7cfa8 0x0 0 LSDA bytes
+rejected 77 flips 2 redirects, shift, short and long
+0x2ac2050 668 586 raw addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38
+0x2ac2050 55 4 -4 0x2a94e10 0x0 core::ptr::drop_in_place::<app::cycle::{closure#0}>
+0x2ac2050 80 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ac2050 161 4 -4 0x2a93ba0 0x0 core::ptr::drop_in_place::<app::setup::{closure#0}>
+0x2ac2050 186 9 -4 0x64e7280 0x5a8e230 <alloc::sync::Arc<dep::Provider>>::drop_slow
+0x2ac2050 206 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 242 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 279 4 -4 0x24415c0 0x0 <alloc::collections::btree::map::IntoIter<u32, ()>>::dying_next
+0x2ac2050 340 4 -4 0x2ac3a80 0x0 core::ptr::drop_in_place::<alloc::boxed::Box<app::Outer<app::F13>>>
+0x2ac2050 361 9 -4 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2ac2050 387 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 411 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 433 9 -4 0x64e7280 0x5a8e230 <alloc::sync::Arc<dep::Provider>>::drop_slow
+0x2ac2050 477 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 504 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 521 4 -4 0x2ab9cc0 0x0 core::ptr::drop_in_place::<app::Rows>
+0x2ac2050 574 4 -4 0x2ab9d60 0x0 core::ptr::drop_in_place::<app::Outcome>
+0x2ac2050 600 9 -4 0x64e7220 0x5a8eef0 <alloc::sync::Arc<dep::Config>>::drop_slow
+0x2ac2050 624 9 -4 0x64e7250 0x5a8cdb0 <alloc::sync::Arc<dep::Remote>>::drop_slow
+0x2ac2050 646 9 -4 0x64e7280 0x5a8e230 <alloc::sync::Arc<dep::Provider>>::drop_slow
+0x2ac2050 658 4 -4 0x63f0a50 0x0 _Unwind_Resume
+0x2ac2050 664 9 -4 0x64df4c0 0x1680cab core::panicking::panic_in_cleanup
+0x2ac2050 0x117a238 0x25bf74 84 LSDA bytes
+rejected 668 flips 21 redirects, shift, short and long
+borrow 0x2ac2050 641 07e564ba8899f69fcc246400b2e7f37d510c63309584e6b5d74ecdb34c9a7823
+borrow 0x2ab9d60 77 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+short 0x2ac2050 632 4a7c46153e73aa62d03e688214a56b1dd80007371ead8e50abceec3da1645126
+short 0x2ab9d60 71 3497d8d0de3e3fb9cefba15e6de32e7f4b15a8a39f8614ce1a223027344db7cc
+extra 0x2ac2050 668 addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38
+extra 0x2ab9d60 77 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+word 0x2ac2050 668 addf968c64f7023b4a4e93dad8675b9ad1f96fe14a6eb0d2ab05c277eb7a9a38
+word 0x2ab9d60 77 76403fa70169b5dbdadf491c80e3aff6dafef231b5e8e31c24dd92d64394bfc0
+moved empty pointer 1 b801000000c3
+word empty pointer 4 b804000000c3
+bodies.bin 57db1fab0888b39e281b7249f5cf3178d2de9600868dcd5112baa5e3e1268f11
+census.json 520b4e7676ea89f19906db8a0191141ef089a850e53598a2291a0fda8960651a

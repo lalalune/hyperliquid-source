@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-alloc-lead-finish-grow64-144dd50",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "alloc (rustc-1.95.0 compiled) RawVecInner<Global>::finish_grow, constant-specialized for 64-byte 8-aligned elements; sole caller RawVec::grow_one 0x144dcf0 (0x144dd50)",
+   "source_kind": "rustc 1.95.0 ThinLTO compiled harness",
+   "start": 21290320,
+   "end": 21290454,
+   "target_body_sha256": "d6b4c30f817b655f055ff207f0fd6fa597a31cb20a30d4bed116252a0a97ed3e",
+   "evidence": "research/work-items/RE-002-node115-alloc-finish-grow64/records.json",
+   "boundary_basis": "Complete post-LTO compiled function (own section) and node #115 FDE of equal length; relocation fields from the object relocations",
+   "source": {
+    "path": "research/work-items/RE-002-node115-alloc-finish-grow64/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 134,
+    "body_sha256": "a155a248b04576b23be8c4211d3d1855c1212ef25f4b09e4abb91688bee25830"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-alloc-finish-grow64/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

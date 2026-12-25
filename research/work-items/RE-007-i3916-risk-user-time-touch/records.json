@@ -1,0 +1,164 @@
+{
+  "work_item": "RE-007-i3916-risk-user-time-touch",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "crate": "src/node115-risk-user-time-touch",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "-q",
+    "--release",
+    "--locked",
+    "--offline",
+    "-p",
+    "user_time_l1",
+    "(cwd src/node115-risk-user-time-touch, CARGO_TARGET_DIR=TMPDIR)"
+  ],
+  "sources": {
+    "src/node115-risk-user-time-touch/Cargo.toml": "4dc17b606dce7cdb7099b5effd245d47208ddec0b24b5a91a73062ec88ddc835",
+    "src/node115-risk-user-time-touch/Cargo.lock": "b056c754ec11bda4a0d45bd117c95ccc0e220c31d36be71f922aff67048a04dc",
+    "src/node115-risk-user-time-touch/l1/Cargo.toml": "f131e17ac6c135173a7c55d2ae547cb71d7423c13b2a75e53d100460e051566d",
+    "src/node115-risk-user-time-touch/l1/src/lib.rs": "992d2a6e463760b812f14b66452f0075239c7be32140a3e75e3f003a2b8d7878",
+    "src/node115-risk-user-time-touch/bin/Cargo.toml": "ce2a63bfc9cc20ec93cadd5e4e2b9c08e71d696f0c6b060f8cae65c66384e2df",
+    "src/node115-risk-user-time-touch/bin/src/main.rs": "752b1bb12c201b44b81c3ca5a49fc094d3e7422f973d3c8f8363e4ba9df9d1cf"
+  },
+  "records": [
+    {
+      "id": "node115-risk-user-time-touch-447ebf0",
+      "component": "risk",
+      "role": "Set the time of every user record named by a consumed BTreeSet of 20-byte users: IndexMap entry or_default per user, then the 12-byte time at record +0x68",
+      "function": "user_time_l1::Holder::touch",
+      "symbol": "_ZN12user_time_l16Holder5touch17h4f80495c0c8fb328E",
+      "start": 71822320,
+      "end": 71822820,
+      "fde": {
+        "fde": 19551416,
+        "cie": 17028612,
+        "start": 71822320,
+        "end": 71822820,
+        "lsda": 3387732
+      },
+      "file_offset": 71818224,
+      "source_offset": 0,
+      "built_bytes": 500,
+      "target_fde_bytes": 500,
+      "source_body_sha256": "03c98886a92be83a0ed5bea521f2e4bea3a4534763347172a3451a71c728dcd3",
+      "target_body_sha256": "12617d7af91581d885766de53d3a2db96bd4d0aaf506154fac7813c1287b908f",
+      "status": "relocation-qualified",
+      "relocation_qualified": true,
+      "raw_equal_bytes": 470,
+      "non_relocation_bytes": 468,
+      "equal_non_relocation_bytes": 468,
+      "relocation_bytes": 32,
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7947123a8f2e0876E.llvm.228038163739804483"
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hb0d1f603dc2c7173E.llvm.17565869477114177213"
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h82d372d0a3ca5b93E.llvm.2750875252831055283"
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h09e0926ba932a778E"
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7947123a8f2e0876E.llvm.228038163739804483"
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h7947123a8f2e0876E.llvm.228038163739804483"
+        },
+        {
+          "offset": 490,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "target_calls": [
+        {
+          "site": "0x447ec86",
+          "dest": "0x39094e0",
+          "role": "btree map IntoIter::dying_next, registered rust-alloc window"
+        },
+        {
+          "site": "0x447ecca",
+          "dest": "0x4717440",
+          "role": "IndexMap::hash for a 20-byte key (RandomState), registered window"
+        },
+        {
+          "site": "0x447ed09",
+          "dest": "0x3ee6740",
+          "role": "hashbrown RawTable::find, registered vendored window"
+        },
+        {
+          "site": "0x447ed5f",
+          "dest": "0x4717ed0",
+          "role": "indexmap Entry::or_default, registered vendored window"
+        },
+        {
+          "site": "0x447ed86",
+          "dest": "0x39094e0",
+          "role": "btree map IntoIter::dying_next (drop of the rest)"
+        },
+        {
+          "site": "0x447edc6",
+          "dest": "0x39094e0",
+          "role": "btree map IntoIter::dying_next (cleanup drop)"
+        },
+        {
+          "site": "0x447edd9",
+          "dest": "0x63f0a50",
+          "role": "_Unwind_Resume"
+        },
+        {
+          "site": "0x447edde",
+          "slot": "0x64df4c0",
+          "dest": "0x1680cab"
+        }
+      ],
+      "target_locations": [],
+      "negative_controls": {
+        "free_byte_flip_offset": 0,
+        "controls_rejected": 3
+      },
+      "note": "Relocation-qualified whole-FDE match. Built with 4 codegen units; the harness adds one more or_default user and one get user. The loop is written as into_iter().for_each."
+    }
+  ]
+}

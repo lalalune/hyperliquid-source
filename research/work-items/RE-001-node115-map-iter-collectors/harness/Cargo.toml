@@ -1,0 +1,25 @@
+[package]
+name = "map_iter_rows"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+autobins = false
+
+[[bin]]
+name = "it"
+path = "src/it.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2
+
+[lints.rust]
+unexpected_cfgs = "allow"
+
+[workspace]

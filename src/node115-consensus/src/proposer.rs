@@ -323,6 +323,30 @@ mod tests {
     }
 
     #[test]
+    fn proposer_prunes_zero_fallback_weights_after_the_first_batch() {
+        // RE-008-proposer-selection-115/PROOF.md, #18115. Membership emits a
+        // zero count for either the first (0x5acbf4d) or a later (0x5acbfac)
+        // match. The two-entry path at 0x595dd28..0x595ddba selects
+        // first, second, first. The trailing-zero check is at 0x595ddeb.
+        let members = [addr(1), addr(3)];
+        for (first, last, positive, zero) in
+            [(1, 1021, addr(3), addr(1)), (1021, 1, addr(1), addr(3))]
+        {
+            let rows = [(addr(1), first), (addr(2), 2000), (addr(3), last)];
+            let weights = prepare_weights(&[], &members, &rows).unwrap();
+            assert_eq!(weights.threshold, 1011);
+            assert_eq!(weights.fallback, [(30, positive), (0, zero)]);
+
+            let schedule = build_schedule(&[], &members, &rows).unwrap();
+            assert_eq!(schedule.len(), 6030);
+            let fallback: Vec<_> = schedule.into_iter().filter(|&k| k != addr(2)).collect();
+            assert_eq!(fallback.len(), 30);
+            assert_eq!(fallback[..3], [positive, zero, positive]);
+            assert_eq!(fallback[3..], [positive; 27]);
+        }
+    }
+
+    #[test]
     fn missing_history_and_empty_schedule_return_native_tags() {
         let empty = ProposerScheduleHistory::default();
         assert_eq!(

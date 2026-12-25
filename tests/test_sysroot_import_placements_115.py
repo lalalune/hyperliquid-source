@@ -66,6 +66,13 @@ class SysrootImportPlacements(unittest.TestCase):
         pos = 0
         for index, r in enumerate(report["records"]):
             w = owners[r["id"]]
+            if w["id"] == "node115-rsc-458c2b0":
+                # Epoch pruning places the remaining calls in the voter-map deque drop.
+                self.assertEqual(w["evidence"], "research/work-items/RE-010-node115-i3917-step2-b/records.json")
+                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
+                self.assertIsNone(w["relocations"])
+                w = w["prior_candidate"]
+                self.assertEqual(w["id"], r["id"])
             if w["id"] == "node115-rsc-2486360":
                 self.assertEqual(w["evidence"], "research/work-items/"
                                  "RE-012-node115-peer-response-queue/append-link/offline.log")

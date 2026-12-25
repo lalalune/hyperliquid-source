@@ -1,0 +1,29 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+== build ==
+$ D=$(bash research/work-items/RE-006-node115-user-side-flatmap-next/build.sh $TMPDIR/pk)
+    Finished `release` profile [optimized] target(s) in 1m 18s
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap-next/match.py --generate $D
+<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _> as Iterator>::next 0x5acf660..0x5acf831: 465 B, raw equal 434, masked 40, unmasked equal True, relocations bound 9/10
+  UNBOUND +0x19c .data.rel.ro..Lanon.d2bfbfa3bd6576e1429a737d0744ed20.1 -> 0x64bc590 Location src/lib.rs:590:25 (file pointer .rela.dyn RELATIVE)
+match.json reproduces: True
+
+== second build into a fresh directory ==
+$ D2=$(bash research/work-items/RE-006-node115-user-side-flatmap-next/build.sh $TMPDIR/pk2)
+    Finished `release` profile [optimized] target(s) in 1m 41s
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap-next/match.py --object $D2
+object <FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _> as Iterator>::next: 465 B, equals rebuilt.bin and named relocations: True
+<FlatMap<vec::IntoIter<(usize, &Book)>, Sided<..>, _> as Iterator>::next 0x5acf660..0x5acf831: 465 B, raw equal 434, masked 40, unmasked equal True, relocations bound 9/10
+  UNBOUND +0x19c .data.rel.ro..Lanon.d2bfbfa3bd6576e1429a737d0744ed20.1 -> 0x64bc590 Location src/lib.rs:590:25 (file pointer .rela.dyn RELATIVE)
+match.json reproduces: True
+
+== controls ==
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap-next/match.py --control unmodified $D
+control unmodified: 0x5acf660 [465]/1; 0x5b838c0 [654]/1; 0x5b293d0 [1261]/0
+$ D=$(EXTRA_CGU=1 bash research/work-items/RE-006-node115-user-side-flatmap-next/build.sh $TMPDIR/pkc1)
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap-next/match.py --control codegen-units-1 $D
+control codegen-units-1: 0x5acf660 [465]/1; 0x5b838c0 [654]/0; 0x5b293d0 [1261]/0
+$ D=$(EXTRA_CGU=16 bash research/work-items/RE-006-node115-user-side-flatmap-next/build.sh $TMPDIR/pkc16)
+$ python3 -B research/work-items/RE-006-node115-user-side-flatmap-next/match.py --control codegen-units-16 $D
+control codegen-units-16: 0x5acf660 [863]/0; 0x5b838c0 [601]/0; 0x5b293d0 []/0

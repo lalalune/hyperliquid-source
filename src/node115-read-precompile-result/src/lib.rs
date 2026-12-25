@@ -174,3 +174,5 @@ pub mod result_string {
         put(output, text.as_bytes());
     }
 }
+
+pub mod mapped;

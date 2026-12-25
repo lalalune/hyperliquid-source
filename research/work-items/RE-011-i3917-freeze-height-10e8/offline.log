@@ -1,0 +1,217 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 /home/user/tmp/bridge-p01/fake/research/work-items/RE-011-i3917-freeze-height-10e8/verify.py
+   Compiling freeze-10e8-probe v0.1.0 (/home/user/tmp/bridge-p01/fake/research/work-items/RE-011-i3917-freeze-height-10e8)
+    Finished `release` profile [optimized] target(s) in 2.55s
+0x2bee670 freeze height range check (LazyLock + saturating_add(50_000)), pending at +0x10e8, copy 1 211/211 outside RELA, 211/235 raw, 6 omissions and 29 flips rejected
+0x54c9a90 freeze height range check (LazyLock + saturating_add(50_000)), pending at +0x10e8, copy 2 211/211 outside RELA, 213/235 raw, 6 omissions and 29 flips rejected
+total 2 FDEs, 12 relocations, 58 flips, 470 bytes
++ for a in 0x2bee670 0x54c9a90 0x54c9b80
++ cut -c1-100
++ tail -n +7
+++ printf 0x%x 46065499
++ objdump -d --no-show-raw-insn -M intel --start-address=0x2bee670 --stop-address=0x2bee75b artifacts/node/115/hl-node
+0000000002bee670 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159dc0>:
+ 2bee670:	mov    rax,rdi
+ 2bee673:	mov    ecx,DWORD PTR [rip+0x3901b5f]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 2bee679:	test   ecx,ecx
+ 2bee67b:	jne    2bee6ea <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d46>
+ 2bee67d:	cmp    DWORD PTR [rsi+0x10e8],0x1
+ 2bee684:	jne    2bee692 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d9e>
+ 2bee686:	mov    rcx,QWORD PTR [rsi+0x10f0]
+ 2bee68d:	cmp    rdx,rcx
+ 2bee690:	jae    2bee6c8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d68>
+ 2bee692:	mov    rcx,QWORD PTR [rsi+0x28]
+ 2bee696:	cmp    rdx,rcx
+ 2bee699:	jb     2bee6be <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d72>
+ 2bee69b:	mov    rdi,rcx
+ 2bee69e:	sub    rdi,0xffffffffffff3cb0
+ 2bee6a5:	jb     2bee6b9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d77>
+ 2bee6a7:	add    rcx,0xc350
+ 2bee6ae:	mov    rdi,0xffffffffffffffff
+ 2bee6b5:	cmovae rdi,rcx
+ 2bee6b9:	cmp    rdx,rdi
+ 2bee6bc:	jbe    2bee6d2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d5e>
+ 2bee6be:	mov    WORD PTR [rax],0x76
+ 2bee6c3:	mov    QWORD PTR [rax+0x8],rdx
+ 2bee6c7:	ret
+ 2bee6c8:	mov    WORD PTR [rax],0x77
+ 2bee6cd:	mov    QWORD PTR [rax+0x8],rcx
+ 2bee6d1:	ret
+ 2bee6d2:	mov    QWORD PTR [rsi+0x10e8],0x1
+ 2bee6dd:	mov    QWORD PTR [rsi+0x10f0],rdx
+ 2bee6e4:	mov    WORD PTR [rax],0x1a2
+ 2bee6e9:	ret
+ 2bee6ea:	push   r15
+ 2bee6ec:	push   r14
+ 2bee6ee:	push   rbx
+ 2bee6ef:	sub    rsp,0x10
+ 2bee6f3:	lea    rcx,[rip+0x3901ac6]        # 64f01c0 <__register_atfork@plt+0xfe630>
+ 2bee6fa:	mov    QWORD PTR [rsp],rcx
+ 2bee6fe:	mov    rcx,rsp
+ 2bee701:	mov    QWORD PTR [rsp+0x8],rcx
+ 2bee706:	lea    rdi,[rip+0x3901acb]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 2bee70d:	lea    rcx,[rip+0x380fb3c]        # 63fe250 <__register_atfork@plt+0xc6c0>
+ 2bee714:	lea    r8,[rip+0x380fb5d]        # 63fe278 <__register_atfork@plt+0xc6e8>
+ 2bee71b:	lea    r9,[rsp+0x8]
+ 2bee720:	mov    rbx,rsi
+ 2bee723:	mov    esi,0x1
+ 2bee728:	mov    r14,rdx
+ 2bee72b:	mov    rdx,r9
+ 2bee72e:	mov    r15,rax
+ 2bee731:	call   QWORD PTR [rip+0x38f12b9]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 2bee737:	mov    rsi,rbx
+ 2bee73a:	mov    rdx,r14
+ 2bee73d:	mov    rax,r15
+ 2bee740:	add    rsp,0x10
+ 2bee744:	pop    rbx
+ 2bee745:	pop    r14
+ 2bee747:	pop    r15
+ 2bee749:	cmp    DWORD PTR [rsi+0x10e8],0x1
+ 2bee750:	je     2bee686 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159daa>
+ 2bee756:	jmp    2bee692 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159d9e>
++ for a in 0x2bee670 0x54c9a90 0x54c9b80
++ tail -n +7
++ cut -c1-100
+++ printf 0x%x 88906619
++ objdump -d --no-show-raw-insn -M intel --start-address=0x54c9a90 --stop-address=0x54c9b7b artifacts/node/115/hl-node
+00000000054c9a90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e9a0>:
+ 54c9a90:	mov    rax,rdi
+ 54c9a93:	mov    ecx,DWORD PTR [rip+0x102673f]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 54c9a99:	test   ecx,ecx
+ 54c9a9b:	jne    54c9b0a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e926>
+ 54c9a9d:	cmp    DWORD PTR [rsi+0x10e8],0x1
+ 54c9aa4:	jne    54c9ab2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e97e>
+ 54c9aa6:	mov    rcx,QWORD PTR [rsi+0x10f0]
+ 54c9aad:	cmp    rdx,rcx
+ 54c9ab0:	jae    54c9ae8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e948>
+ 54c9ab2:	mov    rcx,QWORD PTR [rsi+0x28]
+ 54c9ab6:	cmp    rdx,rcx
+ 54c9ab9:	jb     54c9ade <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e952>
+ 54c9abb:	mov    rdi,rcx
+ 54c9abe:	sub    rdi,0xffffffffffff3cb0
+ 54c9ac5:	jb     54c9ad9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e957>
+ 54c9ac7:	add    rcx,0xc350
+ 54c9ace:	mov    rdi,0xffffffffffffffff
+ 54c9ad5:	cmovae rdi,rcx
+ 54c9ad9:	cmp    rdx,rdi
+ 54c9adc:	jbe    54c9af2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e93e>
+ 54c9ade:	mov    WORD PTR [rax],0x76
+ 54c9ae3:	mov    QWORD PTR [rax+0x8],rdx
+ 54c9ae7:	ret
+ 54c9ae8:	mov    WORD PTR [rax],0x77
+ 54c9aed:	mov    QWORD PTR [rax+0x8],rcx
+ 54c9af1:	ret
+ 54c9af2:	mov    QWORD PTR [rsi+0x10e8],0x1
+ 54c9afd:	mov    QWORD PTR [rsi+0x10f0],rdx
+ 54c9b04:	mov    WORD PTR [rax],0x1a2
+ 54c9b09:	ret
+ 54c9b0a:	push   r15
+ 54c9b0c:	push   r14
+ 54c9b0e:	push   rbx
+ 54c9b0f:	sub    rsp,0x10
+ 54c9b13:	lea    rcx,[rip+0x10266a6]        # 64f01c0 <__register_atfork@plt+0xfe630>
+ 54c9b1a:	mov    QWORD PTR [rsp],rcx
+ 54c9b1e:	mov    rcx,rsp
+ 54c9b21:	mov    QWORD PTR [rsp+0x8],rcx
+ 54c9b26:	lea    rdi,[rip+0x10266ab]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 54c9b2d:	lea    rcx,[rip+0xf3471c]        # 63fe250 <__register_atfork@plt+0xc6c0>
+ 54c9b34:	lea    r8,[rip+0xf3473d]        # 63fe278 <__register_atfork@plt+0xc6e8>
+ 54c9b3b:	lea    r9,[rsp+0x8]
+ 54c9b40:	mov    rbx,rsi
+ 54c9b43:	mov    esi,0x1
+ 54c9b48:	mov    r14,rdx
+ 54c9b4b:	mov    rdx,r9
+ 54c9b4e:	mov    r15,rax
+ 54c9b51:	call   QWORD PTR [rip+0x1015e99]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 54c9b57:	mov    rsi,rbx
+ 54c9b5a:	mov    rdx,r14
+ 54c9b5d:	mov    rax,r15
+ 54c9b60:	add    rsp,0x10
+ 54c9b64:	pop    rbx
+ 54c9b65:	pop    r14
+ 54c9b67:	pop    r15
+ 54c9b69:	cmp    DWORD PTR [rsi+0x10e8],0x1
+ 54c9b70:	je     54c9aa6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e98a>
+ 54c9b76:	jmp    54c9ab2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e97e>
++ for a in 0x2bee670 0x54c9a90 0x54c9b80
++ tail -n +7
++ cut -c1-100
+++ printf 0x%x 88906859
++ objdump -d --no-show-raw-insn -M intel --start-address=0x54c9b80 --stop-address=0x54c9c6b artifacts/node/115/hl-node
+00000000054c9b80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e8b0>:
+ 54c9b80:	mov    rax,rdi
+ 54c9b83:	mov    ecx,DWORD PTR [rip+0x102664f]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 54c9b89:	test   ecx,ecx
+ 54c9b8b:	jne    54c9bfa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e836>
+ 54c9b8d:	cmp    DWORD PTR [rsi+0x1c58],0x1
+ 54c9b94:	jne    54c9ba2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e88e>
+ 54c9b96:	mov    rcx,QWORD PTR [rsi+0x1c60]
+ 54c9b9d:	cmp    rdx,rcx
+ 54c9ba0:	jae    54c9bd8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e858>
+ 54c9ba2:	mov    rcx,QWORD PTR [rsi+0x28]
+ 54c9ba6:	cmp    rdx,rcx
+ 54c9ba9:	jb     54c9bce <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e862>
+ 54c9bab:	mov    rdi,rcx
+ 54c9bae:	sub    rdi,0xffffffffffff3cb0
+ 54c9bb5:	jb     54c9bc9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e867>
+ 54c9bb7:	add    rcx,0xc350
+ 54c9bbe:	mov    rdi,0xffffffffffffffff
+ 54c9bc5:	cmovae rdi,rcx
+ 54c9bc9:	cmp    rdx,rdi
+ 54c9bcc:	jbe    54c9be2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e84e>
+ 54c9bce:	mov    WORD PTR [rax],0x76
+ 54c9bd3:	mov    QWORD PTR [rax+0x8],rdx
+ 54c9bd7:	ret
+ 54c9bd8:	mov    WORD PTR [rax],0x77
+ 54c9bdd:	mov    QWORD PTR [rax+0x8],rcx
+ 54c9be1:	ret
+ 54c9be2:	mov    QWORD PTR [rsi+0x1c58],0x1
+ 54c9bed:	mov    QWORD PTR [rsi+0x1c60],rdx
+ 54c9bf4:	mov    WORD PTR [rax],0x1a2
+ 54c9bf9:	ret
+ 54c9bfa:	push   r15
+ 54c9bfc:	push   r14
+ 54c9bfe:	push   rbx
+ 54c9bff:	sub    rsp,0x10
+ 54c9c03:	lea    rcx,[rip+0x10265b6]        # 64f01c0 <__register_atfork@plt+0xfe630>
+ 54c9c0a:	mov    QWORD PTR [rsp],rcx
+ 54c9c0e:	mov    rcx,rsp
+ 54c9c11:	mov    QWORD PTR [rsp+0x8],rcx
+ 54c9c16:	lea    rdi,[rip+0x10265bb]        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 54c9c1d:	lea    rcx,[rip+0xf3462c]        # 63fe250 <__register_atfork@plt+0xc6c0>
+ 54c9c24:	lea    r8,[rip+0xf3464d]        # 63fe278 <__register_atfork@plt+0xc6e8>
+ 54c9c2b:	lea    r9,[rsp+0x8]
+ 54c9c30:	mov    rbx,rsi
+ 54c9c33:	mov    esi,0x1
+ 54c9c38:	mov    r14,rdx
+ 54c9c3b:	mov    rdx,r9
+ 54c9c3e:	mov    r15,rax
+ 54c9c41:	call   QWORD PTR [rip+0x1015da9]        # 64df9f0 <__register_atfork@plt+0xede60>
+ 54c9c47:	mov    rsi,rbx
+ 54c9c4a:	mov    rdx,r14
+ 54c9c4d:	mov    rax,r15
+ 54c9c50:	add    rsp,0x10
+ 54c9c54:	pop    rbx
+ 54c9c55:	pop    r14
+ 54c9c57:	pop    r15
+ 54c9c59:	cmp    DWORD PTR [rsi+0x1c58],0x1
+ 54c9c60:	je     54c9b96 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e89a>
+ 54c9c66:	jmp    54c9ba2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x87e88e>
++ python3 /home/user/tmp/bridge-p01/py/xref.py 0x2bee670 0x54c9a90 0x54c9b80
+0x2bee670 0x28cf299
+0x54c9a90 0x538e830
+0x54c9b80 0x5399650
++ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz
++ grep -P '^0x0*(28cd7a0|538cd30|5397b50)\t'
+0x28cd7a0	0x28d8ac4	45860	0	lead	component:dex-registry	inlined-location	most Locations; they can be inlined		orderbook staking action-wire exchange
+0x538cd30	0x5397b4d	44573	0	lead	component:dex-registry	inlined-location	most Locations; they can be inlined		orderbook staking action-wire exchange
+0x5397b50	0x53a296d	44573	0	lead	component:dex-registry	inlined-location	most Locations; they can be inlined		orderbook staking action-wire exchange

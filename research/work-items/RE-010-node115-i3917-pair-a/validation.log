@@ -1,0 +1,45 @@
+RE-010-node115-i3917-pair-a / Linux x86-64 #115 / offline
++ git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ rustfmt +1.95.0 --edition 2021 --check --config skip_children=true research/work-items/RE-010-node115-i3917-pair-a/probe.rs
++ rustc +1.95.0 --edition=2021 --test research/work-items/RE-010-node115-i3917-pair-a/probe.rs -o work/i3917-pair-a/test
++ work/i3917-pair-a/test --test-threads=1
+
+running 3 tests
+test tests::drain_multiple_levels ... ok
+test tests::layout ... ok
+test tests::ordering_and_exact_hit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-010-node115-i3917-pair-a/verify.py
+RE-010-node115-i3917-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.14.10 capstone 5.0.7
+Two identical post-ThinLTO object sets
+0x51d53b0: 691/739 before, 12 fields, 739/739 placed, 691 fixed
+0x4de0010: 682/691 before, 3 fields, 691/691 placed, 679 fixed
+Rejected pair-drop compilation at +716, all fixed-byte flips, redirects and omissions
+Overlaps for new body: []
+Unique placed match among 23 same-size FDEs. LSDA 36/36.
+Checked 911 shards and inline rows, 7 anchors
+records.json reproduced 58d666498b3099f946c7c99c2183c13b131c516f67cccfcea2afdb30c358bb55
++ sha256sum research/work-items/RE-010-node115-i3917-pair-a/take.bin research/work-items/RE-010-node115-i3917-pair-a/records.json
+63ac5bdaca9265b021fa7a996198413415dba44e82c8ce0d3809a3ff967176ef  research/work-items/RE-010-node115-i3917-pair-a/take.bin
+58d666498b3099f946c7c99c2183c13b131c516f67cccfcea2afdb30c358bb55  research/work-items/RE-010-node115-i3917-pair-a/records.json
++ set +x
+
+Rerun 2026-12-24T23:58Z (bridge-lead, checkout e047971a36): the box toolchain 1.95.0 now has rust-src, so std
+panic Locations held the local sysroot path (check Location failed). verify.py now passes
+--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> to rustc (remap_std). records.json unchanged.
+$ python3 verify.py
+records.json reproduced 58d666498b3099f946c7c99c2183c13b131c516f67cccfcea2afdb30c358bb55
+exit 0

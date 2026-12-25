@@ -23,15 +23,34 @@ impl Sampling {
         mismatch: impl FnOnce(),
         mut collect: impl FnMut(usize, &Row, &L) -> (u64, Vec<CollectedPremium>),
     ) -> Option<BTreeMap<u64, u64>> {
+        self.try_sample(owner, stamp, rows, ledgers, mismatch, |i, row, ledger| {
+            Ok::<_, std::convert::Infallible>(collect(i, row, ledger))
+        })
+        .unwrap_or_else(|never| match never {})
+    }
+
+    /// Stop at the first collector without a returned list. At the calls
+    /// 0x54b76c4 and 0x2be08f4 the bucket and earlier rows are committed,
+    /// but neither endpoint has been updated. Err represents that boundary,
+    /// without modeling native unwind or exposing the temporary map.
+    pub fn try_sample<L, E>(
+        &mut self,
+        owner: FundingTime,
+        stamp: FundingTime,
+        rows: &mut [Row],
+        ledgers: &[L],
+        mismatch: impl FnOnce(),
+        mut collect: impl FnMut(usize, &Row, &L) -> Result<(u64, Vec<CollectedPremium>), E>,
+    ) -> Result<Option<BTreeMap<u64, u64>>, E> {
         if !self.interval.begin(owner.millis()) {
-            return None;
+            return Ok(None);
         }
         if rows.len() != ledgers.len() {
             mismatch();
         }
         let mut auxiliary = BTreeMap::new();
         for (i, (row, ledger)) in rows.iter_mut().zip(ledgers).enumerate() {
-            let (metadata, records) = collect(i, row, ledger);
+            let (metadata, records) = collect(i, row, ledger)?;
             row.apply_premiums(&records, (metadata == 1 << 63).then_some(&mut auxiliary));
         }
         if auxiliary.is_empty() {
@@ -43,7 +62,7 @@ impl Sampling {
             }
             self.latest = stamp;
         }
-        Some(auxiliary)
+        Ok(Some(auxiliary))
     }
 }
 

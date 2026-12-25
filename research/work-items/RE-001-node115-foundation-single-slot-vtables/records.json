@@ -1,0 +1,1775 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3906,
+ "ours_elf_sha256": "fe1b24a6ae1cbf696a9d9aff89a34f6bf7460b7b54a3930dfae3e63bad8f37f6",
+ "rebuilt": [
+  [
+   "Debug",
+   0,
+   1,
+   "Local",
+   "_RNvXCsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB2_5LocalNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   "Debug",
+   1,
+   1,
+   "bool",
+   "_RNvXsf_NtCsgEmfK2I1SDS_4core3fmtbNtB5_5Debug3fmt"
+  ],
+  [
+   "Debug",
+   8,
+   8,
+   "&Local",
+   "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_"
+  ],
+  [
+   "Debug",
+   16,
+   8,
+   "&str",
+   "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjykPoJZ5vRp_30foundation_single_slot_vtables"
+  ],
+  [
+   "Debug",
+   24,
+   8,
+   "L24 ([u64; 3])",
+   "_RNvXs_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB4_3L24NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   "Debug",
+   32,
+   8,
+   "L32 ([u64; 4])",
+   "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   "Debug",
+   56,
+   8,
+   "L56 ([u64; 7])",
+   "_RNvXs1_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L56NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   "Debug",
+   64,
+   8,
+   "L64 ([u64; 8])",
+   "_RNvXs2_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L64NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt"
+  ],
+  [
+   "Expected",
+   0,
+   1,
+   "Zst",
+   "_RNvXs4_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3ZstNtNtCsaZPpxMUwaTX_10serde_core2de8Expected3fmt"
+  ],
+  [
+   "Expected",
+   8,
+   8,
+   "ExpectedSeq(usize)",
+   "_RNvXs3_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_11ExpectedSeqNtNtCsaZPpxMUwaTX_10serde_core2de8Expected3fmt"
+  ],
+  [
+   "Expected",
+   16,
+   8,
+   "&str",
+   "_RNvXs0_NtCsaZPpxMUwaTX_10serde_core2deReNtB5_8Expected3fmt"
+  ]
+ ],
+ "refused": [
+  [
+   "0x63ffe60",
+   "slot label names core::net AddrParseError (size 1) but the vtable size is 0"
+  ]
+ ],
+ "vtables": [
+  {
+   "address": "0x63f8e60",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-thinlto-14bb880",
+   "slot_label": "<core::num::dec2flt::ParseFloatError as core::fmt::Debug>::fmt [relabelled by RE-002-node115-data-objects: the function passes \"ParseFloatError\" with its length",
+   "slot_target": "0x14bb880",
+   "ours_type": "bool",
+   "ours_method": "_RNvXsf_NtCsgEmfK2I1SDS_4core3fmtbNtB5_5Debug3fmt",
+   "ours_vtable": "0x51ae8",
+   "node_words": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x14bb880"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 32,
+   "node_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8",
+   "ours_sha256": "db7f8e2aa97f8d230fc0a6c6d68184ecfee02f4bd2e94dcb331c0d3d54ca5fe8",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21739648
+    }
+   ]
+  },
+  {
+   "address": "0x63fc310",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-rsc-15ea2d0",
+   "slot_label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <&bool as core::fmt::Debug>::fmt _RNvXs1g_NtCsgEmf",
+   "slot_target": "0x15ea2d0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15ea2d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22979280
+    }
+   ]
+  },
+  {
+   "address": "0x63fc330",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-alt-seq-tuples-w2-15eb8d0",
+   "slot_label": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsgY6Mt91CT9J_14rustc_demangle (0x15eb8d0)",
+   "slot_target": "0x15eb8d0",
+   "ours_type": "&str",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjykPoJZ5vRp_30foundation_single_slot_vtables",
+   "ours_vtable": "0x51b08",
+   "node_words": [
+    0,
+    16,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15eb8d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 96,
+   "node_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "ours_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22984912
+    }
+   ]
+  },
+  {
+   "address": "0x63fd8f0",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "slot_window": "node115-primitive-types-5bb78e0",
+   "slot_label": "Rust _ZN58_$LT$primitive_types..U256$u20$as$u20$core..fmt..Debug$GT$3fmt",
+   "slot_target": "0x5bb78e0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5bb78e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 96172256
+    }
+   ]
+  },
+  {
+   "address": "0x63fddf8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-lock-name-1551df0",
+   "slot_label": "Lock reference name lookup and Debug formatting",
+   "slot_target": "0x1551df0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1551df0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22355440
+    }
+   ]
+  },
+  {
+   "address": "0x63fde18",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-rsc-15ea2d0",
+   "slot_label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <&bool as core::fmt::Debug>::fmt _RNvXs1g_NtCsgEmf",
+   "slot_target": "0x15ea2d0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15ea2d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22979280
+    }
+   ]
+  },
+  {
+   "address": "0x63fde50",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-1500880",
+   "slot_label": "base <&CodeLocation as Debug>::fmt (0x1500880)",
+   "slot_target": "0x1500880",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1500880"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22022272
+    }
+   ]
+  },
+  {
+   "address": "0x63fde70",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-alt-seq-tuples-w2-15eb8d0",
+   "slot_label": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsgY6Mt91CT9J_14rustc_demangle (0x15eb8d0)",
+   "slot_target": "0x15eb8d0",
+   "ours_type": "&str",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjykPoJZ5vRp_30foundation_single_slot_vtables",
+   "ours_vtable": "0x51b08",
+   "node_words": [
+    0,
+    16,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15eb8d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 96,
+   "node_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "ours_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22984912
+    }
+   ]
+  },
+  {
+   "address": "0x63fdf88",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-lock-diagnostic-15509f0",
+   "slot_label": "Debug formatter for a pair of lock keys",
+   "slot_target": "0x15509f0",
+   "ours_type": "L64 ([u64; 8])",
+   "ours_method": "_RNvXs2_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L64NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b88",
+   "node_words": [
+    0,
+    64,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15509f0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 224,
+   "node_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "ours_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22350320
+    }
+   ]
+  },
+  {
+   "address": "0x63fdfc8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-1552350",
+   "slot_label": "base <LockLocation as Debug>::fmt (0x1552350)",
+   "slot_target": "0x1552350",
+   "ours_type": "L56 ([u64; 7])",
+   "ours_method": "_RNvXs1_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L56NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b68",
+   "node_words": [
+    0,
+    56,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1552350"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 192,
+   "node_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "ours_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22356816
+    }
+   ]
+  },
+  {
+   "address": "0x6433100",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-w4-thinlto-rust-core-241ec10",
+   "slot_label": "core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h1dd4ec60aa80de83E (one of 4 identical bodies)",
+   "slot_target": "0x241ec10",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x241ec10"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 37874704
+    }
+   ]
+  },
+  {
+   "address": "0x6433120",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-25eb0d0",
+   "slot_label": "&&BookOrder::fmt",
+   "slot_target": "0x25eb0d0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x25eb0d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 39760080
+    }
+   ]
+  },
+  {
+   "address": "0x6433140",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-241ff40",
+   "slot_label": "&PriorityKey::fmt",
+   "slot_target": "0x241ff40",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x241ff40"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 37879616
+    }
+   ]
+  },
+  {
+   "address": "0x6433160",
+   "trait": "Debug",
+   "component": "consensus",
+   "dependency": "",
+   "slot_window": "node115-fp-w6-consensus-292c660",
+   "slot_label": "consensus <&Validator as Debug>::fmt@0x292c660 (RE-008-node115-consensus-staking-logic-byte-matches)",
+   "slot_target": "0x292c660",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x292c660"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 43173472
+    }
+   ]
+  },
+  {
+   "address": "0x64331a0",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-residual-map-debug-2d488f0",
+   "slot_label": "<&M<Validator, Round> as core::fmt::Debug>::fmt (0x2d488f0, hybrid layout probe, formatter methods open)",
+   "slot_target": "0x2d488f0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x2d488f0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 47483120
+    }
+   ]
+  },
+  {
+   "address": "0x64331c0",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-26a0640",
+   "slot_label": "&&Cloid::fmt",
+   "slot_target": "0x26a0640",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x26a0640"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 40502848
+    }
+   ]
+  },
+  {
+   "address": "0x64331e0",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-241e670",
+   "slot_label": "&&Oid::fmt",
+   "slot_target": "0x241e670",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x241e670"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 37873264
+    }
+   ]
+  },
+  {
+   "address": "0x6433280",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-27725c0",
+   "slot_label": "&&UserCloidTracker::fmt",
+   "slot_target": "0x27725c0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x27725c0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 41362880
+    }
+   ]
+  },
+  {
+   "address": "0x6433380",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-25eae10",
+   "slot_label": "&&BookOrder::fmt",
+   "slot_target": "0x25eae10",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x25eae10"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 39759376
+    }
+   ]
+  },
+  {
+   "address": "0x64333c0",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-dbg-w1-orderbook-241f9e0",
+   "slot_label": "orderbook <&&BookOrderKey as Debug>::fmt (0x241f9e0)",
+   "slot_target": "0x241f9e0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x241f9e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 37878240
+    }
+   ]
+  },
+  {
+   "address": "0x643b5b0",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-alt-seq-tuples-w2-24a77c0",
+   "slot_label": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsgY6Mt91CT9J_14rustc_demangle (0x24a77c0)",
+   "slot_target": "0x24a77c0",
+   "ours_type": "&str",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjykPoJZ5vRp_30foundation_single_slot_vtables",
+   "ours_vtable": "0x51b08",
+   "node_words": [
+    0,
+    16,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x24a77c0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 96,
+   "node_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "ours_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 38434752
+    }
+   ]
+  },
+  {
+   "address": "0x6444038",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-lock-name-1551df0",
+   "slot_label": "Lock reference name lookup and Debug formatting",
+   "slot_target": "0x1551df0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1551df0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22355440
+    }
+   ]
+  },
+  {
+   "address": "0x6444058",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-rsc-24a7490",
+   "slot_label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <&bool as core::fmt::Debug>::fmt _RNvXs1g_NtCsgEmf",
+   "slot_target": "0x24a7490",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x24a7490"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 38433936
+    }
+   ]
+  },
+  {
+   "address": "0x64442a8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-alt-seq-tuples-w2-24a77c0",
+   "slot_label": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsgY6Mt91CT9J_14rustc_demangle (0x24a77c0)",
+   "slot_target": "0x24a77c0",
+   "ours_type": "&str",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjykPoJZ5vRp_30foundation_single_slot_vtables",
+   "ours_vtable": "0x51b08",
+   "node_words": [
+    0,
+    16,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x24a77c0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 96,
+   "node_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "ours_sha256": "e7684b620669b1b8ddb0858ad2f0e877ba617974b18297f8d31c947b1bc66f96",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 38434752
+    }
+   ]
+  },
+  {
+   "address": "0x6444d98",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-lock-diagnostic-29f7c10",
+   "slot_label": "Debug formatter for a pair of lock keys",
+   "slot_target": "0x29f7c10",
+   "ours_type": "L64 ([u64; 8])",
+   "ours_method": "_RNvXs2_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L64NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b88",
+   "node_words": [
+    0,
+    64,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x29f7c10"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 224,
+   "node_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "ours_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 44006416
+    }
+   ]
+  },
+  {
+   "address": "0x6444dd8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-2a010a0",
+   "slot_label": "base <LockLocation as Debug>::fmt (0x2a010a0)",
+   "slot_target": "0x2a010a0",
+   "ours_type": "L56 ([u64; 7])",
+   "ours_method": "_RNvXs1_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L56NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b68",
+   "node_words": [
+    0,
+    56,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x2a010a0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 192,
+   "node_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "ours_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 44044448
+    }
+   ]
+  },
+  {
+   "address": "0x6450380",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "slot_window": "node115-primitive-types-5bb78e0",
+   "slot_label": "Rust _ZN58_$LT$primitive_types..U256$u20$as$u20$core..fmt..Debug$GT$3fmt",
+   "slot_target": "0x5bb78e0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5bb78e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 96172256
+    }
+   ]
+  },
+  {
+   "address": "0x6480000",
+   "trait": "Expected",
+   "component": "action-wire",
+   "dependency": "",
+   "slot_window": "node115-fp-dbg-w1-action-wire-46dddd0",
+   "slot_label": "action-wire Visitor::expecting(struct variant SetUsdcRouting::PreferCctp) (0x46dddd0)",
+   "slot_target": "0x46dddd0",
+   "ours_type": "Zst",
+   "ours_method": "_RNvXs4_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3ZstNtNtCsaZPpxMUwaTX_10serde_core2de8Expected3fmt",
+   "ours_vtable": "0x51be8",
+   "node_words": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x46dddd0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 256,
+   "node_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "ours_sha256": "6cc4f0e930b34481d03a4134331852eaed66667e3b3d8605f7cd3777551d2b6f",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74309072
+    }
+   ]
+  },
+  {
+   "address": "0x6496618",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-lock-name-1551df0",
+   "slot_label": "Lock reference name lookup and Debug formatting",
+   "slot_target": "0x1551df0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1551df0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22355440
+    }
+   ]
+  },
+  {
+   "address": "0x6496638",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-admission-diagnostics-47733b0",
+   "slot_label": "Lock detection flag Debug (0x47733b0)",
+   "slot_target": "0x47733b0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x47733b0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74920880
+    }
+   ]
+  },
+  {
+   "address": "0x6496658",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-47732d0",
+   "slot_label": "base <&CodeLocation as Debug>::fmt (0x47732d0)",
+   "slot_target": "0x47732d0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x47732d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74920656
+    }
+   ]
+  },
+  {
+   "address": "0x64966b8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-47756d0",
+   "slot_label": "base <CodeLocation as Debug>::fmt (0x47756d0)",
+   "slot_target": "0x47756d0",
+   "ours_type": "L24 ([u64; 3])",
+   "ours_method": "_RNvXs_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB4_3L24NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b28",
+   "node_words": [
+    0,
+    24,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x47756d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 128,
+   "node_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+   "ours_sha256": "edee6b2dd2a86427287e1fac6d05ef6f263af4de2cdf19b98264c0959563c510",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74929872
+    }
+   ]
+  },
+  {
+   "address": "0x6496b98",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-lock-diagnostic-47753a0",
+   "slot_label": "Debug formatter for a pair of lock keys",
+   "slot_target": "0x47753a0",
+   "ours_type": "L64 ([u64; 8])",
+   "ours_method": "_RNvXs2_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L64NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b88",
+   "node_words": [
+    0,
+    64,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x47753a0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 224,
+   "node_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "ours_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74929056
+    }
+   ]
+  },
+  {
+   "address": "0x6496bd8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-47755f0",
+   "slot_label": "base <LockLocation as Debug>::fmt (0x47755f0)",
+   "slot_target": "0x47755f0",
+   "ours_type": "L56 ([u64; 7])",
+   "ours_method": "_RNvXs1_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L56NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b68",
+   "node_words": [
+    0,
+    56,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x47755f0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 192,
+   "node_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "ours_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74929648
+    }
+   ]
+  },
+  {
+   "address": "0x649fad0",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-lock-name-1551df0",
+   "slot_label": "Lock reference name lookup and Debug formatting",
+   "slot_target": "0x1551df0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1551df0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22355440
+    }
+   ]
+  },
+  {
+   "address": "0x649faf0",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-rsc-56162e0",
+   "slot_label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <&bool as core::fmt::Debug>::fmt _RNvXs1g_NtCsgEmf",
+   "slot_target": "0x56162e0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x56162e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 90268384
+    }
+   ]
+  },
+  {
+   "address": "0x649fc90",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "slot_window": "node115-primitive-types-5bb78e0",
+   "slot_label": "Rust _ZN58_$LT$primitive_types..U256$u20$as$u20$core..fmt..Debug$GT$3fmt",
+   "slot_target": "0x5bb78e0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5bb78e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 96172256
+    }
+   ]
+  },
+  {
+   "address": "0x649fdb8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-lock-diagnostic-4fb03d0",
+   "slot_label": "Debug formatter for a pair of lock keys",
+   "slot_target": "0x4fb03d0",
+   "ours_type": "L64 ([u64; 8])",
+   "ours_method": "_RNvXs2_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L64NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b88",
+   "node_words": [
+    0,
+    64,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x4fb03d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 224,
+   "node_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "ours_sha256": "daf0c322f8f535c101fafe48724b33ea7d716efca5e037e5c0925ce05338b8d5",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 83559376
+    }
+   ]
+  },
+  {
+   "address": "0x649fdf8",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-4fb3800",
+   "slot_label": "base <LockLocation as Debug>::fmt (0x4fb3800)",
+   "slot_target": "0x4fb3800",
+   "ours_type": "L56 ([u64; 7])",
+   "ours_method": "_RNvXs1_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L56NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b68",
+   "node_words": [
+    0,
+    56,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x4fb3800"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 192,
+   "node_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "ours_sha256": "f2818cc9884befbfb8a1b09ff9c337d1f6eae6deeaf3c3063f8b452a7bdf47be",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 83572736
+    }
+   ]
+  },
+  {
+   "address": "0x64a15b0",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-dbg-w1-orderbook-5941950",
+   "slot_label": "orderbook <&&Oid as Debug>::fmt (0x5941950)",
+   "slot_target": "0x5941950",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5941950"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 93591888
+    }
+   ]
+  },
+  {
+   "address": "0x64a15d0",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-dbg-w1-orderbook-5940ce0",
+   "slot_label": "orderbook <&&BookOrderKey as Debug>::fmt (0x5940ce0)",
+   "slot_target": "0x5940ce0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5940ce0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 93588704
+    }
+   ]
+  },
+  {
+   "address": "0x64a1630",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-53d5360",
+   "slot_label": "&&Cloid::fmt",
+   "slot_target": "0x53d5360",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x53d5360"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 87905120
+    }
+   ]
+  },
+  {
+   "address": "0x64a1690",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-w4-thinlto-rust-core-5941120",
+   "slot_label": "core (rustc-1.95.0-sysroot) _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h1dd4ec60aa80de83E (one of 4 identical bodies)",
+   "slot_target": "0x5941120",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5941120"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 93589792
+    }
+   ]
+  },
+  {
+   "address": "0x64a16b0",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-51acdf0",
+   "slot_label": "&&BookOrder::fmt",
+   "slot_target": "0x51acdf0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x51acdf0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 85642736
+    }
+   ]
+  },
+  {
+   "address": "0x64a16f0",
+   "trait": "Debug",
+   "component": "staking",
+   "dependency": "",
+   "slot_window": "node115-fp-w6-staking-53d52c0",
+   "slot_label": "staking <&CValidator as Debug>::fmt@0x53d52c0 (RE-008-node115-consensus-staking-logic-byte-matches)",
+   "slot_target": "0x53d52c0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x53d52c0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 87904960
+    }
+   ]
+  },
+  {
+   "address": "0x64a1730",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-4d99fa0",
+   "slot_label": "&&UserCloidTracker::fmt",
+   "slot_target": "0x4d99fa0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x4d99fa0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 81371040
+    }
+   ]
+  },
+  {
+   "address": "0x64a1750",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-51ad0b0",
+   "slot_label": "&PriorityKey::fmt",
+   "slot_target": "0x51ad0b0",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x51ad0b0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 85643440
+    }
+   ]
+  },
+  {
+   "address": "0x64a1790",
+   "trait": "Debug",
+   "component": "orderbook",
+   "dependency": "",
+   "slot_window": "node115-fp-w4-51ac880",
+   "slot_label": "&&BookOrder::fmt",
+   "slot_target": "0x51ac880",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x51ac880"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 85641344
+    }
+   ]
+  },
+  {
+   "address": "0x64a1810",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "slot_window": "node115-re006-csgpair-4d99a50",
+   "slot_label": "<&(Option<CSigner>, Option<CSigner>) as Debug>::fmt (core tuple Debug, staking signer pair) (0x4d99a50)",
+   "slot_target": "0x4d99a50",
+   "ours_type": "&Local",
+   "ours_method": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_",
+   "ours_vtable": "0x51ac8",
+   "node_words": [
+    0,
+    8,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x4d99a50"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 64,
+   "node_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "ours_sha256": "88b5db2ed217ee0583a111ff584a573422db6beb814aeb703e9b0e97a834b0dc",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 81369680
+    }
+   ]
+  },
+  {
+   "address": "0x64a8008",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "slot_window": "node115-primitive-types-5bb78e0",
+   "slot_label": "Rust _ZN58_$LT$primitive_types..U256$u20$as$u20$core..fmt..Debug$GT$3fmt",
+   "slot_target": "0x5bb78e0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5bb78e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 96172256
+    }
+   ]
+  },
+  {
+   "address": "0x64ba5d0",
+   "trait": "Debug",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "slot_window": "node115-primitive-types-5bb78e0",
+   "slot_label": "Rust _ZN58_$LT$primitive_types..U256$u20$as$u20$core..fmt..Debug$GT$3fmt",
+   "slot_target": "0x5bb78e0",
+   "ours_type": "L32 ([u64; 4])",
+   "ours_method": "_RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+   "ours_vtable": "0x51b48",
+   "node_words": [
+    0,
+    32,
+    8,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5bb78e0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 160,
+   "node_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "ours_sha256": "f8f53afde684f22e529b2492426ab22257728ff2b5a7dd9f978df7db310d8fc9",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 96172256
+    }
+   ]
+  }
+ ]
+}

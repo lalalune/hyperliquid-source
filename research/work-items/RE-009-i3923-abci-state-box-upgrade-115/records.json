@@ -1,0 +1,103 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "bd9c6cd4c333563104800e5d73c7a39917420c7267e9c649372ee7eaa9103186",
+ "records": [
+  {
+   "id": "node115-i3923-abci-state-box-upgrade-3c13610",
+   "label": "abci boxed state upgrade: Box::new(convert(&old, x, y)) from a boxed 0x27a8-byte value to a boxed 0x42c8-byte value, then frees the old box; convert 0x3c2e860 called through the GOT (layout stand-ins) (0x3c13610)",
+   "dependency": null,
+   "start": 62993936,
+   "end": 62994157,
+   "symbol": "_RNvCsNr249S1S0B_3upg2up",
+   "source_offset": 0,
+   "source_body_sha256": "bd9c6cd4c333563104800e5d73c7a39917420c7267e9c649372ee7eaa9103186",
+   "raw_equal_bytes": 186,
+   "relocations": [
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN2l27upgrade17h0ae628433aee4e1cE",
+     "destination": 105813552,
+     "section": ".got"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": 105772160,
+     "section": ".got"
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": 105772176,
+     "section": ".got"
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsia65JLmTsTE_2l21BECsNr249S1S0B_3upg",
+     "destination": 64048256,
+     "section": ".text",
+     "callee_bytes": 3627,
+     "callee_equal": false
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 217,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got"
+    }
+   ]
+  }
+ ]
+}

@@ -17,6 +17,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 from locked_ticker_read_115 import (  # noqa: E402
+    LengthError,
     BOUNDARIES, BUCKET_COUNT, BUCKET_FORMAT, CEILING, COUNT_FORMAT,
     DASHES, DISPATCH_SITES, FOLLOWING_VTABLES, HISTOGRAM_BASE,
     HISTOGRAM_SIZE, LOCKED_HISTOGRAM_TEXT, LOCKED_PERCENTILES,
@@ -315,6 +316,63 @@ check("temp destroyed after render error",
       failing_render.destroyed_temps, 1)
 check("mutex unlocked after render error", failing_render._locked, False)
 
+# BaseException unwinds take the same pads: a getter/delegate
+# raising KeyboardInterrupt/SystemExit must still unlock (and
+# destroy the built temp), or the mutex stays locked for good.
+for _failure in (KeyboardInterrupt(), SystemExit(3)):
+    class BaseGetter(Statistics):
+        def ticker_getter(self, index, _failure=_failure):
+            raise _failure
+
+    _base_getter = BaseGetter(shard_bits=0)
+    try:
+        _base_getter.locked_ticker_read(0)
+        check("base getter propagates", False, True)
+    except BaseException as _caught:
+        check("base getter propagates", _caught is _failure, True)
+    check("mutex unlocked after base getter",
+          _base_getter._locked, False)
+
+    class BaseStruct(Statistics):
+        def build_histogram(self, hist_id, _failure=_failure):
+            hist = super().build_histogram(hist_id)
+
+            def boom(_failure=_failure):
+                raise _failure
+            hist.percentile_struct = boom
+            return hist
+
+    _base_struct = BaseStruct(shard_bits=0)
+    try:
+        _base_struct.locked_percentiles(0)
+        check("base struct propagates", False, True)
+    except BaseException as _caught:
+        check("base struct propagates", _caught is _failure, True)
+    check("temp destroyed after base struct",
+          _base_struct.destroyed_temps, 1)
+    check("mutex unlocked after base struct",
+          _base_struct._locked, False)
+
+    class BaseRender(Statistics):
+        def build_histogram(self, hist_id, _failure=_failure):
+            hist = super().build_histogram(hist_id)
+
+            def boom(_failure=_failure):
+                raise _failure
+            hist.render = boom
+            return hist
+
+    _base_render = BaseRender(shard_bits=0)
+    try:
+        _base_render.locked_histogram_text(0)
+        check("base render propagates", False, True)
+    except BaseException as _caught:
+        check("base render propagates", _caught is _failure, True)
+    check("temp destroyed after base render",
+          _base_render.destroyed_temps, 1)
+    check("mutex unlocked after base render",
+          _base_render._locked, False)
+
 
 import unittest
 import locked_ticker_read_115 as t  # noqa: E402
@@ -450,7 +508,138 @@ _stats = Statistics()
 check("exact statistics still reads locked ticker",
       _stats.locked_ticker_read(7), 0)
 
-print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
-for failure in FAILURES:
-    print("FAIL: " + failure)
-sys.exit(1 if FAILURES else 0)
+# --- u32 hist_id truncation (0x6070512 mov %edx,%r13d) and
+#     shard_bits loop count (0x607046e / 0x607059a mov 0x68,%ecx; shl %cl) ---
+_u32_stats = make_stats()
+check("build_histogram u32 hist_id mask",
+      _u32_stats.build_histogram(0x100000000 + 0).count, 5)
+check("locked_percentiles u32 hist_id mask",
+      _u32_stats.locked_percentiles(0x100000000 + 0)["sum"], 15)
+check("locked_histogram_text u32 hist_id mask",
+      _u32_stats.locked_histogram_text(0x100000000 + 0),
+      _u32_stats.locked_histogram_text(0))
+_sb_stats = make_stats()
+_sb_stats.shard_bits = 0  # 1 << 0 = 1 shard read even if backing store holds 2
+check("ticker_getter respects shard_bits count",
+      _sb_stats.ticker_getter(0), 3)
+check("build_histogram respects shard_bits count",
+      _sb_stats.build_histogram(0).count, 3)
+
+# 0x606b110 / 0x606b540 / 0x606b5d0 / 0x606b6f0: u64 width wrapping on count,
+# buckets, min/max, and LengthError guard on oversized render hash bar.
+_hw = Histogram()
+_hw.count = 1 << 64
+check("Histogram.is_empty masks count to u64", _hw.is_empty(), True)
+check("Histogram.average masks count to u64 (no ZeroDivisionError)", _hw.average(), 0.0)
+check("Histogram.stddev masks count to u64 (no ZeroDivisionError)", _hw.stddev(), 0.0)
+check("Histogram.percentile_struct masks count to u64", _hw.percentile_struct()["count"], 0)
+check("Histogram.render handles wrapped count==0 without ZeroDivisionError",
+      "Count: 0 " in _hw.render(), True)
+
+_hb = Histogram()
+_hb.count = 1
+_hb.min = 1
+_hb.max = 1
+_hb.sum = 1
+_hb.sum_sq = 1
+_hb.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff -> LengthError
+try:
+    _hb.render()
+    check("locked_ticker_read Histogram.render oversized bar raises LengthError", False, True)
+except LengthError:
+    check("locked_ticker_read Histogram.render oversized bar raises LengthError", True, True)
+_hb.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> cvttsd2si+btc == 0 '#'
+check("locked_ticker_read Histogram.render bar_f >= 2**64 emits 0 '#'",
+      _hb.render().splitlines()[-1].endswith(" "), True)
+
+_sb_wrap = Statistics(shard_bits=0)
+_sb_wrap.shard_bits = 64
+check("Statistics.shard_count masks shard_bits to low 6 bits", _sb_wrap.shard_count, 1)
+
+# 0x606b1e0 / 0x606b1f8 (cmp + jae): Histogram.merge compares min/max as
+# unsigned 64-bit values, and 0x6070595 (build_histogram) calls 0x606bdf0
+# directly without the virtual name() check in 0x606be40.
+_hm_dst = Histogram()
+_hm_dst.min = 10
+_hm_dst.max = 10
+_hm_src = Histogram()
+_hm_src.min = -1  # u64 0xffffffffffffffff >= 10 (must NOT replace min=10)
+_hm_src.max = -1  # u64 0xffffffffffffffff > 10 (MUST replace max=10)
+_hm_src.count = 1
+_hm_src.sum = 1
+_hm_src.sum_sq = 1
+check("Histogram.merge unsigned u64 min/max comparison returns True",
+      _hm_dst.merge(_hm_src), True)
+check("Histogram.merge keeps smaller u64 min (10 < 0xffffffffffffffff)",
+      _hm_dst.min, 10)
+check("Histogram.merge takes larger u64 max (0xffffffffffffffff > 10)",
+      _hm_dst.max, (1 << 64) - 1)
+
+_hm_dst2 = Histogram()
+_hm_dst2.min = (1 << 64) + 5  # wraps to u64 5
+_hm_dst2.max = (1 << 64) + 5  # wraps to u64 5
+_hm_src2 = Histogram()
+_hm_src2.min = 10
+_hm_src2.max = 10
+check("Histogram.merge wraps wide min/max to u64", _hm_dst2.merge(_hm_src2), True)
+check("Histogram.merge preserves wrapped min (5 < 10)", _hm_dst2.min, (1 << 64) + 5)
+check("Histogram.merge updates wrapped max (10 > 5)", _hm_dst2.max, 10)
+
+class _CustomNameHist(Histogram):
+    def name(self):
+        return "CustomHistogram"
+
+_cn_hist = _CustomNameHist()
+_cn_hist.add(42)
+_cn_stats = Statistics(shard_bits=0)
+_cn_stats.set_histogram(0, 0, _cn_hist)
+check("build_histogram calls 0x606bdf0 directly without name() check",
+      _cn_stats.build_histogram(0).count, 1)
+check("build_histogram merges values via 0x606bdf0",
+      _cn_stats.build_histogram(0).sum, 42)
+_hm_bad = Histogram()
+_hm_bad.min = True
+check_raises("Histogram.merge refuses non-exact-int field before mutating",
+             lambda: Histogram().merge(_hm_bad), ValueError)
+
+# 0x606be85 (call strcmp@plt): Histogram.merge compares Name() as C strings
+# up to the first NUL byte.
+class _NulMatchHist(Histogram):
+    def name(self):
+        return "HistogramImpl\x00trailing"
+
+class _NulMismatchHist(Histogram):
+    def name(self):
+        return "Other\x00HistogramImpl"
+
+_nm_dst = Histogram()
+_nm_src = _NulMatchHist()
+_nm_src.add(17)
+check("Histogram.merge matches Name() up to first NUL (strcmp 0x606be85)",
+      _nm_dst.merge(_nm_src), True)
+check("Histogram.merge accumulates count after NUL-truncated match",
+      _nm_dst.count, 1)
+check("Histogram.merge accumulates sum after NUL-truncated match",
+      _nm_dst.sum, 17)
+
+_nmm_dst = Histogram()
+_nmm_src = _NulMismatchHist()
+_nmm_src.add(23)
+check("Histogram.merge rejects mismatch before NUL (strcmp 0x606be85)",
+      _nmm_dst.merge(_nmm_src), False)
+check("Histogram.merge leaves dst untouched on mismatch before NUL",
+      _nmm_dst.count, 0)
+
+
+class ModuleChecks(unittest.TestCase):
+    # ExactTypeControls makes tools/run_tests.py import this file through
+    # unittest discovery, where an exit status cannot report the checks above.
+    def test_module_level_checks(self):
+        self.assertEqual(FAILURES, [])
+
+
+if __name__ == "__main__":
+    print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
+    for failure in FAILURES:
+        print("FAIL: " + failure)
+    sys.exit(1 if FAILURES else 0)

@@ -87,3 +87,37 @@ fn membership_site_rejects_unbounded_height_and_corrupt_backlinks() {
         None
     );
 }
+
+#[test]
+fn full_root_requires_both_allocations_before_mutation() {
+    let mut ledger = make_ledger(1, 0);
+    ledger.extend_from_slice(&11u64.to_le_bytes());
+    let keys: Vec<_> = (1..=11).map(|k| [2 * k; 20]).collect();
+    let mut nodes = std::collections::BTreeMap::from([
+        (1, make_node(0, 0, &keys, &[])),
+        (2, vec![0xa5; 232]),
+        (3, vec![0xa5; 327]),
+    ]);
+    let before = (ledger.clone(), nodes.clone());
+    let movement = Movement::Debit([11; 20], 3);
+    for spare in [&[2][..], &[2, 2], &[2, 3]] {
+        assert_eq!(
+            movement.insert_membership(&mut ledger, &mut nodes, spare),
+            None
+        );
+        assert_eq!((&ledger, &nodes), (&before.0, &before.1));
+    }
+    nodes.get_mut(&3).unwrap().push(0xa5);
+    assert_eq!(
+        movement.insert_membership(&mut ledger, &mut nodes, &[2, 3]),
+        Some(true)
+    );
+    for key in keys.into_iter().chain([[11; 20]]) {
+        let repeat = Movement::Credit(key, 0);
+        assert_eq!(
+            repeat.insert_membership(&mut ledger, &mut nodes, &[]),
+            Some(false)
+        );
+    }
+    assert_eq!(&ledger[0x138..], &12u64.to_le_bytes());
+}

@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from plain_table_index_115 import (
     ChunkedStore,
     Histogram,
+    LengthError,
     PlainTableIndex,
     bucket_index,
     hex_encode,
@@ -222,6 +223,18 @@ def test_hex_encode():
     assert hex_encode(b"", 0) == b""
     assert hex_encode(b"\x00\xff\xab", 1) == b"00FFAB"
     assert hex_encode(b"\x0a\x1b", 2) == b"0A1B"
+    # 0x61c7e5f: test %dl,%dl tests only the low byte of flag.
+    assert hex_encode(b"ab", 0x100) == b"ab"
+    assert hex_encode(b"ab", 0x101) == b"6162"
+    # 0x606b977: Histogram.to_string wraps cumulative bucket sum mod 2**64.
+    h_wrap = Histogram([1, 2])
+    h_wrap.count = (1 << 64) - 1
+    h_wrap.min = 1
+    h_wrap.max = 2
+    h_wrap.buckets[0] = (1 << 64) - 1
+    h_wrap.buckets[1] = 2
+    last_line = h_wrap.to_string().splitlines()[-1]
+    assert last_line.split()[-1] == "0.000%"
 
 
 def test_hex_encode_reads_slice_and_flag_exactly():
@@ -317,17 +330,19 @@ def test_histogram_to_string_exact():
         + "#" * 7 + "\n")
 
 
-def test_histogram_percentile_exact_boundary_skips_empty_bucket():
+def test_histogram_percentile_exact_boundary_stops_at_jae():
     # Records 0 and 5: P50 threshold is exactly 1.0, the cumulative
-    # count at bucket 0. The binary walks while running <= threshold,
-    # so it passes bucket 0 and the empty bucket 1 and lands in
-    # bucket 2, where the fraction is 0: the value is bucket 2's
-    # lower boundary (2), not bucket 0's upper edge (1).
+    # count at bucket 0. 0x606b2a9..0x606b2ad tests comisd %xmm0,%xmm1
+    # followed by jae 0x606b2fd (jump when running >= threshold, CF=0),
+    # and the high-bit path 0x606b2fb loops only on jb (running < threshold).
+    # Bucket 0 ([0, 1]) reaches running == 1 == threshold, so the binary
+    # stops at bucket 0 and interpolates to its upper edge (1.0), matching
+    # tools/histogram_stats_115.py.
     boundaries = [1, 2, 10]
     hist = Histogram(boundaries)
     hist.record(0)
     hist.record(5)
-    assert hist.percentile(50.0) == pytest.approx(2.0)
+    assert hist.percentile(50.0) == pytest.approx(1.0)
 
 
 def test_histogram_percentile_past_last_returns_max():
@@ -349,10 +364,62 @@ def test_chunked_store_growth():
     assert [e.hash for e in store.entries()] == [100, 101, 102, 103, 104]
 
 
+def test_entry_fields_must_be_u32_values():
+    # The entry fields are u32 values in the 16-byte entry
+    # {u32 hash, u32 arg4, u64 next}: an oversize hash
+    # bucketed differently from the field it claims to be,
+    # a negative or oversize arg4 crashed dump with a raw
+    # OverflowError only after the record state had moved,
+    # True aliased arg4 1, and float/str spellings died
+    # with raw AttributeError/TypeError at dump. Refuse at
+    # the write, before any state moves; a field respelled
+    # after append refuses at dump before its side effects.
+    class SInt(int):
+        pass
+
+    for bad in (-1, 2 ** 32, 2 ** 32 + 5, True, False, 1.0, "7", None,
+                SInt(5)):
+        store = ChunkedStore(entries_per_chunk=2)
+        store.append(100, 1)
+        with pytest.raises(ValueError):
+            store.append(bad, 7)
+        with pytest.raises(ValueError):
+            store.append(7, bad)
+        assert store.total() == 1
+        idx = _small_index()
+        idx.record_key(b"a", 1)
+        with pytest.raises(ValueError):
+            idx.record_key(b"b", bad)
+        assert idx.total_keys == 1 and idx.last_key == b"a"
+        assert idx.histogram.count == 1
+        assert [e.arg4 for e in idx.store.entries()] == [1]
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    idx.store.entries()[0].arg4 = -1
+    with pytest.raises(ValueError):
+        idx.dump()
+    assert idx.bucket_count == 0 and idx.log_records == []
+    assert all(e.next is None for e in idx.store.entries())
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    idx.store.entries()[0].hash = 2 ** 32 + 5
+    with pytest.raises(ValueError):
+        idx.dump()
+    # The u32 boundaries still record and dump, and arg4
+    # stays unread on the same-key counter path.
+    idx = _small_index()
+    idx.record_key(b"a", 0)
+    idx.record_key(b"b", 2 ** 32 - 1)
+    idx.record_key(b"b", -1)
+    assert [e.arg4 for e in idx.store.entries()] == [0, 2 ** 32 - 1]
+    assert idx.dump()
+
+
 # ---------------------------------------------------------------- owner end to end
 
 def _small_index(**kwargs):
     boundaries = load_boundaries(BOUNDARIES_PATH)
+    kwargs.setdefault("sample_interval", 16)
     return PlainTableIndex(boundaries, entries_per_chunk=4, **kwargs)
 
 
@@ -402,6 +469,44 @@ def test_record_key_sample_interval_reappends():
     assert idx.store.entries()[1].hash == rocksdb_hash(b"a", 397)
 
 
+def test_record_key_sample_interval_zero_reappends_every_duplicate():
+    # 0x6198a36..0x6198a45: test %rcx,%rcx; je 0x6198a45 -> movb $0x1,0x759(%rbx).
+    # When sample_interval (owner+0x768) is 0, the counter path jumps directly
+    # to setting flag_759 = 1 on every call, so every duplicate key re-appends.
+    idx = _small_index(sample_interval=0)
+    idx.record_key(b"a", 10)
+    assert idx.flag_759 is True
+    idx.record_key(b"a", 11)
+    idx.record_key(b"a", 12)
+    assert idx.total_keys == 1
+    assert idx.run_length == 3
+    assert idx.store.total() == 3
+    assert [e.arg4 for e in idx.store.entries()] == [10, 11, 12]
+    assert [e.hash for e in idx.store.entries()] == [rocksdb_hash(b"a", 397)] * 3
+
+
+def test_counter_wraparound_native_widths():
+    # Histogram.record wraps buckets[i] and count at u64 (0x606b130: add $0x1).
+    hist = Histogram([1, 2, 10])
+    hist.buckets[0] = (1 << 64) - 1
+    hist.count = (1 << 64) - 1
+    hist.record(0)
+    assert hist.buckets[0] == 0
+    assert hist.count == 0
+    # PlainTableIndex total_keys (+0x75c) and run_length (+0x760) wrap at u32.
+    idx = _small_index(sample_interval=16)
+    idx.total_keys = 0xFFFFFFFF
+    idx.record_key(b"a", 1)
+    assert idx.total_keys == 0
+    idx.run_length = 0xFFFFFFFF
+    idx.record_key(b"a", 2)
+    assert idx.run_length == 0
+    idx.bucket_gate = 1
+    idx.ratio = 1.0
+    idx.total_keys = 0xFFFFFFFF
+    assert idx.compute_bucket_count() == 0
+
+
 def test_record_key_flag_758_direct_path():
     idx = _small_index()
     idx.record_key(b"a", 10)
@@ -424,6 +529,24 @@ def test_compute_bucket_count():
     assert idx.compute_bucket_count() == 3  # int(5 * 0.5) + 1
     idx.ratio = -1.0
     assert idx.compute_bucket_count() == 1
+    assert idx.bucket_count == 1
+    # 0x6198234 cmpq $0x0,0x778(%rdi): 2**64 wraps to qword 0 -> 1.
+    idx.bucket_gate = 1 << 64
+    idx.ratio = 0.5
+    assert idx.compute_bucket_count() == 1
+    assert idx.bucket_count == 1
+    # 0x6198274 cvttsd2si %xmm1,%rax: NaN / inf / >= 2**63 -> indefinite
+    # 0x8000000000000000 (low dword 0) -> add $1,%eax -> 1, stored at +0x770.
+    idx.bucket_gate = 1
+    for bad_ratio in (float("nan"), 1e-308, 1e-20):
+        idx.ratio = bad_ratio
+        idx.total_keys = 5
+        assert idx.compute_bucket_count() == 1
+        assert idx.bucket_count == 1
+    # 0x606b130 Histogram.record masks value to unsigned u64.
+    h_wrap = Histogram(load_boundaries(BOUNDARIES_PATH))
+    h_wrap.record((1 << 64) + 7)
+    assert h_wrap.min == 7 and h_wrap.max == 7 and h_wrap.sum == 7
 
 
 def test_dump_empty_index_exact_bytes():
@@ -529,6 +652,45 @@ def test_dump_multi_bucket_slots():
             assert slot == entry.arg4
 
 
+def test_deleted_fields_refuse_before_mutating():
+    # del hist.sum used to crash record() with AttributeError
+    # after buckets/min/max/count had already moved; a deleted
+    # store/entry field crashed record_key()/dump() after
+    # total_keys and the entry chains had already moved.
+    hist = Histogram([10, 20])
+    del hist.sum
+    try:
+        hist.record(5)
+        raise AssertionError("deleted sum accepted")
+    except ValueError:
+        pass
+    assert hist.count == 0 and hist.buckets == [0, 0]
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    del idx.store
+    before = idx.total_keys
+    try:
+        idx.record_key(b"b", 2)
+        raise AssertionError("deleted store accepted")
+    except ValueError:
+        pass
+    assert idx.total_keys == before
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    idx.record_key(b"b", 2)
+    del idx.store.entries()[0].hash
+    try:
+        idx.dump()
+        raise AssertionError("deleted entry hash accepted")
+    except ValueError:
+        pass
+    assert idx.bucket_count == 0
+    assert all(e.next is None for e in idx.store.entries())
+    idx = _small_index()
+    idx.record_key(b"a", 1)
+    assert idx.dump()
+
+
 def test_dump_allocator_callback_receives_total():
     seen = []
 
@@ -542,3 +704,46 @@ def test_dump_allocator_callback_receives_total():
     buf = idx.dump()
     assert seen == [len(buf)]
     assert len(buf) == 1 + 1 + 4 + 9
+
+
+def test_histogram_to_string_hash_bar_u64_conversion_and_length_guard():
+    # 0x606ba1f..0x606ba56 / 0x606bb30..0x606bb42 (renderer.txt):
+    # (1) 2**62 <= bar_f < 2**64 exceeds _M_replace_aux max_size (0x3fffffffffffffff)
+    #     and throws std::length_error("basic_string::_M_replace_aux").
+    # (2) bar_f >= 2**64 produces cvttsd2si indefinite 0x8000000000000000
+    #     followed by btc $0x3f -> 0 '#' characters without OOM.
+    boundaries = load_boundaries(BOUNDARIES_PATH)
+    hist = Histogram(boundaries)
+    hist.count = 1
+    hist.min = 1
+    hist.max = 1
+    hist.sum = 1
+    hist.sum_of_squares = 1
+    hist.buckets[0] = 1 << 58  # bar_f = 5 * 2**60 > 0x3fffffffffffffff
+    with pytest.raises(LengthError, match="basic_string::_M_replace_aux"):
+        hist.to_string()
+    hist.buckets[0] = (1 << 64) - 1  # bar_f >= 2**64 -> btc(indefinite) == 0
+    rendered = hist.to_string()
+    assert rendered.splitlines()[-1].endswith(" ")
+
+
+def test_serialize_zero_pointer_qword_terminates_chain():
+    # 0x6198504 / 0x6198531: test %rax,%rax treats 64-bit zero qwords (0 and 1<<64) as null nodes.
+    from plain_table_index_115 import Entry
+    for null_ptr in (0, 1 << 64):
+        idx = _small_index()
+        idx.bucket_count = 2
+        idx.total_keys = 1
+        idx.suffix_size = 9
+        head = Entry(0, 77)
+        head.next = null_ptr
+        buf = idx.serialize([null_ptr, head], [0, 2])
+        expected = (
+            b"\x02\x01"
+            + (0x7FFFFFFF).to_bytes(4, "little")
+            + (0x80000000).to_bytes(4, "little")
+            + b"\x02"
+            + (0).to_bytes(4, "little")
+            + (77).to_bytes(4, "little")
+        )
+        assert buf == expected

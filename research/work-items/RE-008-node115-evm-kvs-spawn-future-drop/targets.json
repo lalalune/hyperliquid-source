@@ -1,0 +1,32 @@
+{
+ "objects": "*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2aadf50",
+   "size": 96,
+   "symbol": "drop_in_place$LT$evm_kvs_spawn_future_drop..run..",
+   "component": "node-runtime",
+   "label": "node-runtime drop_in_place of an async fn future driven by 0x2ae27c0 (node/src/evm_kvs.rs): unresumed it owns an Option<Box<str>>-like boxed slice at +0x8, an Arc of a foreign type at +0 (drop_slow through the GOT) and 32 B of Copy data; state 3 holds the tokio 1.53.1 JoinHandle it awaits at +0x38 (0x2aadf50)",
+   "context": "only caller 0x2ae3b7a in 0x2ae27c0 (5,375 B, owner table: node-runtime, node/src/evm_kvs.rs:17)",
+   "call_sites": [
+    "0x2ae3b7a"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "16 B of Copy data instead of 32 B (JoinHandle and state tag move)",
+   "file": "src/main.rs",
+   "old": "type Pad = [u64; 4];",
+   "new": "type Pad = [u64; 2];",
+   "min_lost": 1
+  },
+  {
+   "why": "Arc of a local type (drop_slow called directly, not through the GOT)",
+   "file": "src/main.rs",
+   "old": "type Shared = std::sync::Mutex<Vec<u8>>;",
+   "new": "#[derive(Default)]\npub struct Local(std::sync::Mutex<Vec<u8>>);\nimpl std::ops::Deref for Local {\n    type Target = std::sync::Mutex<Vec<u8>>;\n    fn deref(&self) -> &Self::Target {\n        &self.0\n    }\n}\ntype Shared = Local;",
+   "min_lost": 1
+  }
+ ]
+}

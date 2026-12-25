@@ -39,6 +39,7 @@ ENTRY_SIZE = 0x40
 TABLE_ALLOC_OVERHEAD = 0x8
 DCTX_SIZE = 0x176F8
 MARKER_OWNED = -1
+MARKER_OWNED_QWORD = (1 << 64) - 1
 KIND_ZSTD = 7
 FACTORY_VTABLE = 0x64D7438 + 0x10
 SEED_MULTIPLIER = 0x41A7
@@ -57,6 +58,13 @@ def _qword(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & ((1 << 64) - 1)
+
+
+def _is_null_pointer(value):
+    # 0x61c1e6d (test %rax,%rax) and 0x61c1d9d (test %rdi,%rdi) treat any
+    # pointer qword whose low 64 bits are zero as NULL.
+    return value is None or (type(value) is int
+                             and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
 
 def _s32(value):
@@ -116,6 +124,9 @@ def table_params(ncpu):
     return shift, count, count * ENTRY_SIZE + TABLE_ALLOC_OVERHEAD
 
 
+_MISSING = object()
+
+
 class Entry:
     """One 64-byte shard entry; `claim` is this entry while unclaimed."""
 
@@ -153,6 +164,16 @@ def _validate_table(table, allow_dead=False):
     # teardown's equality), and a claim word that is the entry
     # itself or None. Duck-typed tables/entries and respelled
     # containers are not shapes the native table ever has.
+    # A field deleted after construction used to crash here (or,
+    # for entry.obj, inside claim() after the claim word had
+    # already moved) with AttributeError instead of the
+    # ValueError every other malformed shape gets.
+    if type(table) is Table:
+        state = object.__getattribute__(table, "__dict__")
+        for name in ("shift", "count", "alloc_bytes", "entries",
+                     "alive"):
+            if type(state) is not dict or name not in state:
+                raise ValueError("table is missing field %r" % name)
     if type(table) is not Table or type(table.alive) is not bool:
         raise ValueError("table must be an exact Table with exact alive")
     if type(table.shift) is not int or type(table.count) is not int \
@@ -171,6 +192,10 @@ def _validate_table(table, allow_dead=False):
     if len(table.entries) != table.count:
         raise ValueError("table entries must number count")
     for entry in table.entries:
+        if type(entry) is Entry and any(
+                getattr(entry, name, _MISSING) is _MISSING
+                for name in ("obj", "marker", "claim")):
+            raise ValueError("table entry is missing a field")
         if type(entry) is not Entry or type(entry.marker) is not int \
                 or not (entry.claim is entry or entry.claim is None):
             raise ValueError("table entries must be exact Entry objects")
@@ -189,6 +214,9 @@ class SeedState:
 
     def advance(self):
         """Advance once by *0x41a7 mod 0x7fffffff and store it back."""
+        state = object.__getattribute__(self, "__dict__")
+        if type(state) is not dict or "seed" not in state:
+            raise ValueError("seed state is missing field 'seed'")
         self.seed = mersenne_step(self.seed)
         return self.seed
 
@@ -222,10 +250,11 @@ def claim(table, cpu, seed_state, create):
     entry = table.entries[index]
     if entry.claim is entry:
         # lock cmpxchg(entry+0x10, expect=entry, new=0) succeeded.
-        if entry.obj is None and not callable(create):
+        # 0x61c1e69..0x61c1e70: mov 0x0(%rbp),%rax; test %rax,%rax; je 0x61c1e90
+        if _is_null_pointer(entry.obj) and not callable(create):
             raise ValueError("create must be callable")
         entry.claim = None
-        if entry.obj is None:
+        if _is_null_pointer(entry.obj):
             entry.obj = create()
             entry.marker = MARKER_OWNED
         out_obj, out_index = entry.obj, index
@@ -262,7 +291,7 @@ def create_dctx(max_leaf, leaf7_ebx):
         0x75C0: 0, 0x75D8: 0, 0x74D8: 0, 0x75FC: 0,
         0x7620: 0, 0x7628: 0, 0x7648: 0, 0x761C: 0,
         0x7668: 0, 0x7670: 0, 0x767C: 0, 0x176E8: 0,
-        0x75E0: 1, 0x75B0: 0, 0x75E8: 0, 0x7608: 0,
+        0x75E0: 1, 0x75B0: 0, 0x75B8: 0, 0x75E8: 0, 0x75F0: 0, 0x7608: 0,
         0x7638: 0x8000001, 0x7680: 0, 0x7598: 0,
         0x7610: 0, 0x7614: 0,
         0x75E4: cpu_feature_flag(max_leaf, leaf7_ebx),
@@ -284,11 +313,17 @@ def teardown(table, free):
     _validate_table(table, allow_dead=True)
     if not table.alive:
         return freed
-    if any(entry.obj is not None and entry.marker == MARKER_OWNED
+    # teardown-61c1d60.objdump.txt 0x61c1d9d (test %rdi,%rdi) skips null
+    # pointer qwords (None, 0, 2**64); 0x61c1da2 (cmpq $0xffffffffffffffff,
+    # 0x8(%rbx)) tests the full 64-bit qword marker rather than Python signed
+    # equality to -1.
+    if any(not _is_null_pointer(entry.obj)
+           and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD
            for entry in table.entries) and not callable(free):
         raise ValueError("free must be callable")
     for entry in reversed(table.entries):
-        if entry.obj is not None and entry.marker == MARKER_OWNED:
+        if (not _is_null_pointer(entry.obj)
+                and _qword(entry.marker, "entry marker") == MARKER_OWNED_QWORD):
             free(entry.obj)
             freed.append(entry.obj)
     table.entries = []
@@ -318,6 +353,7 @@ def make_holder(kind, arg_a, arg_b, create):
         "dctx": create(),
         "field_20": 0,
         "field_28": 0,
+        "field_30": 0,
     }
 
 
@@ -333,6 +369,10 @@ class Cache:
         self.built = False
 
     def get(self, ncpu):
+        state = object.__getattribute__(self, "__dict__")
+        for name in ("table", "built"):
+            if type(state) is not dict or name not in state:
+                raise ValueError("cache is missing field %r" % name)
         if type(self.built) is not bool:
             raise ValueError("cache built flag must be an exact bool")
         if not self.built:

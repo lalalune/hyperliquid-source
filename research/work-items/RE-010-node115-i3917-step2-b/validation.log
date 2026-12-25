@@ -1,0 +1,57 @@
+RE-010-node115-i3917-step2-b / issue #3917 / offline Linux x86-64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils) 2.47
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+$ rustfmt +1.95.0 --edition 2024 --check "$p/rounds.rs"
+$ bash research/work-items/RE-010-node115-i3917-step2-b/build.sh
+
+running 3 tests
+test cleanup::both_slices_survive_one_unwind ... ok
+test tests::repeated_split ... ok
+test tests::wrapped_split ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+test cleanup::both_slices_survive_one_unwind ... ok
+test tests::repeated_split ... ok
+test tests::wrapped_split ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-010-node115-i3917-step2-b 4bd2781f0f5c0b39d2a719a14629b924f7257042 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical. Parent 1884 target vs 1885 compiled. Deque 530 -> 262.
+start, bytes, raw, fixed, baseline, placed, RELA, same CFA
+0x458c2b0 262 226 226 242 262 9 True
+0x393f900 328 293 292 324 328 9 True
+0x4532250 276 249 248 272 276 7 True
+0x36d8df0 309 281 277 281 309 8 True
+0x36d44f0 200 182 180 194 200 5 True
+0x36d9080 242 214 210 230 242 8 True
+0x3cecbf0 1276 1201 1196 1253 1276 20 False
+0x3d03da0 309 280 277 280 309 8 True
+summary {'physical_windows': 8, 'distinct_unlinked_bodies': 7, 'bytes': 3202, 'fields': 74, 'changed_fields': 35, 'raw_equal': 2926, 'fixed_equal': 2906, 'prior_equal': 3076, 'placed_equal': 3202}
+rejected controls {'map_copy_swaps': 1, 'byte_flips': 3202, 'shifted_starts': 8, 'extent_edits': 16, 'omissions': 74, 'wrong_addends': 74, 'shifted_destinations': 74}
+Offline status check, independent of replay. Scanned inline entries and all declared shards. Checked selected historical row fields with git show BASE:SHARD.
+live 636f5ad4768ce4760ec783a4c3c56e9799c9eb8f shards 1257
+0x458c2b0 node115-rsc-458c2b0 242 262 foundation rust-alloc
+0x36d8df0 node115-alt-l1map-ops-36d8df0 281 309 foundation rust-core
+0x3d03da0 node115-alt-l1map-ops-3d03da0 280 309 foundation rust-core
+0x36d44f0 node115-deps-wave-copies-36d44f0 194 200 foundation rust-core
+0x3cecbf0 node115-i3917-bridge-w7-3cecbf0 1253 1276 bridge 
+0x393f900 node115-i3917-bridge-w7-393f900 324 328 bridge rust-alloc
+0x4532250 node115-i3917-bridge-w7-4532250 272 276 bridge 
+0x36d9080 node115-i3917-bridge-w7-36d9080 230 242 bridge 
+0x368acd0 node115-i3917-signature-trackers-368acd0 3184 3316 l1-shared 
+bridge 349 373819 eight baseline registrations unchanged
+baseline projections confirmed at 4bd2781f0f5c0b39d2a719a14629b924f7257042

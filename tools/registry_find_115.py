@@ -85,23 +85,25 @@ Behaviour, pinned from the node #115 binary
     *(element+0x28)+0x10, next at +0x00. Per node: skip when
     +0xd4 is 4 or 5, skip when +0xd8 & 0x2000. When the value's
     +0x04 byte is set and +0xd8 & 0x100, a full 0x50-byte copy
-    of the value is built with +0x04 forced to 1 and the
+    of the value is built with +0x04 cleared and the
     matcher runs on the copy; when +0x04 is set and the kind
     +0xd0 is 0x15 or 0x16, the node is skipped unless the
-    value's +0x28 field is 2 or +0xd8 & 0x8000 is clear.
+    value's +0x28 field is 2 or +0xd8 & 0x8000 is clear;
+    any other kind with +0x04 set and 0x100 clear is skipped
+    (0x60976f5 falls through to 0x60976fb).
     Otherwise the matcher runs on the value itself. Each
     attempt builds name = prefix-string + node name and calls
     the matcher 0x60bb9a0; a matcher error returns at once
     (first match wins). A no-match that leaves the value-out
-    string non-empty appends name + "=" + value-out to the
-    out-string (the worker adds no ';' separator between
-    pairs) and the search continues. No match at all zeroes
+    string non-empty appends name + "=" + value-out + the
+    value's +0x08 string (";" on the register path) to the
+    out-string and the search continues. No match at all zeroes
     out. The out-string is the caller's accumulator: the thunk
     clears it before the search and Find entry parses it after.
   * Matcher 0x60bb9a0 (out, node+0x28, value, name, prefix,
     value-out): no match (out zeroed) when the prefix is null
     or node+0xd4 == 4. node+0xd8 & 0x2000 is Status code 3,
-    msg1 = the name, msg2 = "Cannot serialize option: ". When
+    msg1 = "Cannot serialize option: ", msg2 = the name. When
     node+0x60 != 0 the virtual slot 0x40 of node+0x28 fills
     out directly. Otherwise the kind +0xd0 dispatches: 0x15
     takes the resolver path (the value is copied, its name
@@ -111,8 +113,8 @@ Behaviour, pinned from the node #115 binary
     no match; the serializer 0x60ba600 is then called with the
     object at prefix + int32(node+0x28), the kind and the
     value-out -- true means serialized (no match), false is
-    Status code 4, msg1 = the name, msg2 = "Cannot serialize
-    option: ". Kind 0x16 takes the delegate-name path (slot
+    Status code 4, msg1 = "Cannot serialize option: ", msg2 =
+    the name. Kind 0x16 takes the delegate-name path (slot
     0x78 on the name object at prefix + int32(node+0x28))
     when +0xd8 & 0x8000 is set, the value's +0x28 field is
     not 2, and the value's +0x04 byte is clear or +0xd8 &
@@ -132,14 +134,14 @@ Behaviour, pinned from the node #115 binary
     value's +0x04 byte is set, which clears it instead.
   * Resolver 0x60971c0 (out, name-object, value, empty): the
     name object's slot 0x60 string is returned as-is, unless
-    it contains '=' -- then '{' + the part before '=' + '}' is
+    it contains '=' -- then '{' + the whole string + '}' is
     returned.
   * Fallback variant 0x609e2d0 (out, a, b, c): b non-null ->
     the delegate implementation 0x6097110 fills out through
     the object's vtable slot 0x48 (via wrapper 0x6097150) and
     the temp out is moved into out. b null and c+0x18 == 0 ->
-    out stays success. Otherwise Status code 4, msg1 = "",
-    msg2 = "Cannot configure null object ".
+    out stays success. Otherwise Status code 4, msg1 =
+    "Cannot configure null object ", msg2 = "".
   * Status builder 0x61cf670 (re-shipped from #3440): out =
     {code u8 +0x00, subcode u8 +0x01, severity u8 +0x02, msg
     char* +0x08}; the message is msg1, or msg1 + ": " + msg2
@@ -217,6 +219,10 @@ MSG_CANNOT_CONFIGURE_NULL = "Cannot configure null object "
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
@@ -282,7 +288,8 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
-        return self.code == 0
+        # The callers test the code byte (cmpb / test %al,%al).
+        return self.code & 0xFF == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -385,36 +392,42 @@ class OptionsMap:
             self.bucket_count * self.max_load_factor
 
     def _rehash(self):
-        """0x5d38260: grow to the smallest libstdc++ prime >=
-        the element count + 1, re-link the list so same-bucket
-        nodes stay contiguous (in old-list order within a
-        bucket), and re-derive every bucket's before-begin node
-        from the new list order."""
+        """0x5d38260 (inlined in Find entry at 0x609edfc..
+        0x609ee93): grow to the smallest libstdc++ prime >= the
+        element count + 1 and re-link the old list node by node.
+        A node whose new bucket is empty goes to the list head
+        (0x609ee78..0x609ee8c: next = the old first node, the
+        bucket holds the before-begin field, and the bucket that
+        held it before now points at this node); any other node
+        goes right after its bucket's before-begin node
+        (0x609ee2e..0x609ee37). Both arms prepend, so the old
+        order is reversed, not kept."""
         target = self.element_count + 1
         new_count = next(p for p in self.PRIMES if p >= target)
-        nodes = list(self._nodes())
-        groups = {}
-        order = []
-        for node in nodes:
+        buckets = [None] * new_count
+        node = self.first
+        self.first = None
+        head_bucket = 0
+        while node is not None:
+            nxt = node.next
             bucket = node.hash % new_count
-            if bucket not in groups:
-                groups[bucket] = []
-                order.append(bucket)
-            groups[bucket].append(node)
-        new_list = []
-        for bucket in order:
-            new_list.extend(groups[bucket])
-        for i, node in enumerate(new_list):
-            node.next = new_list[i + 1] if i + 1 < len(new_list) else None
-        self.first = new_list[0] if new_list else None
+            before = buckets[bucket]
+            if before is None:
+                node.next = self.first
+                self.first = node
+                buckets[bucket] = self.SENTINEL
+                if node.next is not None:
+                    buckets[head_bucket] = node
+                head_bucket = bucket
+            elif before is self.SENTINEL:
+                node.next = self.first
+                self.first = node
+            else:
+                node.next = before.next
+                before.next = node
+            node = nxt
         self.bucket_count = new_count
-        self.buckets = [None] * new_count
-        prev = self.SENTINEL
-        for node in new_list:
-            bucket = node.hash % new_count
-            if self.buckets[bucket] is None:
-                self.buckets[bucket] = prev
-            prev = node
+        self.buckets = buckets
 
     def _predecessor(self, node):
         """The node before ``node`` in the list, or SENTINEL
@@ -541,15 +554,31 @@ class SharedControl:
         self.use_count = 1
         self.weak_count = 1
         self.disposed = False
+        self.destroyed = False
 
     def acquire(self):
-        self.use_count += 1
+        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count -= 1
-        if self.use_count == 0:
+        """0x609e96e..0x609e9a5: (1, 1) zeroes both dword counts, then
+        disposes and destroys; otherwise the use count drops, and its
+        last owner disposes, then drops the weak count and destroys
+        the control block when that was the last one."""
+        use = self.use_count & 0xFFFFFFFF
+        weak = self.weak_count & 0xFFFFFFFF
+        if (weak << 32) | use == 0x100000001:
+            self.use_count = self.weak_count = 0
+            self.disposed = self.destroyed = True
+            self.obj = None
+            return
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        if use == 1:
             self.disposed = True
             self.obj = None
+            weak = self.weak_count & 0xFFFFFFFF
+            self.weak_count = (weak - 1) & 0xFFFFFFFF
+            if weak == 1:
+                self.destroyed = True
 
 
 class Value:
@@ -574,7 +603,7 @@ class Value:
         """0x60b9d70: deep-copy the 0x50 bytes (the name string
         via 0x60b7cd0, the 16 bytes at +0x38, the +0x48 control
         with its use-count incremented)."""
-        shared = self.shared
+        shared = None if _is_null_qword(self.shared) else self.shared
         if shared is not None:
             shared.acquire()
         return Value(self.code, self.has_value, self.name,
@@ -584,7 +613,7 @@ class Value:
     def destroy(self):
         """0x5e33fb0: release the +0x48 control and free the
         name string's heap buffer."""
-        if self.shared is not None:
+        if not _is_null_qword(self.shared):
             self.shared.release()
             self.shared = None
         self.name = None
@@ -631,7 +660,7 @@ def value_extract(text, start, cursor_out):
                     break
             j += 1
         if depth != 0:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_MISMATCHED_BRACES), ""
         value = trim(text[i + 1:j])
         k = j + 1
@@ -643,7 +672,7 @@ def value_extract(text, start, cursor_out):
             cursor_out[0] = k
             return Status.ok(), value
         if text[k] != ";":
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_UNEXPECTED_AFTER_NESTED), ""
         cursor_out[0] = k
         return Status.ok(), value
@@ -676,14 +705,14 @@ def parse_options(name, ctx_map):
                 p = i
                 break
         if p is None:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_MISMATCHED_PAIR)
         if text[p] != "=":
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_UNEXPECTED_CHAR)
         key = trim(text[cursor:p])
         if not key:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_EMPTY_KEY)
         cursor_out = [None]
         status, value = value_extract(text, p + 1, cursor_out)
@@ -802,15 +831,14 @@ class Delegate:
 
 def resolver(name_object):
     """0x60971c0: the name object's slot-0x60 string is returned
-    as-is, unless it contains '=' -- then '{' + the part before
-    '=' + '}' is returned."""
+    as-is, unless it contains '=' -- then '{' + the whole string
+    + '}' is returned (0x609732b appends the full length)."""
     text = name_object.slot_0x60()
     if not text:
         return text
-    p = text.find("=")
-    if p == -1:
+    if "=" not in text:
         return text
-    return "{" + text[:p] + "}"
+    return "{" + text + "}"
 
 
 def default_serializer(obj, kind, value_out):
@@ -823,18 +851,19 @@ def default_serializer(obj, kind, value_out):
 
 
 def matcher(node, value, name, prefix, value_out,
-            serializer=default_serializer):
+            serializer=default_serializer, default_name=DEFAULT_NAME):
     """0x60bb9a0: match one delegate-table node. ``prefix`` is
     the element's name-string pointer (None = no match);
     ``value_out`` is a one-element list holding the output
     string. Returns the out Status."""
-    if prefix is None:
+    if _is_null_qword(prefix):
         return Status.ok()
     if node.state == 4:
         return Status.ok()
     if node.flags & 0x2000:
-        return Status.build(NOT_SUPPORTED, 0, name,
-                            MSG_CANNOT_SERIALIZE)
+        # 0x60bbb54 rcx = the literal, 0x60bbb36 r8 = the name.
+        return Status.build(NOT_SUPPORTED, 0,
+                            MSG_CANNOT_SERIALIZE, name)
     obj = node.obj
     if obj.has_virtual:
         # Virtual slot 0x40 of node+0x28 fills out directly.
@@ -843,7 +872,8 @@ def matcher(node, value, name, prefix, value_out,
         return Status.ok()
     kind = node.kind
     if kind == 0x16:
-        return _matcher_kind_0x16(node, value, name, value_out)
+        return _matcher_kind_0x16(node, value, name, value_out,
+                                  default_name)
     if kind == 0x15:
         return _matcher_kind_0x15(node, value, name, value_out)
     # Any other kind: the serializer path.
@@ -852,8 +882,8 @@ def matcher(node, value, name, prefix, value_out,
     ok = serializer(obj, kind, value_out)
     if ok:
         return Status.ok()
-    return Status.build(INVALID_ARGUMENT, 0, name,
-                        MSG_CANNOT_SERIALIZE)
+    return Status.build(INVALID_ARGUMENT, 0,
+                        MSG_CANNOT_SERIALIZE, name)
 
 
 def _resolve_into(node, value, value_out, name_object):
@@ -901,14 +931,23 @@ def _matcher_kind_0x15(node, value, name, value_out):
     current = node.obj.name_object
     if node.flags & 0xE00:
         nxt = _exact_attr(current, "link")
-        if nxt is None:
+        if _is_null_qword(nxt):
             return Status.ok()
         current = nxt
     _resolve_into(node, value, value_out, current)
     return Status.ok()
 
 
-def _matcher_kind_0x16(node, value, name, value_out):
+def _flag_b1(node):
+    """The 0xb1 flag: testb $0x1,0xb1(%r13) (0x60bbc85, 0x60bbcf9)
+    reads bit 0 of the second byte of the +0xb0 flags dword that
+    0x60bbc15 loads, so it is flags bit 0x100 itself. An explicit
+    ``flag_b1`` spells the same bit."""
+    return bool(node.flag_b1 or node.flags & 0x100)
+
+
+def _matcher_kind_0x16(node, value, name, value_out,
+                       default_name=DEFAULT_NAME):
     """Kind 0x16: the value-out is cleared first. When
     +0xd8 & 0x800/0x400/0x200 is set, the name object is
     followed through *(%rbp) once and the body runs on the
@@ -929,13 +968,16 @@ def _matcher_kind_0x16(node, value, name, value_out):
     value_out[0] = ""
     if node.flags & 0xE00:
         nxt = _exact_attr(current, "link")
-        if nxt is None:
+        if _is_null_qword(nxt):
             # Chain exhausted: default name, or "" when the
             # 0xb1 flag is clear and +0x04 is set.
-            if not node.flag_b1 and value.has_value:
+            if not _flag_b1(node) and value.has_value:
                 value_out[0] = ""
             else:
-                value_out[0] = DEFAULT_NAME
+                # 0x60bbc99 loads 0x6508980, the same global
+                # Find entry (0x609e567) and Find normal
+                # (0x609a45e) compare the name against.
+                value_out[0] = default_name
             return Status.ok()
         current = nxt
     if node.flags & 0x8000 and value.field28 != 2:
@@ -947,7 +989,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
     # Resolver path.
     copy = value.copy()
     copy.name = ";"
-    if node.flag_b1:
+    if _flag_b1(node):
         copy.has_value = 0
     result = resolver(current)
     copy.destroy()
@@ -961,7 +1003,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
 
 
 def worker(delegate, value, prefix_string="", out_string=None,
-           serializer=default_serializer):
+           serializer=default_serializer, default_name=DEFAULT_NAME):
     """0x6097630: search the delegate's table. ``prefix_string``
     is the worker's 4th argument (the empty string from the
     thunk); ``out_string`` is a one-element list holding the
@@ -976,44 +1018,57 @@ def worker(delegate, value, prefix_string="", out_string=None,
                 continue
             if value.has_value and (node.flags & 0x100):
                 # Copy path (0x6097bd8): a full 0x50-byte copy
-                # with +0x04 forced to 1.
+                # whose +0x04 byte ends up 0 (0x6097ca7).
                 attempt_value = value.copy()
-                attempt_value.has_value = 1
+                attempt_value.has_value = 0
             elif value.has_value and node.kind in (0x15, 0x16):
                 # 0x6097ef8 path: skip unless the value's +0x28
                 # field is 2 or +0xd8 & 0x8000 is clear.
                 if value.field28 != 2 and (node.flags & 0x8000):
                     continue
                 attempt_value = value
+            elif value.has_value:
+                # 0x60976f5 falls through to 0x60976fb: any other
+                # kind steps to the next node, no matcher call.
+                continue
             else:
                 attempt_value = value
             value_out = [""]
             status = matcher(node, attempt_value,
                              prefix_string + node.name,
-                             element, value_out,
-                             serializer=serializer)
+                             # 0x6097792/0x6097cb2/0x6097f1e: the
+                             # prefix is *(element+0x20); a null one
+                             # is no match (0x60bb9cb).
+                             element.name, value_out,
+                             serializer=serializer,
+                             default_name=default_name)
             if attempt_value is not value:
                 attempt_value.destroy()
             if not status.is_ok():
                 return status
             if value_out[0]:
                 # The attempt left a value-out: append
-                # name + "=" + value-out to the accumulator.
-                # The worker adds no ';' separator.
+                # name + "=" + value-out + the value's +0x08 string
+                # (0x6097a8d..0x6097ab9; ";" on the register path).
                 out_string[0] += prefix_string + node.name + \
-                    "=" + value_out[0]
+                    "=" + value_out[0] + value.name
     return Status.ok()
 
 
 def thunk(delegate, value, prefix_string="",
-          serializer=default_serializer):
+          serializer=default_serializer, default_name=DEFAULT_NAME):
     """0x6098510: NUL-terminate the out-string (modelled as
     clearing it), build a fresh empty prefix string and run the
     worker. Returns (status, out_string)."""
     out_string = [""]
     status = worker(delegate, value, prefix_string, out_string,
-                    serializer=serializer)
+                    serializer=serializer, default_name=default_name)
     return status, out_string[0]
+
+
+def _c_str(text):
+    """The bytes strlen sees: a char* ends at its first NUL."""
+    return text.split("\0", 1)[0] if isinstance(text, str) else text
 
 
 def find_entry(value, delegate, name, out_string, options_map,
@@ -1026,7 +1081,7 @@ def find_entry(value, delegate, name, out_string, options_map,
         out_string[0] = ""
         options_map.clear()
         return Status.ok(), out_string[0]
-    if delegate is None:
+    if _is_null_qword(delegate):
         status, result = find_norm(name, "", options_map,
                                    default_name)
         out_string[0] = result
@@ -1043,9 +1098,12 @@ def find_entry(value, delegate, name, out_string, options_map,
     if delegate.slot_0x80_target != CANONICAL_DELEGATE:
         if delegate.slot_0x80_predicate is not None:
             matched = bool(delegate.slot_0x80_predicate(result))
-    else:
-        if result == delegate.slot_0x70_name or \
-                result == delegate.slot_0x90_name:
+    elif result:
+        # 0x609e658: an empty out-string returns before slot 0x70.
+        # Both slots return a char* measured by strlen (0x609e675,
+        # 0x609e6a8); the out-string keeps its full length.
+        if result == _c_str(delegate.slot_0x70_name) or \
+                result == _c_str(delegate.slot_0x90_name):
             matched = True
     if not matched:
         return Status.ok(), out_string[0]
@@ -1054,7 +1112,8 @@ def find_entry(value, delegate, name, out_string, options_map,
     copy = value.copy()
     copy.name = ";"
     status, accumulated = thunk(delegate, copy,
-                                serializer=serializer)
+                                serializer=serializer,
+                                default_name=default_name)
     copy.destroy()
     if not status.is_ok():
         # The worker failure is swallowed: its message is
@@ -1078,11 +1137,11 @@ def fallback(a, b, c_has_0x18):
     """0x609e2d0: the fallback Find variant. ``b`` is the
     delegate object (or None); ``c_has_0x18`` is whether
     c+0x18 is non-zero. Returns the out Status."""
-    if b is not None:
+    if not _is_null_qword(b):
         return delegate_impl(b)
     if not c_has_0x18:
         return Status.ok()
-    return Status.build(INVALID_ARGUMENT, 0, "",
+    return Status.build(INVALID_ARGUMENT, 0,
                         MSG_CANNOT_CONFIGURE_NULL)
 
 
@@ -1095,7 +1154,7 @@ def delegate_impl(obj):
     """0x6097110: call the object's vtable slot 0x48, which
     fills the out Status. ``obj`` is a Delegate carrying a
     ``slot_0x48`` callable, or None."""
-    slot = _exact_attr(obj, "slot_0x48") if obj is not None else None
-    if slot is None:
+    slot = _exact_attr(obj, "slot_0x48") if not _is_null_qword(obj) else None
+    if _is_null_qword(slot):
         return Status.ok()
     return slot()

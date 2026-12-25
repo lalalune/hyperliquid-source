@@ -1,0 +1,186 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 join replay afc588c73f0e31a9ccde5ccd3369363873e66410c6192ba9ad027a3bcf0e354f
+0039a374 000000000000003c 00003c4c FDE cie=0039672c pc=000000000146dd90..000000000146de44
+node115-i3929-hse3-146dd90 8c84d4da5604d827102f60aefb6203db6a9dec043d8dd07f554846ca5d2f010e tokio relocation-qualified match: _ZN4core3ptr202drop_in_place$LT$tokio..runtime..task..core..Stage$LT$core..pin..Pin$LT$alloc..bo
+146dd90 4157 push r15
+146dd92 4156 push r14
+146dd94 53 push rbx
+146dd95 8b07 mov eax, dword ptr [rdi]
+146dd97 85c0 test eax, eax
+146dd99 7428 je 0x146ddc3
+146dd9b 83f801 cmp eax, 1
+146dd9e 7567 jne 0x146de07
+146dda0 48837f0800 cmp qword ptr [rdi + 8], 0
+146dda5 7460 je 0x146de07
+146dda7 4c8b7710 mov r14, qword ptr [rdi + 0x10]
+146ddab 4d85f6 test r14, r14
+146ddae 7457 je 0x146de07
+146ddb0 4c8b7f18 mov r15, qword ptr [rdi + 0x18]
+146ddb4 498b07 mov rax, qword ptr [r15]
+146ddb7 4885c0 test rax, rax
+146ddba 741c je 0x146ddd8
+146ddbc 4c89f7 mov rdi, r14
+146ddbf ffd0 call rax
+146ddc1 eb15 jmp 0x146ddd8
+146ddc3 4c8b7708 mov r14, qword ptr [rdi + 8]
+146ddc7 4c8b7f10 mov r15, qword ptr [rdi + 0x10]
+146ddcb 498b07 mov rax, qword ptr [r15]
+146ddce 4885c0 test rax, rax
+146ddd1 7405 je 0x146ddd8
+146ddd3 4c89f7 mov rdi, r14
+146ddd6 ffd0 call rax
+146ddd8 498b7708 mov rsi, qword ptr [r15 + 8]
+146dddc 4885f6 test rsi, rsi
+146dddf 7426 je 0x146de07
+146dde1 498b4710 mov rax, qword ptr [r15 + 0x10]
+146dde5 f3480fbcc8 tzcnt rcx, rax
+146ddea 31d2 xor edx, edx
+146ddec 4839f0 cmp rax, rsi
+146ddef 0f47d1 cmova edx, ecx
+146ddf2 4883f811 cmp rax, 0x11
+146ddf6 0f43d1 cmovae edx, ecx
+146ddf9 4c89f7 mov rdi, r14
+146ddfc 5b pop rbx
+146ddfd 415e pop r14
+146ddff 415f pop r15
+146de01 ff2599160705 jmp qword ptr [rip + 0x5071699]
+146de07 5b pop rbx
+146de08 415e pop r14
+146de0a 415f pop r15
+146de0c c3 ret
+146de0d eb00 jmp 0x146de0f
+146de0f 4889c3 mov rbx, rax
+146de12 498b7708 mov rsi, qword ptr [r15 + 8]
+146de16 4885f6 test rsi, rsi
+146de19 7421 je 0x146de3c
+146de1b 498b4710 mov rax, qword ptr [r15 + 0x10]
+146de1f f3480fbcc8 tzcnt rcx, rax
+146de24 31d2 xor edx, edx
+146de26 4839f0 cmp rax, rsi
+146de29 0f47d1 cmova edx, ecx
+146de2c 4883f811 cmp rax, 0x11
+146de30 0f43d1 cmovae edx, ecx
+146de33 4c89f7 mov rdi, r14
+146de36 ff1564160705 call qword ptr [rip + 0x5071664]
+146de3c 4889df mov rdi, rbx
+146de3f e80c2cf804 call 0x63f0a50
+003b5430 000000000000003c 0001ed08 FDE cie=0039672c pc=00000000015dc090..00000000015dc139
+15dc090 4157 push r15
+15dc092 4156 push r14
+15dc094 53 push rbx
+15dc095 8b07 mov eax, dword ptr [rdi]
+15dc097 83f801 cmp eax, 1
+15dc09a 741b je 0x15dc0b7
+15dc09c 85c0 test eax, eax
+15dc09e 7567 jne 0x15dc107
+15dc0a0 488b5f08 mov rbx, qword ptr [rdi + 8]
+15dc0a4 4c8b7710 mov r14, qword ptr [rdi + 0x10]
+15dc0a8 498b06 mov rax, qword ptr [r14]
+15dc0ab 4885c0 test rax, rax
+15dc0ae 7428 je 0x15dc0d8
+15dc0b0 4889df mov rdi, rbx
+15dc0b3 ffd0 call rax
+15dc0b5 eb21 jmp 0x15dc0d8
+15dc0b7 48837f0800 cmp qword ptr [rdi + 8], 0
+15dc0bc 7449 je 0x15dc107
+15dc0be 488b5f10 mov rbx, qword ptr [rdi + 0x10]
+15dc0c2 4885db test rbx, rbx
+15dc0c5 7440 je 0x15dc107
+15dc0c7 4c8b7718 mov r14, qword ptr [rdi + 0x18]
+15dc0cb 498b06 mov rax, qword ptr [r14]
+15dc0ce 4885c0 test rax, rax
+15dc0d1 7405 je 0x15dc0d8
+15dc0d3 4889df mov rdi, rbx
+15dc0d6 ffd0 call rax
+15dc0d8 498b7608 mov rsi, qword ptr [r14 + 8]
+15dc0dc 4885f6 test rsi, rsi
+15dc0df 7426 je 0x15dc107
+15dc0e1 498b4610 mov rax, qword ptr [r14 + 0x10]
+15dc0e5 f3480fbcc8 tzcnt rcx, rax
+15dc0ea 31d2 xor edx, edx
+15dc0ec 4839f0 cmp rax, rsi
+15dc0ef 0f47d1 cmova edx, ecx
+15dc0f2 4883f811 cmp rax, 0x11
+15dc0f6 0f43d1 cmovae edx, ecx
+15dc0f9 4889df mov rdi, rbx
+15dc0fc 5b pop rbx
+15dc0fd 415e pop r14
+15dc0ff 415f pop r15
+15dc101 ff259933f004 jmp qword ptr [rip + 0x4f03399]
+15dc107 5b pop rbx
+15dc108 415e pop r14
+15dc10a 415f pop r15
+15dc10c c3 ret
+15dc10d 4989c7 mov r15, rax
+15dc110 4889df mov rdi, rbx
+15dc113 4c89f6 mov rsi, r14
+15dc116 e835b50000 call 0x15e7650
+15dc11b 4c89ff mov rdi, r15
+15dc11e e82d49e104 call 0x63f0a50
+15dc123 4989c7 mov r15, rax
+15dc126 4889df mov rdi, rbx
+15dc129 4c89f6 mov rsi, r14
+15dc12c e84fb50000 call 0x15e7680
+15dc131 4c89ff mov rdi, r15
+15dc134 e81749e104 call 0x63f0a50
+stage sha256 d1f4b1a26078446c3ed976a445063a299cbe89ad27614ce7f13d3ca7cb68ac29
+LSDA 0x16e7b8 ffff010c2c057d0043057f00486c0000
+edge 0x146de01 0x64df4a0 ff2599160705
+edge 0x146de36 0x64df4a0 ff1564160705
+edge 0x15dc101 0x64df4a0 ff259933f004
+edge 0x15e7674 0x64df4a0 ff25267eef04
+edge 0x15e76a4 0x64df4a0 ff25f67def04
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+edge 0x146de3f 0x63f0a50 e80c2cf804
+edge 0x15dc11e 0x63f0a50 e82d49e104
+edge 0x15dc134 0x63f0a50 e81749e104
+edge 0x63f0a50 0x64ee178 ff2522d70f00
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+['rustc', '--edition=2021', '--crate-type=cdylib', '-O', '--emit=obj', 'stage.rs'] two builds caa4e79b54267a7633a24fbb9c4aaaa75a9e3fae7a2ed7e05364f18648be7983
+LSDA 0x183144 ffff010d200593010043057d0048610000
+compiler LSDA with padding ffff010d200593010043057d0048610000000000
+edge 0x15dc116 0x15e7650 e835b50000
+000153b8 0000000000000010 000153bc FDE cie=00000000 pc=00000000015e7650..00000000015e767b
+node115-fde-twin-15e7650 8502a1f987339c22ece5a69457a9d1e35421ac29d48b62cd4819fbf5c8f2472a foundation Box release (0x15e7680) [FDE twin of 0x15e7680; relocation destinations unverified]
+15e7650 4889f0 mov rax, rsi
+15e7653 488b7608 mov rsi, qword ptr [rsi + 8]
+15e7657 4885f6 test rsi, rsi
+15e765a 741e je 0x15e767a
+15e765c 488b4010 mov rax, qword ptr [rax + 0x10]
+15e7660 f3480fbcc8 tzcnt rcx, rax
+15e7665 31d2 xor edx, edx
+15e7667 4839f0 cmp rax, rsi
+15e766a 0f47d1 cmova edx, ecx
+15e766d 4883f811 cmp rax, 0x11
+15e7671 0f43d1 cmovae edx, ecx
+15e7674 ff25267eef04 jmp qword ptr [rip + 0x4ef7e26]
+15e767a c3 ret
+.text._ZN5stage3one17h73cce5bc6e3a62beE 0x15e7650 raw 4889f0488b76084885f6741e488b4010f3480fbcc831d24839f00f47d14883f8110f43d1ff2500000000c3 target 4889f0488b76084885f6741e488b4010f3480fbcc831d24839f00f47d14883f8110f43d1ff25267eef04c3
+38 9 release_one -4 0x64df4a0
+raw matches 39 placed 43 masks 0, single-bit controls 43
+edge 0x15dc12c 0x15e7680 e84fb50000
+000153cc 0000000000000010 000153d0 FDE cie=00000000 pc=00000000015e7680..00000000015e76ab
+node115-foundation-scheduled-15e7680 d66baeb1aebdffe7c04750031d786038689e2d75118b8f54184d0c449d4184eb foundation Box release (0x15e7680)
+15e7680 4889f0 mov rax, rsi
+15e7683 488b7608 mov rsi, qword ptr [rsi + 8]
+15e7687 4885f6 test rsi, rsi
+15e768a 741e je 0x15e76aa
+15e768c 488b4010 mov rax, qword ptr [rax + 0x10]
+15e7690 f3480fbcc8 tzcnt rcx, rax
+15e7695 31d2 xor edx, edx
+15e7697 4839f0 cmp rax, rsi
+15e769a 0f47d1 cmova edx, ecx
+15e769d 4883f811 cmp rax, 0x11
+15e76a1 0f43d1 cmovae edx, ecx
+15e76a4 ff25f67def04 jmp qword ptr [rip + 0x4ef7df6]
+15e76aa c3 ret
+.text._ZN5stage4zero17hd32d636d9d0eb7bbE 0x15e7680 raw 4889f0488b76084885f6741e488b4010f3480fbcc831d24839f00f47d14883f8110f43d1ff2500000000c3 target 4889f0488b76084885f6741e488b4010f3480fbcc831d24839f00f47d14883f8110f43d1ff25f67def04c3
+38 9 release_zero -4 0x64df4a0
+raw matches 39 placed 43 masks 0, single-bit controls 43
+.text.dispose_stage 0x15dc090 raw 41574156538b0783f801741b85c07567488b5f084c8b7710498b064885c074284889dfffd0eb2148837f08007449488b5f104885db74404c8b7718498b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c74889df4c89f6e8000000004c89ffe8000000004989c74889df4c89f6e8000000004c89ffe800000000 target 41574156538b0783f801741b85c07567488b5f084c8b7710498b064885c074284889dfffd0eb2148837f08007449488b5f104885db74404c8b7718498b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff259933f0045b415e415fc34989c74889df4c89f6e835b500004c89ffe82d49e1044989c74889df4c89f6e84fb500004c89ffe81749e104
+115 9 release -4 0x64df4a0
+135 4 .text._ZN5stage3one17h73cce5bc6e3a62beE -4 0x15e7650
+143 4 _Unwind_Resume -4 0x63f0a50
+157 4 .text._ZN5stage4zero17hd32d636d9d0eb7bbE -4 0x15e7680
+165 4 _Unwind_Resume -4 0x63f0a50
+raw matches 153 placed 169 masks 0, single-bit controls 169
+both swapped cleanup destinations rejected

@@ -1,0 +1,315 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 93150528,
+      "end": 93151215,
+      "symbol": "_ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hce43a40f87c48ed5E",
+      "target_body_sha256": "d40715d517f80a9582fd508461f0deadd044c52727059e1d4d5c14e4e7c334b4",
+      "source_offset": 0,
+      "source_length": 687,
+      "source_body_sha256": "015abf5248e98f1a377f17c09afee86f88acc0b1339e237813c196615387dfe3",
+      "relocations": [
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 310,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 619,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 631,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 675,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 683,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 81,
+          "kind": 9,
+          "instruction": "0x58d5d8f",
+          "source_symbol": "malloc",
+          "effective_va": "0x64df480",
+          "got_destination": "0x6355830"
+        },
+        {
+          "offset": 100,
+          "kind": 9,
+          "instruction": "0x58d5da2",
+          "source_symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "effective_va": "0x64df498",
+          "got_destination": "0x141e264"
+        },
+        {
+          "offset": 282,
+          "kind": 2,
+          "instruction": "0x58d5e57",
+          "source_symbol": "anon.21102f5d892a770aa9604c2f430dad56.6.llvm.11953279262368238610",
+          "effective_va": "0x649ad98",
+          "data": "dyn Expected vtable of the MarginTierSerde visitor; expecting() at 0x4d9c6d0 writes \"struct MarginTierSerde\""
+        },
+        {
+          "offset": 310,
+          "kind": 9,
+          "instruction": "0x58d5e73",
+          "source_symbol": "_ZN65_$LT$serde_core..de..Unexpected$u20$as$u20$core..fmt..Display$GT$3fmt17h2d5c5ff0f8f4c6edE",
+          "effective_va": "0x64dfed0",
+          "got_destination": "0x5c4f380"
+        },
+        {
+          "offset": 338,
+          "kind": 2,
+          "instruction": "0x58d5e8f",
+          "source_symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17ha95e216c232ba2bbE",
+          "effective_va": "0x57a6f70"
+        },
+        {
+          "offset": 358,
+          "kind": 2,
+          "instruction": "0x58d5ea3",
+          "source_symbol": "anon.4d3aa69275adb0d1b056bbdb9b14f52b.8.llvm.17095506330414406011",
+          "effective_va": "0x44f07a",
+          "data": "fmt template \"invalid type: {}, expected {}\""
+        },
+        {
+          "offset": 371,
+          "kind": 4,
+          "instruction": "0x58d5eb2",
+          "source_symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17hc79490781a4666a7E.llvm.17095506330414406011",
+          "effective_va": "0x4892290"
+        },
+        {
+          "offset": 444,
+          "kind": 9,
+          "instruction": "0x58d5efa",
+          "source_symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h9198cfdbd7d421caE",
+          "effective_va": "0x64e6078",
+          "got_destination": "0x43bbf00"
+        },
+        {
+          "offset": 619,
+          "kind": 9,
+          "instruction": "0x58d5fa9",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 631,
+          "kind": 2,
+          "instruction": "0x58d5fb4",
+          "source_symbol": "anon.21102f5d892a770aa9604c2f430dad56.33.llvm.11953279262368238610",
+          "effective_va": "0x649cef8",
+          "data": "Location serde_core/src/de/value.rs:1096:17"
+        },
+        {
+          "offset": 637,
+          "kind": 9,
+          "instruction": "0x58d5fbb",
+          "source_symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "effective_va": "0x64df520",
+          "got_destination": "0x1681da0"
+        },
+        {
+          "offset": 675,
+          "kind": 9,
+          "instruction": "0x58d5fe1",
+          "source_symbol": "sdallocx",
+          "effective_va": "0x64df4a0",
+          "got_destination": "0x635de30"
+        },
+        {
+          "offset": 683,
+          "kind": 4,
+          "instruction": "0x58d5fea",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50"
+        }
+      ],
+      "comparison": {
+        "bytes": 687,
+        "raw_equal_bytes": 645,
+        "relocation_bytes": 52,
+        "non_relocation_bytes": 635,
+        "equal_non_relocation_bytes": 635,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          81,
+          82,
+          83,
+          100,
+          101,
+          102,
+          282,
+          283,
+          284,
+          310,
+          311,
+          312,
+          338,
+          339,
+          340,
+          341,
+          358,
+          359,
+          360,
+          361,
+          371,
+          372,
+          373,
+          374,
+          444,
+          445,
+          446,
+          619,
+          620,
+          621,
+          631,
+          632,
+          633,
+          637,
+          638,
+          639,
+          675,
+          676,
+          677,
+          683,
+          684,
+          685
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "controls": [
+    {
+      "control": "4 codegen units in crate l",
+      "body_bytes": [
+        299,
+        299,
+        469,
+        510,
+        549,
+        596,
+        655,
+        669
+      ],
+      "relocation_qualified": {
+        "0x58d5d40": false
+      }
+    },
+    {
+      "control": "6 codegen units in crate l",
+      "body_bytes": [
+        299,
+        310,
+        469,
+        510,
+        549,
+        596,
+        655,
+        669
+      ],
+      "relocation_qualified": {
+        "0x58d5d40": false
+      }
+    },
+    {
+      "control": "reader rmp_da (Vec<DelayedAction>) removed: other partition",
+      "body_bytes": [
+        299,
+        310,
+        469,
+        510,
+        586,
+        596
+      ],
+      "relocation_qualified": {
+        "0x58d5d40": false
+      }
+    },
+    {
+      "control": "max_leverage as plain u8 (no NonZeroU8 niche, Option<T> gets its own tag)",
+      "body_bytes": [
+        299,
+        299,
+        416,
+        458,
+        469,
+        510,
+        606,
+        669
+      ],
+      "relocation_qualified": {
+        "0x58d5d40": false
+      }
+    }
+  ]
+}

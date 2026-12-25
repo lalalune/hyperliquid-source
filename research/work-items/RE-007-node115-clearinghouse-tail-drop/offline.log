@@ -1,0 +1,10 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-007-node115-clearinghouse-tail-drop/tools/packet.py research/work-items/RE-007-node115-clearinghouse-tail-drop --rebuild --objects OUT/objects
+rebuild: all 2 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-007-node115-clearinghouse-tail-drop/tools/packet.py research/work-items/RE-007-node115-clearinghouse-tail-drop --check
+    1 functions   1208 bytes  core (rustc 1.95.0) drop_in_place of the 0x190-byte value at +0x148 of the 0x510-byte clearinghouse element: a vector and ten ring-or-B-tree maps (layout stand-ins)
+    1 functions   1230 bytes  core (rustc 1.95.0) drop_in_place of the same 0x190-byte clearinghouse value in another inlining context, 16 codegen units (layout stand-ins)
+    1 functions   1208 bytes  core (rustc 1.95.0) drop_in_place, placement copy, of the 0x190-byte value at +0x148 of the 0x510-byte clearinghouse element: a vector and ten ring-or-B-tree maps (layout stand-ins)
+check: 3 functions, 3646 bytes, 3276 raw-equal, 0 differences outside 105 relocation fields
+operands: {'equal': 72, 'stand-in': 18, 'registered': 15} ; controls: 192 one-bit changes and 3 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

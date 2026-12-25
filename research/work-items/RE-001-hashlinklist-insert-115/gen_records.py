@@ -436,7 +436,7 @@ def main():
                 "0": "constant 0x5342c3010fe1dd04",
                 "1..3": "v = data[0] | (len << 24) | (data[len/2] << 8) | (data[len-1] << 16); v ^= 0x396cfeb8; return fin(v * 0x9e3779b185ebca87)",
                 "4..8": "pre = ((u32(p+len-4) << 32) | u32(p)) ^ 0xbe4ba423396cfeb8; t = pre ^ (pre >> 51); t *= 0x9e3779b1; t += len; u = t ^ (t >> 47); return fin(u * 0xc2b2ae3d27d4eb4f)",
-                "9..16": "a = u64(p) ^ 0xbe4ba423396cfeb8; b = u64(p+len-8) ^ 0x1cad21f72c81017c; (lo, hi) = mum(a + len, b); return fin(a + len + b + (lo ^ hi))",
+                "9..16": "a = u64(p) ^ 0xbe4ba423396cfeb8; b = u64(p+len-8) ^ 0x1cad21f72c81017c; (lo, hi) = mum(a, b); return fin(a + len + b + (lo ^ hi))",
                 "17..32": "(lo1, hi1) = mum(u64(p+8) ^ 0x1cad21f72c81017c, u64(p) ^ 0xbe4ba423396cfeb8); (lo2, hi2) = mum(u64(p+len-8) ^ 0x1f67b3b7a4a44072, u64(p+len-16) ^ 0xdb979083e96dd4de); return fin((hi1 ^ lo1) + (hi2 ^ lo2) + seed)",
                 "33..64": "one 32-byte lane-pair contribution, then the 17..32 tail",
                 "65..96": "two lane-pair contributions, then the 17..32 tail",

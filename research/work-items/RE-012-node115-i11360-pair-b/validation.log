@@ -1,0 +1,25 @@
+RE-012-node115-i11360-pair-b | #11360 | static offline | Linux node #115
+$ git rev-parse HEAD
+c4db87ea0eec8e557ab3191dcd55b63777366089
+$ git diff --exit-code 898dd468d26a28d03d3d8bd0a01dc2da3c948a75 HEAD -- src/bincode-fork src/node115-{attachment-reader,bulk-record-decoder,field1-5-varint-reader,gossip-address-vector,signed-scalar,tcp-bincode-error,u32-varint,u64-reader-state,varint-buffer-writer} tools/{x86_115,elf_index,fde_extents}.py research/byte-windows/{fp-serialization,fp-transport,transport-p01}.json
+exit 0
+$ uname -sm && python3 --version && rustc +1.95.0 -V && cargo +1.95.0 -V
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node tools/{x86_115,elf_index,fde_extents}.py src/bincode-fork/{Cargo.lock,src/abci.rs,src/de.rs}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+5c085c46e92ff96db810063cd6a5c3fc1430ef02d8ebf8bf2e6528c8245256bc  src/bincode-fork/Cargo.lock
+55a2c78765d6dd3a1b11bb27969e87690f68d267c21e3395659be5d9d4e9d9cc  src/bincode-fork/src/abci.rs
+d5badb665b84282508bec0a5aec71c07967e58e723b574c07d80395012499348  src/bincode-fork/src/de.rs
+$ bash research/work-items/RE-012-node115-i11360-pair-b/check.sh
+RE-012-node115-i11360-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+119/119 Rust matches, 7 controls detected, 1198 distinct PCs, 16 FDEs, 11 checked E8 sites
+{'triple': 2, 'short': 58, 'integer': 19, 'variant': 2, 'limit': 29, 'length': 4, 'fixed': 5} records identical
+exit 0
+$ rustfmt +1.95.0 --edition 2024 --check research/work-items/RE-012-node115-i11360-pair-b/probe.rs
+exit 0

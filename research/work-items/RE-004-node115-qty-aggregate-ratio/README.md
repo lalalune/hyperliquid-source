@@ -65,3 +65,9 @@ tikv-jemallocator =0.6.0 (global allocator, kept from the RE-004 harness templat
 
 The landing commit fb1df22493 says "byte-for-byte". The evidence (table above, offline.log) is a
 relocation-qualified match: 462/490 (0x22f0280) and 469/490 (0x5afb3b0) bytes raw-equal, every differing byte inside a relocation field.
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (qa.rs). It now reports the locations node 115 has: l1/src/qtys/mod.rs:831:1 (overflowing addition of the first quantity; the audit does not reach the second quantity, whose line 832 is a placeholder; a single macro invocation for both types lets LLVM merge the two alert paths and the census rebuild then fails, so #115 has two distinct location constants). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 2 historical assets FDE comparisons (980 B, raw_equal=931 B / 95.00%)). offline.log holds the build, the audit and the census rebuild.
+
+Follow-up (2026-12-22): tools/panic_locations_115.py reads every Location that #115 loads in the window. The second quantity is at l1/src/qtys/mod.rs:833:1 (0x22f0280 and its copy 0x5afb3b0 load the same two locations, 831:1 and 833:1, and no bridge2.rs path), so the harness invocation moved from the placeholder line 832 to 833. Census rebuild unchanged (offline.log).

@@ -20,7 +20,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -72,16 +72,21 @@ def _read_string(name, string):
     read by the routine, so they stay unread here too.
     """
     if type(string) is not String:
-        raise ValueError("%s is not a String: %r" % (name, string))
+        raise ValueError("%s is not a String" % name)
     is_heap = _field(string, "is_heap")
     if type(is_heap) is not bool:
-        raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
+        raise ValueError("%s.is_heap is not a bool" % name)
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
     size = (_qword(name + ".capacity",
                    _field(string, "capacity")) + 1) & MASK64
     return ("delete", pointer, size)
+
+
+def _is_null_qword(value):
+    # 0x5d50182 / 0x5d501d5 / 0x5d501e7 / 0x5d5023a: test %rbp,%rbp and test %r12,%r12 treat 64-bit zero pointers as null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def _read_chain(name, node, seen, ops):
@@ -92,11 +97,11 @@ def _read_chain(name, node, seen, ops):
     visited exactly once across both chains (no sharing, no cycles);
     field_18 is passed to the callee as-is, pinned by call shape only.
     """
-    while node is not None:
+    while not _is_null_qword(node):
         if type(node) is not Node:
-            raise ValueError("%s node is not a Node: %r" % (name, node))
+            raise ValueError("%s node is not a Node" % name)
         if id(node) in seen:
-            raise ValueError("%s chain revisits a node: %r" % (name, node))
+            raise ValueError("%s chain revisits a node" % name)
         seen.add(id(node))
         pointer = _qword(name + " node pointer",
                          _field(node, "pointer"))
@@ -131,11 +136,11 @@ def object_teardown(obj):
     op list escapes.
     """
     if type(obj) is not dict:
-        raise ValueError("obj is not a plain dict: %r" % (obj,))
+        raise ValueError("obj is not a plain dict")
     required = _CHAIN_KEYS + _STRING_KEYS
     for key in obj:
         if key in required and type(key) is not str:
-            raise ValueError("obj key is not a plain str: %r" % (key,))
+            raise ValueError("obj key is not a plain str")
     members = {}
     for key in required:
         if key not in obj:

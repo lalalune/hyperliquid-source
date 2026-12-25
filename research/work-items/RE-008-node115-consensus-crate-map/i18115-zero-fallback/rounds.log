@@ -1,0 +1,55 @@
+artifacts/node/115/hl-node: OK
+ 595cb41:	49 89 cf             	mov    r15,rcx
+ 595cb44:	49 89 d5             	mov    r13,rdx
+ 595cd20:	4c 89 ac 24 d0 01 00 00 	mov    QWORD PTR [rsp+0x1d0],r13
+ 595dc1c:	48 85 ed             	test   rbp,rbp
+ 595dc1f:	0f 84 64 03 00 00    	je     595df89 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ea4a7>
+ 595dc25:	48 8b bc 24 a0 00 00 00 	mov    rdi,QWORD PTR [rsp+0xa0]
+ 595dc2d:	48 8b 8c 24 a8 00 00 00 	mov    rcx,QWORD PTR [rsp+0xa8]
+ 595dc35:	48 8b 84 24 d0 01 00 00 	mov    rax,QWORD PTR [rsp+0x1d0]
+ 595dc3d:	48 89 c2             	mov    rdx,rax
+ 595dc40:	48 09 ea             	or     rdx,rbp
+ 595dc43:	48 c1 ea 20          	shr    rdx,0x20
+ 595dc47:	0f 84 dd 03 00 00    	je     595e02a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ea406>
+ 595dc4d:	31 d2                	xor    edx,edx
+ 595dc4f:	48 f7 f5             	div    rbp
+ 595dc52:	e9 d7 03 00 00       	jmp    595e02e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ea402>
+ 595e02a:	31 d2                	xor    edx,edx
+ 595e02c:	f7 f5                	div    ebp
+ 595e02e:	b0 0f                	mov    al,0xf
+ 595e030:	48 39 ca             	cmp    rdx,rcx
+ 595e033:	4c 8b a4 24 68 01 00 00 	mov    r12,QWORD PTR [rsp+0x168]
+ 595e03b:	48 8b 9c 24 08 01 00 00 	mov    rbx,QWORD PTR [rsp+0x108]
+ 595e043:	73 1b                	jae    595e060 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ea3d0>
+ 595e045:	48 8d 04 92          	lea    rax,[rdx+rdx*4]
+ 595e049:	8b 4c 87 10          	mov    ecx,DWORD PTR [rdi+rax*4+0x10]
+ 595e04d:	41 89 4c 24 11       	mov    DWORD PTR [r12+0x11],ecx
+ 595e052:	66 0f 10 04 87       	movupd xmm0,XMMWORD PTR [rdi+rax*4]
+ 595e057:	66 41 0f 11 44 24 01 	movupd XMMWORD PTR [r12+0x1],xmm0
+ 595e05e:	b0 2e                	mov    al,0x2e
+ 595e060:	41 88 04 24          	mov    BYTE PTR [r12],al
+rustc 1.95.0 (59807616e 2026-04-14)
+cd47df028bfde1384bb5d9e650a329f593817d3a4c8628232800110fab508e6a  src/node115-consensus/Cargo.lock
+2ace608b42658071383a8517ca53c34cba2db8bb934c7a40251a03781986c4bb  src/node115-consensus/src/proposer.rs
+[1, 2000, 1021] round=400 residue=400 key=3 both providers agree
+[1, 2000, 1021] round=401 residue=401 key=1 both providers agree
+[1, 2000, 1021] round=402 residue=402 key=3 both providers agree
+[1, 2000, 1021] round=6431 residue=401 key=1 both providers agree
+[1, 2000, 1021] round=18446744073709548851 residue=401 key=1 both providers agree
+[1, 2000, 1021] round=18446744073709551615 residue=3165 key=2 both providers agree
+matched 6030/6030 slots, early filter differs at [401]
+[1021, 2000, 1] round=0 residue=0 key=1 both providers agree
+[1021, 2000, 1] round=1 residue=1 key=3 both providers agree
+[1021, 2000, 1] round=2 residue=2 key=1 both providers agree
+[1021, 2000, 1] round=6031 residue=1 key=3 both providers agree
+[1021, 2000, 1] round=18446744073709548451 residue=1 key=3 both providers agree
+[1021, 2000, 1] round=18446744073709551615 residue=3165 key=2 both providers agree
+matched 6030/6030 slots, early filter differs at [1]
+[1011, 990, 1021] round=198 residue=198 key=3 both providers agree
+[1011, 990, 1021] round=199 residue=199 key=1 both providers agree
+[1011, 990, 1021] round=200 residue=200 key=3 both providers agree
+[1011, 990, 1021] round=3199 residue=199 key=1 both providers agree
+[1011, 990, 1021] round=18446744073709551199 residue=199 key=1 both providers agree
+[1011, 990, 1021] round=18446744073709551615 residue=615 key=2 both providers agree
+matched 3000/3000 slots, early filter differs at [199]
+both members at threshold: no replacement event, 3000/3000 direct keys

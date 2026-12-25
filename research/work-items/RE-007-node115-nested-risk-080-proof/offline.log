@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 elftools 0.32
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+eh_frame PC32 addend=0 0xcf DW.ref.rust_eh_personality 0xe4 .text._RINvYINtNtNtCsb9KtOC2PbBA_5rayon4iter10filter_map15FilterMapFolderINtNtB8_6extend13ListVecFolderTdAhj14_EENCNvNtCsakDmVxRXEqn_5recon4scan6ranked0EINtNtB8_8plumbing6FolderRB1y_E12consume_iterINtNtBa_3vec10SliceDrainB2I_EEB1M_ 0xed .gcc_except_table._RINvYINtNtNtCsb9KtOC2PbBA_5rayon4iter10filter_map15FilterMapFolderINtNtB8_6extend13ListVecFolderTdAhj14_EENCNvNtCsakDmVxRXEqn_5recon4scan6ranked0EINtNtB8_8plumbing6FolderRB1y_E12consume_iterINtNtBa_3vec10SliceDrainB2I_EEB1M_
+CIE FDE LSDA 0x103d604 0x1225444 0x2d373c
+CIE raw_equal 28 / 32 diff_offsets 0x13,0x14,0x15,0x16
+object 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000
+field 0x13 00000000 vs 11244b05
+FDE raw_equal 73 / 84 diff_offsets 0x4,0x5,0x6,0x8,0x9,0xa,0xb,0x11,0x12,0x13,0x14
+object 5000000024000000000000007f0100000400000000410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f038602032d010e38410e30420e28420e20420e18420e10410e08410ec0010000
+field 0x4 24000000 vs 447e1e00
+field 0x8 00000000 vs 74ea6e02
+field 0x11 00000000 vs e7e20aff
+LSDA with alignment raw_equal 24 / 24 diff_offsets -
+object ffff0112830136dd0200dd010bc90200e801970100000000
+fold raw_equal 365 / 383 diff_offsets 0x89,0x8a,0x8b,0xb5,0xb6,0xb7,0xe4,0xe5,0xe6,0xe7,0x173,0x174,0x175,0x176,0x17b,0x17c,0x17d,0x17e
+object 554157415641554154534881ec880000004989f648897c245048894c24584839ca0f84f40000004989d44d8b7e18eb33498b46104889442440410f10060f294424304983c408488b442440498946100f28442430410f11064c3b6424580f84b80000004d8b2c24498b1e498b6e08418b451089442420410f1045000f29442410498b3f488d742410e8000000004885c0749e498b4f08498b5710488b310fb612498b4f184d8b472048890424488d7c24604d89e9e800000000837c2460010f856cffffff410f10060f29442410498b5e1048895c2420483b5c2410750b488d7c2410ff1500000000488b4424184889d948c1e105488d5424680f10020f104a100f114c08100f11040848ffc348895c24400f28442410e922ffffff410f1006498b4e10488b44245048894810498b4e18488948180f11004881c4880000005b415c415d415e415f5dc34989c6488b5c24104885db7421488b6c2418eb084989c64885db741248c1e3054889ef4889de31d2ff15000000004c89f7e800000000
+field 0x89 00000000 vs 932ce000
+field 0xb5 00000000 vs c778b500
+field 0xe4 00000000 vs f84cbd02
+field 0x173 00000000 vs 69b4bc02
+field 0x17b 00000000 vs 11caad02
+capacity zero path 0x149 0x14c 0x151 0x154 0x177 0x17a
+capacity nonzero path 0x149 0x14c 0x151 0x154 0x156 0x15b 0x165 0x169 0x16c 0x16f 0x171 0x177 0x17a
+capacity zero path 0x15d 0x160 0x163 0x177 0x17a
+capacity nonzero path 0x15d 0x160 0x163 0x165 0x169 0x16c 0x16f 0x171 0x177 0x17a
+0x3913f27 mov rbx, qword ptr [r14]
+0x3913f2a mov rbp, qword ptr [r14 + 8]
+0x3913f3b movaps xmmword ptr [rsp + 0x10], xmm0
+0x3913f43 lea rsi, [rsp + 0x10]
+0x3913f84 movups xmm0, xmmword ptr [r14]
+0x3913f88 movaps xmmword ptr [rsp + 0x10], xmm0
+0x3913f8d mov rbx, qword ptr [r14 + 0x10]
+0x3913f91 mov qword ptr [rsp + 0x20], rbx
+0x3913f96 cmp rbx, qword ptr [rsp + 0x10]
+0x3913f9b jne 0x3913fa8
+0x3913f9d lea rdi, [rsp + 0x10]
+0x3913fa2 call qword ptr [rip + 0x2bd4cf8]
+0x3913fa8 mov rax, qword ptr [rsp + 0x18]
+0x3913fad mov rcx, rbx
+0x3913fb0 shl rcx, 5
+0x3914009 mov r14, rax
+0x391400c mov rbx, qword ptr [rsp + 0x10]
+0x3914011 test rbx, rbx
+0x3914014 je 0x3914037
+0x3914016 mov rbp, qword ptr [rsp + 0x18]
+0x391401b jmp 0x3914025
+0x391401d mov r14, rax
+0x3914020 test rbx, rbx
+0x3914023 je 0x3914037
+0x3914025 shl rbx, 5
+0x3914029 mov rdi, rbp
+0x391402c mov rsi, rbx
+0x391402f xor edx, edx
+0x3914031 call qword ptr [rip + 0x2bcb469]
+0x3914037 mov rdi, r14
+0x391403a call 0x63f0a50
+LSDA ranges [start,end), pad [(131, 185, 349), (221, 232, 329), (232, 383, 0)]
+rejected swapped pads ffff0112830136c90200dd010bdd0200e801970100000000 wrong cleanup route
+R_X86_64_64 +0 rust_eh_personality vs RELATIVE 0x64efa28 -> 0x5cad7b0
+0x3913f48 0x89 4 -4 _RINvMs4_NtCsXLirBrdHL2_8indexmap3mapINtB6_8IndexMapAhj14_NtNtCsakDmVxRXEqn_5recon7account7AccountE3getBN_EBX_ -> 0x4716be0
+0x3913f74 0xb5 4 -4 _RNvNtCsakDmVxRXEqn_5recon4rank4rank -> 0x446b840
+RELATIVE 0x64e8ca0 -> 0x43bbe20
+0x3913fa2 0xe4 9 -4 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVecTdAhj14_EE8grow_oneCsf4vd9Si2qh8_4rows -> 0x43bbe20
+RELATIVE 0x64df4a0 -> 0x635de30
+0x3914031 0x173 9 -4 _rjem_sdallocx -> 0x635de30
+0x391403a 0x17b 4 -4 _Unwind_Resume -> 0x63f0a50
+rows growth definition 38 50488b37e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000 [(5, 4, -4, '.text.unlikely._RNvMs4_NtCslNYArtu3iFV_5alloc7raw_vecNtB5_11RawVecInner14grow_amortizedCsf4vd9Si2qh8_4rows'), (34, 9, -4, '_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error')]
+0x43bbe46 mov r8d, 8
+0x43bbe4c mov r9d, 0x20
+0x43bbe55 call 0x43bd550
+resume import slot 0x64ee178

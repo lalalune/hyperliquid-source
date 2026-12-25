@@ -50,23 +50,96 @@ pub enum Greeting {
     Kind5,
 }
 
+// The size and write passes visit the same fields in wire order.
+trait Sink {
+    type Failure;
+    fn raw(&mut self, bytes: &[u8]) -> Result<(), Self::Failure>;
+    fn integer(&mut self, n: u64) -> Result<(), Self::Failure>;
+}
+
+impl Sink for Vec<u8> {
+    type Failure = Error;
+    fn raw(&mut self, bytes: &[u8]) -> Result<(), Error> {
+        self.extend_from_slice(bytes);
+        Ok(())
+    }
+    fn integer(&mut self, n: u64) -> Result<(), Error> {
+        write_u64(self, n)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SizeError {
+    CounterOverflow,
+    CapacityOverflow,
+}
+
+struct Counter(u64);
+
+impl Sink for Counter {
+    type Failure = SizeError;
+    fn raw(&mut self, bytes: &[u8]) -> Result<(), SizeError> {
+        self.0 = self
+            .0
+            .checked_add(bytes.len() as u64)
+            .ok_or(SizeError::CounterOverflow)?;
+        Ok(())
+    }
+    fn integer(&mut self, n: u64) -> Result<(), SizeError> {
+        // 0x29360e0 commits the marker even when the payload overflows.
+        self.0 = self.0.checked_add(1).ok_or(SizeError::CounterOverflow)?;
+        let payload = match n {
+            0..=250 => 0,
+            251..=0xffff => 2,
+            0x10000..=0xffff_ffff => 4,
+            _ => 8,
+        };
+        self.0 = self
+            .0
+            .checked_add(payload)
+            .ok_or(SizeError::CounterOverflow)?;
+        Ok(())
+    }
+}
+
+impl Counter {
+    fn capacity(self) -> Result<usize, SizeError> {
+        isize::try_from(self.0)
+            .map(|n| n as usize)
+            .map_err(|_| SizeError::CapacityOverflow)
+    }
+}
+
+/// Allocation request at 0x232b8b9 for a valid typed greeting. Errors
+/// distinguish the checked size pass from the wrapper's signed size limit.
+pub fn encoded_len(value: &Greeting) -> Result<usize, SizeError> {
+    let mut size = Counter(0);
+    visit(&mut size, value)?;
+    size.capacity()
+}
+
 /// Encode a typed greeting with live, valid containers. Ring geometry and
 /// ordering must satisfy SigMap's contract (prefer its checked constructor).
 /// All 256 recovery-byte values are preserved; this is not a crypto verifier.
-/// The Error is the reused host varint writer's allocation error. Other Vec
-/// allocations follow Rust's normal behavior, not native error-union semantics.
+/// The writer retains its growth error type. Size overflow panics and initial
+/// allocation failure follows Vec's allocation policy.
 pub fn encode(value: &Greeting) -> Result<Vec<u8>, Error> {
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(encoded_len(value).expect("greeting size overflow"));
+    visit(&mut out, value)?;
+    Ok(out)
+}
+
+fn visit<S: Sink>(out: &mut S, value: &Greeting) -> Result<(), S::Failure> {
     match value {
         Greeting::Kind0 {
             blob,
             at_98,
             detail,
         } => {
-            out.push(0);
-            write_u64(&mut out, blob.len() as u64)?;
-            out.extend_from_slice(blob);
-            write_u64(&mut out, *at_98)?;
+            out.raw(&[0])?;
+            out.integer(blob.len() as u64)?;
+            out.raw(blob)?;
+            out.integer(*at_98)?;
             match detail.as_ref() {
                 Detail::Signatures {
                     first,
@@ -74,11 +147,11 @@ pub fn encode(value: &Greeting) -> Result<Vec<u8>, Error> {
                     right,
                     last,
                 } => {
-                    out.push(0);
-                    out.extend_from_slice(first);
-                    signatures(&mut out, left)?;
-                    signatures(&mut out, right)?;
-                    out.extend_from_slice(last);
+                    out.raw(&[0])?;
+                    out.raw(first)?;
+                    signatures(out, left)?;
+                    signatures(out, right)?;
+                    out.raw(last)?;
                 }
                 Detail::Maps {
                     first,
@@ -86,58 +159,96 @@ pub fn encode(value: &Greeting) -> Result<Vec<u8>, Error> {
                     right,
                     last,
                 } => {
-                    out.push(1);
-                    out.extend_from_slice(first);
-                    map(&mut out, left)?;
-                    map(&mut out, right)?;
-                    out.extend_from_slice(last);
+                    out.raw(&[1])?;
+                    out.raw(first)?;
+                    map(out, left)?;
+                    map(out, right)?;
+                    out.raw(last)?;
                 }
                 Detail::Fixed(parts) => {
-                    out.push(2);
+                    out.raw(&[2])?;
                     for part in parts.iter() {
-                        write_u64(&mut out, part.at_800)?;
-                        write_u64(&mut out, part.at_808)?;
-                        out.extend_from_slice(&part.bytes);
+                        out.integer(part.at_800)?;
+                        out.integer(part.at_808)?;
+                        out.raw(&part.bytes)?;
                     }
                 }
             }
         }
         Greeting::Kind1 { at_18, at_8, at_10 } => {
-            out.push(1);
+            out.raw(&[1])?;
             for n in [at_18, at_8, at_10] {
-                write_u64(&mut out, *n)?;
+                out.integer(*n)?;
             }
         }
-        Greeting::Kind2 => out.push(2),
-        Greeting::Kind3 => out.push(3),
-        Greeting::Kind4 => out.push(4),
-        Greeting::Kind5 => out.push(5),
+        Greeting::Kind2 => out.raw(&[2])?,
+        Greeting::Kind3 => out.raw(&[3])?,
+        Greeting::Kind4 => out.raw(&[4])?,
+        Greeting::Kind5 => out.raw(&[5])?,
     }
-    Ok(out)
-}
-
-fn signature(out: &mut Vec<u8>, sig: &Signature) -> Result<(), Error> {
-    for word in sig[..64].chunks_exact(8) {
-        write_u64(out, u64::from_le_bytes(word.try_into().unwrap()))?;
-    }
-    out.push(sig[64]);
     Ok(())
 }
 
-fn signatures(out: &mut Vec<u8>, values: &[Signature]) -> Result<(), Error> {
-    write_u64(out, values.len() as u64)?;
+fn signature<S: Sink>(out: &mut S, sig: &Signature) -> Result<(), S::Failure> {
+    for word in sig[..64].chunks_exact(8) {
+        out.integer(u64::from_le_bytes(word.try_into().unwrap()))?;
+    }
+    out.raw(&[sig[64]])?;
+    Ok(())
+}
+
+fn signatures<S: Sink>(out: &mut S, values: &[Signature]) -> Result<(), S::Failure> {
+    out.integer(values.len() as u64)?;
     for sig in values {
         signature(out, sig)?;
     }
     Ok(())
 }
 
-fn map(out: &mut Vec<u8>, value: &SigMap) -> Result<(), Error> {
-    let entries = value.entries();
-    write_u64(out, entries.len() as u64)?;
-    for (key, sig) in entries {
-        out.extend_from_slice(key);
-        signature(out, sig)?;
+fn map<S: Sink>(out: &mut S, value: &SigMap) -> Result<(), S::Failure> {
+    out.integer(value.len() as u64)?;
+    let mut entry = |key: &Address, sig: &Signature| {
+        out.raw(key)?;
+        signature(out, sig)
+    };
+    match value {
+        SigMap::Tree(tree) => {
+            for (key, sig) in tree {
+                entry(key, sig)?;
+            }
+        }
+        SigMap::Ring { rows, head, len } => {
+            let (before, after) = rows.split_at(*head);
+            for row in after.iter().chain(before).take(*len) {
+                entry(&row.key, &row.sig)?;
+            }
+        }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn size_failure_boundaries() {
+        let mut count = Counter(u64::MAX - 1);
+        assert_eq!(count.raw(&[0, 0]), Err(SizeError::CounterOverflow));
+        assert_eq!(count.0, u64::MAX - 1);
+        assert_eq!(count.integer(251), Err(SizeError::CounterOverflow));
+        assert_eq!(count.0, u64::MAX);
+        assert_eq!(
+            visit(&mut count, &Greeting::Kind2),
+            Err(SizeError::CounterOverflow)
+        );
+        assert_eq!(
+            Counter(isize::MAX as u64).capacity(),
+            Ok(isize::MAX as usize)
+        );
+        assert_eq!(
+            Counter(isize::MAX as u64 + 1).capacity(),
+            Err(SizeError::CapacityOverflow)
+        );
+    }
 }

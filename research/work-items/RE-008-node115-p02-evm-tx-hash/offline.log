@@ -1,0 +1,14 @@
+packet: research/work-items/RE-008-node115-p02-evm-tx-hash
+target: artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+harness: research/work-items/RE-008-node115-p02-evm-tx-hash/harness (profile codegen-units = 16, thin LTO, overflow checks; alloy-primitives 1.6.1, rmp-serde 1.3.0, serde 1.0.229, tikv-jemallocator 0.6.0)
+$ CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=TMP RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --locked --manifest-path research/work-items/RE-008-node115-p02-evm-tx-hash/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 35.17s
+$ python3 research/work-items/RE-008-node115-p02-evm-tx-hash/fncmp.py TMP/release/deps deserialize_newtype_struct 0x17f7c60:681
+  681 _RINvXsj_NtCsiD4sctERioL_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs8CHetmyKXS9_10serde_core2de12Deserializer26deserialize_newtype_structNtNvXNvCsh3tp9WKZaOy_8etxh_bins_1__NtB2H_9EvmTxHashNtB1p_11Deserialize11deserialize9___VisitorEB2H_  17f7c60:EQUAL
+$ python3 research/work-items/RE-008-node115-p02-evm-tx-hash/census.py --verify --rebuild TMP/release/deps
+verified 1 windows 681 bytes 663 raw-equal
+context check (census.json windows[0].context_check):
+{'any_inner': '0x1b09800', 'caller_site': '0x22def22', 'caller': '0x22dee70'}
+negative control: context_check on 0x2f71f60 rejected at 0x2f71f60
+negative control: context_check on 0x1848140 rejected at 0x1848140

@@ -114,6 +114,45 @@ class ProbeIdentityTests(unittest.TestCase):
             self.assertTrue(probe('llvm-objdump', [str(llvm), '--version'])['available'])
             fake = echo_tool(directory, 'llvm-objdump', 'LLVM (http://llvm.org/):')
             self.assertFalse(probe('llvm-objdump', [str(fake), '--version'])['available'])
+            # Debian/Ubuntu llvm-objdump brands its banner like Apple/Homebrew:
+            # the distro name precedes `LLVM version`, with no llvm.org line.
+            for banner in ('Ubuntu LLVM version 18.1.3',
+                           'Debian LLVM version 17.0.6'):
+                distro = echo_tool(directory, 'llvm-objdump', banner,
+                                   '  Optimized build.')
+                result = probe('llvm-objdump', [str(distro), '--version'])
+                self.assertTrue(result['available'], banner)
+                self.assertEqual(result['version'], banner)
+            for banner in ('Banana LLVM version 18.1.3',
+                           'Ubuntu LLVM version banana'):
+                impostor = echo_tool(directory, 'llvm-objdump', banner)
+                self.assertFalse(
+                    probe('llvm-objdump', [str(impostor), '--version'])['available'],
+                    banner)
+
+    def test_java_picked_up_options_lines_do_not_hide_the_version(self):
+        # A JVM with JAVA_TOOL_OPTIONS/_JAVA_OPTIONS/JDK_JAVA_OPTIONS
+        # set prints "Picked up ..._OPTIONS: ..." on stderr before
+        # its version; that working java must still be available,
+        # with the version line (not the announcement) reported.
+        with tempfile.TemporaryDirectory() as directory:
+            java = stage_tool(
+                directory, 'java',
+                '#!/bin/sh\n'
+                'echo \'Picked up JAVA_TOOL_OPTIONS: -Xmx512m\' >&2\n'
+                'echo \'Picked up _JAVA_OPTIONS: -Xms256m\' >&2\n'
+                'echo \'NOTE: Picked up JDK_JAVA_OPTIONS: --add-opens=x\' >&2\n'
+                'echo \'openjdk version "21.0.3" 2024-04-16\' >&2\n')
+            result = probe('java', [str(java), '-version'])
+            self.assertTrue(result['available'])
+            self.assertEqual(result['version'],
+                             'openjdk version "21.0.3" 2024-04-16')
+            impostor = stage_tool(
+                directory, 'java2',
+                '#!/bin/sh\n'
+                'echo \'Picked up JAVA_TOOL_OPTIONS: -Xmx512m\' >&2\n'
+                'echo \'banana\' >&2\n')
+            self.assertFalse(probe('java', [str(impostor), '-version'])['available'])
 
     def test_rustup_must_answer_as_the_requested_rustc(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -217,7 +256,7 @@ class GhidraDiscoveryTests(unittest.TestCase):
                     ghidra = stage_ghidra(Path(directory) / 'g', properties=properties)
                     with self.env(directory, GHIDRA_INSTALL_DIR=str(ghidra)), \
                             mock.patch.object(doctor, 'probe',
-                                              side_effect=lambda n, c: {'name': n, 'available': True, 'version': 'ok'}), \
+                                              side_effect=lambda n, c, env=None: {'name': n, 'available': True, 'version': 'ok'}), \
                             mock.patch.object(doctor, 'probe_git_lfs',
                                               return_value={'name': 'git-lfs', 'available': True}):
                         result = report()['ghidra']
@@ -230,7 +269,7 @@ class GhidraDiscoveryTests(unittest.TestCase):
                                   properties=b'application.version=12.1\xff\n')
             with self.env(directory, GHIDRA_INSTALL_DIR=str(ghidra)), \
                     mock.patch.object(doctor, 'probe',
-                                      side_effect=lambda n, c: {'name': n, 'available': True, 'version': 'ok'}), \
+                                      side_effect=lambda n, c, env=None: {'name': n, 'available': True, 'version': 'ok'}), \
                     mock.patch.object(doctor, 'probe_git_lfs',
                                       return_value={'name': 'git-lfs', 'available': True}):
                 result = report()['ghidra']

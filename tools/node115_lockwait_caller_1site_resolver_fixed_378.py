@@ -1,5 +1,35 @@
+#!/usr/bin/env python3
+"""Static verifier for RE-001-node115-lockwait-caller-1site-resolver-fixed-378.
+
+Byte reads only; never executes the node binary. Usage:
+  python3 tools/node115_lockwait_caller_1site_resolver_fixed_378.py
+Defaults: the packet dir under this repo and artifacts/node/115/hl-node.
+Exit 0 only if every check passes.
+
+Every entry point reads through one validated identity reader: the
+ELF section headers and .eh_frame are parsed exactly in-process
+(duplicate section names, truncated headers, unknown CIE
+references, duplicate FDE starts and garbage after the .eh_frame
+terminator are refused instead of the old unchecked struct
+slices), the stored objdump exhibit lines are required to be
+strict instruction lines with increasing addresses (malformed
+lines raising instead of being silently dropped by the old
+strict-line regex), records.json is parsed with duplicate keys
+and NaN/Infinity refused and float spellings never aliasing
+counts, range parsing requires the exact recorded spelling
+(exact int or hex bounds, forward lo..hi with a validated byte
+annotation; signed/underscored/reversed/subclass spellings
+refused and cyclic records raising instead of looping), the
+prior records go through the same exact
+JSON reader, and the five-entry packet MANIFEST is checked
+exactly with digests recomputed through the regular-file reader.
+The 704-byte window 0x63a0ad0..0x63a0d90 (187 strict lines, 6
+calls, 1 ret) keeps its original checks, labels and verdicts
+below. check() and toff() keep their exact merged guards
+(exact str/bool check, exact-int toff, both TypeError).
+Importing this module mutates nothing and reads nothing.
+"""
 import bisect
-import glob
 import hashlib
 import json
 import os
@@ -8,9 +38,8 @@ import struct
 import subprocess
 import sys
 
-import node115_prior_corpus as prior_corpus
-
 SLUG = "RE-001-node115-lockwait-caller-1site-resolver-fixed-378"
+NAME = "lockwait_caller_1site_resolver_fixed_378"
 START = 0x63A0AD0
 END = 0x63A0D90
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,103 +51,695 @@ FAIL = 0
 FAILURES = []
 
 
-def check(name, ok, detail=""):
+# The missing private-worktree corpus is replaced by the pinned public snapshot.
+import os as _prior_os
+import sys as _prior_sys
+_prior_sys.path.insert(0, _prior_os.path.dirname(__file__))
+import node115_prior_corpus as prior_corpus
+
+
+# --- Validated identity reader -------------------------------------------
+# One reader fronts every entry point below.  Identity is exact: a bool
+# is not an int, a float is not a count, a reversed range is not a
+# range, an upper-case or otherwise non-canonical spelling is not the
+# recorded spelling, and malformed input raises ValueError instead of
+# being silently dropped, aliased, or dying with a bare IndexError /
+# KeyError / StopIteration deep inside a check.  Spellings the packet
+# and the pinned prior corpus actually use are preserved: bytearray
+# image data in the checked ELF readers, exhibits/windows as a list or
+# a dict of records, prior range strings with surrounding space,
+# upper-case hex or a validated "(N bytes)" annotation, objdump
+# continuation byte lines and headers, and bare (no-%) register names.
+
+_U64 = (1 << 64) - 1
+_HEX_RE = re.compile(r"0x[0-9a-fA-F]+\Z")
+_RANGE_RE = re.compile(
+    r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
+    r"(?:\s*\((\d+) bytes\))?\s*\Z")
+_MNEMONIC_RE = re.compile(r"[a-z][a-z0-9]*\Z")
+_INSN_RE = re.compile(
+    r" *([0-9a-f]+):\t([0-9a-f]{2}(?: [0-9a-f]{2})*) *\t"
+    r"([a-z][a-z0-9]*)(?: +(\S(?:.*\S)?))?\Z")
+_CONT_RE = re.compile(r" *([0-9a-f]+):\t[0-9a-f]{2}(?: [0-9a-f]{2})* \Z")
+_LABEL_RE = re.compile(r"[0-9a-f]+ <.+>:\Z")
+_DIGEST_RE = re.compile(r"[0-9a-f]{64}\Z")
+_NO_DST = frozenset((
+    "cmp", "cmpb", "cmpl", "cmpq", "test", "call", "jmp", "je", "jne",
+    "ja", "jae", "jb", "jbe", "jge", "jl", "jle", "jg", "jo", "jno",
+    "js", "jns", "jp", "jnp", "ret", "push", "nop", "nopl", "nopw",
+    "endbr64"))
+_SUBREGS = {
+    "eax": "rax", "ax": "rax", "al": "rax",
+    "ecx": "rcx", "cx": "rcx", "cl": "rcx",
+    "edx": "rdx", "dx": "rdx", "dl": "rdx",
+    "esi": "rsi", "si": "rsi", "sil": "rsi",
+    "edi": "rdi", "di": "rdi", "dil": "rdi",
+    "ebp": "rbp", "bp": "rbp", "bpl": "rbp",
+    "esp": "rsp", "sp": "rsp", "spl": "rsp",
+    "ebx": "rbx", "bx": "rbx", "bl": "rbx",
+}
+
+
+def _int(value, what, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("%s must be an exact int in [%d, %d]: %r"
+                         % (what, low, high, value))
+    return value
+
+
+def _va(value, what="virtual address"):
+    return _int(value, what, 1, _U64)
+
+
+def _data(value, what="data"):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s must be exact bytes/bytearray: %r"
+                         % (what, type(value).__name__))
+    return bytes(value)
+
+
+def _text(value, what):
+    if type(value) is not str or any(
+            (ord(c) < 0x20 and c not in "\t\n") or ord(c) == 0x7F
+            for c in value):
+        raise ValueError("%s must be exact printable text" % what)
+    return value
+
+
+def _decode_text(raw, what):
+    try:
+        return _text(_data(raw, what).decode("utf-8"), what)
+    except UnicodeDecodeError as exc:
+        raise ValueError("%s is not exact UTF-8 text" % what) from exc
+
+
+def _label(value, what="label"):
+    _text(value, what)
+    if not value or value != value.strip():
+        raise ValueError("%s must be non-empty and unpadded: %r"
+                         % (what, value))
+    return value
+
+
+def _path(value, what="path"):
+    if isinstance(value, os.PathLike):
+        value = os.fspath(value)
+    _text(value, what)
+    if not value or "\x00" in value:
+        raise ValueError("%s must be a non-empty path: %r" % (what, value))
+    return value
+
+
+def _range_pair(lo, hi, what="range"):
+    _va(lo, what + " start")
+    _int(hi, what + " end", 2, _U64 + 1)
+    if hi <= lo:
+        raise ValueError("%s must be non-empty and forward: %r..%r"
+                         % (what, lo, hi))
+    return (lo, hi)
+
+
+def _json_value(value, what, exact, seen, depth):
+    if depth > 100:
+        raise ValueError("%s is nested too deeply" % what)
+    if isinstance(value, dict):
+        if id(value) in seen:
+            raise ValueError("%s is cyclic" % what)
+        seen = seen | {id(value)}
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact strings" % what)
+            _text(key, what + " key")
+            _json_value(item, what, exact, seen, depth + 1)
+    elif isinstance(value, list):
+        if id(value) in seen:
+            raise ValueError("%s is cyclic" % what)
+        seen = seen | {id(value)}
+        for item in value:
+            _json_value(item, what, exact, seen, depth + 1)
+    elif type(value) is str:
+        _text(value, what + " string")
+    elif type(value) is int:
+        if not -(1 << 63) <= value <= _U64:
+            raise ValueError("%s int out of range: %r" % (what, value))
+    elif exact and (value is None or type(value) is bool):
+        # This packet's records legitimately carry bool/null facts
+        # (endbr64/canary/verified flags, absent sites); they are exact
+        # JSON values, distinct from counts everywhere a count is read.
+        pass
+    elif exact:
+        # A float spelling of a count must not alias the count.
+        raise ValueError("%s must carry exact dict/list/str/int/bool/null "
+                         "values, not %s" % (what, type(value).__name__))
+    elif value is not None and type(value) is not bool and not (
+            type(value) is float and value == value
+            and abs(value) != float("inf")):
+        raise ValueError("%s carries a non-JSON value: %r" % (what, value))
+    return value
+
+
+def _parse_json(raw, what, exact=False):
+    text = _decode_text(raw, what)
+
+    def pairs(items):
+        out = {}
+        for key, item in items:
+            if key in out:
+                raise ValueError("%s has a duplicate key: %r" % (what, key))
+            out[key] = item
+        return out
+
+    def constant(name):
+        raise ValueError("%s carries a non-JSON constant: %s" % (what, name))
+
+    try:
+        value = json.loads(text, object_pairs_hook=pairs,
+                           parse_constant=constant)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("%s is not exact JSON" % what) from exc
+    return _json_value(value, what, exact, frozenset(), 0)
+
+
+def _read_records(raw):
+    rec = _parse_json(raw, "records.json", exact=True)
+    if type(rec) is not dict:
+        raise ValueError("records.json must be one JSON object")
+    return rec
+
+
+def _manifest_entries(text):
+    _text(text, "MANIFEST.sha256")
+    if not text.endswith("\n") or "\r" in text:
+        raise ValueError("MANIFEST.sha256 must end with one newline")
+    entries = []
+    seen = set()
+    for line in text[:-1].split("\n"):
+        digest, sep, name = line.partition("  ")
+        if (not sep or not _DIGEST_RE.match(digest)
+                or name != os.path.basename(name) or not name
+                or name in (".", "..", "MANIFEST.sha256")
+                or name in seen or any(c.isspace() for c in name)):
+            raise ValueError("malformed MANIFEST.sha256 line: %r" % line)
+        seen.add(name)
+        entries.append((digest, name))
+    if not entries:
+        raise ValueError("MANIFEST.sha256 is empty")
+    return entries
+
+
+def _cache_entries(cache, fingerprint):
+    """Return validated (priors, pskipped) or None to recollect."""
+    try:
+        _json_value(cache, "priors cache", False, frozenset(), 0)
+        if type(cache) is not dict or set(cache) != {
+                "fingerprint", "priors", "pskipped"}:
+            return None
+        if cache["fingerprint"] != fingerprint:
+            return None
+        priors = []
+        for item in cache["priors"]:
+            if type(item) is not list or len(item) != 2:
+                return None
+            priors.append(_range_pair(item[0], item[1], "cached prior"))
+        pskipped = []
+        for item in cache["pskipped"]:
+            if (type(item) is not list or len(item) != 2
+                    or any(type(x) is not str for x in item)):
+                return None
+            pskipped.append(tuple(item))
+        return priors, pskipped
+    except (ValueError, TypeError):
+        return None
+
+
+def _validate_tables():
+    if not (0 < START < END <= _U64) or END - START != 704:
+        raise ValueError("window constants are not exact")
+    _label(SLUG, "slug")
+    _label(NAME, "name")
+    _path(PACKET, "packet path")
+    _path(BIN, "binary path")
+    if (type(SKIP_KEYS) is not tuple or len(set(SKIP_KEYS)) != len(SKIP_KEYS)
+            or any(type(k) is not str or not k for k in SKIP_KEYS)):
+        raise ValueError("SKIP_KEYS table is not exact")
+    if (type(PAIR_KEYS) is not list
+            or any(type(p) is not tuple or len(p) != 2
+                   or any(type(k) is not str or not k for k in p)
+                   for p in PAIR_KEYS)
+            or len(set(PAIR_KEYS)) != len(PAIR_KEYS)):
+        raise ValueError("PAIR_KEYS table is not exact")
+    if (type(ENC_SIZE) is not dict
+            or any(type(k) is not int or not 0 <= k <= 0x0F
+                   or type(v) is not int or v <= 0
+                   for k, v in ENC_SIZE.items())):
+        raise ValueError("ENC_SIZE table is not exact")
+    if PLAIN_REGS != ({"rax", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp",
+                       "rbx"} | {"r%d" % i for i in range(8, 16)}):
+        raise ValueError("PLAIN_REGS table is not exact")
+    if _SUBREGS.keys() & PLAIN_REGS:
+        raise ValueError("register tables overlap")
+    if set(_SUBREGS.values()) - PLAIN_REGS:
+        raise ValueError("subregister table escapes PLAIN_REGS")
+    if type(EXPECT) is not list or len(EXPECT) != 187:
+        raise ValueError("EXPECT table is not exact")
+    _prev = 0
+    for _addr, _mn, _ops in EXPECT:
+        _va(_addr, "EXPECT address")
+        if _addr <= _prev or not START <= _addr < END:
+            raise ValueError("EXPECT addresses are not exact")
+        _prev = _addr
+        if type(_mn) is not str or not _MNEMONIC_RE.match(_mn):
+            raise ValueError("EXPECT mnemonic is not exact")
+        _text(_ops, "EXPECT operands")
+
+
+def _insn_line(line):
+    _text(line, "instruction line")
+    if "\n" in line or "\r" in line:
+        raise ValueError("instruction line must be one line: %r" % line)
+    m = _INSN_RE.match(line)
+    if not m:
+        raise ValueError("not a strict objdump instruction line: %r" % line)
+    addr_text, byte_text, mnemonic, operands = m.groups()
+    if len(addr_text) > 1 and addr_text.startswith("0"):
+        raise ValueError("instruction address is not canonical: %r" % line)
+    addr = _va(int(addr_text, 16), "instruction address")
+    if len(byte_text.split(" ")) > 15:
+        raise ValueError("instruction byte column overlong: %r" % line)
+    return addr, mnemonic, operands or ""
+
+
+def _elf_sections(data):
+    data = _data(data, "ELF image")
+    if len(data) < 64 or data[:4] != b"\x7fELF":
+        raise ValueError("ELF image has no ELF header")
+    if data[4] != 2 or data[5] != 1 or data[6] != 1:
+        raise ValueError("ELF image is not 64-bit little-endian v1")
+    e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
+    if e_shentsize != 64 or e_shoff == 0:
+        raise ValueError("ELF section header table is not exact")
+    if e_shoff > len(data) or e_shoff % 8:
+        raise ValueError("ELF section header table is outside the image")
+
+    def header(index):
+        off = e_shoff + index * 64
+        if off + 64 > len(data):
+            raise ValueError("ELF section header %d is truncated" % index)
+        return struct.unpack_from("<IIQQQQIIQQ", data, off)
+
+    first = header(0)
+    if e_shnum == 0:
+        e_shnum = first[5]
+    if e_shstrndx == 0xFFFF:
+        e_shstrndx = first[6]
+    _int(e_shnum, "section count", 1, 1 << 20)
+    _int(e_shstrndx, "section-name table index", 0, e_shnum - 1)
+    if e_shoff + e_shnum * 64 > len(data):
+        raise ValueError("ELF section header table is truncated")
+    raw = [header(i) for i in range(e_shnum)]
+    strtab = raw[e_shstrndx]
+    if strtab[1] != 3:
+        raise ValueError("section-name table is not a string table")
+    _elf_span(data, strtab, "section-name table")
+    str_off, str_size = strtab[4], strtab[5]
+    secs = {}
+    for nm, typ, flags, addr, offset, size, _link, _info, _align, _entsize \
+            in raw:
+        _int(nm, "section name offset", 0, max(str_size - 1, 0))
+        if str_size == 0 and nm != 0:
+            raise ValueError("section name offset escapes the string table")
+        end = data.find(b"\x00", str_off + nm, str_off + str_size)
+        if end < 0:
+            raise ValueError("section name is not NUL-terminated")
+        try:
+            name = data[str_off + nm:end].decode("ascii")
+        except UnicodeDecodeError as exc:
+            raise ValueError("section name is not ASCII") from exc
+        _text(name, "section name")
+        if name in secs:
+            raise ValueError("duplicate section name: %r" % name)
+        if addr + size > _U64 + 1:
+            raise ValueError("section %r span wraps past u64" % name)
+        if typ != 8:  # not SHT_NOBITS: file-backed span must be inside
+            _elf_span(data, (nm, typ, flags, addr, offset, size),
+                      "section %r" % name)
+        secs[name] = (nm, typ, flags, addr, offset, size)
+    return data, secs
+
+
+def _elf_span(data, sec, what):
+    offset, size = sec[4], sec[5]
+    if offset > len(data) or size > len(data) - offset:
+        raise ValueError("%s span is outside the image" % what)
+
+
+
+def check(label, ok, detail=""):
     global PASS, FAIL
     # A truthy spelling (1, "false", [1]) counted as a passed check,
     # and a non-str name rode into the record unchecked.
-    if type(name) is not str or type(ok) is not bool:
+    if type(label) is not str or type(ok) is not bool:
         raise TypeError('check requires exact str name and bool condition')
+    _label(label, "check label")
+    _text(detail, "check detail")
     if ok:
         PASS += 1
     else:
         FAIL += 1
-        FAILURES.append(name + (" :: " + str(detail) if detail else ""))
+        FAILURES.append(label + " :: " + detail)
+        print("FAIL: " + label + " :: " + detail)
 
 
-def read(p):
-    with open(p, "rb") as f:
+def read(path):
+    path = _path(path)
+    if not os.path.isfile(path):
+        raise ValueError("not a regular file: %r" % path)
+    with open(path, "rb") as f:
         return f.read()
 
 
 def toff(va):
     # .text file offset = VA - 0x1000 (node #115 hl-node).
-    return va - 0x1000
+    # A bool/float va silently produced a bool/float offset.
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
+    return _int(va, "virtual address", 0x1000, _U64) - 0x1000
 
 
-def sections(node):
-    e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
-    e_shentsize = struct.unpack_from("<H", node, 0x3A)[0]
-    e_shnum = struct.unpack_from("<H", node, 0x3C)[0]
-    e_shstrndx = struct.unpack_from("<H", node, 0x3E)[0]
-    hdrs = []
-    for i in range(e_shnum):
-        off = e_shoff + i * e_shentsize
-        vals = struct.unpack_from("<IIQQQQIIQQ", node, off)
-        hdrs.append(vals)
-    strtab = hdrs[e_shstrndx]
-    out = {}
-    for vals in hdrs:
-        name_off = vals[0]
-        end = node.index(b"\x00", strtab[4] + name_off)
-        name = node[strtab[4] + name_off:end].decode()
-        out[name] = vals
+def strict_lines(text):
+    _text(text, "objdump text")
+    out = []
+    last_addr = 0
+    for line in text.split("\n"):
+        if not line:
+            continue
+        if line.endswith(":     file format elf64-x86-64") \
+                or re.match(r"Disassembly of section \S+:\Z", line) \
+                or _LABEL_RE.match(line):
+            continue
+        cont = _CONT_RE.match(line)
+        if cont:
+            addr = _va(int(cont.group(1), 16), "continuation address")
+            if addr <= last_addr:
+                raise ValueError("objdump addresses are not increasing")
+            last_addr = addr
+            continue
+        addr, _mnemonic, _operands = _insn_line(line)
+        if addr <= last_addr:
+            raise ValueError("objdump addresses are not increasing")
+        last_addr = addr
+        out.append(line)
     return out
 
 
-def parse_eh_frame(node):
-    sec = sections(node)[".eh_frame"]
-    base = sec[4]
-    size = sec[5]
+def addr_of(line):
+    return _insn_line(line)[0]
+
+
+def mnemonic_of(line):
+    return _insn_line(line)[1]
+
+
+def operands_of(line):
+    # This tool's recorded spelling keeps the trailing
+    # "# target <symbol>" annotation in operands (EXPECT pins it);
+    # preserve it exactly.
+    return _insn_line(line)[2]
+
+
+def parse_int(v):
+    if type(v) is int:
+        return _int(v, "recorded int", 0, _U64)
+    if type(v) is str and _HEX_RE.match(v):
+        return _int(int(v, 16), "recorded int", 0, _U64)
+    raise ValueError("not an exact recorded int: %r" % (v,))
+
+
+def parse_range(v):
+    if type(v) is str:
+        m = _RANGE_RE.match(v)
+        if not m:
+            raise ValueError("not an exact recorded range: %r" % (v,))
+        lo, hi = _range_pair(int(m.group(1), 16), int(m.group(2), 16))
+        if m.group(3) is not None and int(m.group(3)) != hi - lo:
+            raise ValueError("range byte annotation mismatch: %r" % (v,))
+        return (lo, hi)
+    if type(v) is list and len(v) == 2:
+        return _range_pair(parse_int(v[0]), parse_int(v[1]))
+    raise ValueError("not an exact recorded range: %r" % (v,))
+
+
+def collect_ranges(obj, out, skipped):
+    if type(out) is not list or type(skipped) is not list:
+        raise ValueError("collect_ranges sinks must be exact lists")
+    for item in out:
+        if type(item) is not tuple or len(item) != 2:
+            raise ValueError("collected range is not exact: %r" % (item,))
+        _range_pair(item[0], item[1], "collected range")
+    _json_value(obj, "records", False, frozenset(), 0)
+    _collect_ranges(obj, out, skipped)
+
+
+def _collect_ranges(obj, out, skipped):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in SKIP_KEYS or k == "fde" or k == "enclosing_fde":
+                continue
+            if k in ("exhibits", "windows"):
+                if isinstance(v, list):
+                    items = v
+                elif isinstance(v, dict):
+                    items = list(v.values())
+                elif type(v) is int:
+                    continue  # a recorded count carries no range
+                else:
+                    skipped.append((k, "not-a-list"))
+                    continue
+                # Some pinned prior packets list bare window names or range
+                # strings here; a name carries no range.
+                strings_only = all(type(e) is str for e in items)
+                if all(type(e) is int for e in items):
+                    continue  # a tally by category
+                for e in items:
+                    if strings_only and ".." not in e:
+                        continue
+                    if strings_only:
+                        try:
+                            out.append(parse_range(e))
+                        except ValueError:
+                            skipped.append((k, "bad-range"))
+                        continue
+                    if not isinstance(e, dict):
+                        skipped.append((k, "not-a-record"))
+                        continue
+                    for rk in ("range", "fde_range", "address_range"):
+                        # An integer here is an FDE size, not a range claim.
+                        if rk in e and type(e[rk]) is not int:
+                            try:
+                                out.append(parse_range(e[rk]))
+                            except ValueError:
+                                skipped.append((rk, "bad-range"))
+                    for a, b in PAIR_KEYS:
+                        if a in e and b in e:
+                            try:
+                                out.append(_range_pair(parse_int(e[a]),
+                                                       parse_int(e[b])))
+                            except ValueError:
+                                skipped.append((a, b))
+            else:
+                _collect_ranges(v, out, skipped)
+    elif isinstance(obj, list):
+        for v in obj:
+            _collect_ranges(v, out, skipped)
+
+
+SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde", "scan")
+PAIR_KEYS = [("start", "end"), ("start_va", "end_va_exclusive"),
+             ("start_va", "end_va"), ("address", "end"),
+             ("start", "stop"), ("start", "end_exclusive")]
+
+
+
+
+def _leb(data, p, signed):
+    data = _data(data, "LEB128 data")
+    _int(p, "LEB128 offset", 0, len(data) - 1)
+    result = 0
+    shift = 0
+    start = p
+    while True:
+        if p - start >= 10:
+            raise ValueError("LEB128 value is overlong")
+        byte = data[p]
+        p += 1
+        result |= (byte & 0x7F) << shift
+        shift += 7
+        if not byte & 0x80:
+            break
+        if p >= len(data):
+            raise ValueError("LEB128 value is truncated")
+    if signed:
+        if shift < 64 and byte & 0x40:
+            result -= 1 << shift
+        if not -(1 << 63) <= result < (1 << 63):
+            raise ValueError("signed LEB128 value escapes i64")
+        # Minimal encoding: re-encoding must reproduce the same bytes.
+        probe, rest = result, bytearray()
+        while True:
+            byte = probe & 0x7F
+            probe >>= 7
+            if (probe == 0 and not byte & 0x40) \
+                    or (probe == -1 and byte & 0x40):
+                rest.append(byte)
+                break
+            rest.append(byte | 0x80)
+        if bytes(rest) != data[start:p]:
+            raise ValueError("signed LEB128 value is not minimal")
+    else:
+        if result > _U64:
+            raise ValueError("unsigned LEB128 value escapes u64")
+        if p - start > 1 and data[p - 1] == 0:
+            raise ValueError("unsigned LEB128 value is not minimal")
+    return result, p
+
+
+def uleb(data, p):
+    return _leb(data, p, False)
+
+
+def sleb(data, p):
+    return _leb(data, p, True)
+
+
+ENC_SIZE = {0x01: 2, 0x02: 4, 0x03: 8, 0x04: 8, 0x05: 8, 0x06: 8,
+            0x07: 8, 0x08: 16, 0x09: 8, 0x0A: 8, 0x0B: 4, 0x0C: 4,
+            0x0D: 8, 0x0E: 8}
+
+
+
+
+def parse_eh_frame(data):
+    data, secs = _elf_sections(data)
+    if ".eh_frame" not in secs:
+        raise ValueError("ELF image has no .eh_frame section")
+    eh = secs[".eh_frame"]
+    if eh[1] != 1:
+        raise ValueError(".eh_frame is not a PROGBITS section")
+    base_off, base_va, size = eh[4], eh[3], eh[5]
+    cies = {}
     fdes = []
-    pos = 0
-    while pos + 4 <= size:
-        length = struct.unpack_from("<I", node, base + pos)[0]
+    seen_starts = set()
+    p = base_off
+    end = base_off + size
+    while p < end:
+        rec = p
+        if p + 4 > end:
+            raise ValueError(".eh_frame record header is truncated")
+        length = struct.unpack_from("<I", data, p)[0]
         if length == 0:
+            if any(data[p:end]):
+                raise ValueError(".eh_frame terminator has trailing bytes")
             break
         if length == 0xFFFFFFFF:
-            break
-        rec = base + pos
-        cie_id = struct.unpack_from("<I", node, rec + 4)[0]
-        if cie_id != 0:
-            # FDE: CIE pointer is rec+4; initial_location follows it,
-            # then range is a fixed 4-byte field (not ULEB).
-            init = struct.unpack_from("<i", node, rec + 8)[0]
-            rng = struct.unpack_from("<I", node, rec + 12)[0]
-            # initial_location is PC-relative: address = (rec - base) +
-            # eh_frame VA + 8 + init. eh_frame VA is section address.
-            eh_va = sec[3]
-            start = eh_va + (pos + 8) + init
-            fdes.append((start, start + rng))
-        pos += 4 + length
+            raise ValueError(".eh_frame extended length is not exact here")
+        if length < 4 or rec + 4 + length > end:
+            raise ValueError(".eh_frame record escapes the section")
+        rec_end = rec + 4 + length
+        cie_id = struct.unpack_from("<I", data, p + 4)[0]
+        if cie_id == 0:
+            q = p + 8
+            if q >= rec_end:
+                raise ValueError("CIE record is truncated")
+            ver = data[q]
+            q += 1
+            if ver not in (1, 3):
+                raise ValueError("CIE version is not exact: %r" % ver)
+            aug_end = data.find(b"\x00", q, rec_end)
+            if aug_end < 0:
+                raise ValueError("CIE augmentation is not NUL-terminated")
+            try:
+                aug = data[q:aug_end].decode("ascii")
+            except UnicodeDecodeError as exc:
+                raise ValueError("CIE augmentation is not ASCII") from exc
+            _text(aug, "CIE augmentation")
+            q = aug_end + 1
+            _ca, q = uleb(data, q)
+            _da, q = sleb(data, q)
+            if q > rec_end:
+                raise ValueError("CIE record is truncated")
+            if ver == 1:
+                q += 1
+            else:
+                _ra, q = uleb(data, q)
+            if q > rec_end:
+                raise ValueError("CIE record is truncated")
+            fde_enc = 0x1B
+            if "z" in aug:
+                if not aug.startswith("z"):
+                    raise ValueError("CIE augmentation order is not exact")
+                alen, q = uleb(data, q)
+                astart = q
+                if astart + alen > rec_end:
+                    raise ValueError("CIE augmentation data escapes record")
+                qi = q
+                for ch in aug[1:]:
+                    if ch == "P":
+                        if qi >= astart + alen:
+                            raise ValueError("CIE personality is truncated")
+                        enc = data[qi]
+                        qi += 1
+                        if (enc & 0x0F) not in ENC_SIZE:
+                            raise ValueError("CIE personality encoding "
+                                             "is not exact")
+                        qi += ENC_SIZE[enc & 0x0F]
+                    elif ch == "L":
+                        qi += 1
+                    elif ch == "R":
+                        if qi >= astart + alen:
+                            raise ValueError("CIE FDE encoding is truncated")
+                        fde_enc = data[qi]
+                        qi += 1
+                    else:
+                        raise ValueError("unknown CIE augmentation: %r" % ch)
+                if qi != astart + alen:
+                    raise ValueError("CIE augmentation length mismatch")
+                q = astart + alen
+            elif aug:
+                raise ValueError("unknown CIE augmentation: %r" % aug)
+            if (fde_enc & 0x70) != 0x10 or (fde_enc & 0x0F) != 0x0B:
+                raise ValueError("CIE FDE encoding is not pcrel sdata4")
+            cies[rec] = fde_enc
+        else:
+            cie_rec = rec + 4 - cie_id
+            if cie_rec not in cies:
+                raise ValueError("FDE references an unknown CIE")
+            if rec + 16 > rec_end:
+                raise ValueError("FDE record is truncated")
+            field_off = p + 8
+            field_va = base_va + (field_off - base_off)
+            init = struct.unpack_from("<i", data, field_off)[0] + field_va
+            rng = struct.unpack_from("<I", data, field_off + 4)[0]
+            _range_pair(init, init + rng, "FDE range")
+            if init in seen_starts:
+                raise ValueError("duplicate FDE start: %#x" % init)
+            seen_starts.add(init)
+            fdes.append((init, init + rng))
+        p = rec_end
     fdes.sort()
     return fdes
 
 
-STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+def sections(node):
+    return _elf_sections(node)[1]
 
 
-def strict_lines(text):
-    return [l for l in text.splitlines() if STRICT_RE.match(l)]
+PLAIN_REGS = ({"rax", "rcx", "rdx", "rsi", "rdi", "rbp", "rsp", "rbx"}
+              | {"r%d" % i for i in range(8, 16)})
 
 
-def addr_of(line):
-    return int(line.split(":", 1)[0].strip(), 16)
-
-
-def mnemonic_of(line):
-    parts = line.split("\t")
-    if len(parts) < 3:
-        return ""
-    return parts[2].split()[0] if parts[2].split() else ""
-
-
-def operands_of(line):
-    parts = line.split("\t")
-    if len(parts) < 3:
-        return ""
-    text = parts[2].strip()
-    toks = text.split(None, 1)
-    return toks[1] if len(toks) > 1 else ""
 
 
 _REG_CANON = {
@@ -136,25 +757,34 @@ _REG_CANON = {
 def canon(reg):
     if reg is None:
         return None
-    r = reg.lstrip("%").lower()
+    if type(reg) is not str or not reg or reg != reg.strip():
+        raise ValueError("register operand is not exact: %r" % (reg,))
+    r = reg[1:].lower() if reg.startswith("%") else reg.lower()
+    if not r or "%" in r:
+        raise ValueError("register operand is not exact: %r" % (reg,))
     if r in _REG_CANON:
         return _REG_CANON[r]
-    m = re.match(r"^(r\d+)[dwb]?$", r)
+    m = re.match(r"^(r\d+)[dwb]?\Z", r)
     if m:
-        return m.group(1)
-    return r
+        if 8 <= int(m.group(1)[1:]) <= 15:
+            return m.group(1)
+        raise ValueError("register operand is not exact: %r" % (reg,))
+    if re.match(r"[a-z][a-z0-9]*\Z", r):
+        return r
+    raise ValueError("register operand is not exact: %r" % (reg,))
 
 
-_NO_DST = {"cmp", "cmpb", "cmpw", "cmpl", "cmpq", "test", "testb", "testw",
-           "testl", "testq", "call", "ret", "jmp", "je", "jne", "ja", "jb",
-           "jae", "jbe", "jg", "jl", "jge", "jle", "jo", "jno", "js",
-           "jns", "jp", "jnp", "push", "nop", "nopl", "nopw", "endbr64",
-           "lock", "leave", "int3", "hlt", "ud2"}
+_NO_DST_EXACT = frozenset((
+    "cmp", "cmpb", "cmpw", "cmpl", "cmpq", "test", "testb", "testw",
+    "testl", "testq", "call", "ret", "jmp", "je", "jne", "ja", "jb",
+    "jae", "jbe", "jg", "jl", "jge", "jle", "jo", "jno", "js",
+    "jns", "jp", "jnp", "push", "nop", "nopl", "nopw", "endbr64",
+    "lock", "leave", "int3", "hlt", "ud2"))
 
 
 def dst_reg(line):
     mn = mnemonic_of(line)
-    if mn in _NO_DST or mn.startswith("j"):
+    if mn in _NO_DST_EXACT or mn.startswith("j"):
         return None
     ops = operands_of(line)
     if not ops:
@@ -162,67 +792,13 @@ def dst_reg(line):
     # Strip any objdump comment ("# ...").
     ops = ops.split("#")[0].strip()
     parts = [p.strip() for p in ops.split(",")]
-    if not parts:
-        return None
+    if not parts or any(not p for p in parts):
+        raise ValueError("malformed operands: %r" % line)
     last = parts[-1]
-    m = re.match(r"^%([A-Za-z0-9]+)$", last)
+    m = re.match(r"^%([A-Za-z0-9]+)\Z", last)
     if m:
         return "%" + m.group(1)
     return None
-
-
-def parse_int(v):
-    if isinstance(v, str):
-        return int(v, 16)
-    return int(v)
-
-
-def parse_range(v):
-    if isinstance(v, str) and ".." in v:
-        a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
-    if isinstance(v, list) and len(v) == 2:
-        return (parse_int(v[0]), parse_int(v[1]))
-    return None
-
-
-SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde",
-             "scan")
-PAIR_KEYS = [("start", "end"), ("start_va", "end_va_exclusive"),
-             ("start_va", "end_va"), ("address", "end"),
-             ("start", "stop"), ("start", "end_exclusive")]
-
-
-def collect_ranges(obj, out, skipped):
-    # Exhibits-scoped: only "exhibits"/"windows" entries carry claimed
-    # ranges. A greedy collector over every nested dict produces false
-    # overlaps (e.g. section ranges, next-question pointers, survey data).
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            if k in SKIP_KEYS or k == "fde" or k == "enclosing_fde":
-                continue
-            if k in ("exhibits", "windows"):
-                items = v if isinstance(v, list) else (
-                    list(v.values()) if isinstance(v, dict) else [])
-                for e in items:
-                    if not isinstance(e, dict):
-                        continue
-                    for rk in ("range", "fde_range", "address_range"):
-                        if rk in e:
-                            r = parse_range(e[rk])
-                            if r is not None:
-                                out.append(r)
-                    for a, b in PAIR_KEYS:
-                        if a in e and b in e:
-                            try:
-                                out.append((parse_int(e[a]), parse_int(e[b])))
-                            except Exception:
-                                skipped.append((a, b))
-            else:
-                collect_ranges(v, out, skipped)
-    elif isinstance(obj, list):
-        for v in obj:
-            collect_ranges(v, out, skipped)
 
 
 
@@ -416,14 +992,23 @@ EXPECT = [
     (0x63a0d8b, 'call', '63f0d70 <__stack_chk_fail@plt>')
 ]
 
-def main():
-    node = read(BIN)
+
+def main(argv=()):
+    if type(argv) not in (list, tuple) or argv:
+        print("usage: python3 tools/node115_" + NAME + ".py", file=sys.stderr)
+        return 2
+    _validate_tables()
+    try:
+        node = read(BIN)
+    except ValueError:
+        print("FAIL: identity reader binary is not a regular file")
+        return 1
     check("binary size 105896032", len(node) == 105896032, str(len(node)))
     check("binary sha256",
           hashlib.sha256(node).hexdigest() ==
           "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
-    rec = json.loads(read(os.path.join(PACKET, "records.json")).decode())
+    rec = _read_records(read(os.path.join(PACKET, "records.json")))
     check("records base", rec["base"] ==
           "05bc2de303c05525b71e7e257426e741bc66a390", str(rec.get("base")))
 
@@ -560,8 +1145,8 @@ def main():
     check("hex exhibit raw bytes 704", len(hexb) == 704, str(len(hexb)))
     check("hex exhibit equals binary slice",
           hexb == node[toff(START):toff(END)])
-    objdump = read(os.path.join(
-        PACKET, "lockwait_caller_1site_resolver_fixed_378.objdump.txt")).decode()
+    objdump = _decode_text(read(os.path.join(
+        PACKET, NAME + ".objdump.txt")), "objdump exhibit")
     lines = strict_lines(objdump)
     check("strict lines 187", len(lines) == 187, str(len(lines)))
     by_addr = {addr_of(l): l for l in lines}
@@ -1455,8 +2040,13 @@ def main():
     candidates = [path for path in prior_corpus.paths(ROOT)
                   if os.path.basename(os.path.dirname(path)) != SLUG]
     for path in candidates:
-        with open(path) as source:
-            collect_ranges(json.load(source), priors, pskipped)
+        try:
+            with open(path, "rb") as source:
+                collect_ranges(_parse_json(source.read(), "prior records"),
+                               priors, pskipped)
+        except Exception:
+            pskipped.append(("prior", os.path.basename(
+                os.path.dirname(path))))
     check("pinned public prior corpus", prior_corpus.is_verified(ROOT))
     check("prior claimed ranges present", bool(priors))
     check("priors 0 skipped", len(pskipped) == 0, str(pskipped[:3]))
@@ -1525,29 +2115,25 @@ def main():
                        "RE-001-node115-lockwait-caller-1site-resolver-fixed-340"))
 
     # MANIFEST: exactly 5 entries, packet files only, sha256 matches.
-    man = read(os.path.join(PACKET, "MANIFEST.sha256")).decode()
+    man = _decode_text(read(os.path.join(PACKET, "MANIFEST.sha256")),
+                       "MANIFEST.sha256")
+    entries = _manifest_entries(man)
     ok = True
-    for line in man.strip().splitlines():
-        h, name = line.split(None, 1)
-        name = name.strip().lstrip("*")
-        if name == "MANIFEST.sha256":
-            ok = False
-            break
+    for h, name in entries:
         if hashlib.sha256(read(os.path.join(PACKET, name))).hexdigest() != h:
             ok = False
+            break
     check("MANIFEST hashes", ok)
-    check("MANIFEST excludes itself", "MANIFEST.sha256" not in man)
-    check("MANIFEST entries 5", len(man.strip().splitlines()) == 5,
-          str(len(man.strip().splitlines())))
+    check("MANIFEST excludes itself",
+          all(name != "MANIFEST.sha256" for _h, name in entries))
+    check("MANIFEST entries 5", len(entries) == 5, str(len(entries)))
     check("MANIFEST has no tools/tests entries",
-          not any("tools/" in l or "tests/" in l
-                  for l in man.splitlines()))
+          not any("tools/" in name or "tests/" in name
+                  for _h, name in entries))
     expect_names = {"README.md", "EVIDENCE.md", "records.json",
-                    "lockwait_caller_1site_resolver_fixed_378.hex",
-                    "lockwait_caller_1site_resolver_fixed_378.objdump.txt"}
+                    NAME + ".hex", NAME + ".objdump.txt"}
     check("MANIFEST names are the 5 packet files",
-          {l.split(None, 1)[1].strip().lstrip("*")
-           for l in man.strip().splitlines()} == expect_names)
+          {name for _h, name in entries} == expect_names)
 
     # EVIDENCE + README presence.
     check("EVIDENCE.md present",
@@ -1560,7 +2146,7 @@ def main():
         print("FAILURES:")
         for f in FAILURES:
             print(" - " + f)
-    sys.exit(0 if FAIL == 0 else 1)
+    return 0 if FAIL == 0 else 1
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))

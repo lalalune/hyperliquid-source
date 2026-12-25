@@ -1,0 +1,64 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-user-state-visit-seq/build.sh /home/user/tmp/foundation-p01/ue 16
+$ bash research/work-items/RE-001-node115-foundation-user-state-visit-seq/build.sh /home/user/tmp/foundation-p01/uf 16
+$ python3 -B research/work-items/RE-001-node115-foundation-user-state-visit-seq/replay.py --write /home/user/tmp/foundation-p01/ue /home/user/tmp/foundation-p01/uf
+RE-001-node115-foundation-user-state-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 3 windows 3 bytes 1287 distinct bodies 1 outside relocations 1203 raw equal 1207
+functions referred to 15 with the body of the compiled function 15 windows where all agree 3
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-user-state-visit-seq/replay.py /home/user/tmp/foundation-p01/ue /home/user/tmp/foundation-p01/uf
+RE-001-node115-foundation-user-state-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 3 windows 3 bytes 1287 distinct bodies 1 outside relocations 1203 raw equal 1207
+functions referred to 15 with the body of the compiled function 15 windows where all agree 3
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-user-state-visit-seq/replay.py
+RE-001-node115-foundation-user-state-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 3 windows 3 bytes 1287 distinct bodies 1 outside relocations 1203 raw equal 1207
+functions referred to 15 with the body of the compiled function 15 windows where all agree 3
+named by own text 3 by callers 0
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-user-state-visit-seq/control.py /home/user/tmp/foundation-p01/ue
+<<UserState as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 429 target 429 matches 0x1814250 0x2f99210 0x47eba60
+exit 0
+$ bash research/work-items/RE-001-node115-foundation-signature-visit-seq/build.sh /home/user/tmp/foundation-p01/usig 16   (copied harness: BoleUserState fields t then o)
+$ python3 -B research/work-items/RE-001-node115-foundation-user-state-visit-seq/control.py /home/user/tmp/foundation-p01/usig
+<<BoleUserState as Deserialize>::__Visitor as Visitor>::visit_seq::<SeqDeserializer<Copied<Iter<u8>>, Error>> 512 target 429 matches none
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-user-state-visit-seq/near.py /home/user/tmp/foundation-p01/ue/objects
+harness 494 bytes, relocation field bytes 36
+0x184f9e0 raw equal 446 differ outside relocations 14 [70, 80, 83, 86, 106, 135, 139, 166, 167, 168, 234, 241, 454, 455]
+0x2fd6640 raw equal 445 differ outside relocations 14 [70, 80, 83, 86, 106, 135, 139, 166, 167, 168, 234, 241, 454, 455]
+0x4827250 raw equal 447 differ outside relocations 14 [70, 80, 83, 86, 106, 135, 139, 166, 167, 168, 234, 241, 454, 455]
+  +0x44  node mov rdx, qword ptr [rsp + 0x28]              harness mov rcx, qword ptr [rsp + 0x28]
+  +0x4e  node mov rcx, rdx                                 harness mov rdx, rcx
+  +0x51  node neg rcx                                      harness neg rdx
+  +0x54  node mov rcx, qword ptr [rsp + 0x38]              harness mov rdx, qword ptr [rsp + 0x38]
+  +0x69  node movabs rdx, 0x8000000000000000                  harness movabs rcx, 0x8000000000000000
+  +0x85  node mov qword ptr [r15 + 0x10], rcx              harness mov qword ptr [r15 + 0x10], rdx
+  +0x89  node mov qword ptr [r15], rdx                     harness mov qword ptr [r15], rcx
+  +0xa6  node mov r14, 0xfffffffffffffbb0                  harness mov r14, qword ptr [rip]
+  +0xe8  node mov qword ptr [rdi], rdx                     harness mov qword ptr [rdi], rcx
+  +0xef  node mov qword ptr [rdi + 0x10], rcx              harness mov qword ptr [rdi + 0x10], rdx
+  +0x1c5  node lea rax, [rax - 0x450]                       harness add rax, qword ptr [rip]
+exit 0
+$ cd research/work-items/RE-001-node115-foundation-user-state-visit-seq && python3 -B register.py
+registered 3 in research/byte-windows/foundation-user-state-visit-seq.json
+exit 0
+$ overlaps of node115 windows (overlaps.py)
+exit 0
+$ python3 -B -m unittest tests/test_foundation_user_state_visit_seq_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 3.317s
+
+OK
+exit 0

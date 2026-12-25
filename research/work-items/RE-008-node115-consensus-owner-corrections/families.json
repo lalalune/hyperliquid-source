@@ -86,6 +86,64 @@
     "0x420ce30": "0x36855e0",
     "0x58dcd30": "0x5370ba0"
    }
+  },
+  "NRoundsVisitor": {
+   "new_component": "l1-shared",
+   "keys": [
+    "tuple struct NRounds"
+   ],
+   "windows": 3
+  },
+  "NRounds": {
+   "new_component": "l1-shared",
+   "keys": [
+    "NRounds"
+   ],
+   "windows": 1
+  },
+  "BlsRSBytes": {
+   "new_component": "action-wire",
+   "keys": [
+    "R_bytes",
+    "s_bytes"
+   ],
+   "windows": 5
+  },
+  "RetiredSigner": {
+   "new_component": "staking",
+   "keys": [],
+   "windows": 3,
+   "callers": {
+    "0x1837850": "0x1b0f2b0",
+    "0x2fbd7e0": "0x305bdf0",
+    "0x480fc60": "0x4b36ab0"
+   }
+  },
+  "ActionCloneHelper": {
+   "new_component": "action-wire",
+   "keys": [],
+   "windows": 3,
+   "callers": {
+    "0x5b5b5f0": "0x5b3ea20",
+    "0x5b5c100": "0x5b3ea20",
+    "0x5b5b7e0": "0x5b5a120"
+   }
+  },
+  "EpochValues": {
+   "new_component": "staking",
+   "keys": [
+    "initial_round",
+    "round_to_val"
+   ],
+   "windows": 2
+  },
+  "UserUsd": {
+   "new_component": "l1-shared",
+   "keys": [],
+   "windows": 1,
+   "callers": {
+    "0x5afce10": "0x536c740"
+   }
   }
  },
  "type_paths": [
@@ -120,6 +178,10 @@
   {
    "text": "struct UniqueKeyState with 2 elements",
    "address": "0x5cd00e"
+  },
+  {
+   "text": "tuple struct NRounds",
+   "address": "0x7d3a30"
   }
  ],
  "chains": [

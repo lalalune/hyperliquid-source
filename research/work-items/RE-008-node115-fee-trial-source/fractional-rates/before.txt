@@ -1,0 +1,33 @@
+   Compiling node115-fee-trial v0.1.0 (project/src/node115-fee-trial)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.63s
+     Running tests/contract.rs (target/debug/deps/contract-16590fd6800247a6)
+
+running 2 tests
+test fractional_rates_wide ... FAILED
+test fractional_rates_order ... FAILED
+
+failures:
+
+---- fractional_rates_wide stdout ----
+
+thread 'fractional_rates_wide' (65431) panicked at tests/contract.rs:408:13:
+assertion `left == right` failed: 0.10000000000000000
+  left: None
+ right: Some(4591870180066957722)
+
+---- fractional_rates_order stdout ----
+
+thread 'fractional_rates_order' (65430) panicked at tests/contract.rs:433:5:
+assertion `left == right` failed
+  left: UnsupportedString { field: 0 }
+ right: Status(344)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fractional_rates_order
+    fractional_rates_wide
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test contract`

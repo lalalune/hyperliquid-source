@@ -40,6 +40,16 @@ def _exact_dict(value, name):
     return value
 
 
+def _exact_keys(value, name, allowed):
+    # Documented plain-dict shape only: an undocumented extra key
+    # (or a non-str key aliasing one) hides beside the shape the
+    # packet pins, so the record read is not the documented one.
+    # Missing keys keep their existing refusal below.
+    if any(type(key) is not str or key not in allowed for key in value):
+        raise ValueError("%s carries undocumented keys" % name)
+    return value
+
+
 def _field(container, name):
     # A str-subclass key hash-equals the field name without being
     # it, so a plain lookup spells the documented record (obj,
@@ -58,6 +68,11 @@ def _get(container, name, default=None):
     if not any(type(key) is str and key == name for key in container):
         return default
     return container[name]
+
+
+OBJ_KEYS = {"ctx", "flag_nonzero", "type_code"}
+HOOK_KEYS = {"prologue", "tls_getter", "begin", "now", "lock",
+             "observe", "counter", "tls_byte", "global_nonzero"}
 
 
 class NullObjectError(ValueError):
@@ -90,7 +105,9 @@ def acquire(obj, hooks):
     # Exact shapes only: a dict subclass lying through get() could
     # spell the gate fields or the hooks themselves.
     _exact_dict(obj, "obj")
-    _exact_dict(hooks, "hooks")
+    if any(key not in OBJ_KEYS for key in obj):
+        raise ValueError("obj carries undocumented keys")
+    _exact_keys(_exact_dict(hooks, "hooks"), "hooks", HOOK_KEYS)
     events = []
 
     def emit(name, *args):
@@ -113,12 +130,20 @@ def acquire(obj, hooks):
         raise ValueError("global_nonzero must be an exact bool")
     if global_nonzero:
         emit("tls_getter")
+    # The gate fields are first read here, after the prologue: a
+    # str-subclass spelling of one (a ctx that would otherwise read
+    # as absent included) is refused at this point.
+    _exact_keys(obj, "obj", OBJ_KEYS)
     ctx = _get(obj, "ctx")
     flag_nonzero = _get(obj, "flag_nonzero")
     if type(flag_nonzero) is not bool:
         raise ValueError("flag_nonzero must be an exact bool")
+    # 0x606ca76 tests the full ctx qword (test %r12,%r12): an exact
+    # integer whose low 64 bits are zero is the null context.
+    if type(ctx) is int and not ctx & MASK64:
+        ctx = None
     if flag_nonzero and ctx is not None:
-        _exact_dict(ctx, "ctx")
+        _exact_keys(_exact_dict(ctx, "ctx"), "ctx", {"byte"})
     gated = flag_nonzero and ctx is not None
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0

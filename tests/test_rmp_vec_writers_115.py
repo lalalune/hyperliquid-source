@@ -236,5 +236,32 @@ class RoundTripTests(unittest.TestCase):
         self.assertNotEqual(decode_header(tail)[:2], ("uint", 0x1234))
 
 
+
+class Surrogate1215Test(unittest.TestCase):
+    def test_refuses_malformed_input_1215(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "new_image"):
+            tool.new_image([('\ud800', 1)])
+        with self.assertRaisesRegex(ValueError, "new_image"):
+            tool.new_image([(0, '\ud800')])
+        with self.assertRaisesRegex(ValueError, "new_image"):
+            tool.new_image([(True, 1)])
+        with self.assertRaisesRegex(ValueError, "new_image"):
+            tool.new_image([(-1, 1)])
+        with self.assertRaisesRegex(ValueError, "new_image"):
+            tool.new_image('\ud800')
+        with self.assertRaisesRegex(SystemExit, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(SystemExit, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(SystemExit, "main"):
+            tool.main(['--out', ''])
+        with self.assertRaisesRegex(SystemExit, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-# RE-001 #3917: 30 L1Map retain functions rebuilt with their predicates
+# RE-001 #3917: 31 L1Map retain functions rebuilt with their predicates
 
 Component `bridge` worker packet for issue #3917. The functions belong to `l1-shared`, `staking`, `consensus`,
 `foundation` and `bridge` code; `functions.py` gives the component per function. Linux x86-64 node #115, SHA-256
@@ -8,8 +8,8 @@ Component `bridge` worker packet for issue #3917. The functions belong to `l1-sh
 
 The hybrid map `L1Map` (a `VecDeque` of rows, or a `BTreeMap` in the capacity niche) has one `retain`. Each use
 compiles to a `VecDeque::retain_mut` (or `retain`) body and a `btree_map::ExtractIf::next` body with the predicate inlined.
-`probe/` (MIT) states 14 predicates; 19 compiled bodies from 12 of them equal 30 complete #115 FDEs, 25,595 bytes, outside their
-relocation operands. No function is raw-equal: 244 operands are bound one by one in `records.json`.
+`probe/` (MIT) states 14 predicates; 20 compiled bodies from 12 of them equal 31 complete #115 FDEs, 26,008 bytes, outside their
+relocation operands. No function is raw-equal: 253 operands are bound one by one in `records.json`.
 
 | Probe function | Predicate | #115 functions |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ relocation operands. No function is raw-equal: 244 operands are bound one by one
 | `expire_by_closure` | deadline closure kept out of line, 24-byte rows | 0x24c1690 0x24c3a60 0x57f14a0 0x57f1690 |
 | `drop_listed_subscribers` | `!set.contains(k)`, value holds a sender handle with drop glue | 0x57f1880, 0x5151e00 |
 | `expire_pending` | expiry closure kept out of line, value holds an `L1Map` | 0x57f1d60 |
-| `expire_votes` | `now > t` and (`done` or `now >= t + 86400 s`) | 0x3877970 (map arm only) |
+| `expire_votes` | `now > t` and (`done` or `now >= t + 86400 s`) | 0x3877970 (map arm), and the whole `retain` 0x3cea030 |
 
 ## What decided the shapes
 
@@ -35,6 +35,16 @@ relocation operands. No function is raw-equal: 244 operands are bound one by one
   inside the closure, the deque fields are reloaded in each round; from another crate the static goes through the GOT.
 * `expire_votes` touches the static only on the `done` path and states the deadline as `now < t + 86400 s`; the
   other spellings flip the comparison or move the touch.
+* The vote map `retain` 0x3cea030 (added 2026-12-23) needs four things. (1) The rows are 0x130 bytes, and the L1Map keeps a
+  ring for rows of 272 bytes and more only when empty (`RING_ROWS`, as in the
+  [epoch-vote harness](../RE-001-node115-rust-core-p06-epoch-vote-drop/)), so the shrink compiles away; a fixed 32 leaves
+  the shrink in (718 bytes). (2) The key is the real `ValidatorL1VoteAction` of
+  `src/node115-alt-trading-action-deserialize` (wrapped as `VAct` with a placeholder order that retain never calls), and the
+  vote and outcome drops are address-taken as in [RE-005](../RE-005-node115-wire-high-vote-drop/). The key drop then stays a
+  call (0x3d111d0); with the earlier stand-in `Act` it was inlined. (3) The closure has two captures (#115 stores rsi and rdx
+  as a 16-byte environment). The second one is read only by dead code, which fits a compiled-out log statement; that
+  reading is an inference. Placed after the use of `now`, it keeps `now` first, so `ExtractIf::next` 0x3877970 is
+  unchanged. (4) The deque arm stays a call (0x4550620).
 * `expire_by_closure` and `expire_pending` call their predicate as `call(env, &row)`: a predicate this large is not
   inlined into the deque body.
 
@@ -45,8 +55,10 @@ relocation operands. No function is raw-equal: 244 operands are bound one by one
   bodies are not. The row and tail drops are bound to the four observed addresses, not compared here.
 * The closures at 0x24a8510, 0x24a7ef0, 0x57d3eb0, 0x57d44d0 and 0x57d4af0 are stand-ins: the call is compared, the
   closure bodies are not. The same holds for the slice drops 0x57d8c40 and 0x57d7420. The sender handle, the vote
-  action and the tally are layout stand-ins (8, 0xb0 and 0x80 bytes). The deque body of the vote map (0x4550620)
-  does not match yet: #115 keeps the key and value drops out of line.
+  action and the tally are layout stand-ins (8, 0xb0 and 0x80 bytes). The deque body of the vote map (0x4550620,
+  2,239 bytes) does not match yet: this build gives 1,999 bytes, and its value drop is the stand-in tally, not the 520-byte
+  `EpochVote` drop 0x3d0ffe0/0x4534e00. The tally is still a layout stand-in, so 0x3cea030 binds its value drop to
+  0x3d0ffe0 by address only.
 * Functions with the same compiled body cannot be told apart by type. `set.contains` and `!set.contains` differ in
   the deque body but not in the `L1Map::retain` body.
 * Ownership comes from callers: staking expiry 0x3c35fe0, 0x4de0e50 and 0x4de15e0;
@@ -84,3 +96,26 @@ better owner: reset_amounts 0x24c0ee0/0x57f0120 (callers 0x2dceaf0, 0x4de0910, 0
 from exchange leads), drop_default_entries 0x454f450 (caller foundation 0x3cea900, reached from action-wire
 0x3ec0880) and expire_by_closure 0x24c1690 0x24c3a60 0x57f14a0 0x57f1690 (chains end in abci leads 0x5486720 and
 0x54897e0).
+
+## Rebuild environment (2026-12-23)
+
+The 1.95.0 toolchain on the build box now has `rust-src` installed, and rustc then writes the local std path into panic
+Locations (`/usr/local/rustup/.../library/alloc/src/collections/vec_deque/mod.rs`, 128 bytes instead of 94).
+`verify.py --build` therefore maps the sysroot source directory back to `/rustc/<commit>` with `--remap-path-prefix`.
+Constant-pool label numbers (`.LCPIn_m`) follow the order of functions in an object and changed even for the unchanged
+probe, so the rebuild check masks them; bodies and every other record field are still compared exactly.
+
+## Owner of the vote map rows (2026-12-23)
+
+0x3cea030 is called only from 0x422dbf0 inside 0x422dbb0, registered as foundation
+(node115-fp-foundation-bucket-run-422dbb0, timed bucket validator_l1_vote_tracker_prune_expired), and 0x3877970 is
+called only from 0x3cea030. Both rows are therefore foundation, not bridge; functions.py changed 0x3877970 from bridge
+to foundation (records.json component only, its body is unchanged).
+
+## Owner of the reset and deadline retains (2026-12-25, issue 3914)
+
+The direct callers named above are registered now: 0x2dceaf0, 0x4de0910 and 0x4de2e00 to exchange, 0x2dcdfa0, 0x2dce720,
+0x4de1d80 and 0x4de0540 to abci. RE-001-i3914-l1-shared-residual-ownership (eighth pass, anchor A) checks that they are
+the only users. functions.py now gives reset_amounts 0x24c0ee0/0x57f0120 to exchange and expire_by_closure 0x24c1690,
+0x24c3a60, 0x57f14a0 and 0x57f1690 to abci; only the component in records.json changes. drop_default_entries 0x454f450
+stays l1-shared as a lead.

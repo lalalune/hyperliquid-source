@@ -1,0 +1,11 @@
+[package]
+name = "l1_shared_lazy_statics"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

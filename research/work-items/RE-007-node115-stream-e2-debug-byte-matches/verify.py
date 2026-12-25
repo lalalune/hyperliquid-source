@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
 from byte_progress import load_registry
+from census_evidence import owned_repeat_extents, repeats_owned_window
 from node115_thinlto import RUSTC, build_objects
 
 SRC_PATH = HERE / "main.rs"
@@ -164,6 +165,18 @@ def extract_interval(w: dict, fdes: dict[int, int]) -> tuple[int, int] | None:
     return (si, fdes[si]) if si in fdes else None
 
 
+def summary_windows(packet):
+    """The windows of a one-off report without a record list: RE-006 #3915 pair-a names one `window`, RE-011 #3918
+    pair-a keys each window by its address, and RE-010 #3924 pair-a holds the target bytes of one of its `frames`."""
+    if isinstance(packet.get("window"), dict):
+        return [packet["window"]]
+    keyed = {k: v for k, v in packet.items() if k.startswith("0x") and isinstance(v, dict)}
+    if not keyed and isinstance(packet.get("target_hex"), str):
+        digest = hashlib.sha256(bytes.fromhex(packet["target_hex"])).hexdigest()
+        keyed = {k: v for k, v in packet.get("frames", {}).items() if v.get("sha256") == digest}
+    return [{"start": k, "size": v.get("size", v.get("length"))} for k, v in keyed.items()]
+
+
 def peer_windows(packet):
     if isinstance(packet, list):
         return packet
@@ -172,10 +185,19 @@ def peer_windows(packet):
         # The serialization and DEX unwind packets use rows. RE-012
         # summaries use records. A declared count must agree in either case.
         records = packet.get("records", packet.get("rows"))
+        if records is None:
+            records = summary_windows(packet)
         if not isinstance(records, list) or len(records) != windows:
             raise ValueError("peer window count disagrees with records")
         return records
     return windows.values() if isinstance(windows, dict) else windows
+
+
+def moved_restore(windows):
+    """RE-001-node115-function-owners/moved.py restore: the windows with the owners they had before reviewed moves."""
+    sys.path.insert(0, str(REPO / "research/work-items/RE-001-node115-function-owners"))
+    import moved  # noqa: E402
+    return moved.restore(windows)
 
 
 def same_rate_body(window, built, peer, index, report, raw, owner, registry):
@@ -185,7 +207,8 @@ def same_rate_body(window, built, peer, index, report, raw, owner, registry):
     path = str(peer.relative_to(REPO))
     pins = registry["evidence_sha256"]
     key = "node115-fp-w5-l1-shared-" + format(owner["start"], "x")
-    if (owner["id"] != key or owner.get("component") != "l1-shared"
+    # Owner when this packet was built: later reviewed moves are undone by moved.restore.
+    if (owner["id"] != key or moved_restore([owner])[0].get("component") != "l1-shared"
             or owner.get("relocations") != {"path": path, "pointer": ["records", index, "relocations"]}
             or hashlib.sha256(raw).hexdigest() != pins.get(path)
             or report["target_sha256"] != TARGET_SHA256):
@@ -219,8 +242,8 @@ RATES = "RE-001-node115-l1shared-high-rate-unwind"
 VAULTS = "RE-001-i3925-upper-residual-census"
 TABLES = "research/work-items/RE-010-i3925-vaults-debug-tables/"
 CITATIONS = {
-    FLOAT: ("95d14009fc727fec42546d9cc5fb9466d51179a9c066030b25b933f32e942e63", {0: 0x44DB400}),
-    RATES: ("ac4af46fd461b9e7c4e2bd9b423377c4aa193b331f259f3d29f5fe2f731c3a83",
+    FLOAT: ("680e6b81ed9fff8ccc9eb5c2e31a7bd7a751f90af1b00fa76f0a755373e071fc", {0: 0x44DB400}),
+    RATES: ("0c4ad7de9860f603dec5c08100af0332b09a53ac9f4514a04c55421421dac188",
             {0: 0x50D8A20, 1: 0x51F5840, 2: 0x53D4CE0, 3: 0x5960B20}),
     VAULTS: ("53c3a15502005f088ff27edc3f99d96dad47dcc793a950a7749f1e6ab729e7e7",
              {41: 0x44DBAB0, 47: 0x44E5C60}),
@@ -362,9 +385,14 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
 
     other: list[tuple[int, int, str, bool]] = []
     owners = {}
+    repeats = {}
     rows = {int(w["start_va"], 16): w for w in windows}
     if BYTE_WINDOWS_PATH.exists():
         bw = load_registry(REPO)
+        # The registry holds the claims. Where exactly one row covers a window of this packet at its extent and #115
+        # digest, a later packet may measure the function again (unwind records, relocation placement).
+        held = owned_repeat_extents(REPO, {"windows": bw["windows"]}, "node115-")
+        repeats = {k: v for k, v in held.items() if k[0] in rows and rows[k[0]].get("target_sha256") == v}
         for w in bw.get("windows", []):
             if w.get("target") != "node115":
                 continue
@@ -393,6 +421,8 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
                     args = (rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)
                     if same_rate_body(*args) or same_citation(*args) or same_table_placement(*args):
                         continue
+                if repeats_owned_window(repeats, w, *iv):
+                    continue
                 other.append((iv[0], iv[1], p.parent.name, False))
 
     for s, e, lbl in own:
@@ -561,7 +591,7 @@ def verify_records(rec: dict, *, run_self_test: bool = False) -> None:
         ext_s = ext0["start"] if isinstance(ext0["start"], int) else int(ext0["start"], 16)
         ext_e = ext0["end"] if isinstance(ext0["end"], int) else int(ext0["end"], 16)
         bad_ext = copy.deepcopy(windows)
-        bad_ext[0]["start_va"] = hex(ext_s)
+        bad_ext[0]["start_va"] = hex(ext_s + 1)
         bad_ext[0]["end_va"] = hex(ext_e)
         try:
             check_disjointness(bad_ext, fdes)

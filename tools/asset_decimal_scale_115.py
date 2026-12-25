@@ -14,6 +14,7 @@ readelf output is parsed and the binary is never executed. Standard library only
 
 import argparse
 import hashlib
+import os
 import json
 import pathlib
 import struct
@@ -256,6 +257,13 @@ def _exact_case(case):
     """
     if type(case) is not dict:
         raise ValueError("case must be an exact dict")
+    # A modelled field must be stored under its exact name: a
+    # str-subclass key hash-equal to the field name was read
+    # through dict lookup as if it were the documented field.
+    # Refuse respelled keys before any rule reads them; exact
+    # cases behave the same.
+    if any(type(key) is not str for key in case):
+        raise ValueError("case fields must be stored under exact keys")
     if "target" not in case:
         raise ValueError("case is missing its target")
     target = case["target"]
@@ -333,12 +341,23 @@ def rule_run(case, variant=None):
 
 
 def agree(got, want):
+    for outcome in (got, want):
+        if type(outcome) is not tuple or not outcome or type(outcome[0]) is not str or any(type(v) not in (int, str) for v in outcome[1:]):
+            raise ValueError('agree requires exact outcome tuples')
+        for v in outcome:
+            if type(v) is str:
+                try:
+                    v.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError('agree requires exact outcome tuples')
     return got == want
 
 
 # ---- case streams ---------------------------------------------------------------------------------------------------------------------
 
 def lcg(seed):
+    if type(seed) is not int or seed < 0:
+        raise ValueError('lcg requires exact non-negative int seed')
     state = seed
     while True:
         state = (state * 0x5851F42D4C957F2D + 0x14057B7EF767814F) & TOP
@@ -351,6 +370,8 @@ EDGE = (0, 1, 2, 9, 10, 11, 99, 100, 101, 10 ** 9, 2 ** 32 - 1, 2 ** 32, 2 ** 32
 def word(stream):
     pick = next(stream)
     value = next(stream)
+    if type(pick) is not int or not 0 <= pick <= TOP or type(value) is not int or not 0 <= value <= TOP:
+        raise ValueError('word requires exact int u64 stream values')
     kind = pick & 7
     if kind == 0:
         return EDGE[(pick >> 8) % len(EDGE)]
@@ -368,6 +389,12 @@ def word(stream):
 
 
 def mkcase(target, name, **fields):
+    if type(target) is not int or type(name) is not str:
+        raise ValueError('mkcase requires exact int target and text name')
+    try:
+        name.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('mkcase requires exact int target and text name')
     fields.update(target=target, name=name)
     return fields
 
@@ -426,6 +453,12 @@ def named_cases():
 
 
 def stream_cases(count, seed=0x5EED0115):
+    if type(count) is not int or count < 0 or type(seed) is not int or seed < 0:
+        raise ValueError('stream cases requires exact non-negative int count/seed')
+    return _stream_cases(count, seed)
+
+
+def _stream_cases(count, seed):
     stream = lcg(seed)
     for index in range(count):
         kind = TARGETS[index % len(TARGETS)]
@@ -452,6 +485,8 @@ def stream_cases(count, seed=0x5EED0115):
 
 
 def check_stream(harness, cases, rows=None, every=0):
+    if type(cases) in (str, bytes, bytearray, dict) or (rows is not None and type(rows) is not list) or type(every) is not int or every < 0:
+        raise ValueError('check stream requires exact cases, list rows and non-negative int every')
     count = 0
     for case in cases:
         before, got = harness.run(case)
@@ -465,6 +500,8 @@ def check_stream(harness, cases, rows=None, every=0):
 
 
 def first_failure(harness, cases):
+    if type(cases) in (str, bytes, bytearray, dict):
+        raise ValueError('first failure requires exact cases')
     for case in cases:
         try:
             before, got = harness.run(case)
@@ -479,6 +516,8 @@ def first_failure(harness, cases):
 
 def wrong_rule_controls(harness, cases):
     """Each wrong rule list must disagree with the bytes on at least one case."""
+    if type(cases) not in (list, tuple) or not cases or any(type(case) is not dict for case in cases):
+        raise ValueError('wrong_rule_controls requires a non-empty exact list of case dicts')
     results = []
 
     def wrong(name, patch):
@@ -612,6 +651,9 @@ def wrong_rule_controls(harness, cases):
 
 def corrupted_inputs(harness):
     """Out of range inputs and a damaged image are refused or disagree."""
+    _image = getattr(harness, 'image', None)
+    if type(getattr(_image, 'blob', None)) not in (bytes, bytearray) or not callable(getattr(_image, 'offset', None)) or not callable(getattr(_image, 'exact_fde', None)):
+        raise ValueError('corrupted_inputs requires a harness over an exact bytes image')
     results = []
     for name, case in (
         ("function pointer outside every FDE", mkcase(POW, "x", lo=1, hi=2)),
@@ -635,6 +677,8 @@ def corrupted_inputs(harness):
 
 
 def run_mutants(image, tables, seen, cases):
+    if type(tables) is not dict or any(type(tables.get(target)) not in (list, tuple) for target in TARGETS) or type(seen) not in (set, frozenset) or type(cases) not in (list, tuple) or not cases or any(type(case) is not dict for case in cases):
+        raise ValueError('run_mutants requires exact target tables, seen set and non-empty case dicts')
     results = []
     survivors = []
     control = Harness(image)
@@ -666,6 +710,8 @@ EQUIVALENT = {
 
 
 def constant_rows(image, tables):
+    if type(tables) is not dict or any(type(tables.get(target)) not in (list, tuple) for target in TARGETS):
+        raise ValueError('constant_rows requires exact target tables')
     rows = []
     for target in TARGETS:
         for row in tables[target]:
@@ -682,6 +728,8 @@ def constant_rows(image, tables):
 
 
 def location_rows(image):
+    if not callable(getattr(image, 'relative', None)) or not callable(getattr(image, 'location', None)):
+        raise ValueError('location_rows requires an exact image')
     relative = image.relative()
     rows = []
     for slot in (LOC_LADDER, LOC_INDEX, LOC_SLICE):
@@ -692,6 +740,8 @@ def location_rows(image):
 
 def sites(image, target, lo, hi):
     """Call sites of the panic and divide slots inside one body, by fixed byte patterns."""
+    if type(target) is not int or type(lo) is not int or type(hi) is not int or not 0 <= lo <= target <= hi:
+        raise ValueError('sites requires exact int lo <= target <= hi')
     text_va, text = image.text_bytes()
     found = []
     for at in range(target - text_va, hi - text_va - 5):
@@ -705,6 +755,26 @@ def sites(image, target, lo, hi):
 # ---- evidence -------------------------------------------------------------------------------------------------------------------------
 
 def write_rows(path, header, rows):
+    if type(path) is str:
+        try:
+            path.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('write rows requires exact path, header and rows')
+    elif not isinstance(path, (pathlib.Path, os.PathLike)):
+        raise ValueError('write rows requires exact path, header and rows')
+    if type(header) not in (tuple, list) or type(rows) not in (tuple, list):
+        raise ValueError('write rows requires exact path, header and rows')
+    for row in (header,) + tuple(rows):
+        if type(row) not in (tuple, list):
+            raise ValueError('write rows requires exact path, header and rows')
+        for item in row:
+            if type(item) not in (str, int):
+                raise ValueError('write rows requires exact path, header and rows')
+            if type(item) is str:
+                try:
+                    item.encode('utf-8')
+                except UnicodeEncodeError:
+                    raise ValueError('write rows requires exact path, header and rows')
     with open(path, "w", newline="\n") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
@@ -712,10 +782,23 @@ def write_rows(path, header, rows):
 
 
 def sha(path):
+    if type(path) is str:
+        try:
+            path.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('sha requires an exact path')
+    elif not isinstance(path, (pathlib.Path, os.PathLike)):
+        raise ValueError('sha requires an exact path')
     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 
 
 def generate(out, case_count=24000):
+    if type(out) not in (str, pathlib.Path) or not str(out) or type(case_count) is not int or case_count < 0:
+        raise ValueError('generate requires an exact out path and non-negative int case_count')
+    try:
+        str(out).encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('generate requires an exact out path and non-negative int case_count')
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     image = load_image()
@@ -759,10 +842,18 @@ def generate(out, case_count=24000):
     return measure
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError('main requires an exact argv list of strings')
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('main requires an exact argv list of strings')
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     print(json.dumps(generate(args.out), sort_keys=True))
 
 

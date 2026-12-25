@@ -1,0 +1,136 @@
+[
+ {
+  "name": "baseline",
+  "edits": []
+ },
+ {
+  "name": "amount-as-option",
+  "why": "Option<u64> amount: the tag test becomes a one-bit test",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "amount: Amount,",
+    "amount: Option<u64>,"
+   ],
+   [
+    "eq/src/lib.rs",
+    "Amount::Exact(amount) =>",
+    "Some(amount) =>"
+   ],
+   [
+    "eq/src/lib.rs",
+    "Amount, &NaiveDateTime",
+    "Option<u64>, &NaiveDateTime"
+   ]
+  ]
+ },
+ {
+  "name": "floor-as-option",
+  "why": "Option<i64> floor",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "min_remaining: Floor,",
+    "min_remaining: Option<i64>,"
+   ],
+   [
+    "eq/src/lib.rs",
+    "if let Floor::Exact(min) = min_remaining",
+    "if let Some(min) = min_remaining"
+   ],
+   [
+    "eq/src/lib.rs",
+    "Floor, &AmountContext",
+    "Option<i64>, &AmountContext"
+   ]
+  ]
+ },
+ {
+  "name": "relationship-repr-u32",
+  "why": "4-byte tag: dword load and spill",
+  "edits": [
+   [
+    "base/src/lib.rs",
+    "#[repr(u64)]",
+    "#[repr(u32)]"
+   ]
+  ]
+ },
+ {
+  "name": "none-arm-equity-last",
+  "why": "equity converted inside the ratio call",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "let total = usd(equity as u64);\n            let ratio = checked_ratio(usd(max), total).unwrap();",
+    "let ratio = checked_ratio(usd(max), usd(equity as u64)).unwrap();"
+   ]
+  ]
+ },
+ {
+  "name": "no-build-mode-force-u14",
+  "why": "drop the compiled-out log force before U14",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "        let _ = &*BUILD_MODE;\n        return Err(L1Err::U14);",
+    "        return Err(L1Err::U14);"
+   ]
+  ]
+ },
+ {
+  "name": "unlock-time-inline",
+  "why": "#[inline] lets the helper inline before ThinLTO",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "    pub fn unlock_time",
+    "    #[inline]\n    pub fn unlock_time"
+   ]
+  ]
+ },
+ {
+  "name": "close-without-child-binding",
+  "why": "close condition tests the relationship twice",
+  "edits": [
+   [
+    "eq/src/lib.rs",
+    "let close = if !child && taken",
+    "let close = if !matches!(vault.relationship, Relationship::Child { .. }) && taken"
+   ]
+  ]
+ },
+ {
+  "name": "cgu-1",
+  "why": "one codegen unit for the gate crate",
+  "edits": [
+   [
+    "Cargo.toml",
+    "codegen-units = 5",
+    "codegen-units = 1"
+   ]
+  ]
+ },
+ {
+  "name": "cgu-4",
+  "why": "four codegen units",
+  "edits": [
+   [
+    "Cargo.toml",
+    "codegen-units = 5",
+    "codegen-units = 4"
+   ]
+  ]
+ },
+ {
+  "name": "cgu-6",
+  "why": "six codegen units",
+  "edits": [
+   [
+    "Cargo.toml",
+    "codegen-units = 5",
+    "codegen-units = 6"
+   ]
+  ]
+ }
+]

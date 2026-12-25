@@ -240,6 +240,13 @@ def slot_targets(data):
 
 
 def direct_branch_hits(data, target):
+    # A bool/int-subclass/str/float or out-of-u64 target never
+    # equals a computed destination, so it silently returned an
+    # empty census -- a false "no direct branches" audit result
+    # instead of refusing the malformed address.
+    if type(target) is not int or not 0 <= target < 1 << 64:
+        raise ValueError(
+            'direct_branch_hits requires exact u64 target')
     sec = sections(data)['.text']
     base, off, size = sec['addr'], sec['offset'], sec['size']
     hits = []
@@ -260,6 +267,11 @@ def direct_branch_hits(data, target):
 
 def stored_copies(data, value):
     """Occurrences of a qword value inside the writable PT_LOADs."""
+    # A bool/int-subclass value packed unchecked (True searched
+    # for qword 1), and a str/float/negative/over-u64 value
+    # crashed raw with struct.error instead of refusing.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError('stored_copies requires exact u64 value')
     needle = struct.pack('<Q', value)
     hits = []
     for vaddr, offset, filesz in parse_loads(data):

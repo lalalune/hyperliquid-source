@@ -254,6 +254,25 @@ def test_pointer_fields_exact_qwords():
     # The out pointer stays unread on the error arm.
     assert allocator_return(12, "unread") is None
 
+
+def test_bucket_exponent_signed_32bit_hardware_concurrency():
+    # 0x60716fc..0x6071713 compares %eax as signed 32-bit int32.
+    assert bucket_exponent(-1) == 3
+    assert bucket_exponent(0x80000000) == 3
+    assert bucket_exponent(0xFFFFFFFF) == 3
+    assert bucket_exponent((1 << 32) + 8) == 3
+    assert bucket_exponent((1 << 32) + 9) == 4
+    assert bucket_exponent(0x40000000) == 30
+    assert bucket_count(0x80000000) == 8
+    for non_term in (0x40000001, 0x7FFFFFFF, (1 << 32) + 0x40000001):
+        try:
+            bucket_exponent(non_term)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %#x" % non_term)
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

@@ -670,8 +670,10 @@ class IdentityTest(unittest.TestCase):
         before = len(ins.passes)
         ins.ok(True, "ok positive control")
         self.assertEqual(len(ins.passes), before + 1)
-        for cond, msg in ((1, "x"), ("false", "x"), (True, 123)):
-            with self.assertRaises(ValueError):
+        for cond, msg in ((1, "x"), ("false", "x"), ([1], "x"),
+                          (True, 123), (False, None)):
+            with self.assertRaisesRegex(
+                    ValueError, "exact bool condition and str message"):
                 ins.ok(cond, msg)
         before = len(ins.fails)
         ins.fail("fail positive control")

@@ -1,0 +1,55 @@
+Base with new tests
+running 4 tests
+test web_data_2_accepts_null ... FAILED
+test web_data_3_still_requires_a_user ... FAILED
+test web_data_2_accepts_an_absent_user ... FAILED
+test both_decode_an_address_and_refuse_bad_values_before_charging ... FAILED
+
+failures:
+
+---- web_data_2_accepts_null stdout ----
+
+thread 'web_data_2_accepts_null' (561171) panicked at tests/web_data_user_115.rs:14:5:
+assertion `left == right` failed: {"type":"webData2","user":null}
+  left: 422
+ right: 500
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- web_data_3_still_requires_a_user stdout ----
+
+thread 'web_data_3_still_requires_a_user' (561172) panicked at tests/web_data_user_115.rs:18:9:
+assertion `left == right` failed
+  left: "{\"error\":\"missing required address field `user`\"}"
+ right: "Failed to deserialize the JSON body into the target type"
+
+---- web_data_2_accepts_an_absent_user stdout ----
+
+thread 'web_data_2_accepts_an_absent_user' (561170) panicked at tests/web_data_user_115.rs:14:5:
+assertion `left == right` failed: {"type":"webData2"}
+  left: 422
+ right: 500
+
+---- both_decode_an_address_and_refuse_bad_values_before_charging stdout ----
+
+thread 'both_decode_an_address_and_refuse_bad_values_before_charging' (561169) panicked at tests/web_data_user_115.rs:18:9:
+assertion `left == right` failed
+  left: "{\"error\":\"missing required address field `user`\"}"
+ right: "Failed to deserialize the JSON body into the target type"
+
+
+failures:
+    both_decode_an_address_and_refuse_bad_values_before_charging
+    web_data_2_accepts_an_absent_user
+    web_data_2_accepts_null
+    web_data_3_still_requires_a_user
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Patched
+running 4 tests
+test web_data_3_still_requires_a_user ... ok
+test web_data_2_accepts_null ... ok
+test web_data_2_accepts_an_absent_user ... ok
+test both_decode_an_address_and_refuse_bad_values_before_charging ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+64 anchors match, and each rejects a changed byte

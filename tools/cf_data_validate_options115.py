@@ -63,6 +63,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 ARTIFACT_SHA256 = ("a6e2897cd051213d004802deca416e8eca62b7a8278fa39f"
                    "249e98c3867b5301")
 START = 0x5D8E3B0
@@ -234,6 +240,7 @@ class StackCheckFailed(Exception):
 
 def _state_id(message):
     """Deterministic heap id for a Status state_ buffer."""
+    _require_fields('hashlib')
     return "state:" + hashlib.sha256(message.encode()).hexdigest()[:16]
 
 
@@ -259,12 +266,14 @@ class Status:
 
     @classmethod
     def error(cls, code_name, message, subcode=0, severity=0):
+        _require_fields('CODE')
         return cls(CODE[code_name], subcode, severity, message)
 
     def is_ok(self):
         return self.code == 0
 
     def state_id(self):
+        _require_fields('_state_id')
         return None if self.state is None else _state_id(self.state)
 
     def state_buffer(self):
@@ -281,6 +290,7 @@ class Status:
         return len(self.state.encode()) + 1
 
     def image(self):
+        _require_fields('struct')
         buf = bytearray(16)
         buf[0] = self.code
         buf[1] = self.subcode
@@ -291,6 +301,7 @@ class Status:
         return bytes(buf)
 
     def as_dict(self):
+        _require_fields('CODE_NAME')
         return {"code": self.code,
                 "code_name": CODE_NAME.get(self.code, "?"),
                 "subcode": self.subcode, "severity": self.severity,
@@ -301,11 +312,13 @@ class Status:
                 "image_hex": self.image().hex()}
 
     def __eq__(self, other):
+        _require_fields('Status')
         return isinstance(other, Status) and \
             (self.code, self.subcode, self.severity, self.state) == \
             (other.code, other.subcode, other.severity, other.state)
 
     def __repr__(self):
+        _require_fields('CODE_NAME')
         return "Status(%s, sub=%d, sev=%d, state=%r)" % (
             CODE_NAME.get(self.code, self.code), self.subcode,
             self.severity, self.state)
@@ -325,6 +338,7 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     its cleanup and the exception propagates. The ctor's trailing
     delete[] of the old state_ is dead: state_ was zeroed before
     the read, so it never fires."""
+    _require_fields('BadAlloc', 'Status')
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
         err = BadAlloc()
@@ -447,6 +461,7 @@ def check_compression_supported(cf):
     The helper's body is NOT reconstructed here; this oracle
     follows the source check order with the linked-codec set as
     an explicit input."""
+    _require_fields('COMPRESSION_NAMES', 'Status')
     if cf.get("helper_ok_state") is not None:
         return Status(0, 0, 0, cf["helper_ok_state"])
     supported = set(cf["supported_compression"])
@@ -494,6 +509,7 @@ def check_compression_supported(cf):
 def check_concurrent_writes_supported(cf):
     """CheckConcurrentWritesSupported 0x5d8ba60, modelled from
     upstream v8.1.1 db/column_family.cc:161-171 (read live)."""
+    _require_fields('Status')
     if cf.get("helper_ok_state") is not None:
         return Status(0, 0, 0, cf["helper_ok_state"])
     if cf["inplace_update_support"]:
@@ -513,6 +529,7 @@ def check_concurrent_writes_supported(cf):
 def check_cf_paths_supported(db, cf):
     """CheckCFPathsSupported 0x5d8bb50, modelled from upstream
     v8.1.1 db/column_family.cc:173-192 (read live)."""
+    _require_fields('Status')
     if cf.get("helper_ok_state") is not None:
         return Status(0, 0, 0, cf["helper_ok_state"])
     if cf["compaction_style"] not in (1, 0):  # universal, level
@@ -560,6 +577,7 @@ def _throw(site, t2, canary_ok=True):
     cleanup deletes T2.state_ only when it is non-null). The pad
     runs its cleanup first, then its canary check: with a bad
     canary the pad raises StackCheckFailed instead of resuming."""
+    _require_fields('CalleeThrow', 'StackCheckFailed', 'THROW_SITES', '_pad_cleanup')
     addr, pad, _is_ctor = THROW_SITES[site]
     cleanup = _pad_cleanup(pad, t2)
     if not canary_ok:
@@ -572,6 +590,7 @@ def _throw(site, t2, canary_ok=True):
 
 def _pad_cleanup(pad, t2):
     """The cleanup a pad runs, resolved against the current T2."""
+    _require_fields('PAD_CLEANUP')
     cleanup = []
     for action in PAD_CLEANUP[pad]:
         if action == "delete_t2_state_if_nonnull" and t2.state is None:
@@ -585,6 +604,7 @@ def _failing_check(db_options, cf_options):
     Follows the binary's control flow exactly: helper 1, gated
     helper 2, inline unordered, helper 4, ttl, periodic, blob
     age, blob force, fifo, memtable protection."""
+    _require_fields('K_DEFAULT_PERIODIC_COMP_SECS', 'K_DEFAULT_TTL', 'MEMTABLE_PROTECTION_SUPPORTED', '_num', 'check_cf_paths_supported', 'check_compression_supported', 'check_concurrent_writes_supported')
     if not check_compression_supported(cf_options).is_ok():
         return 1
     if db_options["allow_concurrent_memtable_write"]:
@@ -644,6 +664,7 @@ def validate_options(db_options, cf_options, canary_ok=True,
     epilogue, so the throw is not masked by a canary failure --
     unless the pad's own canary check fires first.
     Returns the resulting Status."""
+    _require_fields('BadAlloc', 'CODE', 'K_DEFAULT_PERIODIC_COMP_SECS', 'K_DEFAULT_TTL', 'MEMTABLE_PROTECTION_SUPPORTED', 'MESSAGES', 'StackCheckFailed', 'Status', 'THROW_SITES', '_num', '_pad_cleanup', '_throw', 'check_cf_paths_supported', 'check_compression_supported', 'check_concurrent_writes_supported', 'move_assign', 'status_ctor')
     t1 = Status.ok()
     t2 = Status.ok()
     out = Status.ok()
@@ -789,6 +810,7 @@ def _status_dict(status):
 
 
 def _opts(inputs):
+    _require_fields('default_cf_options', 'default_db_options')
     db_opts = default_db_options()
     db_opts.update(inputs.get("db_overrides", {}))
     cf_opts = default_cf_options()
@@ -798,6 +820,7 @@ def _opts(inputs):
 
 def run_case(inputs):
     """Run one case and return the expected outputs."""
+    _require_fields('BODY_SHA256', 'BadAlloc', 'CHECKS', 'CODE', 'COLD_BODY_SHA256', 'COLD_LSDA_ENTRIES', 'COLD_RELOCATIONS', 'COLD_SOURCE_SHA256', 'CalleeThrow', 'LSDA_ENTRIES', 'MESSAGES', 'RELOCATIONS', 'SOURCE_SHA256', 'StackCheckFailed', 'Status', '_CHECK_FAIL_OVERRIDES', '_failing_check', '_opts', '_status_dict', 'hashlib', 'move_assign', 'status_ctor', 'validate_options')
     group = inputs["group"]
     if group == "checks":
         db_opts, cf_opts = _opts(inputs)
@@ -920,6 +943,7 @@ _CHECK_FAIL_OVERRIDES = [
 
 
 def _gen_group(rng, group, n):
+    _require_fields('CALLERS', 'K_DEFAULT_PERIODIC_COMP_SECS', 'K_DEFAULT_TTL', 'THROW_SITES', '_CHECK_FAIL_OVERRIDES', 'run_case')
     rows = []
     if group == "checks":
         modes = ["each", "pair", "boundary", "mixed"]
@@ -1154,6 +1178,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _require_fields('CASES', '_gen_group', 'json', 'random')
     all_rows = []
     for gi, group in enumerate(["checks", "status", "throw", "bindings"]):
         rng = random.Random(115100 + gi)
@@ -1169,6 +1194,7 @@ def write_cases():
 
 
 def verify_cases():
+    _require_fields('CASES', 'json', 'run_case')
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -1193,6 +1219,7 @@ def verify_cases():
 # ---------------------------------------------------------------- live
 
 def _bin_path():
+    _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     for path in (Path(__file__).resolve().parents[1] / 'artifacts' / 'node' / '115' / 'hl-node',):
         data = open(path, "rb").read()
         if hashlib.sha256(data).hexdigest() == ARTIFACT_SHA256:
@@ -1201,6 +1228,7 @@ def _bin_path():
 
 
 def _sections(data):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-lW", str(_bin_path())]).decode()
     secs = {}
@@ -1219,10 +1247,12 @@ def _va2off(secs, va):
 
 
 def _read_va(data, secs, va, size):
+    _require_fields('_va2off')
     return data[_va2off(secs, va):_va2off(secs, va) + size]
 
 
 def _fde_hashes(data, secs):
+    _require_fields('BODY_SHA256', 'COLD_BODY_SHA256', 'COLD_END', 'COLD_RELOCATIONS', 'COLD_SOURCE_SHA256', 'COLD_START', 'END', 'MEMBER', 'Path', 'RELOCATIONS', 'SOURCE_SHA256', 'START', 'SYMBOL', '_read_va', 'hashlib', 'json')
     legs = []
     census = json.load(open(
         Path(__file__).resolve().parents[1] / "research" / "work-items" /
@@ -1260,6 +1290,7 @@ def _fde_hashes(data, secs):
 
 
 def _disasm(data, secs, start, end):
+    _require_fields('_bin_path', 'subprocess')
     out = subprocess.check_output(
         ["objdump", "-d", "--start-address=0x%x" % start,
          "--stop-address=0x%x" % end, str(_bin_path())]).decode()
@@ -1267,6 +1298,7 @@ def _disasm(data, secs, start, end):
 
 
 def _engine_calls(data, secs):
+    _require_fields('COLD_END', 'COLD_START', 'END', 'START', '_disasm')
     legs = []
     dis = _disasm(data, secs, START, END)
     counts = [
@@ -1341,6 +1373,7 @@ def _engine_calls(data, secs):
 
 
 def _field_cmps(data, secs):
+    _require_fields('END', 'START', '_disasm')
     legs = []
     dis = _disasm(data, secs, START, END)
     checks = [
@@ -1380,6 +1413,7 @@ def _field_cmps(data, secs):
 
 
 def _messages(data, secs):
+    _require_fields('EMPTY_MSG2_ADDR', 'MESSAGES', '_read_va')
     legs = []
     for key, (msg, addr, ln) in MESSAGES.items():
         raw = _read_va(data, secs, addr, ln)
@@ -1408,6 +1442,7 @@ def _eh_frame_record(data, target):
     """Walk .eh_frame records; return the FDE record for the
     function starting at `target`: (section offset, length,
     range, aug_len, lsda target)."""
+    _require_fields('_bin_path', 'struct', 'subprocess')
     out = subprocess.check_output(
         ["readelf", "-SW", str(_bin_path())]).decode()
     off = None
@@ -1439,6 +1474,7 @@ def _eh_frame_record(data, target):
 
 
 def _lsda(data, secs):
+    _require_fields('COLD_LSDA_ADDR', 'COLD_LSDA_ENTRIES', 'COLD_START', 'LSDA_ADDR', 'LSDA_ENTRIES', 'START', '_eh_frame_record', '_read_va', '_uleb')
     legs = []
     for label, addr, entries, target, length, rng in (
             ("main", LSDA_ADDR, LSDA_ENTRIES, START, 0x4C, 0x613),
@@ -1480,6 +1516,7 @@ def _lsda(data, secs):
 
 
 def _caller_scan():
+    _require_fields('PACKET', 'START', 'sys')
     sys.path.insert(0, str(PACKET))
     import census as census_mod
     text_va, _off, text = census_mod.load_text()
@@ -1497,6 +1534,7 @@ def _caller_scan():
 
 
 def live_engine_check():
+    _require_fields('CHECKS', 'CODE', 'CODE_NAME', 'K_DEFAULT_PERIODIC_COMP_SECS', 'K_DEFAULT_TTL', 'MESSAGES', '_CHECK_FAIL_OVERRIDES', '_bin_path', '_caller_scan', '_engine_calls', '_fde_hashes', '_field_cmps', '_lsda', '_messages', '_opts', '_sections', 'default_cf_options', 'default_db_options', 'status_ctor', 'validate_options')
     data = open(_bin_path(), "rb").read()
     secs = _sections(data)
     legs = []

@@ -334,5 +334,58 @@ class DeletedFieldControls(unittest.TestCase):
         mem.write(tool.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(tool.HEAP_BASE, 8), 0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+
+class PinnedConstants2215Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2215(self):
+        # SENT=0 read the +0xd8 round word instead of +0x50;
+        # OK_TAG=0 spelled the success record a seeded error
+        # record; M64=255 wrapped round 300+1 to 45; K32=0
+        # spelled a present known key absent; a rebound
+        # SHA256 spelled another binary as node #115.
+        p = {'a': tool.SENT, 'b': 123, 'w50': 1, 'w48': 2,
+             'wd8': 3}
+        ring = {'kind': 'ring', 'rows': [b'a' * 32],
+                'head': 0, 'cap': 1}
+        saved = (tool.SENT, tool.OK_TAG, tool.M64, tool.K32,
+                 tool.SHA256)
+        fields = ('SENT', 'OK_TAG', 'M64', 'K32', 'SHA256')
+        try:
+            for field, bad, call in (
+                    ('SENT', 0, lambda: tool.value_of(p)),
+                    ('OK_TAG', 0,
+                     lambda: tool.record_bytes(46, 7)),
+                    ('M64', 255, lambda: tool.round_plus_one(
+                        {'a': saved[0], 't1': 300, 't2': 0})),
+                    ('K32', 0, lambda: tool.known_contains(
+                        ring, b'a' * 32)),
+                    ('SHA256', '0' * 64, lambda: tool.load_image())):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[fields.index(field)])
+        finally:
+            (tool.SENT, tool.OK_TAG, tool.M64, tool.K32,
+             tool.SHA256) = saved
+        self.assertEqual(tool.value_of(p), 1)
+        self.assertEqual(tool.record_bytes(46, 7), bytes([46]))
+        self.assertEqual(tool.round_plus_one(
+            {'a': tool.SENT, 't1': 300, 't2': 0}), 301)
+        self.assertTrue(tool.known_contains(ring, b'a' * 32))
+
 if __name__ == "__main__":
     unittest.main()

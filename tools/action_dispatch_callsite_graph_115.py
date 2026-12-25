@@ -16,6 +16,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TASK = ROOT / "research/work-items/action-dispatch-callsite-graph-115"
 TARGET = ROOT / "artifacts/node/115/hl-node"
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -44,6 +50,7 @@ class EvidenceError(ValueError):
 
 
 def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
+    _require_fields('DIGEST', 'EvidenceError', 'FOCAL', 'hashlib', 'sections', 'struct')
     if type(binary) is not bytes:
         raise ValueError('direct-call scan requires exact bytes binary')
     """Find E8 rel32 references to the focal addresses in the executable .text."""
@@ -68,7 +75,9 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
 
 
 def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
-    if type(raw) is not bytes or type(site) is not int or type(expected_target) is not int:
+    _require_fields('EvidenceError', 'struct')
+    # The corruption control damages a bytearray copy of the call bytes.
+    if type(raw) not in (bytes, bytearray) or type(site) is not int or type(expected_target) is not int:
         raise ValueError('direct-call verify requires exact bytes raw and int site/target')
     # Site/target are 64-bit virtual addresses (the E8 rel32 target is
     # computed in a qword RIP): a negative or wider-than-qword spelling
@@ -84,6 +93,7 @@ def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
 
 
 def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
+    _require_fields('DIGEST', 'EXPECTED', 'EvidenceError', 'FOCAL', 'direct_calls', 'fde_extents', 'sections', 'verify_direct_call')
     if type(binary) is not bytes:
         raise ValueError('row build requires exact bytes binary')
     found = direct_calls(binary)
@@ -142,7 +152,9 @@ def build_rows(binary: bytes) -> tuple[list[dict[str, str]], dict[str, object]]:
 
 
 def write_outputs(binary: bytes, out_dir: Path = TASK) -> dict[str, object]:
-    if type(binary) is not bytes or type(out_dir) is not Path:
+    _require_fields('FIELDS', 'Path', 'build_rows', 'csv', 'json')
+    # Path() builds a PosixPath, so no value has the exact type Path.
+    if type(binary) is not bytes or not isinstance(out_dir, Path):
         raise ValueError('output write requires exact bytes binary and Path out_dir')
     rows, summary = build_rows(binary)
     out_dir.mkdir(parents=True, exist_ok=True)

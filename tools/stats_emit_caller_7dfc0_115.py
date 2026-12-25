@@ -19,6 +19,31 @@ invent their internals.
 """
 
 SENTINEL = 0xFFFFFFFF
+MASK32 = 0xFFFFFFFF
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _byte(value, name):
+    return _exact_int(value, name) & 0xFF
+
+
+def _dword(value, name):
+    return _exact_int(value, name) & MASK32
+
+
+def _s32(value, name):
+    v = _dword(value, name)
+    return v - (1 << 32) if v >= (1 << 31) else v
 ROUTINE_START = 0x5D7DFC0
 ROUTINE_STOP = 0x5D7E627
 CLEANUP_START = 0x5D7DEDE
@@ -120,15 +145,20 @@ def string_assign(dst, cstr):
     """0x5d4ab80: assign a std::string from a NUL-terminated C string.
 
     Raises LogicError (the binary's 'basic_string: construction from
-    null is not valid') when cstr is None. SSO (len <= 15) copies
-    inline; longer strings allocate. Returns dst.
+    null is not valid') when cstr is None. Uses strlen (0x5d4abb3),
+    so bytes at or after the first NUL byte are not copied. SSO
+    (len <= 15) copies inline; longer strings allocate. Returns dst.
     """
-    if cstr is None:
+    if _is_null_qword(cstr):
         raise LogicError(
             "basic_string: construction from null is not valid")
     if isinstance(cstr, str):
         cstr = cstr.encode("utf-8")
-    dst._value = bytes(cstr)
+    data = bytes(cstr)
+    nul = data.find(b"\x00")
+    if nul != -1:
+        data = data[:nul]
+    dst._value = data
     return dst
 
 
@@ -180,12 +210,18 @@ class VersionRelease:
 
     def __call__(self, node):
         self.calls.append(node)
-        old = node.refcount
-        node.refcount = old - 1
+        # 0x5d911f0: lock xadd %eax, 0x38(%rdi) with %eax=-1 is 32-bit.
+        old = _s32(node.refcount, "refcount")
+        node.refcount = _s32(old - 1, "refcount")
         if old == 1:
             self.teardown(node)
             return 1
         if old == 2:
+            # 0x5d91210..0x5d9121a: mov 0x920(%rdi),%rbp; test %rbp,%rbp;
+            # je 0x5d91203 -- null +0x920 returns 0 immediately without
+            # clearing +0x930 or invoking conditional_free (0x5d8bc70).
+            if _is_null_qword(node.link_prev):
+                return 0
             node.link_prev = None
             node.link_next = None
             if self.conditional_free(node):
@@ -197,13 +233,15 @@ class VersionRelease:
 def mutex_unlock(status):
     """0x60d52f0: pthread_mutex_unlock wrapper.
 
-    Returns silently when the unlock status is 0, 0x10 or 0x6e;
-    any other status prints 'pthread unlock: %s' (format at
+    Returns silently when the 32-bit unlock status (%eax) is 0, 0x10
+    or 0x6e; any other status prints 'pthread unlock: %s' (format at
     0x43742f, 'unlock' at 0x43948f) and aborts.
     """
-    if status in (0, 0x10, 0x6E):
+    # 0x60d530f (test $0xffffffef,%eax) and 0x60d5316 (cmp $0x6e,%eax).
+    code = _dword(status, "status")
+    if code in (0, 0x10, 0x6E):
         return None
-    raise AbortError("pthread unlock: status %#x" % status)
+    raise AbortError("pthread unlock: status %#x" % code)
 
 
 class LoggerSink:
@@ -232,19 +270,24 @@ class LoggerSink:
 def log_dispatch(level, sink, fmt, file_name, *varargs):
     """0x5fcf060: level-gated log dispatch.
 
-    When the sink is null, nothing happens. When level exceeds the
-    sink's level (slot +0x40), nothing is logged. Level 5 goes to
-    slot +0x18; every other admitted level goes to slot +0x28 with
-    the constructed va_list whose varargs are (file_name, *varargs).
+    When the sink is null, nothing happens. Reads the sink's
+    threshold byte from slot +0x40 and compares it against the low
+    byte of level (0x5fcf106 cmp %bl,%al; 0x5fcf108 ja 0x5fcf122):
+    when sink_level > level (unsigned 8-bit), nothing is logged.
+    Level 5 (0x5fcf10e cmp $0x5,%bl) goes to slot +0x18; every other
+    admitted level goes to slot +0x28 with zero-extended byte level
+    (0x5fcf116 movzbl %bl,%esi) and varargs (file_name, *varargs).
     """
-    if sink is None:
+    if _is_null_qword(sink):
         return None
-    if level > sink.get_level():
+    lvl = level & 0xFF
+    sink_lvl = sink.get_level() & 0xFF
+    if sink_lvl > lvl:
         return None
-    if level == 5:
+    if lvl == 5:
         sink.log_level5(fmt, (file_name,) + tuple(varargs))
     else:
-        sink.log_general(level, fmt, (file_name,) + tuple(varargs))
+        sink.log_general(lvl, fmt, (file_name,) + tuple(varargs))
     return None
 
 
@@ -309,7 +352,13 @@ class Registry:
 
 
 def trim_invoke(obj, entry, name, dump_string, factories):
-    """0x5eee9f0: trim the name, then tail-jump to the factory.
+    """0x5eee9f0: split off the digit suffix, tail-jump to the factory.
+
+    The factory receives the trailing-digit suffix, not the trimmed
+    name: 0x5eeea2f (lea (%r10,%r8,1),%rdx) passes the address just
+    past the trimmed name and %rcx still holds the trailing-digit
+    count at the 0x5eeea46 jump. The suffix is empty when the name
+    has no trailing digits and the whole name when it is all digits.
 
     The factory is selected from the registry entry (its +0x08
     slot, or the double-dereferenced slot when the entry's flag bit
@@ -318,14 +367,15 @@ def trim_invoke(obj, entry, name, dump_string, factories):
     Returns the factory's result (the binary tail-jumps, so the
     caller never sees a return frame of its own).
     """
-    if entry is None:
+    if _is_null_qword(entry):
         return None
-    trimmed, _count = trim_trailing_digits(
-        name if isinstance(name, bytes) else name.encode("utf-8"))
+    raw = name if isinstance(name, bytes) else name.encode("utf-8")
+    trimmed, count = trim_trailing_digits(raw)
+    suffix = raw[len(trimmed):len(trimmed) + count]
     factory = factories.get(entry)
     if factory is None:
         return None
-    return factory(obj, trimmed, dump_string)
+    return factory(obj, suffix, dump_string)
 
 
 class HashTable:
@@ -470,10 +520,10 @@ class StatsEmitCaller:
         and resume at the loop head.
         """
         nxt = cur.next
-        if cur.marker != SENTINEL:
+        if _dword(cur.marker, "marker") != SENTINEL:
             self._release(cur)
-        if nxt.marker != SENTINEL:
-            nxt.refcount += 1
+        if _dword(nxt.marker, "marker") != SENTINEL:
+            nxt.refcount = _s32(nxt.refcount + 1, "refcount")
         return nxt
 
     def _walk(self):
@@ -483,25 +533,26 @@ class StatsEmitCaller:
         cur = head.next
         # Entry refcount protocol: bump cur (and reload the head)
         # when the marker differs from the sentinel.
-        if cur.marker != SENTINEL:
-            cur.refcount += 1
+        if _dword(cur.marker, "marker") != SENTINEL:
+            cur.refcount = _s32(cur.refcount + 1, "refcount")
             head = self._head()
-            if head.marker != SENTINEL:
-                head.refcount += 1
-        elif head.marker != SENTINEL:
-            head.refcount += 1
+            if _dword(head.marker, "marker") != SENTINEL:
+                head.refcount = _s32(head.refcount + 1, "refcount")
+        elif _dword(head.marker, "marker") != SENTINEL:
+            head.refcount = _s32(head.refcount + 1, "refcount")
         while cur is not head:
-            if cur.flag == 0:
+            # 0x5d7e0b9: movzbl 0x3c(%rbx),%eax; test %al,%al.
+            if _byte(cur.flag, "flag") == 0:
                 cur = self._advance(cur)
                 continue
             self._unlock(obj["mutex"])
             self._refresh(cur.subobject)
-            if obj["sink"] is not None:
+            if not _is_null_qword(obj["sink"]):
                 name = StdString()
                 string_assign(name, PRODUCE_NAME)
                 key = self._produce(cur.produce_obj, PRODUCE_NAME)
                 name.dispose()
-                if key is not None:
+                if not _is_null_qword(key):
                     if self.table.insert(key):
                         if self._key_slot(key) != IDENTITY:
                             self._key_dispatch(key, obj["sink"])
@@ -510,9 +561,9 @@ class StatsEmitCaller:
         # Head release dance on loop exit (0x5d7e1f8/0x5d7e4a8):
         # release the head while its marker differs, re-testing
         # after each call; the binary shows at most two calls.
-        if head.marker != SENTINEL:
+        if _dword(head.marker, "marker") != SENTINEL:
             self._release(head)
-            if head.marker != SENTINEL:
+            if _dword(head.marker, "marker") != SENTINEL:
                 self._release(head)
 
     def _registry_phase(self):
@@ -528,7 +579,8 @@ class StatsEmitCaller:
         head = self._head()
         cur = head.next
         while cur is not head:
-            if cur.flag != 0:
+            # 0x5d7e29c: movzbl 0x3c(%rbx),%eax; test %al,%al.
+            if _byte(cur.flag, "flag") != 0:
                 trim_invoke(cur.subobject, second,
                             obj["registry_slice_second"],
                             self.dump_string, obj["factories"])
@@ -541,7 +593,8 @@ class StatsEmitCaller:
         self._emit(1, obj["sink"], FORMAT_DUMPING, FILE_NAME)
         self._emit(1, obj["sink"], FORMAT_DUMP,
                    FILE_NAME, self.dump_string.data)
-        if obj["malloc_flag"] != 0:
+        # 0x5d7e328: cmpb $0x0,0x4c1(%r13).
+        if _byte(obj["malloc_flag"], "malloc_flag") != 0:
             # Truncate the dump string, run the hook, emit the
             # malloc stats only when the hook filled the string.
             self.dump_string = StdString()
@@ -561,7 +614,8 @@ class StatsEmitCaller:
     def run(self):
         """The whole routine, in order. Returns the freed nodes."""
         obj = self.obj
-        if obj["skip_flag"] != 0:
+        # 0x5d7e010: movzbl 0x17b4(%rdi),%eax; test %al,%al.
+        if _byte(obj["skip_flag"], "skip_flag") != 0:
             self.dump_string.dispose()
             self.trace.append("skipped")
             return []

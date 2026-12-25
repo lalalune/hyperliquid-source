@@ -35,8 +35,8 @@ Behaviour, pinned from the node #115 binary
   * The '.id' path, variant 1: name5 ends with ".id"
     (0x61d1390) -> slot-0x50; arg7 empty -> clear out,
     success; node null -> slot-0x50; otherwise the node's
-    slot-0x78 name plus "." is compared with key6
-    (0x61d13e0): unequal -> slot-0x50; equal -> arg7 with '='
+    slot-0x78 name plus "." is tested as a prefix of key6
+    (0x61d13e0): no prefix -> slot-0x50; prefix -> arg7 with '='
     runs the '=' helper 0x6099e70, arg7 without '=' runs the
     no-'=' helper 0x609ba30.
   * The '.id' path, variant 2: name5 ends with ".id", or
@@ -94,12 +94,13 @@ Behaviour, pinned from the node #115 binary
   * kind_dispatch 0x609b700 (out, value, node, found, str_a,
     str_b, arg7, extra): kind = the u32 at found+0xa8 (the
     matched node+0xd0). Kind 0x16 recurses into the entry
-    0x609a740 with (out, value, node, found, str_b, str_b,
-    arg7, extra). Otherwise, when str_a equals str_b the
-    node's vtable slot 0x50 is called with (out, node,
-    value, found, str_b, arg7, extra). Otherwise kind 0x13
-    or 0x15 takes the same slot-0x50 call, and any other
-    kind builds Status code 1 with msg1
+    0x609a740 with (out, value, node, found, str_a, str_b,
+    arg7, extra) (at 0x609b808..0x609b80f %r8 stays str_a
+    while %r9 receives %rbp = str_b). Otherwise, when str_a
+    equals str_b the node's vtable slot 0x50 is called with
+    (out, node, value, found, str_b, arg7, extra). Otherwise
+    kind 0x13 or 0x15 takes the same slot-0x50 call, and any
+    other kind builds Status code 1 with msg1
     "Could not find option: " and msg2 = str_b.
   * element_scan 0x6096f40 (vector, key, out3, found_out):
     walks the 0x30-byte elements (stride 0x30); per element
@@ -135,9 +136,9 @@ Behaviour, pinned from the node #115 binary
   * ends_with 0x61d1390 (haystack, suffix): 1 when the
     suffix fits and the haystack's last len(suffix) bytes
     equal it, else 0; an empty suffix returns 1.
-  * str_compare 0x61d13e0 (a, b): lexicographic compare:
-    memcmp over the shorter length, else the signed length
-    difference (clamped to int32).
+  * str_compare 0x61d13e0 (a, b): prefix test: 1 when
+    memcmp over min(len a, len b) bytes is zero and that
+    minimum equals len b (``a`` starts with ``b``), else 0.
   * zero_stub 0x60956f0 (out): the default vtable slot-0x40
     implementation; zeroes the 16-byte Status and returns
     out. find_e70 compares a node's slot 0x40 against this
@@ -217,14 +218,19 @@ MSG_CANNOT_SERIALIZE = "Cannot serialize option: "
 MSG_CANNOT_CONFIGURE_NULL = "Cannot configure null object "
 # Both message literals already end in ": " (23 chars each, read
 # back from .rodata), and the status builder 0x61cf670 appends
-# ": " before a non-empty second string, so the messages the
-# binary actually produces contain ": : " -- e.g. "Could not
-# find option: : foo". That is the binary's own quirk, not a
-# model typo; the tests pin it.
+# ": " before a non-empty second string. "Could not find option: "
+# goes in as msg1 with the name as msg2, so the binary produces
+# "Could not find option: : foo". "Option not changeable: " is
+# concatenated with the name first (0x609ae99, 0x609afc5,
+# 0x609b28e) and msg2 is empty, so it has a single separator.
 MSG_COULD_NOT_FIND = "Could not find option: "
 MSG_OPTION_NOT_CHANGEABLE = "Option not changeable: "
 
 MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def hash_bytes(data, seed=HASH_SEED):
@@ -292,7 +298,8 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
-        return self.code == 0
+        # The callers test the code byte (cmpb / test %al,%al).
+        return self.code & 0xFF == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -551,15 +558,31 @@ class SharedControl:
         self.use_count = 1
         self.weak_count = 1
         self.disposed = False
+        self.destroyed = False
 
     def acquire(self):
-        self.use_count += 1
+        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count -= 1
-        if self.use_count == 0:
+        """0x609aafb..0x609ab2a and 0x5d35070: (1, 1) zeroes both dword counts, then
+        disposes and destroys; otherwise the use count drops, and its
+        last owner disposes, then drops the weak count and destroys
+        the control block when that was the last one."""
+        use = self.use_count & 0xFFFFFFFF
+        weak = self.weak_count & 0xFFFFFFFF
+        if (weak << 32) | use == 0x100000001:
+            self.use_count = self.weak_count = 0
+            self.disposed = self.destroyed = True
+            self.obj = None
+            return
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        if use == 1:
             self.disposed = True
             self.obj = None
+            weak = self.weak_count & 0xFFFFFFFF
+            self.weak_count = (weak - 1) & 0xFFFFFFFF
+            if weak == 1:
+                self.destroyed = True
 
 
 class Value:
@@ -584,7 +607,7 @@ class Value:
         """0x60b9d70: deep-copy the 0x50 bytes (the name string
         via 0x60b7cd0, the 16 bytes at +0x38, the +0x48 control
         with its use-count incremented)."""
-        shared = self.shared
+        shared = None if _is_null_qword(self.shared) else self.shared
         if shared is not None:
             shared.acquire()
         return Value(self.code, self.has_value, self.name,
@@ -594,7 +617,7 @@ class Value:
     def destroy(self):
         """0x5e33fb0: release the +0x48 control and free the
         name string's heap buffer."""
-        if self.shared is not None:
+        if not _is_null_qword(self.shared):
             self.shared.release()
             self.shared = None
         self.name = None
@@ -635,7 +658,7 @@ def value_extract(text, start, cursor_out):
                     break
             j += 1
         if depth != 0:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_MISMATCHED_BRACES), ""
         value = trim(text[i + 1:j])
         k = j + 1
@@ -647,7 +670,7 @@ def value_extract(text, start, cursor_out):
             cursor_out[0] = k
             return Status.ok(), value
         if text[k] != ";":
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_UNEXPECTED_AFTER_NESTED), ""
         cursor_out[0] = k
         return Status.ok(), value
@@ -680,14 +703,14 @@ def parse_options(name, ctx_map):
                 p = i
                 break
         if p is None:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_MISMATCHED_PAIR)
         if text[p] != "=":
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_UNEXPECTED_CHAR)
         key = trim(text[cursor:p])
         if not key:
-            return Status.build(INVALID_ARGUMENT, 0, "",
+            return Status.build(INVALID_ARGUMENT, 0,
                                 MSG_EMPTY_KEY)
         cursor_out = [None]
         status, value = value_extract(text, p + 1, cursor_out)
@@ -838,21 +861,12 @@ def ends_with(haystack, suffix):
 
 
 def str_compare(a, b):
-    """0x61d13e0: lexicographic compare: memcmp over the
-    shorter length, else the signed length difference
-    (clamped to the int32 range, as the 0x7fffffff tail
-    comparison does)."""
-    n = min(len(a), len(b))
-    for i in range(n):
-        d = ord(a[i]) - ord(b[i])
-        if d:
-            return d
-    d = len(a) - len(b)
-    if d > 0x7FFFFFFF:
-        return 0x7FFFFFFF
-    if d < -0x80000000:
-        return -0x80000000
-    return d
+    """0x61d13e0: 1 when ``a`` starts with ``b``, else 0. The
+    memcmp length is min(len a, len b) (0x61d13f2..0x61d13f5) and
+    a mismatch returns the zeroed eax (0x61d140e); al is then set
+    when min(len a, len b) - len b is zero (0x61d1414,
+    0x61d142d), so a longer ``a`` still returns 1."""
+    return 1 if a.startswith(b) else 0
 
 
 def move_assign(dst_holder, src):
@@ -929,7 +943,7 @@ def element_scan(elements, key, out_holder):
     (key, table, out). Returns (node, field20) on the first
     match, else (None, None)."""
     for element in elements:
-        if element.table is None:
+        if _is_null_qword(element.table):
             continue
         node = name_lookup(key, element.table, out_holder)
         if node is not None:
@@ -941,7 +955,7 @@ def delegate_impl(out, node, value, ctx_map, flag):
     """0x6097110: calls the object's vtable slot 0x48 with
     (out, obj, value, ctx_map, flag). Returns the Status
     the slot writes into out."""
-    if node.slot_0x48 is None:
+    if _is_null_qword(node.slot_0x48):
         return Status.ok()
     return node.slot_0x48(out, node, value, ctx_map, flag)
 
@@ -975,7 +989,7 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
         if node.is_zero_stub_0x40:
             out = Status.ok()
         else:
-            if node.slot_0x40 is None:
+            if _is_null_qword(node.slot_0x40):
                 out = Status.ok()
             else:
                 out = node.slot_0x40(node, value)
@@ -983,28 +997,30 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
                 return out
     if value_byte03(value) == 0:
         return out
-    if node.slot_0x28 is None:
+    if _is_null_qword(node.slot_0x28):
         return out
     return node.slot_0x28(node, value)
 
 
 def kind_dispatch(out, value, node, found, str_a, str_b,
-                  arg7, extra):
+                  arg7, extra, memory=None):
     """0x609b700: kind dispatch on the matched record.
-    Kind 0x16 recurses into the entry; equal names or kind
+    Kind 0x16 recurses into the entry with name5=str_a and
+    key6=str_b (0x609b808..0x609b80f leaves %r8=str_a intact
+    and loads %rbp=str_b into %r9); equal names or kind
     0x13/0x15 take the node's slot-0x50; any other kind
     reports Status code 1 'Could not find option: ' +
     str_b. Returns the out Status."""
-    kind = found.kind
+    kind = found.kind & 0xFFFFFFFF
     if kind == 0x16:
         # The recursive call passes the matched record as the
-        # descriptor: its +0x00 offset is the u64 at node+0x28
+        # descriptor: its +0x00 offset is the i32 at node+0x28
         # (sub_first), its +0xb0 flags are the node's +0xd8
         # flags and its +0xb1 flag is the node's +0xd9 byte.
         desc = Desc(found.sub_first, found.flags,
                     found.flag_b1)
-        return entry(out, value, node, desc, str_b, str_b,
-                     arg7, extra)
+        return entry(out, value, node, desc, str_a, str_b,
+                     arg7, extra, memory=memory)
     if str_a == str_b:
         return node.slot_0x50(out, node, value, found, str_b,
                               arg7, extra)
@@ -1015,7 +1031,7 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
                         MSG_COULD_NOT_FIND, str_b)
 
 
-def resolve_no_equals(out, value, node, key6, arg7):
+def resolve_no_equals(out, value, node, key6, arg7, memory=None):
     """0x609b8a0: the no-'=' path. The node's slot-0x68
     fills the search name from key6; the element scan runs
     over the node's +0x08 vector; a null scan result builds
@@ -1029,31 +1045,37 @@ def resolve_no_equals(out, value, node, key6, arg7):
         return Status.build(OPTION_NOT_FOUND, 0,
                             MSG_COULD_NOT_FIND, key6)
     return kind_dispatch(out, value, node, found, name2,
-                         out_holder[0], arg7, field20)
+                         out_holder[0], arg7, field20,
+                         memory=memory)
 
 
-def no_equals(out, node, value, key6, arg7):
+def no_equals(out, node, value, key6, arg7, memory=None):
     """0x609ba30: thin wrapper around resolve_no_equals."""
-    return resolve_no_equals(out, value, node, key6, arg7)
+    return resolve_no_equals(out, value, node, key6, arg7,
+                             memory=memory)
 
 
 def _resolve_node(desc, base, memory):
     """The entry's flag-chain node resolution: base null ->
-    None; otherwise addr = base + desc.offset, and when any
-    of the desc+0xb0 flags 0x200/0x400/0x800 is set the
-    address is followed through one pointer load (the
+    None; otherwise addr = (base + i32(desc.offset)) mod 2^64
+    (0x609a79d: movslq (%rcx),%rdx; lea (%r15,%rdx,1),%r13),
+    and when any of the desc+0xb0 flags 0x200/0x400/0x800 is
+    set the address is followed through one pointer load (the
     memory entry's 'link'). ``memory`` maps synthetic
     addresses to nodes (or to {'link': addr} records)."""
-    if base is None:
+    if _is_null_qword(base):
         return None
-    addr = base + desc.offset
+    off32 = desc.offset & 0xFFFFFFFF
+    if off32 >= 0x80000000:
+        off32 -= 0x100000000
+    addr = (base + off32) & MASK64
     if desc.flags & 0xE00:
         target = memory.get(addr)
-        if target is None:
+        if _is_null_qword(target):
             return None
         addr = target.get("link") if isinstance(target, dict) \
             else getattr(target, "link", None)
-        if addr is None:
+        if _is_null_qword(addr):
             return None
     return memory.get(addr)
 
@@ -1070,17 +1092,19 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
         memory = {}
     node = _resolve_node(desc, base, memory)
     local = value.copy()
-    if desc.flag_b1:
+    # 0x609a861: testb $0x1, 0xb1(%r14); 0x609aaa8: cmpb $0x0, 0x4(%r12)
+    b1_set = bool(int(desc.flag_b1) & 1)
+    has_val = (int(value.has_value) & 0xFF) != 0
+    if b1_set:
         local.has_value = 0
-    if not desc.flag_b1 and value.has_value:
+    if not b1_set and has_val:
         if node is not None:
             result = _dot_id_variant2(out, local, node, name5,
                                       key6, arg7, base, memory,
                                       default_name)
         elif arg7:
             result = Status.build(INVALID_ARGUMENT, 0,
-                                  MSG_OPTION_NOT_CHANGEABLE,
-                                  name5)
+                                  MSG_OPTION_NOT_CHANGEABLE + name5)
         else:
             result = Status.ok()
     else:
@@ -1121,9 +1145,9 @@ def _dot_id_variant1(out, local, node, delegate, desc,
     """The '.id' path, variant 1: name5 ends with '.id' ->
     slot-0x50; arg7 empty -> clear out, success; node null
     -> slot-0x50; otherwise the node's slot-0x78 name plus
-    '.' is compared with key6: unequal -> slot-0x50; equal
-    -> the '=' helper when arg7 contains '=', else the
-    no-'=' helper."""
+    '.' is tested as a prefix of key6: not a prefix ->
+    slot-0x50; a prefix -> the '=' helper when arg7 contains
+    '=', else the no-'=' helper."""
     if ends_with(name5, ".id"):
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
@@ -1133,12 +1157,13 @@ def _dot_id_variant1(out, local, node, delegate, desc,
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
     node_name = node.slot_0x78(node)
-    if str_compare(key6, node_name + ".") != 0:
+    # 0x609aa1b test %bl,%bl; je 0x609ab89: zero means no prefix.
+    if not str_compare(key6, node_name + "."):
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
     if "=" in arg7:
         return find_e70(node, local, arg7, default_name)
-    return no_equals(out, node, local, key6, arg7)
+    return no_equals(out, node, local, key6, arg7, memory=memory)
 
 
 def _dot_id_variant2(out, local, node, name5, key6, arg7,
@@ -1155,7 +1180,7 @@ def _dot_id_variant2(out, local, node, name5, key6, arg7,
     if name5 == key6:
         return _find_norm_path(out, local, node, name5, key6,
                                arg7, base, memory, default_name)
-    return no_equals(out, node, local, key6, arg7)
+    return no_equals(out, node, local, key6, arg7, memory=memory)
 
 
 def _node_name_compare(out, local, node, name5, key6, arg7,
@@ -1170,7 +1195,7 @@ def _node_name_compare(out, local, node, name5, key6, arg7,
     if arg7 == node_name:
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0,
-                        MSG_OPTION_NOT_CHANGEABLE, name5)
+                        MSG_OPTION_NOT_CHANGEABLE + name5)
 
 
 def _find_norm_path(out, local, node, name5, key6, arg7,
@@ -1194,4 +1219,4 @@ def _find_norm_path(out, local, node, name5, key6, arg7,
             return Status.ok()
         return fallback_delegate(out, node, local, ctx_map)
     return Status.build(INVALID_ARGUMENT, 0,
-                        MSG_OPTION_NOT_CHANGEABLE, name5)
+                        MSG_OPTION_NOT_CHANGEABLE + name5)

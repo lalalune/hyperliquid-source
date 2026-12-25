@@ -1,0 +1,52 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "4fc9a455fb11ca09cad2b97d09d335e35b7245dbf2e12204624d0369ad104399",
+ "records": [
+  {
+   "id": "node115-re010-address-map-drop-2479560",
+   "label": "<BTreeMap<[u8; 20], Val> as Drop>::drop with the IntoIter drop loop inlined: dying_next (0x2443df0) per entry, then drop Val = { Vec<Elem>, 88 Copy bytes } (each 144-byte Elem frees its String at +0x20, then the Vec buffer) (0x2479560)",
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "start": 38245728,
+   "end": 38246015,
+   "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb8c2234446db565aE",
+   "source_offset": 0,
+   "source_body_sha256": "4fc9a455fb11ca09cad2b97d09d335e35b7245dbf2e12204624d0369ad104399",
+   "raw_equal_bytes": 275,
+   "relocations": [
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9acf1001cb5eb497E.llvm.8278738653643204082",
+     "destination": 38026736,
+     "section": ".text",
+     "callee_bytes": 938,
+     "callee_equal": false
+    },
+    {
+     "offset": 131,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got",
+     "got_value": 104193584
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9acf1001cb5eb497E.llvm.8278738653643204082",
+     "destination": 38026736,
+     "section": ".text",
+     "callee_bytes": 938,
+     "callee_equal": false
+    }
+   ]
+  }
+ ]
+}

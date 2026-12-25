@@ -156,8 +156,6 @@ def flag_clear(owner, threshold, events):
     if type(slots) is not list:
         raise ValueError("slots must be an exact list")
     chunks = _owner_field(owner, "chunks")
-    if not slots:
-        raise ValueError("empty map slot list")
     # Plan the whole walk before clearing anything: a malformed
     # later chunk/slot/key used to raise after earlier flags were
     # already cleared and with no broadcast, leaving a partial
@@ -169,6 +167,10 @@ def flag_clear(owner, threshold, events):
     while True:
         if cursor == end:
             break
+        # An empty walk exits at 0x5d52d33 without dereferencing the
+        # map slot, so the slot list is required only past that test.
+        if not slots:
+            raise ValueError("empty map slot list")
         slot = _exact("slot", slots[slot_index], MASK64)
         # Exact chunks mapping, checked only once the walk reads
         # it: a dict subclass lying through get() could spell a

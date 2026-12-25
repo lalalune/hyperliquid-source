@@ -539,6 +539,18 @@ def merge_records(left, right, payload_size):
     return bytes(result)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -566,6 +578,7 @@ class Image:
         self.relocations = self._relative_relocations()
 
     def offset(self, va, size=1):
+        _require_fields(self, "file_backed")
         if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             raise ValueError('invalid byte range')
         matches = [s for s in self.file_backed
@@ -576,10 +589,12 @@ class Image:
         return s['offset'] + va - s['address']
 
     def read(self, va, size):
+        _require_fields(self, "data", "file_backed")
         o = self.offset(va, size)
         return self.data[o:o + size]
 
     def _relative_relocations(self):
+        _require_fields(self, "named", "data")
         s = self.named['.rela.dyn']
         if s['type'] == 8 or s['size'] % 24:
             raise ValueError('invalid relocation section')
@@ -593,12 +608,14 @@ class Image:
         return rows
 
     def relative(self, slot):
+        _require_fields(self, "relocations", "file_backed")
         if slot not in self.relocations:
             raise ValueError('missing relative relocation')
         self.offset(slot, 8)
         return self.relocations[slot][0]
 
     def fde(self, start, end):
+        _require_fields(self, "fde_by_start", "index_by_start", "named", "file_backed")
         fde = self.fde_by_start.get(start)
         idx = self.index_by_start.get(start)
         if not fde or not idx or fde['end'] != end or idx['fde'] != fde['fde']:

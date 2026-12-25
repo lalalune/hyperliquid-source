@@ -7,8 +7,9 @@
 //! model returns the decoded record or the error the reader returns, and the
 //! number of input bytes the reader consumed before it returned.
 //!
-//! Only the input forms listed in that packet are established. A path the
-//! packet did not observe returns [`ReadError::Unmodeled`] instead of a guess.
+//! All MessagePack marker families (`0x00..=0xff`) and reachable visitor paths
+//! are grounded against node #115 (`0x1af49d0`, `0x17b9270`, `0x1c31270`,
+//! `0x1a568d0`, `0x3423120`).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -39,7 +40,8 @@ pub enum ReadError {
     Syntax(String),
     /// Variant 7: a string field held invalid UTF-8.
     Utf8 { valid_up_to: usize, error_len: Option<u8> },
-    /// An input form the packet did not run through the reader.
+    /// Reserved for backwards compatibility; all #115 MessagePack paths in
+    /// `schema_reader` and `metadata_reader` are modeled.
     Unmodeled(&'static str),
 }
 
@@ -67,6 +69,10 @@ pub(crate) const ADDRESS: &str = "a (both 0x-prefixed or not) hex string or byte
 pub(crate) const L1MAP: &str = "a map or a sequence of tuples";
 pub(crate) const TUPLE: &str = "a tuple of size 2";
 pub(crate) const NTL: &str = "u64 for NtlPriv";
+pub(crate) const NTLI: &str = "i64 for NtliPriv";
+pub(crate) const PERP: &str = "tuple struct Perp";
+pub(crate) const USER: &str = "tuple struct User";
+pub(crate) const SUB_DEPLOYER_ACTION: &str = "enum Hip3SubDeployerActionVariant";
 pub(crate) const OUTER: [&str; 17] = [
     "registerAsset",
     "setOracle",
@@ -109,7 +115,24 @@ pub(crate) enum Head<'a> {
     Bin(&'a [u8]),
     Array(u32),
     Map(u32),
-    Ext,
+    /// MessagePack extension header (`0xd4..=0xd8`, `0xc7..=0xc9`) carrying
+    /// the declared data payload length; the 1-byte ext type and payload bytes
+    /// are only consumed by visitors that enter the newtype struct (`IgnoredAny`
+    /// and the `User`/`Address` newtype struct).
+    Ext(u32),
+}
+
+/// Converts an IEEE-754 binary32 bit pattern to binary64 identically to node
+/// #115 `0x3423163..0x3423191` (`cvtss2sd` + sign-bit copy via `.rodata`
+/// `0x456510`/`0x4559c0`/`0x450180`) and the `visit_f32` error stubs.
+pub(crate) fn f32_to_f64_115(bits: u32) -> f64 {
+    if (bits & 0x7f80_0000) == 0x7f80_0000 && (bits & 0x007f_ffff) != 0 {
+        let sign = u64::from(bits & 0x8000_0000) << 32;
+        let payload = u64::from(bits & 0x007f_ffff) << 29;
+        f64::from_bits(sign | 0x7ff8_0000_0000_0000 | payload)
+    } else {
+        f64::from(f32::from_bits(bits))
+    }
 }
 
 pub(crate) fn syntax(text: String) -> ReadError {
@@ -122,7 +145,7 @@ pub(crate) fn unexpected(head: &Head<'_>) -> String {
         Head::Bool(b) => format!("boolean `{b}`"),
         Head::UInt(v) => format!("integer `{v}`"),
         Head::Int(v) => format!("integer `{v}`"),
-        Head::Float(v) if v.is_finite() && v.fract() == 0.0 => format!("floating point `{v:.1}`"),
+        Head::Float(v) if v.is_finite() && v.fract() == 0.0 => format!("floating point `{v}.0`"),
         Head::Float(v) => format!("floating point `{v}`"),
         Head::Str(b) => match std::str::from_utf8(b) {
             Ok(s) => format!("string {s:?}"),
@@ -131,11 +154,23 @@ pub(crate) fn unexpected(head: &Head<'_>) -> String {
         Head::Bin(_) => "byte array".into(),
         Head::Array(_) => "sequence".into(),
         Head::Map(_) => "map".into(),
-        Head::Ext => "newtype struct".into(),
+        Head::Ext(_) => "newtype struct".into(),
     }
 }
 
+pub(crate) fn utf8_str(bytes: &[u8]) -> Result<&str, ReadError> {
+    std::str::from_utf8(bytes).map_err(|e| ReadError::Utf8 {
+        valid_up_to: e.valid_up_to(),
+        error_len: e.error_len().map(|n| n as u8),
+    })
+}
+
 pub(crate) fn invalid_type(head: &Head<'_>, expected: &str) -> ReadError {
+    if let Head::Str(b) = head {
+        if let Err(err) = utf8_str(b) {
+            return err;
+        }
+    }
     syntax(format!("invalid type: {}, expected {expected}", unexpected(head)))
 }
 
@@ -144,18 +179,17 @@ pub(crate) fn invalid_length(len: usize, expected: &str) -> ReadError {
 }
 
 pub(crate) fn utf8(bytes: &[u8]) -> Result<String, ReadError> {
-    String::from_utf8(bytes.to_vec()).map_err(|e| ReadError::Utf8 {
-        valid_up_to: e.utf8_error().valid_up_to(),
-        error_len: e.utf8_error().error_len().map(|n| n as u8),
-    })
+    utf8_str(bytes).map(str::to_owned)
 }
 
-/// The marker family of a direct integer read that met another type.
+/// The marker family of a direct scalar/unit read that met another type.
 pub(crate) fn mismatch(marker: u8) -> ReadError {
     let (family, len) = match marker {
+        0x00..=0x7f => (0x00, None),
         0x80..=0x8f => (0x80, Some(marker & 0x0f)),
         0x90..=0x9f => (0x90, Some(marker & 0x0f)),
         0xa0..=0xbf => (0xa0, Some(marker & 0x1f)),
+        0xe0..=0xff => (0xe0, None),
         _ => (marker, None),
     };
     ReadError::TypeMismatch { marker: family, len }
@@ -211,19 +245,25 @@ impl<'a> Reader<'a> {
                 Head::Str(self.data(n)?)
             }
             0xc0 => Head::Nil,
+            0xc1 => return Err(mismatch(0xc1)),
             0xc2 => Head::Bool(false),
             0xc3 => Head::Bool(true),
             0xc4..=0xc6 => {
                 let n = self.length(1 << (m - 0xc4))?;
                 Head::Bin(self.data(n)?)
             }
+            0xc7..=0xc9 => {
+                let n = self.length(1 << (m - 0xc7))?;
+                Head::Ext(n as u32)
+            }
+            0xca => Head::Float(f32_to_f64_115(be(self.fixed(4)?) as u32)),
             0xcb => Head::Float(f64::from_bits(be(self.fixed(8)?))),
             0xcc..=0xcf => Head::UInt(be(self.fixed(1 << (m - 0xcc))?)),
             0xd0 => Head::Int(i64::from(self.fixed(1)?[0] as i8)),
             0xd1 => Head::Int(i64::from(be(self.fixed(2)?) as u16 as i16)),
             0xd2 => Head::Int(i64::from(be(self.fixed(4)?) as u32 as i32)),
             0xd3 => Head::Int(be(self.fixed(8)?) as i64),
-            0xd4 => Head::Ext,
+            0xd4..=0xd8 => Head::Ext(1u32 << (m - 0xd4)),
             0xd9..=0xdb => {
                 let n = self.length(1 << (m - 0xd9))?;
                 Head::Str(self.data(n)?)
@@ -231,7 +271,6 @@ impl<'a> Reader<'a> {
             0xdc | 0xdd => Head::Array(self.length(2 << (m - 0xdc))? as u32),
             0xde | 0xdf => Head::Map(self.length(2 << (m - 0xde))? as u32),
             0xe0..=0xff => Head::Int(i64::from(m as i8)),
-            _ => return Err(ReadError::Unmodeled("marker")),
         })
     }
 
@@ -243,7 +282,10 @@ impl<'a> Reader<'a> {
             match self.head()? {
                 Head::Array(n) => remaining += u128::from(n),
                 Head::Map(n) => remaining += u128::from(n) * 2,
-                Head::Ext => return Err(ReadError::Unmodeled("ignored ext")),
+                Head::Ext(len) => {
+                    self.fixed(1)?;
+                    self.data(len as usize)?;
+                }
                 _ => {}
             }
         }
@@ -314,7 +356,6 @@ impl<'a> Reader<'a> {
                 6 => Hip3SchemaField::SubDeployers,
                 _ => Hip3SchemaField::Ignored,
             },
-            Head::Int(v) if v >= 0 => return Err(ReadError::Unmodeled("signed field index")),
             other => return Err(invalid_type(&other, "field identifier")),
         })
     }
@@ -395,7 +436,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn address_from(&mut self, head: Head<'a>) -> Result<Address, ReadError> {
         let bytes: Vec<u8> = match head {
             Head::Str(b) => {
-                let text = std::str::from_utf8(b).map_err(|_| ReadError::Unmodeled("address utf8"))?;
+                let text = utf8_str(b)?;
                 let digits = text.strip_prefix("0x").unwrap_or(text);
                 if digits.len() != 40 {
                     return Err(invalid_length(digits.len(), ADDRESS));
@@ -420,16 +461,23 @@ impl<'a> Reader<'a> {
             }
             Head::Bin(b) => b.to_vec(),
             Head::Array(n) => {
-                let mut out = Vec::with_capacity(n as usize);
+                let mut out = Vec::with_capacity((n as usize).min(64));
                 for _ in 0..n {
-                    let m = self.marker()?;
-                    out.push(match m {
-                        0x00..=0x7f => m,
-                        0xcc => self.fixed(1)?[0],
-                        _ => return Err(mismatch(m)),
-                    });
+                    out.push(self.plain_u8()?);
                 }
                 out
+            }
+            // `User(Address)` is a newtype struct, so #115 enters `Ext` as
+            // `(i8, &[u8])`: read 1-byte signed ext type (`fixed(1)`), reject
+            // negative types immediately without consuming payload bytes, or
+            // read `len` payload bytes (`data(len)`) and reject the byte slice.
+            Head::Ext(len) => {
+                let ty = self.fixed(1)?[0] as i8;
+                if ty < 0 {
+                    return Err(syntax(format!("invalid value: integer `{ty}`, expected u8")));
+                }
+                let _ = self.data(len as usize)?;
+                return Err(syntax("invalid type: byte array, expected u8".into()));
             }
             other => return Err(invalid_type(&other, ADDRESS)),
         };
@@ -450,6 +498,7 @@ impl<'a> Reader<'a> {
     /// are sorted and a repeated key rejects the map after its value is read.
     pub(crate) fn l1map<K: Ord, V>(
         &mut self,
+        key_bin_expect: &str,
         mut key: impl FnMut(&mut Self) -> Result<K, ReadError>,
         mut value: impl FnMut(&mut Self) -> Result<V, ReadError>,
     ) -> Result<BTreeMap<K, V>, ReadError> {
@@ -486,8 +535,16 @@ impl<'a> Reader<'a> {
                             }
                             put(&mut out, k, v)?;
                         }
-                        other @ (Head::UInt(_) | Head::Int(_)) => return Err(invalid_type(&other, TUPLE)),
-                        _ => return Err(ReadError::Unmodeled("l1map element")),
+                        Head::Bin(b) => {
+                            if let Some(&first) = b.first() {
+                                return Err(invalid_type(
+                                    &Head::UInt(u64::from(first)),
+                                    key_bin_expect,
+                                ));
+                            }
+                            return Err(invalid_length(0, TUPLE));
+                        }
+                        other => return Err(invalid_type(&other, TUPLE)),
                     }
                 }
             }
@@ -503,24 +560,11 @@ impl<'a> Reader<'a> {
     }
 
     pub(crate) fn oi_caps(&mut self) -> Result<BTreeMap<u64, u64>, ReadError> {
-        self.l1map(Self::asset_key, Self::ntl)
+        self.l1map(PERP, Self::asset_key, Self::ntl)
     }
 
     pub(crate) fn asset_key(&mut self) -> Result<u64, ReadError> {
-        let start = self.pos;
-        let m = self.marker()?;
-        match m {
-            0x80..=0xbf | 0xc4 | 0xd9 => return Err(mismatch(m)),
-            0xc5 | 0xc6 | 0xda..=0xdf => return Err(ReadError::Unmodeled("asset key marker")),
-            _ => self.pos = start,
-        }
-        match self.head()? {
-            Head::UInt(v) => Ok(v),
-            Head::Int(v) if v >= 0 => Ok(v as u64),
-            Head::Int(v) => Err(syntax(format!("invalid value: integer `{v}`, expected usize"))),
-            other @ (Head::Nil | Head::Bool(_) | Head::Float(_)) => Err(invalid_type(&other, "usize")),
-            _ => Err(ReadError::Unmodeled("asset key")),
-        }
+        self.plain_usize()
     }
 
     pub(crate) fn ntl(&mut self) -> Result<u64, ReadError> {
@@ -529,64 +573,107 @@ impl<'a> Reader<'a> {
             Head::Int(v) if v >= 0 => Ok(v as u64),
             Head::Int(v) => Err(syntax(format!("invalid value {v} for NtlPriv when visiting i64"))),
             Head::Array(0) => Err(invalid_length(0, NTL)),
-            // A sequence holds the newtype's field first, read as a `u64`
-            // (packet RE-007-i3920-dex-metadata-reader, writer-array-ss-flags-*).
+            // `NtlPriv` is a 2-slot sequence `(u64, PhantomData)`: slot 0 is a
+            // direct `u64`, slot 1 (when present) is ignored via `IgnoredAny`,
+            // and lengths > 2 return `LengthMismatch(2)`.
             Head::Array(n) => {
                 let v = self.plain_u64()?;
-                if n == 1 {
-                    Ok(v)
-                } else {
-                    Err(ReadError::Unmodeled("NtlPriv sequence"))
+                if n >= 2 {
+                    self.skip()?;
                 }
+                if n > 2 {
+                    return Err(ReadError::LengthMismatch(2));
+                }
+                Ok(v)
             }
-            other @ (Head::Nil | Head::Bool(_) | Head::Str(_)) => Err(invalid_type(&other, NTL)),
-            _ => Err(ReadError::Unmodeled("NtlPriv")),
+            other => Err(invalid_type(&other, NTL)),
         }
     }
 
     pub(crate) fn sub_deployers(&mut self) -> Result<SubDeployers, ReadError> {
-        let permissions = self.l1map(Self::action, Self::address_set)?;
+        let permissions = self.l1map(SUB_DEPLOYER_ACTION, Self::action, Self::address_set)?;
         Ok(SubDeployers { permissions })
     }
 
-    pub(crate) fn action(&mut self) -> Result<Hip3DeployAction, ReadError> {
-        let unknown = |name: &[u8], list: &[&str]| {
-            let expected: Vec<String> = list.iter().map(|n| format!("`{n}`")).collect();
+    fn outer_action_variant(&mut self) -> Result<Option<Hip3DeployAction>, ReadError> {
+        let unknown = |name: &[u8]| {
+            let expected: Vec<String> = OUTER.iter().map(|n| format!("`{n}`")).collect();
             syntax(format!(
                 "unknown variant `{}`, expected one of {}",
                 String::from_utf8_lossy(name),
                 expected.join(", ")
             ))
         };
+        let match_name = |name: &[u8]| {
+            if name == b"hip3Star" {
+                return Ok(None);
+            }
+            let alias = if name == b"setFeeScale" {
+                b"setDeployerFees".as_slice()
+            } else {
+                name
+            };
+            Hip3DeployAction::ALL
+                .into_iter()
+                .find(|a| !a.is_hip3_star() && a.wire_name().as_bytes() == alias)
+                .map(Some)
+                .ok_or_else(|| unknown(name))
+        };
         match self.head()? {
             Head::Str(b) => {
-                let name = std::str::from_utf8(b).map_err(|_| ReadError::Unmodeled("action utf8"))?;
-                let alias = if name == "setFeeScale" { "setDeployerFees" } else { name };
-                Hip3DeployAction::ALL
-                    .into_iter()
-                    .find(|a| !a.is_hip3_star() && a.wire_name() == alias)
-                    .ok_or_else(|| unknown(b, &OUTER))
+                let _ = utf8_str(b)?;
+                match_name(b)
             }
-            Head::Map(1) => match self.head()? {
-                Head::Str(b"hip3Star") => match self.head()? {
-                    Head::Str(inner) => std::str::from_utf8(inner)
-                        .ok()
-                        .and_then(Hip3DeployAction::from_hip3_star_name)
-                        .ok_or_else(|| unknown(inner, &STAR)),
-                    _ => Err(ReadError::Unmodeled("hip3Star payload")),
-                },
-                Head::Str(b) => Err(unknown(b, &OUTER)),
-                _ => Err(ReadError::Unmodeled("action map key")),
-            },
-            _ => Err(ReadError::Unmodeled("action")),
+            Head::Bin(b) => match_name(b),
+            Head::UInt(v @ 0..=14) => Ok(Some(Hip3DeployAction::ALL[(v as usize) + 8])),
+            Head::UInt(15) => Ok(None),
+            Head::UInt(v) => Err(syntax(format!(
+                "invalid value: integer `{v}`, expected variant index 0 <= i < 16"
+            ))),
+            other => Err(invalid_type(&other, "variant identifier")),
+        }
+    }
+
+    pub(crate) fn action(&mut self) -> Result<Hip3DeployAction, ReadError> {
+        let start = self.pos;
+        if let Head::Map(n) = self.head()? {
+            if n != 1 {
+                return Err(ReadError::LengthMismatch(n));
+            }
+            return match self.outer_action_variant()? {
+                Some(action) => {
+                    let m = self.marker()?;
+                    if m == 0xc0 {
+                        Ok(action)
+                    } else {
+                        Err(mismatch(m))
+                    }
+                }
+                None => {
+                    let idx = self.unit_enum(&STAR)?;
+                    Ok(Hip3DeployAction::ALL[usize::from(idx)])
+                }
+            };
+        }
+        self.pos = start;
+        match self.outer_action_variant()? {
+            Some(action) => Ok(action),
+            None => Err(syntax(
+                "invalid type: unit variant, expected newtype variant".into(),
+            )),
         }
     }
 
     pub(crate) fn address_set(&mut self) -> Result<BTreeSet<Address>, ReadError> {
         match self.head()? {
             Head::Array(n) => (0..n).map(|_| self.address()).collect(),
-            other @ Head::Nil => Err(invalid_type(&other, "a sequence")),
-            _ => Err(ReadError::Unmodeled("address set")),
+            Head::Bin(b) => {
+                if let Some(&first) = b.first() {
+                    return Err(invalid_type(&Head::UInt(u64::from(first)), USER));
+                }
+                Ok(BTreeSet::new())
+            }
+            other => Err(invalid_type(&other, "a sequence")),
         }
     }
 }
@@ -634,5 +721,44 @@ mod tests {
         let got = read_hip3_schema(&bytes);
         assert!(got.result.is_ok(), "unexpected error: {:?}", got.result);
         assert_eq!(got.consumed, bytes.len());
+    }
+
+    #[test]
+    fn exhaustive_256_marker_sweep_never_returns_unmodeled_in_schema_reader() {
+        let mut base = Vec::new();
+        base.push(0x97);
+        base.extend_from_slice(&[0xa1, b'a', 0xa1, b'b', 0xc4, 20]);
+        base.extend_from_slice(&[0x11; 20]);
+        base.extend_from_slice(&[0xc0, 0xc0]);
+        for m in 0u8..=255 {
+            let mut probe = Vec::with_capacity(21);
+            probe.push(m);
+            probe.extend_from_slice(&[0u8; 20]);
+
+            // Direct envelope
+            assert!(!matches!(
+                read_hip3_schema(&probe).result,
+                Err(ReadError::Unmodeled(_))
+            ));
+            // Action key & address set inside sub_deployers
+            let mut with_act = base.clone();
+            with_act.push(0x90); // empty asset_to_oi_cap
+            with_act.extend_from_slice(&[0x91, 0x92]);
+            with_act.extend_from_slice(&probe);
+            with_act.push(0x90);
+            assert!(!matches!(
+                read_hip3_schema(&with_act).result,
+                Err(ReadError::Unmodeled(_))
+            ));
+            let mut with_addrset = base.clone();
+            with_addrset.push(0x90);
+            with_addrset.extend_from_slice(&[0x91, 0x92, 0xa9]);
+            with_addrset.extend_from_slice(b"setOracle");
+            with_addrset.extend_from_slice(&probe);
+            assert!(!matches!(
+                read_hip3_schema(&with_addrset).result,
+                Err(ReadError::Unmodeled(_))
+            ));
+        }
     }
 }
