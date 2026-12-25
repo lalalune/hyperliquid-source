@@ -214,6 +214,10 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
         let root = shared.read().unwrap().abci_state_root();
         let text = |value: &Value| value.as_str().unwrap().to_owned();
         assert_eq!(ask(&shared, json!({"type": "perpDexs"})), (200, text(&want["perpDexs"])));
+        // `webData2` is about Main also when there are created DEXes (RE-015-i3921-web-data-state-115).
+        let (status, reply) = ask(&shared, json!({"type": "webData2", "user": user}));
+        let meta = ask(&shared, json!({"type": "meta"})).1;
+        assert!(status == 200 && reply.contains(&format!(r#""meta":{meta},"assetCtxs":[],"#)), "{reply}");
         for dex in ["", "xyz", "abc"] {
             let reply = ask(&shared, json!({"type": "perpDexLimits", "dex": dex}));
             assert_eq!(reply, (200, text(&want["perpDexLimits"][dex])), "{dex}");
