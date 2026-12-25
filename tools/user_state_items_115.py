@@ -157,6 +157,13 @@ def read_va(data, va, size):
 def rip_target(data, va, prefix, length):
     if type(data) is not bytes or type(va) is not int or type(prefix) is not bytes or type(length) is not int:
         raise ValueError('rip target requires exact bytes data/prefix and int va/length')
+    # The rel32 immediately follows the prefix and ends the
+    # instruction, so length is exactly len(prefix) + 4: a longer
+    # length silently shifted the decoded target by the excess
+    # (a 7-byte lea read with length 8 reported target + 1), and
+    # a shorter one read a truncated rel32.
+    if length != len(prefix) + 4:
+        raise ValueError('rip target length must be prefix plus rel32')
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')

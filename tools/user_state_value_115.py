@@ -151,10 +151,12 @@ def read_va(data, va, size):
 def rip_target(data, va, prefix, length):
     prefix = _bytes_like(prefix, "instruction prefix")
     length = _bounded(length, "instruction length")
-    if len(prefix) > length:
-        raise ValueError("instruction prefix longer than length")
-    if length < len(prefix) + 4:
-        raise ValueError("instruction length must leave room for the rel32")
+    # The rel32 immediately follows the prefix and ends the
+    # instruction, so length is exactly len(prefix) + 4: a longer
+    # length silently shifted the decoded target by the excess
+    # (a 7-byte lea read with length 8 reported target + 1).
+    if length != len(prefix) + 4:
+        raise ValueError("instruction length must be prefix plus rel32")
     raw = read_va(data, va, length)
     if bytes(raw[:len(prefix)]) != bytes(prefix):
         raise ValueError(f'instruction at {va:#x} changed')
