@@ -179,7 +179,7 @@ def authenticate(data: bytes) -> None:
 def read_va(data: bytes, sec: list[dict], va: int, size: int) -> tuple[bytes, int, str]:
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid virtual range')
-    matches = [s for s in sec if s['type'] != 8 and s['size'] and
+    matches = [s for s in sec if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError('virtual range is not uniquely file-backed')
