@@ -42,15 +42,31 @@ const MESSAGE_TIMEOUT: Duration = Duration::from_secs(20);
 
 struct Timed<'a>(&'a TcpStream, Instant);
 
-impl Read for Timed<'_> {
-    fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
-        let timeout = self
-            .1
+impl Timed<'_> {
+    fn remaining(&self) -> io::Result<Duration> {
+        self.1
             .checked_duration_since(Instant::now())
             .filter(|t| !t.is_zero())
-            .ok_or(io::ErrorKind::TimedOut)?;
-        self.0.set_read_timeout(Some(timeout))?;
+            .ok_or_else(|| io::ErrorKind::TimedOut.into())
+    }
+}
+
+impl Read for Timed<'_> {
+    fn read(&mut self, bytes: &mut [u8]) -> io::Result<usize> {
+        self.0.set_read_timeout(Some(self.remaining()?))?;
         self.0.read(bytes)
+    }
+}
+
+// INFERRED #115 RE-012-peer-ingress. A short write does not renew the timer.
+impl Write for Timed<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.0.set_write_timeout(Some(self.remaining()?))?;
+        self.0.write(bytes)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.0.flush()
     }
 }
 
@@ -89,6 +105,7 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
             key != option
                 && key != "gossip-bind"
                 && !(key == "gossip-release" && !sync)
+                && !(key == "gossip-state-bytes" && (output.is_some() || verify.is_some()))
                 && !(output.is_some() && key == "bootstrap-evm-bytes")
                 && !(option == "sync-gossip" && key == "data-dir")
                 && !(option == "verify-gossip" && (key == "tip-digest" || key == "checkpoint-root"))
@@ -185,6 +202,21 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     let discovery = if discover { "one-hop" } else { "off" };
     let dry = cmd.flags.contains("dry-run");
     let selection = cmd.values.get("gossip-release").map(String::as_str);
+    // INFERRED #115 RE-012-peer-ingress. The in-memory allowance belongs
+    // to this invocation, independent of peer data and saved receipts.
+    let state_limit = match cmd.values.get("gossip-state-bytes") {
+        None => bootstrap::DEFAULT_STATE_BYTES,
+        Some(value) => match value.parse::<u64>() {
+            Ok(n @ 1..=bootstrap::MAX_STATE_BYTES) => n,
+            _ => {
+                eprintln!(
+                    "--gossip-state-bytes expects 1 through {}",
+                    bootstrap::MAX_STATE_BYTES
+                );
+                return ExitCode::from(2);
+            }
+        },
+    };
     if let Some(output) = output {
         // INFERRED #115 RE-012-peer-ingress. Only the operator can
         // raise the local disk budget, never a peer or a saved receipt.
@@ -212,7 +244,10 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
             dry,
             selection,
             first,
-            evm_limit,
+            bootstrap::Limits {
+                state: state_limit,
+                evm: evm_limit,
+            },
         ) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
@@ -266,7 +301,12 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
         };
         let path = Path::new(file);
         let verifier = if path.is_dir() {
-            bootstrap::resume(cmd.chain, path, digest, root, remote, index)
+            bootstrap::resume(cmd.chain, path, digest, root, remote, index, state_limit)
+        } else if cmd.values.contains_key("gossip-state-bytes") {
+            eprintln!(
+                "--gossip-state-bytes requires a saved startup directory for --verify-gossip"
+            );
+            return ExitCode::from(2);
         } else {
             NamedVerifier::open_at_release(cmd.chain, path, digest, root, index)
         };

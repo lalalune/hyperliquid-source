@@ -1,0 +1,170 @@
+GNU objdump (GNU Binutils) 2.47.20260726
+GNU readelf (GNU Binutils) 2.47.20260726
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9d4e9dd2f8a832ed7cff5eeba815ee5db7665d467cc49957d32b615acbcfa87e  artifacts/node/115/node_metadata.json
+start_va	end_va	size	section	fde_va	cie_va	lsda_va	unwind_index
+0x2ad7140	0x2adce3a	23802	.text	0x117c1fc	0x103d604	0x25dda0	36485
+0x2b67e50	0x2b69279	5161	.text	0x11856e4	0x103d604	0x269034	37054
+0x2b788e0	0x2b79e2e	5454	.text	0x1185f50	0x103d604	0x269eec	37145
+
+gobjdump -wd -Mintel --start-address=0x2ad7140 --stop-address=0x2adce3a artifacts/node/115/hl-node
+
+Instructions starting within [0x2ad7d44,0x2ad7d66)
+ 2ad7d44:	89 93 08 02 00 00    	mov    DWORD PTR [rbx+0x208],edx
+ 2ad7d4a:	66 c7 83 15 02 00 00 00 00 	mov    WORD PTR [rbx+0x215],0x0
+ 2ad7d53:	88 83 17 02 00 00    	mov    BYTE PTR [rbx+0x217],al
+ 2ad7d59:	88 8b 18 02 00 00    	mov    BYTE PTR [rbx+0x218],cl
+ 2ad7d5f:	c6 83 19 02 00 00 01 	mov    BYTE PTR [rbx+0x219],0x1
+
+Instructions starting within [0x2ad7d88,0x2ad7da4)
+ 2ad7d88:	48 8d b3 98 00 00 00 	lea    rsi,[rbx+0x98]
+ 2ad7d8f:	4c 8d b3 80 05 00 00 	lea    r14,[rbx+0x580]
+ 2ad7d96:	ba e0 04 00 00       	mov    edx,0x4e0
+ 2ad7d9b:	4c 89 f7             	mov    rdi,r14
+ 2ad7d9e:	ff 15 64 77 a0 03    	call   QWORD PTR [rip+0x3a07764]        # 64df508 <__register_atfork@plt+0xed978>
+
+Instructions starting within [0x2ad7de5,0x2ad7e00)
+ 2ad7de5:	48 8d bc 24 f0 12 00 00 	lea    rdi,[rsp+0x12f0]
+ 2ad7ded:	ba e0 04 00 00       	mov    edx,0x4e0
+ 2ad7df2:	4c 89 74 24 18       	mov    QWORD PTR [rsp+0x18],r14
+ 2ad7df7:	4c 89 f6             	mov    rsi,r14
+ 2ad7dfa:	ff 15 08 77 a0 03    	call   QWORD PTR [rip+0x3a07708]        # 64df508 <__register_atfork@plt+0xed978>
+
+Instructions starting within [0x2ad7f2a,0x2ad7f47)
+ 2ad7f2a:	48 8d bc 24 c0 03 00 00 	lea    rdi,[rsp+0x3c0]
+ 2ad7f32:	48 8d b4 24 f0 12 00 00 	lea    rsi,[rsp+0x12f0]
+ 2ad7f3a:	4c 8b 35 c7 75 a0 03 	mov    r14,QWORD PTR [rip+0x3a075c7]        # 64df508 <__register_atfork@plt+0xed978>
+ 2ad7f41:	ba e0 04 00 00       	mov    edx,0x4e0
+ 2ad7f46:	41 ff d6             	call   r14
+
+Instructions starting within [0x2ad7fc1,0x2ad7ffc)
+ 2ad7fc1:	48 8d bb 80 0a 00 00 	lea    rdi,[rbx+0xa80]
+ 2ad7fc8:	48 8d b4 24 50 03 00 00 	lea    rsi,[rsp+0x350]
+ 2ad7fd0:	ba 50 05 00 00       	mov    edx,0x550
+ 2ad7fd5:	41 ff d6             	call   r14
+ 2ad7fd8:	48 8b 94 24 98 01 00 00 	mov    rdx,QWORD PTR [rsp+0x198]
+ 2ad7fe0:	4c 8b 74 24 18       	mov    r14,QWORD PTR [rsp+0x18]
+ 2ad7fe5:	4c 8d a3 80 0a 00 00 	lea    r12,[rbx+0xa80]
+ 2ad7fec:	48 8d bc 24 78 0d 00 00 	lea    rdi,[rsp+0xd78]
+ 2ad7ff4:	4c 89 e6             	mov    rsi,r12
+ 2ad7ff7:	e8 54 fe 08 00       	call   2b67e50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31e05e0>
+
+gobjdump -wd -Mintel --start-address=0x2b67e50 --stop-address=0x2b69279 artifacts/node/115/hl-node
+
+Instructions starting within [0x2b67f1b,0x2b67f2d)
+ 2b67f1b:	0f b6 93 f1 01 00 00 	movzx  edx,BYTE PTR [rbx+0x1f1]
+ 2b67f22:	88 93 eb 01 00 00    	mov    BYTE PTR [rbx+0x1eb],dl
+ 2b67f28:	e9 21 01 00 00       	jmp    2b6804e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31e03e2>
+
+Instructions starting within [0x2b68473,0x2b684ba)
+ 2b68473:	0f 10 83 10 02 00 00 	movups xmm0,XMMWORD PTR [rbx+0x210]
+ 2b6847a:	48 c7 83 20 02 00 00 00 00 00 00 	mov    QWORD PTR [rbx+0x220],0x0
+ 2b68485:	48 b8 00 00 00 00 00 00 4e 40 	movabs rax,0x404e000000000000
+ 2b6848f:	48 89 83 28 02 00 00 	mov    QWORD PTR [rbx+0x228],rax
+ 2b68496:	4c 89 ab 30 02 00 00 	mov    QWORD PTR [rbx+0x230],r13
+ 2b6849d:	0f 11 83 38 02 00 00 	movups XMMWORD PTR [rbx+0x238],xmm0
+ 2b684a4:	c6 83 30 05 00 00 00 	mov    BYTE PTR [rbx+0x530],0x0
+ 2b684ab:	48 8d bb 20 02 00 00 	lea    rdi,[rbx+0x220]
+ 2b684b2:	4c 89 fe             	mov    rsi,r15
+ 2b684b5:	e8 d6 1d 01 00       	call   2b7a290 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31ce1a0>
+
+Instructions starting within [0x2b686da,0x2b687ac)
+ 2b686da:	48 8d 83 48 01 00 00 	lea    rax,[rbx+0x148]
+ 2b686e1:	0f b6 b3 e8 01 00 00 	movzx  esi,BYTE PTR [rbx+0x1e8]
+ 2b686e8:	0f b6 8b eb 01 00 00 	movzx  ecx,BYTE PTR [rbx+0x1eb]
+ 2b686ef:	40 84 f6             	test   sil,sil
+ 2b686f2:	bf 00 28 6b ee       	mov    edi,0xee6b2800
+ 2b686f7:	ba e8 03 00 00       	mov    edx,0x3e8
+ 2b686fc:	48 0f 45 d7          	cmovne rdx,rdi
+ 2b68700:	48 8d 3d 83 ce a9 fd 	lea    rdi,[rip+0xfffffffffda9ce83]        # 60558a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5742ea6>
+ 2b68707:	48 89 bb 08 02 00 00 	mov    QWORD PTR [rbx+0x208],rdi
+ 2b6870e:	48 c7 83 10 02 00 00 19 00 00 00 	mov    QWORD PTR [rbx+0x210],0x19
+ 2b68719:	48 89 93 18 02 00 00 	mov    QWORD PTR [rbx+0x218],rdx
+ 2b68720:	48 89 83 60 04 00 00 	mov    QWORD PTR [rbx+0x460],rax
+ 2b68727:	88 8b 68 04 00 00    	mov    BYTE PTR [rbx+0x468],cl
+ 2b6872d:	4c 8d 83 71 04 00 00 	lea    r8,[rbx+0x471]
+ 2b68734:	4c 89 44 24 28       	mov    QWORD PTR [rsp+0x28],r8
+ 2b68739:	c6 83 71 04 00 00 00 	mov    BYTE PTR [rbx+0x471],0x0
+ 2b68740:	40 88 b3 72 04 00 00 	mov    BYTE PTR [rbx+0x472],sil
+ 2b68747:	41 b8 19 00 00 00    	mov    r8d,0x19
+ 2b6874d:	48 89 93 20 02 00 00 	mov    QWORD PTR [rbx+0x220],rdx
+ 2b68754:	40 88 b3 70 04 00 00 	mov    BYTE PTR [rbx+0x470],sil
+ 2b6875b:	48 89 bb f8 01 00 00 	mov    QWORD PTR [rbx+0x1f8],rdi
+ 2b68762:	4c 89 83 00 02 00 00 	mov    QWORD PTR [rbx+0x200],r8
+ 2b68769:	48 89 83 28 02 00 00 	mov    QWORD PTR [rbx+0x228],rax
+ 2b68770:	88 8b 30 02 00 00    	mov    BYTE PTR [rbx+0x230],cl
+ 2b68776:	48 89 bb 38 02 00 00 	mov    QWORD PTR [rbx+0x238],rdi
+ 2b6877d:	4c 89 83 40 02 00 00 	mov    QWORD PTR [rbx+0x240],r8
+ 2b68784:	48 89 93 48 02 00 00 	mov    QWORD PTR [rbx+0x248],rdx
+ 2b6878b:	c6 83 70 02 00 00 00 	mov    BYTE PTR [rbx+0x270],0x0
+ 2b68792:	4c 8d ab 28 02 00 00 	lea    r13,[rbx+0x228]
+ 2b68799:	48 8d bc 24 10 01 00 00 	lea    rdi,[rsp+0x110]
+ 2b687a1:	4c 89 ee             	mov    rsi,r13
+ 2b687a4:	4c 89 fa             	mov    rdx,r15
+ 2b687a7:	e8 34 01 01 00       	call   2b788e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31cfb50>
+
+gobjdump -wd -Mintel --start-address=0x2b788e0 --stop-address=0x2b79e2e artifacts/node/115/hl-node
+
+Instructions starting within [0x2b78928,0x2b7897d)
+ 2b78928:	48 8b 0b             	mov    rcx,QWORD PTR [rbx]
+ 2b7892b:	48 8b 43 20          	mov    rax,QWORD PTR [rbx+0x20]
+ 2b7892f:	48 89 43 28          	mov    QWORD PTR [rbx+0x28],rax
+ 2b78933:	66 0f 10 43 10       	movupd xmm0,XMMWORD PTR [rbx+0x10]
+ 2b78938:	66 0f 11 43 30       	movupd XMMWORD PTR [rbx+0x30],xmm0
+ 2b7893d:	48 89 4b 40          	mov    QWORD PTR [rbx+0x40],rcx
+ 2b78941:	80 7b 08 00          	cmp    BYTE PTR [rbx+0x8],0x0
+ 2b78945:	0f 84 db 02 00 00    	je     2b78c26 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31cf80a>
+ 2b7894b:	4c 8d 73 50          	lea    r14,[rbx+0x50]
+ 2b7894f:	48 8d 05 76 e5 a8 fd 	lea    rax,[rip+0xfffffffffda8e576]        # 606ecc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5741564>
+ 2b78956:	48 89 43 50          	mov    QWORD PTR [rbx+0x50],rax
+ 2b7895a:	48 c7 43 58 09 00 00 00 	mov    QWORD PTR [rbx+0x58],0x9
+ 2b78962:	48 89 8b a8 00 00 00 	mov    QWORD PTR [rbx+0xa8],rcx
+ 2b78969:	c6 83 b5 00 00 00 00 	mov    BYTE PTR [rbx+0xb5],0x0
+ 2b78970:	48 b9 00 00 00 00 00 00 44 40 	movabs rcx,0x4044000000000000
+ 2b7897a:	48 89 8b b8 00 00 00 	mov    QWORD PTR [rbx+0xb8],rcx
+
+Instructions starting within [0x2b79032,0x2b7904e)
+ 2b79033:	e9 16 0b 00 00       	jmp    2b79b4e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31ce8e2>
+ 2b79038:	45 89 f6             	mov    r14d,r14d
+ 2b7903b:	4c 89 73 58          	mov    QWORD PTR [rbx+0x58],r14
+ 2b7903f:	4c 39 73 28          	cmp    QWORD PTR [rbx+0x28],r14
+ 2b79043:	0f 83 7d 01 00 00    	jae    2b791c6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31cf26a>
+ 2b79049:	48 8d 4b 58          	lea    rcx,[rbx+0x58]
+ 2b7904d:	48 8d 53 28          	lea    rdx,[rbx+0x28]
+
+Instructions starting within [0x2b799e8,0x2b79a14)
+ 2b799e9:	48 8b 43 58          	mov    rax,QWORD PTR [rbx+0x58]
+ 2b799ed:	48 29 f8             	sub    rax,rdi
+ 2b799f0:	0f 86 ad 00 00 00    	jbe    2b79aa3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x31ce98d>
+ 2b799f6:	48 3d 00 09 3d 00    	cmp    rax,0x3d0900
+ 2b799fc:	b9 00 09 3d 00       	mov    ecx,0x3d0900
+ 2b79a01:	48 0f 42 c8          	cmovb  rcx,rax
+ 2b79a05:	48 89 8b 80 00 00 00 	mov    QWORD PTR [rbx+0x80],rcx
+ 2b79a0c:	48 01 f9             	add    rcx,rdi
+ 2b79a0f:	48 c7 c6 ff ff ff ff 	mov    rsi,0xffffffffffffffff
+
+Instructions starting within [0x2b79a5c,0x2b79a92)
+ 2b79a5d:	48 89 bb a0 00 00 00 	mov    QWORD PTR [rbx+0xa0],rdi
+ 2b79a64:	48 89 b3 a8 00 00 00 	mov    QWORD PTR [rbx+0xa8],rsi
+ 2b79a6b:	c6 83 d8 00 00 00 00 	mov    BYTE PTR [rbx+0xd8],0x0
+ 2b79a72:	48 b9 00 00 00 00 00 00 34 40 	movabs rcx,0x4034000000000000
+ 2b79a7c:	48 89 8b e0 00 00 00 	mov    QWORD PTR [rbx+0xe0],rcx
+ 2b79a83:	4c 8d b3 30 02 00 00 	lea    r14,[rbx+0x230]
+ 2b79a8a:	c6 83 30 02 00 00 00 	mov    BYTE PTR [rbx+0x230],0x0
+ 2b79a91:	f2 0f 10 05 d7 00 8e fd 	movsd  xmm0,QWORD PTR [rip+0xfffffffffd8e00d7]        # 459b70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ee8c0>
+
+Instructions starting within [0x2b79abd,0x2b79ad8)
+ 2b79abd:	48 8b 4b 28          	mov    rcx,QWORD PTR [rbx+0x28]
+ 2b79ac1:	48 8b 73 68          	mov    rsi,QWORD PTR [rbx+0x68]
+ 2b79ac5:	48 8b 53 70          	mov    rdx,QWORD PTR [rbx+0x70]
+ 2b79ac9:	48 8d 7c 24 50       	lea    rdi,[rsp+0x50]
+ 2b79ace:	ff 15 bc dc 96 03    	call   QWORD PTR [rip+0x396dcbc]        # 64e7790 <__register_atfork@plt+0xf5c00>
+ 2b79ad4:	4c 8b 64 24 50       	mov    r12,QWORD PTR [rsp+0x50]
+Mode 2 catch-up projection with header flag
+a4460d508253b3eca8efd298ce193528e98ba30ed534189d772a9b0953da6281  research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/catchup-greeting/trace.py
+61266ab5b4c733d4d0c8d9ddad5845c7a1bcdf502d9b0db9fd63471f22b97358  research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/catchup-greeting/trace.log
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+peer, port, outer seconds (binary64), greeting, byte limit, timed header
+ready ('0x40200c0', 4001, '0x404e000000000000', '010000', 4000000000, 1)
+0x2ad7d65 0x1 xor 1 ('0x40200c0', 4001, '0x404e000000000000', '010000', 4000000000, 0)
+0x2b686fe 0x45 xor 1 ('0x40200c0', 4001, '0x404e000000000000', '010000', 1000, 1)

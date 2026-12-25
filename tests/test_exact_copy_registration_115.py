@@ -12,8 +12,9 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-001-node115-exact-copy-registration'
-sys.path[:0] = [str(PACKET), str(ROOT / 'tools')]
+sys.path[:0] = [str(PACKET), str(ROOT / 'tools'), str(ROOT / 'tests')]
 import search  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 GROUPS = [g for g in ('strict', 'differing') if (PACKET / f'{g}.json').exists()]
 
@@ -227,7 +228,8 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertEqual((window['start'], window['end']), (0x3c6f090, 0x3c6f16b))
         for field in ('start', 'end', 'target_body_sha256'):
             self.assertEqual(window[field], record[field])
-        self.assertEqual(window['source']['path'], packet + 'bodies.bin')
+        # RE-011-i3917-bridge-relocations-final filled the call; the row it replaced must be the one of the probe.
+        window = ReplacedRows(ROOT, registry).pinned(window, lambda w: w['source']['path'] == packet + 'bodies.bin')
         self.assertEqual(window['evidence'], packet + 'records.json')
         self.assertEqual(window['relocations'], {'path': window['evidence'], 'pointer': ['function', 'relocations']})
         for name in (window['source']['path'], window['evidence']):

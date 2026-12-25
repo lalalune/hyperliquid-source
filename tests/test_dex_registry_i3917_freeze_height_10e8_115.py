@@ -11,6 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-011-i3917-freeze-height-10e8"
 SHARD = ROOT / "research/byte-windows/bridge-p01.json"
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class FreezeHeight10e8Tests(unittest.TestCase):
@@ -34,8 +36,10 @@ class FreezeHeight10e8Tests(unittest.TestCase):
         records = json.loads((PACKET / "records.json").read_text())["records"]
         self.assertEqual([r["start"] for r in records], [0x2BEE670, 0x54C9A90])
         by_start = dict((w["start"], w) for w in json.loads(SHARD.read_text())["windows"])
+        chain = ReplacedRows(ROOT, json.loads((ROOT / "research/byte-windows.json").read_text()))
         for rec in records:
-            win = by_start[rec["start"]]
+            # A later packet may have filled the fields; the row it replaced must have this compiled body.
+            win = chain.pinned(by_start[rec["start"]], lambda w: w["source"]["body_sha256"] == rec["source_body_sha256"])
             self.assertEqual(win["end"], rec["end"])
             self.assertEqual(win["component"], "bridge")
             self.assertEqual(win["source"]["body_sha256"], rec["source_body_sha256"])
