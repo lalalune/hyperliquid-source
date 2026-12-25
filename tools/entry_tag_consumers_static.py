@@ -389,6 +389,7 @@ def _dynsym_name(data, index):
         raise ValueError('unterminated dynamic symbol name in string table')
     return data[start:end].decode('utf-8')
 
+
 def slot_bindings(data):
     rel = _relocations(data)
     wanted = {
