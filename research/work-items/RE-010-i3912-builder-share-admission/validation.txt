@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+27df49771eece7a4a68c58a576eb855c592cd42d5e590943bbc2b623005e57f5  research/work-items/RE-012-info-error-cleanup-115/Cargo.toml
+d9bba5c32e071766b75119413b23854bf89cbec29ec026b34ef019006e13c67d  research/work-items/RE-012-info-error-cleanup-115/Cargo.lock
+bcc8bd07b2661b1188fd64827d3c6babf793c565027a07d29fab163707e63a05  research/work-items/RE-008-i3928-exchange-user-known-115/harness/Cargo.toml
+03ce9464fbb6a12a37952dd90848af76b3c47858d6b3b0fdd5ad8b568e3430c0  research/work-items/RE-008-i3928-exchange-user-known-115/harness/Cargo.lock
+{
+  "cases": 679,
+  "cases_by_status": {
+    "317": 51,
+    "318": 157,
+    "319": 157,
+    "320": 118,
+    "418": 196
+  },
+  "distinct_inputs": 679,
+  "input_sha256": "cceb9b4ca8bd6e9c57babd79de073e278e5cb7cf7f5b29b08da3cb21df77c604",
+  "lookup_paths": 540,
+  "lookup_sha256": "fee386bb06f9910fef9f2d369a6cd54d05df0afb7835d704f4a3c7030d108b9b",
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rust_status_sha256": "4c835c661fb365c04c4f36d88632f35643bb5dd5c6483d152b29600658f5411e",
+  "x86_status_sha256": "4c835c661fb365c04c4f36d88632f35643bb5dd5c6483d152b29600658f5411e"
+}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2d44b30..0x2d44eea: 914 equal outside 10 RELAs
+controls {'flips_rejected': 954, 'shifts_rejected': 10, 'bad_extents_rejected': 2}
+test_callers_and_retained_nonmatches (test_exchange_builder_share_admission.BuilderAdmission115.test_callers_and_retained_nonmatches) ... ok
+test_fixture_manifest (test_exchange_builder_share_admission.BuilderAdmission115.test_fixture_manifest) ... ok
+test_replay (test_exchange_builder_share_admission.BuilderAdmission115.test_replay) ... ok
+test_unplaced_source (test_exchange_builder_share_admission.BuilderAdmission115.test_unplaced_source) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.131s
+
+OK
