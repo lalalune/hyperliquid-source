@@ -358,7 +358,7 @@ LATER_SOURCES = ("research/work-items/RE-004-i3908-qtys-finite-clamp-scale/",)
 
 def load_original_assets_window(w: dict, load_json_ev=None) -> dict:
     """Return the underlying unlinked assets window (unwrapping prior_candidate if already upgraded)."""
-    return _unwrap_merged(w, predicate=lambda x: x.get("evidence", "").startswith((PACKET_REL, *LATER_SOURCES)), load_json_ev=load_json_ev)
+    return _unwrap_merged(w, predicate=lambda x: x.get("evidence", "").startswith((PACKET_REL, *LATER_SOURCES)) or x.get("evidence", "").endswith("-relocations-final/comparison.json"), load_json_ev=load_json_ev)
 
 
 def extract_expecting_inner(w: dict, dbg_w1_by_id: dict[str, dict]) -> str | None:
