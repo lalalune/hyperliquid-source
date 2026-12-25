@@ -1,4 +1,4 @@
-"""RE-015 (issue 3909): node 115 base build_mode argument summary 0x1568de0, unmatched extent-mismatch candidate."""
+"""RE-015 (issue 3909): node 115 base build_mode argument summary 0x1568de0, the candidate before the match."""
 import hashlib
 import json
 import subprocess
@@ -32,15 +32,14 @@ class BuildModeArgumentsTests(unittest.TestCase):
         self.assertEqual(r['frame'], ['sub rsp,0x128', 'sub rsp,0x128'])
         self.assertFalse(r['matched'])
 
-    def test_registered_once_as_unmatched(self):
+    def test_window_has_the_later_match(self):
+        """RE-006-node115-transport-4of4-dec24-build-mode-initializer replaced the candidate of this packet."""
         rows = [w for p in sorted((ROOT / 'research/byte-windows').glob('*.json'))
                 for w in json.loads(p.read_text())['windows'] if w['start'] == 0x1568de0]
         self.assertEqual(len(rows), 1)
         w, = rows
-        self.assertEqual((w['end'], w['component'], w['comparison_mode']), (0x156971c, 'foundation', 'extent-mismatch'))
-        self.assertEqual(w['target_body_sha256'], self.rec['node_sha256'])
-        self.assertEqual((w['source']['body_sha256'], w['source']['length']), (self.rec['ours_sha256'], 2399))
-        self.assertIn('unmatched', w['label'])
+        self.assertEqual((w['end'], w['component'], w.get('comparison_mode')), (0x156971c, 'foundation', None))
+        self.assertEqual({w['target_body_sha256'], w['source']['body_sha256']}, {self.rec['node_sha256']})
 
 
 if __name__ == '__main__':

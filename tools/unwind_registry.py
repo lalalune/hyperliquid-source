@@ -53,6 +53,7 @@ COMPONENT_TSV_LEDGERS = (
     ("research/work-items/RE-009-node115-storage-4of4-dec24-unwind-wave2/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-009-node115-storage-4of4-dec24-unwind-wave3/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-009-node115-storage-4of4-dec24-analyze-legacy/unwind/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/unwind/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-009-node115-storage-unwind-closure-dec24/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv", "start", "result", "record"),
 )
