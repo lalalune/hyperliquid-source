@@ -452,6 +452,12 @@ class Machine(eng.Machine):
         # the base handler always moved rsp by 8 and stored the
         # decremented rsp for push rsp.
         op = ops[0]
+        if op[0] == 'r' and op[2] == 8 and op[1] != 4:
+            # Plain push r64: the base handler records the known
+            # mask, so pushing a not-yet-set register (push rbp at
+            # a body entry) stores unknown bytes instead of the
+            # Unmodelled rd() raises here.
+            return super().i_push(ops)
         size = op[2] if op[0] == 'r' or op[0] == 'i' and len(op) > 2 else op[1]
         value = self.rd(op)
         rsp = self.regs[4] - size
@@ -464,6 +470,10 @@ class Machine(eng.Machine):
         # addressed through the incremented rsp. The base handler
         # always loaded 8 bytes and left pop rsp at old rsp + 8.
         op = ops[0]
+        if op[0] == 'r' and op[2] == 8 and op[1] != 4:
+            # Plain pop r64: the base handler restores the known
+            # mask from the stack slot's validity bytes.
+            return super().i_pop(ops)
         size = op[2] if op[0] == 'r' else op[1]
         value = self.load(self.regs[4], size)
         self.regs[4] += size
