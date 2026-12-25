@@ -79,6 +79,7 @@ pub mod reserve_vote;
 pub mod resting_priority;
 pub mod risk_step;
 pub mod set_bole;
+pub mod set_global;
 pub mod spot_adjusted;
 pub mod spot_append;
 pub mod spot_batch;

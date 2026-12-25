@@ -69,6 +69,7 @@ use crate::force_epoch;
 use crate::engine::chain_to_staking_chain;
 use crate::global_votes::{Choice, DisabledNodes, Freeze};
 use crate::l1_validators::{self, L1Validators};
+use crate::global_prices;
 use crate::l1_votes::{self, L1Votes};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
@@ -131,6 +132,8 @@ pub enum ActionResult {
     Cancelled(Vec<Result<u64, CancelError>>),
     /// One order ID or rejection per order, in the order of the action.
     Placed(Vec<Result<u64, OrderError>>),
+    /// The warnings of a `setGlobal`.
+    PricesSet(Vec<String>),
 }
 
 /// Payload of a block at `time_ms` with these actions.
@@ -182,6 +185,7 @@ enum Step {
     VoteGlobal(Choice),
     /// A `validatorL1Vote`.
     L1Vote(l1_votes::Request),
+    SetGlobal(global_prices::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
     /// The signers, or the tag of a text that does not give them.
@@ -411,6 +415,12 @@ pub(crate) fn plan(
                     && let Some(request) = l1_votes::Request::decode(record.action) =>
             {
                 Step::L1Vote(request)
+            }
+            // Arm 25.
+            ("SetGlobalAction", _)
+                if ledgers.l1_validators.store.is_some() && !ledgers.perps.markets.is_empty() =>
+            {
+                Step::SetGlobal(global_prices::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
@@ -720,6 +730,11 @@ impl Plan {
         };
         let cancel_at_cap = (new_bucket || ledgers.begin_block.bucket_millis == 0)
             && advance(&mut ledgers.perps.oi_caps.cancel_guard, ledgers.replay.time_ms);
+        let now_ms = ledgers.replay.time_ms;
+        let block_time = perp_ledger::exchange_time(now_ms).ok_or("block time out of range")?;
+        let refresh_prices = (new_bucket || ledgers.begin_block.bucket_millis == 0)
+            && !ledgers.perps.markets.is_empty()
+            && ledgers.perps.prices.refresh_is_due(block_time, now_ms);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
         }
@@ -778,6 +793,9 @@ impl Plan {
                     previous_ms,
                     time_ms,
                 )?;
+            }
+            if refresh_prices {
+                global_prices::refresh(venue, block_time, triggers.iter().next().is_some())?;
             }
             // A registration sees fee credits from earlier fills in this very block.
             std::mem::swap(venue.live.referrals(), referrals);
@@ -1250,7 +1268,8 @@ impl Planned {
             // `0x36c5a80` weighs arm 9 as one.
             | Step::ForceEpoch(_)
             | Step::VoteGlobal(_)
-            | Step::L1Vote(_) => ActionWeight::ONE,
+            | Step::L1Vote(_)
+            | Step::SetGlobal(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -1394,6 +1413,16 @@ impl Planned {
                 };
                 let votes = state.l1_votes.as_mut().ok_or("unknown votes of the L1")?;
                 votes.run(&request, signer, voters, targets)?.map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::SetGlobal(request) => {
+                // `0x36c8430`.
+                let epoch = state.l1_validators.epoch();
+                let is_validator = epoch.is_some_and(|epoch| epoch.entries.iter().any(|entry| entry.signer == signer));
+                let now = perp_ledger::exchange_time(state.time_ms).ok_or("invalid block clock")?;
+                let has_triggers = state.triggers.iter().next().is_some();
+                request
+                    .run(state.venue, is_validator, now, has_triggers)?
+                    .map_or_else(ActionResult::Rejected, ActionResult::PricesSet)
             }
             Step::SubAccount(request) => {
                 match state.sub_accounts.run(state.venue, state.staking.spot, &mut moves, signer, state.time_ms, &request)? {
@@ -1829,6 +1858,7 @@ mod tests {
     mod link_staking;
     mod linked_trades;
     mod register_referrer;
+    mod set_global;
     mod set_referrer;
 
     use super::*;

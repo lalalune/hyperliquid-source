@@ -17,7 +17,7 @@ use exchange::{
     begin_block::{
         cancel_aggressive_orders_at_oi_cap, Bucket, OiCapDex, OiCapHost, OI_CAP_CANCEL_CODE,
     },
-    clearinghouse::{leverage_aggregate, margin_user_state::MarginTier},
+    clearinghouse::{leverage_aggregate, margin_user_state::MarginTier, oracle_write::PriceSlot},
     clock::ExchangeTime,
     dex_registry::{registry, schema::DexMetadata},
     funding_settlement_user::Position as FundedPosition,
@@ -47,6 +47,7 @@ use exchange::{
     perp_trigger_cleanup::PerpStoredRemoval,
     perp_trade_limits::TradeTier,
     placement::PlacementRequest,
+    set_global::{GlobalPrices, SetGlobal},
     trading::{OrderContext, OrderError, OrderRisk, PreparedOrder, PreparedType},
     Address,
 };
@@ -98,6 +99,8 @@ const BEGIN_VECTORS: &str = include_str!("data/begin_block_active_115.tsv");
 const LINK_VECTORS: &str = include_str!("data/linked_trades_115.tsv");
 /// Whole price updates 0x54cfa90, from RE-010-i3919-perp-price-update.
 const PRICE_VECTORS: &str = include_str!("data/perp_prices_115.tsv");
+/// Whole actions setGlobal 0x54358a0, from RE-010-i3919-set-global.
+const GLOBAL_VECTORS: &str = include_str!("data/set_global_115.tsv");
 /// Orders with a parent, a peer or children, a copy of
 /// `research/work-items/RE-006-i3915-linked-orders/vectors.tsv`.
 const LINKED_VECTORS: &str = include_str!("data/linked_orders_115.tsv");
@@ -391,8 +394,32 @@ impl OiCapHost for CapHost<'_> {
     }
 }
 
+/// The activations of one price update.
+#[derive(Default)]
+struct Activated {
+    lines: Vec<String>,
+    fills: usize,
+}
+
+impl Activated {
+    fn add(&mut self, who: Address, oid: u64, lines: Vec<String>) {
+        let result: Vec<_> = lines[0].split(' ').skip(2).collect();
+        let result = match result[0] {
+            "ok" => format!("ok {}", result[2]),
+            "price" => result[..3].join(" "),
+            _ => result.join(" "),
+        };
+        self.lines.push(format!("activated {} {oid} {result}", name(&who)));
+        self.fills += lines.iter().filter(|l| l.starts_with("fill ")).count();
+        self.lines.extend(lines.into_iter().skip(1));
+    }
+}
+
 struct Replay {
     ex: Exchange,
+    global: GlobalPrices,
+    /// No snapshot of the validators for the active epoch.
+    no_epoch: bool,
     context: OrderContext,
     accounts: AccountState,
     priority_alo: bool,
@@ -477,6 +504,8 @@ impl Replay {
         let now = ExchangeTime::from_words([EPOCH_DAY, 25, 0]).unwrap();
         let mut replay = Self {
             ex,
+            global: GlobalPrices::default(),
+            no_epoch: false,
             context: OrderContext {
                 user: [0; 20],
                 markets: [(ASSET, risk)].into(),
@@ -649,6 +678,24 @@ impl Replay {
                 return vec![];
             }
             "prices" => return self.prices(&f[1..]),
+            "global" => return self.global(&f[1..]),
+            "refresh" => return self.refresh(&f[1..]),
+            // Rows of price history, one for each second.
+            "history" => {
+                let [date, ..] = self.context.now.words();
+                for i in 0..int(1) as u32 {
+                    let time = ExchangeTime::from_words([date, int(2) as u32 + i, 0]).unwrap();
+                    let row = [1, 2, 3].map(|px| PriceSlot { px, daily_px: 0, time: [0; 3] });
+                    self.global.history.push_back((time, vec![row]));
+                }
+                return vec![];
+            }
+            "epoch" => {
+                self.no_epoch = int(1) != 7;
+                return vec![];
+            }
+            // The chain does not matter without reference prices.
+            "chain" => return vec![],
             // World inputs: the third price with its second, and the second of the first price.
             "external" => {
                 let time = ExchangeTime::from_words([self.context.now.words()[0], int(2) as u32, 0]).unwrap();
@@ -1208,22 +1255,92 @@ impl Replay {
         let lists = [row(f[1]), row(f[2]), row(f[3])];
         let lists = [&lists[0][..], &lists[1][..], &lists[2][..]];
         let Self { ex, context, accounts, priority_alo, .. } = self;
-        let (mut out, mut fills) = (vec!["reply prices 0x1a2".to_owned()], 0);
+        let mut done = Activated::default();
         ex.update_perp_prices::<OrderError>(registry::Pdi(0), lists, context.now, |ex, asset, who, oid| {
             assert_eq!(asset, ASSET);
-            let lines = Self::activate_in(ex, context, accounts, *priority_alo, who, oid);
-            let result: Vec<_> = lines[0].split(' ').skip(2).collect();
-            let result = match result[0] {
-                "ok" => format!("ok {}", result[2]),
-                "price" => result[..3].join(" "),
-                _ => result.join(" "),
-            };
-            out.push(format!("activated {} {oid} {result}", name(&who)));
-            fills += lines.iter().filter(|l| l.starts_with("fill ")).count();
-            out.extend(lines.into_iter().skip(1));
+            done.add(who, oid, Self::activate_in(ex, context, accounts, *priority_alo, who, oid));
             Ok(())
         })
         .unwrap();
+        self.updated("reply prices 0x1a2".into(), vec![], done)
+    }
+
+    /// `global <second> <sender> <oracle/mark;...> <name=price;...> <usdt> <native>`: the action setGlobal.
+    /// `A` signs for a validator of the epoch. `-` is absent, `''` is empty and `9*101` is a long text.
+    fn global(&mut self, f: &[&str]) -> Vec<String> {
+        let [date, ..] = self.context.now.words();
+        self.set_clock(ExchangeTime::from_words([date, f[0].parse().unwrap(), 0]).unwrap());
+        let text = |token: &str| match token.split_once('*') {
+            _ if token == "-" => None,
+            _ if token == "''" => Some(String::new()),
+            Some((unit, count)) => Some(unit.repeat(count.parse().unwrap())),
+            None => Some(token.to_owned()),
+        };
+        let pxs: Vec<[Option<String>; 2]> = f[2].split(';').filter(|_| f[2] != "none")
+            .map(|row| row.split_once('/').map(|(a, b)| [text(a), text(b)]).unwrap()).collect();
+        let pxs: Vec<_> = pxs.iter().map(|row| [row[0].as_deref(), row[1].as_deref()]).collect();
+        let external: Vec<_> = f[3].split(';').filter(|_| f[3] != "-")
+            .map(|row| row.split_once('=').map(|(a, b)| (text(a).unwrap(), text(b).unwrap())).unwrap()).collect();
+        let external: Vec<_> = external.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+        let (usdt, native) = (text(f[4]), text(f[5]));
+        let action = SetGlobal {
+            pxs: &pxs,
+            external_perp_pxs: &external,
+            usdt_usdc_px: usdt.as_deref(),
+            native_px: native.as_deref(),
+        };
+        let Self { ex, context, accounts, priority_alo, global, no_epoch, .. } = self;
+        let mut done = Activated::default();
+        let is_validator = f[1] == "A" && !*no_epoch;
+        let result = ex.set_global::<OrderError>(global, &action, is_validator, context.now, |ex, asset, who, oid| {
+            assert_eq!(asset, ASSET);
+            done.add(who, oid, Self::activate_in(ex, context, accounts, *priority_alo, who, oid));
+            Ok(())
+        });
+        let (reply, warnings) = match result.unwrap() {
+            Ok(warnings) => ("reply global ok".into(), warnings),
+            Err(tag) => (format!("reply global {tag:#x}"), vec![]),
+        };
+        self.global_lines(reply, warnings, done)
+    }
+
+    /// `refresh <second>`: the last update again, as `begin_block` does it for a stale oracle.
+    fn refresh(&mut self, f: &[&str]) -> Vec<String> {
+        let [date, ..] = self.context.now.words();
+        self.set_clock(ExchangeTime::from_words([date, f[0].parse().unwrap(), 0]).unwrap());
+        let Self { ex, context, accounts, priority_alo, global, .. } = self;
+        let mut done = Activated::default();
+        let warnings = ex.refresh_global::<OrderError>(global, context.now, |ex, _, who, oid| {
+            done.add(who, oid, Self::activate_in(ex, context, accounts, *priority_alo, who, oid));
+            Ok(())
+        });
+        self.global_lines("reply refresh ok".into(), warnings.unwrap(), done)
+    }
+
+    fn global_lines(&mut self, reply: String, warnings: Vec<String>, done: Activated) -> Vec<String> {
+        let mut out = self.updated(reply, warnings, done);
+        let GlobalPrices { usdt_usdc_px, native_px, history, update, updated } = &self.global;
+        for (k, rows) in update.iter().enumerate().filter(|(_, rows)| !rows.is_empty()) {
+            let rows: Vec<_> = rows.iter().map(|(asset, px)| format!("{asset}:{px}")).collect();
+            out.push(format!("update {k} {}", rows.join(" ")));
+        }
+        out.push(format!("updated {}", updated.map_or("-".into(), clock)));
+        out.push(format!("scalars {} {}", usdt_usdc_px.to_bits(), native_px.to_bits()));
+        out.push(format!("history {}", history.len()));
+        let ends = history.front().into_iter().chain(history.back().filter(|_| history.len() > 1));
+        for (time, rows) in ends {
+            let [a, b, c] = rows[0].map(|slot| slot.px);
+            out.push(format!("history {} {a} {b} {c}", clock(*time)));
+        }
+        out
+    }
+
+    /// The lines after a price update.
+    fn updated(&mut self, reply: String, warnings: Vec<String>, done: Activated) -> Vec<String> {
+        let mut out = vec![reply];
+        out.extend(warnings.into_iter().map(|text| format!("warning {text}")));
+        out.extend(done.lines);
+        let fills = done.fills;
         let mark = self.house().oracle_prices[0];
         for fill in 0..fills {
             out.push(format!("event fill {fill}"));
@@ -1231,11 +1348,12 @@ impl Replay {
         }
         out.extend(self.state());
         let house = self.house();
-        let external = house.match_bands[&ASSET].timed_price.unwrap().0 .0;
-        let px = [house.order_caps.reference_prices[&ASSET], mark as u64, external];
+        let (external, external_time) = house.match_bands[&ASSET].timed_price.unwrap();
+        let px = [house.order_caps.reference_prices[&ASSET], mark as u64, external.0];
         let words = |[a, b, c]: [u32; 3]| format!("{a}/{b}/{c}");
-        for (k, (px, slot)) in px.iter().zip(&house.prices.slots[&ASSET]).enumerate() {
-            out.push(format!("px {k} {px} {}", words(slot.1)));
+        let slots = house.prices.slots.get(&ASSET).copied().unwrap_or_default();
+        for (k, time) in [slots[0].1, slots[1].1, external_time.words()].into_iter().enumerate() {
+            out.push(format!("px {k} {} {}", px[k], words(time)));
         }
         for (name, rows) in [("premium", &house.prices.premiums), ("average", &house.prices.averages)] {
             for (key, row) in rows {
@@ -2296,6 +2414,38 @@ fn edited_price_vectors_are_detected() {
         let edit = |(i, l): (usize, &str)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() };
         let edited: Vec<String> = PRICE_VECTORS.lines().enumerate().map(edit).collect();
         assert_ne!(edited[row], PRICE_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
+        assert!(!failed.is_empty(), "{line}");
+    }
+}
+
+#[test]
+fn set_global_changes_prices_and_orders_as_the_target_does() {
+    let (operations, failed) = run_vectors(GLOBAL_VECTORS, "", true);
+    assert_eq!(operations, 185);
+    assert!(failed.is_empty(), "{} of {operations} operations differ\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_global_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 9] = [
+        // Inputs: the sender, the text of a price, an external price, a name and a second.
+        ("> global 27 A 4.8/4.8 - 0 21", " A ", " B "),
+        ("> global 28 A 05.0/+5.0", "05.0", "05.1"),
+        ("> global 27 A 5/5 AAA=1;ABC=4.8;ZZZ=9", "4.8", "4.81"),
+        ("> global 26 A 5/5 B*101=5", "101", "100"),
+        ("> refresh 41", "41", "42"),
+        // Outputs: the two single prices, the history, a warning and the kept update.
+        ("scalars 4607182418800017408 4626322717216342016", "016", "017"),
+        ("history 100", "100", "101"),
+        ("warning Missing price", "Mark", "Spot"),
+        ("update 2 0:", "0:", "1:"),
+    ];
+    for (line, from, to) in edits {
+        let row = GLOBAL_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edit = |(i, l): (usize, &str)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() };
+        let edited: Vec<String> = GLOBAL_VECTORS.lines().enumerate().map(edit).collect();
+        assert_ne!(edited[row], GLOBAL_VECTORS.lines().nth(row).unwrap(), "{line}");
         let (_, failed) = run_vectors(&(edited.join("\n") + "\n"), "", true);
         assert!(!failed.is_empty(), "{line}");
     }

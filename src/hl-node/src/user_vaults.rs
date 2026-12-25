@@ -140,7 +140,7 @@ impl VaultBook<'_> {
             client_id: None,
         };
         let request = PlacementRequest { index: 0, user: self.vault, order: &order, builder: None, bid: 0 };
-        let Venue { ex, live } = &mut *self.venue;
+        let Venue { ex, live, .. } = &mut *self.venue;
         let next_id = ex.next_order_id;
         if let Err(error) = perp_ledger::execute(ex, live, &request, inputs)? {
             // Without a tag, state is missing.
@@ -557,6 +557,7 @@ mod tests {
         let mut venue = Venue {
             ex: Exchange::new(),
             live: Live::default(),
+            prices: Default::default(),
         };
         venue
             .ex

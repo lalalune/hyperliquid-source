@@ -43,6 +43,18 @@ pub struct PerpPriceState {
     pub averages: BTreeMap<u64, MarkAverage>,
 }
 
+/// What an update did.
+#[derive(Debug, Default)]
+pub struct PriceUpdate {
+    /// In the order of the reply: two texts for every price that was refused.
+    pub warnings: Vec<String>,
+    /// The prices that were not refused, as the target keeps them for the main DEX (`+0x4488`).
+    pub lists: [Vec<(u64, u64)>; 3],
+    /// The price rows of all assets after the update.
+    pub rows: Vec<PriceRow>,
+    pub scans: Vec<PerpStoredScan>,
+}
+
 /// `(asset, price)` rows for the slots of the asset rows: `+0x00` (`Spot`), `+0x20` (`Mark`) and
 /// `+0x40` (`ExternalPerp`).
 pub type PriceLists<'a> = [&'a [(u64, u64)]; 3];
@@ -63,7 +75,7 @@ impl Exchange {
     }
 
     /// The refusal, the price write and the two samples.
-    pub fn write_perp_prices(&mut self, dex: Pdi, lists: PriceLists, now: ExchangeTime) -> Result<(), OrderError> {
+    pub fn write_perp_prices(&mut self, dex: Pdi, lists: PriceLists, now: ExchangeTime) -> Result<PriceUpdate, OrderError> {
         let slot = self.dex_registry.get(dex).map_err(|_| OrderError::InvalidLayout)?;
         if !matches!(slot.metadata, DexMetadata::Main { .. }) {
             return Err(OrderError::InvalidLayout);
@@ -102,7 +114,8 @@ impl Exchange {
             book_totals: Some(&totals),
             cap_word: i64::MIN,
         };
-        interest.retain(&mut lists, 0, &mut vec![], |_, _| {}).map_err(|_| OrderError::InvalidLayout)?;
+        let mut refused = vec![];
+        interest.retain(&mut lists, 0, &mut refused, |_, _| {}).map_err(|_| OrderError::InvalidLayout)?;
         let lists = lists.map(|rows| -> Vec<_> { rows.iter().map(|p| (p.asset, p.multiplier as u64)).collect() });
 
         let update = oracle_write::Update {
@@ -166,7 +179,7 @@ impl Exchange {
             let empty = MarkAverage { window: 30., ..Default::default() };
             state.averages.entry(asset.0).or_insert(empty).sample(at, usd);
         }
-        Ok(())
+        Ok(PriceUpdate { warnings: refused.iter().map(ToString::to_string).collect(), lists, rows, scans: vec![] })
     }
 
     /// The whole update. `activate` gets the selected orders of all books, in the order of the
@@ -178,18 +191,17 @@ impl Exchange {
         lists: PriceLists,
         now: ExchangeTime,
         mut activate: impl FnMut(&mut Self, PerpAsset, Address, u64) -> Result<(), E>,
-    ) -> Result<Vec<PerpStoredScan>, E> {
-        self.write_perp_prices(dex, lists, now)?;
+    ) -> Result<PriceUpdate, E> {
+        let mut update = self.write_perp_prices(dex, lists, now)?;
         let count = self.dex_registry.get(dex).map_err(|_| OrderError::InvalidLayout)?.clearinghouse.oracle_prices.len();
-        let mut scans = vec![];
         for i in 0..count as u64 {
-            scans.extend(self.scan_perp_stored(PerpAsset(dex.0 as u64 * 10_000 + i))?);
+            update.scans.extend(self.scan_perp_stored(PerpAsset(dex.0 as u64 * 10_000 + i))?);
         }
-        for scan in &scans {
+        for scan in &update.scans {
             for &(user, oid) in &scan.selected {
                 activate(self, scan.asset, user, oid)?;
             }
         }
-        Ok(scans)
+        Ok(update)
     }
 }
