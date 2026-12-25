@@ -9,7 +9,7 @@
 - Claim status: observation for `observations.txt` and `cases.txt`; inference where labelled.
 - Scope included: the block context (`0x433dc40`), the transaction fills of types 0, 1, 2 and 4,
   validation, execution and settlement (`0x433e7a0`), the state handed to the commit.
-- Scope excluded: the read precompiles, MODEXP, a valid KZG proof, the scaled precompile gate, the choice of
+- Scope excluded: the read precompiles, a valid KZG proof, the scaled precompile gate, the choice of
   transactions and the receipts of the builder `0x29a6b90`, system transactions, the state hash. No byte window is registered
   and no progress gate changes.
 
@@ -34,6 +34,8 @@ are the real code.
 - 1,280 opcode cases: each of the 256 bytes on an empty stack, with almost no gas, on 17 words, with too little gas
   and inside STATICCALL
 - 700 programs from a fixed seed, 300 of them with a gas limit that ends the last transaction early
+- 72 calls of MODEXP: 32 written ones (zero, one, even and wide moduli, cut input, lengths up to 2^256 - 1, the least gas)
+  and 40 drawn ones
 
 `src/evm/tests/transaction_execution_115.rs` replays all of them through `BlockExecutor` and compares the
 kind and reason of the result, gas, refund, output, created address, logs and every account and slot after
@@ -50,6 +52,11 @@ is present. Type 4 transactions are refused with tag 29 (`Eip7702NotSupported`),
 
 **Failed state reads.** A failed account or slot read counts as an absent account or a zero slot, and failed code as
 empty code. The transaction goes on. `src/evm` has no failing reads.
+
+**MODEXP.** `0x05` is priced by EIP-2565 with a floor of 200 gas. A base or modulus length above 2^64 - 1 halts with `Modexp
+limit all input sizes.`; an exponent length above it only makes the price huge, and with empty base and modulus the
+call succeeds for 200 gas. Base, exponent and modulus end where the input ends and continue with zeros. `src/evm`
+already did all of this.
 
 **Differences found in `src/evm` and `hl-node`, all fixed here**
 
@@ -79,7 +86,7 @@ Python 3 with capstone 5.0.7, the pinned binary in `artifacts/node/115/hl-node`,
 
 ```sh
 p=research/work-items/RE-011-i3918-transaction-execution
-python3 -B $p/verify.py | diff -u $p/observations.txt -     # about 8 minutes, one core
+python3 -B $p/verify.py | diff -u $p/observations.txt -     # about 10 minutes, one core
 CARGO_TARGET_DIR=work/target cargo test --offline --locked --manifest-path src/evm/Cargo.toml
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
@@ -98,8 +105,8 @@ cold read precompiles.
 - `src/evm` does not separate the 2,300 gas rule of SSTORE from plain out of gas, nor an unknown opcode from one
   of a later fork. #115 prints the same text for the first pair; the replay accepts both.
 - The four chains are the ones the block's chain field can name.
-- MODEXP stops the interpreter at `0x6353321`, a division by zero that looks like missing library
-  initialisation; its cases were left out.
+- MODEXP allocates with `calloc` (`0x6355900`, slot `0x64df598`), which Python answers like `malloc`. The real one sets
+  up its bin table on the first call and stopped the interpreter at `0x6353321`.
 
 Next question: does the builder `0x29a6b90`, run whole over a block of these transactions, give the block that
 `build_evm_block_and_apply_l1_effects` gives?

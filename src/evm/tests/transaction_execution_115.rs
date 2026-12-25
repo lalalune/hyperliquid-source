@@ -277,7 +277,7 @@ fn run(cases: &str, adjust: fn(&mut Replay)) -> (usize, usize, Vec<String>) {
 fn transactions_match_115() {
     let (cases, transactions, failures) = replay(CASES, |_| {});
     assert!(failures.is_empty(), "{} failures\n{}", failures.len(), failures.join("\n"));
-    assert_eq!((cases, transactions), (2165, 2678));
+    assert_eq!((cases, transactions), (2237, 2750));
 }
 
 /// Each rule that this packet settled is visible in the cases.
