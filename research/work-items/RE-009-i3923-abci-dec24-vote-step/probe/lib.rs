@@ -1,11 +1,15 @@
 //! One step of the vote trackers of node #115 (0x54cae80).
 mod error;
 mod map;
+mod rounds;
+mod votes;
 mod outside;
 mod vote;
 
 use error::Error;
 use map::Map;
+use rounds::names;
+use votes::*;
 use outside::*;
 use std::collections::BTreeSet;
 use vote::{Address, ValidatorL1VoteAction};
@@ -31,9 +35,6 @@ pub struct Bridge([u64; 64]);
 pub struct Stakes([u64; 42]);
 pub struct TrackerA([u64; 23]);
 pub struct TrackerB([u64; 23]);
-
-#[repr(C)]
-pub struct Votes { state: [u64; 14], expiry: Time, done: bool }
 
 #[repr(C)]
 pub struct L1Votes { map: Map<ValidatorL1VoteAction, Votes>, unread: [u64; 4], enabled: bool }
@@ -62,7 +63,7 @@ pub enum Step { Bridge, L1Votes, A, B }
 impl State {
     fn ready_rounds(&mut self, validators: &&BTreeSet<Address>) -> Vec<(Round, Digest)> {
         let stakes = &self.stakes;
-        bridge_ready(&mut self.bridge, stakes, validators).into_iter().map(|(round, (_, _, digest))| (round, digest)).collect()
+        names(bridge_ready(&mut self.bridge, stakes, validators))
     }
     fn credit_round(&mut self, round: Round, digest: Digest, time: &Time) {
         credit(self, &round, &digest, time);
@@ -88,11 +89,7 @@ pub fn vote_step(s: &mut State, step: Step) {
                 return;
             }
             let ready: Vec<ValidatorL1VoteAction> = s.l1.map.iter_mut().filter_map(|(vote, votes)| {
-                if votes.done || time > votes.expiry || votes_ready(votes, &validators).is_empty() {
-                    return None;
-                }
-                votes.done = true;
-                Some(vote.clone())
+                if votes.becomes_ready(&time, &validators) { Some(vote.clone()) } else { None }
             }).collect();
             for vote in ready {
                 if let Err(e) = apply(vote.clone(), s) {

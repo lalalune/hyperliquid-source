@@ -64,22 +64,42 @@
       "end": 23855006,
       "target_body_sha256": "02131a6e33e2efe8bf814e0d14fadffc145efcd03afcf05f452a83cbcfcbc83e",
       "source": {
-        "path": "research/work-items/RE-012-node115-agy-transport-evmrpc-b1/bodies.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1548,
+        "offset": 3293,
         "length": 158,
-        "body_sha256": "2d7cb6128fb4d6df7ecf07ecfb738ed80a7edf9632954dc81baa65061377cf10"
+        "body_sha256": "02131a6e33e2efe8bf814e0d14fadffc145efcd03afcf05f452a83cbcfcbc83e"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame FDE and rustc 1.95.0 -O -Ccodegen-units=1 -Coverflow-checks=yes object STT_FUNC",
-      "evidence": "research/work-items/RE-012-node115-agy-transport-evmrpc-b1/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-node115-agy-transport-evmrpc-b1/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-agy-evmrpc-method-response-copy-16bff00",
+        "label": "EVM RPC MethodResponse JSON copy helper (0x16bff00)",
+        "component": "evm-rpc",
+        "target": "node115",
+        "start": 23854848,
+        "end": 23855006,
+        "target_body_sha256": "02131a6e33e2efe8bf814e0d14fadffc145efcd03afcf05f452a83cbcfcbc83e",
+        "source": {
+          "path": "research/work-items/RE-012-node115-agy-transport-evmrpc-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 1548,
+          "length": 158,
+          "body_sha256": "2d7cb6128fb4d6df7ecf07ecfb738ed80a7edf9632954dc81baa65061377cf10"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE and rustc 1.95.0 -O -Ccodegen-units=1 -Coverflow-checks=yes object STT_FUNC",
+        "evidence": "research/work-items/RE-012-node115-agy-transport-evmrpc-b1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-agy-transport-evmrpc-b1/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

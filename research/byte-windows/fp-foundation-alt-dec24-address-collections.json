@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-fa-dec24-collection-5a329e0",
+   "label": "closure: entry of an address in an L1Map if its level is at most 100 (0x5a329e0)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 94579168,
+   "end": 94579673,
+   "target_body_sha256": "4664b7a94a665fec29d07804a1592782e34ef676e58d17543bd14e62289ee197",
+   "source": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-address-collections/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 505,
+    "body_sha256": "a429a4eefe728ae0bd06a0c560e244e5ae8e60ab54bd121bfdd9f2ad629442f7"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 6 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+   "evidence": "research/work-items/RE-001-node115-alt-dec24-address-collections/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-address-collections/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-fa-dec24-collection-5b7ca10",
+   "label": "Vec::from_iter over the entries selected by the closure 0x5a329e0 (0x5b7ca10)",
+   "component": "foundation",
+   "target": "node115",
+   "dependency": "rust-alloc",
+   "start": 95930896,
+   "end": 95931517,
+   "target_body_sha256": "7365b20df5b3c82bcda8a300f0dc5daa5075f6e439cd800211090c1328d08f28",
+   "source": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-address-collections/bodies.bin",
+    "encoding": "binary",
+    "offset": 505,
+    "length": 621,
+    "body_sha256": "c518a3191b5bf2ff4d428c08501f5a778803c835f51b63346d6d429467ddc83a"
+   },
+   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 7 codegen units",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+   "evidence": "research/work-items/RE-001-node115-alt-dec24-address-collections/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-alt-dec24-address-collections/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

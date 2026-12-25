@@ -615,3 +615,24 @@ $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --report  
 $ python3 research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
 check ok 734 rows; 546 mutated-record controls rejected; {"-:no-compiled-binding": 5, "-:not-a-compared-complete-fde-window": 1, "bulk:equal": 391, "bulk:padding": 4, "this-packet:equal": 273, "this-packet:padding": 29, "variants:equal": 31}
 [rc 0]
+
+Fifteenth pass (2026-12-25)
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/capture/capture.py WORKTREE (the six packets added to builds.json)
+{"name": "capture:RE-005-node115-governance-proposal-rmp", "functions": 35866, "bound": 10143, "new_windows": 5504, "new_equal": 5481, "seconds": 231, "note": "exit 0; 666 objects"}
+{"name": "capture:RE-008-node115-register-validator", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "exit 1: As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this e; 0 objects"}
+{"name": "capture:RE-008-node115-staking-address-map-writer", "functions": 102330, "bound": 5596, "new_windows": 533, "new_equal": 534, "seconds": 56, "note": "exit 0; 2200 objects"}
+{"name": "capture:RE-008-node115-staking-weight-boost-identity", "functions": 17875, "bound": 5588, "new_windows": 927, "new_equal": 927, "seconds": 25, "note": "exit 0; 324 objects"}
+{"name": "capture:RE-008-node115-staking-jailing-identity", "functions": 19144, "bound": 6173, "new_windows": 218, "new_equal": 218, "seconds": 43, "note": "exit 0; 396 objects"}
+{"name": "capture:RE-008-node115-staking-lifecycle-identity", "functions": 24010, "bound": 8120, "new_windows": 549, "new_equal": 547, "seconds": 53, "note": "exit 0; 756 objects"}
+
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --report
+{
+ "-:no-compiled-binding": 1,
+ "bulk:equal": 391,
+ "bulk:padding": 4,
+ "this-packet:equal": 281,
+ "this-packet:padding": 26,
+ "variants:equal": 31
+}
+$ python3 -B research/work-items/RE-002-i11364-staking-unwind-115/run.py --check
+check ok 734 rows; 562 mutated-record controls rejected; {"-:no-compiled-binding": 1, "bulk:equal": 391, "bulk:padding": 4, "this-packet:equal": 281, "this-packet:padding": 26, "variants:equal": 31}

@@ -450,16 +450,15 @@ def decode_one(code, i, va):
     if b == 0xeb:
         rel = imm(1)[1]
         return done('jmp', (('t', va + (i - start) + rel),))
-    if b == 0xf6:
-        reg, rm = modrm(8)
-        if reg:
-            raise EvidenceError(f'{va:#x}: unlisted f6 /{reg}')
-        return done('test', (rm, imm(1)), 8)
-    if b == 0xf7:
-        reg, rm = modrm(width)
-        if reg not in (3, 4):
-            raise EvidenceError(f'{va:#x}: unlisted f7 /{reg}')
-        return done('neg' if reg == 3 else 'mul', (rm,))
+    if b in (0xf6, 0xf7):
+        # Group 3: /0 and /1 TEST imm, /2 NOT, /3 NEG, /4 MUL,
+        # /5 IMUL, /6 DIV, /7 IDIV.  The TEST immediate is imm8 for
+        # f6, imm16 under 66, else imm32 (also with REX.W).
+        bits = 8 if b == 0xf6 else width
+        reg, rm = modrm(bits)
+        if reg in (0, 1):
+            return done('test', (rm, imm(1 if bits == 8 else 2 if bits == 16 else 4)), bits)
+        return done({2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1', 6: 'div', 7: 'idiv'}[reg], (rm,), bits)
     if b == 0xff:
         reg, rm = modrm(width)
         if reg == 0:
@@ -822,14 +821,64 @@ class Machine:
             elif op == 'nop':
                 pass
             elif op == 'mul':
-                # Operand size governs: 66 f7 is DX:AX = AX * r/m16 (upper
-                # bits preserved), plain f7 is EDX:EAX (upper halves zeroed),
+                # Operand size governs: f6 is AX = AL * r/m8 (RDX
+                # untouched), 66 f7 is DX:AX = AX * r/m16 (upper bits
+                # preserved), plain f7 is EDX:EAX (upper halves zeroed),
                 # REX.W f7 is RDX:RAX.  wr() applies exactly those rules.
                 bits = ins.width
                 full = self.rd(ops[0]) * (self.regs[0] & ((1 << bits) - 1))
-                self.wr(('r', 0, bits), full)
-                self.wr(('r', 2, bits), full >> bits)
+                if bits == 8:
+                    self.wr(('r', 0, 16), full)
+                else:
+                    self.wr(('r', 0, bits), full)
+                    self.wr(('r', 2, bits), full >> bits)
                 self.cf = self.of = (full >> bits) != 0
+            elif op == 'not':
+                self.wr(ops[0], ~self.rd(ops[0]))
+            elif op == 'imul1':
+                bits = ins.width
+                mask = (1 << bits) - 1
+                product = signed(self.regs[0] & mask, bits) * signed(self.rd(ops[0]), bits)
+                if bits == 8:
+                    self.wr(('r', 0, 16), product)
+                else:
+                    self.wr(('r', 0, bits), product)
+                    self.wr(('r', 2, bits), product >> bits)
+                self.cf = self.of = not -(1 << (bits - 1)) <= product < (1 << (bits - 1))
+            elif op in ('div', 'idiv'):
+                bits = ins.width
+                mask = (1 << bits) - 1
+                raw = self.rd(ops[0])
+                if op == 'div':
+                    divisor = raw
+                    dividend = self.regs[0] & 0xffff if bits == 8 else \
+                        (self.regs[2] & mask) << bits | (self.regs[0] & mask)
+                else:
+                    divisor = signed(raw, bits)
+                    dividend = self.regs[0] & 0xffff if bits == 8 else \
+                        (self.regs[2] & mask) << bits | (self.regs[0] & mask)
+                    if dividend >> (2 * bits - 1):
+                        dividend -= 1 << (2 * bits)
+                if divisor == 0:
+                    raise Unmodelled(f'division by zero at {ins.va:#x}')
+                if op == 'div':
+                    quotient, remainder = divmod(dividend, divisor)
+                    overflow = quotient > mask
+                else:
+                    # Truncate toward zero; remainder takes the
+                    # dividend's sign.
+                    quotient = abs(dividend) // abs(divisor)
+                    if (dividend < 0) != (divisor < 0):
+                        quotient = -quotient
+                    remainder = dividend - quotient * divisor
+                    overflow = not -(1 << (bits - 1)) <= quotient < (1 << (bits - 1))
+                if overflow:
+                    raise Unmodelled(f'division overflow at {ins.va:#x}')
+                if bits == 8:
+                    self.wr(('r', 0, 16), (remainder & 0xff) << 8 | (quotient & 0xff))
+                else:
+                    self.wr(('r', 0, bits), quotient)
+                    self.wr(('r', 2, bits), remainder)
             elif op == 'imul':
                 v = signed(self.rd(ops[1]), ins.width) * ops[2][1]
                 self.wr(ops[0], v)
