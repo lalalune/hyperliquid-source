@@ -2,7 +2,8 @@
 """RE-007 #3920: the two JSON readers of RegisterAssetRequest2 in node #115, from source.
 
 Default run: checks the committed bodies against #115 without building.
---rebuild:   builds both images and requires the committed bodies again.
+--rebuild:   builds both images and requires the committed bodies again;
+             symbols may rename one to one, because their hashes hold the checkout path.
 --write:     builds and writes bodies.bin and records.json.
 The captured binary is read as data and never executed.
 """
@@ -219,6 +220,18 @@ def rows_of(record):
     return [(r["offset"], r["kind"], r["symbol"], r["addend"]) for r in record["relocations"]]
 
 
+def same_relocations(built, kept):
+    """Equal offsets, kinds and addends, and symbols that rename one to one.
+
+    Symbol names hold hashes of the checkout path, so the text is equal only in the directory of --write.
+    """
+    there, back = {}, {}
+    return len(built) == len(kept) and all(
+        (x[0], x[1], x[3]) == (y[0], y[1], y[3])
+        and there.setdefault(x[2], y[2]) == y[2] and back.setdefault(y[2], x[2]) == x[2]
+        for x, y in zip(built, kept))
+
+
 def check(target):
     meta, bodies = committed()
     require(len(meta["records"]) == len(SPECS), "one record for each image")
@@ -307,7 +320,8 @@ def main():
         for image, start, end, expected in SPECS:
             record = next(r for r in meta["records"] if r["image"] == image)
             require(digest(built[image][1]) == record["body_sha256"], f"{image}: the build differs from the committed body")
-            require(built[image][2] == rows_of(record), f"{image}: the build's relocations differ")
+            require(same_relocations(built[image][2], rows_of(record)), f"{image}: the build's relocations differ")
+            compare(image, start, end, expected, built[image][1], built[image][2], target)
         print("rebuilt both images from this directory: the same bodies and relocations as committed")
     refused = controls(target, meta, bodies)
     for what, why in refused:
