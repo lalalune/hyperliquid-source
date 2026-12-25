@@ -974,7 +974,7 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
         # flags and its +0xb1 flag is the node's +0xd9 byte.
         desc = Desc(found.sub_first, found.flags,
                     found.flag_b1)
-        return entry(out, value, node, desc, str_b, str_b,
+        return entry(out, value, node, desc, str_a, str_b,
                      arg7, extra)
     if str_a == str_b:
         return node.slot_0x50(out, node, value, found, str_b,

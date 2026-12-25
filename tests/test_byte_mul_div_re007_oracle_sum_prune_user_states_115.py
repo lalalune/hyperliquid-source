@@ -65,6 +65,26 @@ class ByteMulDivTests(unittest.TestCase):
                 self.assertEqual(machine.regs[tool.RAX], 0xDEADBEEF00000100)
                 self.assertEqual(machine.regs[tool.RDX], 0x1111111100000005)
 
+    def test_one_operand_imul_follows_the_width(self):
+        for tool in TOOLS:
+            with self.subTest(tool=tool.__name__):
+                machine = run(tool, "imul1", 1, 0x12FE, 3, 0x99)
+                self.assertEqual(machine.regs[tool.RAX], 0xFFFA)
+                self.assertEqual(machine.regs[tool.RDX], 0x99)
+                self.assertFalse(machine.cf or machine.of)
+                machine = run(tool, "imul1", 1, 0x0064, 3, 0x99)
+                self.assertEqual(machine.regs[tool.RAX], 0x012C)
+                self.assertEqual(machine.regs[tool.RDX], 0x99)
+                self.assertTrue(machine.cf and machine.of)
+                machine = run(tool, "imul1", 4, 0xFFFFFFFE, 3, 0x99)
+                self.assertEqual(machine.regs[tool.RAX], 0xFFFFFFFA)
+                self.assertEqual(machine.regs[tool.RDX], 0xFFFFFFFF)
+                self.assertFalse(machine.cf or machine.of)
+                machine = run(tool, "imul1", 8, 1 << 62, 4, 0)
+                self.assertEqual(machine.regs[tool.RAX], 0)
+                self.assertEqual(machine.regs[tool.RDX], 1)
+                self.assertTrue(machine.cf and machine.of)
+
     def test_qword_mul_div_unchanged(self):
         for tool in TOOLS:
             with self.subTest(tool=tool.__name__):
