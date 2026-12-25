@@ -50,19 +50,20 @@ class TokenAmountFoldPartialTest(unittest.TestCase):
                     and w['start'] < END and START < w['end']]
         self.assertEqual([w['id'] for w in overlaps], [CANONICAL_ID])
         window = overlaps[0]
+        prior = window.get('prior_candidate', window)
         packet = str(CANONICAL_PACKET.relative_to(ROOT))
         self.assertEqual((window['start'], window['end']), (START, END))
         self.assertEqual(window['target_body_sha256'], SLICE_SHA256)
-        self.assertEqual(window['evidence'], packet + '/README.md')
-        self.assertEqual(window['source']['path'], packet + '/bodies.bin')
-        self.assertEqual(window['relocations']['path'], packet + '/records.json')
+        self.assertEqual(prior['evidence'], packet + '/README.md')
+        self.assertEqual(prior['source']['path'], packet + '/bodies.bin')
+        self.assertEqual(prior['relocations']['path'], packet + '/records.json')
 
         records = json.loads((CANONICAL_PACKET / 'records.json').read_text(encoding='utf-8'))
         fold = records['functions'][0]
         self.assertEqual((fold['start'], fold['fde']['end']), (START, END))
         self.assertEqual(fold['target_sha256'], SLICE_SHA256)
-        self.assertEqual(window['source']['body_sha256'], fold['compiled_sha256'])
-        self.assertEqual(window['relocations']['pointer'], ['functions', 0, 'relocations'])
+        self.assertEqual(prior['source']['body_sha256'], fold['compiled_sha256'])
+        self.assertEqual(prior['relocations']['pointer'], ['functions', 0, 'relocations'])
         self.assertTrue(fold['comparison']['relocation_qualified'])
         self.assertEqual(fold['comparison']['non_relocation_difference_offsets'], [])
 

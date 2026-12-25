@@ -273,8 +273,9 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 # A later packet can re-link one of these registered FDEs.
                 # Skip only its digest-pinned record for that same body.
-                if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
-                        and (p, w.get('id'), s, e, w.get('sha256')) in placements):
+                digest = w.get('sha256') if 'sha256' in w else w.get('source_body_sha256')
+                if (isinstance(d, dict) and d.get('target_sha256', d.get('node115_sha256')) == TARGET_SHA256
+                        and (p, w.get('id'), s, e, digest) in placements):
                     continue
                 intervals.append((s, e, p.parent.name))
     intervals.sort()
