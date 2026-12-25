@@ -79,7 +79,7 @@ masking linked addresses. Another 3.4 MB is not yet assigned to a module or a ma
 | [Fees and volume](docs/COMPONENTS.md#fees) | **94%** | 425 of 434 | 480 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **94%** | 371 of 375 | 428 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **94%** | 6,499 of 6,637 | 5,130 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 994 of 1,026 | 1,124 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **91%** | 998 of 1,030 | 1,127 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **90%** | 233 of 240 | 387 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **88%** | 588 of 605 | 977 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **87%** | 716 of 725 | 1,257 KB |
@@ -88,12 +88,12 @@ masking linked addresses. Another 3.4 MB is not yet assigned to a module or a ma
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **84%** | 614 of 648 | 1,233 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **82%** | 978 of 1,034 | 937 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **80%** | 1,653 of 1,738 | 2,595 KB |
-| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **76%** | 180 of 189 | 293 KB |
+| [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **77%** | 182 of 191 | 297 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 627 of 679 | 445 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **74%** | 581 of 672 | 949 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **64%** | 1,153 of 1,370 | 3,441 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **55%** | 752 of 799 | 647 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **45%** | 816 of 948 | 1,279 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **46%** | 816 of 946 | 1,277 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
