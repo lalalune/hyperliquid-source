@@ -452,6 +452,28 @@ def test_deleted_module_fields():
             setattr(m, field, saved)
 
 
+
+def test_release_tree_deep_chains():
+    # A child chain (and a sibling chain) far deeper than the
+    # interpreter recursion limit must release in full, in the
+    # documented child, node, sibling order; the recursive walk
+    # raised RecursionError part-way through such a chain.
+    depth = 5000
+    node = None
+    for i in range(depth):
+        node = {"name": i, "child": node, "sibling": None}
+    trace = []
+    m.release_tree(node, trace)
+    check([t[1] for t in trace] == list(range(depth)),
+          "deep child chain releases innermost first, in full")
+    node = None
+    for i in reversed(range(depth)):
+        node = {"name": i, "child": None, "sibling": node}
+    trace = []
+    m.release_tree(node, trace)
+    check([t[1] for t in trace] == list(range(depth)),
+          "deep sibling chain releases in order, in full")
+
 def main():
     test_deleted_module_fields()
     test_readopts()
@@ -465,6 +487,7 @@ def main():
     test_dedup()
     test_cleanable()
     test_release_tree()
+    test_release_tree_deep_chains()
     test_cache_teardown()
     test_teardown_null_index_begin()
     test_build_iterator()
