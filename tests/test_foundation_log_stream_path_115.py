@@ -29,7 +29,7 @@ class LogStreamPath(unittest.TestCase):
         for start, end in ((0x15AE430, 0x15AE5AE), (0x16035E0, 0x160361A)):
             rows = [w for w in load_registry(ROOT)["windows"]
                     if w["target"] == "node115" and w["start"] < end and start < w["end"]]
-            self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency"), w["evidence"]) for w in rows],
+            self.assertEqual([(w["start"], w["end"], w["component"], w.get("dependency"), (w.get("prior_candidate") or w)["evidence"]) for w in rows],
                              [(start, end, "foundation", None, f"{REL}/records.json")])
 
     def test_manifest(self):

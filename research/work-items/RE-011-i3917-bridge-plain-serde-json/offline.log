@@ -1,0 +1,31 @@
+$ build.sh votes, vectors (first build, separate target folder a); rebuild.py --collect, --write
+$ build.sh votes, vectors (second build, target folder b)
+$ rebuild.py --compare votes=... vectors=...
+compare: 6 functions, 9739 bytes with operands, fields and names equal to the recorded build
+$ build.sh control: sizes of the two JSON votes
+0x44d3d10 573 bytes compiled, 707 in #115
+0x44d5f70 573 bytes compiled, 707 in #115
+$ rebuild.py --check
+0x2920320 707 bytes, votes: 635 of 635 equal outside 18 fields
+   +238 0x2590810 body differs: compiled 275 bytes, #115 258
+0x2922440 707 bytes, votes: 635 of 635 equal outside 18 fields
+   +238 0x2590810 body differs: compiled 275 bytes, #115 258
+0x44d3d10 707 bytes, votes: 635 of 635 equal outside 18 fields
+   +238 0x4648c20 body differs: compiled 275 bytes, #115 258
+0x44d5f70 707 bytes, votes: 635 of 635 equal outside 18 fields
+   +238 0x4648c20 body differs: compiled 275 bytes, #115 258
+0x5afce10 335 bytes, vectors: 299 of 299 equal outside 9 fields
+   +52 0x57ce100 body differs: compiled 735 bytes, #115 735
+   +102 0x57ceba0 body differs: compiled 735 bytes, #115 735
+   +140 0x57cf860 body differs: compiled 1307 bytes, #115 1201
+   +217 0x57cf860 body differs: compiled 1307 bytes, #115 1201
+   +239 0x57d00b0 body differs: compiled 1980 bytes, #115 405
+0x5afe850 335 bytes, vectors: 299 of 299 equal outside 9 fields
+   +52 0x57ce100 body differs: compiled 735 bytes, #115 735
+   +102 0x57ceba0 body differs: compiled 735 bytes, #115 735
+   +140 0x57cf860 body differs: compiled 1307 bytes, #115 1201
+   +217 0x57cf860 body differs: compiled 1307 bytes, #115 1201
+   +239 0x57d00b0 body differs: compiled 1980 bytes, #115 405
+6 functions, 3498 bytes, 3151 of them equal before the fields are filled; 90 fields, all read from #115: {"Location": 12, "body differs": 14, "body equal": 42, "import": 4, "text": 18}
+$ rebuild.py --self-test
+self-test: refused or noticed {"code": 132, "field": 24, "text": 18, "location": 12, "callee": 26, "swap": 0}

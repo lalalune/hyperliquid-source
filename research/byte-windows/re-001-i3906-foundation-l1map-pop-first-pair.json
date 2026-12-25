@@ -8,24 +8,44 @@
       "start": 81674016,
       "end": 81674499,
       "target_body_sha256": "9077d31b761adb83fa21df019a204857ed6edaa8ff2f5ef90f68fc77cb9d5a2b",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "label": "base::l1_map::L1Map<KDrop, V56A>::pop_first (64 B niche row, 0x4de3f20)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3947061,
         "length": 483,
-        "body_sha256": "ae379e1c246fb5680dd103834ade955854f7e6337033239b61a48e6988388d84"
+        "body_sha256": "9077d31b761adb83fa21df019a204857ed6edaa8ff2f5ef90f68fc77cb9d5a2b"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-foundation-l1map-pop-first-4de3f20",
+        "target": "node115",
+        "component": "foundation",
+        "start": 81674016,
+        "end": 81674499,
+        "target_body_sha256": "9077d31b761adb83fa21df019a204857ed6edaa8ff2f5ef90f68fc77cb9d5a2b",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "base::l1_map::L1Map<KDrop, V56A>::pop_first (64 B niche row, 0x4de3f20)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 483,
+          "body_sha256": "ae379e1c246fb5680dd103834ade955854f7e6337033239b61a48e6988388d84"
+        }
       }
     },
     {
@@ -35,24 +55,44 @@
       "start": 81674512,
       "end": 81675069,
       "target_body_sha256": "ebd9e7b53e876cbdabb9b57a2a5bdd34ae105b021b08f5e2b54b0652ba7a89e2",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "label": "base::l1_map::L1Map<u64, BTreeMap<u64, [u32; 3]>>::pop_first (32 B row, 0x4de4110)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 483,
+        "offset": 3947544,
         "length": 557,
-        "body_sha256": "d265f0973d76150a1a983123f00c4dd30b0b5c2a7b028c4c210983b82fec9340"
+        "body_sha256": "ebd9e7b53e876cbdabb9b57a2a5bdd34ae105b021b08f5e2b54b0652ba7a89e2"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-foundation-l1map-pop-first-4de4110",
+        "target": "node115",
+        "component": "foundation",
+        "start": 81674512,
+        "end": 81675069,
+        "target_body_sha256": "ebd9e7b53e876cbdabb9b57a2a5bdd34ae105b021b08f5e2b54b0652ba7a89e2",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "base::l1_map::L1Map<u64, BTreeMap<u64, [u32; 3]>>::pop_first (32 B row, 0x4de4110)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-l1map-pop-first-pair/bodies.bin",
+          "encoding": "binary",
+          "offset": 483,
+          "length": 557,
+          "body_sha256": "d265f0973d76150a1a983123f00c4dd30b0b5c2a7b028c4c210983b82fec9340"
+        }
       }
     }
   ]

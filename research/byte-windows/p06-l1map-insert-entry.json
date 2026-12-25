@@ -10,220 +10,24 @@
       "end": 37899476,
       "target_body_sha256": "a26298661cb91459f85ec1044799bfcd56b2f31385632c1465967e964f6e8f37",
       "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 434350,
         "length": 164,
-        "body_sha256": "b03f47d088380f88c3a7cf2662919eff2e62e297c8e1686863142332a5b78525"
+        "body_sha256": "a26298661cb91459f85ec1044799bfcd56b2f31385632c1465967e964f6e8f37"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-2424ce0",
-      "label": "<p06entry::l1_map::VacantEntry<[u8; 20: usize], [u64; 4: usize]>>::insert_entry (0x2424ce0)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 37899488,
-      "end": 37899663,
-      "target_body_sha256": "ccaec4b3d2d113ac8bc048569b9a9c55fdc396ab0cb6a14f671cb2f3d7f088b0",
-      "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
-        "encoding": "binary",
-        "offset": 164,
-        "length": 175,
-        "body_sha256": "2c03b20e279ece355153565a1e8ec7d9334fbf19c5101fc93b9d14d59319f695"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          1,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-3f19e60",
-      "label": "<p06entry::l1_map::VacantEntry<[u8; 20: usize], [u32; 3: usize]>>::insert_entry (0x3f19e60)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 66166368,
-      "end": 66166535,
-      "target_body_sha256": "2dfced8cc4f06b0d8f4ab635e63efe9eac42c71d14ce951e5e121281a97f1d1a",
-      "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
-        "encoding": "binary",
-        "offset": 339,
-        "length": 167,
-        "body_sha256": "1e6d04405bcddeb6b4fb6f6b3953ec4974758087b426fbbf66eb207f26062c51"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          2,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-3f19f10",
-      "label": "<p06entry::l1_map::VacantEntry<(u64, u64), u64>>::insert_entry (0x3f19f10)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 66166544,
-      "end": 66166685,
-      "target_body_sha256": "e5c180bb81f6432f9b58f0ed88585acc3b0c9889ace44612128c4123778069d8",
-      "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
-        "encoding": "binary",
-        "offset": 506,
-        "length": 141,
-        "body_sha256": "731cdd5c231147c70cd6bcfc24205e40e34d2e94ad47ef1a08af4ad939a4e0e4"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          3,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-3f19fa0",
-      "label": "<p06entry::l1_map::VacantEntry<u64, u64>>::insert_entry (0x3f19fa0)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 66166688,
-      "end": 66166823,
-      "target_body_sha256": "12614fcec04881a5c8eceee5903f3ba1166685b5c8adf497e090678a6a56598b",
-      "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
-        "encoding": "binary",
-        "offset": 647,
-        "length": 135,
-        "body_sha256": "fa1d5f8d6789f3222d962eb4670779317c4f2e26f745d7e53753ea1b2cdefb19"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          4,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-3f1a030",
-      "label": "<p06entry::l1_map::VacantEntry<p06entry::NicheKey, [u64; 16: usize]>>::insert_entry (0x3f1a030)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 66166832,
-      "end": 66167117,
-      "target_body_sha256": "6e9158473598ff6d8a41353816b590cfadc3aaf5edf93a04d017a219fb1d76cb",
-      "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
-        "encoding": "binary",
-        "offset": 782,
-        "length": 285,
-        "body_sha256": "036cde4cec55647c53695f69323eeb172abfaed06b75c4a99319eabe8625ce6d"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          5,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-3f1a150",
-      "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 22: usize]>>::insert_entry (0x3f1a150)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 66167120,
-      "end": 66167284,
-      "target_body_sha256": "d049f95c5ad500b3cb695059448545bd118c7fc08803745172b0d5079a468755",
-      "source": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
-        "encoding": "binary",
-        "offset": 1067,
-        "length": 164,
-        "body_sha256": "b0f384ca3d00ff364b0337d3ea02e629699930ab6921a05d8e31aa3fa7e7ccab"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
-        "pointer": [
-          "windows",
-          6,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "p06-l1map-insert-entry-4da8390",
-      "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (0x4da8390)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 81429392,
-      "end": 81429556,
-      "target_body_sha256": "1129b9601479706d8b287cf92612cd99f3bdd954ecc7ace0cb965f5db3b9a27c",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 1193536,
-        "length": 164,
-        "body_sha256": "5b93e17b00a05a806fb8b7c95fc616f838a016c1abec82686aca47cc36954fb3"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          1917,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "p06-l1map-insert-entry-4da8390",
-        "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (0x4da8390)",
+        "id": "p06-l1map-insert-entry-2424c30",
+        "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (0x2424c30)",
         "component": "foundation",
         "target": "node115",
-        "start": 81429392,
-        "end": 81429556,
-        "target_body_sha256": "1129b9601479706d8b287cf92612cd99f3bdd954ecc7ace0cb965f5db3b9a27c",
+        "start": 37899312,
+        "end": 37899476,
+        "target_body_sha256": "a26298661cb91459f85ec1044799bfcd56b2f31385632c1465967e964f6e8f37",
         "source": {
           "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
           "encoding": "binary",
@@ -238,9 +42,365 @@
           "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
           "pointer": [
             "windows",
-            7,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-2424ce0",
+      "label": "<p06entry::l1_map::VacantEntry<[u8; 20: usize], [u64; 4: usize]>>::insert_entry (0x2424ce0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 37899488,
+      "end": 37899663,
+      "target_body_sha256": "ccaec4b3d2d113ac8bc048569b9a9c55fdc396ab0cb6a14f671cb2f3d7f088b0",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 434514,
+        "length": 175,
+        "body_sha256": "ccaec4b3d2d113ac8bc048569b9a9c55fdc396ab0cb6a14f671cb2f3d7f088b0"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-2424ce0",
+        "label": "<p06entry::l1_map::VacantEntry<[u8; 20: usize], [u64; 4: usize]>>::insert_entry (0x2424ce0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 37899488,
+        "end": 37899663,
+        "target_body_sha256": "ccaec4b3d2d113ac8bc048569b9a9c55fdc396ab0cb6a14f671cb2f3d7f088b0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+          "encoding": "binary",
+          "offset": 164,
+          "length": 175,
+          "body_sha256": "2c03b20e279ece355153565a1e8ec7d9334fbf19c5101fc93b9d14d59319f695"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "pointer": [
+            "windows",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-3f19e60",
+      "label": "<p06entry::l1_map::VacantEntry<[u8; 20: usize], [u32; 3: usize]>>::insert_entry (0x3f19e60)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66166368,
+      "end": 66166535,
+      "target_body_sha256": "2dfced8cc4f06b0d8f4ab635e63efe9eac42c71d14ce951e5e121281a97f1d1a",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3317005,
+        "length": 167,
+        "body_sha256": "2dfced8cc4f06b0d8f4ab635e63efe9eac42c71d14ce951e5e121281a97f1d1a"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-3f19e60",
+        "label": "<p06entry::l1_map::VacantEntry<[u8; 20: usize], [u32; 3: usize]>>::insert_entry (0x3f19e60)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 66166368,
+        "end": 66166535,
+        "target_body_sha256": "2dfced8cc4f06b0d8f4ab635e63efe9eac42c71d14ce951e5e121281a97f1d1a",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+          "encoding": "binary",
+          "offset": 339,
+          "length": 167,
+          "body_sha256": "1e6d04405bcddeb6b4fb6f6b3953ec4974758087b426fbbf66eb207f26062c51"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-3f19f10",
+      "label": "<p06entry::l1_map::VacantEntry<(u64, u64), u64>>::insert_entry (0x3f19f10)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66166544,
+      "end": 66166685,
+      "target_body_sha256": "e5c180bb81f6432f9b58f0ed88585acc3b0c9889ace44612128c4123778069d8",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3317172,
+        "length": 141,
+        "body_sha256": "e5c180bb81f6432f9b58f0ed88585acc3b0c9889ace44612128c4123778069d8"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-3f19f10",
+        "label": "<p06entry::l1_map::VacantEntry<(u64, u64), u64>>::insert_entry (0x3f19f10)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 66166544,
+        "end": 66166685,
+        "target_body_sha256": "e5c180bb81f6432f9b58f0ed88585acc3b0c9889ace44612128c4123778069d8",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+          "encoding": "binary",
+          "offset": 506,
+          "length": 141,
+          "body_sha256": "731cdd5c231147c70cd6bcfc24205e40e34d2e94ad47ef1a08af4ad939a4e0e4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "pointer": [
+            "windows",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-3f19fa0",
+      "label": "<p06entry::l1_map::VacantEntry<u64, u64>>::insert_entry (0x3f19fa0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66166688,
+      "end": 66166823,
+      "target_body_sha256": "12614fcec04881a5c8eceee5903f3ba1166685b5c8adf497e090678a6a56598b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3317313,
+        "length": 135,
+        "body_sha256": "12614fcec04881a5c8eceee5903f3ba1166685b5c8adf497e090678a6a56598b"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-3f19fa0",
+        "label": "<p06entry::l1_map::VacantEntry<u64, u64>>::insert_entry (0x3f19fa0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 66166688,
+        "end": 66166823,
+        "target_body_sha256": "12614fcec04881a5c8eceee5903f3ba1166685b5c8adf497e090678a6a56598b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+          "encoding": "binary",
+          "offset": 647,
+          "length": 135,
+          "body_sha256": "fa1d5f8d6789f3222d962eb4670779317c4f2e26f745d7e53753ea1b2cdefb19"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "pointer": [
+            "windows",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-3f1a030",
+      "label": "<p06entry::l1_map::VacantEntry<p06entry::NicheKey, [u64; 16: usize]>>::insert_entry (0x3f1a030)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66166832,
+      "end": 66167117,
+      "target_body_sha256": "6e9158473598ff6d8a41353816b590cfadc3aaf5edf93a04d017a219fb1d76cb",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3317448,
+        "length": 285,
+        "body_sha256": "6e9158473598ff6d8a41353816b590cfadc3aaf5edf93a04d017a219fb1d76cb"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-3f1a030",
+        "label": "<p06entry::l1_map::VacantEntry<p06entry::NicheKey, [u64; 16: usize]>>::insert_entry (0x3f1a030)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 66166832,
+        "end": 66167117,
+        "target_body_sha256": "6e9158473598ff6d8a41353816b590cfadc3aaf5edf93a04d017a219fb1d76cb",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+          "encoding": "binary",
+          "offset": 782,
+          "length": 285,
+          "body_sha256": "036cde4cec55647c53695f69323eeb172abfaed06b75c4a99319eabe8625ce6d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "pointer": [
+            "windows",
+            5,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-3f1a150",
+      "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 22: usize]>>::insert_entry (0x3f1a150)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66167120,
+      "end": 66167284,
+      "target_body_sha256": "d049f95c5ad500b3cb695059448545bd118c7fc08803745172b0d5079a468755",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3317733,
+        "length": 164,
+        "body_sha256": "d049f95c5ad500b3cb695059448545bd118c7fc08803745172b0d5079a468755"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-3f1a150",
+        "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 22: usize]>>::insert_entry (0x3f1a150)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 66167120,
+        "end": 66167284,
+        "target_body_sha256": "d049f95c5ad500b3cb695059448545bd118c7fc08803745172b0d5079a468755",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+          "encoding": "binary",
+          "offset": 1067,
+          "length": 164,
+          "body_sha256": "b0f384ca3d00ff364b0337d3ea02e629699930ab6921a05d8e31aa3fa7e7ccab"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "pointer": [
+            "windows",
+            6,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p06-l1map-insert-entry-4da8390",
+      "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (0x4da8390)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81429392,
+      "end": 81429556,
+      "target_body_sha256": "1129b9601479706d8b287cf92612cd99f3bdd954ecc7ace0cb965f5db3b9a27c",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3735919,
+        "length": 164,
+        "body_sha256": "1129b9601479706d8b287cf92612cd99f3bdd954ecc7ace0cb965f5db3b9a27c"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "p06-l1map-insert-entry-4da8390",
+        "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (0x4da8390)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81429392,
+        "end": 81429556,
+        "target_body_sha256": "1129b9601479706d8b287cf92612cd99f3bdd954ecc7ace0cb965f5db3b9a27c",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 1193536,
+          "length": 164,
+          "body_sha256": "5b93e17b00a05a806fb8b7c95fc616f838a016c1abec82686aca47cc36954fb3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            1917,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "p06-l1map-insert-entry-4da8390",
+          "label": "<p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (0x4da8390)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 81429392,
+          "end": 81429556,
+          "target_body_sha256": "1129b9601479706d8b287cf92612cd99f3bdd954ecc7ace0cb965f5db3b9a27c",
+          "source": {
+            "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 164,
+            "body_sha256": "b03f47d088380f88c3a7cf2662919eff2e62e297c8e1686863142332a5b78525"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-p06-l1map-insert-entry/census.json",
+            "pointer": [
+              "windows",
+              7,
+              "relocations"
+            ]
+          }
         }
       }
     }

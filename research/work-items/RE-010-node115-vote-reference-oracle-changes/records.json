@@ -1,0 +1,118 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x42096d0",
+   "end": "0x4209a50",
+   "label": "Applies a change of the reference oracle settings: the common setting and the changes per key (0x42096d0)",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_3app13apply_changes(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 896,
+   "raw_equal": 865,
+   "fields": [
+    {
+     "offset": 338,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE6insertBH_",
+     "target": "0x3cdf1a0"
+    },
+    {
+     "offset": 537,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE10dying_nextB1e_.llvm.17411297671443604609",
+     "target": "0x3910260"
+    },
+    {
+     "offset": 775,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE6removeBH_",
+     "target": "0x3ce49a0"
+    },
+    {
+     "offset": 814,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 839,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE10dying_nextB1e_.llvm.17411297671443604609",
+     "target": "0x3910260"
+    },
+    {
+     "offset": 878,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs81PliXosSB2_4base13L1MapIntoIterAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeEEB1o_",
+     "place": true,
+     "target": "0x4231fb0"
+    },
+    {
+     "offset": 886,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 892,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f0386020349030e38410e30420e28420e20420e18420e10410e08410ea002",
+   "lsda": "ff9b1d0117bb02d003e506008b065d0000e8060afa0601f2060e00007f00000000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "d546758555b6191fc176ad813f1090f4324ac4e15d280c2bd26e54f4acecc868",
+   "body_sha256": "6f3c3e4075b19a4d0daa2ada4d01251d759274e9f8f24fe9009ad850516b0143",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs81PliXosSB2_4base13L1MapIntoIterAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeEEB1o_",
+   "target": "0x4231fb0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE6insertBH_",
+   "target": "0x3cdf1a0",
+   "basis": "different body: 547 bytes built, 1286 in the node"
+  },
+  {
+   "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE6removeBH_",
+   "target": "0x3ce49a0",
+   "basis": "different body: 277 bytes built, 699 in the node"
+  },
+  {
+   "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAyj2_NtCscpAG1FtVybr_3app27ReferenceOracleConfigChangeE10dying_nextB1e_.llvm.17411297671443604609",
+   "target": "0x3910260",
+   "basis": "different body: 958 bytes built, 938 in the node"
+  },
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

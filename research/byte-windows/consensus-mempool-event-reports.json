@@ -10,22 +10,42 @@
       "label": "Clocked JSON report for a local transaction admitted to the mempool",
       "target_body_sha256": "9be60a3451ad5c711521c4edfd23736076daf4fbcf0de56f57af1da60a95d7ab",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 460293,
         "length": 1635,
-        "body_sha256": "6bc78214a5637a8dc6a8b8ea65e9b9d0c832b389ce54766215e3b3e7cc81d283"
+        "body_sha256": "9be60a3451ad5c711521c4edfd23736076daf4fbcf0de56f57af1da60a95d7ab"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
-      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-mempool-report-25f1340",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39785280,
+        "end": 39786915,
+        "label": "Clocked JSON report for a local transaction admitted to the mempool",
+        "target_body_sha256": "9be60a3451ad5c711521c4edfd23736076daf4fbcf0de56f57af1da60a95d7ab",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1635,
+          "body_sha256": "6bc78214a5637a8dc6a8b8ea65e9b9d0c832b389ce54766215e3b3e7cc81d283"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+        "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Clocked JSON report for added and known RPC transactions",
       "target_body_sha256": "2b549326cdce4b11ceb63fc98896e0f72e97542710ae153484db99fb17a0a53f",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1635,
+        "offset": 466437,
         "length": 1647,
-        "body_sha256": "59325777b984ad9e2ac5d452a4f0341341f873b11deefaed8f7c3a9f97a93857"
+        "body_sha256": "2b549326cdce4b11ceb63fc98896e0f72e97542710ae153484db99fb17a0a53f"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
-      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-mempool-report-25f2b70",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39791472,
+        "end": 39793119,
+        "label": "Clocked JSON report for added and known RPC transactions",
+        "target_body_sha256": "2b549326cdce4b11ceb63fc98896e0f72e97542710ae153484db99fb17a0a53f",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 1635,
+          "length": 1647,
+          "body_sha256": "59325777b984ad9e2ac5d452a4f0341341f873b11deefaed8f7c3a9f97a93857"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+        "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "label": "Clocked JSON report for eviction of a displaced block",
       "target_body_sha256": "a3a824076a135e9c9958b1ec13ef43a3ba0f7779f3a67e27a5e8237861d85ab8",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 3282,
+        "offset": 453459,
         "length": 1363,
-        "body_sha256": "0ccdbd5c4208848f488a7e27f0d219039223c3fd14cc3fc95952a1382c3c23c5"
+        "body_sha256": "a3a824076a135e9c9958b1ec13ef43a3ba0f7779f3a67e27a5e8237861d85ab8"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
-      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-mempool-report-25ef860",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39778400,
+        "end": 39779763,
+        "label": "Clocked JSON report for eviction of a displaced block",
+        "target_body_sha256": "a3a824076a135e9c9958b1ec13ef43a3ba0f7779f3a67e27a5e8237861d85ab8",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 3282,
+          "length": 1363,
+          "body_sha256": "0ccdbd5c4208848f488a7e27f0d219039223c3fd14cc3fc95952a1382c3c23c5"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+        "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -91,22 +151,42 @@
       "label": "Clocked JSON report for a borrowed block registration result",
       "target_body_sha256": "99ff159244b7cc4ee9867349e9b53276f388c4f2132deccfcc621af078d40729",
       "source": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4645,
+        "offset": 482370,
         "length": 1249,
-        "body_sha256": "b39db7a0576e375249242a50a5d31e5cab1cbc8707608255411af2b6acbaaa26"
+        "body_sha256": "99ff159244b7cc4ee9867349e9b53276f388c4f2132deccfcc621af078d40729"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
-      "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-mempool-report-25f69f0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39807472,
+        "end": 39808721,
+        "label": "Clocked JSON report for a borrowed block registration result",
+        "target_body_sha256": "99ff159244b7cc4ee9867349e9b53276f388c4f2132deccfcc621af078d40729",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 4645,
+          "length": 1249,
+          "body_sha256": "b39db7a0576e375249242a50a5d31e5cab1cbc8707608255411af2b6acbaaa26"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested mempool report writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller and field widths, whole STT_FUNC, frame and linked test replay of mempool events",
+        "evidence": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-mempool-event-reports/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -164,22 +244,42 @@
       "label": "Clocked JSON report for missing transaction hashes in a stored block",
       "target_body_sha256": "10f8a656b2e39025d2f8f5c6853e77d01b133f2772b6f6fde67aa9c04926bbad",
       "source": {
-        "path": "research/work-items/RE-008-i3926-transaction-lists/keys.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 464839,
         "length": 1598,
-        "body_sha256": "40cc1be0df595ec00a181efd2d5451435d60350ddd09c4e39b4d5ae3d132dc56"
+        "body_sha256": "10f8a656b2e39025d2f8f5c6853e77d01b133f2772b6f6fde67aa9c04926bbad"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 7 exception ranges, 30 bound operands and two links",
-      "evidence": "research/work-items/RE-008-i3926-transaction-lists/keys.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-transaction-lists/keys.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-mempool-report-25f2530",
+        "target": "node115",
+        "component": "foundation",
+        "start": 39789872,
+        "end": 39791470,
+        "label": "Clocked JSON report for missing transaction hashes in a stored block",
+        "target_body_sha256": "10f8a656b2e39025d2f8f5c6853e77d01b133f2772b6f6fde67aa9c04926bbad",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-transaction-lists/keys.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1598,
+          "body_sha256": "40cc1be0df595ec00a181efd2d5451435d60350ddd09c4e39b4d5ae3d132dc56"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested compact transaction-list report",
+        "boundary_basis": "Whole #115 .text FDE and Rust STT_FUNC, frame and 7 exception ranges, 30 bound operands and two links",
+        "evidence": "research/work-items/RE-008-i3926-transaction-lists/keys.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-transaction-lists/keys.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

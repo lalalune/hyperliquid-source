@@ -80,5 +80,29 @@ class SameDataTargetTests(unittest.TestCase):
                          [{"bytes": 6}])
 
 
+def load_audit_exit():
+    src = (ROOT / "tools" / "operand_audit_115.py").read_text()
+    fn = next(n for n in ast.parse(src).body
+              if isinstance(n, ast.FunctionDef) and n.name == "audit_exit")
+    ns = {}
+    exec(compile(ast.Module([fn], []), "operand_audit_115.py", "exec"), ns)
+    return ns["audit_exit"]
+
+
+class AuditExitTests(unittest.TestCase):
+    """The printed verdict must also be the exit status."""
+
+    def test_mismatch_and_missing_window_fail(self):
+        audit_exit = load_audit_exit()
+        wins = [{"id": "a"}, {"id": "b"}]
+        self.assertEqual(audit_exit(wins, {"a": ("ok", "f", 1),
+                                           "b": ("ok", "g", 2)}), 0)
+        self.assertEqual(audit_exit(
+            wins, {"a": ("ok", "f", 1),
+                   "b": ("OPERAND MISMATCH", "g", "data differs")}), 1)
+        # No compiled function found for b: not a clean audit.
+        self.assertEqual(audit_exit(wins, {"a": ("ok", "f", 1)}), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

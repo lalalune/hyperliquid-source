@@ -283,10 +283,11 @@ def decode(read, va):
         if rm[0] == "r":
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
-    if byte == 0x90:
-        if rex & 1:
-            return finish("xchg", ("r", RAX), ("r", 8), width)
-        return finish("nop")
+    if 0x90 <= byte <= 0x97:
+        reg = (byte & 7) | ((rex & 1) << 3)
+        if reg == RAX:
+            return finish("nop")
+        return finish("xchg", ("r", RAX), ("r", reg), width)
     if byte == 0x6A:
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
@@ -1075,7 +1076,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):

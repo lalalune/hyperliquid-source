@@ -362,6 +362,10 @@ def decode(read, va):
         return finish("cqo" if wide else "cwd" if opsize else "cdq")
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
+        # there is no 32-bit form and REX.W is redundant.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -577,6 +581,12 @@ def decode(read, va):
         if two in (0xA5, 0xAD):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd", rm, ("r", reg), width)
+        if two in (0xB0, 0xB1):
+            reg, rm = modrm()
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xBC and not rep:
+            reg, rm = modrm()
+            return finish("bsf", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1059,6 +1069,47 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
+        elif op == "cmpxchg":
+            current = self.get(row.a, width)
+            wanted = self.regs[RAX] & MASK[width]
+            self.add_sub(wanted, current, 0, width, True)
+            if wanted == current:
+                self.put(row.a, width, self.get(row.b, width))
+            else:
+                self.put(("r", RAX), width, current)
+        elif op == "bsf":
+            # BSF defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, mirroring BSR in these tools.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "pushf":
+            # Modelled status bits plus the reserved 1 and IF, the
+            # ordinary CPL3 image; AF/DF are not modelled in this copy
+            # and read as 0.
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(self.of) << 11)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
+        elif op == "popf":
+            value = self.memory.read(self.regs[RSP], width)
+            if value & 0x100:
+                # TF would single-step the next instruction; that trap
+                # is not modelled, so refuse instead of dropping it.
+                raise Halt("unmodeled POPF trap flag at %#x" % row.va)
+            self.regs[RSP] += width
+            # Only the modelled status flags load; IF/IOPL/NT/VM
+            # cannot load at CPL3 and AF/DF are not modelled here.
+            self.cf = bool(value & 0x001)
+            self.pf = bool(value & 0x004)
+            self.zf = bool(value & 0x040)
+            self.sf = bool(value & 0x080)
+            self.of = bool(value & 0x800)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)

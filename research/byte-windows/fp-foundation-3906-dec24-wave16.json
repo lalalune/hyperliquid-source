@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w16-23f6680",
-   "component": "foundation",
-   "target": "node115",
-   "label": "L1Map and IndexMap order counts of a user when a perp order leaves the book (0x23f6680)",
-   "start": 37709440,
-   "end": 37710379,
-   "target_body_sha256": "cb309bb8a660fb1e7c2a90c7d4712b481bbe48f348c221e506bcdd93382e3560",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 939,
-    "body_sha256": "4d88e2241519e2a1bd34063a596ee222928317448ffb831526a726e3392273e7"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-dec24-w16-23f6a30",
-   "component": "foundation",
-   "target": "node115",
-   "label": "L1Map and IndexMap order counts of a user when a spot order leaves the book (0x23f6a30)",
-   "start": 37710384,
-   "end": 37711358,
-   "target_body_sha256": "cf016b7c64f2e790fbadbe2efdd0f1e924cd00413b2c90dcc76585e964d1ba7d",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/bodies.bin",
-    "encoding": "binary",
-    "offset": 939,
-    "length": 974,
-    "body_sha256": "8c84455b0b05194a0d63f15ba84304930a8662a8ae1e38b10c5cd8b0b2adf018"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w16-23f6680",
+      "component": "foundation",
+      "target": "node115",
+      "label": "L1Map and IndexMap order counts of a user when a perp order leaves the book (0x23f6680)",
+      "start": 37709440,
+      "end": 37710379,
+      "target_body_sha256": "cb309bb8a660fb1e7c2a90c7d4712b481bbe48f348c221e506bcdd93382e3560",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 411713,
+        "length": 939,
+        "body_sha256": "cb309bb8a660fb1e7c2a90c7d4712b481bbe48f348c221e506bcdd93382e3560"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w16-23f6680",
+        "component": "foundation",
+        "target": "node115",
+        "label": "L1Map and IndexMap order counts of a user when a perp order leaves the book (0x23f6680)",
+        "start": 37709440,
+        "end": 37710379,
+        "target_body_sha256": "cb309bb8a660fb1e7c2a90c7d4712b481bbe48f348c221e506bcdd93382e3560",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 939,
+          "body_sha256": "4d88e2241519e2a1bd34063a596ee222928317448ffb831526a726e3392273e7"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-dec24-w16-23f6a30",
+      "component": "foundation",
+      "target": "node115",
+      "label": "L1Map and IndexMap order counts of a user when a spot order leaves the book (0x23f6a30)",
+      "start": 37710384,
+      "end": 37711358,
+      "target_body_sha256": "cf016b7c64f2e790fbadbe2efdd0f1e924cd00413b2c90dcc76585e964d1ba7d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 412652,
+        "length": 974,
+        "body_sha256": "cf016b7c64f2e790fbadbe2efdd0f1e924cd00413b2c90dcc76585e964d1ba7d"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w16-23f6a30",
+        "component": "foundation",
+        "target": "node115",
+        "label": "L1Map and IndexMap order counts of a user when a spot order leaves the book (0x23f6a30)",
+        "start": 37710384,
+        "end": 37711358,
+        "target_body_sha256": "cf016b7c64f2e790fbadbe2efdd0f1e924cd00413b2c90dcc76585e964d1ba7d",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/bodies.bin",
+          "encoding": "binary",
+          "offset": 939,
+          "length": 974,
+          "body_sha256": "8c84455b0b05194a0d63f15ba84304930a8662a8ae1e38b10c5cd8b0b2adf018"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave16/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

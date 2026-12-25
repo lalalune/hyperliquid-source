@@ -10,22 +10,42 @@
       "end": 81644256,
       "target_body_sha256": "6cd505a452534d2443a97f0e3d3de485018cd62df7348d15506a388240243b70",
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3934729,
         "length": 640,
-        "body_sha256": "e91b911ac0ab6f56fda9961e98bc15274615f9746f0f631a7947fee6f5265fae"
+        "body_sha256": "6cd505a452534d2443a97f0e3d3de485018cd62df7348d15506a388240243b70"
       },
-      "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w9-4ddc860",
+        "label": "base L1Map::remove for u64 keys and a 168-byte value that owns a channel sender, with demotion below 32 rows (0x4ddc860)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81643616,
+        "end": 81644256,
+        "target_body_sha256": "6cd505a452534d2443a97f0e3d3de485018cd62df7348d15506a388240243b70",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 640,
+          "body_sha256": "e91b911ac0ab6f56fda9961e98bc15274615f9746f0f631a7947fee6f5265fae"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

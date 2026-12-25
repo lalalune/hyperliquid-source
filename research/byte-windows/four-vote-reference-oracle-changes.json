@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "four-vote-reference-oracle-changes-42096d0",
+   "component": "risk",
+   "target": "node115",
+   "start": 69244624,
+   "end": 69245520,
+   "label": "Applies a change of the reference oracle settings: the common setting and the changes per key (0x42096d0)",
+   "target_body_sha256": "d546758555b6191fc176ad813f1090f4324ac4e15d280c2bd26e54f4acecc868",
+   "source": {
+    "path": "research/work-items/RE-010-node115-vote-reference-oracle-changes/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 896,
+    "body_sha256": "6f3c3e4075b19a4d0daa2ada4d01251d759274e9f8f24fe9009ad850516b0143"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+   "evidence": "research/work-items/RE-010-node115-vote-reference-oracle-changes/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-vote-reference-oracle-changes/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

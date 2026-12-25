@@ -10,22 +10,42 @@
       "label": "JSON line for a received RPC request (0x50e55f0)",
       "target_body_sha256": "7e04445afbc82d5e714e4bafbaa0c2cd722466cce04f06a0ce9d8e3e6565c1be",
       "source": {
-        "path": "research/work-items/RE-008-i3926-query-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4247458,
         "length": 1249,
-        "body_sha256": "5896c3425ac095f4b60667f8869a758db13f13ce7d9901fa6f55614228341d96"
+        "body_sha256": "7e04445afbc82d5e714e4bafbaa0c2cd722466cce04f06a0ce9d8e3e6565c1be"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested labelled query writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, clocked caller and shared query serializer, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-query-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-query-writers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-clocked-query-50e55f0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84825584,
+        "end": 84826833,
+        "label": "JSON line for a received RPC request (0x50e55f0)",
+        "target_body_sha256": "7e04445afbc82d5e714e4bafbaa0c2cd722466cce04f06a0ce9d8e3e6565c1be",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-query-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1249,
+          "body_sha256": "5896c3425ac095f4b60667f8869a758db13f13ce7d9901fa6f55614228341d96"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested labelled query writers",
+        "boundary_basis": "Full #115 .text FDE, clocked caller and shared query serializer, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-query-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-query-writers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "JSON line for a peer timeout (0x50e7170)",
       "target_body_sha256": "f095e94a83bfc433a8b4d40ec62f14f92f8f2b72cfd7bd7966514a56810b8c5a",
       "source": {
-        "path": "research/work-items/RE-008-i3926-query-writers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1249,
+        "offset": 4254389,
         "length": 1237,
-        "body_sha256": "8b53f2d19e7d8281f9d2c4f05196cbecdb4c3b11961097696126231896aa1572"
+        "body_sha256": "f095e94a83bfc433a8b4d40ec62f14f92f8f2b72cfd7bd7966514a56810b8c5a"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested labelled query writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, clocked caller and shared query serializer, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-query-writers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-query-writers/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-clocked-query-50e7170",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84832624,
+        "end": 84833861,
+        "label": "JSON line for a peer timeout (0x50e7170)",
+        "target_body_sha256": "f095e94a83bfc433a8b4d40ec62f14f92f8f2b72cfd7bd7966514a56810b8c5a",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-query-writers/bodies.bin",
+          "encoding": "binary",
+          "offset": 1249,
+          "length": 1237,
+          "body_sha256": "8b53f2d19e7d8281f9d2c4f05196cbecdb4c3b11961097696126231896aa1572"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested labelled query writers",
+        "boundary_basis": "Full #115 .text FDE, clocked caller and shared query serializer, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-query-writers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-query-writers/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     }
   ]

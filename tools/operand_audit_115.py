@@ -76,6 +76,12 @@ def same_data(T, O, shn, off, va, depth=0):
     return out
 
 
+def audit_exit(wins, found):
+    """1 when any window mismatched or no compiled function was found for it."""
+    bad = [v for v in found.values() if v[0] != "ok"]
+    return 1 if bad or len(found) < len(wins) else 0
+
+
 B.same_data = same_data
 want = collections.defaultdict(list)
 for w in wins:
@@ -111,4 +117,9 @@ for a, b in sorted(set(PATHS))[:20]:
     print("path prefix differs:", a, "->", b)
 bad = [v for v in found.values() if v[0] != "ok"]
 loc = sum(1 for v in bad if v[2].startswith("LOCATION"))
-print("windows", len(wins), "checked", len(found), "mismatches", len(bad), "of which panic-location file only", loc)
+missing = len(wins) - len(found)
+print("windows", len(wins), "checked", len(found), "mismatches", len(bad), "of which panic-location file only", loc, "missing", missing)
+# A check whose verdict is only printed passes every caller that
+# reads the exit status: a mismatch, and a window no compiled
+# function was found for, are failures, not a clean audit.
+sys.exit(audit_exit(wins, found))

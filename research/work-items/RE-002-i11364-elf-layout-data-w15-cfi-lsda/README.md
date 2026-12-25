@@ -80,6 +80,12 @@ python3 -m unittest tests.test_elf_layout_data_w15_cfi_lsda
 [offline.log](offline.log) records two imports from scratch with equal digests, `--check`, `--self-test`,
 `--validate`, w14's `--check` (still passes), `byte_window_overlaps.py` (exit 0) and the unit tests.
 
+Later waves: FDEs registered after this wave extend the layout chains, so `--check` would find more
+predictable pointers than records.tsv holds. Since w20
+([RE-002-i11364-elf-layout-data-w20-cfi-catchup](../RE-002-i11364-elf-layout-data-w20-cfi-catchup/README.md)),
+`--check` leaves out predictions whose 4-byte pointer a shard other than w14/w15 already holds. w20 registers
+8 of them (2 w14 and 6 w15 pointers). The committed rows and windows of this wave did not change.
+
 ## Open
 
 - 1,508 LSDA pointers, mostly because the previous LSDA function's table is itself unregistered.
