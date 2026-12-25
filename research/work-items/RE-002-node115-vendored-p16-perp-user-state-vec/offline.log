@@ -1,0 +1,43 @@
+$ python3 verify.py
+0x4d70b50 PerpUserState::serialize: 1869 bytes, 1737 raw-equal, 132 relocation-field bytes, 0 bytes differ outside relocation fields at []; 1737 corruption controls passed
+RESULT equal outside relocations
+
+$ python3 verify.py --rebuild
+rebuild: 8 codegen units, instances with one body, 5a3c8e696e0c0d540a4f50969ae32f35da583d0654fe9189afa0bd4ee1453702
+0x4d70b50 PerpUserState::serialize: 1869 bytes, 1737 raw-equal, 132 relocation-field bytes, 0 bytes differ outside relocation fields at []; 1737 corruption controls passed
+RESULT equal outside relocations
+
+$ python3 callees.py
+0x4a 4 0x4e05fe0 <trading_state_encoders_one::l1_map::L1Map<K,V> as core::cmp::PartialEq>::eq::h89d6ff0298b | foundation L1Map<72B entry> PartialEq::eq at 0x4e05fe0
+0x7b 4 0x4e076b0 <trading_state_encoders_one::l1_map::L1Map<K,V> as core::cmp::PartialEq>::eq::h3f555c31269 | foundation L1Map<24B entry> PartialEq::eq at 0x4e076b0
+0xfc 4 0x57cdfd0 rmp::encode::write_map_len::h442737d873d66f8a | rmp (0.8.14) _ZN3rmp6encode13write_map_len17ha7c0824d5214eb26E
+0x119 4 0x57cee80 rmp::encode::write_array_len::h3670177d65b808f8 | rmp (0.8.14) _ZN3rmp6encode15write_array_len17he4dcf75171a79d51E
+0x177 4 0x4e38270 rmp::encode::sint::write_sint::h168be182873480dd | MessagePack signed integer writer (_ZN3rmp6encode4sint10write_sint17hba681654e4b
+0x1b6 4 0x4e05fe0 <trading_state_encoders_one::l1_map::L1Map<K,V> as core::cmp::PartialEq>::eq::h89d6ff0298b | foundation L1Map<72B entry> PartialEq::eq at 0x4e05fe0
+0x219 4 0x517c850 .text._ZN26trading_state_encoders_one4book1_102_$LT$impl$u20$serde_core..ser..Serialize$u2 | PositionMap p/n record MessagePack Serialize (0x517c850)
+0x24b 4 0x4e076b0 <trading_state_encoders_one::l1_map::L1Map<K,V> as core::cmp::PartialEq>::eq::h3f555c31269 | foundation L1Map<24B entry> PartialEq::eq at 0x4e076b0
+0x396 4 0x52bf730 <&mut rmp_serde::encode::Serializer<W,C> as serde_core::ser::Serializer>::collect_seq::h30 | rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$
+0x415 4 0x5307170 serde_core::ser::Serializer::collect_str::hbac9d8c7687502bb | serde library helper called by dex-registry encoders (0x5307170)
+0x473 4 0x4d77290 trading_state_encoders_one::book::_::<impl serde_core::ser::Serialize for trading_state_en | MessagePack volume writer ScaledAndRawVlm (0x4d77290)
+0x4cb 4 0x57cfd20 rmp::encode::uint::write_uint::h00ec91896e4dab3a | rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+0x533 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x55a 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x57f 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x5a6 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x5cb 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x5f2 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x617 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x63e 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x663 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x68a 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x6b2 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x6df 4 0x5963a10 alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle::hda1d69ec540cb3c7 | alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do
+0x6fc 4 0x4e514f0 core::ptr::drop_in_place<trading_state_encoders_one::book::DailyScaledVlms>::hacfa7f8975be | core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free
+0x704 9 0x64df4c0 core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup | (no window starts here)
+0x711 4 0x4e518e0 core::ptr::drop_in_place<trading_state_encoders_one::book::PositionMap>::heb69f30cb6562879 | core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free
+0x719 9 0x64df4c0 core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup | (no window starts here)
+0x726 4 0x4e514f0 core::ptr::drop_in_place<trading_state_encoders_one::book::DailyScaledVlms>::hacfa7f8975be | core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free
+0x72e 9 0x64df4c0 core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup | (no window starts here)
+0x73b 4 0x4e518e0 core::ptr::drop_in_place<trading_state_encoders_one::book::PositionMap>::heb69f30cb6562879 | core (rustc 1.95.0) drop_in_place of an L1Map-shaped enum (VecDeque of drop-free
+0x743 4 0x63f0a50 _Unwind_Resume | (no window starts here)
+0x749 9 0x64df4c0 core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup | (no window starts here)

@@ -120,7 +120,7 @@ impl super::Movement {
     /// Supply valid detached allocations as for apply_indexed_growing.
     /// index_base is the synthetic result of allocation, used only if the
     /// chosen bucket requires resize. A deleted slot consumes no growth.
-    /// In-place rehash is unsupported. None leaves detached storage intact
+    /// Sparse reserve keeps the control address. None leaves storage intact
     /// even if a row allocation callback was consumed.
     #[allow(clippy::too_many_arguments)]
     pub fn apply_resizing(
@@ -149,7 +149,16 @@ impl super::Movement {
                 if ctrl[slot] & 1 != 0 {
                     let mut staged = [0; 320];
                     staged.copy_from_slice(&ledger[..320]);
-                    let mut next = resized(&mut staged, rows, table, index_base)?;
+                    let sparse = word(ledger, 0x90) < capacity(size) / 2;
+                    let mut next = if sparse {
+                        let mut pending = Vec::new();
+                        pending.try_reserve_exact(table.len()).ok()?;
+                        pending.extend_from_slice(table);
+                        rehash_index(&mut staged, rows, &mut pending)?;
+                        pending
+                    } else {
+                        resized(&mut staged, rows, table, index_base)?
+                    };
                     let inserted = self.apply_indexed_growing(
                         &mut staged,
                         rows,
@@ -160,7 +169,11 @@ impl super::Movement {
                         overflow,
                     )?;
                     ledger[..320].copy_from_slice(&staged);
-                    *table = next;
+                    if sparse {
+                        table.copy_from_slice(&next);
+                    } else {
+                        *table = next;
+                    }
                     return Some(inserted);
                 }
             }
@@ -283,4 +296,58 @@ fn sparse_bad_index_preserves_tombstones() {
     let before = (ledger, table);
     assert_eq!(rehash_index(&mut ledger, &[0; 304], &mut table), None);
     assert_eq!((ledger, table), before);
+}
+
+impl super::Admitted<'_> {
+    /// Apply the two packed balance movements at #115 [0x44aed88, 0x44aedfc).
+    /// Supply valid detached storage with room for both writes. Sparse rehash
+    /// is supported, but no fresh node, index or row allocation is supplied.
+    /// An adapter stop names the unapplied movement. A completed debit and
+    /// its aggregate store remain visible if credit cannot be represented.
+    /// This stops before post-credit weight calculation.
+    pub fn move_packed(
+        self,
+        ledger: &mut [u8],
+        rows: &mut [u8],
+        table: &mut Vec<u8>,
+        nodes: &mut std::collections::BTreeMap<u64, Vec<u8>>,
+        mut report: impl FnMut(super::LedgerEvent),
+    ) -> Result<(), super::Movement> {
+        use super::{LedgerEvent, Movement, SettlementEvent};
+        let t = self.transfer();
+        let units = t.delta as u64;
+        for movement in [
+            Movement::Debit(t.source, units),
+            Movement::Credit(t.vault, units),
+        ] {
+            if ledger.len() < 0x4b0 {
+                return Err(movement);
+            }
+            movement
+                .apply_resizing(
+                    ledger,
+                    rows,
+                    table,
+                    nodes,
+                    &[],
+                    0,
+                    |_| None,
+                    |_, _| report(LedgerEvent::RowOverflow(movement)),
+                )
+                .ok_or(movement)?;
+            let old = word(ledger, 0x4a8) as i64;
+            let next = match movement {
+                Movement::Debit(..) => old.checked_sub(t.delta).unwrap_or_else(|| {
+                    report(LedgerEvent::Settlement(SettlementEvent::DebitOverflow));
+                    i64::MIN
+                }),
+                Movement::Credit(..) => old.checked_add(t.delta).unwrap_or_else(|| {
+                    report(LedgerEvent::Settlement(SettlementEvent::CreditOverflow));
+                    i64::MAX
+                }),
+            };
+            ledger[0x4a8..0x4b0].copy_from_slice(&next.to_le_bytes());
+        }
+        Ok(())
+    }
 }

@@ -455,6 +455,8 @@ dependencies = [
  "node115-startup-output",
  "node115-sub256-borrow",
  "node115-symbol-prefix",
+ "node115-token-id",
+ "node115-token-name-gate",
  "node115-tree-next",
  "node115-u64-key-hash",
  "node115-user-admission-prefix",
@@ -2008,6 +2010,9 @@ version = "0.1.0"
 [[package]]
 name = "node115-scale-zero-caller"
 version = "0.1.0"
+dependencies = [
+ "l1-shared",
+]
 
 [[package]]
 name = "node115-schedule-cancel"
@@ -2215,6 +2220,13 @@ dependencies = [
 [[package]]
 name = "node115-token-id-permutation-adapter"
 version = "0.1.0"
+
+[[package]]
+name = "node115-token-name-gate"
+version = "0.1.0"
+dependencies = [
+ "node115-token-id",
+]
 
 [[package]]
 name = "node115-transient-rollback-branches"

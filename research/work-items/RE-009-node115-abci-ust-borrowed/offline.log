@@ -1,0 +1,108 @@
+RE-009 #3923 ABCI borrowed Ust writers, Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3 pyelftools 0.32 Capstone 5.0.7
+bash research/work-items/RE-009-node115-abci-ust-borrowed/build.sh work/ust-borrowed-a
+
+running 5 tests
+test growth::failure_stops_before_later_fields ... ok
+test growth::full_at_true_marker ... ok
+test shared::abstraction_and_flag_tags ... ok
+test shared::all_omission_patterns ... ok
+test shared::row_layout_and_epoch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test growth::failure_stops_before_later_fields ... ok
+test growth::full_at_true_marker ... ok
+test shared::abstraction_and_flag_tags ... ok
+test shared::all_omission_patterns ... ok
+test shared::row_layout_and_epoch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `release` profile [optimized] target(s) in 4m 00s
+bash research/work-items/RE-009-node115-abci-ust-borrowed/build.sh work/ust-borrowed-b
+
+running 5 tests
+test growth::failure_stops_before_later_fields ... ok
+test growth::full_at_true_marker ... ok
+test shared::abstraction_and_flag_tags ... ok
+test shared::all_omission_patterns ... ok
+test shared::row_layout_and_epoch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test growth::failure_stops_before_later_fields ... ok
+test growth::full_at_true_marker ... ok
+test shared::abstraction_and_flag_tags ... ok
+test shared::all_omission_patterns ... ok
+test shared::row_layout_and_epoch ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `release` profile [optimized] target(s) in 3m 05s
+python3 -B research/work-items/RE-009-node115-abci-ust-borrowed/verify_borrowed.py work/ust-borrowed-a work/ust-borrowed-b
+RE-009 #3923 ABCI borrowed Ust node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two rebuilds agree on complete rows, CFI programs, helper code, literals and RELA shapes
+0x2414b20..0x241503f raw 1199 / 1311 fixed 1179 / 1179 RELA 33 CIE and placed FDE agree
+Rejected {'fixed_flips': 1179, 'operand_flips': 132, 'wrong_sizes': 2}
+Helpers source/target bytes write_map_len=603/713 write_array_len=603/713 write_str=905/1184 write_uint=387/658 write_sint=2102/2233 serialize_newtype_struct=172/172 convert=78/78 named=225/225 switch=302/333 finish_grow=233/233 do_reserve_and_handle=142/142
+Qualified helpers serialize_newtype_struct convert named finish_grow do_reserve_and_handle
+0x421f360..0x421f87a raw 1182 / 1306 fixed 1178 / 1178 RELA 32 CIE and placed FDE agree
+Rejected {'fixed_flips': 1178, 'operand_flips': 128, 'wrong_sizes': 2}
+Helpers source/target bytes write_map_len=603/713 write_array_len=603/713 write_str=905/1270 write_uint=387/626 write_sint=2102/2216 serialize_newtype_struct=172/172 convert=78/78 abstraction=92/92 switch=302/333 finish_grow=233/233 do_reserve_and_handle=142/142
+Qualified helpers serialize_newtype_struct convert abstraction finish_grow do_reserve_and_handle
+0x54a8880..0x54a8d9a raw 1198 / 1306 fixed 1178 / 1178 RELA 32 CIE and placed FDE agree
+Rejected {'fixed_flips': 1178, 'operand_flips': 128, 'wrong_sizes': 2}
+Helpers source/target bytes write_map_len=603/735 write_array_len=603/735 write_str=905/1201 write_uint=387/405 write_sint=2102/2193 serialize_newtype_struct=172/172 convert=78/78 abstraction=92/92 switch=302/333 finish_grow=233/233 do_reserve_and_handle=142/142
+Qualified helpers serialize_newtype_struct convert abstraction finish_grow do_reserve_and_handle
+marker fixed differences [807, 1238] rejected
+literal fixed differences [] wrong literal rejected
+plain fixed differences [1197, 1201, 1202] rejected
+plain-key fixed differences [1212, 1216, 1217] rejected
+base same-sized .text FDEs 7 qualified ['0x421f360', '0x54a8880']
+key same-sized .text FDEs 15 qualified ['0x2414b20']
+Total 3923 bytes, 3579 raw equal, 3535 fixed, 97 PC-relative operands checked
+python3 -B research/work-items/RE-009-node115-abci-ust-borrowed/verify_borrowed.py
+RE-009 #3923 ABCI borrowed Ust node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2414b20..0x241503f raw 1199 / 1311 fixed 1179 / 1179 RELA 33 CIE and placed FDE agree
+Rejected {'fixed_flips': 1179, 'operand_flips': 132, 'wrong_sizes': 2}
+Helpers source/target bytes write_map_len=603/713 write_array_len=603/713 write_str=905/1184 write_uint=387/658 write_sint=2102/2233 serialize_newtype_struct=172/172 convert=78/78 named=225/225 switch=302/333 finish_grow=233/233 do_reserve_and_handle=142/142
+Qualified helpers serialize_newtype_struct convert named finish_grow do_reserve_and_handle
+0x421f360..0x421f87a raw 1182 / 1306 fixed 1178 / 1178 RELA 32 CIE and placed FDE agree
+Rejected {'fixed_flips': 1178, 'operand_flips': 128, 'wrong_sizes': 2}
+Helpers source/target bytes write_map_len=603/713 write_array_len=603/713 write_str=905/1270 write_uint=387/626 write_sint=2102/2216 serialize_newtype_struct=172/172 convert=78/78 abstraction=92/92 switch=302/333 finish_grow=233/233 do_reserve_and_handle=142/142
+Qualified helpers serialize_newtype_struct convert abstraction finish_grow do_reserve_and_handle
+0x54a8880..0x54a8d9a raw 1198 / 1306 fixed 1178 / 1178 RELA 32 CIE and placed FDE agree
+Rejected {'fixed_flips': 1178, 'operand_flips': 128, 'wrong_sizes': 2}
+Helpers source/target bytes write_map_len=603/735 write_array_len=603/735 write_str=905/1201 write_uint=387/405 write_sint=2102/2193 serialize_newtype_struct=172/172 convert=78/78 abstraction=92/92 switch=302/333 finish_grow=233/233 do_reserve_and_handle=142/142
+Qualified helpers serialize_newtype_struct convert abstraction finish_grow do_reserve_and_handle
+marker fixed differences [807, 1238] rejected
+literal fixed differences [] wrong literal rejected
+plain fixed differences [1197, 1201, 1202] rejected
+plain-key fixed differences [1212, 1216, 1217] rejected
+base same-sized .text FDEs 7 qualified ['0x421f360', '0x54a8880']
+key same-sized .text FDEs 15 qualified ['0x2414b20']
+Total 3923 bytes, 3579 raw equal, 3535 fixed, 97 PC-relative operands checked
+python3 -B -m unittest discover -s tests -p 'test_abci_ust_borrowed_115.py' -v
+test_negative_controls (test_abci_ust_borrowed_115.BorrowedUst115.test_negative_controls) ... ok
+test_same_shape_different_growth_destinations (test_abci_ust_borrowed_115.BorrowedUst115.test_same_shape_different_growth_destinations) ... ok
+test_target_and_allocator_edges (test_abci_ust_borrowed_115.BorrowedUst115.test_target_and_allocator_edges) ... ok
+test_three_disjoint_windows (test_abci_ust_borrowed_115.BorrowedUst115.test_three_disjoint_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.175s
+
+OK

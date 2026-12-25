@@ -1,0 +1,23 @@
+RE-009 #3923 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+19cb11710ccd003864c97c0d146a768cb12c31f0
+rustc 1.95.0 (59807616e 2026-04-14)
+46c696ec56a9302111ec6b3c4bd7ac008818f00aae8f6f5209551e163d8fdac4  src/node115-abci/src/apply_block_115.rs
+5c42d18b7b1e74284e074a450f83d85436c62a49abfc1c9f7a6ec06e315776d7  src/node115-abci/src/engine.rs
+apply_block_115 post_prune_checkpoint=ok
+past,replay,checkpoint,zero,digest_only,skip=[1188, 1548, 1584, 216, 432, 648] invalid=2
+mappings=4 present=7168 swapped_rejected=7168 absent=256 collisions=256
+test history_leaf_occupancy ... ok
+test apply_block_115_constants_and_helpers_match_binary_anchors ... ok
+test history_split_boundaries ... ok
+test history_suffix_repair ... ok
+test history_tree_retention ... ok
+test history_tree_write ... ok
+test apply_block_emulation_115_vectors_match_rust_reconstruction ... ok
+test shallow_history_split ... ok
+test hook_unwind_releases_only_live_depth_guards ... ok
+test height_two_partitions ... ok
+test monitored_application_matches_all_observer_transitions ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test calendar_hour_115_and_cleanup_gate_match_exact_115_boundaries ... ok
+test all_171_emulated_node115_eob_root_selector_vectors_match_engine_rs ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s

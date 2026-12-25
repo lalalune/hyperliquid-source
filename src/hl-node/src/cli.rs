@@ -300,7 +300,8 @@ where
     let mut chains = Vec::new();
     let mut key: Option<String> = None;
     let mut repeated_key = false;
-    let mut repeated_pending_chain = false;
+    let mut bare_chain = false;
+    let mut bare_key = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
@@ -323,53 +324,30 @@ where
             return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
-        if subcommand.is_none() && tok == "--chain" {
+        if subcommand.is_none() && matches!(tok.as_str(), "--chain" | "--key") {
             idx += 1;
-            // A final marker leaves the pending value check intact.
-            let Some(raw) = items.get(idx).filter(|s| *s != "--" || idx + 1 < items.len()) else {
-                if repeated_pending_chain {
-                    break;
-                }
-                return Err(CliError::MissingOptionValue("chain".to_string()));
+            // Pending tag 1 returns to the scanner at 0x1632945. EOF
+            // selects root help before either option's value check.
+            let Some(next) = items.get(idx) else {
+                break;
             };
-            if node_runtime::cli::starts_option_token(raw) {
-                repeated_pending_chain |= raw == "--chain" || raw.starts_with("--chain=");
+            if node_runtime::cli::starts_option_token(next) {
+                bare_chain |= tok == "--chain";
+                bare_key |= tok == "--key";
                 continue;
             }
-            chains.push(raw.as_str());
+            if tok == "--chain" {
+                chains.push(next.as_str());
+            } else {
+                repeated_key |= key.replace(next.clone()).is_some();
+            }
             idx += 1;
             continue;
         }
-        if subcommand.is_none() && (tok == "--key" || tok.starts_with("--key=")) {
-            let value = match tok.strip_prefix("--key=") {
-                Some(value) => value.to_string(),
-                None => {
-                    idx += 1;
-                    let Some(next) = items.get(idx) else {
-                        return Err(CliError::MissingOptionValue("key".into()));
-                    };
-                    // The root owns display actions while this value is pending.
-                    if let Some(action) = display_action(next, None) {
-                        return Ok(action);
-                    }
-                    if next == "--" && idx + 1 < items.len() {
-                        continue;
-                    }
-                    // A bare occurrence still counts at 0x163a239.
-                    if next == "--key" || next.starts_with("--key=") {
-                        repeated_key = true;
-                        continue;
-                    }
-                    if next.starts_with("--") {
-                        return Err(CliError::MissingOptionValue("key".into()));
-                    }
-                    if node_runtime::cli::starts_option_token(next) {
-                        continue;
-                    }
-                    next.clone()
-                }
-            };
-            repeated_key |= key.replace(value).is_some();
+        if subcommand.is_none()
+            && let Some(value) = tok.strip_prefix("--key=")
+        {
+            repeated_key |= key.replace(value.to_owned()).is_some();
             idx += 1;
             continue;
         }
@@ -588,6 +566,11 @@ where
     };
 
     use node_runtime::cli::{ChainError, validate_chains};
+    // A bare occurrence is present but has no value (0x1650c72).
+    // A later supply fills the same bucket before the occurrence check.
+    if bare_chain && chains.is_empty() {
+        return Err(CliError::MissingOptionValue("chain".into()));
+    }
     let chain = validate_chains(&chains).map_err(|error| match error {
         ChainError::Missing => CliError::MissingRequiredOption("chain"),
         ChainError::Invalid(value) => CliError::InvalidChain(value.to_string()),
@@ -595,11 +578,14 @@ where
     })?;
 
     // Value callbacks and child results precede the count test at 0x1651a06.
-    if repeated_pending_chain {
+    if bare_chain {
         return Err(CliError::RepeatedOption("chain".into()));
     }
 
-    if repeated_key {
+    if bare_key && key.is_none() {
+        return Err(CliError::MissingOptionValue("key".into()));
+    }
+    if repeated_key || bare_key {
         return Err(CliError::RepeatedOption("key".into()));
     }
 
