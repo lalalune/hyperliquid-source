@@ -1,0 +1,20 @@
+[package]
+name = "base"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.86"
+shlex = "=1.3.0"
+rand = "=0.8.5"
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+parking_lot = "=0.12.3"
+
+# Source controls of verify.py: each one must change a window.
+[features]
+neg_unwrap_or = []
+neg_empty_slice = []
+neg_inline_ok = []
+neg_inline_new = []

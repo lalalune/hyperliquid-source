@@ -1,0 +1,25 @@
+6 packets built twice, registry-free, empty CARGO_HOME: bodies as matched, placements identical
+rebuilt placement equals records.json
+0x2b788e0 listener-frame-poll: 5447/5454 raw-equal, 2 of 146 relocations open
+0x2ceda40 metered-sends: 525/525 raw-equal, 0 of 6 relocations open
+0x2cedc50 metered-sends: 424/424 raw-equal, 0 of 11 relocations open
+0x2cedf60 metered-sends: 422/422 raw-equal, 0 of 6 relocations open
+0x4772530 rw-action-factory: 1195/1203 raw-equal, 2 of 22 relocations open
+0x5a35480 forward-loop: 2744/2760 raw-equal, 4 of 73 relocations open
+0x5ab2680 tcp-client-polls: 2005/2009 raw-equal, 1 of 68 relocations open
+0x5ab2e60 tcp-client-polls: 3041/3053 raw-equal, 3 of 94 relocations open
+0x5ab4390 frame-poll: 6049/6077 raw-equal, 7 of 162 relocations open
+rule: equal to #115 / not equal: content 330/3, declared 10/0, group 62/0, library 6/0, near 14/4, near-ref 38/4, no rule 0/3, role 22/0, sibling 10/0, sole 2/0, tls 16/0, unanimous 19/1, witness 40/4
+control rejected: placed value bit (0x2b788e0: placed.bin)
+control rejected: wrong value called equal (0x2b788e0: open fields)
+control rejected: field offset bit (0x2b788e0: fields are not the relocations of the packet)
+control rejected: field removed (0x2b788e0: fields are not the relocations of the packet)
+control rejected: open field hidden (0x2b788e0: open fields)
+control rejected: rule name (0x2b788e0: rule)
+control rejected: window start bit (0x2b788f0: not a complete FDE)
+control rejected: window end bit (0x2b788e0: not a complete FDE)
+control rejected: compiled digest bit (0x2b788e0: not the matched body of the packet)
+control rejected: raw-equal count (0x2b788e0: raw-equal count)
+control rejected: placed.bin bit at 0x0 (0x2b788e0: placed.bin)
+control rejected: placed.bin bit at 0xaa7 (0x2b788e0: placed.bin)
+control rejected: placed.bin bit at 0x154d (0x2b788e0: placed.bin)

@@ -31,7 +31,16 @@ class HeartbeatJailingDecodeTests(unittest.TestCase):
 
     def test_registry(self):
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"], list(register.rows(self.proof, rel)))
+        live_ws = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        want_ws = list(register.rows(self.proof, rel))
+        self.assertEqual(len(live_ws), len(want_ws))
+        for lw, ww in zip(live_ws, want_ws):
+            cur = lw
+            while cur != ww and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, ww)
+            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]),
+                             (ww["start"], ww["end"], ww["target_body_sha256"]))
 
     def test_reject_changed_bytes(self):
         for r in self.proof["records"]:

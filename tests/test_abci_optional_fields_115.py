@@ -52,8 +52,11 @@ class OptionalFields(unittest.TestCase):
             self.assertTrue(row["comparison"]["relocation_qualified"])
             self.assertEqual(row["target_frame"]["lsda"], row["source_frame"]["lsda"])
             if i < 2:
-                self.assertEqual(shard["windows"][i]["source"]["body_sha256"], sha(src))
-                self.assertEqual(shard["windows"][i]["relocations"]["pointer"],
+                orig = shard["windows"][i]
+                while orig["source"]["body_sha256"] != sha(src) and "prior_candidate" in orig:
+                    orig = orig["prior_candidate"]
+                self.assertEqual(orig["source"]["body_sha256"], sha(src))
+                self.assertEqual(orig["relocations"]["pointer"],
                                  ["records", i, "relocations"])
                 self.assertEqual(row["parent"]["container"]["field_offset"], 160)
 

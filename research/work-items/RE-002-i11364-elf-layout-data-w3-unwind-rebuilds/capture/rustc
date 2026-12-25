@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""MIT. RE-002 #11364 w3 wave 6 capture shim: runs the real rustc unchanged (plus -C save-temps), then copies the relocatable ELF objects it left to $W13_CAPTURE."""
+import hashlib, os, sys, subprocess, time
+REAL = '/usr/local/cargo/bin/rustc'
+args = sys.argv[1:]
+if args and os.path.basename(args[0]) in ('rustc', 'rustc.exe') and not args[0].startswith('+'):
+    args = args[1:]  # RUSTC_WRAPPER form
+src = any(a.endswith('.rs') for a in args)
+info = any(a.startswith('--print') or a in ('-vV', '-V', '--version') for a in args)
+emit = [a for a in args if a.startswith('--emit')]
+extra = []
+if src and not info and not any('save-temps' in a for a in args):
+    extra = ['-C', 'save-temps']
+t0 = time.time() - 1
+rc = subprocess.call([REAL] + args + extra)
+cap = os.environ.get('W13_CAPTURE')
+if cap and src and not info:
+    dirs = {os.getcwd()}
+    for i, a in enumerate(args):
+        if a == '--out-dir' and i + 1 < len(args): dirs.add(args[i + 1])
+        elif a.startswith('--out-dir='): dirs.add(a.split('=', 1)[1])
+        elif a == '-o' and i + 1 < len(args): dirs.add(os.path.dirname(os.path.abspath(args[i + 1])) or '.')
+    os.makedirs(cap, exist_ok=True)
+    for d in dirs:
+        try: names = os.listdir(d)
+        except OSError: continue
+        for n in names:
+            p = os.path.join(d, n)
+            try:
+                if not n.endswith('.o') or os.path.getmtime(p) < t0: continue
+                b = open(p, 'rb').read()
+            except OSError: continue
+            if b[:4] != b'\x7fELF' or b[16:18] != b'\x01\x00': continue
+            h = hashlib.sha256(b).hexdigest()[:20]
+            q = os.path.join(cap, h + '.o')
+            if not os.path.exists(q):
+                open(q + '.tmp', 'wb').write(b); os.replace(q + '.tmp', q)
+sys.exit(rc)

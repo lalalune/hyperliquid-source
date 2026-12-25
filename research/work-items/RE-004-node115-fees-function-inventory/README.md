@@ -33,13 +33,17 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 429 | 458,815 | 428 (77 raw-equal), 456,541 B |
+| A registered | 432 | 465,704 | 432 (77 raw-equal), 465,704 B |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **429** | **458,815** | **428** |
+| **Counted** | **432** | **465,704** | **432** |
 | library, only fees callers | 0 | 0 | not counted |
 
-`total_function_windows` for fees is 429 (77 raw-equal, 351 equal only outside relocations, 1 not yet compared in the
+`total_function_windows` for fees is 432: 77 raw-equal, 355 equal only outside relocation
+fields, 0 differing and 0 not compared. Rerun of 2026-12-25 on main `10aff042f7` after a catalogue run (#3929):
+the previous count was 429. New counted rows: `0x54c6f10`, `0x54c7b10`, `0x5b49e20`. No counted row left.
+
+The earlier runs, newest first. The previous count was 429 (77 raw-equal, 351 equal only outside relocations, 1 not yet compared in the
 committed catalogue: 0x3876290, registered by RE-004-node115-fees-solvency-leaf). Run 24
 (2026-12-25, main 0b5f178f3a): nine A rows join and none leaves. 0x28b6790, 0x3c1c2d0, 0x28b87e0, 0x3c1d830, 0x2c2cb40, 0x3876290, 0x3ebfdb0
 and 0x4d77470 are new, and 0x413c740 was the library row. The registered owner is taken as it stands: owners.tsv has a lead for another

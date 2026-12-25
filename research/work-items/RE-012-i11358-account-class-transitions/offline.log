@@ -1,0 +1,24 @@
+# 2026-12-25T10:09:34Z Linux x86-64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-012-i11358-account-class-transitions/verify.py | diff -u research/work-items/RE-012-i11358-account-class-transitions/observations.txt - && echo identical
+identical
+$ CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR=work/target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib -- account_class abstraction
+test block_actions::account_class::tests::a_mode_below_two_does_not_read_the_deployers ... ok
+test sub_accounts::tests::the_abstraction_byte_follows_the_class_and_the_exchange_flags ... ok
+test block_actions::account_class::tests::every_interpreted_outcome_of_node_115 ... ok
+test block_actions::account_class::tests::every_interpreted_transition_of_node_115 ... ok
+test block_actions::tests::abstraction_transitions_and_unknown_deployers_refuse_the_block ... ok
+test block_actions::tests::abstraction_actions_read_the_token_deployers ... ok
+test block_actions::tests::the_abstraction_actions_reach_the_class_setter ... ok
+test block_actions::tests::abstraction_actions_end_where_node_115_changes_nothing ... ok
+test engine::deployment_tests::missing_inputs_refuse_the_block_and_restore_replay_and_account_class ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 453 filtered out; finished in 0.03s
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test refused_writer_replies
+test result: ok. 462 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.47s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+# source faults in account_class.rs, each run with --lib -- account_class:
+#  decrement removed (saturating_sub(1) -> (0)): FAILED 3 passed; 1 failed
+#  record argument keyed on mode 4: FAILED 3 passed; 1 failed
+#  second holdings predicate read on entry: FAILED 3 passed; 1 failed
+#  non-finite guard removed: FAILED 3 passed; 1 failed

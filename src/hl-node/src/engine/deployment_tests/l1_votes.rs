@@ -1,11 +1,15 @@
 //! RE-010 #3924. Signed `validatorL1Vote` actions of three validators with
 //! equal stake. The third vote decides, and only then does the state change.
+//! For the outcomes less stake decides.
 use super::*;
 use crate::epochs::EpochTracker;
-use crate::l1_votes::L1Votes;
+use crate::l1_votes::{L1Votes, Outcomes};
 use crate::spot_token_deployment::SpotTokenInputs;
 use action_dispatch::l1_vote::VoteKey;
-use action_wire::user::nested::outcome::{EvmRebalance, ValidatorL1Vote as Vote};
+use action_wire::user::nested::outcome::{
+    EvmRebalance, KeywordHint, OutcomeDescription, OutcomeOperation, OutcomeTemplate, StandaloneOutcome, TemplateGroup, TemplateRole,
+    ValidatorL1Vote as Vote,
+};
 use node115_base::bucket_guard::BucketGuard;
 use node115_staking::delegation::ActiveValidatorStake;
 use node115_staking::jailing::JailingTime;
@@ -40,12 +44,16 @@ fn vote(vote: Vote<'_>) -> Vec<u8> {
 /// The keys that three votes for `bytes` recover to, one in each millisecond,
 /// become the only validators.
 fn install(node: &mut NodeEngine, ms: u64, bytes: &[u8]) {
+    install_with(node, ms, bytes, [100; 3]);
+}
+
+fn install_with(node: &mut NodeEngine, ms: u64, bytes: &[u8], stakes: [u64; 3]) {
     let curve = &verification_primitives().curve;
     let (validators, delegations) = (&mut node.ledgers.validators, &mut node.ledgers.delegations);
     validators.permissionless = true;
     validators.validators.clear();
     delegations.active_stakes.clear();
-    for i in 0..3 {
+    for (i, stake) in (0..).zip(stakes) {
         let key = action(ms + i, bytes).recover_named_signer(ChainSelector::Testnet, curve).unwrap();
         let profile = ValidatorProfileInput {
             node_ip: [8, 8, 8, i as u8],
@@ -56,9 +64,9 @@ fn install(node: &mut NodeEngine, ms: u64, bytes: &[u8]) {
             signer: key,
         };
         let at = JailingTime::new(739_000, 0, 0);
-        let row = RegisteredValidator { profile, registered_at: at, last_signer_or_ip_change: at, total_delegated: 100 };
+        let row = RegisteredValidator { profile, registered_at: at, last_signer_or_ip_change: at, total_delegated: stake };
         validators.validators.insert(key, row);
-        delegations.active_stakes.insert(key, ActiveValidatorStake { epoch_min_stake: 100, current_stake: 100 });
+        delegations.active_stakes.insert(key, ActiveValidatorStake { epoch_min_stake: stake, current_stake: stake });
     }
 }
 
@@ -184,6 +192,86 @@ fn a_refused_change_is_the_reply_to_the_deciding_vote() {
     }
     assert_eq!(node.ledgers.l1_votes, kept);
     assert_eq!(rows(&node), before);
+}
+
+/// 4% and 19% are the stake after one vote and after two.
+const STAKES: [u64; 3] = [4, 15, 81];
+
+/// A template takes a twentieth of the stake, and a description a fifth.
+#[test]
+fn votes_register_templates_and_describe_outcomes() {
+    let home = Home::new("l1-outcome");
+    let mut node = engine(&home);
+    let markets = Outcomes::new(false, [(7, Default::default())].into(), [(8, Default::default())].into(), vec![]);
+    *node.outcomes_mut() = Some(markets);
+    let template = |id, role| OutcomeTemplate {
+        id,
+        role,
+        name_and_description: ("Above {price}", "At {date}"),
+        keyword_to_hint: vec![("price", KeywordHint::UDecimal), ("date", KeywordHint::Date)],
+    };
+    let new = |id, role| OutcomeOperation::RegisterTemplate(template(id, role));
+    let group = |id, parent| {
+        OutcomeOperation::RegisterTemplateGroup(TemplateGroup {
+            question_template: template(id, TemplateRole::Question),
+            named_outcome_templates: vec![template("low", TemplateRole::QuestionOutcome { parent })],
+        })
+    };
+    let describe = |outcome| OutcomeOperation::ChangeOutcomeDescription(OutcomeDescription { outcome, description: "new" });
+    let long = "n".repeat(101);
+    let sides = |b| TemplateRole::StandaloneOutcome { side_names: ("Yes", b) };
+    let cases = [
+        (describe(7), Applied),
+        (describe(8), Rejected(0xfc)),
+        (new("one", sides("No")), Applied),
+        (new("one", sides("No")), Rejected(0x191)),
+        (new("two", sides("")), Rejected(0x191)),
+        (new("two", sides(&long)), Rejected(0x158)),
+        (new("two", TemplateRole::QuestionOutcome { parent: "one" }), Rejected(0x191)),
+        (group("q", "one"), Rejected(0x191)),
+        (group("q", "q"), Applied),
+        (new("high", TemplateRole::QuestionOutcome { parent: "q" }), Applied),
+    ];
+    for (i, (operation, last)) in cases.into_iter().enumerate() {
+        // A decided vote would take no other round.
+        node.ledgers.l1_votes = Some(L1Votes::new(0.0, true, BucketGuard::new(HOUR)));
+        let (bytes, ms) = (vote(Vote::O(operation)), START + 10 * (i as u64 + 1));
+        install_with(&mut node, ms, &bytes, STAKES);
+        let decides = if i < 2 { 2 } else { 1 };
+        for j in 0..3 {
+            let reply = if j == decides { last.clone() } else { Applied };
+            let at = ms + j;
+            assert_eq!(send(&mut node, at, &[action(at, &bytes)]).unwrap(), [reply], "{i} {j}");
+            let decided = node.ledgers.l1_votes.as_ref().unwrap().tracked().map(|(_, done)| done).collect::<Vec<_>>();
+            assert_eq!(decided, [j >= decides], "{i} {j}");
+            // The open vote and the templates are part of the checkpoint.
+            node = home.reopen(node);
+        }
+    }
+    let outcomes = node.ledgers.outcomes.as_ref().unwrap();
+    assert_eq!(outcomes.description(7), Some(&b"new"[..]));
+    assert_eq!(outcomes.templates().map(|template| &template.id[..]).collect::<Vec<_>>(), [&b"high"[..], b"low", b"one", b"q"]);
+}
+
+#[test]
+fn a_vote_for_new_outcome_tokens_is_counted_but_not_decided() {
+    let home = Home::new("l1-outcome-tokens");
+    let mut node = engine(&home);
+    *node.outcomes_mut() = Some(Outcomes::new(false, [].into(), [].into(), vec![]));
+    let new = |name| {
+        vote(Vote::O(OutcomeOperation::RegisterTokensAndStandaloneOutcome(StandaloneOutcome {
+            quote_token: 0,
+            name_and_description: (name, ""),
+            side_names: ("Yes", "No"),
+        })))
+    };
+    assert_eq!(poll(&mut node, START + 10, &new("template:x")), [Rejected(0x191), Applied, Applied]);
+    let (bytes, ms) = (new("x"), START + 20);
+    install_with(&mut node, ms, &bytes, STAKES);
+    assert_eq!(send(&mut node, ms, &[action(ms, &bytes)]).unwrap(), [Applied]);
+    let before = node.ledgers.encode();
+    assert!(send(&mut node, ms + 1, &[action(ms + 1, &bytes)]).is_err());
+    assert_eq!(node.ledgers.encode(), before);
 }
 
 #[test]

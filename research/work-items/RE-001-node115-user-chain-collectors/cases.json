@@ -1,0 +1,128 @@
+{
+ "builds": {
+  "pairs": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg",
+    "chain",
+    "--cfg",
+    "winto",
+    "--cfg",
+    "wmap",
+    "--cfg",
+    "wchain",
+    "--cfg",
+    "wown",
+    "--cfg",
+    "growb"
+   ]
+  },
+  "user": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg",
+    "one",
+    "--cfg",
+    "winto",
+    "--cfg",
+    "wmap",
+    "--cfg",
+    "wchain",
+    "--cfg",
+    "wone",
+    "--cfg",
+    "growb"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Collectors of the chained per-user iterators (0x2346690, 0x2369600, 0x236d510, 0x23792e0) and the iterator of one user (0x229c670, 0x229d8b0)",
+  "issues": "#3906 #3920 #3929",
+  "notes": "Second copies of the collectors that RE-009-node115-abci-user-chain-iterators describes; that packet left these addresses open. The map and the two\niterator chains of the harness follow its probe.\n\n- 0x2346690 and 0x2369600 (505 bytes each) collect all (user, id) pairs of two ring-or-tree maps of maps. They call the chain iterators 0x229cf20 and\n  0x229bce0 and the shared `size_hint` 0x229e160. Callers: 0x2d2ec90 and 0x2d2e980. Row: 32 bytes, alignment 8.\n- 0x236d510 and 0x23792e0 (721 bytes each) collect the converted rows of one user. They call the iterators 0x229c670 and 0x229d8b0 (2,224 bytes each, in this\n  packet too) and `size_hint` 0x229e7c0. Row: 128 bytes. Observed in the row: the word at +0x08 is tested against 2 for the end of the iteration, so it is the tag of\n  an optional word at +0x10; the landing pads free (pointer +0x20, capacity +0x18) with alignment 1, so +0x18 is a `String` or byte vector. The other words\n  (+0x00 and +0x30 to +0x7f) are copied only. Field names are descriptive, the contents of the two conversion functions are stand-ins.\n- 0x229c670 calls the conversion functions 0x2a81550 and 0x2a80cb0 (spot TWAP views), 0x229d8b0 calls 0x2a81a70 and 0x2a81140 (perpetual TWAP views). Both use the\n  tree cursor steps 0x238ffe0 and 0x2385d50; first come the 104-byte values, then the 88-byte values.\n\nWhy the recorded copies at 0x5b86af0 and 0x5b798d0 differ from these: here `RawVecInner::try_allocate_in` is inlined into the collector before linking, so the\naddress of the first item is computed one block before the copy (`lea rax` and two loads through it). That needs the collector, `try_allocate_in` and the\nclosures in one codegen unit. In the copies at 0x5b.. the function arrives by ThinLTO import.\n\nBuild devices, no claim about the node: 5 codegen units; weights (`impl Weight` for `vec::IntoIter`, `iter::Map`, `iter::Chain` and one function in each of the\nmodules `chain` and `one`) that keep other units apart; `users::push_bytes`, which keeps size and alignment as arguments of `do_reserve_and_handle`;\n`#[inline(never)]`. The cfg names in cases.json switch the parts on; `pairs` and `user` are two builds of the same source."
+ },
+ "bindings": {
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryAyjd_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x238ffe0",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IteryAyjb_ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x2385d50",
+  "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_7flatten7FlatMapINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map4IterNtB1q_7AddressINtB1q_5L1MapyAyjb_EEINtNtB6_3map3MapIB1o_yB2M_ENCNCNvNtB1s_5chain3all00ENCB3o_0EIB10_IB1o_B2k_IB2z_yAyjd_EEIB2U_IB1o_yB4b_ENCNCB3o_s_00ENCB3o_s_0EENtNtNtB8_6traits8iterator8Iterator9size_hintB1s_(\\.llvm\\.\\d+)?$": "0x229e160",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_user_chain_collectors(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator9size_hintB27_(\\.llvm\\.\\d+)?$": "0x229e7c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTyNtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one4ViewEEEB1j_(\\.llvm\\.\\d+)?$": "0x2312c60"
+ },
+ "cases": [
+  {
+   "address": "0x229c670",
+   "build": "user",
+   "symbol": "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator4nextB27_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<core::iter::adapters::chain::Chain<core::iter::adapters::map::Map<core::iter::adapters::flatten::FlatMap<core::option::IntoIter<&node115_user_chain_collectors::map::L1Ma [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one6view13(\\.llvm\\.\\d+)?$": "0x2a81550",
+    "^_RNvNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one6view11(\\.llvm\\.\\d+)?$": "0x2a80cb0"
+   }
+  },
+  {
+   "address": "0x229d8b0",
+   "build": "user",
+   "symbol": "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator4nextB27_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<core::iter::adapters::chain::Chain<core::iter::adapters::map::Map<core::iter::adapters::flatten::FlatMap<core::option::IntoIter<&node115_user_chain_collectors::map::L1Ma [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one6view13(\\.llvm\\.\\d+)?$": "0x2a81a70",
+    "^_RNvNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one6view11(\\.llvm\\.\\d+)?$": "0x2a81140"
+   }
+  },
+  {
+   "address": "0x2346690",
+   "build": "pairs",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map7AddressyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chain5ChainINtNtB2D_7flatten7FlatMapINtB14_4IterB12_INtB14_5L1MapyAyjb_EEINtNtB2D_3map3MapIB3Q_yB4j_ENCNCNvNtB16_5chain3all00ENCB4W_0EIB3r_IB3Q_B12_IB46_yAyjd_EEIB4r_IB3Q_yB5J_ENCNCB4W_s_00ENCB4W_s_0EEE9from_iterB16_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(node115_user_chain_collectors::map::Address, u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(node115_user_chain_collectors::map::Address [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_7flatten7FlatMapINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map4IterNtB1q_7AddressINtB1q_5L1MapyAyjb_EEINtNtB6_3map3MapIB1o_yB2M_ENCNCNvNtB1s_5chain3all00ENCB3o_0EIB10_IB1o_B2k_IB2z_yAyjd_EEIB2U_IB1o_yB4b_ENCNCB3o_s_00ENCB3o_s_0EENtNtNtB8_6traits8iterator8Iterator4nextB1s_(\\.llvm\\.\\d+)?$": "0x229cf20"
+   }
+  },
+  {
+   "address": "0x2369600",
+   "build": "pairs",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTNtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map7AddressyEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chain5ChainINtNtB2D_7flatten7FlatMapINtB14_4IterB12_INtB14_5L1MapyAyjb_EEINtNtB2D_3map3MapIB3Q_yB4j_ENCNCNvNtB16_5chain3all00ENCB4W_0EIB3r_IB3Q_B12_IB46_yAyjd_EEIB4r_IB3Q_yB5J_ENCNCB4W_s_00ENCB4W_s_0EEE9from_iterB16_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(node115_user_chain_collectors::map::Address, u64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(node115_user_chain_collectors::map::Address [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_7flatten7FlatMapINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map4IterNtB1q_7AddressINtB1q_5L1MapyAyjb_EEINtNtB6_3map3MapIB1o_yB2M_ENCNCNvNtB1s_5chain3all00ENCB3o_0EIB10_IB1o_B2k_IB2z_yAyjd_EEIB2U_IB1o_yB4b_ENCNCB3o_s_00ENCB3o_s_0EENtNtNtB8_6traits8iterator8Iterator4nextB1s_(\\.llvm\\.\\d+)?$": "0x229bce0"
+   }
+  },
+  {
+   "address": "0x236d510",
+   "build": "user",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyNtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one4ViewEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chain5ChainINtNtB2A_3map3MapINtNtB2A_7flatten7FlatMapINtNtB2E_6option8IntoIterRINtNtB17_3map5L1MapyAyjd_EEINtB4w_4IteryB4N_ENCNvB15_3one0ENCB5e_s_0EIB3o_IB3F_IB44_RIB4u_yAyjb_EEIB4V_yB5W_ENCB5e_s0_0ENCB5e_s1_0EEE9from_iterB17_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, node115_user_chain_collectors::one::View)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, node115_user_chain_collectors::one::View) [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator4nextB27_(\\.llvm\\.\\d+)?$": "0x229c670"
+   }
+  },
+  {
+   "address": "0x23792e0",
+   "build": "user",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecTyNtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3one4ViewEEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chain5ChainINtNtB2A_3map3MapINtNtB2A_7flatten7FlatMapINtNtB2E_6option8IntoIterRINtNtB17_3map5L1MapyAyjd_EEINtB4w_4IteryB4N_ENCNvB15_3one0ENCB5e_s_0EIB3o_IB3F_IB44_RIB4u_yAyjb_EEIB4V_yB5W_ENCB5e_s0_0ENCB5e_s1_0EEE9from_iterB17_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, node115_user_chain_collectors::one::View)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, node115_user_chain_collectors::one::View) [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters5chainINtB4_5ChainINtNtB6_3map3MapINtNtB6_7flatten7FlatMapINtNtBa_6option8IntoIterRINtNtCs[0-9A-Za-z]+_29node115_user_chain_collectors3map5L1MapyAyjd_EEINtB25_4IteryB31_ENCNvNtB27_3one3one0ENCB3s_s_0EIB10_IB1g_IB1E_RIB23_yAyjb_EEIB39_yB4g_ENCB3s_s0_0ENCB3s_s1_0EENtNtNtB8_6traits8iterator8Iterator4nextB27_(\\.llvm\\.\\d+)?$": "0x229d8b0"
+   }
+  }
+ ]
+}

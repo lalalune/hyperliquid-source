@@ -1,10 +1,10 @@
 //! Type-3 ordinary order descriptions shared by removal and closure.
 //! RE-010-node115-exchange-perp-description, node #115 at 0x23db9b0.
-use crate::{clock::ExchangeTime, perp_removal::PerpRemoval, trading::OrderError, Address};
+use crate::{clock::ExchangeTime, perp_links::PerpChildStatus, perp_removal::PerpRemoval, trading::OrderError, Address};
 use node115_assets::{PerpAsset, PerpMeta, Side, Sz};
 use node115_orderbook::{tif_name_codec::Tif, InsertOrderRequest, OrderDescription};
 
-/// Non-trigger orders with no active children. The original order time
+/// A resting or incoming order. The original order time
 /// belongs to the description, while the event time belongs to the record.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PerpOrderStatus {
@@ -24,10 +24,13 @@ pub struct PerpOrderStatus {
     pub reduce_only: bool,
     pub client_id: Option<[u8; 16]>,
     pub status: u8,
+    /// Orders its child list still names (RE-006-i3915-linked-orders).
+    pub children: Vec<PerpChildStatus>,
 }
 
 impl PerpOrderStatus {
     /// The request supplied here contains the original size at slot +0xe8.
+    /// The caller adds the children, if any.
     pub fn describe(
         meta: &PerpMeta,
         asset: PerpAsset,
@@ -75,6 +78,7 @@ impl PerpOrderStatus {
             reduce_only: request.reduce_only,
             client_id: request.cloid,
             status,
+            children: vec![],
         })
     }
 

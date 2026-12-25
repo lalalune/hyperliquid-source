@@ -1,4 +1,5 @@
 """The backstop liquidation of a named DEX in the risk step: 0x2bf6d66..0x2bf73e0 of 0x2bf2ed0 (see README.md)."""
+import collections
 import random
 
 import risk
@@ -9,8 +10,14 @@ from risk import CH, TREE, Done, Risk, Trap, trading, x
 PROLOGUE_END, BEGIN = 0x2BF2F4B, 0x2BF6D66
 # After the last row; no backstop (main DEX, or mode 2); mode 1, which only sells the DEX account's positions.
 ENDS = {0x2BF73E0: "backstop", 0x2BF78F0: "none", 0x2BF75D3: "sells only"}
-RETURNED = 0x2BF727B
-TAKEOVER = trading.ENTRY
+# The takeover and its ledger callee, where it returns to, and the stack slots of the accounts and of its result.
+Leg = collections.namedtuple("Leg", "part prologue begin ends takeover ledger returned accounts result")
+MAIN = Leg(risk.MAIN, PROLOGUE_END, BEGIN, ENDS, trading.ENTRY, trading.LEDGER, 0x2BF727B, 0x130, 0x5C0)
+COPIES = (
+    Leg(risk.TWINS[0], 0x54D5828, 0x54D9866, {0x54D9D90: "backstop", 0x54DA29F: "none", 0x54D9F83: "sells only"},
+        0x5571E70, trading.LEDGER, 0x54D9C3F, 0x3A0, 0x730),
+    Leg(risk.TWINS[1], 0x54CFB0B, 0x54D3BA6, {0x54D40D0: "backstop", 0x54D45EF: "none", 0x54D42C3: "sells only"},
+        0x5570660, 0x51FB310, 0x54D3F7F, 0x3B0, 0x730))
 
 
 def dex_address(dex):
@@ -22,25 +29,36 @@ class Backstop(Risk):
 
     fill = trading.Step.fill
 
+    def __init__(self, image, patches=None, leg=MAIN):
+        self.leg = leg
+        super().__init__(image, patches, leg.part)
+        self.slots[leg.ledger] = self.calls[leg.ledger] = self.ledger
+
     def step(self, row):
-        if row.va == PROLOGUE_END:
+        leg = self.leg
+        if row.va == leg.prologue:
             # What the skipped part leaves: the DEX, the exchange and the accounts of the market liquidations.
-            self.regs[x.R12], self.regs[x.RBP] = self.dex, self.ex
-            self.tree_set(self.regs[x.RSP] + 0x130, sorted(self.candidates))
+            r, sp = self.regs, self.regs[x.RSP]
+            if leg is MAIN:
+                r[x.R12], r[x.RBP] = self.dex, self.ex
+            else:
+                r[x.R12], r[x.R13] = sp + leg.result, self.dex if leg is COPIES[0] else self.ex
+                self.words(sp + 0x20, self.ex)
+            self.tree_set(sp + leg.accounts, sorted(self.candidates))
             self.last = row.va
-            return BEGIN
-        if row.va in ENDS:
-            self.ended = ENDS[row.va]
+            return leg.begin
+        if row.va in leg.ends:
+            self.ended = leg.ends[row.va]
             raise Done
-        if row.va == TAKEOVER:
+        if row.va == leg.takeover:
             r = self.regs
             assert (r[x.RSI], r[x.RCX]) == (self.ex, self.dex) and r[x.R8] in (0, 1), "takeover arguments"
             plan, address = self.word(r[x.RSP] + 8), dex_address(self.dex)
             assert self.word(plan + 16) == 1 and self.memory.bytes_at(self.word(plan + 8), 20) == address, "one liquidator"
             assert self.word(plan + 0x30) == 0 and self.memory.bytes_at(plan + 0x38, 20) == address, "no routes, same fallback"
             self.log.append(("takeover", self.memory.bytes_at(r[x.RDX], 20), r[x.R9] if r[x.R8] else None))
-        if row.va == RETURNED:
-            self.log.append(("status", self.memory.read(self.regs[x.RSP] + 0x5C0, 2)))
+        if row.va == leg.returned:
+            self.log.append(("status", self.memory.read(self.regs[x.RSP] + leg.result, 2)))
         return super().step(row)
 
     def probe(self, c):

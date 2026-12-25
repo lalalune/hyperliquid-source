@@ -23,7 +23,15 @@ class ContentRelocations(unittest.TestCase):
 
     def test_registry_uses_the_placed_bodies(self):
         records = json.loads((PACKET / "records.json").read_text())["records"]
-        here = {w["start"]: w for w in load_registry(ROOT)["windows"] if w["source"]["path"] == NAME + "/placed.bin"}
+        here = {}
+        for w in load_registry(ROOT)["windows"]:
+            cur = w
+            while cur and cur.get("source", {}).get("path") != NAME + "/placed.bin":
+                cur = cur.get("prior_candidate")
+            if cur:
+                self.assertEqual((w["start"], w["end"], w["target_body_sha256"]),
+                                 (cur["start"], cur["end"], cur["target_body_sha256"]))
+                here[cur["start"]] = cur
         self.assertEqual(set(here), {r["start"] for r in records})
         for r in records:
             w = here[r["start"]]

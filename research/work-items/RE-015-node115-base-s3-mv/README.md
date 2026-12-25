@@ -1,5 +1,8 @@
 # RE-015 node 115: base shell s3 mv 0x154a8a0 (unmatched same-extent candidate, partial)
 
+Superseded on 2026-12-25: the window now uses the exact rebuild of
+[RE-015-node115-base-s3-mv-result-retry](../RE-015-node115-base-s3-mv-result-retry/README.md). This packet keeps the earlier candidate.
+
 Linux x86-64 node 115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Component: **foundation** (base crate, shell module). Found on the constants-p01 work list (issue 3909).
 The owner table gives no owner. The callee aws_profile 0x154abf0 is a registered base window (RE-015-node115-base-aws-profile),
