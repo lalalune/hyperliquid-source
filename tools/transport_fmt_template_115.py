@@ -126,6 +126,13 @@ class Decoder:
         op = c[pos]
         pos += 1
         va = self.base + start
+        # Stack operand size: 16-bit with 66, 64-bit otherwise in
+        # long mode (REX.W wins over 66); there is no 32-bit form.
+        # Push/pop used a fixed 8-byte operand, so 66 50 / 66 58
+        # moved rsp by 8 and 66 68 read an imm32 (wrong length),
+        # and FF /6 read only opsz bytes (4 by default) of the
+        # qword it pushes.
+        stack = 2 if p66 and not rex & 8 else 8
 
         def fix(o, nxt):
             # rip-relative operands become absolute once the instruction length is known
@@ -142,7 +149,7 @@ class Decoder:
 
         if 0x50 <= op <= 0x5f:
             r = (op & 7) | ((rex & 1) << 3)
-            return done('push' if op < 0x58 else 'pop', [('r', r, 8)], pos)
+            return done('push' if op < 0x58 else 'pop', [('r', r, stack)], pos)
         if op in (0x88, 0x89, 0x8a, 0x8b, 0x84, 0x85, 0x01, 0x03, 0x29, 0x2b, 0x31, 0x33, 0x39, 0x3b, 0x8d):
             size = 1 if op in (0x88, 0x8a, 0x84) else opsz
             pos, reg, rm, _ = self.modrm(pos, rex, size, 0)
@@ -207,10 +214,11 @@ class Decoder:
             return done('cbw' if op == 0x98 else 'cwd', [('r', 0, opsz)], pos)
         if op in (0x68, 0x6a):
             if op == 0x68:
-                imm = struct.unpack_from('<i', c, pos)[0] & MASK
-                return done('push', [('i', imm)], pos + 4)
+                # 66 68 takes an imm16, not an imm32.
+                imm = struct.unpack_from('<h' if stack == 2 else '<i', c, pos)[0] & MASK
+                return done('push', [('i', imm, stack)], pos + stack if stack == 2 else pos + 4)
             imm = struct.unpack_from('<b', c, pos)[0] & MASK
-            return done('push', [('i', imm)], pos + 1)
+            return done('push', [('i', imm, stack)], pos + 1)
         if op == 0xc2:
             return done('ret', [('i', struct.unpack_from('<H', c, pos)[0])], pos + 2)
         if op == 0xfe:
@@ -277,8 +285,15 @@ class Decoder:
             mn = {4: 'shl', 5: 'shr', 7: 'sar'}.get(reg & 7)
             require(mn is not None, 'shift form')
             return done(mn, [rm, count], pos)
+        if op == 0x8f:
+            pos, reg, rm, _ = self.modrm(pos, rex, stack, 0)
+            require(reg & 7 == 0, 'pop group')
+            return done('pop', [rm], pos)
         if op == 0xff:
-            pos, reg, rm, _ = self.modrm(pos, rex, 8 if (reg_peek := (c[pos] >> 3) & 7) in (2, 4) else opsz, 0)
+            pos, reg, rm, _ = self.modrm(
+                pos, rex,
+                8 if (reg_peek := (c[pos] >> 3) & 7) in (2, 4)
+                else stack if reg_peek == 6 else opsz, 0)
             if reg_peek == 0:
                 return done('inc', [rm], pos)
             if reg_peek == 1:
@@ -430,13 +445,29 @@ class Machine(eng.Machine):
         self.regs[4] += 8 + (ops[0][1] if ops else 0)
 
     def i_push(self, ops):
-        # push imm / push r/m: the base handler only knows push r64.
-        if ops[0][0] == 'r' and ops[0][2] == 8:
-            return super().i_push(ops)
-        value = self.rd(ops[0]) & MASK
-        rsp = self.regs[4] - 8
+        # Read the operand before rsp moves: push rsp pushes the
+        # value rsp held before the decrement, and push [rsp]
+        # reads through the old rsp. The width is the stack
+        # operand size the decoder recorded (2 with 66, else 8);
+        # the base handler always moved rsp by 8 and stored the
+        # decremented rsp for push rsp.
+        op = ops[0]
+        size = op[2] if op[0] == 'r' or op[0] == 'i' and len(op) > 2 else op[1]
+        value = self.rd(op)
+        rsp = self.regs[4] - size
         self.regs[4] = rsp
-        self.store(rsp, 8, value)
+        self.store(rsp, size, value)
+
+    def i_pop(self, ops):
+        # Load, then move rsp, then write: pop rsp ends with the
+        # popped value, and a memory destination based on rsp is
+        # addressed through the incremented rsp. The base handler
+        # always loaded 8 bytes and left pop rsp at old rsp + 8.
+        op = ops[0]
+        size = op[2] if op[0] == 'r' else op[1]
+        value = self.load(self.regs[4], size)
+        self.regs[4] += size
+        self.wr(op, value)
 
     def i_movslq(self, ops):
         v = self.rd(ops[1])
