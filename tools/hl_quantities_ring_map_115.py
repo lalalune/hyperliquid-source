@@ -565,6 +565,8 @@ def decode(read, va):
             return finish("shrd", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
+            if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
     raise EvidenceError("undecodable opcode %#x at %#x" % (byte, va))
 
@@ -1034,6 +1036,7 @@ class Machine:
                 self.put(row.a, width, value)
                 self.zf = value == 0
                 self.sf = bool(value & SIGN[width])
+                self.pf = bin(value & 0xFF).count("1") % 2 == 0
                 if count == 1:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register

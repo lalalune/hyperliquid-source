@@ -3,6 +3,7 @@
 //! rejection greetings, and non-blocking slow-peer failover in `Follower` and
 //! `QcFollower`.
 
+use std::io::ErrorKind;
 use std::net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -15,6 +16,7 @@ use hl_node::loopback_sync::{ClientBlocksPeer, ClientBlocksServer, Follower, QcF
 use net_utils::gossip::{BroadcastGroup, TcpGreeting, TcpId};
 use net_utils::{
     AbciStreamGreeting, ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse,
+    TcpError,
 };
 use socket2::{Domain, Socket, Type};
 
@@ -45,10 +47,28 @@ fn connect_from(source: Ipv4Addr, target: Ipv4Addr, port: u16) -> TcpStream {
     socket.into()
 }
 
+/// The listener refuses a third connection of one peer, and a handler returns its permit
+/// after it has closed the stream. So a request that follows others can be refused before
+/// it is read. Only that case is tried again.
 fn send_rpc_from(source: Ipv4Addr, target: Ipv4Addr, request: GossipRpcRequest) -> GossipRpcResponse {
-    let mut client = framed(connect_from(source, target, 4002));
-    client.send_bincode(request).unwrap();
-    client.recv_limited_bincode(1 << 20).unwrap()
+    let end = Instant::now() + Duration::from_secs(5);
+    loop {
+        let mut client = framed(connect_from(source, target, 4002));
+        let reply = client.send_bincode(request.clone()).and_then(|()| client.recv_limited_bincode(1 << 20));
+        match reply {
+            Ok(reply) => return reply,
+            Err(TcpError::Write(e) | TcpError::Read(e))
+                if matches!(
+                    e.kind(),
+                    ErrorKind::ConnectionReset | ErrorKind::BrokenPipe | ErrorKind::UnexpectedEof
+                )
+                    && Instant::now() < end =>
+            {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            Err(error) => panic!("{error:?}"),
+        }
+    }
 }
 
 /// Bind a silent peer that accepts TCP on the given ports, counts accepted
@@ -181,10 +201,11 @@ fn gossip_rpc_range_and_rate_limits_return_node_115_errors() {
         "{beyond_max:?}"
     );
 
-    // 3. Per-second block quota (10,000 blocks/s in GossipLimits):
+    // 3. Block quota of GossipLimits: 10,000 blocks in one UTC minute.
     //    101 requests of 100 blocks each (1..=100) cross 10,000 -> RateLimited.
+    //    The count starts again if a minute ends meanwhile, so allow for two minutes.
     let mut saw_rate_limited = false;
-    for _ in 0..105 {
+    for _ in 0..210 {
         let reply = send_rpc_from(
             localhost,
             server_ip,

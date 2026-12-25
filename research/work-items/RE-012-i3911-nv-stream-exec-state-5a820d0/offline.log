@@ -1,0 +1,12 @@
+target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+double_build: bit-identical (1430 B, sha256=36e52308e255df9349b59b37042cbd2ef81bf3ed0445951e38dd058c2965268a)
+byte_progress.compare: 1256/1430 B raw-equal, 52 relocs, 0 non-reloc diffs
+unwind: cause=equal, differences=[], lsda_sites=22/22 exact
+cargo test --release --offline --locked: PASS
+  test tests::async_receiver_loop_merges_evicts_and_decrements_pending ... ok
+  test tests::peer_view_and_state_layouts_match_node115 ... ok
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+source_control[ctl_question_mark_recv]: rejected ({'rejected': True, 'size': 1284, 'non_reloc_diffs': None})
+source_control[ctl_cmov_max]: rejected ({'rejected': True, 'size': 1290, 'non_reloc_diffs': None})
+byte_mutation_controls: 8/8 rejected
