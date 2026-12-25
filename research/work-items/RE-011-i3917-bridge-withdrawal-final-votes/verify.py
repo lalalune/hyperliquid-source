@@ -227,7 +227,7 @@ def registry_check(report, before):
         require(not hits, "already covered")
     else:
         w, = hits
-        require((w["start"], w["end"], w["component"]) == (rec["start"], rec["end"], "bridge"), "overlap")
+        require((w["start"], w["end"], w["component"]) == (rec["start"], rec["end"], "l1-shared"), "overlap")
         require(w["source"]["body_sha256"] == rec["source_body_sha256"]
                 and w["target_body_sha256"] == rec["target_sha256"], "registration drift")
     print("Registry check passed", "before" if before else "after", "registration")

@@ -494,3 +494,101 @@ type-strings 1 10812 compared 0 raw 0
 counted 804 563175 compared 725 raw 180 normalized 545
 summary matches
 control foreign caller rejected
+
+== 2026-12-24 ~23:00 UTC, snapshot of the live registry at origin/main ff11645bf7: inventory.py --write, --self-test, total.py --write, --std-rows ==
+$ python3 -B inventory.py --write ; python3 -B inventory.py --self-test | tail -16 ; python3 -B total.py --write
+ancestors-elsewhere 18 13863
+base-instance 5 5499
+caller-only 40 38069
+callers-elsewhere 14 10677
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 8 7756
+lead-library 13 26650
+library-instance 13 21971
+linked-elsewhere 1 2298
+other-source 12 88768
+owner-table 2 1546
+pool-literal 2 5726
+registered 742 357953
+source-path 19 145502
+std-inlined 2 8811
+type-strings 1 10812
+functions 895 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+===
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 21 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control std-inlined row with fewer consensus callees rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+===
+emulated-entry 1 3397 compared 0 raw 0
+not-counted ancestors-elsewhere 18 13863 compared 0 raw 0
+not-counted base-instance 5 5499 compared 0 raw 0
+not-counted caller-only 4 4422 compared 0 raw 0
+not-counted callers-elsewhere 14 10677 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 8 7756 compared 0 raw 0
+not-counted lead-library 13 26650 compared 0 raw 0
+not-counted library-instance 13 21971 compared 0 raw 0
+not-counted linked-elsewhere 1 2298 compared 0 raw 0
+not-counted other-source 12 88768 compared 0 raw 0
+not-counted owner-table 2 1546 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 36 33647 compared 0 raw 0
+registered 742 357953 compared 740 raw 180
+source-path 19 145502 compared 0 raw 0
+std-inlined 2 8811 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 803 565848 compared 740 raw 180 normalized 560
+summary matches
+control foreign caller rejected
+$ python3 -B inventory.py --std-rows
+ancestors-elsewhere 18 13863
+base-instance 5 5499
+caller-only 40 38069
+callers-elsewhere 14 10677
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 8 7756
+lead-library 13 26650
+library-instance 13 21971
+linked-elsewhere 1 2298
+other-source 12 88768
+owner-table 2 1546
+pool-literal 2 5726
+registered 742 357953
+source-path 19 145502
+std-inlined 2 8811
+type-strings 1 10812
+functions 895 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+0x2317b10 0x2317dae library-instance consensus_callees 1 sysroot_only True callers 0x2af77f0 callees 0x2e11140
+0x28b1ab0 0x28b2f10 library-instance consensus_callees 1 sysroot_only True callers 0x2cc00c0 callees 0x28aa050
+0x29eeed0 0x29ef000 library-instance consensus_callees 0 sysroot_only False callers 0x29f7280,0x29f7780 callees 
+0x2cc00c0 0x2cc02cd library-instance consensus_callees 0 sysroot_only True callers 0x2e098e0 callees 
+0x2e08b90 0x2e098d2 std-inlined consensus_callees 3 sysroot_only True callers 0x2e098e0 callees 0x2786a20,0x2e08750,0x2e112f0
+0x2e13ea0 0x2e153c9 std-inlined consensus_callees 9 sysroot_only True callers 0x2af77f0,0x2e098e0,0x2e112f0,0x2e157c0 callees 0x24cdad0,0x27863b0,0x2df9a70,0x2e08750,0x2e153d0,0x2e20b00,0x2e30040,0x2e30150,0x595e5c0
+0x480e170 0x480e41e library-instance consensus_callees 1 sysroot_only False callers 0x4951b60 callees 0x595a500
+0x4da74b0 0x4da774f library-instance consensus_callees 0 sysroot_only True callers 0x5a7e540 callees 
+0x4efb270 0x4efb81a library-instance consensus_callees 0 sysroot_only False callers 0x4ef8240 callees 
+0x4faffd0 0x4fb03c5 library-instance consensus_callees 0 sysroot_only True callers 0x2e157c0 callees 
+0x514ef40 0x51506d0 library-instance consensus_callees 0 sysroot_only True callers 0x4de2150 callees 
+0x57bbd90 0x57bbfcf library-instance consensus_callees 0 sysroot_only True callers 0x2e098e0 callees 
+0x57d4af0 0x57d557c library-instance consensus_callees 0 sysroot_only True callers 0x57f1d60 callees 
+0x5862980 0x5862cda library-instance consensus_callees 3 sysroot_only False callers 0x5a79730 callees 0x594bfe0,0x59539d0,0x59572b0
+0x5ba6950 0x5ba6e47 library-instance consensus_callees 0 sysroot_only True callers 0x4e2a3c0,0x4e2bbb0 callees 

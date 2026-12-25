@@ -38,8 +38,8 @@ compare.py rebuilds it and compares the convert symbol with the node bytes (offl
 Source shape that was needed (all of it inference)
 
 - let Texts { a, b, c, d } = v; then the per-text steps written inline in the converting function
-  (a macro here). A helper function per text, or a borrowing inner function, merges the error exits and is
-  much further away (439 or 297 instructions).
+  (a macro here). In scratch builds (not in offline.log) a helper function per text, or a borrowing inner
+  function, merged the error exits and was much further away.
 - if text.len() <= 100 { Ok(()) } else { Err(..) } as the length check (the other polarities move the error
   block inline); the parse result used with plain ?; scale taking the Decimal by value;
   scale(d).ok_or(CONST) with a const error item.

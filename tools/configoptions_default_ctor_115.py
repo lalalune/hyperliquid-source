@@ -316,6 +316,10 @@ class ConfigOptions:
         delimiter = _field(self, "delimiter")
         if type(delimiter) is not str:
             raise ValueError("delimiter must be exact text")
+        try:
+            delimiter_bytes = delimiter.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("delimiter must be UTF-8 encodable") from None
         registry = _field(self, "registry")
         if type(registry) is not SharedPtr:
             raise ValueError("registry must be an exact SharedPtr")
@@ -328,7 +332,9 @@ class ConfigOptions:
             _dword(_field(cb, "weak_count"), "weak count")
         self._destroyed = True
         registry.release(trace)
-        if len(delimiter) > 15:
+        # 0x5e33fc6..0x5e33fdc: libstdc++ std::string SSO local buffer holds
+        # at most 15 UTF-8 bytes (+ NUL); >15 bytes allocates on the heap.
+        if len(delimiter_bytes) > 15:
             trace.append("dispose delimiter: heap buffer freed")
         else:
             trace.append("dispose delimiter: SSO, no free")

@@ -39,9 +39,9 @@ class EvmUnwindDataWindows(unittest.TestCase):
 
     def test_counts(self):
         fdes = [r for r in self.rows if r[0] == ".eh_frame"]
-        self.assertEqual(len(fdes), 339)
-        self.assertEqual(sum(len(r[2]) for r in fdes), 23636)
-        self.assertEqual(len(json.loads((ROOT / SHARD).read_text())["data_windows"]), 216)
+        self.assertEqual(len(fdes), 353)
+        self.assertEqual(sum(len(r[2]) for r in fdes), 24600)
+        self.assertEqual(len(json.loads((ROOT / SHARD).read_text())["data_windows"]), 219)
 
     def test_every_record_is_an_evm_window(self):
         for section, va, blob, start, owner, fields in self.rows:

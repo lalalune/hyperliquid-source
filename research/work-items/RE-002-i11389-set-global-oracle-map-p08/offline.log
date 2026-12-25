@@ -1,0 +1,24 @@
+$ python3 research/work-items/RE-002-i11389-set-global-oracle-map-p08/rebuild.py --build $TMPDIR/sgp   (fresh build, rustc 1.95.0, codegen-units 4)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 2 bytes 1254 distinct bodies 1 raw-equal bytes 1198
+operands {'bytes': 2, 'callee': 16}
+compared callees with equal code 8 with other code 8
+controls {'flipped bits refused': 6, 'shifted starts refused': 4, 'omitted relocations refused': 18}
+
+$ python3 research/work-items/RE-002-i11389-set-global-oracle-map-p08/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 2 bytes 1254 distinct bodies 1 raw-equal bytes 1198
+operands {'bytes': 2, 'callee': 16}
+compared callees with equal code 8 with other code 8
+controls {'flipped bits refused': 6, 'shifted starts refused': 4, 'omitted relocations refused': 18}
+
+$ python3 research/work-items/RE-002-i11389-set-global-oracle-map-p08/control.py $TMPDIR/sgc1 same-elements   (fresh build, both elements Option<DecimalString>, codegen-units 4)
+compiled 359 B differs <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<(core::option::Option<set_global_o
+control same-elements: target 0x2274810 627 B reached by an equal body: False
+
+$ python3 research/work-items/RE-002-i11389-set-global-oracle-map-p08/control.py $TMPDIR/sgc2 units-16   (fresh build, unchanged harness, codegen-units 16)
+compiled 771 B differs <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<(core::option::Option<set_global_o
+control units-16: target 0x2274810 627 B reached by an equal body: False
