@@ -526,6 +526,8 @@ def decode(read, va):
             reg, rm = modrm()
             return finish("popcnt", ("r", reg), rm, width)
         if 0xC8 <= two <= 0xCF:
+            if width == 2:  # bswap r16 result is undefined (SDM)
+                raise EvidenceError(f"{va:#x}: bswap r16 undefined")
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
