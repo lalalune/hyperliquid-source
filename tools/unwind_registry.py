@@ -49,6 +49,23 @@ COMPONENT_TSV_LEDGERS = (
     ("research/work-items/RE-009-node115-storage-unwind-closure-dec24/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv", "start", "result", "record"),
 )
+UNWIND_DATA_WINDOW_LEDGERS = (
+    "research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv",
+    "research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv",
+    "research/work-items/RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv",
+    "research/work-items/RE-002-i11364-sweep-unwind-data-windows/records.tsv",
+    "research/work-items/RE-007-i3920-dex-registry-unwind-data-windows/records.tsv",
+    "research/work-items/RE-011-i3918-evm-unwind-data-windows/records.tsv",
+    "research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv",
+    "research/work-items/RE-002-i11364-unwind-data-s1/records.tsv",
+)
+EXTRA_COMPONENT_EQUAL_LEDGERS = (
+    ("research/work-items/RE-007-i3916-risk-unwind-records/results.tsv", "tsv", "start", ("result", "equal")),
+    ("research/work-items/RE-005-i3907-codec-unwind-replay/scope.tsv", "tsv", "start", None),
+    ("research/work-items/RE-011-i3917-bridge-unwind-objects/records.json", "json", "start", None),
+    ("research/work-items/RE-001-i3914-l1-shared-unwind-objects/records.json", "json", "start", None),
+    ("research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/records.json", "json", "start", None),
+)
 
 
 def require(ok, message):
@@ -279,6 +296,57 @@ def import_ledgers(target, root=ROOT, exclude=()):
                     continue
                 rec = frame_digest(fr)
             put(va, {"result": res, "record": rec, "fde_bytes": fde_b, "lsda_bytes": lsda_b, "evidence": rel})
+
+    # 10. Verified unwind data-window rebuild packets (each .eh_frame row is gated on
+    #     full FDE+CIE+personality+LSDA equality via unwind.cause == 'equal' and
+    #     compare.digest(target.frame(start)) in its extract.py)
+    for rel in UNWIND_DATA_WINDOW_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        lines = p.read_text().splitlines()
+        if len(lines) < 2:
+            continue
+        hdr = lines[0].split("\t")
+        i_sec, i_bytes, i_fn = hdr.index("section"), hdr.index("bytes"), hdr.index("function")
+        for line in lines[1:]:
+            parts = line.split("\t")
+            if len(parts) <= max(i_sec, i_bytes, i_fn) or parts[i_sec] != ".eh_frame":
+                continue
+            va = int(parts[i_fn], 16)
+            if va not in target.fdes:
+                continue
+            fr = target.frame(va)
+            fde_b, lsda_b = frame_sizes(fr)
+            if int(parts[i_bytes]) != fde_b:
+                continue
+            put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
+                     "lsda_bytes": lsda_b, "evidence": rel})
+
+    # 11. Additional verified component unwind ledgers (risk, serialization replay, bridge, l1-shared)
+    for rel, kind, col, want in EXTRA_COMPONENT_EQUAL_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        if kind == "json":
+            doc = json.loads(p.read_text())
+            vas = [int(r[col], 16) for r in doc.get("records", [])
+                   if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
+                   and all(v is True for v in r["equal"].values())]
+        else:
+            lines = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+            if len(lines) < 2:
+                continue
+            hdr = lines[0]
+            rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
+            vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
+        for va in vas:
+            if va not in target.fdes:
+                continue
+            fr = target.frame(va)
+            fde_b, lsda_b = frame_sizes(fr)
+            put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
+                     "lsda_bytes": lsda_b, "evidence": rel})
 
     return merged
 

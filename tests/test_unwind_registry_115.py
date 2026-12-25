@@ -17,8 +17,8 @@ class TestUnwindRegistry115(unittest.TestCase):
         summary = ur.summarize_registry_unwind(self.target, ROOT)
         self.assertEqual(summary["all_fdes"], 135313)
         self.assertEqual(summary["all_lsdas"], 52682)
-        self.assertGreaterEqual(summary["compared_with_unwind_result"], 111000)
-        self.assertGreaterEqual(summary["by_verdict"]["equal"], 110680)
+        self.assertGreaterEqual(summary["compared_with_unwind_result"], 125000)
+        self.assertGreaterEqual(summary["by_verdict"]["equal"], 125000)
         # All 7 settled callsite windows + 7 native7 windows must be imported as equal
         merged = ur.import_ledgers(self.target, ROOT)
         for va in (0x1419300, 0x161dcf0, 0x606d9f0, 0x606dd10, 0x61c4080, 0x63f09d0, 0x63f09f0,

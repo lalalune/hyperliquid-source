@@ -86,7 +86,7 @@
         "libstdc++.so.6"
       ],
       "evidence": "DT_NEEDED entries in .dynamic, names resolved through .dynstr",
-      "note": "libstdc++ and libgcc_s are required, so the C++ objects (rocksdb, zstd, blst) are dynamically linked against the system C++ runtime. A static or musl build cannot match these bytes."
+      "note": "libstdc++ and libgcc_s are dynamically linked solely for the C++ native objects (librocksdb-sys: RocksDB 8.1.1 and Snappy; the other statically linked native libraries \u2014 zstd, lz4, zlib, bzip2, blst, secp256k1, blake3, sha3-asm and jemalloc \u2014 have zero C++ ABI relocations). libssl.so.3 and libcrypto.so.3 supply OpenSSL 3.0.0 dynamically (57 imports, 0 static OpenSSL .text windows). A static or musl build cannot match these bytes."
     },
     {
       "field": "link.runpath",
@@ -151,9 +151,18 @@
     {
       "field": "hardening.cxx_objects",
       "status": "inferred",
-      "value": "stack protector and fortified libc calls enabled in the C and C++ objects",
-      "reasoning": "__stack_chk_fail and the __*_chk family are imported, and .gcc_except_table is present, so C++ exception handling and the Ubuntu 24.04 default hardening flags are in the objects. The flag text itself is not stored.",
-      "would_resolve": "a matched rebuild of one C++ object at the candidate flag set"
+      "value": "Ubuntu 24.04 GCC 13.3.0 default hardening enabled in C/C++ objects: -fcf-protection=full (endbr64), -fstack-protector-strong, and -D_FORTIFY_SOURCE=3",
+      "reasoning": "RE-002-i11391-native-cc-flag-pairs tests each Ubuntu 24.04 GCC 13.3.0 hardening flag one at a time against #115 native FDEs across RocksDB, Snappy, bzip2, secp256k1 and jemalloc (90 builds, two identical roots): -fcf-protection=none loses 954 FDEs (Suite A) and 489 FDEs (jemalloc), and all 9,094 endbr64 FDEs in #115 belong to native-libraries (0 uncompared); -fno-stack-protector loses 428/406 FDEs, basic -fstack-protector loses 274 (0 gained), and -fstack-protector-all loses 873/411; -D_FORTIFY_SOURCE=2 loses 22 FDEs in RocksDB/Snappy (incl. 0x5d3f210, 0x5f01f10) and 2 FDEs in jemalloc (0x6349be0, 0x635c6d0; 0 gained), and -D_FORTIFY_SOURCE=0 loses 27 and 3 FDEs. All 7 fortified libc imports in .dynsym originate in librocksdb-sys.",
+      "would_resolve": "original build records; whether Ubuntu 24.04 GCC defaults were implicit or explicitly repeated in CFLAGS/CXXFLAGS cannot be seen in the bytes",
+      "evidence": "research/work-items/RE-002-i11391-native-cc-flag-pairs/pairs.json"
+    },
+    {
+      "field": "native.cc_flags",
+      "status": "inferred",
+      "value": "Ubuntu 24.04 GCC 13.3.0 with cc-rs release defaults: -O3 -ffunction-sections -fdata-sections -fPIC -m64 -fomit-frame-pointer -march=x86-64 (baseline, no -mpopcnt/-msse4.2/-DHAVE_SSE42), -fcf-protection=full -fstack-protector-strong -D_FORTIFY_SOURCE=3; C++ (RocksDB/Snappy): -fexceptions -frtti -DNDEBUG=1, -std=c++17 (RocksDB), -std=c++11 (Snappy)",
+      "reasoning": "RE-002-i11391-native-cc-flag-pairs builds 28 Suite A variants (RocksDB, Snappy, bzip2, secp256k1) and 17 Suite B variants (tikv-jemalloc-sys) twice from vendored sources. Base matches 1,283 FDEs (428,783 B) in Suite A and 543 FDEs (419,529 B) in Suite B. Changing any single flag loses FDEs: -O2 (-398/-159), -O1 (-1,278), -Os (-1,255), -fno-omit-frame-pointer (-836/-510), -fPIE (-379), -fno-PIC (-905), -mpopcnt (-6/-1), -march=x86-64-v2 (-53), -march=x86-64-v3 (-484), RocksDB -msse4.2 -DHAVE_SSE42=1 (-38), -fno-exceptions (-395), -fno-rtti (-201), omitting -DNDEBUG=1 (-92), RocksDB -std=c++20 (-376), omitting -ffunction-sections -fdata-sections (-79), omitting RocksDB compression defines (-5), secp256k1 without recovery (-14) or lowmemory (-5), bzip2 without -DBZ_NO_STDIO (-6). All 12,353 native-libraries windows (7,132,888 B) and [0x5d0ed60, 0x63f1ba0) (7,220,800 B) are raw-equal.",
+      "evidence": "research/work-items/RE-002-i11391-native-cc-flag-pairs/pairs.json",
+      "would_resolve": "original build records; non-codegen flags (warnings, debug info stripped later, implicit vs explicit Ubuntu defaults) cannot be seen in the bytes"
     },
     {
       "field": "allocator.version_string",
@@ -165,9 +174,10 @@
     {
       "field": "allocator.crate",
       "status": "inferred",
-      "value": "tikv-jemalloc-sys with its bundled jemalloc",
-      "reasoning": "the bundled jemalloc version string is present and the allocator is not the system malloc",
-      "would_resolve": "a matched rebuild naming the crate version, or a crate-graph record from the original build"
+      "value": "tikv-jemalloc-sys 0.6.1 (or 0.6.0, identical code) with bundled jemalloc 5.3.0-1-ge13ca99..., features: stats, profiling, default background_threads_runtime_support (background_threads off, initial-exec TLS on, debug off, _rjem_ prefix on)",
+      "reasoning": "RE-002-node115-jemalloc-source-link matches all 682,485 consecutive bytes [0x6349360, 0x63efd55) raw-equal from tikv-jemalloc-sys 0.6.1. RE-002-i11391-native-cc-flag-pairs (Suite B, one setting at a time) excludes --disable-stats (-320 FDEs), omitting --enable-prof (-61 FDEs), --disable-initial-exec-tls (-29 FDEs), background_thread:false and background_thread:true (each loses 20,380 B 0x6349be0 malloc_conf_init_helper), and --enable-debug (-504 FDEs). Retaining UND malloc/free/calloc/realloc/posix_memalign@GLIBC_2.2.5 in .dynsym excludes unprefixed_malloc_on_supported_platforms.",
+      "would_resolve": "original Cargo.lock (to distinguish 0.6.0 vs 0.6.1) and data-section check for disable_cache_oblivious",
+      "evidence": "research/work-items/RE-002-i11391-native-cc-flag-pairs/pairs.json"
     },
     {
       "field": "sources.root",
@@ -283,7 +293,7 @@
       "status": "unresolved",
       "value": null,
       "would_resolve": "RUSTFLAGS is not embedded; only the original build configuration or a matched rebuild",
-      "constraints": "Tested one setting at a time against the default; none is supported for #115: -C target-cpu above x86-64 (target.cpu_features), force-frame-pointers (profile.frame_pointers), debug-assertions and panic=abort (profile.debug_assertions, profile.panic_strategy), and the LLVM inliner / ThinLTO-import options -inline-threshold, -import-instr-limit, -inline-cold-callsite-threshold, -inlinehint-threshold and -inlinecold-threshold, and globally also -inline-instr-cost=7, -simplifycfg-sink-common=false, -force-import-all and -rotation-max-header-size=4 (the last on whole-image FDEs only: 638 lost, none gained, all 229 records kept), globally, for the final crate only, or for the instantiating crate only through a rustc wrapper (profile.llvm_inliner_options; this includes lane i11388's -inline-threshold=180). Untested: rarer -C llvm-args options (17 or fewer recipes each) and PGO; a knob on a crate that only supplies generic code is nearly invisible (0-4 FDEs) and not excluded.",
+      "constraints": "Tested one setting at a time against the default; none is supported for #115: -C target-cpu above x86-64 (target.cpu_features), force-frame-pointers (profile.frame_pointers), debug-assertions and panic=abort (profile.debug_assertions, profile.panic_strategy), -C code-model=medium (profile.code_model), -C no-vectorize-loops and -C no-vectorize-slp (profile.vectorization), -C llvm-args=-addrsig paired with --icf=safe (link.icf), and the LLVM inliner / ThinLTO-import / optimizer options -inline-threshold, -import-instr-limit, -inline-cold-callsite-threshold, -inlinehint-threshold, -inlinecold-threshold, -inline-instr-cost=7, -simplifycfg-sink-common=false, -force-import-all and -rotation-max-header-size=4, globally, for the final crate only, or for the instantiating crate only through a rustc wrapper (profile.llvm_inliner_options; this includes lane i11388's -inline-threshold=180). -C symbol-mangling-version=v0 vs legacy is indistinguishable in stripped #115 (profile.symbol_mangling_version). Untested: rarer -C llvm-args options and PGO; a knob on a crate that only supplies generic code is nearly invisible (0-4 FDEs) and not excluded.",
       "evidence": "research/work-items/RE-002-i11391-llvm-knob-pairs/knob-pairs.json",
       "unknowable_in_full": "RUSTFLAGS is not stored in the binary and the option space is open, so only candidate flags can be excluded by pairs; a positive full value needs the original build configuration"
     },
@@ -310,21 +320,53 @@
       "reasoning": "RE-001-i11391-r6w12-opt-overflow-matrix: at opt-level=3 the zmij 1.0.23 build with overflow-checks=yes reproduces both #115 to_decimal FDEs (0x5d0e880, 0x5d0eae0); changing only overflow-checks=no removes both out-of-line to_decimal functions, and no unchecked setting at any opt-level emits a matching body. A dependency compiled with checks implies the profile (or an override for that package) enabled them. The checked increment at base/src/u.rs:163:17 (0x1563e9b) is consistent with this. For tokio and chrono the function-order test (RE-002-i11391-dependency-unit-order/variants.json) requires them on: without them 79 of 118 and 9 of 52 pairs are misplaced.",
       "evidence": "research/work-items/RE-001-i11391-r6w12-opt-overflow-matrix/measurements.json",
       "would_resolve": "Compiler invocations or equivalent build records for the relevant crates, including per-crate overrides. The checked increment at base/src/u.rs:163:17 constrains one operation. A fixed checked dependency gives the same boundary outcome with either root setting (profile_control.py)."
+    },
+    {
+      "field": "link.icf",
+      "status": "inferred",
+      "value": "none (default); --icf=safe without -addrsig is byte-identical and indistinguishable",
+      "reasoning": "RE-002-node115-i11391-b links 14 Vec dispatch units under default, --icf=none, --icf=safe and --icf=all: --icf=all collapses all 14 distinct method pairs to 1, excluding --icf=all against #115's 14 distinct pairs. RE-002-i11391-icf-safe-and-align-provenance runs a two-run deterministic 2x4 matrix with rustc 1.95.0 and rust-lld 22.1.2: default rustc 1.95.0 (checked on --emit=obj and all 209 post-ThinLTO .rcgu.o objects of deps-wave-requests) and Ubuntu GCC 13.3.0 emit zero SHT_LLVM_ADDRSIG (.llvm_addrsig) sections, so --icf=safe without -addrsig produces byte-identical output to --icf=none. With -C llvm-args=-addrsig, rustc emits .llvm_addrsig and --icf=safe collapses direct-call-only duplicates (2 -> 1), excluding (addrsig + --icf=safe) against #115's preserved non-address-taken pure byte-identical Rust FDE families (four copies each of 102 B, 78 B and 176 B bodies with zero .rela.dyn R_X86_64_RELATIVE entries).",
+      "evidence": "research/work-items/RE-002-i11391-icf-safe-and-align-provenance/report.json",
+      "would_resolve": "original build configuration; --icf=safe without -addrsig produces byte-identical output to --icf=none on default rustc 1.95.0 / GCC 13.3.0 objects and cannot be distinguished from the binary"
+    },
+    {
+      "field": "profile.code_model",
+      "status": "inferred",
+      "value": "small",
+      "reasoning": "RE-002-i11391-extended-codegen-pairs builds the deps-wave-requests probe (opt-level 3, thin LTO, 16 units, overflow checks on) across two identical roots: -C code-model=small produces linked code byte-identical to base (229/250 records, 28,990 whole-image FDEs, 14 TLS-only non-small-relocation functions), whereas -C code-model=medium reproduces only 51/250 records (-178, +0), loses 21,371 whole-image FDEs (0 gained), and emits 2,134 functions with non-small-model relocations.",
+      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
+      "would_resolve": "original build configuration; holds for the crates compiled by the requests probe, per-crate overrides untested"
+    },
+    {
+      "field": "profile.vectorization",
+      "status": "inferred",
+      "value": "loop and SLP vectorization enabled (rustc defaults)",
+      "reasoning": "RE-002-i11391-extended-codegen-pairs builds the deps-wave-requests probe across two identical roots: -C no-vectorize-slp loses 37/229 records and 504 whole-image FDEs (1,850,937 B, 0 gained), and -C no-vectorize-loops loses 8 whole-image FDEs (7,189 B, 0 gained) against base.",
+      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
+      "would_resolve": "original build configuration; holds for the crates compiled by the requests probe, per-crate overrides untested"
+    },
+    {
+      "field": "profile.symbol_mangling_version",
+      "status": "unresolved",
+      "value": null,
+      "unknowable_in_full": "#115 has no .symtab, and RE-002-i11391-extended-codegen-pairs shows -C symbol-mangling-version=v0 reproduces the exact same 229/250 records and 28,993 vs 28,990 whole-image FDEs (3 base-only vs 6 variant-only from CGU symbol-hash ordering), so legacy vs v0 cannot be distinguished from stripped machine code.",
+      "evidence": "research/work-items/RE-002-i11391-extended-codegen-pairs/ext-pairs.json",
+      "would_resolve": "original build configuration or an unstripped binary with .symtab"
     }
   ],
   "reproduce": {
     "platform": "Linux x86-64",
     "base_image": "Ubuntu 24.04 amd64 (glibc 2.39, GCC 13.3.0)",
     "toolchain": "rustup toolchain 1.95.0 (59807616e), target x86_64-unknown-linux-gnu, rust-lld 22.1.2",
-    "linker": "rust-lld, position independent, immediate binding, full RELRO, no runpath; default section placement without a linker script (the .gcc_except_table-before-.rodata order follows from the first Rust object in link order, RE-002-i11391-link-input-order)",
+    "linker": "rust-lld 22.1.2, position independent, immediate binding, full RELRO, no runpath, default ICF (--icf=none; --icf=all and addrsig+--icf=safe excluded, RE-002-node115-i11391-b & RE-002-i11391-icf-safe-and-align-provenance); default section placement without a linker script (.gcc_except_table-before-.rodata follows from the first Rust object, RE-002-i11391-link-input-order; .init_array/.fini_array startup registrations follow native unit order and std priority, RE-002-node115-i11391-a; integrated src/hl-node reproduces 19/22 link_compare fields, 12/12 TLS-aware segments, 7/7 DT_NEEDED, .gcc_except_table-before-.rodata, byte-identical .shstrtab and 4/4 .comment stamps, RE-002-i11391-hl-node-link-layout; all six high section alignments are input-driven, RE-002-i11391-icf-safe-and-align-provenance)",
     "source_layout": "workspace at /home/ubuntu/hl/code_Mainnet with z_vendor and z_forks directories",
-    "cargo_profile": "release, panic=unwind, no debug symbols in the shipped file",
+    "cargo_profile": "release: opt-level=3, overflow-checks=true, lto=\"thin\", codegen-units unset (rustc default 16 with small-unit joining; explicit 16 loses 116 #115 functions), debug-assertions=false, debug!=2, panic=\"unwind\", strip=\"symbols\" (linker), force-frame-pointers=no, target-cpu=x86-64 baseline, code-model=small, default loop/SLP vectorization and LLVM inliner/optimizer options",
     "allocator": "tikv-jemalloc-sys with bundled jemalloc 5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7",
     "unresolved_inputs": [
       "RUSTFLAGS beyond the inferred profile settings",
-      "Cargo.lock and the vendored crate versions",
-      "the C and C++ object flag set"
+      "Cargo.lock and the vendored crate versions"
     ],
-    "note": "This is the plan a matched image must satisfy. It is not a claim that a rebuild reproduces the bytes: the unresolved inputs above must be fixed before a comparison means anything."
+    "note": "This is the plan a matched image must satisfy. It is not a claim that a rebuild reproduces the bytes: the unresolved inputs above must be fixed before a comparison means anything.",
+    "native_cc_flags": "Ubuntu 24.04 GCC 13.3.0 with cc-rs release defaults (-O3 -ffunction-sections -fdata-sections -fPIC -m64 -fomit-frame-pointer, x86-64 baseline, -fcf-protection=full -fstack-protector-strong -D_FORTIFY_SOURCE=3, C++ -fexceptions -frtti -DNDEBUG=1 -std=c++17 for RocksDB / -std=c++11 for Snappy; RE-002-i11391-native-cc-flag-pairs)"
   }
 }

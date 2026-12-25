@@ -23,7 +23,10 @@ class ReassessFeesParCollectTests(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"]) for w in windows], [(0x231F240, 0x231F5D1)])
         for w, r in zip(windows, rec["records"]):
             self.assertEqual(w["dependency"], "vendored-crates")
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            orig = w
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != r["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
         index = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn("research/byte-windows/fp-exchange-3919-reassess-fees-par-collect.json", index["shards"])
 

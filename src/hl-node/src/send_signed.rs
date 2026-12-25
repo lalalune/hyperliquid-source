@@ -218,6 +218,96 @@ pub fn build_request(
     Ok(SignedRequest { index, nonce, vault_address: None, expires_after, signature })
 }
 
+/// Format a 32-byte big-endian U256 as `#115` `0x2631490` -> `0x2eabb50` (`r8d = 1`):
+/// `"0x0"` for all-zero, otherwise `"0x"` followed by lowercase hex with leading zero
+/// bytes and any leading zero nibble stripped.
+pub fn format_u256_hex(be: &[u8; 32]) -> String {
+    let Some(first) = be.iter().position(|&b| b != 0) else {
+        return "0x0".to_owned();
+    };
+    let mut out = String::with_capacity(2 + (32 - first) * 2);
+    out.push_str("0x");
+    let lead = be[first];
+    if lead < 0x10 {
+        out.push_str(&format!("{lead:x}"));
+    } else {
+        out.push_str(&format!("{lead:02x}"));
+    }
+    for &b in &be[first + 1..] {
+        out.push_str(&format!("{b:02x}"));
+    }
+    out
+}
+
+/// Format a 20-byte address as `#115` `0x26310e0` -> `0x2eabb50` (`r8d = 0`):
+/// `"0x"` followed by 40 fixed lowercase hex digits.
+pub fn format_address_hex(addr: &Address) -> String {
+    let mut out = String::with_capacity(42);
+    out.push_str("0x");
+    for &b in addr {
+        out.push_str(&format!("{b:02x}"));
+    }
+    out
+}
+
+impl SignedRequest {
+    /// Serialize this signed request using the exact `#115` `0x2d3dd50` JSON field order
+    /// (`signature`, optional `vaultAddress`, `action`, optional `isFrontend` when true,
+    /// `nonce`, optional `expiresAfter`) and `0x2dd2fa0`/`0x2631490`/`0x26310e0` encoding.
+    pub fn to_json_with_action(&self, action_json: &str, is_frontend: bool) -> String {
+        let mut out = String::with_capacity(256 + action_json.len());
+        out.push_str(r#"{"signature":{"r":""#);
+        out.push_str(&format_u256_hex(&self.signature.r));
+        out.push_str(r#"","s":""#);
+        out.push_str(&format_u256_hex(&self.signature.s));
+        out.push_str(r#"","v":"#);
+        out.push_str(&self.signature.v.to_string());
+        out.push('}');
+        if let Some(vault) = &self.vault_address {
+            out.push_str(r#","vaultAddress":""#);
+            out.push_str(&format_address_hex(vault));
+            out.push('"');
+        }
+        out.push_str(r#","action":"#);
+        out.push_str(action_json);
+        if is_frontend {
+            out.push_str(r#","isFrontend":true"#);
+        }
+        out.push_str(r#","nonce":"#);
+        out.push_str(&self.nonce.to_string());
+        if let Some(exp) = self.expires_after {
+            out.push_str(r#","expiresAfter":"#);
+            out.push_str(&exp.to_string());
+        }
+        out.push('}');
+        out
+    }
+
+    /// Serialize a unit-action signed request (`0x2bd0ef0` -> `0x2610660`,
+    /// `noop` / `claimRewards` / `agentEnableDexAbstraction`) to exact `#115` JSON.
+    pub fn to_unit_json(&self, is_frontend: bool) -> Option<String> {
+        let variant = ACTION_VARIANTS.get(self.index)?;
+        variant.unit_struct()?;
+        let action_json = format!(r#"{{"type":"{}"}}"#, variant.wire_name);
+        Some(self.to_json_with_action(&action_json, is_frontend))
+    }
+}
+
+/// Post a `#115` signed request JSON body to a loopback `/exchange` endpoint using the
+/// reconstructed `#115` `HttpClient` (`0x15a02d0` / `0x2ae7fd0` / `hyper-fork` override).
+/// `HttpClient` enforces loopback-only targets and offline DNS resolution.
+#[cfg(target_os = "linux")]
+pub async fn post_local_exchange(
+    client: &crate::http_client::HttpClient,
+    url: &str,
+    request: &SignedRequest,
+    action_json: &str,
+    is_frontend: bool,
+) -> Result<String, crate::http_client::HttpClientError> {
+    let body = request.to_json_with_action(action_json, is_frontend);
+    client.post_json(url, &body).await
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }

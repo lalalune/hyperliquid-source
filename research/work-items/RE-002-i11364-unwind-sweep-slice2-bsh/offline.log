@@ -1,0 +1,22 @@
+94 windows rechecked against #115; 0 of them are in another ledger too by now
+{
+ "open.equal": {
+  "windows": 88,
+  "fde_bytes": 7268,
+  "lsda_bytes": 4731,
+  "under_8_literal_bytes": 1
+ },
+ "open.padding": {
+  "windows": 6,
+  "fde_bytes": 376,
+  "lsda_bytes": 225,
+  "under_8_literal_bytes": 0
+ }
+}
+control: equal record digest altered: rejected
+control: equal window relabelled padding: rejected
+control: prior verdict invented: rejected
+control: equal window dropped: rejected
+control: duplicate row: rejected
+control: padding window claimed equal: rejected
+control: padding program changed: rejected
