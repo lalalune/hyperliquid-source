@@ -135,9 +135,13 @@ src/hl-node/target/debug/hl-node --chain Testnet run-non-validator \
 ```
 
 Remove `--dry-run` for one shuffled pass over the configured roots.
-The [inferred retry path](../../research/work-items/RE-012-peer-ingress/retry.md)
-waits five seconds between attempts. A refused greeting, interrupted page
-transfer or mismatched state digest can move to the next root. Each
+The [inferred greeting loop](../../research/work-items/RE-012-peer-ingress/redial.md)
+shares a 60-second deadline across attempts at the same root. A failed
+connect, write, read or bincode decode waits two seconds before redialing.
+Decoded refusals, size limits and compression errors end that loop.
+The [inferred root rotation](../../research/work-items/RE-012-peer-ingress/retry.md)
+waits five seconds before trying another root. An interrupted page
+transfer or mismatched state digest can also move to the next root. Each
 attempt starts a fresh transfer and repeats admission. A local bind or
 storage error stops startup. Testnet has built-in roots. Mainnet
 requires an override. On a host with reachable
