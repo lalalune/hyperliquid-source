@@ -130,6 +130,28 @@ def append(holder):
     tail = _field(sentinel, "prev", "sentinel")
     if type(tail) is not Node:
         raise ValueError("sentinel prev must be an exact Node")
+    # The hook trusts sentinel.prev as the back of this holder's
+    # list. A rewound prev (an earlier node) or a foreign node
+    # whose next happens to be the sentinel passes the exact-Node
+    # check, and hooking there orphans every node after it (or
+    # hooks a node the sentinel.next walk never reaches) while
+    # the size still increments. Walk this holder's own chain
+    # cycle-safely, checking each prev link, and refuse unless
+    # tail is the last node the walk reaches, before any link
+    # is touched -- the same membership discipline erase uses.
+    seen = set()
+    last = sentinel
+    cur = _field(sentinel, "next", "sentinel")
+    while cur is not sentinel:
+        if type(cur) is not Node or id(cur) in seen or \
+                _field(cur, "prev", "node") is not last:
+            raise ValueError(
+                "sentinel prev is not the back of the list")
+        seen.add(id(cur))
+        last = cur
+        cur = _field(cur, "next", "node")
+    if tail is not last:
+        raise ValueError("sentinel prev is not the back of the list")
     node.next = sentinel
     node.prev = tail
     tail.next = node
