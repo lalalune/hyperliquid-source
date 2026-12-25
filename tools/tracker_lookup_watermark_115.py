@@ -214,7 +214,7 @@ class Machine(cpu.Machine):
             self.put(reg, 64, None)
         for reg, value in (ret or {}).items():
             self.set_reg(reg, value)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.pc = where + self.image.fetch(where).size
 
     # lookup callees
