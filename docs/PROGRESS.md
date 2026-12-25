@@ -14,14 +14,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 147,523 | 244 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 359,380 | 753 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 586,970 | 820 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,092,529 | 2,390 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 1,093,672 | 2,391 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 4,728,118 | 4,623 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 715,256 | 720 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 2,224,028 | 1,168 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,082,125 | 1,657 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 781,525 | 989 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 2,082,738 | 1,658 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 783,179 | 990 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 1,031,336 | 1,002 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 452,935 | 425 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 455,221 | 427 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 349,618 | 233 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 402,971 | 371 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,034,976 | 614 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16304 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16305 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 2/23 | 8.70% |
-| Target .text bytes compared | 77,210,950/83,719,936 | 92.22529% |
-| Target .text bytes raw-equal | 73,878,462/83,719,936 | 88.24477% |
-| Target .text bytes relocation-qualified | 77,119,329/83,719,936 | 92.11585% |
+| Target .text bytes compared | 77,216,646/83,719,936 | 92.23209% |
+| Target .text bytes raw-equal | 73,883,694/83,719,936 | 88.25102% |
+| Target .text bytes relocation-qualified | 77,125,025/83,719,936 | 92.12265% |
 | Non-.text file-backed bytes compared | 17,973,339/22,176,096 | 81.04826% |
 | Non-.text file-backed bytes raw-equal | 17,973,339/22,176,096 | 81.04826% |
-| Whole-ELF bytes compared | 95,184,289/105,896,032 | 89.88466% |
-| Whole-ELF bytes raw-equal | 91,851,801/105,896,032 | 86.73772% |
-| First-party .text bytes compared | 24,290,880/83,719,936 | 29.01445% |
-| Indexed unwind starts with a comparison window at the same address | 133,489/135,313 | 98.65201% |
+| Whole-ELF bytes compared | 95,189,985/105,896,032 | 89.89004% |
+| Whole-ELF bytes raw-equal | 91,857,033/105,896,032 | 86.74266% |
+| First-party .text bytes compared | 24,296,576/83,719,936 | 29.02125% |
+| Indexed unwind starts with a comparison window at the same address | 133,494/135,313 | 98.65571% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,178/16,304 | 99.23% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,179/16,305 | 99.23% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -153,11 +153,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 77,210,950/83,719,936 bytes (92.22529%). Raw-equal positions: 73,878,462/83,719,936 (88.24477%). Whole ELF reproduced: no.
+Compared .text: 77,216,646/83,719,936 bytes (92.23209%). Raw-equal positions: 73,883,694/83,719,936 (88.25102%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 17,973,339/22,176,096 bytes (81.04826%). Raw-equal positions: 17,973,339/22,176,096 (81.04826%).
 
-Of 135,313 node #115 unwind-index entries, 133,489 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 133,494 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -125665,6 +125665,8 @@ Of 135,313 node #115 unwind-index entries, 133,489 start at the address of a com
 | [<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq (0x418b000)](../research/work-items/RE-002-node115-rmp-ring-tree-sequences/records.json) | `0x418b000..0x418b5bb` | Independent Rust 1.95.0 probe | 1,384/1,467 (94.34%) |
 | [<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq (0x418e8c0)](../research/work-items/RE-002-node115-rmp-ring-tree-sequences/records.json) | `0x418e8c0..0x418ee4b` | Independent Rust 1.95.0 probe | 1,339/1,419 (94.36%) |
 | [<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq (0x4197630)](../research/work-items/RE-002-node115-rmp-ring-tree-sequences/records.json) | `0x4197630..0x4197a8f` | Independent Rust 1.95.0 probe | 1,042/1,119 (93.12%) |
+| [<state_rmp::book::PerpUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::ve (0x274db00)](../research/work-items/RE-002-node115-state-rmp-records/records.json) | `0x274db00..0x274e176` | Independent Rust 1.95.0 probe | 1,532/1,654 (92.62%) |
+| [<state_rmp::book::SpotUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::ve (0x27596a0)](../research/work-items/RE-002-node115-state-rmp-records/records.json) | `0x27596a0..0x2759b17` | Independent Rust 1.95.0 probe | 1,054/1,143 (92.21%) |
 | [<state_rmp::book::FeeUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec (0x28b6790)](../research/work-items/RE-002-node115-state-rmp-records/records.json) | `0x28b6790..0x28b6ee0` | Independent Rust 1.95.0 probe | 1,754/1,872 (93.70%) |
 | [<state_rmp::book::PerpUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_ (0x3be9f50)](../research/work-items/RE-002-node115-state-rmp-records/records.json) | `0x3be9f50..0x3bea4a6` | Independent Rust 1.95.0 probe | 1,252/1,366 (91.65%) |
 | [<state_rmp::book::PerpUserState as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::ve (0x3bea4b0)](../research/work-items/RE-002-node115-state-rmp-records/records.json) | `0x3bea4b0..0x3beabf5` | Independent Rust 1.95.0 probe | 1,752/1,861 (94.14%) |
@@ -128438,6 +128440,9 @@ Of 135,313 node #115 unwind-index entries, 133,489 start at the address of a com
 | [Display name core, deque/tree duplicate check and ownership, timed router copy (0x560d850)](../research/work-items/RE-010-node115-m-action-dispatch-a/records.json) | `0x560d850..0x560dbac` | first-party clean-room rebuild | 827/860 (96.16%) |
 | [Display name core, deque/tree duplicate check and ownership, recording router copy (0x560d4f0)](../research/work-items/RE-010-node115-m-action-dispatch-a/records.json) | `0x560d4f0..0x560d84c` | first-party clean-room rebuild | 828/860 (96.28%) |
 | [System address equality and token index range (0x421a680)](../research/work-items/RE-010-node115-m-l1-shared-a/records.json) | `0x421a680..0x421a732` | first-party clean-room rebuild | 162/178 (91.01%) |
+| [<pretty_rate_records::fees::DayParent as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut  (0x28b87e0)](../research/work-items/RE-004-node115-pretty-rate-records/records.json) | `0x28b87e0..0x28b8c97` | Independent Rust 1.95.0 probe | 1,111/1,207 (92.05%) |
+| [<pretty_rate_records::fees::DayParent as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut  (0x3c1d830)](../research/work-items/RE-004-node115-pretty-rate-records/records.json) | `0x3c1d830..0x3c1dc67` | Independent Rust 1.95.0 probe | 1,012/1,079 (93.79%) |
+| [<pretty_rate_records::exch::PriorityRateDelayParams as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Se (0x547a100)](../research/work-items/RE-004-node115-pretty-rate-records/records.json) | `0x547a100..0x547a365` | Independent Rust 1.95.0 probe | 523/613 (85.32%) |
 | [Exchange::set_margin_table_ids: checks a map of perp coin name to margin table id and applies it as one batch (dexes at  (0x2c440c0)](../research/work-items/RE-007-node115-margin-table-ids-action/records.json) | `0x2c440c0..0x2c448ff` | Independent Rust 1.95.0 probe | 1,997/2,111 (94.60%) |
 | [Exchange::set_margin_table_ids: checks a map of perp coin name to margin table id and applies it as one batch (dexes at  (0x55a5f10)](../research/work-items/RE-007-node115-margin-table-ids-action/records.json) | `0x55a5f10..0x55a674f` | Independent Rust 1.95.0 probe | 2,015/2,111 (95.45%) |
 | [Exchange::set_margin_table_ids: checks a map of perp coin name to margin table id and applies it as one batch (second co (0x55a6750)](../research/work-items/RE-007-node115-margin-table-ids-action/records.json) | `0x55a6750..0x55a6f8f` | Independent Rust 1.95.0 probe | 2,016/2,111 (95.50%) |
