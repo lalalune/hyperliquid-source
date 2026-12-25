@@ -306,22 +306,42 @@
       "end": 47321485,
       "target_body_sha256": "6e6f2c1ab6252e53c72fae49bd2b5a348e2f41ed542bbdfeb3337301f4274f16",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1282,
+        "offset": 302934,
         "length": 669,
-        "body_sha256": "3804308b566e1df5d8344e4259e5ec5f79c1db5c2f6629b0d983c4fd236eac31"
+        "body_sha256": "6e6f2c1ab6252e53c72fae49bd2b5a348e2f41ed542bbdfeb3337301f4274f16"
       },
-      "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          2,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-2d20ef0",
+        "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20ef0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 47320816,
+        "end": 47321485,
+        "target_body_sha256": "6e6f2c1ab6252e53c72fae49bd2b5a348e2f41ed542bbdfeb3337301f4274f16",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1282,
+          "length": 669,
+          "body_sha256": "3804308b566e1df5d8344e4259e5ec5f79c1db5c2f6629b0d983c4fd236eac31"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -333,22 +353,42 @@
       "end": 47322277,
       "target_body_sha256": "d03f42673cd9cd5c9ece053bea7462b99634a60f0628347a20d783045f962407",
       "source": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 303603,
         "length": 789,
-        "body_sha256": "b41d0936cc3b3e41318f2f1de6b442e9a9027790e270b68e5e0f63539a6bec30"
+        "body_sha256": "d03f42673cd9cd5c9ece053bea7462b99634a60f0628347a20d783045f962407"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-risk-oracle-ror-vmb-2d21190",
+        "label": "Clearinghouse oracle ror.ktm row writer: rmp_serde Serialize for {v: L1Map<u64, 40-byte row>, m: Option<NonZeroU64>, b: BucketGuard} (0x2d21190)",
+        "component": "risk",
+        "target": "node115",
+        "start": 47321488,
+        "end": 47322277,
+        "target_body_sha256": "d03f42673cd9cd5c9ece053bea7462b99634a60f0628347a20d783045f962407",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 789,
+          "body_sha256": "b41d0936cc3b3e41318f2f1de6b442e9a9027790e270b68e5e0f63539a6bec30"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -360,22 +400,42 @@
       "end": 47323218,
       "target_body_sha256": "9fce6caa0539b8985b8c0c0c5bb156e9452d1fd6a5b29d6aa3b76b2c74e70482",
       "source": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 304392,
         "length": 930,
-        "body_sha256": "d1a180f4d9651e407e0ba7604f39ef4fa3abb16d3bc442245b940a4e24cb90c8"
+        "body_sha256": "9fce6caa0539b8985b8c0c0c5bb156e9452d1fd6a5b29d6aa3b76b2c74e70482"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-risk-ror-vmb-owned-2d214b0",
+        "label": "Clearinghouse oracle ror.ktm row writer: owned-Vec rmp_serde Serialize for {v: L1Map<u64, 40-byte row>, m: Option<NonZeroU64>, b: BucketGuard} (0x2d214b0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 47322288,
+        "end": 47323218,
+        "target_body_sha256": "9fce6caa0539b8985b8c0c0c5bb156e9452d1fd6a5b29d6aa3b76b2c74e70482",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 930,
+          "body_sha256": "d1a180f4d9651e407e0ba7604f39ef4fa3abb16d3bc442245b940a4e24cb90c8"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-owned-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -871,22 +931,42 @@
       "end": 48532570,
       "target_body_sha256": "a4e7f1ad15dfb40da35ca964594b60decb83a29657ad86f5bdf112c2e1c45198",
       "source": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 306916,
         "length": 298,
-        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+        "body_sha256": "a4e7f1ad15dfb40da35ca964594b60decb83a29657ad86f5bdf112c2e1c45198"
       },
-      "source_kind": "clean-room rust reconstruction",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-risk-mpcg-2e48b30",
+        "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x2e48b30)",
+        "component": "risk",
+        "target": "node115",
+        "start": 48532272,
+        "end": 48532570,
+        "target_body_sha256": "a4e7f1ad15dfb40da35ca964594b60decb83a29657ad86f5bdf112c2e1c45198",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 298,
+          "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -898,22 +978,42 @@
       "end": 56372559,
       "target_body_sha256": "a1ef705f9c8edec5f2de29acbc70623099640c713dbd1efda779ad0528c98d40",
       "source": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-source-display-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 451940,
         "length": 47,
-        "body_sha256": "a408f3b65e80991f3a04eba3e553db1b77883db3cf190b1b2961fa25d72126de"
+        "body_sha256": "a1ef705f9c8edec5f2de29acbc70623099640c713dbd1efda779ad0528c98d40"
       },
-      "source_kind": "Independent Rust 1.95.0 layout model",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
-      "evidence": "research/work-items/RE-009-i3923-risk-oracle-source-display-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-source-display-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-risk-source-display-35c2d20",
+        "label": "risk Display for the price source {Oracle, Reference}: write! of oracle / reference, called through the function slot that risk_mark_clear 0x366cc80 uses (0x35c2d20)",
+        "component": "risk",
+        "target": "node115",
+        "start": 56372512,
+        "end": 56372559,
+        "target_body_sha256": "a1ef705f9c8edec5f2de29acbc70623099640c713dbd1efda779ad0528c98d40",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-source-display-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 47,
+          "body_sha256": "a408f3b65e80991f3a04eba3e553db1b77883db3cf190b1b2961fa25d72126de"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+        "evidence": "research/work-items/RE-009-i3923-risk-oracle-source-display-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-source-display-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -925,23 +1025,16 @@
       "end": 57092877,
       "target_body_sha256": "144b2a3f9e11e552e986e91350b31ad087a955cb95802cbacd8f319623c14855",
       "source": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 195765,
+        "offset": 460754,
         "length": 669,
-        "body_sha256": "e570710766794777f1b9a832397c6bb64aaf8fa42f3c9ab51c92ac78ec618141"
+        "body_sha256": "144b2a3f9e11e552e986e91350b31ad087a955cb95802cbacd8f319623c14855"
       },
-      "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
-        "pointer": [
-          "records",
-          69,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "abci-p02-json-writer-3672870",
         "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672870)",
@@ -951,22 +1044,49 @@
         "end": 57092877,
         "target_body_sha256": "144b2a3f9e11e552e986e91350b31ad087a955cb95802cbacd8f319623c14855",
         "source": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
           "encoding": "binary",
-          "offset": 1282,
+          "offset": 195765,
           "length": 669,
-          "body_sha256": "3804308b566e1df5d8344e4259e5ec5f79c1db5c2f6629b0d983c4fd236eac31"
+          "body_sha256": "e570710766794777f1b9a832397c6bb64aaf8fa42f3c9ab51c92ac78ec618141"
         },
         "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
         "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
           "pointer": [
-            "models",
-            2,
-            "fields"
+            "records",
+            69,
+            "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "abci-p02-json-writer-3672870",
+          "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672870)",
+          "component": "risk",
+          "target": "node115",
+          "start": 57092208,
+          "end": 57092877,
+          "target_body_sha256": "144b2a3f9e11e552e986e91350b31ad087a955cb95802cbacd8f319623c14855",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 1282,
+            "length": 669,
+            "body_sha256": "3804308b566e1df5d8344e4259e5ec5f79c1db5c2f6629b0d983c4fd236eac31"
+          },
+          "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+          "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+          "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+            "pointer": [
+              "models",
+              2,
+              "fields"
+            ]
+          }
         }
       }
     },
@@ -1321,22 +1441,42 @@
       "end": 59878954,
       "target_body_sha256": "f98e09ca6e1976d2ecd8fe52e792dc6bd54be4ea3800b394c9b1581bbd9baa1f",
       "source": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 484399,
         "length": 298,
-        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+        "body_sha256": "f98e09ca6e1976d2ecd8fe52e792dc6bd54be4ea3800b394c9b1581bbd9baa1f"
       },
-      "source_kind": "clean-room rust reconstruction",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-risk-mpcg-391ad00",
+        "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x391ad00)",
+        "component": "risk",
+        "target": "node115",
+        "start": 59878656,
+        "end": 59878954,
+        "target_body_sha256": "f98e09ca6e1976d2ecd8fe52e792dc6bd54be4ea3800b394c9b1581bbd9baa1f",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 298,
+          "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -5328,22 +5468,42 @@
       "end": 86037754,
       "target_body_sha256": "2955f8b5b1e521dcbfa91edc8d405fd502a16d0ce911d2b1733b19013e1c732e",
       "source": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 841240,
         "length": 298,
-        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+        "body_sha256": "2955f8b5b1e521dcbfa91edc8d405fd502a16d0ce911d2b1733b19013e1c732e"
       },
-      "source_kind": "clean-room rust reconstruction",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
-      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
-        "pointer": [
-          "models",
-          0,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3923-risk-mpcg-520d3d0",
+        "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x520d3d0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 86037456,
+        "end": 86037754,
+        "target_body_sha256": "2955f8b5b1e521dcbfa91edc8d405fd502a16d0ce911d2b1733b19013e1c732e",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 298,
+          "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+        },
+        "source_kind": "clean-room rust reconstruction",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+        "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -5652,22 +5812,42 @@
       "end": 94387853,
       "target_body_sha256": "c48f690cda2bf976a7ef8128e24ce576a755c2e3ab7be7f206ebe0f032accee2",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1282,
+        "offset": 872042,
         "length": 669,
-        "body_sha256": "3804308b566e1df5d8344e4259e5ec5f79c1db5c2f6629b0d983c4fd236eac31"
+        "body_sha256": "c48f690cda2bf976a7ef8128e24ce576a755c2e3ab7be7f206ebe0f032accee2"
       },
-      "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "complete FDE matched by a compiled serde_json writer",
-      "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
-        "pointer": [
-          "models",
-          2,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "abci-p02-json-writer-5a03bf0",
+        "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03bf0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 94387184,
+        "end": 94387853,
+        "target_body_sha256": "c48f690cda2bf976a7ef8128e24ce576a755c2e3ab7be7f206ebe0f032accee2",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1282,
+          "length": 669,
+          "body_sha256": "3804308b566e1df5d8344e4259e5ec5f79c1db5c2f6629b0d983c4fd236eac31"
+        },
+        "source_kind": "Compiled Rust 1.95.0 serde_json 1.0.154 writer",
+        "boundary_basis": "complete FDE matched by a compiled serde_json writer",
+        "evidence": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-json-field-writers-115/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
       }
     },
     {

@@ -10,22 +10,42 @@
       "end": 44600454,
       "target_body_sha256": "2f5873c8fe528a97e867fe94f17712e87751081c2e5d1542dc1744eed214e8d4",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 182877,
         "length": 406,
-        "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+        "body_sha256": "2f5873c8fe528a97e867fe94f17712e87751081c2e5d1542dc1744eed214e8d4"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-dex-registry-abs-w2-begin-direct-2a88af0",
+        "target": "node115",
+        "component": "dex-registry",
+        "label": "Exchange::begin_user_abstraction Direct (0x2a88af0, 406 B)",
+        "start": 44600048,
+        "end": 44600454,
+        "target_body_sha256": "2f5873c8fe528a97e867fe94f17712e87751081c2e5d1542dc1744eed214e8d4",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 406,
+          "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+        },
+        "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "end": 89689894,
       "target_body_sha256": "a4a2fc820665cd0f22bb316c80f293f916df39bf6cf3ce78b88ab8cd7f955394",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 406,
+        "offset": 664365,
         "length": 406,
-        "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+        "body_sha256": "a4a2fc820665cd0f22bb316c80f293f916df39bf6cf3ce78b88ab8cd7f955394"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-dex-registry-abs-w2-begin-timed-5588d90",
+        "target": "node115",
+        "component": "dex-registry",
+        "label": "TimedExchange::begin_user_abstraction (0x5588d90, 406 B)",
+        "start": 89689488,
+        "end": 89689894,
+        "target_body_sha256": "a4a2fc820665cd0f22bb316c80f293f916df39bf6cf3ce78b88ab8cd7f955394",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 406,
+          "length": 406,
+          "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+        },
+        "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -64,22 +104,42 @@
       "end": 89690310,
       "target_body_sha256": "e87be4febe78f09b3bb04b4d9957f496ee75eb0ece386c3fe0a127ba0054f89f",
       "source": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 812,
+        "offset": 664771,
         "length": 406,
-        "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+        "body_sha256": "e87be4febe78f09b3bb04b4d9957f496ee75eb0ece386c3fe0a127ba0054f89f"
       },
-      "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-dex-registry-abs-w2-begin-rec-5588f30",
+        "target": "node115",
+        "component": "dex-registry",
+        "label": "RecordingExchange::begin_user_abstraction (0x5588f30, 406 B)",
+        "start": 89689904,
+        "end": 89690310,
+        "target_body_sha256": "e87be4febe78f09b3bb04b4d9957f496ee75eb0ece386c3fe0a127ba0054f89f",
+        "source": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 812,
+          "length": 406,
+          "body_sha256": "6bce058d24d8ade2413331a94bcf13d9ec6c0def182b24cdc42c1a2b814d6950"
+        },
+        "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; ELF-extracted relocations bound (0 non-relocation diffs)",
+        "evidence": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3920-dex-registry-abstraction-wave2/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]
