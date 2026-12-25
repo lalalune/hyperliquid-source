@@ -524,23 +524,19 @@ def decode(read, va):
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, width)
+            return finish("cvttsd2si", ("r", reg), rm, 8 if wide else 4)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, width)
+            return finish("cvtsi2sd", ("x", reg), rm, 8 if wide else 4)
         if two == 0xC4 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 7
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two in (0x2E, 0x2F) and not rep and not repne:
+        if two == 0x2E and opsize:
             reg, rm = modrm(True)
-            if opsize:
-                return finish("ucomisd" if two == 0x2E else "comisd",
-                              ("x", reg), rm, 8)
-            return finish("ucomiss" if two == 0x2E else "comiss",
-                          ("x", reg), rm, 4)
+            return finish("ucomisd", ("x", reg), rm, 8)
         if two == 0x6E and opsize and not wide:
             reg, rm = modrm()
             return finish("movd", ("x", reg), rm, 4)
@@ -1213,7 +1209,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):
@@ -1324,24 +1320,10 @@ class Machine:
             else:
                 src = self.vector(row.b)
                 self.xmm[row.a[1]] = sum(sqrt_lane((src >> (32 * lane)) & MASK[4], 4) << (32 * lane) for lane in range(4))
-        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
-            # Scalar compares set EFLAGS like an unsigned compare
-            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
-            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
-            # The single forms read only the low 32 bits of each side.
-            if op.endswith("ss"):
-                def f32(bits):
-                    return struct.unpack("<f", struct.pack(
-                        "<I", bits & MASK[4]))[0]
-                left = f32(self.xmm[row.a[1]])
-                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
-                            else self.memory.read(
-                                self.address(row.b), 4))
-            else:
-                left = to_float(self.low(row.a))
-                right = to_float(self.low(row.b))
+        elif op == "ucomisd":
+            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = self.af = False
+            self.of = self.sf = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right
