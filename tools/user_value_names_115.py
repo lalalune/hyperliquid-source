@@ -96,7 +96,7 @@ def read_va(data, va, size):
     if type(va) is not int or type(size) is not int or size < 0:
         raise ValueError('va and size must be exact integers, size >= 0')
     matches = [s for s in sections(data)
-               if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
+               if s['type'] != 8 and (s['flags'] & 2) and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']

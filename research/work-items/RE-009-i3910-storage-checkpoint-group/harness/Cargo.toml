@@ -1,5 +1,5 @@
 [workspace]
-members = ["base", "db", "app"]
+members = ["base", "db", "evm", "gossip", "core", "evm_hub", "evm_pre", "app"]
 resolver = "2"
 
 [profile.release]
@@ -8,10 +8,25 @@ overflow-checks = true
 
 # The unit counts of these small crates decide what is inlined; they are a property of this harness.
 [profile.release.package.base]
-codegen-units = 6
+codegen-units = 10
 
 [profile.release.package.db]
 codegen-units = 16
+
+[profile.release.package.evm_db]
+codegen-units = 16
+
+[profile.release.package.core_db]
+codegen-units = 16
+
+[profile.release.package.gossip_db]
+codegen-units = 16
+
+[profile.release.package.evm_hub]
+codegen-units = 5
+
+[profile.release.package.evm_pre]
+codegen-units = 1
 
 [patch.crates-io]
 librocksdb-sys = { path = "rocks-sys" }
@@ -38,3 +53,18 @@ cc = { path = "../../../../src/node115-db/vendor/cc-1.13.0" }
 find-msvc-tools = { path = "../../../../src/node115-db/vendor/find-msvc-tools-0.1.17" }
 tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+rmp-serde = { path = "../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rmp = { path = "../../../../src/node115-db/vendor/rmp-0.8.14" }
+byteorder = { path = "../../../../src/node115-db/vendor/byteorder-1.5.1" }
+paste = { path = "../../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+serde = { path = "../../../../src/node115-db/vendor/serde-1.0.228" }
+serde_core = { path = "../../../../src/node115-db/vendor/serde_core-1.0.228" }
+serde_derive = { path = "../../../../src/node115-db/vendor/serde_derive-1.0.228" }
+serde_json = { path = "../../../../src/node115-db/vendor/serde_json-1.0.157" }
+memchr = { path = "../../../../src/node115-db/vendor/memchr-2.8.4" }
+zmij = { path = "../../../../src/node-runtime/vendor/zmij-1.0.23" }
+itoa = { path = "../../../../src/node115-risk-question-entry/vendor/itoa-1.0.11" }
+syn = { path = "../../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+quote = { path = "../../../../src/node-runtime/vendor/quote-1.0.47" }
+proc-macro2 = { path = "../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+unicode-ident = { path = "../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }

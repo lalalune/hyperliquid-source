@@ -383,8 +383,9 @@ class Emu:
             i += 1
             if op2 == 0x42:
                 reg, loc, i = self.ea(d, i, rex)
-                if self.cf:
-                    self.put(('r', reg), opsz, self.get(loc, opsz))
+                # The destination is written either way: a 32-bit CMOVcc
+                # zero-extends into the full register even when not taken.
+                self.put(('r', reg), opsz, self.get(loc, opsz) if self.cf else r[reg])
                 return fin(i)
             if op2 == 0x94:
                 reg, loc, i = self.ea(d, i, rex)

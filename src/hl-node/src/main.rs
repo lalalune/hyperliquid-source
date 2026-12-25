@@ -24,6 +24,12 @@ use node_runtime::{
     gossip_config::{GossipStartup, StartupReport},
 };
 
+/// Node #115 reaches exactly the six `_rjem_` functions that this allocator calls through `.got` slots, such as
+/// `_rjem_malloc` at `0x6355830` through `0x64df480`.
+#[cfg(target_os = "linux")]
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match parse_args(args) {

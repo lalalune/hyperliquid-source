@@ -1,0 +1,11 @@
+Best result per node function for other source and unit choices of crate rdr. diff = differing disassembled lines, then our size.
+maps: 1 NodeIp/u64, 2 Ipv4Addr/FirewallEntry, 3 Spot/Option<Range>. fill: extra from_unique_rows calls (0 none, 1 u32 rows, 2 two more, 3 two more). Diagnosis builds with legacy symbol names.
+A map that is not in a build has no function of its own there; its figures then only show the nearest other one.
+maps 123 fill 0 units 7: 0x5996930: diff 0 size 517; 0x59c6ff0: diff 0 size 579; 0x59825e0: diff 0 size 763; 0x59c13f0: diff 0 size 705; 0x5995f20: diff 0 size 743; 0x5977f50: diff 0 size 964; 0x59bff80: diff 115 size 742;
+maps 123 fill 1 units 4: 0x5996930: diff 0 size 517; 0x59c6ff0: diff 0 size 579; 0x59825e0: diff 0 size 763; 0x59c13f0: diff 0 size 705; 0x5995f20: diff 0 size 743; 0x5977f50: diff 0 size 964; 0x59bff80: diff 0 size 751;
+maps 123 fill 1 units 5: 0x5996930: diff 131 size 490; 0x59c6ff0: diff 129 size 534; 0x59825e0: diff 136 size 741; 0x59c13f0: diff 160 size 678; 0x5995f20: diff 157 size 733; 0x5977f50: diff 216 size 902; 0x59bff80: diff 115 size 742;
+maps 123 fill 1 units 1: 0x5996930: diff 168 size 537; 0x59c6ff0: diff 125 size 537; 0x59825e0: diff 252 size 719; 0x59c13f0: diff 191 size 685; 0x5995f20: diff 160 size 719; 0x59bff80: diff 166 size 719;
+maps 1 fill 0 units 2: 0x5996930: diff 167 size 519; 0x59c6ff0: diff 146 size 519;
+maps 1 fill 0 units 4: 0x5996930: diff 131 size 490; 0x59c6ff0: diff 158 size 490; 0x59825e0: diff 136 size 741; 0x59c13f0: diff 238 size 696; 0x5995f20: diff 243 size 696; 0x59bff80: diff 215 size 696;
+maps 1 fill 1 units 10: 0x5996930: diff 0 size 517; 0x59c6ff0: diff 0 size 579; 0x59825e0: diff 0 size 763; 0x59c13f0: diff 218 size 579; 0x5995f20: diff 278 size 763; 0x59bff80: diff 292 size 763;
+maps 12 fill 1 units 4: 0x5996930: diff 0 size 517; 0x59c6ff0: diff 152 size 708; 0x59825e0: diff 0 size 763; 0x59c13f0: diff 0 size 705; 0x5995f20: diff 203 size 705; 0x5977f50: diff 0 size 964; 0x59bff80: diff 237 size 705;

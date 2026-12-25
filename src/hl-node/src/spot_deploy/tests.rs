@@ -576,3 +576,107 @@ fn user_genesis_runs_as_0x2948700() {
     assert_eq!(counts.values().sum::<usize>(), USER_GENESES.lines().count() - 1, "{counts:?}");
     assert!(counts["done"] > 250 && counts["0xee"] > 200 && counts["0xf9"] > 200, "{counts:?}");
 }
+
+const RECORDS: &str = include_str!("../../../../research/work-items/RE-004-i3908-spot-token-records/cases.tsv");
+
+/// Every run of the three arms that store a record (RE-004-i3908-spot-token-records): the outcome, and
+/// the requests, the token's annotation or the labels afterwards.
+#[test]
+fn records_as_0x2948700() {
+    let st = sections(PAIRS);
+    let line = |table: &[Vec<&'static str>], key: &str| table.iter().find(|r| r[0] == key).unwrap().clone();
+    let head: Vec<&str> = RECORDS.lines().next().unwrap().split('\t').collect();
+    let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+    let text = |hex: &str| String::from_utf8(bytes(hex)).unwrap();
+    let stamp = |hex: &str| {
+        let raw = bytes(hex);
+        let word = |i: usize| u32::from_le_bytes(raw[4 * i..4 * i + 4].try_into().unwrap());
+        ExchangeTime::from_words([word(0), word(1), word(2)]).unwrap()
+    };
+    // category, description, name, keywords
+    let texts = |cell: &str| {
+        let parts: Vec<&str> = cell.split(';').collect();
+        let keywords: Vec<String> = items(parts[3], ',').map(|word| text(&word[1..])).collect();
+        (text(parts[0]), text(parts[1]), parts[2].strip_prefix('=').map(text), keywords)
+    };
+    let requests = |cell: &'static str| -> BTreeMap<usize, (Address, i8)> {
+        let row = |entry: &'static str| {
+            let (token, request) = entry.split_once('=').unwrap();
+            let (contract, extra) = request.split_once('/').unwrap();
+            (num(token), (address(contract), num(extra)))
+        };
+        items(cell, ',').map(row).collect()
+    };
+    // The order of the labels is that of registration, and of nothing here.
+    let labels = |cell: &'static str| -> BTreeMap<Address, String> {
+        items(cell, ',').map(|e| e.split_once('=').unwrap()).map(|(who, label)| (address(who), text(label))).collect()
+    };
+    let annotation = |cell: &'static str| {
+        (cell != "-").then(|| {
+            let (category, description, display_name, keywords) = texts(cell);
+            let updated_at = stamp(cell.rsplit(';').next().unwrap());
+            Annotation { category, description, display_name, keywords, updated_at }
+        })
+    };
+    let mut pairs = SpotPairs::default();
+    for t in &st[0] {
+        pairs.tokens.push(PairToken {
+            listed: items(t[4], ',').map(num).collect(),
+            deployer: (t[5] != "-").then(|| address(line(&st[2], t[5])[1])),
+            deployer_trading_fee_share: 0,
+        });
+    }
+    let mut counts = BTreeMap::<String, usize>::new();
+    for row in RECORDS.lines().skip(1) {
+        let cells: Vec<&'static str> = row.split('\t').collect();
+        let f = |name: &str| cells[head.iter().position(|h| *h == name).unwrap()];
+        let context = [f("action"), f("token"), f("sender"), f("argument"), f("state"), f("chain")].join(" ");
+        let token: u64 = num(f("token"));
+        let argument = f("argument");
+        let mut records = TokenRecords { evm_requests_open: !f("state").ends_with("/0"), ..Default::default() };
+        let (mut names, mut given, label) = (vec![], None, argument.strip_prefix('=').map(text));
+        let action = match f("action") {
+            "requestEvmContract" => {
+                let known = items(f("known"), ',').map(|e| e.split_once('=').unwrap());
+                records.evm_contracts = known.map(|(token, contract)| (num(token), address(contract))).collect();
+                records.evm_requests = requests(f("before"));
+                let (contract, extra) = argument.split_once('/').unwrap();
+                SpotDeploy::RequestEvmContract { token, address: address(contract), evm_extra_wei_decimals: num(extra) }
+            }
+            "setTokenAnnotation" => {
+                records.annotations.extend(annotation(f("before")).map(|row| (token as usize, row)));
+                let (category, description, display_name, keywords) = given.insert(texts(argument));
+                let annotation = TokenAnnotation {
+                    category,
+                    description,
+                    display_name: display_name.as_deref(),
+                    keywords: keywords.iter().map(String::as_str).collect(),
+                };
+                SpotDeploy::SetTokenAnnotation { token, annotation }
+            }
+            _ => {
+                names.extend(items(f("known"), ',').map(|name| &name[1..]));
+                records.deployer_labels = labels(f("before"));
+                SpotDeploy::SetDeployerLabel { label: label.as_deref().unwrap() }
+            }
+        };
+        let sender = line(&st[2], f("sender"));
+        let by = Registrant { sender: address(sender[1]), validator: sender[2] == "1" };
+        let (before, at) = (records.clone(), (num(f("chain")), stamp(f("now"))));
+        let used = |name: &str| names.contains(&name);
+        let result = DeployGate::default().store_record(&pairs, &mut records, at, used, by, &action).unwrap();
+        let outcome = result.map_or_else(shown_refusal, |()| "done".into());
+        *counts.entry(outcome.split(':').next().unwrap().to_string()).or_default() += 1;
+        assert_eq!(outcome, f("outcome"), "{context}");
+        // Nothing else changes, and nothing at all after a refusal.
+        let mut want = before;
+        match f("action") {
+            "requestEvmContract" => want.evm_requests = requests(f("after")),
+            "setTokenAnnotation" => want.annotations = annotation(f("after")).map(|row| (token as usize, row)).into_iter().collect(),
+            _ => want.deployer_labels = labels(f("after")),
+        }
+        assert_eq!(records, want, "{context} {}", hex(&by.sender));
+    }
+    assert_eq!(counts.values().sum::<usize>(), 1_859, "{counts:?}");
+    assert_eq!(counts["done"], 336, "{counts:?}");
+}

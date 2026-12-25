@@ -495,6 +495,10 @@ impl Vaults {
         out
     }
 
+    pub(crate) fn insert_row(&mut self, vault: Vault) {
+        self.rows.insert(vault.address, vault);
+    }
+
     pub(crate) fn insert(&mut self, address: Address, leader: Address, name: &str, closed: bool) {
         let row = Vault { address, leader, name: name.into(), closed, allow_deposits: true, ..Default::default() };
         self.rows.insert(address, row);

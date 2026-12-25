@@ -30,13 +30,12 @@ class SetccRegFieldTests(unittest.TestCase):
             ins = decode(module, b"\x0f\x95\x40\x00")  # setne byte [rax]
             self.assertEqual((ins.op, ins.a[0], ins.size), ("set", "m", 4))
 
-    def test_setcc_nonzero_reg_field_is_rejected_in_both(self):
-        # SETcc is 0F 90-9F /0; every non-zero reg field is reserved.
+    def test_setcc_ignores_the_reg_field_in_both(self):
+        # The processor ignores ModRM.reg of SETcc: 0f 95 c8 is setne al.
         for module in (book, const):
-            for code in (b"\x0f\x95\xc8", b"\x0f\x92\xd0", b"\x0f\x96\xf8",
-                         b"\x0f\x97\xe9", b"\x0f\x95\x48\x00"):
-                with self.assertRaises(module.EvidenceError, msg=code.hex()):
-                    decode(module, code)
+            for code in (b"\x0f\x95\xc8", b"\x0f\x95\xd0", b"\x0f\x95\xf8"):
+                ins = decode(module, code)
+                self.assertEqual((ins.op, ins.a, ins.cc), ("set", ("r", 0), 5), code.hex())
 
 
 class MovzxHighByteTests(unittest.TestCase):

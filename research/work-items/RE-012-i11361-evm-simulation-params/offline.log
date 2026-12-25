@@ -1,0 +1,13 @@
+$ python3 -B verify.py | cmp - observations.txt
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib simulation_params_tests
+test http_server::simulation_params_tests::the_simulations_fees_logs_and_raw_transactions_take_the_parameters_node115_takes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out; finished in 9.12s
+
+$ bash research/work-items/RE-012-i11361-evm-simulation-params/controls.sh
+a type may have two bytes: rejected
+v counts before yParity: rejected
+five topics: rejected
+a null among addresses is dropped: rejected
+a filter with a hash and a range: rejected

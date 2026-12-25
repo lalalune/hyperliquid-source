@@ -147,6 +147,8 @@ def file_offset(secs, va, size):
         if type(sec) is not dict or any(type(sec.get(k)) is not int or sec[k] < 0 for k in ('address', 'size', 'offset', 'type')):
             raise ValueError('file offset requires exact section address/size/offset/type')
     for sec in secs.values():
+        if not (sec.get('flags', 2) & 2):
+            continue
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
             if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.

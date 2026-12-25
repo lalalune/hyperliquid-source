@@ -11,7 +11,9 @@ For every record whose function has a registered .text window with the same exte
      LSDA pointer  L - P   L: address of the function's exception table (see below)
    The four bytes in the node are never copied. A wrong S, C or L gives a different field.
 2. The exception table as compiled. Each type entry is computed as D - P, where D is the DW.ref
-   slot that the node's dynamic relocations bind to the compiled entry's symbol.
+   slot that the node's dynamic relocations bind to the compiled entry's symbol. A Rust table is
+   taken with the zero bytes that rustc puts after it, up to a multiple of four
+   (RE-002-i11364-section-link, rule 1). Records registered before that rule end at the last table byte.
 
 L is read from the node's FDE, so the LSDA pointer only repeats the node. The table at L is
 compared on its own, byte for byte. summary.json counts how many of those tables have contents
@@ -154,6 +156,11 @@ def fill_lsda(compiled, lsda_va, entries):
     return bytes(blob)
 
 
+def rust_table(blob):
+    """A table with the end of its section: rustc fills every table up to a multiple of four bytes."""
+    return blob + bytes(-len(blob) % 4)
+
+
 def from_object(row, layout):
     """One extracted record: (fde fields, lsda fields) for records.tsv, or a reason to leave it out."""
     target, start = layout.target, row['start']
@@ -188,6 +195,8 @@ def from_object(row, layout):
             if kind != PC32 or add != 0 or slot is None or lsda[at:at + 4] != bytes(4):
                 return 'type entry without a unique DW.ref slot'
             entries.append((at, slot))
+        if personality == 'rust_eh_personality':
+            lsda = rust_table(lsda)
     return dict(fde=fde, cie_va=match[0], cie_pointer=struct.unpack_from('<i', fde, 4)[0], lsda=lsda, entries=entries)
 
 
