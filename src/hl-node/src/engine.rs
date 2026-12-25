@@ -3642,6 +3642,9 @@ impl ConsensusHook for StrictConsensusHook {
 mod leading_vaults_tests;
 
 #[cfg(test)]
+mod replaced_user_tests;
+
+#[cfg(test)]
 mod user_vault_equities_tests;
 
 #[cfg(test)]

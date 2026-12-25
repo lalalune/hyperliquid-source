@@ -82,6 +82,7 @@ def web_data2(img, c, patches=None):
     run.state(V.case(row=None, user=bytes.fromhex(c["user"])))
     run.dex([], [])
     run.vaults(c)
+    run.fill_cell(bytes.fromhex(c["user"]))
     mem = run.m.memory
     mem.put_bytes(W2.VALUE, b"\0" * 0x248)
     run.m.run(W2.READER, {X.RDI: W2.VALUE, X.RSI: V.EXCH, X.RDX: V.USER_AT})
@@ -101,6 +102,7 @@ def web_data3(img, c, patches=None):
     mem.write(V.DEXS + 0x510 + 0x50, 8, 1)
     mem.write(V.EXCH + 0x1340, 8, 2)
     run.vaults(c)
+    run.fill_cell(bytes.fromhex(c["user"]))
     mem.put_bytes(T.STATE, b"\0" * 0xC00)
     mem.write(T.STATE + 0xB00, 8, V.EXCH)
     mem.write(T.STATE + 0x128, 4, T.NANOS_NONE)
@@ -154,7 +156,12 @@ def cases():
     ]
     base = dict(user=ME, cash=2_500_000, price=1.0, head=0, vaults=[])
     rng = random.Random(3921)
-    return [(name, {**base, **c}) for name, c in out + [(f"drawn {i}", drawn(rng)) for i in range(28)]]
+    out += [(f"drawn {i}", drawn(rng)) for i in range(28)]
+    for user in (V.ZERO, V.W.SPECIAL_USER):             # replaced: the replies have no vaults
+        me = user.hex()
+        out.append((f"replaced user {me[:8]}", {"user": me, "vaults": [
+            vault(3, leader=me), vault(5, leader=ME, entries=[[me, 1.0]])]}))
+    return [(name, {**base, **c}) for name, c in out]
 
 
 # 0x2b80e80 adds a value above u64::MAX / 100 without the price.
