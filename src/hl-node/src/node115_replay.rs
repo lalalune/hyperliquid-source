@@ -32,7 +32,8 @@ use node115_abci::state::state_maps::read_user_maps;
 use node115_rocksdb_checkpoint::OwnedDatabase;
 
 use crate::checkpoint_root::{
-    Node115RootReport, evm_db_lt_hashes::rebuild_evm_lt_hashes,
+    Node115RootReport,
+    evm_db_lt_hashes::{read_lt_hashes_sidecar, rebuild_evm_lt_hashes},
 };
 use crate::client_block_sync::{ClientBlockSyncError, VerifiedBatchSummary};
 use crate::engine::{EngineError, NodeEngine};
@@ -158,11 +159,24 @@ pub fn inspect_node115_checkpoint_bytes(
     let state = read_state_file(abci_state_rmp_bytes)
         .map_err(|e| Node115ReplayError::StateFileDecode(e.to_string()))?;
     let chain = state.chain().ok_or(Node115ReplayError::MissingChain)?;
+    let lt_hashes =
+        rebuild_evm_lt_hashes(evm_db).map_err(|e| Node115ReplayError::RootProjection(format!("{e:?}")))?;
+    // The checkpoint projection trusts a valid `lt_hashes.json` sidecar for
+    // slot 31, while the snapshot reports the hashes rebuilt from `evm_db`.
+    // A valid but stale sidecar (e.g. left by an earlier height in a reused
+    // checkpoint directory) would therefore produce a snapshot whose root
+    // and `lt_hashes` describe different EVM states. Fail closed instead;
+    // an absent or corrupt sidecar still falls through to the rebuild path.
+    if let Ok(cached) = read_lt_hashes_sidecar(checkpoint_dir) {
+        if cached != lt_hashes {
+            return Err(Node115ReplayError::RootProjection(
+                "lt_hashes.json sidecar does not match the paired EvmState".to_owned(),
+            ));
+        }
+    }
     let (report, _save_res) =
         Node115RootReport::from_state_file_and_evm_checkpoint(&state, checkpoint_dir, evm_db)
             .map_err(|e| Node115ReplayError::RootProjection(format!("{e:?}")))?;
-    let lt_hashes =
-        rebuild_evm_lt_hashes(evm_db).map_err(|e| Node115ReplayError::RootProjection(format!("{e:?}")))?;
     let display_names = read_user_maps(&state)
         .map_err(|(field, e)| Node115ReplayError::StateFileDecode(format!("{field}: {e}")))?
         .user_to_display_name
