@@ -1,51 +1,51 @@
 va	section	kinds	staking_users	other_users	other_user_components	staking_only	window	window_component
-0x4325c4	.rodata	lea	91	2412	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
-0x43351a	.rodata	lea	91	2726	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
+0x4325c4	.rodata	lea	92	2411	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0	node115-i11363-dobj-w1-4325c4	foundation
+0x43351a	.rodata	lea	93	2724	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0	node115-i11363-dobj-w1-43351a	foundation
 0x435c1d	.rodata	lea	1	0	-	1		
-0x438f6b	.rodata	lea	2	4	consensus	0		
+0x438f6b	.rodata	lea	2	4	consensus,foundation	0		
 0x43af64	.rodata	lea	2	0	-	1		
-0x446a6b	.rodata	lea	3	835	action-wire,assets,constants,dex-registry,evm,foundation,orderbook,vaults	0		
-0x44f07a	.rodata	lea	3	30576	abci,action-wire,assets,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0		
+0x446a6b	.rodata	lea	3	835	action-wire,assets,constants,dex-registry,foundation,orderbook,vaults	0	node115-i11363-dobj-w1-446a6b	foundation
+0x44f07a	.rodata	lea	3	30576	abci,action-wire,assets,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-i11363-dobj-w1-44f07a	foundation
 0x450d00	.rodata	lea	1	0	-	1		
-0x451210	.rodata	mem	6	378	abci,action-dispatch,assets,bridge,consensus,dex-registry,evm-rpc,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,transport	0		
-0x452a10	.rodata	lea	2	67	abci,bridge,exchange,foundation,node-runtime,orderbook,vaults	0		
-0x4533d0	.rodata	lea,mem	13	1	unregistered	0		
-0x453530	.rodata	mem	1	9	assets,transport	0		
-0x4542f0	.rodata	lea,mem	11	3	abci,foundation	0		
-0x454310	.rodata	lea,mem	11	3	foundation	0		
+0x451210	.rodata	mem	6	378	abci,action-dispatch,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,transport	0	node115-i11363-dobj-w1-451210	foundation
+0x452a10	.rodata	lea	2	67	abci,bridge,consensus,evm-rpc,exchange,foundation,node-runtime,orderbook,vaults	0	node115-i11363-dobj-w1-452a10	foundation
+0x4533d0	.rodata	lea,mem	13	1	staking	0	node115-i11363-dobj-w1-4533d0	staking
+0x453530	.rodata	mem	1	9	assets,exchange,transport	0	node115-transport-4of4-data-453530	transport
+0x4542f0	.rodata	lea,mem	11	3	abci,foundation,staking	0		
+0x454310	.rodata	lea,mem	11	3	consensus,foundation	0	node115-i11363-dobj-w1-454310	staking
 0x454770	.rodata	lea	1	0	-	1		
 0x455240	.rodata	lea	3	0	-	1		
 0x455bc0	.rodata	lea	1	0	-	1		
 0x457660	.rodata	lea	1	0	-	1		
 0x4578a0	.rodata	lea	1	0	-	1		
-0x457ee0	.rodata	lea	2	36	assets,bridge,consensus,exchange,foundation,l1-shared,node-runtime,orderbook,transport	0		
-0x458d50	.rodata	mem	3	239	abci,assets,evm-rpc,foundation,info-api,l1-shared,node-runtime,risk,transport	0		
-0x458f40	.rodata	mem	3	4	transport	0		
-0x459010	.rodata	mem	1	5	fees,foundation,risk	0		
-0x459058	.rodata	mem	2	3	action-dispatch	0		
-0x459090	.rodata	mem	4	115	assets,exchange,fees,foundation,info-api,l1-shared,orderbook,risk,transport	0	node115-jemalloc-pool-459090	foundation
-0x4590b8	.rodata	mem	2	31	assets,fees,foundation,risk	0	node115-rocksdb-4590b8	foundation
+0x457ee0	.rodata	lea	2	36	assets,bridge,consensus,exchange,foundation,l1-shared,node-runtime,orderbook,transport	0	node115-i11363-dobj-w1-457ee0	foundation
+0x458d50	.rodata	mem	3	239	abci,assets,consensus,evm,evm-rpc,foundation,info-api,l1-shared,node-runtime,orderbook,risk,transport	0	node115-transport-4of4-data-458d50	transport
+0x458f40	.rodata	mem	3	4	assets,transport	0		
+0x459010	.rodata	mem	1	5	fees,foundation,risk	0	node115-i11363-dobj-w1-459010	foundation
+0x459058	.rodata	mem	2	3	action-dispatch,staking	0		
+0x459090	.rodata	mem	4	115	action-wire,assets,exchange,fees,foundation,info-api,l1-shared,orderbook,risk,transport	0	node115-jemalloc-pool-459090	foundation
+0x4590b8	.rodata	mem	2	31	assets,fees,foundation,orderbook,risk	0	node115-rocksdb-4590b8	foundation
 0x459208	.rodata	mem	1	1	unregistered	0		
-0x459218	.rodata	lea,mem	2	20	action-wire,foundation	0		
+0x459218	.rodata	lea,mem	2	20	action-wire,foundation	0	node115-i11363-dobj-w1-459218	foundation
 0x459360	.rodata	mem	4	218	assets,exchange,fees,foundation,info-api,l1-shared,orderbook,risk,vaults	0	node115-jemalloc-pool-459360	foundation
 0x459418	.rodata	mem	1	0	-	1		
 0x459420	.rodata	mem	1	1	unregistered	0		
-0x459690	.rodata	lea	4	51	action-wire,exchange,foundation,info-api	0		
+0x459690	.rodata	lea	4	51	action-wire,exchange,foundation,info-api	0	node115-i11363-dobj-w1-459690	foundation
 0x4596b0	.rodata	mem	1	1	unregistered	0		
-0x459800	.rodata	lea	9	2	foundation	0		
+0x459800	.rodata	lea	9	2	foundation	0	node115-i11363-dobj-w1-459800	staking
 0x4599f8	.rodata	mem	12	0	-	1		
-0x459a60	.rodata	mem	1	19	assets,foundation	0	node115-rocksdb-459a60	foundation
-0x459ac0	.rodata	mem	13	7	assets,bridge,dex-registry,evm	0		
-0x459ad0	.rodata	lea	11	14	abci,consensus,foundation	0		
-0x459b50	.rodata	mem	1	8	abci,foundation	0	node115-rocksdb-459b50	foundation
-0x459b68	.rodata	lea	4	9	action-wire,foundation	0		
-0x459f78	.rodata	lea	45	268	abci,action-wire,assets,bridge,consensus,dex-registry,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0		
-0x459fa4	.rodata	lea,mem	5	282	action-dispatch,action-wire,bridge,consensus,evm,exchange,fees,foundation,info-api,node-runtime,orderbook,risk	0	node115-info-tag-459fa4	info-api
-0x45a030	.rodata	lea	2	9	abci,vaults	0		
-0x45a108	.rodata	lea,mem	7	283	abci,action-wire,assets,dex-registry,exchange,foundation,info-api,l1-shared,node-runtime,staking,vaults	0		
-0x4679d0	.rodata	lea	6	126	action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,transport,vaults	0	node115-vaults-literal-4679d0	vaults
-0x4679d4	.rodata	lea	2	91	assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,transport	0	node115-vaults-literal-4679d0	vaults
-0x4679d8	.rodata	lea	2	88	assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,transport	0	node115-vaults-literal-4679d0	vaults
+0x459a60	.rodata	mem	1	19	assets,foundation,orderbook	0	node115-rocksdb-459a60	foundation
+0x459ac0	.rodata	mem	13	7	action-dispatch,assets,dex-registry,evm,foundation	0		
+0x459ad0	.rodata	lea	11	14	abci,consensus,foundation	0	node115-i11363-dobj-w1-459ad0	staking
+0x459b50	.rodata	mem	1	8	abci,fees,foundation	0	node115-rocksdb-459b50	foundation
+0x459b68	.rodata	lea	4	9	action-wire,foundation	0	node115-i11363-dobj-w1-459b68	foundation
+0x459f78	.rodata	lea	43	270	abci,action-wire,assets,bridge,consensus,dex-registry,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-i11363-dobj-w1-459f78	foundation
+0x459fa4	.rodata	lea,mem	5	282	abci,action-dispatch,action-wire,bridge,evm,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk	0	node115-info-tag-459fa4	info-api
+0x45a030	.rodata	lea	2	9	abci,vaults	0	elf-data-core-dec24-w1-literal-45a030	vaults
+0x45a108	.rodata	lea,mem	7	283	abci,action-wire,assets,dex-registry,exchange,foundation,info-api,l1-shared,node-runtime,staking,vaults	0	node115-i11363-dobj-w1-45a108	foundation
+0x4679d0	.rodata	lea	6	126	action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-vaults-literal-4679d0	vaults
+0x4679d4	.rodata	lea	2	91	action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,risk,vaults	0	node115-vaults-literal-4679d0	vaults
+0x4679d8	.rodata	lea	2	88	action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,risk,vaults	0	node115-vaults-literal-4679d0	vaults
 0x4ab8e8	.rodata	lea	1	0	-	1		
 0x4abc6c	.rodata	lea	1	0	-	1		
 0x4abcb4	.rodata	lea	1	0	-	1		
@@ -141,21 +141,21 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x5c1b88	.rodata	lea	1	0	-	1	node115-rust-switch-5c1804	staking
 0x5c1bd0	.rodata	lea	1	0	-	1	node115-rust-switch-5c1804	staking
 0x5c8748	.rodata	lea	2	6	action-wire,risk,vaults	0	node115-rust-literal-5c8748	action-wire
-0x5c876e	.rodata	lea	1	6	fees,risk,vaults	0		
-0x5c8839	.rodata	lea	1	21	action-wire,assets,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0		
-0x5c8c31	.rodata	lea	1	0	-	1		
-0x5c8c3d	.rodata	lea	1	0	-	1		
-0x5c8c49	.rodata	lea	1	0	-	1		
-0x5c8c58	.rodata	lea	1	0	-	1		
-0x5c8c61	.rodata	lea	1	0	-	1		
-0x5c8c77	.rodata	lea	2	0	-	1		
-0x5c8d25	.rodata	lea	1	17	action-wire,assets,fees,foundation,orderbook,risk	0		
+0x5c876e	.rodata	lea	1	6	fees,orderbook,risk,vaults	0		
+0x5c8839	.rodata	lea	1	21	action-wire,assets,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0	node115-i11363-dobj-w1-5c8839	evm
+0x5c8c31	.rodata	lea	1	0	-	1	node115-staking-literal-5c8c31	staking
+0x5c8c3d	.rodata	lea	1	0	-	1	node115-staking-literal-5c8c3d	staking
+0x5c8c49	.rodata	lea	1	0	-	1	node115-staking-literal-5c8c49	staking
+0x5c8c58	.rodata	lea	1	0	-	1	node115-staking-literal-5c8c58	staking
+0x5c8c61	.rodata	lea	1	0	-	1	node115-staking-literal-5c8c61	staking
+0x5c8c77	.rodata	lea	2	0	-	1	node115-staking-literal-5c8c77	staking
+0x5c8d25	.rodata	lea	1	17	action-wire,assets,bridge,fees,foundation,orderbook,risk	0	node115-i11363-dobj-w1-5c8d25	action-wire
 0x5c8d6d	.rodata	lea	1	0	-	1	node115-rust-literal-5c8d6d	staking
 0x5c9176	.rodata	lea	2	0	-	1	node115-rust-literal-5c9176	staking
 0x5c9181	.rodata	lea	1	0	-	1	node115-rust-literal-5c9181	staking
-0x5c9254	.rodata	lea	1	24	action-wire,assets,dex-registry,exchange,fees,foundation,orderbook	0		
-0x5c9cb8	.rodata	lea	1	0	-	1		
-0x5c9cbe	.rodata	lea	1	0	-	1		
+0x5c9254	.rodata	lea	1	24	action-wire,assets,dex-registry,exchange,fees,foundation,orderbook	0	node115-i11363-dobj-w1-5c9254	action-wire
+0x5c9cb8	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5c9cb8	staking
+0x5c9cbe	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5c9cbe	staking
 0x5c9d68	.rodata	lea	1	0	-	1		
 0x5c9d6e	.rodata	lea	1	0	-	1		
 0x5c9d82	.rodata	lea	1	0	-	1		
@@ -181,14 +181,14 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x5c9edf	.rodata	lea	1	0	-	1		
 0x5c9f2d	.rodata	lea	2	0	-	1	node115-rust-literal-5c9f2d	staking
 0x5c9f3a	.rodata	lea	2	0	-	1	node115-rust-literal-5c9f3a	staking
-0x5c9ff5	.rodata	lea	1	0	-	1		
-0x5c9ffa	.rodata	lea	1	0	-	1		
-0x5c9ffd	.rodata	lea	1	0	-	1		
-0x5ca002	.rodata	lea	1	0	-	1		
+0x5c9ff5	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5c9ff5	staking
+0x5c9ffa	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5c9ffa	staking
+0x5c9ffd	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5c9ffd	staking
+0x5ca002	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5ca002	staking
 0x5ca13d	.rodata	lea	2	0	-	1	node115-rust-literal-5ca13d	staking
-0x5ca149	.rodata	lea	2	0	-	1		
-0x5ca150	.rodata	lea	2	0	-	1		
-0x5ca156	.rodata	lea	2	0	-	1		
+0x5ca149	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-5ca149	staking
+0x5ca150	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-5ca150	staking
+0x5ca156	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-5ca156	staking
 0x5ca15c	.rodata	lea	2	0	-	1	node115-rust-literal-5ca15c	staking
 0x5ca1c7	.rodata	lea	1	0	-	1	node115-rust-literal-5ca1c7	staking
 0x5ca281	.rodata	lea	1	0	-	1	node115-rust-literal-5ca281	staking
@@ -197,38 +197,38 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x5ca2de	.rodata	lea	1	0	-	1	node115-rust-literal-5ca2de	staking
 0x5ca6a7	.rodata	lea	1	0	-	1	node115-rust-literal-5ca6a7	staking
 0x5ca6b6	.rodata	lea	1	0	-	1	node115-rust-literal-5ca6b6	staking
-0x5ca8cf	.rodata	lea	1	0	-	1		
-0x5ca8d2	.rodata	lea	1	0	-	1		
-0x5caa4b	.rodata	lea	1	0	-	1		
-0x5caa4e	.rodata	lea	1	0	-	1		
-0x5caa51	.rodata	lea	1	0	-	1		
-0x5caa54	.rodata	lea	1	0	-	1		
-0x5caf54	.rodata	lea	1	0	-	1		
-0x5caf66	.rodata	lea	1	0	-	1		
-0x5caf69	.rodata	lea	1	0	-	1		
-0x5caf6f	.rodata	lea	1	0	-	1		
+0x5ca8cf	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5ca8cf	staking
+0x5ca8d2	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5ca8d2	staking
+0x5caa4b	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5caa4b	staking
+0x5caa4e	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5caa4e	staking
+0x5caa51	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5caa51	staking
+0x5caa54	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5caa54	staking
+0x5caf54	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-5caf54	staking
+0x5caf66	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-5caf66	staking
+0x5caf69	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-5caf69	staking
+0x5caf6f	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-5caf6f	staking
 0x5cb065	.rodata	lea	1	0	-	1	node115-rust-literal-5cb065	staking
-0x5cb077	.rodata	lea	1	0	-	1		
-0x5cb575	.rodata	lea	1	1	action-wire	0		
+0x5cb077	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-5cb077	staking
+0x5cb575	.rodata	lea	1	1	action-wire	0	node115-i11363-dobj-w1-5cb575	staking
 0x5cb57c	.rodata	lea	1	0	-	1	node115-rust-literal-5cb57c	staking
 0x5cb590	.rodata	lea	1	1	action-wire	0	node115-rust-literal-5cb590	staking
-0x5cb59e	.rodata	lea	1	1	action-wire	0		
+0x5cb59e	.rodata	lea	1	1	action-wire	0	node115-i11363-dobj-w1-5cb59e	staking
 0x5cb5cc	.rodata	lea	1	0	-	1		
 0x5cb5d1	.rodata	lea	1	0	-	1	node115-rust-literal-5cb5d1	staking
 0x5cbdb9	.rodata	lea	2	0	-	1	node115-rust-literal-5cbdb9	staking
 0x5cbdc5	.rodata	lea	1	0	-	1	node115-rust-literal-5cbdc5	staking
 0x5cf260	.rodata	lea	1	0	-	1		
 0x5d041c	.rodata	lea	1	0	-	1	node115-rust-dispatch-5d041c	staking
-0x5d0bc0	.rodata	lea	1	0	-	1		
+0x5d0bc0	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-jump-5d0bc0	staking
 0x5d0fac	.rodata	lea	1	0	-	1		
-0x5d1e1e	.rodata	lea	1	6	vaults	0		
-0x5d1ee9	.rodata	lea	1	21	action-wire,dex-registry,exchange,fees,foundation,orderbook,vaults	0		
+0x5d1e1e	.rodata	lea	1	6	fees,orderbook,risk,vaults	0		
+0x5d1ee9	.rodata	lea	1	21	action-wire,dex-registry,exchange,fees,foundation,orderbook,vaults	0	node115-i11363-dobj-w1-5d1ee9	action-wire
 0x5d22e4	.rodata	lea	1	1	staking	0		
-0x5d2391	.rodata	lea	1	43	action-wire,bridge,consensus,exchange,fees,foundation,node-runtime,orderbook	0		
-0x5d2392	.rodata	lea	1	17	action-wire,fees,foundation,orderbook	0		
+0x5d2391	.rodata	lea	1	43	action-wire,bridge,consensus,exchange,fees,foundation,node-runtime,orderbook	0	node115-i11363-dobj-w1-5d2391	action-wire
+0x5d2392	.rodata	lea	1	17	action-wire,exchange,fees,foundation,orderbook	0	node115-i11363-dobj-w1-5d2392	action-wire
 0x5d27e0	.rodata	lea	1	1	foundation	0	node115-rust-literal-5d27e0	foundation
-0x5d28be	.rodata	lea	1	24	action-wire,foundation,orderbook	0		
-0x5d2dd4	.rodata	lea	1	4	action-wire,foundation	0		
+0x5d28be	.rodata	lea	1	24	action-wire,exchange,foundation,orderbook	0	node115-i11363-dobj-w1-5d28be	action-wire
+0x5d2dd4	.rodata	lea	1	4	action-wire,foundation	0	node115-i11363-dobj-w1-5d2dd4	action-wire
 0x5d3423	.rodata	lea	1	0	-	1		
 0x5d3429	.rodata	lea	1	0	-	1		
 0x5d343d	.rodata	lea	1	0	-	1		
@@ -253,9 +253,9 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x5d3597	.rodata	lea	1	0	-	1		
 0x5d359a	.rodata	lea	1	0	-	1		
 0x5d37f8	.rodata	lea	1	1	staking	0	node115-vaults-literal-5d37f8	staking
-0x5d3804	.rodata	lea	1	1	staking	0		
-0x5d380b	.rodata	lea	1	1	staking	0		
-0x5d3811	.rodata	lea	1	1	staking	0		
+0x5d3804	.rodata	lea	1	1	staking	0	elf-data-core-dec24-w1-section-5d3804	staking
+0x5d380b	.rodata	lea	1	1	staking	0	elf-data-core-dec24-w1-section-5d380b	staking
+0x5d3811	.rodata	lea	1	1	staking	0	elf-data-core-dec24-w1-section-5d3811	staking
 0x5d3817	.rodata	lea	1	1	staking	0	node115-vaults-literal-5d3817	staking
 0x5d3960	.rodata	lea	1	0	-	1	node115-rust-literal-5d3960	staking
 0x5d396d	.rodata	lea	1	0	-	1	node115-rust-literal-5d396d	staking
@@ -263,82 +263,87 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x5d39bd	.rodata	lea	1	0	-	1	node115-rust-literal-5d39bd	staking
 0x5d3d52	.rodata	lea	1	0	-	1	node115-rust-literal-5d3d52	staking
 0x5d3d61	.rodata	lea	1	0	-	1	node115-rust-literal-5d3d61	staking
-0x5d3e10	.rodata	lea	1	3	bridge,evm	0		
+0x5d3e10	.rodata	lea	1	3	bridge,evm	0	elf-data-core-dec24-w1-section-5d3e10	bridge
 0x5d45d0	.rodata	lea	1	0	-	1		
 0x5d45e2	.rodata	lea	1	0	-	1		
 0x5d45e5	.rodata	lea	1	0	-	1		
 0x5d45eb	.rodata	lea	1	0	-	1		
 0x5d46e1	.rodata	lea	1	0	-	1	node115-vaults-literal-5d46e1	staking
-0x5d46f3	.rodata	lea	1	0	-	1		
+0x5d46f3	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-5d46f3	staking
 0x5d53a3	.rodata	lea	1	1	foundation	0	node115-rust-literal-5d53a3	foundation
 0x5d53af	.rodata	lea	1	0	-	1	node115-rust-literal-5d53af	staking
 0x5e4930	.rodata	lea	1	0	-	1	node115-rust-dispatch-5e4930	staking
 0x5e4974	.rodata	lea	1	0	-	1	node115-rust-dispatch-5e4974	staking
 0x5ebbd4	.rodata	lea	1	0	-	1	node115-rust-dispatch-5ebbd4	staking
 0x5ebbf8	.rodata	lea	1	0	-	1	node115-rust-dispatch-5ebbf8	staking
-0x5ed201	.rodata	lea	5	52	action-wire,fees,foundation,vaults	0		
-0x5ed30b	.rodata	lea	2	4	action-wire	0		
-0x5ed3be	.rodata	lea	1	6	action-wire	0		
-0x5ed3c1	.rodata	lea	2	3	action-wire	0		
+0x5ed201	.rodata	lea	5	52	action-wire,consensus,fees,foundation,vaults	0	node115-i11363-dobj-w1-5ed201	foundation
+0x5ed30b	.rodata	lea	2	4	action-wire	0	node115-i11363-dobj-w1-5ed30b	action-wire
+0x5ed3be	.rodata	lea	1	6	action-wire,exchange	0	node115-i11363-dobj-w1-5ed3be	foundation
+0x5ed3c1	.rodata	lea	2	3	action-wire	0	node115-i11363-dobj-w1-5ed3c1	action-wire
 0x5ed3c6	.rodata	lea	2	6	action-wire,orderbook	0	node115-rust-literal-5ed3c6	action-wire
 0x5ed3d1	.rodata	lea	2	0	-	1		
 0x5ed3d4	.rodata	lea	2	1	unregistered	0		
 0x5ed3d9	.rodata	lea	1	1	foundation	0		
-0x5ed42d	.rodata	lea	1	4	action-wire	0		
-0x5ed430	.rodata	lea,mem	1	8	action-wire,foundation	0		
-0x5ed687	.rodata	lea	2	1	action-wire	0		
+0x5ed42d	.rodata	lea	1	4	action-wire	0	node115-i11363-dobj-w1-5ed42d	foundation
+0x5ed430	.rodata	lea,mem	1	8	action-wire,foundation	0	node115-i11363-dobj-w1-5ed430	foundation
+0x5ed687	.rodata	lea	2	1	action-wire	0	elf-data-core-dec24-w1-section-5ed687	action-wire
 0x5ee131	.rodata	lea	2	0	-	1		
-0x5ee137	.rodata	lea	2	0	-	1		
+0x5ee137	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-5ee137	staking
 0x5ee141	.rodata	lea	1	29	action-wire,foundation	0	node115-rust-literal-5ee141	foundation
-0x5f162e	.rodata	lea	1	1	unregistered	0		
-0x5f163a	.rodata	lea	1	1	unregistered	0		
-0x5f16a9	.rodata	lea,mem	1	3	foundation	0		
-0x5f16b2	.rodata	lea,mem	1	3	foundation	0		
-0x5f16bd	.rodata	lea,mem	1	3	foundation	0		
-0x5f17dd	.rodata	lea	1	1	foundation	0		
-0x5f2167	.rodata	lea	14	915	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-rust-literal-5f2167	foundation
-0x5f3edb	.rodata	lea	3	28	assets,evm,exchange,foundation	0		
-0x5f3ede	.rodata	lea	2	15	action-wire,foundation,orderbook,transport	0		
+0x5f0014	.rodata	lea	1	0	-	1		
+0x5f162e	.rodata	lea	1	1	foundation	0	node115-staking-literal-5f162e	staking
+0x5f163a	.rodata	lea	1	1	foundation	0	node115-staking-literal-5f163a	staking
+0x5f16a9	.rodata	lea,mem	1	3	foundation	0	node115-staking-literal-5f16a9	staking
+0x5f16b2	.rodata	lea,mem	1	3	foundation	0	node115-staking-literal-5f16b2	staking
+0x5f16bd	.rodata	lea,mem	1	3	foundation	0	node115-staking-literal-5f16bd	staking
+0x5f17dd	.rodata	lea	1	1	foundation	0	node115-staking-literal-5f17dd	staking
+0x5f2167	.rodata	lea	15	914	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-rust-literal-5f2167	foundation
+0x5f3edb	.rodata	lea	3	28	assets,exchange,foundation,orderbook	0	node115-i11363-dobj-w1-5f3edb	foundation
+0x5f3ede	.rodata	lea	2	15	action-wire,foundation,node-runtime,orderbook,transport	0	node115-i11363-dobj-w1-5f3ede	foundation
 0x5f4043	.rodata	lea	1	0	-	1	node115-rust-literal-5f4043	staking
-0x5f419e	.rodata	lea	1	5	bridge,foundation	0		
+0x5f419e	.rodata	lea	1	5	bridge,exchange,foundation	0	node115-i11363-dobj-w1-5f419e	foundation
 0x5f4830	.rodata	lea	1	0	-	1	node115-rust-dispatch-5f4830	staking
-0x5f62fd	.rodata	lea	2	1	info-api	0		
-0x5f66c5	.rodata	lea	2	8	action-wire,assets,exchange,risk	0		
-0x5f66ce	.rodata	lea	2	16	abci,dex-registry,exchange,fees,risk,vaults	0		
+0x5f62fd	.rodata	lea	2	1	info-api	0	node115-staking-literal-5f62fd	staking
+0x5f66c5	.rodata	lea	2	8	action-wire,assets,exchange,risk	0	node115-i11363-dobj-w1-5f66c5	foundation
+0x5f66ce	.rodata	lea	2	16	abci,dex-registry,exchange,fees,foundation,risk,vaults	0	elf-data-core-dec24-w1-section-5f66ce	foundation
 0x5f679c	.rodata	lea	2	6	action-wire,risk	0	node115-rust-literal-5f679c	action-wire
 0x5f6887	.rodata	lea	1	0	-	1	node115-rust-literal-5f6887	staking
 0x5f68ff	.rodata	lea	1	0	-	1	node115-rust-literal-5f68ff	staking
-0x5f6d51	.rodata	lea	2	2	consensus	0		
-0x5f6d5e	.rodata	lea	2	2	consensus	0		
-0x5f6e0c	.rodata	lea	3	1	foundation	0		
+0x5f6d51	.rodata	lea	4	0	-	1	node115-staking-literal-5f6d51	consensus
+0x5f6d5e	.rodata	lea	4	0	-	1	node115-staking-literal-5f6d5e	consensus
+0x5f6e0c	.rodata	lea	3	1	foundation	0	node115-staking-literal-5f6e0c	staking
 0x5f6e18	.rodata	lea	3	1	foundation	0		
 0x5f6e1f	.rodata	lea	3	1	foundation	0		
 0x5f6e25	.rodata	lea	3	1	foundation	0		
-0x5f6e2b	.rodata	lea	3	1	foundation	0		
+0x5f6e2b	.rodata	lea	3	1	foundation	0	node115-staking-literal-5f6e2b	staking
 0x5f6edc	.rodata	lea	2	8	assets,exchange,fees,foundation	0		
-0x5f6f81	.rodata	lea	2	0	-	1		
-0x5f6f84	.rodata	lea	2	0	-	1		
-0x5f6f87	.rodata	lea	2	0	-	1		
-0x5f6f8a	.rodata	lea	3	0	-	1		
-0x5f7105	.rodata	lea	1	1	abci	0		
-0x5f7111	.rodata	lea	1	1	abci	0		
-0x5f711d	.rodata	lea	1	1	abci	0		
-0x5f712c	.rodata	lea	1	1	abci	0		
-0x5f7135	.rodata	lea	1	1	abci	0		
-0x5f715d	.rodata	lea	2	0	-	1		
-0x5f7167	.rodata	lea	2	0	-	1		
+0x5f6f81	.rodata	lea	1	1	abci	0		
+0x5f6f84	.rodata	lea	1	1	abci	0		
+0x5f6f87	.rodata	lea	1	1	abci	0		
+0x5f6f8a	.rodata	lea	1	2	abci	0		
+0x5f6f8d	.rodata	lea	1	1	abci	0	node115-staking-literal-5f6f8d	abci
+0x5f6f9f	.rodata	lea	1	1	abci	0		
+0x5f6fa2	.rodata	lea	1	1	abci	0		
+0x5f6fa8	.rodata	lea	1	1	abci	0		
+0x5f7105	.rodata	lea	1	1	abci	0	node115-staking-literal-5f7105	abci
+0x5f7111	.rodata	lea	1	1	abci	0	node115-staking-literal-5f7111	abci
+0x5f711d	.rodata	lea	1	1	abci	0	node115-staking-literal-5f711d	abci
+0x5f712c	.rodata	lea	1	1	abci	0	node115-staking-literal-5f712c	abci
+0x5f7135	.rodata	lea	1	1	abci	0	node115-staking-literal-5f7135	abci
+0x5f715d	.rodata	lea	2	0	-	1	node115-staking-literal-5f715d	staking
+0x5f7167	.rodata	lea	2	0	-	1	node115-staking-literal-5f7167	staking
 0x5f7198	.rodata	lea	1	1	abci	0		
-0x5f719b	.rodata	lea,mem	4	0	-	1		
+0x5f719b	.rodata	lea,mem	4	0	-	1	node115-staking-literal-5f719b	staking
 0x5f71ad	.rodata	lea	2	0	-	1		
 0x5f71c0	.rodata	lea	2	2	action-wire	0		
-0x5f71c7	.rodata	lea	2	3	action-wire	0		
-0x5f71db	.rodata	lea	2	3	action-wire	0		
+0x5f71c7	.rodata	lea	2	3	action-wire	0	node115-staking-literal-5f71c7	staking
+0x5f71db	.rodata	lea	2	3	action-wire	0	node115-staking-literal-5f71db	staking
 0x5f71e9	.rodata	lea	1	3	action-wire,foundation	0		
 0x5f71fa	.rodata	lea	3	1	bridge	0		
 0x5f71fd	.rodata	lea	1	1	abci	0		
-0x5f7202	.rodata	lea	1	1	abci	0		
+0x5f7202	.rodata	lea	1	1	abci	0	node115-staking-literal-5f7202	staking
 0x5f7279	.rodata	lea	1	0	-	1		
-0x5f7355	.rodata	lea	2	12	action-wire,fees,foundation,risk,vaults	0		
+0x5f7355	.rodata	lea	2	12	action-wire,fees,foundation,risk,vaults	0	elf-data-core-dec24-w1-section-5f7355	action-wire
 0x5fbb74	.rodata	lea	1	0	-	1	node115-rust-dispatch-5fbb74	staking
 0x5fbbb4	.rodata	lea	1	0	-	1	node115-rust-dispatch-5fbbb4	staking
 0x5fbbf4	.rodata	lea	1	0	-	1	node115-rust-dispatch-5fbbf4	staking
@@ -347,17 +352,17 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x5fbcb4	.rodata	lea	1	0	-	1	node115-rust-dispatch-5fbcb4	staking
 0x5fbcf4	.rodata	lea	1	0	-	1	node115-rust-dispatch-5fbcf4	staking
 0x5fbd34	.rodata	lea	1	0	-	1	node115-rust-dispatch-5fbd34	staking
-0x5feb29	.rodata	lea	2	12	assets,dex-registry,evm,foundation	0	node115-decoder-literal-5feb29	foundation
+0x5feb29	.rodata	lea	2	12	assets,dex-registry,evm,exchange,foundation,l1-shared	0	node115-decoder-literal-5feb29	foundation
 0x601e91	.rodata	lea,mem	2	6	action-wire,foundation	0	node115-rust-literal-601e91	action-wire
 0x608d08	.rodata	lea	1	0	-	1	node115-rust-switch-608d08	staking
 0x608d84	.rodata	lea	1	0	-	1	node115-rust-switch-608d08	staking
 0x608dc4	.rodata	lea	1	0	-	1	node115-rust-dispatch-608dc4	staking
 0x608e40	.rodata	lea	1	0	-	1	node115-rust-dispatch-608e40	staking
 0x60a070	.rodata	lea	1	0	-	1		
-0x60c47e	.rodata	lea	2	11	abci,assets,dex-registry,exchange,vaults	0		
-0x60c480	.rodata	lea	2	12	abci,assets,exchange,risk	0		
+0x60c47e	.rodata	lea	2	11	abci,assets,dex-registry,exchange,vaults	0	node115-i11363-dobj-w1-60c47e	dex-registry
+0x60c480	.rodata	lea	2	12	abci,assets,evm,exchange	0		
 0x60c485	.rodata	lea	2	2	exchange	0		
-0x60c981	.rodata	lea	2	5	abci,exchange,foundation,vaults	0		
+0x60c981	.rodata	lea	2	5	abci,exchange,foundation,vaults	0	node115-i11363-dobj-w1-60c981	foundation
 0x60cb4b	.rodata	lea	1	1	abci	0		
 0x60cb51	.rodata	lea	1	1	abci	0		
 0x60cb63	.rodata	lea	1	1	abci	0		
@@ -365,28 +370,28 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x60cbab	.rodata	lea	1	1	abci	0		
 0x60cbd5	.rodata	lea	1	1	abci	0		
 0x60cbdf	.rodata	lea	3	1	abci	0	node115-rust-literal-60cbdf	staking
-0x60cc0f	.rodata	lea	1	1	abci	0		
+0x60cc0f	.rodata	lea	1	1	abci	0	node115-staking-literal-60cc0f	abci
 0x60cc23	.rodata	lea	1	1	abci	0		
 0x60cc93	.rodata	lea	1	1	abci	0		
-0x60ccae	.rodata	lea	1	1	abci	0		
-0x60ccd2	.rodata	lea	1	3	abci,foundation	0		
+0x60ccae	.rodata	lea	1	1	abci	0	node115-staking-literal-60ccae	abci
+0x60ccd2	.rodata	lea	1	3	abci,foundation	0	node115-staking-literal-60ccd2	foundation
 0x60cce4	.rodata	lea	1	1	abci	0		
 0x60cce7	.rodata	lea	1	1	abci	0		
 0x60ccea	.rodata	lea	1	1	abci	0		
-0x60d269	.rodata	lea	2	8	abci,assets,fees,orderbook	0		
-0x60d26c	.rodata	lea	2	2	evm,fees	0		
+0x60d269	.rodata	lea	2	8	abci,assets,evm,fees,orderbook	0		
+0x60d26c	.rodata	lea	2	2	fees,orderbook	0		
 0x60d2b9	.rodata	lea	2	2	abci,dex-registry	0		
-0x60ea75	.rodata	lea	2	0	-	1		
-0x60ea84	.rodata	lea,mem	3	0	-	1		
-0x60ea91	.rodata	mem	1	0	-	1		
-0x60eaa1	.rodata	lea	1	1	abci	0		
-0x60eab4	.rodata	lea	2	0	-	1		
-0x60eabd	.rodata	lea	2	0	-	1		
-0x60eaca	.rodata	lea,mem	3	0	-	1		
-0x60eae1	.rodata	lea,mem	3	0	-	1		
+0x60ea75	.rodata	lea	2	0	-	1	node115-staking-literal-60ea75	staking
+0x60ea84	.rodata	lea,mem	3	0	-	1	node115-staking-literal-60ea84	staking
+0x60ea91	.rodata	mem	1	0	-	1	node115-staking-literal-60ea84	staking
+0x60eaa1	.rodata	lea	1	1	abci	0	node115-staking-literal-60eaa1	staking
+0x60eab4	.rodata	lea	2	0	-	1	node115-staking-literal-60eab4	staking
+0x60eabd	.rodata	lea	2	0	-	1	node115-staking-literal-60eabd	staking
+0x60eaca	.rodata	lea,mem	3	0	-	1	node115-staking-literal-60eaca	staking
+0x60eae1	.rodata	lea,mem	3	0	-	1	node115-staking-literal-60eae1	staking
 0x60f741	.rodata	lea	2	2	exchange	0		
-0x6168cd	.rodata	lea	2	10	orderbook	0		
-0x616af3	.rodata	lea	2	10	abci,action-wire,exchange,foundation,risk	0		
+0x6168cd	.rodata	lea	2	10	foundation,orderbook	0		
+0x616af3	.rodata	lea	2	10	abci,action-wire,exchange,foundation,risk	0	elf-data-core-dec24-w1-section-616af3	action-wire
 0x616da5	.rodata	lea	2	0	-	1		
 0x616da8	.rodata	lea	2	0	-	1		
 0x641ae0	.rodata	lea	1	11	consensus,exchange,fees,info-api,orderbook,vaults	0		
@@ -484,6 +489,9 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x746b60	.rodata	lea	1	0	-	1	node115-rust-switch-746b60	staking
 0x746ee4	.rodata	lea	1	0	-	1	node115-rust-switch-746b60	staking
 0x746f2c	.rodata	lea	1	0	-	1	node115-rust-switch-746b60	staking
+0x747e14	.rodata	lea	1	0	-	1		
+0x748198	.rodata	lea	1	0	-	1		
+0x7481e0	.rodata	lea	1	0	-	1		
 0x75b024	.rodata	lea	1	0	-	1	node115-rust-switch-75b024	staking
 0x75b3a8	.rodata	lea	1	0	-	1	node115-rust-switch-75b024	staking
 0x75b3f0	.rodata	lea	1	0	-	1	node115-rust-switch-75b024	staking
@@ -493,20 +501,20 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x761d30	.rodata	lea	1	0	-	1	node115-rust-switch-7615e0	staking
 0x7930e4	.rodata	lea	2	6	action-wire,risk,vaults	0	node115-rust-literal-7930e4	action-wire
 0x79310a	.rodata	lea	1	6	fees,orderbook,risk,vaults	0	node115-decoder-literal-79310a	fees
-0x7931d5	.rodata	lea	1	21	action-wire,assets,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0		
-0x793586	.rodata	lea	1	0	-	1		
-0x793592	.rodata	lea	1	0	-	1		
-0x79359e	.rodata	lea	1	0	-	1		
-0x7935ad	.rodata	lea	1	0	-	1		
-0x7935b6	.rodata	lea	1	0	-	1		
-0x7935cc	.rodata	lea	2	0	-	1		
-0x79367a	.rodata	lea	1	17	action-wire,assets,fees,foundation,orderbook,risk	0		
+0x7931d5	.rodata	lea	1	21	action-wire,assets,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0	node115-i11363-dobj-w1-7931d5	evm
+0x793586	.rodata	lea	1	0	-	1	node115-staking-literal-793586	staking
+0x793592	.rodata	lea	1	0	-	1	node115-staking-literal-793592	staking
+0x79359e	.rodata	lea	1	0	-	1	node115-staking-literal-79359e	staking
+0x7935ad	.rodata	lea	1	0	-	1	node115-staking-literal-7935ad	staking
+0x7935b6	.rodata	lea	1	0	-	1	node115-staking-literal-7935b6	staking
+0x7935cc	.rodata	lea	2	0	-	1	node115-staking-literal-7935cc	staking
+0x79367a	.rodata	lea	1	17	action-wire,assets,bridge,fees,foundation,orderbook,risk	0	node115-i11363-dobj-w1-79367a	action-wire
 0x7936c2	.rodata	lea	1	0	-	1	node115-rust-literal-7936c2	staking
 0x793b11	.rodata	lea	2	0	-	1	node115-rust-literal-793b11	staking
 0x793b1c	.rodata	lea	1	0	-	1	node115-rust-literal-793b1c	staking
-0x793bef	.rodata	lea	1	25	action-wire,assets,dex-registry,exchange,fees,foundation,orderbook,storage	0		
-0x794630	.rodata	lea	1	0	-	1		
-0x794636	.rodata	lea	1	0	-	1		
+0x793bef	.rodata	lea	1	25	action-wire,assets,dex-registry,exchange,fees,foundation,orderbook,storage	0	node115-i11363-dobj-w1-793bef	action-wire
+0x794630	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-794630	staking
+0x794636	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-794636	staking
 0x7946e0	.rodata	lea	1	0	-	1		
 0x7946e6	.rodata	lea	1	0	-	1		
 0x7946fa	.rodata	lea	1	0	-	1		
@@ -532,14 +540,14 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x794857	.rodata	lea	1	0	-	1		
 0x794901	.rodata	lea	2	0	-	1	node115-rust-literal-794901	staking
 0x79490e	.rodata	lea	2	0	-	1	node115-rust-literal-79490e	staking
-0x7949c9	.rodata	lea	1	0	-	1		
-0x7949ce	.rodata	lea	1	0	-	1		
-0x7949d1	.rodata	lea	1	0	-	1		
-0x7949d6	.rodata	lea	1	0	-	1		
+0x7949c9	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-7949c9	staking
+0x7949ce	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-7949ce	staking
+0x7949d1	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-7949d1	staking
+0x7949d6	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-7949d6	staking
 0x794ac3	.rodata	lea	2	0	-	1	node115-rust-literal-794ac3	staking
-0x794acf	.rodata	lea	2	0	-	1		
-0x794ad6	.rodata	lea	2	0	-	1		
-0x794adc	.rodata	lea	2	0	-	1		
+0x794acf	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-794acf	staking
+0x794ad6	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-794ad6	staking
+0x794adc	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-794adc	staking
 0x794ae2	.rodata	lea	2	0	-	1	node115-rust-literal-794ae2	staking
 0x794b4d	.rodata	lea	1	0	-	1	node115-rust-literal-794b4d	staking
 0x794c07	.rodata	lea	1	0	-	1	node115-rust-literal-794c07	staking
@@ -548,23 +556,24 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x794c64	.rodata	lea	1	0	-	1	node115-rust-literal-794c64	staking
 0x794fce	.rodata	lea	1	0	-	1	node115-rust-literal-794fce	staking
 0x794fdd	.rodata	lea	1	0	-	1	node115-rust-literal-794fdd	staking
-0x795192	.rodata	lea	1	0	-	1		
-0x795195	.rodata	lea	1	0	-	1		
-0x795317	.rodata	lea	1	0	-	1		
-0x79531a	.rodata	lea	1	0	-	1		
-0x79531d	.rodata	lea	1	0	-	1		
-0x795320	.rodata	lea	1	0	-	1		
-0x795820	.rodata	lea	1	0	-	1		
-0x795832	.rodata	lea	1	0	-	1		
-0x795835	.rodata	lea	1	0	-	1		
-0x79583b	.rodata	lea	1	0	-	1		
+0x79501f	.rodata	lea	1	0	-	1		
+0x795192	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-795192	staking
+0x795195	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-795195	staking
+0x795317	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-795317	staking
+0x79531a	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-79531a	staking
+0x79531d	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-79531d	staking
+0x795320	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-795320	staking
+0x795820	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-795820	staking
+0x795832	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-795832	staking
+0x795835	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-795835	staking
+0x79583b	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-79583b	staking
 0x795931	.rodata	lea	1	0	-	1	node115-rust-literal-795931	staking
-0x795943	.rodata	lea	1	0	-	1		
-0x795e41	.rodata	lea	1	1	action-wire	0		
+0x795943	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-795943	staking
+0x795e41	.rodata	lea	1	1	action-wire	0	node115-i11363-dobj-w1-795e41	staking
 0x795e48	.rodata	lea	1	0	-	1	node115-rust-literal-795e48	staking
 0x795e5c	.rodata	lea	1	1	action-wire	0	node115-rust-literal-795e5c	staking
-0x795e6a	.rodata	lea	1	1	action-wire	0		
-0x795e98	.rodata	lea	1	0	-	1		
+0x795e6a	.rodata	lea	1	1	action-wire	0	node115-i11363-dobj-w1-795e6a	staking
+0x795e98	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-795e98	staking
 0x795e9d	.rodata	lea	1	0	-	1	node115-rust-literal-795e9d	staking
 0x796656	.rodata	lea	1	0	-	1	node115-rust-literal-796656	staking
 0x796662	.rodata	lea	2	0	-	1	node115-rust-literal-796662	staking
@@ -573,23 +582,27 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x79c50f	.rodata	lea	3	0	-	1	node115-rust-literal-79c50f	staking
 0x79c580	.rodata	lea	3	0	-	1	node115-rust-literal-79c580	staking
 0x79c5d5	.rodata	lea	2	4	exchange,vaults	0		
-0x79c6dc	.rodata	lea	3	9	assets,exchange	0		
-0x79c6e4	.rodata	lea	3	7	abci,exchange,foundation,risk	0		
+0x79c6dc	.rodata	lea	3	9	abci,assets,exchange	0		
+0x79c6e4	.rodata	lea	3	7	abci,exchange,foundation,risk	0	elf-data-core-dec24-w1-section-79c6e4	foundation
 0x79d03b	.rodata	lea	3	0	-	1	node115-rust-literal-79d03b	staking
-0x79d075	.rodata	lea	3	0	-	1		
+0x79d075	.rodata	lea	3	0	-	1	elf-data-core-dec24-w1-section-79d075	staking
 0x79d32c	.rodata	lea	2	0	-	1		
 0x79d32f	.rodata	lea	2	0	-	1		
 0x79d332	.rodata	lea	2	0	-	1		
-0x79d335	.rodata	lea	3	0	-	1		
-0x79db04	.rodata	lea	2	0	-	1		
-0x79db0e	.rodata	lea	2	0	-	1		
-0x79db19	.rodata	lea	2	0	-	1		
+0x79d335	.rodata	lea	2	1	abci	0		
+0x79d338	.rodata	lea	1	1	abci	0	node115-staking-literal-79d338	abci
+0x79d34a	.rodata	lea	1	1	abci	0		
+0x79d34d	.rodata	lea	1	1	abci	0		
+0x79d353	.rodata	lea	1	1	abci	0		
+0x79db04	.rodata	lea	2	0	-	1	node115-staking-literal-79db04	staking
+0x79db0e	.rodata	lea	2	0	-	1	node115-staking-literal-79db0e	staking
+0x79db19	.rodata	lea	2	0	-	1	node115-staking-literal-79db19	staking
 0x79db30	.rodata	lea	1	0	-	1		
 0x79db76	.rodata	lea	1	1	abci	0		
 0x79db84	.rodata	lea	3	1	bridge	0		
 0x79db87	.rodata	lea	1	1	abci	0		
-0x79db8c	.rodata	lea	1	1	abci	0		
-0x79dc79	.rodata	lea	1	17	action-wire,evm,exchange,fees,l1-shared,risk,vaults	0		
+0x79db8c	.rodata	lea	1	1	abci	0	node115-staking-literal-79db8c	staking
+0x79dc79	.rodata	lea	1	17	action-wire,evm,exchange,fees,l1-shared,risk,vaults	0	elf-data-core-dec24-w1-section-79dc79	action-wire
 0x7add5c	.rodata	lea	1	0	-	1	node115-rust-dispatch-7add5c	staking
 0x7adda0	.rodata	lea	1	0	-	1	node115-rust-dispatch-7adda0	staking
 0x7b27e0	.rodata	lea	1	0	-	1	node115-rust-switch-7b27e0	staking
@@ -600,23 +613,23 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x7b29b8	.rodata	lea	1	0	-	1	node115-rust-dispatch-7b29b8	staking
 0x7b9af7	.rodata	lea	2	12	abci,dex-registry,exchange,fees,risk	0		
 0x7b9afa	.rodata	lea	2	2	action-wire	0	node115-rust-literal-7b9afa	action-wire
-0x7b9b3b	.rodata	lea	2	21	abci,action-wire,exchange,fees,node-runtime	0		
+0x7b9b3b	.rodata	lea	2	21	abci,action-wire,evm,exchange,fees,node-runtime	0	elf-data-core-dec24-w1-section-7b9b3b	action-wire
 0x7b9dd7	.rodata	lea	3	0	-	1	node115-rust-literal-7b9dd7	staking
 0x7b9e50	.rodata	lea	3	0	-	1	node115-rust-literal-7b9e50	staking
 0x7b9eca	.rodata	lea	3	0	-	1	node115-rust-literal-7b9eca	staking
 0x7b9f5a	.rodata	lea	3	0	-	1	node115-rust-literal-7b9f5a	staking
 0x7b9f69	.rodata	lea	3	0	-	1	node115-rust-literal-7b9f69	staking
 0x7b9fc3	.rodata	lea	1	1	abci	0		
-0x7b9fc9	.rodata	lea	1	1	abci	0		
-0x7b9fdb	.rodata	lea	1	1	abci	0		
-0x7b9fef	.rodata	lea	1	1	abci	0		
-0x7ba023	.rodata	lea	1	1	abci	0		
-0x7ba04d	.rodata	lea	1	1	abci	0		
+0x7b9fc9	.rodata	lea	1	1	abci	0	node115-staking-literal-7b9fc9	staking
+0x7b9fdb	.rodata	lea	1	1	abci	0	node115-staking-literal-7b9fdb	staking
+0x7b9fef	.rodata	lea	1	1	abci	0	node115-staking-literal-7b9fef	staking
+0x7ba023	.rodata	lea	1	1	abci	0	node115-staking-literal-7ba023	staking
+0x7ba04d	.rodata	lea	1	1	abci	0	node115-staking-literal-7ba04d	staking
 0x7ba057	.rodata	lea	3	1	abci	0	node115-rust-literal-7ba057	staking
-0x7ba087	.rodata	lea	1	1	abci	0		
-0x7ba09b	.rodata	lea	1	1	abci	0		
-0x7ba100	.rodata	lea	1	1	abci	0		
-0x7ba11b	.rodata	lea	1	1	foundation	0		
+0x7ba087	.rodata	lea	1	1	abci	0	node115-staking-literal-7ba087	staking
+0x7ba09b	.rodata	lea	1	1	abci	0	node115-staking-literal-7ba09b	staking
+0x7ba100	.rodata	lea	1	1	abci	0	node115-staking-literal-7ba100	staking
+0x7ba11b	.rodata	lea	1	1	foundation	0	node115-staking-literal-7ba11b	staking
 0x7ba151	.rodata	lea	1	1	abci	0		
 0x7ba154	.rodata	lea	1	1	abci	0		
 0x7ba157	.rodata	lea	1	1	abci	0		
@@ -627,36 +640,36 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x7ba1b8	.rodata	lea	2	0	-	1		
 0x7ba1bb	.rodata	lea	2	1	unregistered	0		
 0x7ba1c0	.rodata	lea	1	1	foundation	0		
-0x7ba23f	.rodata	lea	1	2	action-wire	0		
-0x7ba242	.rodata	lea	1	2	action-wire	0		
-0x7ba244	.rodata	lea,mem	1	6	action-wire,foundation	0		
+0x7ba23f	.rodata	lea	1	2	action-wire	0	node115-i11363-dobj-w1-7ba23f	foundation
+0x7ba242	.rodata	lea	1	2	action-wire	0	node115-i11363-dobj-w1-7ba242	foundation
+0x7ba244	.rodata	lea,mem	1	6	action-wire,foundation	0	node115-i11363-dobj-w1-7ba244	foundation
 0x7ba267	.rodata	lea	3	0	-	1	node115-rust-literal-7ba267	staking
-0x7ba99c	.rodata	lea,mem	2	4	action-wire,foundation	0		
-0x7bacc4	.rodata	lea	4	0	-	1		
-0x7bacd1	.rodata	lea	4	0	-	1		
+0x7ba99c	.rodata	lea,mem	2	4	action-wire,foundation	0	node115-i11363-dobj-w1-7ba99c	fees
+0x7bacc4	.rodata	lea	4	0	-	1	node115-staking-literal-7bacc4	staking
+0x7bacd1	.rodata	lea	4	0	-	1	node115-staking-literal-7bacd1	staking
 0x7bbe49	.rodata	lea	2	0	-	1		
-0x7bbe4f	.rodata	lea	2	0	-	1		
-0x7bbe59	.rodata	lea	1	0	-	1		
-0x7bbe6f	.rodata	lea	1	0	-	1		
-0x7bbe92	.rodata	lea	2	0	-	1		
-0x7bbe9b	.rodata	lea	2	0	-	1		
-0x7bbea8	.rodata	lea,mem	3	0	-	1		
-0x7bbebf	.rodata	lea,mem	3	0	-	1		
-0x7bbed2	.rodata	mem	1	0	-	1		
-0x7bbee3	.rodata	lea	1	0	-	1		
-0x7bc5f7	.rodata	lea	1	11	action-wire,assets,exchange,risk	0		
+0x7bbe4f	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-7bbe4f	staking
+0x7bbe59	.rodata	lea	1	0	-	1	node115-staking-literal-7bbe59	staking
+0x7bbe6f	.rodata	lea	1	0	-	1	node115-staking-literal-7bbe6f	staking
+0x7bbe92	.rodata	lea	2	0	-	1	node115-staking-literal-7bbe92	staking
+0x7bbe9b	.rodata	lea	2	0	-	1	node115-staking-literal-7bbe9b	staking
+0x7bbea8	.rodata	lea,mem	3	0	-	1	node115-staking-literal-7bbea8	staking
+0x7bbebf	.rodata	lea,mem	3	0	-	1	node115-staking-literal-7bbebf	staking
+0x7bbed2	.rodata	mem	1	0	-	1	node115-staking-literal-7bbed2	staking
+0x7bbee3	.rodata	lea	1	0	-	1	node115-staking-literal-7bbee3	staking
+0x7bc5f7	.rodata	lea	1	11	action-wire,assets,exchange,risk	0	elf-data-core-dec24-w1-section-7bc5f7	assets
 0x7bec68	.rodata	lea	1	0	-	1		
 0x7bfed4	.rodata	lea	1	0	-	1		
 0x7c017c	.rodata	lea	1	0	-	1		
 0x7c0920	.rodata	lea	1	0	-	1		
-0x7c1960	.rodata	lea	1	7	action-wire,foundation,risk	0	node115-decoder-literal-7c1960	risk
-0x7c1986	.rodata	lea	1	6	unregistered	0		
+0x7c1960	.rodata	lea	1	7	action-wire,foundation,risk,vaults	0	node115-decoder-literal-7c1960	risk
+0x7c1986	.rodata	lea	1	6	fees,orderbook,risk,vaults	0		
 0x7c1a51	.rodata	lea	1	21	action-wire,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0		
-0x7c1e4c	.rodata	lea	1	1	unregistered	0		
+0x7c1e4c	.rodata	lea	1	1	staking	0		
 0x7c1ef9	.rodata	lea	1	43	action-wire,bridge,consensus,exchange,fees,foundation,node-runtime,orderbook	0		
-0x7c1efa	.rodata	lea	1	17	action-wire,fees,foundation,orderbook	0		
+0x7c1efa	.rodata	lea	1	17	action-wire,exchange,fees,foundation,orderbook	0		
 0x7c238e	.rodata	lea	1	1	foundation	0	node115-decoder-literal-7c238e	foundation
-0x7c246c	.rodata	lea	1	24	action-wire,foundation,orderbook	0		
+0x7c246c	.rodata	lea	1	24	action-wire,exchange,foundation,orderbook	0		
 0x7c2967	.rodata	lea	1	4	action-wire,foundation	0		
 0x7c2f94	.rodata	lea	1	0	-	1		
 0x7c2f9a	.rodata	lea	1	0	-	1		
@@ -689,14 +702,18 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x7c3491	.rodata	lea	1	0	-	1	node115-decoder-literal-7c3491	staking
 0x7c34a8	.rodata	lea	1	0	-	1	node115-decoder-literal-7c34a8	staking
 0x7c3923	.rodata	lea	1	3	bridge,evm	0		
+0x7c3c20	.rodata	lea	1	0	-	1		
+0x7c3c23	.rodata	lea	1	0	-	1		
+0x7c3c26	.rodata	lea	1	0	-	1		
+0x7c3c29	.rodata	lea	1	0	-	1		
 0x7c4129	.rodata	lea	1	0	-	1		
 0x7c413b	.rodata	lea	1	0	-	1		
 0x7c413e	.rodata	lea	1	0	-	1		
 0x7c4144	.rodata	lea	1	0	-	1		
 0x7c5bbd	.rodata	lea	1	0	-	1	node115-rust-literal-7c5bbd	staking
-0x7c6185	.rodata	lea	1	5	bridge,foundation	0		
-0x7c624d	.rodata	lea	7	147	abci,assets,evm,fees,foundation,l1-shared,risk	0		
-0x7c821b	.rodata	lea	1	13	action-wire,foundation,orderbook,transport	0		
+0x7c6185	.rodata	lea	1	5	bridge,exchange,foundation	0	node115-i11363-dobj-w1-7c6185	foundation
+0x7c624d	.rodata	lea	7	147	abci,assets,bridge,evm,exchange,fees,foundation,l1-shared,risk	0	node115-staking-literal-7c624d	staking
+0x7c821b	.rodata	lea	1	13	action-wire,foundation,orderbook,transport	0	node115-i11363-dobj-w1-7c821b	foundation
 0x7c8367	.rodata	lea	3	0	-	1	node115-rust-literal-7c8367	staking
 0x7c83eb	.rodata	lea	3	0	-	1	node115-rust-literal-7c83eb	staking
 0x7c8402	.rodata	lea	3	0	-	1	node115-rust-literal-7c8402	staking
@@ -705,36 +722,36 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x7c8447	.rodata	lea	1	0	-	1	node115-rust-literal-7c8447	staking
 0x7c84a3	.rodata	lea	3	0	-	1	node115-rust-literal-7c84a3	staking
 0x7c84b8	.rodata	lea	3	0	-	1	node115-rust-literal-7c84b8	staking
-0x7c84ea	.rodata	lea	3	0	-	1		
+0x7c84ea	.rodata	lea	3	0	-	1	node115-staking-literal-7c84ea	staking
 0x7c850f	.rodata	lea	3	0	-	1		
 0x7c8543	.rodata	lea	3	0	-	1	node115-rust-literal-7c8543	staking
 0x7c8573	.rodata	lea	3	0	-	1	node115-rust-literal-7c8573	staking
 0x7c858a	.rodata	lea	3	0	-	1	node115-rust-literal-7c858a	staking
-0x7c8770	.rodata	lea	3	9	action-wire,dex-registry,orderbook	0		
-0x7c8a30	.rodata	lea	1	7	abci,assets,dex-registry,exchange	0		
-0x7c8a32	.rodata	lea	1	8	action-wire,assets,dex-registry,foundation	0		
-0x7c8a56	.rodata	lea	1	3	abci,foundation	0		
+0x7c8770	.rodata	lea	4	8	action-wire,orderbook,risk	0	node115-i11363-dobj-w1-7c8770	foundation
+0x7c8a30	.rodata	lea	2	6	abci,assets,exchange,risk	0	elf-data-core-dec24-w1-section-7c8a30	foundation
+0x7c8a32	.rodata	lea	2	7	action-wire,assets,foundation,risk	0	node115-i11363-dobj-w1-7c8a32	foundation
+0x7c8a56	.rodata	lea	1	3	abci,foundation	0	node115-staking-literal-7c8a56	abci
 0x7c8a62	.rodata	lea	1	3	abci,foundation	0		
 0x7c8a69	.rodata	lea	1	3	abci,foundation	0		
 0x7c8a6f	.rodata	lea	1	3	abci,foundation	0		
-0x7c8a75	.rodata	lea	1	3	abci,foundation	0		
+0x7c8a75	.rodata	lea	1	3	abci,foundation	0	node115-staking-literal-7c8a75	abci
 0x7c94ba	.rodata	lea	1	29	action-wire,foundation	0	node115-rust-literal-7c94ba	foundation
-0x7c94c4	.rodata	lea	2	0	-	1		
-0x7c94d3	.rodata	lea,mem	3	0	-	1		
-0x7c94e0	.rodata	mem	1	0	-	1		
+0x7c94c4	.rodata	lea	2	0	-	1	node115-staking-literal-7c94c4	staking
+0x7c94d3	.rodata	lea,mem	3	0	-	1	node115-staking-literal-7c94d3	staking
+0x7c94e0	.rodata	mem	1	0	-	1	node115-staking-literal-7c94d3	staking
 0x7c94f0	.rodata	lea	2	0	-	1		
-0x7c94f1	.rodata	lea	2	0	-	1		
-0x7c9504	.rodata	lea	2	0	-	1		
+0x7c94f1	.rodata	lea	2	0	-	1	node115-staking-literal-7c94f1	staking
+0x7c9504	.rodata	lea	2	0	-	1	node115-staking-literal-7c9504	staking
 0x7c9516	.rodata	lea	2	0	-	1		
 0x7c9519	.rodata	lea	2	0	-	1		
-0x7c951c	.rodata	lea,mem	3	0	-	1		
+0x7c951c	.rodata	lea,mem	3	0	-	1	node115-staking-literal-7c951c	staking
 0x7c952e	.rodata	lea	2	0	-	1		
 0x7c9541	.rodata	lea	1	3	action-wire	0		
-0x7c9548	.rodata	lea	1	3	action-wire	0		
-0x7c9553	.rodata	lea	1	4	action-wire	0		
-0x7c9567	.rodata	lea	1	4	action-wire	0		
-0x7c9763	.rodata	lea	1	7	action-wire,foundation,orderbook	0		
-0x7cab5e	.rodata	lea	3	30	assets,evm,exchange,foundation	0		
+0x7c9548	.rodata	lea	1	3	action-wire	0	node115-staking-literal-7c9548	action-wire
+0x7c9553	.rodata	lea	1	4	action-wire	0	node115-staking-literal-7c9553	action-wire
+0x7c9567	.rodata	lea	1	4	action-wire	0	node115-staking-literal-7c9567	action-wire
+0x7c9763	.rodata	lea	2	6	action-wire,foundation,orderbook	0		
+0x7cab5e	.rodata	lea	3	30	assets,exchange,foundation,orderbook	0	node115-i11363-dobj-w1-7cab5e	foundation
 0x7cf3cc	.rodata	lea	1	0	-	1	node115-rust-dispatch-7cf3cc	staking
 0x7cf40c	.rodata	lea	1	0	-	1	node115-rust-dispatch-7cf40c	staking
 0x7cf44c	.rodata	lea	1	0	-	1	node115-rust-dispatch-7cf44c	staking
@@ -743,12 +760,18 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x7d6844	.rodata	lea	1	0	-	1	node115-rust-dispatch-7d6844	staking
 0x7d6884	.rodata	lea	1	0	-	1	node115-rust-dispatch-7d6884	staking
 0x7d68c4	.rodata	lea	1	0	-	1	node115-rust-dispatch-7d68c4	staking
-0x7d9eb4	.rodata	lea	2	12	assets,dex-registry,evm,foundation	0	node115-decoder-literal-7d9eb4	foundation
+0x7d6904	.rodata	lea	1	0	-	1		
+0x7d9eb4	.rodata	lea	2	12	assets,dex-registry,evm,exchange,foundation,l1-shared	0	node115-decoder-literal-7d9eb4	foundation
+0x7da0a9	.rodata	lea	2	1	foundation	0		
+0x7da0b5	.rodata	lea	2	1	foundation	0		
+0x7da1d7	.rodata	lea,mem	1	3	foundation	0		
+0x7da1e0	.rodata	lea,mem	1	3	foundation	0		
+0x7da1eb	.rodata	lea,mem	1	3	foundation	0		
 0x7da274	.rodata	lea	3	0	-	1	node115-rust-literal-7da274	staking
 0x7da919	.rodata	lea	3	0	-	1	node115-rust-literal-7da919	staking
 0x7da93e	.rodata	lea	3	0	-	1		
 0x7da965	.rodata	lea	3	0	-	1		
-0x7db8e6	.rodata	lea	15	730	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,storage,vaults	0	node115-rust-literal-7db8e6	foundation
+0x7db8e6	.rodata	lea	17	728	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,vaults	0	node115-rust-literal-7db8e6	foundation
 0x7f17a8	.rodata	lea	1	0	-	1		
 0x7f1b2c	.rodata	lea	1	0	-	1		
 0x7f1b74	.rodata	lea	1	0	-	1		
@@ -845,20 +868,20 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x903650	.rodata	lea	1	0	-	1	node115-rust-switch-902ec0	staking
 0x90e39c	.rodata	lea	2	6	action-wire,risk,vaults	0	node115-rust-literal-90e39c	action-wire
 0x90e3c2	.rodata	lea	1	6	fees,orderbook,risk,vaults	0	node115-decoder-literal-90e3c2	orderbook
-0x90e48d	.rodata	lea	1	21	action-wire,assets,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0		
-0x90e83e	.rodata	lea	1	0	-	1		
-0x90e84a	.rodata	lea	1	0	-	1		
-0x90e856	.rodata	lea	1	0	-	1		
-0x90e865	.rodata	lea	1	0	-	1		
-0x90e86e	.rodata	lea	1	0	-	1		
-0x90e884	.rodata	lea	2	0	-	1		
-0x90e932	.rodata	lea	1	17	action-wire,assets,fees,foundation,orderbook,risk	0		
+0x90e48d	.rodata	lea	1	21	action-wire,assets,dex-registry,evm,exchange,fees,foundation,orderbook,vaults	0	node115-i11363-dobj-w1-90e48d	evm
+0x90e83e	.rodata	lea	1	0	-	1	node115-staking-literal-90e83e	staking
+0x90e84a	.rodata	lea	1	0	-	1	node115-staking-literal-90e84a	staking
+0x90e856	.rodata	lea	1	0	-	1	node115-staking-literal-90e856	staking
+0x90e865	.rodata	lea	1	0	-	1	node115-staking-literal-90e865	staking
+0x90e86e	.rodata	lea	1	0	-	1	node115-staking-literal-90e86e	staking
+0x90e884	.rodata	lea	2	0	-	1	node115-staking-literal-90e884	staking
+0x90e932	.rodata	lea	1	17	action-wire,assets,bridge,fees,foundation,orderbook,risk	0	node115-i11363-dobj-w1-90e932	action-wire
 0x90e97a	.rodata	lea	1	0	-	1	node115-rust-literal-90e97a	staking
 0x90ed88	.rodata	lea	2	0	-	1	node115-rust-literal-90ed88	staking
 0x90ed93	.rodata	lea	1	0	-	1	node115-rust-literal-90ed93	staking
-0x90ee66	.rodata	lea	1	24	action-wire,assets,dex-registry,exchange,fees,foundation,orderbook	0		
-0x90f8a7	.rodata	lea	1	0	-	1		
-0x90f8ad	.rodata	lea	1	0	-	1		
+0x90ee66	.rodata	lea	1	24	action-wire,assets,dex-registry,exchange,fees,foundation,orderbook	0	node115-i11363-dobj-w1-90ee66	action-wire
+0x90f8a7	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-90f8a7	staking
+0x90f8ad	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-90f8ad	staking
 0x90f9cb	.rodata	lea	1	0	-	1		
 0x90f9d1	.rodata	lea	1	0	-	1		
 0x90f9e5	.rodata	lea	1	0	-	1		
@@ -884,14 +907,14 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x90fb42	.rodata	lea	1	0	-	1		
 0x90fb90	.rodata	lea	2	0	-	1	node115-rust-literal-90fb90	staking
 0x90fb9d	.rodata	lea	2	0	-	1	node115-rust-literal-90fb9d	staking
-0x90fcab	.rodata	lea	1	0	-	1		
-0x90fcb0	.rodata	lea	1	0	-	1		
-0x90fcb3	.rodata	lea	1	0	-	1		
-0x90fcb8	.rodata	lea	1	0	-	1		
+0x90fcab	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-90fcab	staking
+0x90fcb0	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-90fcb0	staking
+0x90fcb3	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-90fcb3	staking
+0x90fcb8	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-90fcb8	staking
 0x90fdf3	.rodata	lea	2	0	-	1	node115-rust-literal-90fdf3	staking
-0x90fdff	.rodata	lea	2	0	-	1		
-0x90fe06	.rodata	lea	2	0	-	1		
-0x90fe0c	.rodata	lea	2	0	-	1		
+0x90fdff	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-90fdff	staking
+0x90fe06	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-90fe06	staking
+0x90fe0c	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-90fe0c	staking
 0x90fe12	.rodata	lea	2	0	-	1	node115-rust-literal-90fe12	staking
 0x90fe7d	.rodata	lea	1	0	-	1	node115-rust-literal-90fe7d	staking
 0x90ff37	.rodata	lea	1	0	-	1	node115-rust-literal-90ff37	staking
@@ -900,22 +923,22 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x90ff94	.rodata	lea	1	0	-	1	node115-rust-literal-90ff94	staking
 0x910307	.rodata	lea	1	0	-	1	node115-rust-literal-910307	staking
 0x910316	.rodata	lea	1	0	-	1	node115-rust-literal-910316	staking
-0x9104cb	.rodata	lea	1	0	-	1		
-0x9104ce	.rodata	lea	1	0	-	1		
-0x910647	.rodata	lea	1	0	-	1		
-0x91064a	.rodata	lea	1	0	-	1		
-0x91064d	.rodata	lea	1	0	-	1		
-0x910650	.rodata	lea	1	0	-	1		
-0x910b7d	.rodata	lea	1	0	-	1		
-0x910b8f	.rodata	lea	1	0	-	1		
-0x910b92	.rodata	lea	1	0	-	1		
-0x910b98	.rodata	lea	1	0	-	1		
+0x9104cb	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-9104cb	staking
+0x9104ce	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-9104ce	staking
+0x910647	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-910647	staking
+0x91064a	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-91064a	staking
+0x91064d	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-91064d	staking
+0x910650	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-910650	staking
+0x910b7d	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-910b7d	staking
+0x910b8f	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-910b8f	staking
+0x910b92	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-910b92	staking
+0x910b98	.rodata	lea	1	0	-	1	elf-data-core-dec24-w1-section-910b98	staking
 0x910c8e	.rodata	lea	1	0	-	1	node115-rust-literal-910c8e	staking
-0x910ca0	.rodata	lea	1	0	-	1		
-0x911187	.rodata	lea	1	1	action-wire	0		
+0x910ca0	.rodata	lea	1	0	-	1	node115-i11363-dobj-w1-910ca0	staking
+0x911187	.rodata	lea	1	1	action-wire	0	node115-i11363-dobj-w1-911187	staking
 0x91118e	.rodata	lea	1	0	-	1	node115-rust-literal-91118e	staking
 0x9111a2	.rodata	lea	1	1	action-wire	0	node115-rust-literal-9111a2	staking
-0x9111b0	.rodata	lea	1	1	action-wire	0		
+0x9111b0	.rodata	lea	1	1	action-wire	0	node115-i11363-dobj-w1-9111b0	staking
 0x9111de	.rodata	lea	1	0	-	1		
 0x9111e3	.rodata	lea	1	0	-	1	node115-rust-literal-9111e3	staking
 0x9119ba	.rodata	lea	2	0	-	1	node115-rust-literal-9119ba	staking
@@ -929,114 +952,124 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x91671d	.rodata	lea	3	0	-	1		
 0x916722	.rodata	lea	1	1	foundation	0		
 0x916728	.rodata	lea	1	0	-	1	node115-rust-literal-916728	staking
-0x91673b	.rodata	lea	1	3	action-wire	0		
-0x91673e	.rodata	lea	1	3	action-wire	0		
-0x916740	.rodata	lea,mem	1	4	action-wire,foundation	0		
-0x916a3e	.rodata	lea	1	3	abci,foundation	0		
+0x91673b	.rodata	lea	1	3	action-wire	0	node115-i11363-dobj-w1-91673b	foundation
+0x91673e	.rodata	lea	1	3	action-wire	0	node115-i11363-dobj-w1-91673e	foundation
+0x916740	.rodata	lea,mem	1	4	action-wire,foundation	0	node115-i11363-dobj-w1-916740	foundation
+0x916a3e	.rodata	lea	1	3	abci,foundation	0	node115-staking-literal-916a3e	abci
 0x916a4a	.rodata	lea	1	3	abci,foundation	0		
 0x916a51	.rodata	lea	1	3	abci,foundation	0		
 0x916a57	.rodata	lea	1	3	abci,foundation	0		
-0x916a5d	.rodata	lea	1	3	abci,foundation	0		
+0x916a5d	.rodata	lea	1	3	abci,foundation	0	node115-staking-literal-916a5d	abci
 0x91715a	.rodata	lea	2	0	-	1		
 0x917160	.rodata	lea	2	0	-	1		
-0x917166	.rodata	lea	2	0	-	1		
-0x9185c9	.rodata	lea	3	28	assets,evm,exchange,foundation	0		
+0x917166	.rodata	lea	2	0	-	1	node115-i11363-dobj-w1-917166	staking
+0x9185c9	.rodata	lea	3	28	assets,exchange,foundation,orderbook	0	node115-i11363-dobj-w1-9185c9	foundation
 0x91a090	.rodata	lea	1	0	-	1	node115-rust-dispatch-91a090	staking
 0x91a0d0	.rodata	lea	1	0	-	1	node115-rust-dispatch-91a0d0	staking
-0x91c251	.rodata	lea	12	962	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-rust-literal-91c251	foundation
+0x91c251	.rodata	lea	15	959	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-rust-literal-91c251	foundation
 0x91c62c	.rodata	lea	1	0	-	1	node115-rust-dispatch-91c62c	staking
 0x91e534	.rodata	lea	1	11	abci,action-wire,orderbook	0	node115-rust-literal-91e534	action-wire
-0x91f34b	.rodata	lea	2	1	action-wire	0		
+0x91f34b	.rodata	lea	2	1	action-wire	0	elf-data-core-dec24-w1-section-91f34b	action-wire
 0x91f350	.rodata	lea	2	0	-	1		
 0x91f353	.rodata	lea	2	0	-	1		
 0x91f356	.rodata	lea	2	0	-	1		
 0x91f359	.rodata	lea	3	0	-	1		
-0x91f884	.rodata	lea	1	1	abci	0		
-0x91f890	.rodata	lea	1	1	abci	0		
-0x91f89c	.rodata	lea	1	1	abci	0		
-0x91f8ab	.rodata	lea	1	1	abci	0		
-0x91f8b4	.rodata	lea	1	1	abci	0		
-0x91f8dc	.rodata	lea	1	1	abci	0		
-0x91f8e6	.rodata	lea	2	0	-	1		
-0x91f8f1	.rodata	lea	2	0	-	1		
+0x91f35c	.rodata	lea	1	1	abci	0	node115-staking-literal-91f35c	abci
+0x91f36e	.rodata	lea	1	1	abci	0		
+0x91f371	.rodata	lea	1	1	abci	0		
+0x91f377	.rodata	lea	1	1	abci	0		
+0x91f884	.rodata	lea	1	1	abci	0	node115-staking-literal-91f884	abci
+0x91f890	.rodata	lea	1	1	abci	0	node115-staking-literal-91f890	abci
+0x91f89c	.rodata	lea	1	1	abci	0	node115-staking-literal-91f89c	abci
+0x91f8ab	.rodata	lea	1	1	abci	0	node115-staking-literal-91f8ab	abci
+0x91f8b4	.rodata	lea	1	1	abci	0	node115-staking-literal-91f8b4	abci
+0x91f8dc	.rodata	lea	1	1	abci	0	node115-staking-literal-91f8dc	abci
+0x91f8e6	.rodata	lea	2	0	-	1	node115-staking-literal-91f8e6	staking
+0x91f8f1	.rodata	lea	2	0	-	1	node115-staking-literal-91f8f1	staking
 0x91f90b	.rodata	lea	1	3	abci,action-wire	0		
-0x91f912	.rodata	lea	1	4	abci,action-wire	0		
-0x91f926	.rodata	lea	1	4	abci,action-wire	0		
-0x91fe80	.rodata	lea	1	9	action-wire,orderbook	0		
+0x91f912	.rodata	lea	1	4	abci,action-wire	0	node115-staking-literal-91f912	abci
+0x91f926	.rodata	lea	1	4	abci,action-wire	0	node115-staking-literal-91f926	abci
+0x91fe80	.rodata	lea	1	9	action-wire,orderbook,risk	0	elf-data-core-dec24-w1-section-91fe80	action-wire
 0x9220a8	.rodata	lea	1	0	-	1	node115-rust-dispatch-9220a8	staking
 0x9220e8	.rodata	lea	1	0	-	1	node115-rust-dispatch-9220e8	staking
-0x924e69	.rodata	lea	1	1	abci	0		
-0x92548a	.rodata	lea	1	31	action-wire,consensus,foundation	0		
-0x925494	.rodata	lea	1	11	action-wire,foundation	0		
+0x9246d4	.rodata	lea	3	0	-	1		
+0x9246e0	.rodata	lea	3	0	-	1		
+0x92486a	.rodata	lea	2	0	-	1		
+0x924873	.rodata	lea	2	0	-	1		
+0x92487e	.rodata	lea	2	0	-	1		
+0x924e69	.rodata	lea	1	1	abci	0	node115-staking-literal-924e69	abci
+0x92548a	.rodata	lea	1	31	action-wire,consensus,foundation	0	node115-i11363-dobj-w1-92548a	action-wire
+0x925494	.rodata	lea	1	11	action-wire,foundation	0	node115-i11363-dobj-w1-925494	staking
+0x9254b5	.rodata	lea	1	56	action-wire,foundation	0	node115-rust-literal-9254b5	foundation
 0x925ff8	.rodata	lea	1	0	-	1	node115-rust-switch-925ff8	staking
 0x926074	.rodata	lea	1	0	-	1	node115-rust-switch-925ff8	staking
 0x9260b4	.rodata	lea	1	0	-	1	node115-rust-dispatch-9260b4	staking
-0x928f88	.rodata	lea	2	14	abci,assets,fees,foundation	0		
+0x928f88	.rodata	lea	2	14	abci,assets,evm,fees,foundation,orderbook	0		
 0x92942e	.rodata	lea	1	2	abci	0	node115-rust-literal-92942e	staking
 0x929bf6	.rodata	lea	2	2	fees	0		
-0x92a640	.rodata	lea	2	2	node-runtime	0		
-0x92a649	.rodata	lea	2	0	-	1		
-0x92a656	.rodata	lea,mem	3	0	-	1		
-0x92a66d	.rodata	lea,mem	3	0	-	1		
-0x92ae0b	.rodata	lea	1	3	evm,fees	0		
+0x92a640	.rodata	lea	2	2	node-runtime	0	node115-staking-literal-92a640	staking
+0x92a649	.rodata	lea	2	0	-	1	node115-staking-literal-92a649	staking
+0x92a656	.rodata	lea,mem	3	0	-	1	node115-staking-literal-92a656	staking
+0x92a66d	.rodata	lea,mem	3	0	-	1	node115-staking-literal-92a66d	staking
+0x92ae0b	.rodata	lea	1	3	evm,exchange,fees	0		
 0x931540	.rodata	lea	1	0	-	1	node115-rust-dispatch-931540	staking
-0x935ee7	.rodata	lea	3	65	abci,action-wire,bridge,consensus,dex-registry,fees,foundation	0		
+0x935ee7	.rodata	lea	3	65	abci,action-wire,bridge,consensus,dex-registry,fees,foundation,l1-shared,orderbook	0	node115-i11363-dobj-w1-935ee7	foundation
 0x936073	.rodata	lea	1	0	-	1	node115-rust-literal-936073	staking
-0x936188	.rodata	lea	1	5	bridge,foundation	0		
-0x937d4c	.rodata	lea	2	4	foundation,orderbook	0		
-0x937d89	.rodata	lea	3	11	action-wire,bridge	0		
+0x936188	.rodata	lea	1	5	bridge,exchange,foundation	0	node115-i11363-dobj-w1-936188	foundation
+0x937d4c	.rodata	lea	2	4	foundation,orderbook	0	node115-i11363-dobj-w1-937d4c	action-wire
+0x937d89	.rodata	lea	3	11	action-wire,bridge	0	node115-i11363-dobj-w1-937d89	action-wire
 0x937e7a	.rodata	lea	2	4	orderbook	0		
 0x937e7c	.rodata	lea	2	4	orderbook	0		
 0x938282	.rodata	lea	2	0	-	1		
 0x938285	.rodata	lea	2	0	-	1		
-0x938288	.rodata	lea,mem	3	0	-	1		
+0x938288	.rodata	lea,mem	3	0	-	1	node115-staking-literal-938288	staking
 0x93829a	.rodata	lea	2	0	-	1		
 0x93829c	.rodata	lea	1	1	abci	0		
-0x9382a1	.rodata	lea	1	1	abci	0		
-0x938567	.rodata	lea	1	10	action-wire,orderbook	0		
-0x93a200	.rodata	lea	1	19	abci,action-wire,foundation,orderbook,transport	0		
-0x93a3c8	.rodata	lea	2	11	assets,dex-registry,evm,foundation	0		
+0x9382a1	.rodata	lea	1	1	abci	0	node115-staking-literal-9382a1	staking
+0x938567	.rodata	lea	1	10	action-wire,orderbook	0	elf-data-core-dec24-w1-section-938567	action-wire
+0x93a200	.rodata	lea	2	18	abci,action-wire,foundation,node-runtime,orderbook,transport	0	node115-i11363-dobj-w1-93a200	foundation
+0x93a3c8	.rodata	lea	2	11	assets,dex-registry,evm,exchange,foundation,l1-shared	0	node115-i11363-dobj-w1-93a3c8	foundation
 0x93a3e7	.rodata	lea	3	22	abci,assets,exchange,orderbook	0		
-0x93a3f0	.rodata	lea	3	8	abci,exchange,foundation,risk	0		
-0x93e631	.rodata	lea	1	8	abci,bridge	0		
-0x93e632	.rodata	lea	1	6	bridge,foundation	0		
-0x93e63a	.rodata	lea	1	6	abci,foundation	0		
+0x93a3f0	.rodata	lea	3	8	abci,exchange,foundation,risk	0	elf-data-core-dec24-w1-section-93a3f0	foundation
+0x93e631	.rodata	lea	2	7	abci,bridge,foundation	0	elf-data-core-dec24-w1-section-93e631	bridge
+0x93e632	.rodata	lea	1	6	bridge,foundation,risk	0	elf-data-core-dec24-w1-section-93e632	bridge
+0x93e63a	.rodata	lea	1	6	bridge,foundation,risk	0	node115-i11363-dobj-w1-93e63a	action-wire
 0x93e6ea	.rodata	lea	1	0	-	1	node115-rust-literal-93e6ea	staking
-0x93e9ee	.rodata	lea	2	2	abci	0		
-0x93e9fb	.rodata	lea	2	2	abci	0		
-0x93eb51	.rodata	lea	2	0	-	1		
-0x93eb60	.rodata	lea,mem	3	0	-	1		
-0x93eb6d	.rodata	mem	1	0	-	1		
+0x93e9ee	.rodata	lea	2	2	abci	0	node115-staking-literal-93e9ee	staking
+0x93e9fb	.rodata	lea	2	2	abci	0	node115-staking-literal-93e9fb	staking
+0x93eb51	.rodata	lea	2	0	-	1	node115-staking-literal-93eb51	staking
+0x93eb60	.rodata	lea,mem	3	0	-	1	node115-staking-literal-93eb60	staking
+0x93eb6d	.rodata	mem	1	0	-	1	node115-staking-literal-93eb60	staking
 0x93eb7d	.rodata	lea	1	1	foundation	0		
-0x93eb7e	.rodata	lea	1	1	unregistered	0		
-0x93eb7f	.rodata	lea	1	1	abci	0		
-0x93eb92	.rodata	lea	1	1	abci	0		
-0x63fe250	.data.rel.ro	lea	12	450	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0	node115-storage-relro-63fe250	storage
-0x63fe278	.data.rel.ro	lea	12	456	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0	node115-storage-relro-63fe278	storage
-0x641ccb0	.data.rel.ro	lea	25	1248	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0		
-0x641ce90	.data.rel.ro	lea	43	663	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-bridge-length-641ce90	bridge
-0x641d010	.data.rel.ro	lea	2	0	-	1		
-0x641d070	.data.rel.ro	lea	2	0	-	1		
-0x641d140	.data.rel.ro	lea	2	0	-	1		
-0x641ecf0	.data.rel.ro	lea	1	1	foundation	0		
+0x93eb7e	.rodata	lea	2	0	-	1		
+0x93eb7f	.rodata	lea	1	1	abci	0	node115-staking-literal-93eb7f	staking
+0x93eb92	.rodata	lea	1	1	abci	0	node115-staking-literal-93eb92	staking
+0x63fe250	.data.rel.ro	lea	13	449	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0	node115-storage-relro-63fe250	storage
+0x63fe278	.data.rel.ro	lea	13	455	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0	node115-storage-relro-63fe278	storage
+0x641ccb0	.data.rel.ro	lea	25	1248	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-sysroot-data-641ccb0	foundation
+0x641ce90	.data.rel.ro	lea	44	662	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-bridge-length-641ce90	bridge
+0x641d010	.data.rel.ro	lea	2	0	-	1	node115-staking-relro-641d010	staking
+0x641d070	.data.rel.ro	lea	2	0	-	1	node115-staking-relro-641d070	staking
+0x641d140	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641d140	staking
+0x641ecf0	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-641ecf0	foundation
 0x641ed30	.data.rel.ro	lea	2	0	-	1		
-0x641eda0	.data.rel.ro	lea	2	0	-	1		
-0x641ee30	.data.rel.ro	lea	1	1	consensus	0		
-0x641ee40	.data.rel.ro	lea	2	2	foundation	0		
+0x641eda0	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641eda0	staking
+0x641ee30	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641ee30	consensus
+0x641ee40	.data.rel.ro	lea	2	2	foundation	0	node115-vaults-relro-641ee40	foundation
 0x641ee70	.data.rel.ro	lea	1	1	foundation	0		
-0x641ee80	.data.rel.ro	lea	2	0	-	1		
-0x641ee90	.data.rel.ro	lea	2	0	-	1		
-0x641eee0	.data.rel.ro	lea	4	0	-	1		
-0x641ef60	.data.rel.ro	lea	1	1	foundation	0		
-0x641ef80	.data.rel.ro	lea	1	1	foundation	0		
-0x641efd0	.data.rel.ro	lea	2	0	-	1		
-0x641f020	.data.rel.ro	lea	2	0	-	1		
+0x641ee80	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641ee80	staking
+0x641ee90	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641ee90	staking
+0x641eee0	.data.rel.ro	lea	4	0	-	1	node115-vaults-relro-641eee0	staking
+0x641ef60	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-641ef60	foundation
+0x641ef80	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-641ef80	foundation
+0x641efd0	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-641efd0	staking
+0x641f020	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-641f020	staking
 0x641f130	.data.rel.ro	lea	1	1	foundation	0		
-0x641f180	.data.rel.ro	lea	2	0	-	1		
-0x641f1c0	.data.rel.ro	lea	2	0	-	1		
-0x641f230	.data.rel.ro	lea	2	0	-	1		
-0x641f240	.data.rel.ro	lea	2	0	-	1		
-0x641f470	.data.rel.ro	lea	1	1	foundation	0		
+0x641f180	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-641f180	staking
+0x641f1c0	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641f1c0	staking
+0x641f230	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641f230	staking
+0x641f240	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-641f240	staking
+0x641f470	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-641f470	foundation
 0x641f480	.data.rel.ro	lea	2	0	-	1		
 0x641f490	.data.rel.ro	lea	2	0	-	1		
 0x641f9b0	.data.rel.ro	lea	25	939	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-641f9b0	foundation
@@ -1044,20 +1077,21 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x641f9e0	.data.rel.ro	lea	9	432	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-641f9e0	foundation
 0x641f9f8	.data.rel.ro	lea	25	939	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-641f9f8	foundation
 0x641fa10	.data.rel.ro	lea	11	272	abci,action-wire,assets,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-641fa10	foundation
-0x6420058	.data.rel.ro	lea	12	363	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-bridge-length-6420058	bridge
+0x6420058	.data.rel.ro	lea	13	362	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-bridge-length-6420058	bridge
 0x6421e28	.data.rel.ro	lea	1	0	-	1		
-0x6421f58	.data.rel.ro	lea	1	0	-	1		
-0x6421f68	.data.rel.ro	lea	1	0	-	1		
-0x6421f78	.data.rel.ro	lea	1	0	-	1		
-0x6421fb8	.data.rel.ro	lea	1	1	staking	0		
-0x6422028	.data.rel.ro	lea	1	0	-	1		
-0x6422048	.data.rel.ro	lea	1	0	-	1		
-0x64221e8	.data.rel.ro	lea	1	0	-	1		
+0x6421f58	.data.rel.ro	lea	1	0	-	1	elf-data-core-dec24-w1-section-6421f58	staking
+0x6421f68	.data.rel.ro	lea	1	0	-	1	node115-vaults-relro-6421f68	staking
+0x6421f78	.data.rel.ro	lea	1	0	-	1	node115-vaults-relro-6421f78	staking
+0x6421fb8	.data.rel.ro	lea	1	1	staking	0	node115-vaults-relro-6421fb8	staking
+0x6422028	.data.rel.ro	lea	1	0	-	1	node115-vaults-relro-6422028	staking
+0x6422048	.data.rel.ro	lea	1	0	-	1	node115-vaults-relro-6422048	staking
+0x64221e8	.data.rel.ro	lea	1	0	-	1	elf-data-core-dec24-w1-section-64221e8	staking
 0x6422238	.data.rel.ro	lea	1	0	-	1		
-0x6422278	.data.rel.ro	lea	1	0	-	1		
+0x6422278	.data.rel.ro	lea	1	0	-	1	node115-vaults-relro-6422278	staking
 0x6422518	.data.rel.ro	lea	1	0	-	1		
 0x6422538	.data.rel.ro	lea	1	0	-	1		
 0x64229e8	.data.rel.ro	lea	13	1006	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-64229e8	foundation
+0x6422a60	.data.rel.ro	lea	1	15	action-wire,bridge,dex-registry,evm,exchange,foundation	0	node115-vaults-relro-6422a60	action-wire
 0x6424440	.data.rel.ro	lea	12	349	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-6424440	foundation
 0x6424458	.data.rel.ro	lea	12	349	abci,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-6424458	foundation
 0x64245b0	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-64245b0	staking
@@ -1072,145 +1106,153 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x6426a70	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-6426a70	staking
 0x6427050	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-6427050	staking
 0x6427070	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-6427070	staking
-0x642e2b8	.data.rel.ro	lea	19	979	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-642e2b8	foundation
+0x642c1e0	.data.rel.ro	lea	1	501	abci,action-wire,bridge,consensus,dex-registry,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-l1-shared-deplocation-642c1e0	l1-shared
+0x642e2b8	.data.rel.ro	lea	20	978	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-642e2b8	foundation
 0x642fa80	.data.rel.ro	lea	1	3	exchange	0		
-0x642faa8	.data.rel.ro	lea	1	3	exchange	0		
-0x6430190	.data.rel.ro	lea	2	32	action-wire,exchange,foundation,l1-shared,orderbook,risk	0		
-0x64301a8	.data.rel.ro	lea	3	34	action-wire,exchange,foundation,l1-shared,orderbook,risk	0		
-0x6432b18	.data.rel.ro	lea	1	1	unregistered	0		
-0x6432b28	.data.rel.ro	lea	1	1	unregistered	0		
+0x642faa8	.data.rel.ro	lea	1	3	exchange	0	node115-lib-deplocation-642faa8	foundation
+0x6430190	.data.rel.ro	lea	2	32	action-wire,exchange,foundation,orderbook,risk	0	node115-serde-json-location-6430190	foundation
+0x64301a8	.data.rel.ro	lea	3	34	action-wire,exchange,foundation,orderbook,risk	0	node115-serde-json-location-64301a8	foundation
+0x6432b18	.data.rel.ro	lea	2	0	-	1		
+0x6432b28	.data.rel.ro	lea	2	0	-	1		
 0x6432bd8	.data.rel.ro	lea	2	3	foundation	0		
-0x6433bb0	.data.rel.ro	lea	14	676	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-6433bb0	foundation
-0x6435a90	.data.rel.ro	lea	1	11	action-wire,assets,dex-registry,foundation	0		
-0x64377c0	.data.rel.ro	lea	1	0	-	1		
-0x643b6a0	.data.rel.ro	lea	7	46	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-643b6a0	foundation
-0x643b6d0	.data.rel.ro	lea	11	61	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-643b6d0	foundation
-0x643e5d8	.data.rel.ro	lea	3	6	action-wire,foundation	0		
-0x643e608	.data.rel.ro	lea	4	3	action-wire	0		
-0x643eef8	.data.rel.ro	lea	3	9	action-wire,foundation	0		
-0x643ff28	.data.rel.ro	lea	4	4	action-wire,foundation	0		
-0x6443ac0	.data.rel.ro	lea	3	4	foundation	0		
-0x6446430	.data.rel.ro	lea	2	4	action-wire	0		
-0x6446450	.data.rel.ro	lea	2	7	action-wire,foundation	0		
-0x644d9f0	.data.rel.ro	lea	1	1	fees	0		
+0x6433610	.data.rel.ro	lea	1	17	action-wire,assets,exchange,foundation	0	node115-foundation-deplocation-6433610	foundation
+0x6433bb0	.data.rel.ro	lea	15	675	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-6433bb0	foundation
+0x6433c88	.data.rel.ro	lea	1	6	action-wire,exchange,foundation	0	node115-foundation-deplocation-6433c88	foundation
+0x6435a90	.data.rel.ro	lea	1	11	action-wire,assets,dex-registry,foundation	0	node115-vaults-relro-6435a90	action-wire
+0x64377c0	.data.rel.ro	lea	1	0	-	1	node115-serde-json-location-64377c0	foundation
+0x643b6a0	.data.rel.ro	lea	9	44	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-643b6a0	foundation
+0x643b6d0	.data.rel.ro	lea	14	58	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-643b6d0	foundation
+0x643e5d8	.data.rel.ro	lea	3	6	action-wire,foundation	0	node115-i11363-dobj-w1-643e5d8	staking
+0x643e608	.data.rel.ro	lea	4	3	action-wire	0	node115-i11363-dobj-w1-643e608	staking
+0x643eef8	.data.rel.ro	lea	3	9	action-wire,foundation	0	node115-i11363-dobj-w1-643eef8	foundation
+0x643ff28	.data.rel.ro	lea	4	4	action-wire,foundation	0	node115-vaults-relro-643ff28	staking
+0x6443ac0	.data.rel.ro	lea	3	4	foundation	0	node115-i11363-dobj-w1-6443ac0	foundation
+0x6446430	.data.rel.ro	lea	2	4	action-wire	0	node115-i11363-dobj-w1-6446430	staking
+0x6446450	.data.rel.ro	lea	2	7	action-wire,foundation	0	node115-i11363-dobj-w1-6446450	foundation
+0x644d9f0	.data.rel.ro	lea	1	1	fees	0	node115-staking-relro-644d9f0	staking
 0x644da18	.data.rel.ro	lea	1	8	abci,fees,foundation,l1-shared	0	node115-foundation-deplocation-644da18	foundation
-0x644f1e8	.data.rel.ro	lea	7	21	action-wire,assets,dex-registry,evm,exchange,foundation,orderbook,risk	0	node115-foundation-deplocation-644f1e8	foundation
-0x644f200	.data.rel.ro	lea	8	36	assets,dex-registry,evm,exchange,foundation,orderbook,risk,vaults	0	node115-foundation-deplocation-644f200	foundation
+0x644f1e8	.data.rel.ro	lea	7	21	action-wire,assets,dex-registry,evm,exchange,foundation,orderbook	0	node115-foundation-deplocation-644f1e8	foundation
+0x644f200	.data.rel.ro	lea	8	36	assets,dex-registry,evm,exchange,foundation,orderbook,vaults	0	node115-foundation-deplocation-644f200	foundation
 0x6452d60	.data.rel.ro	lea	3	30	action-wire,assets,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-6452d60	foundation
 0x6452d78	.data.rel.ro	lea	3	37	action-wire,assets,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-6452d78	foundation
-0x64622f0	.data.rel.ro	lea	25	2440	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-storage-relro-64622f0	storage
-0x64624d0	.data.rel.ro	lea	43	650	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-bridge-length-64624d0	bridge
-0x64626a0	.data.rel.ro	lea	2	0	-	1		
-0x6462700	.data.rel.ro	lea	2	0	-	1		
-0x64627e0	.data.rel.ro	lea	2	0	-	1		
-0x6464300	.data.rel.ro	lea	1	1	foundation	0		
+0x64622f0	.data.rel.ro	lea	26	2439	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-storage-relro-64622f0	storage
+0x64624d0	.data.rel.ro	lea	44	649	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-bridge-length-64624d0	bridge
+0x64626a0	.data.rel.ro	lea	2	0	-	1	node115-staking-relro-64626a0	staking
+0x6462700	.data.rel.ro	lea	2	0	-	1	node115-staking-relro-6462700	staking
+0x64627e0	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64627e0	staking
+0x6464300	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6464300	foundation
 0x6464340	.data.rel.ro	lea	2	0	-	1		
-0x64643c0	.data.rel.ro	lea	2	0	-	1		
-0x6464440	.data.rel.ro	lea	1	1	consensus	0		
-0x6464450	.data.rel.ro	lea	2	2	foundation	0		
+0x64643c0	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64643c0	staking
+0x6464440	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6464440	consensus
+0x6464450	.data.rel.ro	lea	2	2	foundation	0	node115-vaults-relro-6464450	foundation
 0x6464480	.data.rel.ro	lea	1	1	foundation	0		
-0x6464490	.data.rel.ro	lea	2	0	-	1		
-0x64644a0	.data.rel.ro	lea	2	0	-	1		
-0x64644e0	.data.rel.ro	lea	4	0	-	1		
-0x6464550	.data.rel.ro	lea	1	1	foundation	0		
-0x6464570	.data.rel.ro	lea	1	1	foundation	0		
-0x64645b0	.data.rel.ro	lea	2	0	-	1		
-0x6464600	.data.rel.ro	lea	2	0	-	1		
+0x6464490	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6464490	staking
+0x64644a0	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64644a0	staking
+0x64644e0	.data.rel.ro	lea	4	0	-	1	node115-vaults-relro-64644e0	staking
+0x6464550	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6464550	foundation
+0x6464570	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6464570	foundation
+0x64645b0	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-64645b0	staking
+0x6464600	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-6464600	staking
 0x6464710	.data.rel.ro	lea	1	1	foundation	0		
-0x6464760	.data.rel.ro	lea	2	0	-	1		
-0x64647a0	.data.rel.ro	lea	2	0	-	1		
-0x6464810	.data.rel.ro	lea	2	0	-	1		
-0x6464820	.data.rel.ro	lea	2	0	-	1		
+0x6464760	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-6464760	staking
+0x64647a0	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64647a0	staking
+0x6464810	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6464810	staking
+0x6464820	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6464820	staking
 0x6464a40	.data.rel.ro	lea	2	0	-	1		
 0x6464a50	.data.rel.ro	lea	2	0	-	1		
-0x6464a60	.data.rel.ro	lea	1	1	foundation	0		
-0x6464f60	.data.rel.ro	lea	25	921	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464f60	foundation
-0x6464f78	.data.rel.ro	lea	25	921	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464f78	foundation
-0x6464f90	.data.rel.ro	lea	9	424	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464f90	foundation
-0x6464fa8	.data.rel.ro	lea	25	921	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464fa8	foundation
+0x6464a60	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6464a60	foundation
+0x6464f60	.data.rel.ro	lea	26	920	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464f60	foundation
+0x6464f78	.data.rel.ro	lea	26	920	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464f78	foundation
+0x6464f90	.data.rel.ro	lea	10	423	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464f90	foundation
+0x6464fa8	.data.rel.ro	lea	26	920	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6464fa8	foundation
 0x6464fc0	.data.rel.ro	lea	11	266	abci,action-wire,assets,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-6464fc0	foundation
 0x6468c80	.data.rel.ro	lea	1	0	-	1		
 0x6468c98	.data.rel.ro	lea	1	0	-	1		
 0x6468cb0	.data.rel.ro	lea	1	0	-	1		
-0x646a160	.data.rel.ro	lea	7	60	action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,risk,vaults	0		
-0x646a190	.data.rel.ro	lea	8	64	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,risk,vaults	0		
-0x646aa60	.data.rel.ro	lea	1	163	abci,bridge,exchange,foundation,staking,vaults	0		
-0x646cef0	.data.rel.ro	lea	1	16	assets,dex-registry,foundation	0		
-0x646ebd8	.data.rel.ro	lea	1	165	abci,bridge,exchange,foundation,risk,staking,vaults	0		
-0x646f278	.data.rel.ro	lea	1	83	abci,action-wire,assets,dex-registry,exchange,fees,foundation,l1-shared,orderbook,risk,storage	0		
-0x6473f88	.data.rel.ro	lea	19	975	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6473f88	foundation
+0x646a160	.data.rel.ro	lea	7	60	action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,risk,vaults	0	node115-serde-json-location-646a160	foundation
+0x646a190	.data.rel.ro	lea	9	63	action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,risk,staking,vaults	0	node115-serde-json-location-646a190	foundation
+0x646aa60	.data.rel.ro	lea	1	163	abci,bridge,exchange,foundation,staking,vaults	0	node115-i11363-dobj-w1-646aa60	foundation
+0x646cef0	.data.rel.ro	lea	1	16	assets,dex-registry,foundation	0	node115-vaults-relro-646cef0	foundation
+0x646ebd8	.data.rel.ro	lea	1	165	abci,bridge,exchange,foundation,risk,staking,vaults	0	node115-i11363-dobj-w1-646ebd8	foundation
+0x646f278	.data.rel.ro	lea	2	82	abci,action-wire,assets,bridge,dex-registry,exchange,fees,foundation,l1-shared,orderbook,risk,storage	0	node115-i11363-dobj-w1-646f278	foundation
+0x6473f88	.data.rel.ro	lea	20	974	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6473f88	foundation
 0x6476878	.data.rel.ro	lea	1	0	-	1		
 0x6476890	.data.rel.ro	lea	1	0	-	1		
-0x6478228	.data.rel.ro	lea	1	0	-	1		
-0x64787c8	.data.rel.ro	lea	6	48	abci,action-wire,assets,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk	0		
+0x6478228	.data.rel.ro	lea	1	0	-	1	node115-lib-deplocation-6478228	staking
+0x64787c8	.data.rel.ro	lea	6	48	abci,action-wire,assets,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk	0	node115-serde-json-location-64787c8	foundation
 0x64787e0	.data.rel.ro	lea	8	65	abci,action-wire,assets,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk	0	node115-foundation-deplocation-64787e0	foundation
 0x647a6e0	.data.rel.ro	lea	1	0	-	1		
-0x647b348	.data.rel.ro	lea	7	347	action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-bridge-length-647b348	bridge
+0x647b348	.data.rel.ro	lea	9	345	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-bridge-length-647b348	bridge
 0x647d0f0	.data.rel.ro	lea	1	0	-	1		
 0x647d160	.data.rel.ro	lea	1	0	-	1		
 0x647d210	.data.rel.ro	lea	1	0	-	1		
 0x647d220	.data.rel.ro	lea	1	0	-	1		
 0x647d300	.data.rel.ro	lea	1	0	-	1		
+0x647d390	.data.rel.ro	lea	1	0	-	1		
 0x647d4a0	.data.rel.ro	lea	1	0	-	1		
 0x647d4f0	.data.rel.ro	lea	1	0	-	1		
-0x647dc70	.data.rel.ro	lea	1	3	foundation	0	node115-foundation-location-647dc70	foundation
-0x647dc88	.data.rel.ro	lea	6	146	abci,assets,evm,fees,foundation,l1-shared,risk	0	node115-foundation-location-647dc88	foundation
-0x647dd08	.data.rel.ro	lea	8	964	action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-647dd08	foundation
-0x647f5d0	.data.rel.ro	lea	7	328	action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-647f5d0	foundation
-0x647f5e8	.data.rel.ro	lea	7	328	action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-647f5e8	foundation
+0x647dc70	.data.rel.ro	lea	1	3	bridge,foundation	0	node115-foundation-location-647dc70	foundation
+0x647dc88	.data.rel.ro	lea	6	146	abci,assets,bridge,evm,exchange,fees,foundation,l1-shared,risk	0	node115-foundation-location-647dc88	foundation
+0x647dd08	.data.rel.ro	lea	9	963	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-647dd08	foundation
+0x647dd68	.data.rel.ro	lea	1	15	action-wire,bridge,dex-registry,exchange,foundation	0	node115-vaults-relro-647dd68	action-wire
+0x647f5d0	.data.rel.ro	lea	8	327	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-647f5d0	foundation
+0x647f5e8	.data.rel.ro	lea	8	327	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,vaults	0	node115-foundation-deplocation-647f5e8	foundation
 0x647f860	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-647f860	staking
 0x647fba0	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-647fba0	staking
 0x647fc60	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-647fc60	staking
 0x647fd40	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-647fd40	staking
 0x6480280	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-6480280	staking
+0x6480780	.data.rel.ro	lea	1	0	-	1	node115-wire-expected-6480780	action-wire
 0x6480ce0	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-6480ce0	staking
 0x6481ce0	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-6481ce0	staking
-0x6484010	.data.rel.ro	lea	3	5	foundation	0		
+0x6484010	.data.rel.ro	lea	3	5	foundation	0	node115-fdc-once-vtable-6484010	foundation
 0x6484038	.data.rel.ro	lea	3	12	foundation	0	node115-foundation-deplocation-6484038	foundation
 0x64840b8	.data.rel.ro	lea	3	5	foundation	0	node115-foundation-location-64840b8	foundation
-0x6484870	.data.rel.ro	lea	6	26	abci,action-wire,dex-registry,evm,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-6484870	foundation
-0x6484888	.data.rel.ro	lea	9	32	abci,assets,dex-registry,evm,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-6484888	foundation
-0x6487460	.data.rel.ro	lea	5	77	assets,exchange,fees,risk,vaults	0	node115-assets-site-6487460	assets
+0x6484870	.data.rel.ro	lea	7	25	abci,action-wire,evm,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-6484870	foundation
+0x6484888	.data.rel.ro	lea	10	31	abci,action-wire,assets,evm,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-6484888	foundation
+0x6487460	.data.rel.ro	lea	5	77	assets,exchange,fees,l1-shared,risk,vaults	0	node115-assets-site-6487460	assets
 0x6487478	.data.rel.ro	lea	5	78	assets,exchange,fees,risk,staking	0	node115-assets-site-6487478	assets
-0x648ac78	.data.rel.ro	lea	3	6	action-wire,foundation	0		
-0x648aca8	.data.rel.ro	lea	4	3	action-wire	0		
-0x648adc8	.data.rel.ro	lea	3	9	action-wire,foundation	0		
-0x648f380	.data.rel.ro	lea	2	8	assets,bridge,foundation,l1-shared	0		
-0x6491668	.data.rel.ro	lea	2	4	action-wire	0		
-0x6491838	.data.rel.ro	lea	2	7	action-wire,foundation	0		
-0x64919a8	.data.rel.ro	lea	1	1	unregistered	0		
-0x64919b8	.data.rel.ro	lea	1	1	unregistered	0		
+0x648ac78	.data.rel.ro	lea	3	6	action-wire,foundation	0	node115-i11363-dobj-w1-648ac78	staking
+0x648aca8	.data.rel.ro	lea	4	3	action-wire	0	node115-i11363-dobj-w1-648aca8	staking
+0x648adc8	.data.rel.ro	lea	3	9	action-wire,foundation	0	node115-i11363-dobj-w1-648adc8	foundation
+0x648f380	.data.rel.ro	lea	2	8	assets,bridge,foundation,l1-shared	0	node115-l1-shared-deplocation-648f380	l1-shared
+0x6491668	.data.rel.ro	lea	2	4	action-wire	0	node115-i11363-dobj-w1-6491668	staking
+0x6491838	.data.rel.ro	lea	2	7	action-wire,foundation	0	node115-i11363-dobj-w1-6491838	foundation
+0x64919a8	.data.rel.ro	lea	2	0	-	1		
+0x64919b8	.data.rel.ro	lea	2	0	-	1		
 0x6491e68	.data.rel.ro	lea	2	3	foundation	0		
-0x64929d8	.data.rel.ro	lea	3	4	foundation	0		
-0x6492a28	.data.rel.ro	lea	4	4	action-wire,foundation	0		
-0x6493680	.data.rel.ro	lea	4	3	l1-shared	0		
-0x64936a8	.data.rel.ro	lea	4	4	evm,l1-shared	0		
-0x6493ad0	.data.rel.ro	lea	15	699	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,storage,vaults	0	node115-foundation-deplocation-6493ad0	foundation
-0x6497718	.data.rel.ro	lea	25	1292	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0		
-0x64978f8	.data.rel.ro	lea	44	656	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0	node115-bridge-length-64978f8	bridge
-0x6497a68	.data.rel.ro	lea	2	0	-	1		
-0x6497ac8	.data.rel.ro	lea	2	0	-	1		
-0x6497b98	.data.rel.ro	lea	2	0	-	1		
-0x64996f8	.data.rel.ro	lea	2	0	-	1		
+0x64929d8	.data.rel.ro	lea	3	4	foundation	0	node115-i11363-dobj-w1-64929d8	foundation
+0x6492a28	.data.rel.ro	lea	4	4	action-wire,foundation	0	node115-vaults-relro-6492a28	staking
+0x6493680	.data.rel.ro	lea	4	3	l1-shared	0	node115-staking-relro-6493680	staking
+0x64936a8	.data.rel.ro	lea	4	4	evm,l1-shared	0	node115-lib-deplocation-64936a8	foundation
+0x6493818	.data.rel.ro	lea	1	22	action-wire,assets,dex-registry,exchange,foundation	0	node115-foundation-deplocation-6493818	foundation
+0x6493ad0	.data.rel.ro	lea	17	697	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,vaults	0	node115-foundation-deplocation-6493ad0	foundation
+0x6494308	.data.rel.ro	lea	1	14	action-wire,dex-registry,exchange,foundation	0	node115-foundation-deplocation-6494308	foundation
+0x6497718	.data.rel.ro	lea	25	1292	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0	node115-sysroot-data-6497718	foundation
+0x64978f8	.data.rel.ro	lea	45	655	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0	node115-bridge-length-64978f8	bridge
+0x6497a68	.data.rel.ro	lea	2	0	-	1	node115-staking-relro-6497a68	staking
+0x6497ac8	.data.rel.ro	lea	2	0	-	1	node115-staking-relro-6497ac8	staking
+0x6497b98	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6497b98	staking
+0x64996f8	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64996f8	staking
 0x6499748	.data.rel.ro	lea	2	0	-	1		
-0x64997c8	.data.rel.ro	lea	2	0	-	1		
-0x6499858	.data.rel.ro	lea	1	1	consensus	0		
-0x6499868	.data.rel.ro	lea	2	2	foundation	0		
+0x64997c8	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64997c8	staking
+0x6499858	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6499858	consensus
+0x6499868	.data.rel.ro	lea	2	2	foundation	0	node115-vaults-relro-6499868	foundation
 0x6499898	.data.rel.ro	lea	1	1	foundation	0		
-0x64998a8	.data.rel.ro	lea	2	0	-	1		
-0x64998b8	.data.rel.ro	lea	2	0	-	1		
-0x64998f8	.data.rel.ro	lea	4	0	-	1		
-0x6499968	.data.rel.ro	lea	1	1	foundation	0		
-0x6499988	.data.rel.ro	lea	1	1	foundation	0		
-0x64999c8	.data.rel.ro	lea	2	0	-	1		
-0x6499a18	.data.rel.ro	lea	2	0	-	1		
+0x64998a8	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64998a8	staking
+0x64998b8	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-64998b8	staking
+0x64998f8	.data.rel.ro	lea	4	0	-	1	node115-vaults-relro-64998f8	staking
+0x6499968	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6499968	foundation
+0x6499988	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6499988	foundation
+0x64999c8	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-64999c8	staking
+0x6499a18	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-6499a18	staking
 0x6499b38	.data.rel.ro	lea	1	1	foundation	0		
-0x6499b88	.data.rel.ro	lea	2	0	-	1		
-0x6499bc8	.data.rel.ro	lea	2	0	-	1		
-0x6499c38	.data.rel.ro	lea	2	0	-	1		
-0x6499c48	.data.rel.ro	lea	2	0	-	1		
+0x6499b88	.data.rel.ro	lea	2	0	-	1	elf-data-core-dec24-w1-section-6499b88	staking
+0x6499bc8	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6499bc8	staking
+0x6499c38	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6499c38	staking
+0x6499c48	.data.rel.ro	lea	2	0	-	1	node115-vaults-relro-6499c48	staking
 0x6499e68	.data.rel.ro	lea	2	0	-	1		
-0x6499e78	.data.rel.ro	lea	1	1	foundation	0		
+0x6499e78	.data.rel.ro	lea	1	1	foundation	0	node115-vaults-relro-6499e78	foundation
 0x6499e88	.data.rel.ro	lea	2	0	-	1		
 0x649a3a8	.data.rel.ro	lea	25	934	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0	node115-foundation-deplocation-649a3a8	foundation
 0x649a3c0	.data.rel.ro	lea	25	934	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0	node115-foundation-deplocation-649a3c0	foundation
@@ -1220,68 +1262,71 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x649acb8	.data.rel.ro	lea	1	3	foundation	0	node115-staking-expected-649acb8	staking
 0x649b5b8	.data.rel.ro	lea	2	0	-	1	node115-staking-expected-649b5b8	staking
 0x649b7f8	.data.rel.ro	lea	1	0	-	1	node115-staking-expected-649b7f8	staking
-0x649ceb0	.data.rel.ro	lea	1	30	abci,action-wire,assets,consensus,dex-registry,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-649ceb0	foundation
-0x649cec8	.data.rel.ro	lea	3	46	abci,action-wire,assets,consensus,dex-registry,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-649cec8	foundation
-0x649cef8	.data.rel.ro	lea	20	934	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-649cef8	foundation
-0x64a0f90	.data.rel.ro	lea	2	1	foundation	0		
-0x64a10a0	.data.rel.ro	lea	2	2	action-wire	0		
-0x64a1eb8	.data.rel.ro	lea	12	688	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-64a1eb8	foundation
-0x64a3b78	.data.rel.ro	lea	3	45	action-wire,assets,evm,exchange,fees,foundation,l1-shared,orderbook,risk	0		
-0x64a3b90	.data.rel.ro	lea	6	47	abci,action-wire,assets,evm,exchange,fees,l1-shared,node-runtime,orderbook,risk	0		
+0x649ceb0	.data.rel.ro	lea	1	30	abci,action-wire,assets,consensus,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-649ceb0	foundation
+0x649cec8	.data.rel.ro	lea	3	46	abci,action-wire,assets,consensus,exchange,fees,foundation,l1-shared,orderbook,risk,vaults	0	node115-foundation-deplocation-649cec8	foundation
+0x649cef8	.data.rel.ro	lea	21	933	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-649cef8	foundation
+0x64a0f90	.data.rel.ro	lea	2	1	foundation	0	node115-i11363-dobj-w1-64a0f90	foundation
+0x64a10a0	.data.rel.ro	lea	2	2	action-wire	0	node115-vaults-relro-64a10a0	action-wire
+0x64a1eb8	.data.rel.ro	lea	15	685	abci,action-wire,assets,bridge,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-64a1eb8	foundation
+0x64a3b78	.data.rel.ro	lea	3	45	action-wire,assets,evm,exchange,fees,foundation,l1-shared,orderbook,risk	0	node115-serde-json-location-64a3b78	foundation
+0x64a3b90	.data.rel.ro	lea	7	46	abci,action-wire,assets,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk	0	node115-serde-json-location-64a3b90	foundation
+0x64a46c8	.data.rel.ro	lea	2	515	abci,action-wire,bridge,dex-registry,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk	0	node115-l1-shared-deplocation-64a46c8	l1-shared
 0x64a65f8	.data.rel.ro	lea	1	0	-	1		
 0x64a6608	.data.rel.ro	lea	1	0	-	1		
-0x64a6638	.data.rel.ro	lea	2	2	action-wire,foundation	0		
-0x64a6668	.data.rel.ro	lea	2	1	action-wire	0		
+0x64a6638	.data.rel.ro	lea	2	2	action-wire,foundation	0	node115-i11363-dobj-w1-64a6638	staking
+0x64a6668	.data.rel.ro	lea	2	1	action-wire	0	node115-i11363-dobj-w1-64a6668	staking
 0x64a6da8	.data.rel.ro	lea	2	1	foundation	0		
-0x64a6e68	.data.rel.ro	lea	2	4	action-wire,foundation	0		
-0x64a7f68	.data.rel.ro	lea	2	4	exchange	0		
-0x64a7f90	.data.rel.ro	lea	2	4	exchange	0		
-0x64a8048	.data.rel.ro	lea	1	101	action-wire,dex-registry,exchange,foundation,l1-shared,orderbook,risk	0		
+0x64a6e68	.data.rel.ro	lea	2	4	action-wire,foundation	0	node115-i11363-dobj-w1-64a6e68	foundation
+0x64a7f68	.data.rel.ro	lea	2	4	exchange	0	node115-staking-relro-64a7f68	staking
+0x64a7f90	.data.rel.ro	lea	2	4	exchange	0	node115-lib-deplocation-64a7f90	foundation
+0x64a8048	.data.rel.ro	lea	1	101	action-wire,dex-registry,exchange,foundation,l1-shared,orderbook,risk	0	node115-serde-json-location-64a8048	foundation
 0x64a8078	.data.rel.ro	lea	1	94	action-wire,assets,dex-registry,exchange,foundation,l1-shared,orderbook,risk	0	node115-foundation-deplocation-64a8078	foundation
-0x64ab5d0	.data.rel.ro	lea	3	28	abci,assets,consensus,dex-registry,evm,exchange,fees,foundation,risk	0	node115-foundation-deplocation-64ab5d0	foundation
-0x64ab600	.data.rel.ro	lea	3	48	abci,assets,consensus,dex-registry,evm,exchange,fees,foundation,orderbook,risk,vaults	0	node115-foundation-deplocation-64ab600	foundation
-0x64b4c50	.data.rel.ro	lea	1	9	dex-registry,foundation	0		
-0x64b6cc0	.data.rel.ro	lea	5	24	action-wire,bridge,foundation,l1-shared,orderbook	0		
-0x64b6cd8	.data.rel.ro	lea	5	19	action-wire,bridge,foundation,l1-shared,orderbook	0		
-0x64b7db8	.data.rel.ro	lea	1	2	action-wire,foundation	0		
-0x64b7dd8	.data.rel.ro	lea	1	4	action-wire,foundation	0		
-0x64bab10	.data.rel.ro	lea	2	20	assets,evm,exchange,foundation,node-runtime,orderbook,risk	0		
-0x64bab28	.data.rel.ro	lea	3	34	assets,dex-registry,evm,exchange,foundation,node-runtime,orderbook,risk	0	node115-foundation-deplocation-64bab28	foundation
-0x64bcba8	.data.rel.ro	lea	4	37	abci,evm,exchange,foundation,vaults	0		
-0x64df480	.got	branch,mem	19	13396	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64df498	.got	branch	19	10050	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64a80d8	.data.rel.ro	lea	1	44	action-wire,foundation	0	node115-serde-json-location-64a80d8	foundation
+0x64ab5d0	.data.rel.ro	lea	3	28	abci,action-wire,assets,consensus,dex-registry,evm,exchange,fees,foundation,node-runtime,orderbook	0	node115-foundation-deplocation-64ab5d0	foundation
+0x64ab600	.data.rel.ro	lea	3	48	abci,action-wire,assets,consensus,dex-registry,evm,exchange,fees,foundation,node-runtime,orderbook,risk,vaults	0	node115-foundation-deplocation-64ab600	foundation
+0x64b4c50	.data.rel.ro	lea	1	9	dex-registry,foundation	0	node115-vaults-relro-64b4c50	foundation
+0x64b6cc0	.data.rel.ro	lea	5	24	action-wire,bridge,foundation,l1-shared,orderbook	0	node115-serde-json-location-64b6cc0	foundation
+0x64b6cd8	.data.rel.ro	lea	5	19	action-wire,bridge,exchange,foundation,l1-shared,orderbook	0	node115-serde-json-location-64b6cd8	foundation
+0x64b7db8	.data.rel.ro	lea	1	2	action-wire,foundation	0	node115-i11363-dobj-w1-64b7db8	staking
+0x64b7dd8	.data.rel.ro	lea	1	4	action-wire,foundation	0	node115-i11363-dobj-w1-64b7dd8	foundation
+0x64bab10	.data.rel.ro	lea	2	20	assets,exchange,foundation,node-runtime,orderbook,risk	0	node115-serde-json-location-64bab10	foundation
+0x64bab28	.data.rel.ro	lea	3	34	assets,dex-registry,exchange,foundation,node-runtime,orderbook,risk	0	node115-foundation-deplocation-64bab28	foundation
+0x64bcba8	.data.rel.ro	lea	5	36	abci,bridge,evm,exchange,foundation,risk,vaults	0	node115-serde-json-location-64bcba8	foundation
+0x64df480	.got	branch,mem	17	13398	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64df498	.got	branch	17	10052	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
 0x64df4a0	.got	branch,mem	208	42997	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64df4c0	.got	branch	169	28323	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64df508	.got	branch,mem	81	13398	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64df520	.got	branch	230	16047	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64df4c0	.got	branch	167	28325	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64df508	.got	branch,mem	80	13399	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64df520	.got	branch	247	16030	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
 0x64df640	.got	branch	38	871	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
 0x64df6f0	.got	branch,mem	5	713	abci,action-wire,assets,bridge,consensus,evm,evm-rpc,foundation,node-runtime,orderbook,risk,serialization,storage,transport,vaults	0		
-0x64df730	.got	branch	44	6925	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
-0x64df770	.got	branch	7	2189	abci,action-wire,assets,bridge,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
-0x64df830	.got	branch	2	4552	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64df848	.got	branch	148	7961	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64df9f0	.got	branch	21	890	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
-0x64df9f8	.got	branch,mem	5	741	abci,action-dispatch,action-wire,assets,dex-registry,evm,evm-rpc,exchange,foundation,info-api,l1-shared,risk,storage,transport,vaults	0		
+0x64df730	.got	branch	50	6919	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
+0x64df770	.got	branch	7	2189	abci,action-wire,assets,bridge,consensus,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
+0x64df830	.got	branch	3	4551	abci,action-dispatch,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64df848	.got	branch	155	7954	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
+0x64df9f0	.got	branch	22	889	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
+0x64df9f8	.got	branch,mem	5	741	abci,action-dispatch,action-wire,assets,dex-registry,evm,evm-rpc,exchange,foundation,info-api,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
 0x64dfb50	.got	branch,mem	44	3005	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,serialization,staking,storage,transport,vaults	0		
-0x64dfca8	.got	branch,mem	75	2929	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
-0x64dfeb0	.got	branch,mem	9	401	abci,action-wire,assets,dex-registry,evm,exchange,fees,foundation,l1-shared,orderbook,risk,transport	0		
+0x64dfca8	.got	branch,mem	76	2928	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage,transport,vaults	0		
+0x64dfeb0	.got	branch,mem	9	401	abci,action-wire,assets,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,orderbook,risk,transport	0		
 0x64dfed0	.got	branch,mem	6	31210	abci,action-wire,assets,consensus,constants,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,vaults	0		
-0x64dfff8	.got	mem	3	9	exchange	0		
-0x64e0000	.got	mem	3	9	exchange	0		
+0x64dfff8	.got	mem	3	9	exchange,foundation	0		
+0x64e0000	.got	mem	3	9	exchange,foundation	0		
 0x64e0168	.got	mem	3	26	foundation,l1-shared,node-runtime	0		
-0x64e01f8	.got	branch	3	259	abci,consensus,evm-rpc,foundation,l1-shared,node-runtime,transport	0		
-0x64e08f8	.got	branch,mem	18	1360	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,transport,vaults	0		
-0x64e0aa0	.got	branch,mem	6	148	abci,action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,transport,vaults	0		
+0x64e01f8	.got	branch	3	259	abci,bridge,consensus,evm-rpc,foundation,l1-shared,node-runtime,transport	0		
+0x64e08f8	.got	branch,mem	19	1359	abci,action-wire,assets,bridge,consensus,constants,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,staking,transport,vaults	0		
+0x64e0900	.got	branch	2	1352	abci,action-wire,assets,bridge,constants,dex-registry,evm,evm-rpc,exchange,foundation,info-api,node-runtime,orderbook,staking,storage,vaults	0		
+0x64e0aa0	.got	branch,mem	6	148	abci,action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0		
 0x64e0ae0	.got	mem	5	19	consensus,foundation	0		
-0x64e0b08	.got	branch	58	1977	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
-0x64e0f38	.got	branch,mem	3	212	abci,consensus,evm-rpc,foundation,l1-shared,node-runtime,transport	0		
-0x64e0f70	.got	branch,mem	6	142	action-dispatch,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,transport,vaults	0		
-0x64e0f78	.got	branch	6	128	action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,transport,vaults	0		
+0x64e0b08	.got	branch	64	1971	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,staking,storage,transport,vaults	0		
+0x64e0f38	.got	branch,mem	3	212	abci,bridge,consensus,evm-rpc,foundation,l1-shared,node-runtime,transport	0		
+0x64e0f70	.got	branch,mem	6	142	action-dispatch,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,transport,vaults	0		
+0x64e0f78	.got	branch	6	128	action-dispatch,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,risk,vaults	0		
 0x64e1010	.got	branch	3	41	abci,consensus,foundation,l1-shared,node-runtime,transport	0		
 0x64e2228	.got	branch,mem	3	106	abci,assets,dex-registry,exchange,fees,foundation,node-runtime,risk,vaults	0		
 0x64e2580	.got	branch	24	315	abci,action-wire,assets,bridge,consensus,dex-registry,evm,exchange,fees,foundation,l1-shared,node-runtime,orderbook,risk,storage	0		
 0x64e2588	.got	branch	9	51	action-wire,assets,evm,exchange,foundation	0		
-0x64e2590	.got	branch,mem	15	134	action-wire,assets,dex-registry,evm,exchange,foundation,node-runtime,orderbook,risk	0		
+0x64e2590	.got	branch,mem	15	134	action-wire,assets,consensus,dex-registry,evm,exchange,foundation,node-runtime,orderbook,risk	0		
 0x64e2770	.got	branch	3	0	-	1		
 0x64e2778	.got	branch	12	0	-	1		
 0x64e2c10	.got	branch	3	0	-	1		
@@ -1320,6 +1365,8 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x64e4558	.got	branch	3	0	-	1		
 0x64e45a0	.got	branch	3	0	-	1		
 0x64e45a8	.got	branch	3	0	-	1		
+0x64e4790	.got	branch	1	2	foundation	0		
+0x64e4798	.got	branch	1	2	foundation	0		
 0x64e4968	.got	branch	3	0	-	1		
 0x64e4970	.got	branch	3	0	-	1		
 0x64e4ac0	.got	branch	3	0	-	1		
@@ -1327,24 +1374,24 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x64e4b88	.got	branch	3	0	-	1		
 0x64e4bb8	.got	branch	3	0	-	1		
 0x64e4bc0	.got	branch	3	0	-	1		
-0x64e4d08	.got	branch,mem	10	565	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,exchange,foundation,info-api,l1-shared,node-runtime,orderbook,vaults	0		
-0x64e4e38	.got	branch,mem	3	21	dex-registry	0		
-0x64e4ea8	.got	branch,mem	6	387	abci,assets,dex-registry,exchange,fees,info-api,orderbook,risk,staking,vaults	0		
+0x64e4d08	.got	branch,mem	12	563	abci,action-dispatch,action-wire,assets,bridge,consensus,dex-registry,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,staking,vaults	0		
+0x64e4e38	.got	branch,mem	3	21	assets,dex-registry	0		
+0x64e4ea8	.got	branch,mem	6	387	abci,action-dispatch,assets,bridge,dex-registry,exchange,fees,info-api,l1-shared,orderbook,risk,staking,vaults	0		
 0x64e4f48	.got	branch,mem	3	12	exchange,node-runtime	0		
-0x64e5be8	.got	branch	7	15	exchange	0		
+0x64e5be8	.got	branch	7	15	exchange,node-runtime	0		
 0x64e6140	.got	branch	1	8	foundation	0		
 0x64e7738	.got	branch	1	6	action-dispatch	0		
 0x64e77d8	.got	mem	1	1	fees	0		
 0x64e7860	.got	branch	3	3	unregistered	0		
-0x64e7980	.got	branch	4	4	unregistered	0		
+0x64e7980	.got	branch	4	4	fees	0		
 0x64e7b50	.got	branch	1	6	unregistered	0		
-0x64e7e70	.got	branch	2	4	action-dispatch,exchange	0		
-0x64e7e78	.got	branch	1	2	action-dispatch	0		
-0x64e7e80	.got	branch	1	2	action-dispatch	0		
-0x64e7e88	.got	branch	3	2	action-dispatch	0		
+0x64e7e70	.got	branch	2	4	action-dispatch,exchange,staking	0		
+0x64e7e78	.got	branch	1	2	action-dispatch,staking	0		
+0x64e7e80	.got	branch	1	2	action-dispatch,staking	0		
+0x64e7e88	.got	branch	3	2	action-dispatch,staking	0		
 0x64e7f00	.got	branch	2	3	exchange	0		
-0x64e8018	.got	branch	2	1	foundation	0		
-0x64e8060	.got	branch	2	1	foundation	0		
+0x64e8018	.got	branch	1	2	foundation,orderbook	0		
+0x64e8060	.got	branch	1	2	foundation,orderbook	0		
 0x64e8d08	.got	branch,mem	4	4	unregistered	0		
 0x64e90c8	.got	branch	1	0	-	1		
 0x64e90e8	.got	branch	1	0	-	1		
@@ -1359,7 +1406,7 @@ va	section	kinds	staking_users	other_users	other_user_components	staking_only	wi
 0x64e9648	.got	branch	1	0	-	1		
 0x64e9650	.got	branch	1	0	-	1		
 0x64ea6b8	.got	branch	1	0	-	1		
-0x64f01c0	.data	lea	12	409	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0		
-0x64f01d8	.data	lea,mem	12	409	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0		
-0x64fdb90	.data	lea	4	1	unregistered	0		
-0x64fdba8	.data	lea,mem	4	1	unregistered	0		
+0x64f01c0	.data	lea	13	408	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0		
+0x64f01d8	.data	lea,mem	13	408	abci,assets,bridge,consensus,dex-registry,evm,evm-rpc,exchange,fees,foundation,info-api,l1-shared,node-runtime,orderbook,storage,transport,vaults	0		
+0x64fdb90	.data	lea	4	1	unregistered	0	node115-l1-shared-lazy-static-64fdb90	l1-shared
+0x64fdba8	.data	lea,mem	4	1	unregistered	0	node115-l1-shared-lazy-static-64fdb90	l1-shared

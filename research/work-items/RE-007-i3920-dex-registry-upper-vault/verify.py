@@ -227,13 +227,13 @@ def main():
                     and registry["evidence_sha256"][f"{base}/{path}"] == digest(value), path)
         w, = overlaps
         if w["id"] == f"node115-xcopy-{start:x}":
-            require((w["start"], w["end"], w["component"]) == (start, end, "dex-registry")
+            require((w["start"], w["end"], w["component"]) == (start, end, "vaults")
                     and w["source"]["length"] == SIZE and w["source"]["body_sha256"] == digest(body)
                     and w["target_body_sha256"] == digest(target), "registry")
             print("PASS already registered by RE-001-node115-exact-copy-registration with the same compiled body,"
                   " all 16 RELA destinations bound")
             continue
-        require((w["id"], w["start"], w["end"], w["component"]) == (ident, start, end, "dex-registry")
+        require((w["id"], w["start"], w["end"], w["component"]) == (ident, start, end, "vaults")
                 and w["source"]["path"] == f"{base}/{name}.bin" and w["source"]["offset"] == 0
                 and w["source"]["length"] == SIZE and w["source"]["body_sha256"] == digest(body)
                 and w["target_body_sha256"] == digest(target) and w["evidence"] == f"{base}/{name}.json"
