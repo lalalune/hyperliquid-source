@@ -335,7 +335,20 @@ def rip_target(image, va, prefix):
 def relocations(image):
     section = image.section('.rela.dyn')
     symbols = image.section('.dynsym')
-    strings = image.section('.dynstr')
+    if len(image.data) >= 64 and bytes(image.data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(image.sections) if _s is symbols or (_s['name'] == '.dynsym' and _s['offset'] == symbols['offset'])), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', image.data, 40)[0]
+        _entsize = struct.unpack_from('<H', image.data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(image.data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', image.data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(image.sections) or image.sections[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = image.sections[_sh_link]
+    else:
+        strings = image.section('.dynstr')
     if section['size'] % 24 or symbols['size'] % 24:
         raise ValueError('malformed relocation or symbol table')
     result = {}

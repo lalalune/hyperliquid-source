@@ -388,7 +388,7 @@ class Machine(cpu.Machine):
                 self.xmm[reg] = struct.pack("<d", _ieee_div(d0, s0)) + dst[8:]
             else:                                     # ucomisd: ZF set when equal or unordered
                 unordered = d0 != d0 or s0 != s0
-                self.flags = [d0 < s0 or unordered, d0 == s0 or unordered, False, False]
+                self.flags = [d0 < s0 or unordered, d0 == s0 or unordered, False, False, unordered]  # ucomisd PF=1 iff unordered
             return True
         return False
 
@@ -415,7 +415,7 @@ class Machine(cpu.Machine):
             self.put(reg, 64, None)
         for reg, value in (ret or {}).items():
             self.set_reg(reg, value)
-        self.flags = [None, None, None, None]
+        self.flags = [None, None, None, None, None]
         self.pc = where + self.image.fetch(where).size
 
     # timing
