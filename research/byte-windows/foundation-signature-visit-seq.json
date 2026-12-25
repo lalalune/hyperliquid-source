@@ -10,58 +10,24 @@
       "end": 25204240,
       "target_body_sha256": "7db0c532d16d1c6d467719b908270c407e19aca6d1f5bab21c2ad4777a298b4c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 211621,
         "length": 432,
-        "body_sha256": "3478534aa8e0d900b00e8af247a4f1ebb433afc9c7aa30486bb6e804db0ccd53"
+        "body_sha256": "7db0c532d16d1c6d467719b908270c407e19aca6d1f5bab21c2ad4777a298b4c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
-      "evidence": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-signature-visit-seq-2f8ddd0",
-      "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x2f8ddd0)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 49864144,
-      "end": 49864576,
-      "target_body_sha256": "67b2bb5e494c19c3d0681e752d75171343b91a81cec7ced99988255c42619328",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 345898,
-        "length": 432,
-        "body_sha256": "36073996f0f85cafb328ef3f3771f8065d34dfd91099bc8d03400e2b17217b9f"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          671,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-signature-visit-seq-2f8ddd0",
-        "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x2f8ddd0)",
+        "id": "node115-signature-visit-seq-1809460",
+        "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x1809460)",
         "component": "foundation",
         "target": "node115",
-        "start": 49864144,
-        "end": 49864576,
-        "target_body_sha256": "67b2bb5e494c19c3d0681e752d75171343b91a81cec7ced99988255c42619328",
+        "start": 25203808,
+        "end": 25204240,
+        "target_body_sha256": "7db0c532d16d1c6d467719b908270c407e19aca6d1f5bab21c2ad4777a298b4c",
         "source": {
           "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/bodies.bin",
           "encoding": "binary",
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
           "pointer": [
             "records",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-signature-visit-seq-2f8ddd0",
+      "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x2f8ddd0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 49864144,
+      "end": 49864576,
+      "target_body_sha256": "67b2bb5e494c19c3d0681e752d75171343b91a81cec7ced99988255c42619328",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2024111,
+        "length": 432,
+        "body_sha256": "67b2bb5e494c19c3d0681e752d75171343b91a81cec7ced99988255c42619328"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-signature-visit-seq-2f8ddd0",
+        "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x2f8ddd0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 49864144,
+        "end": 49864576,
+        "target_body_sha256": "67b2bb5e494c19c3d0681e752d75171343b91a81cec7ced99988255c42619328",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 345898,
+          "length": 432,
+          "body_sha256": "36073996f0f85cafb328ef3f3771f8065d34dfd91099bc8d03400e2b17217b9f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            671,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-signature-visit-seq-2f8ddd0",
+          "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x2f8ddd0)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 49864144,
+          "end": 49864576,
+          "target_body_sha256": "67b2bb5e494c19c3d0681e752d75171343b91a81cec7ced99988255c42619328",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 432,
+            "body_sha256": "3478534aa8e0d900b00e8af247a4f1ebb433afc9c7aa30486bb6e804db0ccd53"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+          "evidence": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -91,22 +131,42 @@
       "end": 75369664,
       "target_body_sha256": "5bed83f96dd318cb3049fd0629f214aca019057e7c8202ca6360adc5f76cfcc0",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3587530,
         "length": 432,
-        "body_sha256": "3478534aa8e0d900b00e8af247a4f1ebb433afc9c7aa30486bb6e804db0ccd53"
+        "body_sha256": "5bed83f96dd318cb3049fd0629f214aca019057e7c8202ca6360adc5f76cfcc0"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
-      "evidence": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-signature-visit-seq-47e0b10",
+        "label": "Signature::visit_seq over a byte string, rmp-serde error type (0x47e0b10)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 75369232,
+        "end": 75369664,
+        "target_body_sha256": "5bed83f96dd318cb3049fd0629f214aca019057e7c8202ca6360adc5f76cfcc0",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 432,
+          "body_sha256": "3478534aa8e0d900b00e8af247a4f1ebb433afc9c7aa30486bb6e804db0ccd53"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+        "evidence": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-signature-visit-seq/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

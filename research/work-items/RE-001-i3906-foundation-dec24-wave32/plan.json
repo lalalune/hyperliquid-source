@@ -1,0 +1,19 @@
+{
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "window_prefix": "node115-i3906-dec24-w32-",
+  "data": {"_ZN2ch13clearinghouse5EMPTY": "0x64fda80"},
+  "thread_local": {},
+  "cases": [
+    {
+      "name": "orders-set-off-by-price",
+      "symbol": "9triggered4Book9triggered17h",
+      "component": "foundation",
+      "dependency": null,
+      "label": "collect the waiting trigger and trailing orders that a new oracle price sets off, smallest size first",
+      "starts": [
+        "0x23fdb60"
+      ]
+    }
+  ]
+}

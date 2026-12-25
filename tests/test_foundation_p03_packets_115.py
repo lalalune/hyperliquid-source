@@ -35,7 +35,7 @@ class FoundationP03Packets(unittest.TestCase):
                 blob = (ROOT / path).read_bytes()
                 self.assertEqual(pins[path], hashlib.sha256(blob).hexdigest())
                 records = json.loads(blob)['records']
-                rows = [w for w in shard if w['evidence'] == path]
+                rows = [w.get('prior_candidate') or w for w in shard if (w.get('prior_candidate') or w)['evidence'] == path]
                 self.assertTrue(rows)
                 for w in rows:
                     r = records[w['relocations']['pointer'][1]]

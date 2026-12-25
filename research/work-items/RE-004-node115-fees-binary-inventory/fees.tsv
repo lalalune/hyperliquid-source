@@ -15,14 +15,14 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x17e48b0	0x17e4bad	765	library	no	owner-on-main	names no fees type; reached-only: from 0x28957b0 0x2bdd310	foundation/vendored-crates	yes	
 0x17fb170	0x17fb284	276	library	no	owner-on-main	names no fees type; reached-only: from 0x18ff260 0x19f23f0 0x1be4860 0x27667a0	foundation/vendored-crates	yes	
 0x1802580	0x1802650	208	library	no	owner-on-main	names no fees type; type-shared: Hip3DeployerFee	foundation/vendored-crates	yes	
-0x1803930	0x18039b4	132	fees	yes	derive-text	derive text names MmFees	fees	yes	no
+0x1803930	0x18039b4	132	fees	yes	derive-text	derive text names MmFees	fees	yes	yes
 0x1805200	0x1805372	370	fees	yes	derive-text	derive text names VipFees	fees	yes	yes
 0x1806f40	0x180713f	511	fees	yes	derive-text	derive text names FeeTiers	fees	yes	yes
 0x1807e20	0x1807fee	462	other:dex-registry	no	owner-on-main	no derive text, vtable or field of fees; type-shared: Hip3DeployerFeeState	dex-registry	yes	
 0x1809d70	0x180a46c	1788	fees	yes	derive-text	derive text names FeeSchedule	fees	yes	yes
 0x180a470	0x180a540	208	fees	yes	reached-only	from 0x1974c60	fees	yes	yes
 0x180aae0	0x180ac7b	411	library	no	owner-on-main	names no fees type; reached-only: from 0x1be4860	foundation/vendored-crates	yes	
-0x180c300	0x180c411	273	fees	yes	derive-text	derive text names StakeDiscount	fees	yes	no
+0x180c300	0x180c411	273	fees	yes	derive-text	derive text names StakeDiscount	fees	yes	yes
 0x180cbf0	0x180ce5c	620	fees	yes	derive-text	derive text names FeeTrial	fees	yes	yes
 0x180d5b0	0x180dd00	1872	fees	yes	reached-only	from 0x1c0f1a0	fees	yes	yes
 0x180de20	0x180df89	361	other:orderbook	no	owner-on-main	no derive text, vtable or field of fees; type-shared: SubBuilder	orderbook	yes	
@@ -921,7 +921,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x28c1840	0x28c195c	284	other:action-wire	no	by-hand	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire [tested: name:growthMode]	action-wire	yes	
 0x28c1d30	0x28c1f6d	573	other:action-wire	no	by-hand	moved to action-wire by RE-001-node115-four-list-owner-moves: writes the keys scale and growthMode; UnvalidatedHip3DeployerFee is the only type that #115 decodes with these two keys, and the MessagePack copies 0x28c1960 0x36a6b80 0x519a100 of the writer are action-wire [tested: name:growthMode]	action-wire	yes	
 0x28cd7a0	0x28d8ac4	45860	not-fees	no	foreign-location	its Locations are in l1/src/action/vote_global.rs l1/src/dex_registry/clearinghouses.rs l1/src/dex_registry/perp_dex.rs l1/src/spot_meta.rs; the link to fees is: caller: calls 0x3c193d0		no	
-0x2923ef0	0x2923f86	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	no
+0x2923ef0	0x2923f86	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	yes
 0x292cd70	0x292cd89	25	fees	yes	derive-text	derive text names FeeTracker	fees	yes	yes
 0x292cd90	0x292cda9	25	fees	yes	derive-text	derive text names UserFeeState	fees	yes	yes
 0x292d210	0x292d229	25	other:l1-shared	no	owner-on-main	no derive text, vtable or field of fees; reached only from counted functions	l1-shared	yes	
@@ -1183,7 +1183,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x2ec53c0	0x2ec5648	648	library	no	owner-on-main	names no fees type; twin: of 0x2ebb9c0 0x2ec0950	foundation/vendored-crates	yes	
 0x2ec5650	0x2ec582e	478	library	no	owner-on-main	names no fees type; twin: of 0x2ec6f70	foundation/vendored-crates	yes	
 0x2ec6f70	0x2ec714e	478	library	no	owner-on-main	names no fees type; reached-only: from 0x2ed6f70	foundation/vendored-crates	yes	
-0x2ed6590	0x2ed6908	888	fees	yes	by-hand	turns the fee schedule of FeeTracker (vip, maker and staking rows, base rates, referral share) into the one of the replies; its only caller is 0x297b000 (RE-004-i3913-fees-callee-owner-evidence) [tested: callers:0x297b000]	fees	yes	no
+0x2ed6590	0x2ed6908	888	fees	yes	by-hand	turns the fee schedule of FeeTracker (vip, maker and staking rows, base rates, referral share) into the one of the replies; its only caller is 0x297b000 (RE-004-i3913-fees-callee-owner-evidence) [tested: callers:0x297b000]	fees	yes	yes
 0x2ed6910	0x2ed6a2c	284	fees	yes	reached-only	from 0x2ed6f70 0x2ed7210	fees	yes	yes
 0x2ed6a30	0x2ed6b4c	284	fees	yes	reached-only	from 0x2ed7210	fees	yes	yes
 0x2ed6b50	0x2ed6ccd	381	fees	yes	name	spotAdd	fees	yes	yes
@@ -1211,14 +1211,14 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x2f7d0f0	0x2f7d3d4	740	library	no	owner-on-main	names no fees type; reached-only: from 0x3393070 0x36a43a0	foundation/vendored-crates	yes	
 0x2f7f2c0	0x2f7f3d4	276	library	no	owner-on-main	names no fees type; reached-only: from 0x304f770 0x31d8560 0x337dc30 0x36a5440	foundation/vendored-crates	yes	
 0x2f86b60	0x2f86c30	208	library	no	owner-on-main	names no fees type; type-shared: Hip3DeployerFee	foundation/vendored-crates	yes	
-0x2f880f0	0x2f88174	132	fees	yes	derive-text	derive text names MmFees	fees	yes	no
+0x2f880f0	0x2f88174	132	fees	yes	derive-text	derive text names MmFees	fees	yes	yes
 0x2f89a90	0x2f89c02	370	fees	yes	derive-text	derive text names VipFees	fees	yes	yes
 0x2f8b7d0	0x2f8b9cf	511	fees	yes	derive-text	derive text names FeeTiers	fees	yes	yes
 0x2f8c6b0	0x2f8c87e	462	other:dex-registry	no	owner-on-main	no derive text, vtable or field of fees; type-shared: Hip3DeployerFeeState	dex-registry	yes	
 0x2f8e920	0x2f8f01c	1788	fees	yes	derive-text	derive text names FeeSchedule	fees	yes	yes
 0x2f8f020	0x2f8f0f0	208	fees	yes	reached-only	from 0x319f540	fees	yes	yes
 0x2f8f690	0x2f8f82b	411	library	no	owner-on-main	names no fees type; reached-only: from 0x304f770	foundation/vendored-crates	yes	
-0x2f910b0	0x2f911c1	273	fees	yes	derive-text	derive text names StakeDiscount	fees	yes	no
+0x2f910b0	0x2f911c1	273	fees	yes	derive-text	derive text names StakeDiscount	fees	yes	yes
 0x2f919a0	0x2f91c0c	620	fees	yes	derive-text	derive text names FeeTrial	fees	yes	yes
 0x2f92520	0x2f92cdb	1979	fees	yes	reached-only	from 0x3393070	fees	yes	yes
 0x2f92e00	0x2f92f69	361	other:orderbook	no	owner-on-main	no derive text, vtable or field of fees; type-shared: SubBuilder	orderbook	yes	
@@ -1704,7 +1704,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x3669180	0x3669498	792	other:action-wire	no	owner-on-main	no derive text, vtable or field of fees; name-shared: perpAddBaseRate	action-wire	yes	
 0x36694a0	0x366959a	250	other:action-wire	no	owner-on-main	no derive text, vtable or field of fees; name-shared: perpAddB	action-wire	yes	
 0x36695a0	0x3669682	226	other:action-wire	no	owner-on-main	no derive text, vtable or field of fees; name-shared: perpAddB	action-wire	yes	
-0x3674670	0x3674a39	969	fees	yes	reached-only	from 0x2beafb0 0x54c2af0 0x54c4510	fees	yes	no
+0x3674670	0x3674a39	969	fees	yes	reached-only	from 0x2beafb0 0x54c2af0 0x54c4510	fees	yes	yes
 0x3674bc0	0x3674d9d	477	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x41c29e0	fees	yes	yes
 0x3674da0	0x3675070	720	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x45fa240	fees	yes	yes
 0x3675070	0x367518f	287	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x4145d80	fees	yes	yes
@@ -2515,7 +2515,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x3c027e0	0x3c02d31	1361	undecided	no	none	only link to fees: caller: calls 0x3c16680 through 0x3c00900. No Location, type, key or vtable names an owner. A match that names its Rust source, or the owner of its callers 0x283b5b0 0x567c830 0x567d220, would decide it		no	
 0x3c0c8b0	0x3c0daee	4670	other:risk	no	by-hand	fee pass or order step of a spot fill, but its code is a method in spot_clearinghouse/cl_trait.rs; settled for risk in RE-001-node115-function-owners and listed in RE-007-node115-risk-function-inventory. Not registered: it must still be matched, under risk [tested: location:l1/src/spot_clearinghouse/cl_trait.rs]		no	
 0x3c0e500	0x3c0f56d	4205	other:risk	no	by-hand	fee pass or order step of a spot fill, but its code is a method in spot_clearinghouse/cl_trait.rs; settled for risk in RE-001-node115-function-owners and listed in RE-007-node115-risk-function-inventory. Not registered: it must still be matched, under risk [tested: location:l1/src/spot_clearinghouse/cl_trait.rs]		no	
-0x3c10000	0x3c1128e	4750	fees	yes	by-hand	settles a spot fill: adds the fill to the volumes and the fee to the fee ledger (RE-004-i3913-spot-fill-writer, fees-credit-caller-115). Issue 3913 names settlement and volume as fees; its only other Location is the token decimals of spot_meta.rs [tested: calls:0x3c1ae50 location:l1/src/spot_meta.rs]		no	
+0x3c10000	0x3c1128e	4750	fees	yes	by-hand	settles a spot fill: adds the fill to the volumes and the fee to the fee ledger (RE-004-i3913-spot-fill-writer, fees-credit-caller-115). Issue 3913 names settlement and volume as fees; its only other Location is the token decimals of spot_meta.rs [tested: calls:0x3c1ae50 location:l1/src/spot_meta.rs]	fees	yes	yes
 0x3c11de0	0x3c12005	549	other:assets	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c16680	assets	yes	
 0x3c13960	0x3c154c1	7009	other:abci	no	owner-on-main	no derive text, vtable or field of fees; name-shared: FeeTracker	abci	yes	
 0x3c154d0	0x3c15802	818	fees	yes	anchor	FeeTracker_active_staking_discount_and_zero_fee_sys_addrs (RE-004-node115-fees-closure)	fees	yes	yes
@@ -2925,7 +2925,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x421ecc0	0x421ecd1	17	fees	yes	type-name	passes the type name RawVlm	fees	yes	yes
 0x421ece0	0x421ed52	114	library	no	owner-on-main	names no fees type; reached only from counted functions	foundation/vendored-crates	yes	
 0x4221a90	0x4221c9b	523	other:staking	no	owner-on-main	no derive text, vtable or field of fees; callee: called by 0x54c4510	staking	yes	
-0x4227fe0	0x4228076	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	no
+0x4227fe0	0x4228076	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	yes
 0x4229480	0x4229499	25	fees	yes	derive-text	derive text names RawVlm	fees	yes	yes
 0x4229930	0x4229949	25	other:l1-shared	no	owner-on-main	no derive text, vtable or field of fees; reached only from counted functions	l1-shared	yes	
 0x4231dd0	0x4231e8b	187	library	no	owner-on-main	names no fees type; twin: of 0x3cedf90	foundation/rust-core	yes	
@@ -3204,14 +3204,14 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x47c0210	0x47c10ee	3806	library	no	owner-on-main	names no fees type; reached-only: from 0x48c18d0 0x4971fd0 0x4acc910 0x5497a80	foundation/vendored-crates	yes	
 0x47d2350	0x47d2464	276	library	no	owner-on-main	names no fees type; reached-only: from 0x48c18d0 0x4971fd0 0x4acc910 0x5497a80	foundation/vendored-crates	yes	
 0x47d99a0	0x47d9a70	208	library	no	owner-on-main	names no fees type; type-shared: Hip3DeployerFee	foundation/vendored-crates	yes	
-0x47dacb0	0x47dad34	132	fees	yes	derive-text	derive text names MmFees	fees	yes	no
+0x47dacb0	0x47dad34	132	fees	yes	derive-text	derive text names MmFees	fees	yes	yes
 0x47dc6b0	0x47dc822	370	fees	yes	derive-text	derive text names VipFees	fees	yes	yes
 0x47de510	0x47de70f	511	fees	yes	derive-text	derive text names FeeTiers	fees	yes	yes
 0x47df3f0	0x47df5be	462	other:dex-registry	no	owner-on-main	no derive text, vtable or field of fees; type-shared: Hip3DeployerFeeState	dex-registry	yes	
 0x47e1480	0x47e1b7c	1788	fees	yes	derive-text	derive text names FeeSchedule	fees	yes	yes
 0x47e1b80	0x47e1c50	208	fees	yes	reached-only	from 0x498ad10	fees	yes	yes
 0x47e21f0	0x47e238b	411	library	no	owner-on-main	names no fees type; reached-only: from 0x4971fd0	foundation/vendored-crates	yes	
-0x47e3ab0	0x47e3bc1	273	fees	yes	derive-text	derive text names StakeDiscount	fees	yes	no
+0x47e3ab0	0x47e3bc1	273	fees	yes	derive-text	derive text names StakeDiscount	fees	yes	yes
 0x47e43a0	0x47e460c	620	fees	yes	derive-text	derive text names FeeTrial	fees	yes	yes
 0x47e4d60	0x47e54b0	1872	fees	yes	reached-only	from 0x4a95b10	fees	yes	yes
 0x47e5740	0x47e58a9	361	other:orderbook	no	owner-on-main	no derive text, vtable or field of fees; type-shared: SubBuilder	orderbook	yes	
@@ -3618,7 +3618,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x532fd80	0x532fe2b	171	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x5569580	action-dispatch	yes	
 0x5342cd0	0x5342d7d	173	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c193d0	action-dispatch	yes	
 0x5342d80	0x5342e2d	173	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c193d0	action-dispatch	yes	
-0x5342e30	0x53436f6	2246	other:action-dispatch	no	by-hand	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume		no	
+0x5342e30	0x53436f6	2246	other:action-dispatch	no	by-hand	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume	action-dispatch	yes	
 0x5343700	0x534413d	2621	other:action-dispatch	no	by-hand	entry of an action handler, counted in RE-010-node115-action-dispatch-function-inventory; it asks the FeeTracker for a rate or volume		no	
 0x534b490	0x534b53a	170	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c1a510 through 0x55f4580	action-dispatch	yes	
 0x534b540	0x534b5ea	170	other:action-dispatch	no	owner-on-main	no derive text, vtable or field of fees; caller: calls 0x3c1a510 through 0x55f43a0	action-dispatch	yes	
@@ -4237,7 +4237,7 @@ start	end	bytes	decision	counted	rule	evidence	registry_owner	registered	raw_equ
 0x5addcc0	0x5adde28	360	library	no	owner-on-main	names no fees type; reached-only: from 0x4a95b10	foundation/rust-alloc	yes	
 0x5b012a0	0x5b01591	753	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54c6f10 0x54c7b10	fees	yes	yes
 0x5b015a0	0x5b01891	753	fees	yes	owner-on-main	registered under fees; no rule finds it and nothing in #115 proves another owner; reached from 0x54c6f10 0x54c7b10	fees	yes	yes
-0x5b07dc0	0x5b07e56	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	no
+0x5b07dc0	0x5b07e56	150	fees	yes	by-hand	stays counted because main has it under fees, but #115 points to the owner of AgentTracker: copy of the 150-byte newtype reader, reached only from the reader of AgentTracker	fees	yes	yes
 0x5b08870	0x5b0893d	205	library	no	owner-on-main	names no fees type; twin: of 0x3d81880	foundation/rust-core	yes	
 0x5b08df0	0x5b08e09	25	other:l1-shared	no	owner-on-main	no derive text, vtable or field of fees; reached only from counted functions	l1-shared	yes	
 0x5b0a420	0x5b0a50b	235	library	no	owner-on-main	names no fees type; reached-only: from 0x4a95b10	foundation/rust-core	yes	

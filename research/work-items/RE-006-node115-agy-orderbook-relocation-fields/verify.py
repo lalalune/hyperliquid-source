@@ -303,6 +303,21 @@ def build_all(img: NodeImage) -> tuple:
     return bytes(blob), doc
 
 
+def check_window(placed: bytes, tb: bytes, fields: list) -> None:
+    """A placed window must be exactly the #115 body: same length, and equal outside the
+    audited relocation fields (and gottpoff-ie-le opcode ranges) as well as inside them."""
+    check(len(placed) == len(tb), "placed window length differs from #115")
+    allowed = set()
+    for f in fields:
+        allowed.update(range(f["offset"], f["offset"] + 4))
+        if f.get("relaxation") == "gottpoff-ie-le":
+            allowed.update(range(f["offset"] - 3, f["offset"]))
+    for i in range(len(tb)):
+        if i not in allowed:
+            check(placed[i] == tb[i], f"non-relocation diff at +{i}")
+    check(placed == tb, "placed window differs from #115")
+
+
 def run_controls(img: NodeImage, blob: bytes, doc: dict) -> dict:
     recs = doc["records"]
     w_plt = next(r for r in recs if any(f["kind"] == 4 and f["section"] == ".text" for f in r["fields"]))
@@ -320,14 +335,15 @@ def run_controls(img: NodeImage, blob: bytes, doc: dict) -> dict:
     b0 = blob[w_plt["placed_offset"]:w_plt["placed_offset"] + w_plt["size"]]
     tb0 = img.read_text(w_plt["start"], w_plt["size"])
     bad = bytearray(b0); bad[0] ^= 1
-    check(bytes(bad) != tb0, "control 1 failed")
+    must_reject(lambda: check_window(bytes(bad), tb0, w_plt["fields"]), "flipped placed byte")
 
     ro = w_plt["fields"][0]["offset"]
     bad2 = bytearray(b0); bad2[ro] ^= 1
-    check(bytes(bad2) != tb0, "control 2 failed")
+    must_reject(lambda: check_window(bytes(bad2), tb0, w_plt["fields"]), "flipped relocation byte")
 
-    check(b0 != img.read_text(w_plt["start"] + 1, w_plt["size"]), "control 3 failed")
-    check(b0[:-1] != tb0, "control 4 failed")
+    must_reject(lambda: check_window(b0, img.read_text(w_plt["start"] + 1, w_plt["size"]), w_plt["fields"]),
+                "shifted window")
+    must_reject(lambda: check_window(b0[:-1], tb0, w_plt["fields"]), "truncated window")
 
     f_plt = next(f for f in w_plt["fields"] if f["kind"] == 4 and f["section"] == ".text")
     bad_tb = bytearray(tb0)

@@ -1,0 +1,21 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-004-node115-dual-l1map-row176-lookup-2b92a50/harness/Cargo.toml
+
+running 5 tests
+test tests::empty_maps_and_boundary_u64_keys_behave_consistently ... ok
+test tests::multilevel_primary_btree_resolves_interior_and_missing_keys ... ok
+test tests::native_layouts_match_observed_offsets_and_strides ... ok
+test tests::primary_hit_shadows_fallback_across_small_and_large_modes ... ok
+test tests::primary_miss_falls_back_through_wrapped_vecdeque_and_multilevel_btree ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-004-node115-dual-l1map-row176-lookup-2b92a50/verify.py --check --controls --rebuild
+OK: 0x2b92a50..0x2b92be6 (406 B) verified against a6e2897cd051... (raw_equal=395/406, non_reloc=394/394, relocation_qualified=True, 3/3 external witnesses [0x24cb0a0, 0x35bf460, 0x4556410], 1 direct caller)
+OK: 7/7 single-byte tamper controls rejected:
+  - prologue_sub_rsp_0x38: Missing prologue (push r15/r14/r12/rbx; sub rsp,0x38; spill [rsp+0x10]) at +0x00
+  - primary_neg_discriminant: Missing primary L1Map niche discriminant check (neg rax; jno) at +0x19
+  - primary_vec_call_disp: Direct call at +0xab resolved to 0x24cb0a1, expected 0x24cb0a0
+  - fallback_ptr_offset_0x20: Missing fallback &L1Map dereference ([r14+0x20]) and discriminant check at +0xde
+  - fallback_btree_search_call_disp: Direct call at +0x110 resolved to 0x35bf45f, expected 0x35bf460
+  - fallback_vec_call_disp: Direct call at +0x146 resolved to 0x455640f, expected 0x4556410
+  - compiled_err_variant_0x09: relocation_qualified dropped to False (equal_non_reloc=393/394)

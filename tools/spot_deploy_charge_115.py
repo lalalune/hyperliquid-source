@@ -12,6 +12,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import random
 import struct
 import sys
@@ -80,6 +81,44 @@ class Machine(cpu.Machine):
     def two_byte(self, insn, key, bits, rexr, here):
         data = self.image.data
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
+        if len(key) == 2 and key[1] == 0xdb and insn.wide16 and not insn.rep:
+            # 66 0F DB pand: dest &= src128 for any xmm/m128 source;
+            # a legacy SSE m128 operand must be aligned (#GP), and an
+            # unknown operand keeps the result unknown.
+            operand = self.operand(insn)
+            dest = self.xmm[reg]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError("unaligned m128 source at %#x" % at)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            self.xmm[reg] = None if dest is None or src is None else bytes(a & b for a, b in zip(dest, src))
+            return
+        if len(key) == 2 and key[1] == 0xfd and insn.wide16 and not insn.rep:
+            # 66 0F FD paddw: eight word lanes add with wraparound
+            # against any xmm/m128 source; a legacy SSE m128 operand
+            # must be aligned (#GP), and an unknown operand keeps
+            # the result unknown.  The MMX form (no 66h) and any
+            # F2/F3 prefix are not paddw and stay refused below.
+            operand = self.operand(insn)
+            dest = self.xmm[reg]
+            if operand[0] == "r":
+                src = self.xmm[operand[1]]
+            else:
+                at = self.address(operand)
+                if at % 16:
+                    raise cpu.ToolError("unaligned m128 source at %#x" % at)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            else:
+                a, b = struct.unpack("<8H", dest), struct.unpack("<8H", src)
+                self.xmm[reg] = struct.pack("<8H", *[(x + y) & 0xFFFF for x, y in zip(a, b)])
+            return
         if len(key) == 2 and key[1] == 0x76 and insn.wide16:
             # 66 0F 76 pcmpeqd: per-dword equality against any xmm/m128
             # source, not only the same-register all-ones form.
@@ -135,7 +174,8 @@ class Machine(cpu.Machine):
             bits64 = self.read(operand, 64)
             left = struct.unpack("<d", self.xmm[reg][:8])[0]
             right = struct.unpack("<d", struct.pack("<Q", bits64))[0]
-            self.xmm[reg] = struct.pack("<d", left / right) + self.xmm[reg][8:]
+            result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
+            self.xmm[reg] = struct.pack("<d", result) + self.xmm[reg][8:]
             return
         if len(key) == 2 and key[1] == 0x11 and insn.rep == 0xf2:
             operand = self.operand(insn)

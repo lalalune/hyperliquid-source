@@ -1,0 +1,51 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-fees-spot-volume-writer-3c10000",
+   "label": "Volume and fee writer of a spot fill (0x3c10000)",
+   "component": "fees",
+   "target": "node115",
+   "start": 62980096,
+   "end": 62984846,
+   "target_body_sha256": "35bb007b337d78c1674bd0cf8beeb43442ac8482dc2c71a40a9c779c22700f79",
+   "source": {
+    "path": "research/work-items/RE-004-i3913-fees-spot-volume-relocations-final/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 4750,
+    "body_sha256": "35bb007b337d78c1674bd0cf8beeb43442ac8482dc2c71a40a9c779c22700f79"
+   },
+   "source_kind": "rustc 1.95.0 harness, first-party clean-room source",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table",
+   "evidence": "research/work-items/RE-004-i3913-fees-spot-volume-relocations-final/comparison.json",
+   "prior_candidate": {
+    "id": "node115-fees-spot-volume-writer-3c10000",
+    "label": "Volume and fee writer of a spot fill (0x3c10000)",
+    "component": "fees",
+    "target": "node115",
+    "start": 62980096,
+    "end": 62984846,
+    "target_body_sha256": "35bb007b337d78c1674bd0cf8beeb43442ac8482dc2c71a40a9c779c22700f79",
+    "source": {
+     "path": "research/work-items/RE-004-i3913-fees-spot-volume/bodies.bin",
+     "encoding": "binary",
+     "offset": 0,
+     "length": 4750,
+     "body_sha256": "1d9a719cc822676cf1155e603d54dd8f96056ad7df7c778879a3fb03798c1b49"
+    },
+    "source_kind": "rustc 1.95.0 harness, first-party clean-room source",
+    "boundary_basis": "Complete #115 FDE, equal unwind program and exception table",
+    "evidence": "research/work-items/RE-004-i3913-fees-spot-volume/records.json",
+    "relocations": {
+     "path": "research/work-items/RE-004-i3913-fees-spot-volume/records.json",
+     "pointer": [
+      "records",
+      0,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

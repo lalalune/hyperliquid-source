@@ -3142,23 +3142,16 @@
       "end": 93776638,
       "target_body_sha256": "4c6ee7fa456b0972332a107f0859c6ae5fa45463f9f0d69e6ca91ea4a5990adf",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1297601,
+        "offset": 4326608,
         "length": 574,
-        "body_sha256": "2ee990206a423601bed765e671f777a981e0b7248c1ecc6b4cf9a9f0eaf8b9ea"
+        "body_sha256": "4c6ee7fa456b0972332a107f0859c6ae5fa45463f9f0d69e6ca91ea4a5990adf"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2240,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3912-direct-de-w2-596e8c0",
         "label": "base L1Map<K, V> visit_map (0x596e8c0; compiled in the action-wire harness)",
@@ -3168,21 +3161,48 @@
         "end": 93776638,
         "target_body_sha256": "4c6ee7fa456b0972332a107f0859c6ae5fa45463f9f0d69e6ca91ea4a5990adf",
         "source": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 16622,
-          "body_sha256": "de0ce4689ce838ab8da622539e5f3c8ebf1176e6691fb85e5abf4df2b752c6eb"
+          "offset": 1297601,
+          "length": 574,
+          "body_sha256": "2ee990206a423601bed765e671f777a981e0b7248c1ecc6b4cf9a9f0eaf8b9ea"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
-            "sources",
-            43,
+            "records",
+            2240,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-direct-de-w2-596e8c0",
+          "label": "base L1Map<K, V> visit_map (0x596e8c0; compiled in the action-wire harness)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 93776064,
+          "end": 93776638,
+          "target_body_sha256": "4c6ee7fa456b0972332a107f0859c6ae5fa45463f9f0d69e6ca91ea4a5990adf",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 16622,
+            "body_sha256": "de0ce4689ce838ab8da622539e5f3c8ebf1176e6691fb85e5abf4df2b752c6eb"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+          "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+            "pointer": [
+              "sources",
+              43,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3195,23 +3215,16 @@
       "end": 93885096,
       "target_body_sha256": "94ef87884aa81771718fb9b41128a63f3172f0bc83fb7736cff33effdf990cbf",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5504085,
+        "offset": 4429123,
         "length": 680,
-        "body_sha256": "c6864e8f5c76a9a34c5b54b24997eac2a77f1729637d66b1041d77a02cee6e1a"
+        "body_sha256": "94ef87884aa81771718fb9b41128a63f3172f0bc83fb7736cff33effdf990cbf"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          4620,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3912-direct-de-w2-5989000",
         "label": "base L1Map<K, V> visit_map (0x5989000; compiled in the action-wire harness)",
@@ -3221,21 +3234,48 @@
         "end": 93885096,
         "target_body_sha256": "94ef87884aa81771718fb9b41128a63f3172f0bc83fb7736cff33effdf990cbf",
         "source": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 17196,
-          "body_sha256": "a8d8ce090349d77db6b86aaa84522185a7566d70f2b2d1d7f1dd25326840ed23"
+          "offset": 5504085,
+          "length": 680,
+          "body_sha256": "c6864e8f5c76a9a34c5b54b24997eac2a77f1729637d66b1041d77a02cee6e1a"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "sources",
-            44,
+            "records",
+            4620,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-direct-de-w2-5989000",
+          "label": "base L1Map<K, V> visit_map (0x5989000; compiled in the action-wire harness)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 93884416,
+          "end": 93885096,
+          "target_body_sha256": "94ef87884aa81771718fb9b41128a63f3172f0bc83fb7736cff33effdf990cbf",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 17196,
+            "body_sha256": "a8d8ce090349d77db6b86aaa84522185a7566d70f2b2d1d7f1dd25326840ed23"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+          "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+            "pointer": [
+              "sources",
+              44,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3248,23 +3288,16 @@
       "end": 94018136,
       "target_body_sha256": "9305775d0e9515fc1d361832475411a2ec94233d8bb13c6e2b1c7a81f773a3aa",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 5524502,
+        "offset": 4558963,
         "length": 680,
-        "body_sha256": "28ea0e234202db8395d1e60d15220aab7f5deb822f673f36f8bff367ddc644f3"
+        "body_sha256": "9305775d0e9515fc1d361832475411a2ec94233d8bb13c6e2b1c7a81f773a3aa"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
-        "pointer": [
-          "records",
-          4647,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3912-direct-de-w2-59a97b0",
         "label": "base L1Map<K, V> visit_seq (0x59a97b0; compiled in the action-wire harness)",
@@ -3274,21 +3307,48 @@
         "end": 94018136,
         "target_body_sha256": "9305775d0e9515fc1d361832475411a2ec94233d8bb13c6e2b1c7a81f773a3aa",
         "source": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
           "encoding": "binary",
-          "offset": 17876,
-          "body_sha256": "2412c906f7e1cfb1f89f12d6c54ddf5c9c5c7a3e7b97f62f8ba7867a30018328"
+          "offset": 5524502,
+          "length": 680,
+          "body_sha256": "28ea0e234202db8395d1e60d15220aab7f5deb822f673f36f8bff367ddc644f3"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
           "pointer": [
-            "sources",
-            45,
+            "records",
+            4647,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-direct-de-w2-59a97b0",
+          "label": "base L1Map<K, V> visit_seq (0x59a97b0; compiled in the action-wire harness)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94017456,
+          "end": 94018136,
+          "target_body_sha256": "9305775d0e9515fc1d361832475411a2ec94233d8bb13c6e2b1c7a81f773a3aa",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 17876,
+            "body_sha256": "2412c906f7e1cfb1f89f12d6c54ddf5c9c5c7a3e7b97f62f8ba7867a30018328"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+          "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+            "pointer": [
+              "sources",
+              45,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -3301,23 +3361,16 @@
       "end": 94054830,
       "target_body_sha256": "bf5b60093c6a3c31593144705589ff466d9cff054ff320a35e048bf6b7057976",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1363904,
+        "offset": 4594091,
         "length": 574,
-        "body_sha256": "41d5752abf2e2787dd6c9a374463cd30e323c24af43019d62a04faa82a10035c"
+        "body_sha256": "bf5b60093c6a3c31593144705589ff466d9cff054ff320a35e048bf6b7057976"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          2334,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3912-direct-de-w2-59b2770",
         "label": "base L1Map<K, V> visit_seq (0x59b2770; compiled in the action-wire harness)",
@@ -3327,21 +3380,48 @@
         "end": 94054830,
         "target_body_sha256": "bf5b60093c6a3c31593144705589ff466d9cff054ff320a35e048bf6b7057976",
         "source": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 18556,
-          "body_sha256": "c274b69b5ab662b408acd5cfe477dba8bd8660fa4f6aa9df3dbcc34b1104b174"
+          "offset": 1363904,
+          "length": 574,
+          "body_sha256": "41d5752abf2e2787dd6c9a374463cd30e323c24af43019d62a04faa82a10035c"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
-        "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
-            "sources",
-            46,
+            "records",
+            2334,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3912-direct-de-w2-59b2770",
+          "label": "base L1Map<K, V> visit_seq (0x59b2770; compiled in the action-wire harness)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 94054256,
+          "end": 94054830,
+          "target_body_sha256": "bf5b60093c6a3c31593144705589ff466d9cff054ff320a35e048bf6b7057976",
+          "source": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/bodies.bin",
+            "encoding": "binary",
+            "offset": 18556,
+            "body_sha256": "c274b69b5ab662b408acd5cfe477dba8bd8660fa4f6aa9df3dbcc34b1104b174"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .text FDE; its string literals and jump tables agree",
+          "evidence": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3912-direct-action-decoders-wave2/records.json",
+            "pointer": [
+              "sources",
+              46,
+              "relocations"
+            ]
+          }
         }
       }
     },

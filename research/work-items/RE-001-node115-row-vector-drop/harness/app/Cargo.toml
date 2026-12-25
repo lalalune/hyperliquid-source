@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "row-drop"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+rows = { path = "../rows" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 3

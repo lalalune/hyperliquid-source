@@ -26,6 +26,12 @@ def pct(n, d):
 
 def main():
     progress = json.loads((ROOT / 'research/progress.json').read_text())
+    comp_gates = {k: v['gates'] for k, v in progress['components'].items()}
+    done_names = [k for k, g in comp_gates.items() if all(g.values())]
+    open_names = sorted({g for v in comp_gates.values() for g, ok in v.items() if not ok})
+    done_text = (f"{len(done_names)}/{len(comp_gates)} components have every gate closed"
+                 + (f" ({', '.join(done_names)})" if done_names else '') + '.'
+                 + (f" Gates still open on the others: {', '.join('`' + g + '`' for g in open_names)}." if open_names else ''))
     coverage = json.loads((ROOT / 'research/catalogue/byte-coverage.json').read_text())
     gates = {k: v['gates'] for k, v in progress['components'].items()}
     comps = coverage['components']
@@ -79,7 +85,7 @@ def main():
     lines = [BEGIN, '## Live completion tracker', '',
              f"Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at {now:%Y-%m-%d %H:%M} UTC on [`{head[:10]}`](https://github.com/lalalune/hyperliquid-source/commit/{head}). "
              f"History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).", '',
-             f"- **Acceptance gates: {accepted}/{gate_total} ({pct(accepted, gate_total):.2f}%).** The open gate of every component is `identity`. 0/23 components are complete.",
+             f"- **Acceptance gates: {accepted}/{gate_total} ({pct(accepted, gate_total):.2f}%).** {done_text}",
              f"- **Byte identity of #115 `.text`: {overall['raw_equal_bytes']:,}/{overall['text_bytes']:,} bytes raw-equal ({pct(overall['raw_equal_bytes'], overall['text_bytes']):.3f}%)**, {overall['raw_equal_bytes'] - prev_eq:+,} bytes since the previous update. Compared bytes: {overall['compared_bytes']:,} ({pct(overall['compared_bytes'], overall['text_bytes']):.3f}%).",
              f"- Unwind starts with a comparison window: {overall['compared_indexed_starts']:,}/{overall['indexed_starts']:,} ({pct(overall['compared_indexed_starts'], overall['indexed_starts']):.2f}%). Commits on `main` in the last hour: {overall['commits_last_hour']}.",
              '', 'Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.', '',

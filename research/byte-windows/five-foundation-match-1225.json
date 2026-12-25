@@ -1,86 +1,200 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-foundation-json-date-key-2c7f890",
-   "label": "JSON map key read as a date (0x2c7f890)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 46659728,
-   "end": 46660150,
-   "target_body_sha256": "df45cd4fe88a1dbfee5979783b8b5ae030fa12309bc19ac9b7694a73aa9c1aaf",
-   "source": {
-    "path": "research/work-items/RE-002-node115-json-date-key/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 422,
-    "body_sha256": "5c1c60c8f639c9c76058dc8ab82026b264def81412df0790e2d1e4ce0feb4da2"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-002-node115-json-date-key/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-node115-json-date-key/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-foundation-book-drop-26a8e10",
-   "label": "drop glue of a two-sided book (0x26a8e10)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 40537616,
-   "end": 40538835,
-   "target_body_sha256": "ec3252cc233836e9fe573b72e733171141cd5cdf52f0cfe7b2b564683129a144",
-   "source": {
-    "path": "research/work-items/RE-001-node115-book-drop-glue/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1219,
-    "body_sha256": "4401774cbfdd620fe61d2cf0d83b26ff7623b8cb50241f23a6f8d2e6525a65c6"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-001-node115-book-drop-glue/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-book-drop-glue/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-foundation-book-drop-26b6d70",
-   "label": "drop glue of a two-sided book (0x26b6d70)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 40594800,
-   "end": 40596019,
-   "target_body_sha256": "c63ae27c0f6684e98f2906795457421a253bf240384fece24b644d87abca4319",
-   "source": {
-    "path": "research/work-items/RE-001-node115-book-drop-glue/bodies.bin",
-    "encoding": "binary",
-    "offset": 1219,
-    "length": 1219,
-    "body_sha256": "4401774cbfdd620fe61d2cf0d83b26ff7623b8cb50241f23a6f8d2e6525a65c6"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-001-node115-book-drop-glue/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-book-drop-glue/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-json-date-key-2c7f890",
+      "label": "JSON map key read as a date (0x2c7f890)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 46659728,
+      "end": 46660150,
+      "target_body_sha256": "df45cd4fe88a1dbfee5979783b8b5ae030fa12309bc19ac9b7694a73aa9c1aaf",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1458617,
+        "length": 422,
+        "body_sha256": "df45cd4fe88a1dbfee5979783b8b5ae030fa12309bc19ac9b7694a73aa9c1aaf"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-json-date-key-2c7f890",
+        "label": "JSON map key read as a date (0x2c7f890)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 46659728,
+        "end": 46660150,
+        "target_body_sha256": "df45cd4fe88a1dbfee5979783b8b5ae030fa12309bc19ac9b7694a73aa9c1aaf",
+        "source": {
+          "path": "research/work-items/RE-002-node115-json-date-key/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 422,
+          "body_sha256": "5c1c60c8f639c9c76058dc8ab82026b264def81412df0790e2d1e4ce0feb4da2"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-002-node115-json-date-key/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-json-date-key/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-foundation-book-drop-26a8e10",
+      "label": "drop glue of a two-sided book (0x26a8e10)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 40537616,
+      "end": 40538835,
+      "target_body_sha256": "ec3252cc233836e9fe573b72e733171141cd5cdf52f0cfe7b2b564683129a144",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 499007,
+        "length": 1219,
+        "body_sha256": "ec3252cc233836e9fe573b72e733171141cd5cdf52f0cfe7b2b564683129a144"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-book-drop-26a8e10",
+        "label": "drop glue of a two-sided book (0x26a8e10)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 40537616,
+        "end": 40538835,
+        "target_body_sha256": "ec3252cc233836e9fe573b72e733171141cd5cdf52f0cfe7b2b564683129a144",
+        "source": {
+          "path": "research/work-items/RE-001-node115-book-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1219,
+          "body_sha256": "4401774cbfdd620fe61d2cf0d83b26ff7623b8cb50241f23a6f8d2e6525a65c6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-001-node115-book-drop-glue/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-book-drop-glue/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-foundation-book-drop-26b6d70",
+      "label": "drop glue of a two-sided book (0x26b6d70)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 40594800,
+      "end": 40596019,
+      "target_body_sha256": "c63ae27c0f6684e98f2906795457421a253bf240384fece24b644d87abca4319",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 500848,
+        "length": 1219,
+        "body_sha256": "c63ae27c0f6684e98f2906795457421a253bf240384fece24b644d87abca4319"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-book-drop-26b6d70",
+        "label": "drop glue of a two-sided book (0x26b6d70)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 40594800,
+        "end": 40596019,
+        "target_body_sha256": "c63ae27c0f6684e98f2906795457421a253bf240384fece24b644d87abca4319",
+        "source": {
+          "path": "research/work-items/RE-001-node115-book-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 1219,
+          "length": 1219,
+          "body_sha256": "4401774cbfdd620fe61d2cf0d83b26ff7623b8cb50241f23a6f8d2e6525a65c6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-001-node115-book-drop-glue/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-book-drop-glue/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-foundation-row-vector-drop-2327610",
+      "label": "drop of a vector of rows (0x2327610)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 36861456,
+      "end": 36861956,
+      "target_body_sha256": "30c54fa1121ce84d4eed3b4a54d5985c0cc9bac05415cc11928dd771ede32752",
+      "source": {
+        "path": "research/work-items/RE-001-node115-row-vector-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 500,
+        "body_sha256": "abf40e068af82308d2a3d67aac472eeab7ad55b15b8347dacd964605d565affb"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-row-vector-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-row-vector-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-foundation-json-pair-set-3fc1c70",
+      "label": "set of (u8, u64) pairs read from JSON (0x3fc1c70)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 66854000,
+      "end": 66855706,
+      "target_body_sha256": "c8c9508e027597422acde5b580b6e123bceae304f7e2d60f034b84dc321f7bcf",
+      "source": {
+        "path": "research/work-items/RE-002-node115-json-pair-set/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1706,
+        "body_sha256": "862bbb8ca47e871d6e0aaa99c1b6c345bae9a762aa22df10e6f86e3a80cf8175"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-002-node115-json-pair-set/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-json-pair-set/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
 }

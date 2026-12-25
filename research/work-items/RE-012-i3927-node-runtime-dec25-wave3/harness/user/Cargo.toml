@@ -1,0 +1,9 @@
+[package]
+name = "user"
+edition = "2024"
+version = "0.1.0"
+[dependencies]
+up = { path = "../../../RE-012-i3911-gossip-request-inlined/up" }
+anyhow = "=1.0.86"
+tokio = { version = "=1.53.1", features = ["full"] }
+tikv-jemallocator = "=0.6.0"

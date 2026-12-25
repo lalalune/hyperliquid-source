@@ -443,7 +443,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1806080	565	assets	assets	R1	strong	keep	yes	five	-	assets	c77f46256fb2	derive text names TokenSpec (T4)
 0x1807ff0	974	staking	staking	R1	strong	keep	yes	five	-	staking	3fd6569ae483	derive text names ValidatorState (T4)
 0x1808950	263	foundation	foundation	R7	weak	keep	yes	five	dex-registry	dex-registry	05e0a6081fa6	only callers speak for another owner: field reader or writer; every way up meets first MainOrHip3: reviewed
-0x1808a60	481	assets	assets	R1	strong	keep	yes	five	-	assets	0beeb950c3b4	derive text names EvmContract (T2)
+0x1808a60	481	assets	assets	R1	probable	keep	yes	five	-	assets	0beeb950c3b4	derive text names EvmContract (T2)
 0x1808c50	217	staking	staking	R7	weak	keep	yes	five	-	staking	3bc96058ca0c	only callers speak for another owner: compares its input byte by byte with start_time validator_states; every path up the call graph ends in a function that names staking
 0x18092b0	425	bridge	bridge	R7	weak	keep	yes	other	-	bridge	2c99fd0a6ba2	main moved it from foundation, the new owner stays; before: derived visit_seq over bytes; names no type itself; its only caller is the DepositVoteStats reader 0x1a79050 (call at +0x5e0), and the body occurs only in the three copies of that reader [not tested]
 0x1809460	432	foundation	foundation	R1	strong	keep	yes	five	-	foundation	7db0c532d16d	derive text names Signature: reviewed; r, s, v
@@ -468,7 +468,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1811ab0	171	l1-shared	l1-shared	R7	weak	keep	yes	five	-	l1-shared	40364521d7af	registered under l1-shared; no rule finds it. Earlier packets: registered-here-owned-elsewhere, owner table lead component:foundation. Reached from 0x1a43270
 0x1811da0	367	foundation	foundation	R1	strong	keep	yes	five	-	foundation	4d5c3fb01337	derive text names BucketLimits (T4)
 0x1812940	877	assets	assets	R7	weak	keep	yes	five	fees	fees	8910b5e253b4	only callers speak for another owner: every way up the call graph that names something first meets FeeTracker
-0x1812ea0	657	foundation	foundation	R1	probable	keep	yes	five	-	foundation	2651ac314359	derive text names ErrDurGuard (T3)
+0x1812ea0	657	foundation	foundation	R7	weak	keep	yes	five	-	foundation	2651ac314359	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x1813d10	230	foundation/vendored-crates	l1-shared	R1	strong	move	yes	five	-	l1-shared	295683aca456	field visitor of Hyperliquidity, ExtraAgent, AgentTracker, Context or RawSignatureTracker
 0x1814070	468	foundation	exchange	R1	probable	move	yes	five	-	exchange	1c396a831beb	derive text names ReserveLegState (T4)
 0x1814250	429	foundation	foundation	R7	weak	keep	yes	five	-	foundation	32b2eea0ccbe	no evidence of its own; the owner on main stays
@@ -525,7 +525,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1841180	1034	assets	assets	R1	strong	keep	yes	five	-	assets	3de3030bed9c	derive text names TokenGenesis (T4)
 0x18417e0	393	staking	staking	R7	weak	keep	yes	five	-	staking	1ff27844652e	only callers speak for another owner: compares its input byte by byte with delegator_to_epoch_delegation total_delegated; every path up the call graph ends in a function that names staking
 0x1841c50	141	foundation	staking	R1	strong	move	yes	five	-	staking	34e88df39fab	reads the field name of StakingLinkTracker
-0x1841ea0	832	staking	staking	R1	strong	keep	yes	five	-	staking	3349d8d6ce88	derive text names ActionTracker (T3)
+0x1841ea0	832	staking	staking	R1	probable	keep	yes	five	-	staking	3349d8d6ce88	derive text names ActionTracker (T3)
 0x1842e30	333	staking	staking	R7	weak	keep	yes	five	-	staking	5dc8bd1a54b3	only callers speak for another owner: compares its input byte by byte with lazy_epoch_round lazy_min; every path up the call graph ends in a function that names staking
 0x18477c0	478	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	dd22bf5412ec	field visitor: compares the field names of SpotMeta, TokenInfo, PerpMeta, TokenGenesis, PerpAssetInfo or Aqav2TokenInfo
 0x184d120	361	staking	staking	R1	strong	keep	yes	five	-	staking	998fcd78a335	derive text names CWithdrawal (T4)
@@ -538,7 +538,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x184fbd0	287	foundation/vendored-crates	staking	R1	probable	move	yes	five	-	staking	0ca345f8a433	derive text names TotalWithdrawal (T3)
 0x1863120	1242	staking	staking	R1	strong	keep	yes	five	-	staking	4c1692c7699c	derive text names CValidatorProfile (T4)
 0x1863600	268	staking	staking	R7	weak	keep	yes	five	-	staking	503f5552432b	only callers speak for another owner: compares its input byte by byte with active at2 hc prune_bucket_guard; every path up the call graph ends in a function that names staking
-0x18639e0	1034	staking	staking	R1	strong	keep	yes	five	-	staking	a76bef92b97e	derive text names PendingWithdrawals (T3)
+0x18639e0	1034	staking	staking	R1	probable	keep	yes	five	-	staking	a76bef92b97e	derive text names PendingWithdrawals (T3)
 0x1864110	329	staking	staking	R7	weak	keep	yes	five	-	staking	0a287658b95b	only callers speak for another owner: compares its input byte by byte with hv max_n_validators validator_to_stake; every path up the call graph ends in a function that names staking
 0x1864500	603	staking	staking	R7	weak	keep	yes	five	-	staking	eee7fa1b808b	only callers speak for another owner: compares its input byte by byte with commission_bps delegations_disabled description name node_ip signer; every path up the call graph ends in a function that names staking
 0x1864f00	239	staking	staking	R7	weak	keep	yes	five	-	staking	65f095f4e617	only callers speak for another owner: compares its input byte by byte with queue user_to_total_withdrawal; every path up the call graph ends in a function that names staking
@@ -760,7 +760,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1937bb0	6571	staking	staking	R1	strong	keep	yes	five	-	staking	15c281104720	derive text names StakingLink (T4)
 0x1946f90	4851	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	29492dfb08e5	derive text names UniqueKeyState (T3)
 0x1949fc0	5554	vaults	vaults	R1	strong	keep	yes	five	-	vaults	ba6c3301cc3d	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
-0x1958030	5713	foundation/vendored-crates	foundation	R1	probable	retag	yes	five	-	foundation	e229043f3618	derive text names ErrDurGuard (T3)
+0x1958030	5713	foundation/vendored-crates	foundation/vendored-crates	R7	weak	keep	yes	five	-	foundation	e229043f3618	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x195d870	5534	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	e4d41d271230	derive text names ValueState (T3)
 0x195f500	6816	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	18eabba32ebc	derive text names MultiSigSigners (T4)
 0x1977170	8422	staking	staking	R1	strong	keep	yes	five	-	staking	ccb772fab06d	derive text names CValidatorStakes (T4)
@@ -784,7 +784,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1a140a0	4932	assets	exchange	R1	probable	move	yes	five	-	exchange	42b168b03fe3	derive text names ReserveLegState (T4)
 0x1a16cb0	4851	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	dbc4639c10a1	derive text names UniqueKeyState (T3)
 0x1a194f0	5604	staking	staking	R1	strong	keep	yes	five	-	staking	e27422f89b5b	derive text names EpochDelegation (T4)
-0x1a1f5a0	7496	assets	assets	R1	strong	keep	yes	five	-	assets	afb6fcf8948c	derive text names EvmContract (T2)
+0x1a1f5a0	7496	assets	assets	R1	probable	keep	yes	five	-	assets	afb6fcf8948c	derive text names EvmContract (T2)
 0x1a23220	4424	assets	assets	R7	weak	keep	yes	five	-	assets	44e3d91c92fc	no evidence of its own; the owner on main stays
 0x1a24370	4647	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	9f78d5f2bd85	derive text names UniqueKeyState (T3)
 0x1a270c0	6553	staking	staking	R1	strong	keep	yes	five	-	staking	3862e2a85167	derive text names CValidatorState (T4)
@@ -832,7 +832,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1b5f110	6366	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	ce782910bbb4	derive text names UniqueKeyState (T3)
 0x1b8fc60	8184	staking	staking	R1	strong	keep	yes	five	-	staking	9ee70ffdfe36	derive text names ValidatorL1VoteTracker (T4)
 0x1b95190	8689	staking	staking	R1	strong	keep	yes	five	-	staking	6c59b85d831b	derive text names EpochTracker (T4)
-0x1b9b820	7551	staking	staking	R1	strong	keep	yes	five	-	staking	22244f9d320f	derive text names PendingWithdrawals (T3)
+0x1b9b820	7551	staking	staking	R1	probable	keep	yes	five	-	staking	22244f9d320f	derive text names PendingWithdrawals (T3)
 0x1ba0b10	4972	vaults	vaults	R1	strong	keep	yes	five	-	vaults	5d6acf3064f3	uses the names of VaultRelationship: childAddresses
 0x1bba6d0	5640	foundation	l1-shared	R1	probable	move	yes	five	-	l1-shared	775ed6761f5e	derive text names Range (T3)
 0x1bc8620	4462	foundation	staking	R1	strong	move	yes	five	-	staking	2376798f046b	reads the field name of StakingLinkTracker
@@ -846,7 +846,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1c0c170	6371	assets	risk	R1	probable	move	yes	five	-	risk	c6513600c413	derive text names ReferenceOracleConfigs (T4)
 0x1c14a50	20869	assets	assets	R1	probable	keep	yes	five	-	assets	4ff2702e4e47	answers-round-3.tsv: reader: holds the derive text of SpotMeta and reads the field set spot_infos, token_infos, canonical_tokens2 .. quote_token_to_status; T2
 0x1c1d0b0	5460	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	9a3732ec9b14	derive text names ValueState (T3)
-0x1c23560	10095	staking	staking	R1	strong	keep	yes	five	-	staking	ff1c3e652e09	derive text names ActionTracker (T3)
+0x1c23560	10095	staking	staking	R1	probable	keep	yes	five	-	staking	ff1c3e652e09	derive text names ActionTracker (T3)
 0x1c29280	5542	assets	fees	R1	probable	move	yes	peer	-	fees	a389e4f3130f	answers.tsv: reads the whole field set of UserTokenState: ScaledVlm and Wei values, duplicate-field errors for r, T, F, V, U, C, and error calls 0x283f8f0 0x284c1e0 0x285a760 that ...
 0x1c2a830	5526	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	11ea433b5e1d	derive text names ValueState (T3)
 0x1c37fa0	8235	staking	staking	R1	strong	keep	yes	five	-	staking	783b5cf2f33b	derive text names EpochTracker (T4)
@@ -1003,7 +1003,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1ec1710	11587	vaults	vaults	R1	strong	keep	yes	five	-	vaults	52a9d4291c85	derive text names Vault (T4)
 0x1ec5fb0	3689	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	c8312ee47a76	derive text names UniqueKeyState (T3)
 0x1ec6e20	2991	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	ebd8d02c59bd	derive text names UniqueKeyState (T3)
-0x1ec9a20	2651	foundation	foundation	R1	probable	keep	yes	five	-	foundation	5b6737d71d25	derive text names ErrDurGuard (T3)
+0x1ec9a20	2651	foundation	foundation	R7	weak	keep	yes	five	-	foundation	5b6737d71d25	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x1ed02e0	3736	foundation	foundation	R1	probable	keep	yes	five	-	foundation	db68dbdbf6a2	derive text names MedianStreamTracker (T4)
 0x1ed1180	11662	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	f1d80633029d	derive text names AgentTracker (T4)
 0x1ed3f10	1025	vaults	vaults	R1	strong	keep	yes	five	-	vaults	093410a7dd7c	visitor code with the expecting text of VaultRelationship
@@ -1030,7 +1030,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x1f30730	2500	staking	staking	R1	strong	keep	yes	five	-	staking	267b492a8c03	derive text names CValidatorState (T4)
 0x1f31850	3820	foundation/vendored-crates	staking	R1	strong	move	yes	five	-	staking	52afc8c3da2f	derive text names EpochState (T4)
 0x1f32740	1950	foundation	node-runtime	R1	probable	move	yes	five	-	node-runtime	4be398afd1f7	derive text names Hardfork (T4)
-0x1f32ee0	2599	assets	assets	R1	strong	keep	yes	five	-	assets	4c982faf2a55	derive text names EvmContract (T2)
+0x1f32ee0	2599	assets	assets	R1	probable	keep	yes	five	-	assets	4c982faf2a55	derive text names EvmContract (T2)
 0x1f368f0	5679	vaults	vaults	R1	strong	keep	yes	five	-	vaults	f212338551e4	derive text names SubAccountTracker (T4)
 0x1f37f20	3235	foundation	foundation	R1	strong	keep	yes	five	-	foundation	c1b4620d8f93	derive text names DeterministicEma (T4)
 0x1f38bd0	3675	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	02486e853dea	derive text names UniqueKeyState (T3)
@@ -1129,7 +1129,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2293900	804	none	undecided	R7	weak	undecided	none	other	-	-	9c72ea5198cc	no type, no own line, no bracket on both sides
 0x229b520	565	none	undecided	R7	weak	undecided	none	other	-	-	abab74305cdd	no type, no own line, no bracket on both sides
 0x22a3990	226	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	606354e1dada	writes the debug text of Px
-0x22a3b80	404	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	7acbb716deb7	uses the field names of EvmContract: evm_extra_wei_decimals
+0x22a3b80	404	foundation/vendored-crates	assets	R1	probable	move	yes	five	-	assets	7acbb716deb7	uses the field names of EvmContract: evm_extra_wei_decimals
 0x22a3e20	234	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	65573d3aca22	writes the debug text of Wei
 0x22a53e0	226	foundation	foundation	R7	weak	keep	yes	five	action-wire	action-wire	f6dbfabaad86	only callers speak for another owner: field reader or writer; every way up meets first GasAuctionChangeParams: reviewed; SetBole: reviewed; VoteGlobalAction: file
 0x22a5d10	234	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	cc32c2a5a60d	writes the debug text of Token
@@ -1151,7 +1151,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x22b38a0	620	none	undecided	R7	weak	undecided	none	other	-	-	6c0a0a385097	no type, no own line, no bracket on both sides
 0x22b3d40	447	assets	assets	R7	weak	keep	yes	five	-	assets	1f7d3bc726c0	library body with a closure; the owner on main stays: library generic (iterator and Vec code of core and alloc) with a closure of assets inlined: l1/src/spot_meta.rs:590. By the convention of RE-001-node115-open-lead-rul
 0x22b45c0	1880	none	undecided	R7	weak	undecided	none	other	-	-	a9c166f11689	no type, no own line, no bracket on both sides
-0x22b4d20	398	none	undecided	R7	weak	undecided	none	other	-	-	4e362ad774c7	no type, no own line, no bracket on both sides
+0x22b4d20	398	exchange/rust-core	exchange/rust-core	R7	weak	keep	yes	other	-	-	4e362ad774c7	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x22b5990	1749	none	undecided	R7	weak	undecided	none	other	-	-	fa5d240bc915	no type, no own line, no bracket on both sides
 0x22b9fe0	932	none	undecided	R7	weak	undecided	none	other	-	-	db2ec02014f9	no type, no own line, no bracket on both sides
 0x22bb2f0	1409	assets	assets	R7	weak	keep	yes	five	-	assets	cbb977fffd1d	no evidence of its own; the owner on main stays
@@ -1298,7 +1298,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x234fde0	1271	none	foundation/rust-alloc	R2	probable	claim	none	five	-	foundation/rust-alloc	911f1f808f2d	Vec::from_iter without first-party evidence
 0x2350ba0	836	none	undecided	R7	weak	undecided	none	other	-	-	0b013ab5ca4a	no type, no own line, no bracket on both sides
 0x23516a0	695	none	undecided	R7	weak	undecided	none	other	-	-	da5ba8730bbd	no type, no own line, no bracket on both sides
-0x2354670	454	none	undecided	R7	weak	undecided	none	other	-	-	74075578a17b	no type, no own line, no bracket on both sides
+0x2354670	454	exchange/rust-alloc	exchange/rust-alloc	R7	weak	keep	yes	other	-	-	74075578a17b	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x23562a0	2646	none	undecided	R7	weak	undecided	none	other	-	undecided	5a26d4c09c24	no window; no rule decides it
 0x2357a10	749	none	undecided	R7	weak	undecided	none	other	assets	assets	f4e72b8089f2	RE-001-node115-open-lead-rulings (convention, library-closure): library collect body with first-party closure code inlined. The function-owners rule leaves a library generic to the library only if it names no first-party
 0x2358cb0	450	assets	assets	R7	weak	keep	yes	five	-	assets	f79209c9fe2b	no evidence of its own; the owner on main stays
@@ -1312,7 +1312,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x235f5f0	812	none	undecided	R7	weak	undecided	none	other	-	-	185535b84285	no type, no own line, no bracket on both sides
 0x235feb0	403	assets	assets	R7	weak	keep	yes	five	-	assets	33a41dbac09a	library body with a closure; the owner on main stays: library generic (iterator and Vec code of core and alloc) with a closure of assets inlined: l1/src/spot_meta.rs:590. By the convention of RE-001-node115-open-lead-rul
 0x2360db0	1776	none	undecided	R7	weak	undecided	none	other	-	-	5de6d92aaae6	no type, no own line, no bracket on both sides
-0x23616f0	771	none	undecided	R7	weak	undecided	none	other	-	-	783564161dff	no type, no own line, no bracket on both sides
+0x23616f0	771	exchange/rust-alloc	exchange/rust-alloc	R7	weak	keep	yes	other	-	-	783564161dff	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x2362850	2056	none	undecided	R7	weak	undecided	none	other	-	-	7a5df3644062	no type, no own line, no bracket on both sides
 0x23646e0	1484	none	undecided	R7	weak	undecided	none	other	assets	assets	22d373437733	RE-001-node115-open-lead-rulings (convention, library-closure): library collect body with first-party closure code inlined. The function-owners rule leaves a library generic to the library only if it names no first-party
 0x23669d0	1095	consensus	consensus	R7	weak	keep	yes	other	foundation	consensus	60e14d84e71f	label on main names an ordered map; the body shows no own evidence
@@ -1876,7 +1876,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2740770	546	foundation/vendored-crates	l1-shared	R1	strong	move	yes	five	-	l1-shared	d303d5bc32a1	field visitor of Hyperliquidity, ExtraAgent, AgentTracker, Context or RawSignatureTracker
 0x27409a0	546	l1-shared	l1-shared	R7	weak	keep	yes	five	-	l1-shared	2021a9ea5cd9	registered under l1-shared; no rule finds it. Earlier packets: proved-compared, owner table proved component:l1-shared. Reached from 0x1b3e730
 0x2740bd0	871	staking	staking	R7	weak	keep	yes	five	-	staking	746f935b2342	only callers speak for another owner: compares its input byte by byte with allowed_validators cur_epoch cur_epoch_state epoch_duration_seconds; every path up the call graph ends in a function that names staking
-0x27437c0	974	foundation	foundation	R7	weak	keep	yes	five	action-wire	action-wire	b1a2fc2fc532	only callers speak for another owner: field reader or writer; every way up meets first ActionDelayer: split
+0x27437c0	974	foundation	foundation	R7	weak	keep	yes	five	-	action-wire	b1a2fc2fc532	only callers speak for another owner: field reader or writer; every way up meets first ActionDelayer, whose owner is undecided
 0x2749b60	341	foundation/vendored-crates	foundation/vendored-crates	R7	weak	keep	yes	five	-	-	66b59c6cb472	visit_enum of another enum: the body equals 0x2861470 (VaultSpotMode), but the callee of its callee holds other variant names than D and U (differences.tsv of RE-001-node115-vaults-binary-inventory); main stays
 0x274b760	297	l1-shared	l1-shared	R7	weak	keep	yes	five	-	l1-shared	7fdd5cb9ef90	registered under l1-shared; no rule finds it. Earlier packets: prior-packet: decimal scaling wrapper around the core 0x421e9d0. Reached from 0x285d440
 0x274bc70	836	vaults	vaults	R7	weak	keep	yes	five	-	vaults	91b4e67c477f	only callers speak for another owner: every path up the call graph ends in a function that names vaults
@@ -1913,8 +1913,8 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x275abc0	917	foundation	exchange	R1	strong	move	yes	five	-	exchange	9419de7de824	writes the fields of OutcomeTracker or of its deployer row
 0x275b820	1193	assets	exchange	R1	strong	move	yes	five	-	exchange	57d9ee518504	writes the fields of OutcomeTracker or of its deployer row
 0x275c4f0	687	abci	staking	R1	probable	move	yes	five	-	staking	78f87d591147	uses the names of ActionTracker: eti vtr qre sta
-0x275c7a0	841	abci	staking	R1	strong	move	yes	five	-	staking	85c27015cfb5	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
-0x275caf0	678	staking	staking	R1	strong	keep	yes	five	-	staking	20e541ffc7f3	uses the names of ActionTracker: eti vtr qre sta
+0x275c7a0	841	abci	staking	R1	probable	move	yes	five	-	staking	85c27015cfb5	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
+0x275caf0	678	staking	staking	R1	probable	keep	yes	five	-	staking	20e541ffc7f3	uses the names of ActionTracker: eti vtr qre sta
 0x275ce30	897	abci	staking	R1	strong	move	yes	five	-	staking	e52a6eae3733	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
 0x275d1c0	561	staking	staking	R1	strong	keep	yes	five	-	staking	3b9ca275e88f	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
 0x275de80	623	foundation	foundation	R7	weak	keep	yes	five	-	foundation	1186df648163	no evidence of its own; the owner on main stays
@@ -1943,7 +1943,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x276d0f0	223	assets	assets	R7	weak	keep	yes	five	-	assets	5072be31d4b4	no evidence of its own; the owner on main stays
 0x276d4d0	2857	none	undecided	R7	weak	undecided	none	other	-	-	ee7ae6aba6a7	no type, no own line, no bracket on both sides
 0x276e270	1602	none	risk	R5a	probable	claim	none	other	-	-	69239b6bc75f	own source line l1/src/clearinghouse/cl_trait.rs:720; the file also appears in code of other components
-0x276ee60	276	abci	vaults	R1	strong	move	yes	five	-	vaults	31c9e3f7e90a	uses the names of ParentVaultState: mptc ptc
+0x276ee60	276	vaults	vaults	R1	strong	keep	yes	five	-	vaults	31c9e3f7e90a	uses the names of ParentVaultState: mptc ptc
 0x276ef80	573	vaults	vaults	R1	strong	keep	yes	five	-	vaults	e103ea389a0e	uses the names of ParentVaultState: mptc ptc
 0x276f240	276	staking	staking	R7	weak	keep	yes	five	-	staking	4314234d26ab	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x276f360	462	staking	staking	R7	weak	keep	yes	five	-	staking	ee03f07021a5	only callers speak for another owner: every path up the call graph ends in a function that names staking
@@ -1963,7 +1963,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2771ab0	279	staking	staking	R7	weak	keep	yes	five	-	staking	9cbcca8613bd	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x2771bd0	573	staking	staking	R7	weak	keep	yes	five	-	staking	44ed287393a6	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x2771e90	671	abci	staking	R1	probable	move	yes	five	-	staking	0e02295fb356	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
-0x2772130	573	staking	staking	R1	strong	keep	yes	five	-	staking	0a8a816711ca	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
+0x2772130	573	staking	staking	R1	probable	keep	yes	five	-	staking	0a8a816711ca	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x27724e0	221	foundation	foundation	R3	weak	keep	yes	five	-	foundation	e5f88575b367	same instructions with other numbers as 0x1500880 (base-block); reached from 0x29af520 0x2a010a0 0x2a01640
 0x27726a0	810	abci	l1-shared	R1	strong	move	yes	five	-	l1-shared	a3b4d3b2cf60	holds the field names of Context: next_oid next_lid use_system_nonce
 0x2772ff0	25	foundation	foundation	R7	weak	keep	yes	five	-	foundation	bd3466404c57	registered under foundation; no rule finds it; reached from 0x1fb3ab0 0x1fb9b20 0x1fbb2e0 0x1fbce70 and 1168 more
@@ -3054,36 +3054,36 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x289f5d0	832	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	d9ae8a0d8a47	answers-round-3.tsv: writer: writes both fields vks and hvs; T3
 0x289f910	666	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	dfe125e46b60	answers-round-3.tsv: writer: writes both fields vks and hvs; T3
 0x289fbb0	573	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	3fd3888bce08	answers-round-3.tsv: writer: writes both fields vks and hvs; T3
-0x28a01e0	1021	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	27a9b3e06718	holds the field names of UniqueKeyState: qst vts
+0x28a01e0	1021	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	27a9b3e06718	holds the field names of UniqueKeyState: qst vts
 0x28a05e0	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	9683fd2da3dd	row writer of the tracker: keys of UniqueKeyState or ValueState
-0x28a0860	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	a26413e201d4	holds the field names of UniqueKeyState: qst vts
+0x28a0860	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a26413e201d4	holds the field names of UniqueKeyState: qst vts
 0x28a0b10	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	f388761d8b8b	answers-round-3.tsv: writer of UniqueKeyState (keys qst, vts), the only holder of QuorumStatus; outer type UniqueKeyState, T3 l1-shared
-0x28a0d90	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	1549e058e1ad	holds the field names of UniqueKeyState: qst vts
-0x28a1040	710	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	5f57ae8a639e	holds the field names of UniqueKeyState: qst vts
-0x28a1310	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	500c2b845c30	holds the field names of UniqueKeyState: qst vts
-0x28a17a0	664	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	78bd9359d2c7	holds the field names of UniqueKeyState: qst vts
-0x28a1a40	1014	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	9e9ee079f6a1	holds the field names of UniqueKeyState: qst vts
-0x28a1e40	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	bdcfa30ac0f7	holds the field names of UniqueKeyState: qst vts
-0x28a22d0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	7ef0367c9acb	holds the field names of UniqueKeyState: qst vts
-0x28a2580	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	54c2d9bfa361	holds the field names of UniqueKeyState: qst vts
-0x28a2830	710	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	a9303e98278b	holds the field names of UniqueKeyState: qst vts
-0x28a2b00	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ceab7b3d24d0	holds the field names of UniqueKeyState: qst vts
-0x28a2db0	1062	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	0a807a3b0d67	holds the field names of UniqueKeyState: qst vts
-0x28a31e0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	564338806044	holds the field names of UniqueKeyState: qst vts
-0x28a3490	664	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	58b48fa0bb32	holds the field names of UniqueKeyState: qst vts
-0x28a3730	1062	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	749d7947d8f7	holds the field names of UniqueKeyState: qst vts
-0x28a3b60	664	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	644aa816e4df	holds the field names of UniqueKeyState: qst vts
-0x28a3e00	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	050b31aa08a0	holds the field names of UniqueKeyState: qst vts
-0x28a4290	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	e1735d8a5cb2	holds the field names of UniqueKeyState: qst vts
-0x28a4540	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	3edca59935dc	holds the field names of UniqueKeyState: qst vts
-0x28a47f0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ad1c478c0ad9	holds the field names of UniqueKeyState: qst vts
+0x28a0d90	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	1549e058e1ad	holds the field names of UniqueKeyState: qst vts
+0x28a1040	710	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	5f57ae8a639e	holds the field names of UniqueKeyState: qst vts
+0x28a1310	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	500c2b845c30	holds the field names of UniqueKeyState: qst vts
+0x28a17a0	664	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	78bd9359d2c7	holds the field names of UniqueKeyState: qst vts
+0x28a1a40	1014	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	9e9ee079f6a1	holds the field names of UniqueKeyState: qst vts
+0x28a1e40	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	bdcfa30ac0f7	holds the field names of UniqueKeyState: qst vts
+0x28a22d0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	7ef0367c9acb	holds the field names of UniqueKeyState: qst vts
+0x28a2580	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	54c2d9bfa361	holds the field names of UniqueKeyState: qst vts
+0x28a2830	710	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a9303e98278b	holds the field names of UniqueKeyState: qst vts
+0x28a2b00	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ceab7b3d24d0	holds the field names of UniqueKeyState: qst vts
+0x28a2db0	1062	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	0a807a3b0d67	holds the field names of UniqueKeyState: qst vts
+0x28a31e0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	564338806044	holds the field names of UniqueKeyState: qst vts
+0x28a3490	664	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	58b48fa0bb32	holds the field names of UniqueKeyState: qst vts
+0x28a3730	1062	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	749d7947d8f7	holds the field names of UniqueKeyState: qst vts
+0x28a3b60	664	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	644aa816e4df	holds the field names of UniqueKeyState: qst vts
+0x28a3e00	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	050b31aa08a0	holds the field names of UniqueKeyState: qst vts
+0x28a4290	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	e1735d8a5cb2	holds the field names of UniqueKeyState: qst vts
+0x28a4540	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	3edca59935dc	holds the field names of UniqueKeyState: qst vts
+0x28a47f0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ad1c478c0ad9	holds the field names of UniqueKeyState: qst vts
 0x28a4aa0	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	53d748ab864e	answers-round-3.tsv: writer of UniqueKeyState (keys qst, vts), the only holder of QuorumStatus; outer type UniqueKeyState, T3 l1-shared
-0x28a4d20	730	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	1fa6bf485871	holds the field names of UniqueKeyState: qst vts
-0x28a5000	1062	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ecff6416337d	holds the field names of UniqueKeyState: qst vts
+0x28a4d20	730	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	1fa6bf485871	holds the field names of UniqueKeyState: qst vts
+0x28a5000	1062	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ecff6416337d	holds the field names of UniqueKeyState: qst vts
 0x28a5430	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	68ea6b0ef8bb	answers-round-3.tsv: writer of UniqueKeyState (keys qst, vts), the only holder of QuorumStatus; outer type UniqueKeyState, T3 l1-shared
-0x28a56b0	1014	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	70e517d5ae6d	holds the field names of UniqueKeyState: qst vts
-0x28a5ab0	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	4599bb3900db	holds the field names of UniqueKeyState: qst vts
-0x28a5d60	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	885adff9d5f6	holds the field names of UniqueKeyState: qst vts
+0x28a56b0	1014	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	70e517d5ae6d	holds the field names of UniqueKeyState: qst vts
+0x28a5ab0	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	4599bb3900db	holds the field names of UniqueKeyState: qst vts
+0x28a5d60	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	885adff9d5f6	holds the field names of UniqueKeyState: qst vts
 0x28a6760	552	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	5778d1b89b3b	holds the field names of RawSignatureTracker: name hsc
 0x28a6990	600	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	294f6a749a75	holds the field names of RawSignatureTracker: name hsc
 0x28a6bf0	624	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	3c0b309a86da	holds the field names of RawSignatureTracker: name hsc
@@ -3183,9 +3183,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2927ac0	326	assets	assets	R1	strong	keep	yes	five	-	assets	e0cd19bd0478	uses the field names of TokenSpec: name szDecimals weiDecimals
 0x2927c10	552	assets	assets	R1	strong	keep	yes	five	-	assets	1bad880133e7	uses the field names of TokenSpec: name szDecimals weiDecimals
 0x2927e40	720	action-wire	assets	R1	strong	move	yes	peer	-	assets	a1ef630334ee	uses the field names of TokenSpec: name szDecimals weiDecimals
-0x2928290	307	assets	assets	R1	strong	keep	yes	five	-	assets	eeeeb64ad77a	uses the field names of EvmContract: evm_extra_wei_decimals
-0x29283d0	701	assets	assets	R1	strong	keep	yes	five	-	assets	894126833258	uses the field names of EvmContract: evm_extra_wei_decimals
-0x2928690	560	assets	assets	R1	strong	keep	yes	five	-	assets	d5f0b4f07af4	uses the field names of EvmContract: evm_extra_wei_decimals
+0x2928290	307	assets	assets	R1	probable	keep	yes	five	-	assets	eeeeb64ad77a	uses the field names of EvmContract: evm_extra_wei_decimals
+0x29283d0	701	assets	assets	R1	probable	keep	yes	five	-	assets	894126833258	uses the field names of EvmContract: evm_extra_wei_decimals
+0x2928690	560	assets	assets	R1	probable	keep	yes	five	-	assets	d5f0b4f07af4	uses the field names of EvmContract: evm_extra_wei_decimals
 0x2928940	968	assets	assets	R1	strong	keep	yes	five	-	assets	cdff69a5b616	uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x2928d10	693	abci	assets	R1	strong	move	yes	five	-	assets	788cbd7bdb90	uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x2928fd0	1043	assets	assets	R7	weak	keep	yes	five	-	assets	491005b0c7bb	code order does not bracket it within 20,000 B; first answer: names nothing, stands in the run 0x2923f90..0x2929cf0 (writers of PerpMeta to Aqav2TokenInfo, first unit)
@@ -3216,7 +3216,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x292d510	25	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	408569d65ab6	derive text names AgentTracker (T4)
 0x292d550	25	assets	assets	R1	strong	keep	yes	five	-	assets	79e07ffa10e9	derive text names TokenId (T4)
 0x292d690	25	vaults	vaults	R1	strong	keep	yes	five	-	vaults	36be15c7ed88	derive text names VaultRelationship (T4)
-0x292d8b0	25	assets	assets	R1	strong	keep	yes	five	-	assets	21820341e02c	derive text names EvmContract (T2)
+0x292d8b0	25	assets	assets	R1	probable	keep	yes	five	-	assets	21820341e02c	derive text names EvmContract (T2)
 0x292d9d0	25	assets	assets	R1	strong	keep	yes	five	-	assets	9c0ae440627c	derive text names TokenInfos (T4)
 0x292dab0	25	assets	assets	R1	probable	keep	yes	five	-	assets	86afe5d7c329	answers-round-3.tsv: writes only the derive text of QuoteTokenStatus (Visitor::expecting); T3
 0x292db70	25	assets	action-wire	R1	probable	move	yes	peer	-	action-wire	4af1c8a23a67	derive text names RegisterAssetRequest (T3)
@@ -3795,7 +3795,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2ad6560	3038	none	node-runtime	R5a	strong	claim	none	other	-	-	c8863fdfc321	own source lines node/src/connections.rs:192 node/src/connections.rs:224
 0x2ad7140	23802	none	node-runtime	R5a	probable	claim	none	other	-	undecided	eab07e49a79b	own source lines node/src/evm_kvs.rs:114 node/src/evm_kvs.rs:117 node/src/evm_kvs.rs:133; the file also appears in code of other components
 0x2adce40	12984	none	undecided	R7	weak	undecided	none	other	node-runtime	undecided	6804363ad4a7	between 0x2ad7140 (node/src/evm_kvs.rs:114) and 0x2ae0100 (node/src/gossip_rpc_client.rs:73), 14 B besides it; place is a lead
-0x2ae0920	2619	none	node-runtime	R5a	probable	claim	none	other	-	-	c842a6d6b0c0	own source line node/src/node.rs:921; the file also appears in code of other components
+0x2ae0920	2619	node-runtime	node-runtime	R5a	probable	keep	yes	other	-	-	c842a6d6b0c0	own source line node/src/node.rs:921; the file also appears in code of other components
 0x2ae1690	4386	none	node-runtime	R5a	strong	claim	none	other	-	-	6ca0595c1383	own source line node/src/utils.rs:66
 0x2ae41e0	11142	none	undecided	R7	weak	undecided	none	other	node-runtime	undecided	90ae09003ca6	between 0x2ae3cc0 (node/src/evm_kvs.rs:101) and 0x2ae6d70 (node/src/hl_node.rs:359), 11 B besides it; place is a lead
 0x2ae6d70	4692	none	node-runtime	R5a	probable	claim	none	other	-	-	6414f27c6173	own source lines node/src/hl_node.rs:359 node/src/hl_node.rs:367 node/src/hl_node.rs:375; the file also appears in code of other components
@@ -4034,7 +4034,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2c28f20	13643	none	undecided	R7	weak	undecided	none	other	-	undecided	adc2673f5b20	no window; no rule decides it
 0x2c2e230	1442	none	undecided	R7	weak	undecided	none	other	-	-	524be220fb1d	no type, no own line, no bracket on both sides
 0x2c2ebc0	1106	none	undecided	R7	weak	undecided	none	other	-	-	71994f52979c	no type, no own line, no bracket on both sides
-0x2c2f020	1954	none	undecided	R7	weak	undecided	none	other	-	-	634ffb41b816	no type, no own line, no bracket on both sides
+0x2c2f020	1954	orderbook	orderbook	R7	weak	keep	yes	other	-	-	634ffb41b816	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x2c300a0	6254	none	exchange	R5a	probable	claim	none	other	-	undecided	5c2d9b2958e7	own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components
 0x2c31c70	2536	none	exchange	R5a	probable	claim	none	other	-	-	cfc4a9044265	own source lines l1/src/exchange/impl_trading.rs:747 l1/src/exchange/impl_trading.rs:748; the file also appears in code of other components
 0x2c32960	2269	none	undecided	R7	weak	undecided	none	other	-	undecided	b41372b433fc	no window; no rule decides it
@@ -4090,13 +4090,13 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2c619b0	371	assets	assets	R7	weak	keep	yes	five	-	assets	686377756e6b	no evidence of its own; the owner on main stays
 0x2c61b30	1975	none	undecided	R7	weak	undecided	none	other	exchange, l1-shared	exchange	fb6986607aeb	RE-001-node115-open-lead-rulings (lead, reviewed): behind exchange/impl_outcome.rs but the next own Location above is bole/user_state.rs:239 (0x2c62820); the claimed copies in the other run do not exist
 0x2c622f0	661	assets	assets	R7	weak	keep	yes	five	-	assets	242ee0de2ed1	no evidence of its own; the owner on main stays
-0x2c62590	650	none	undecided	R7	weak	undecided	none	other	exchange, l1-shared	exchange	fc17db535dc2	RE-001-node115-open-lead-rulings (lead, reviewed): behind exchange/impl_outcome.rs but the next own Location above is bole/user_state.rs:239 (0x2c62820); the claimed copies in the other run do not exist
+0x2c62590	650	assets	assets	R7	weak	keep	yes	five	exchange, l1-shared	exchange	fc17db535dc2	registered after the first version, main decides; before: RE-001-node115-open-lead-rulings (lead, reviewed): behind exchange/impl_outcome.rs but the next own Location above is bole/user_state.rs:239 (0x2c62820); the claimed copies in the other run do not exist
 0x2c62820	8258	none	l1-shared	R5a	probable	claim	none	five	-	exchange	9176b5c3361b	holds l1/src/bole/user_state.rs:239; same path rule for all eight bodies
 0x2c64870	4362	none	exchange	R5a	probable	claim	none	other	-	-	329dab1fd2ec	own source lines l1/src/exchange/simulate_portfolio_margin.rs:66 l1/src/exchange/simulate_portfolio_margin.rs:110 l1/src/exchange/simulate_portfolio_margin.rs:113; the file also appears in code of other components
 0x2c65980	3028	none	undecided	R7	weak	undecided	none	other	exchange	-	8a3b9f1d3568	between 0x2c64870 (l1/src/exchange/simulate_portfolio_margin.rs:66) and 0x2c6a640 (l1/src/exchange/impl_trading.rs:401), 16626 B besides it; place is a lead
 0x2c68bb0	720	staking	staking	R4	probable	keep	yes	five	-	exchange	0516777786f1	TokenDelegate: works on the staking state in Exchange; 0x2c68bb0 and 0x55f3d50 are equal bodies. Its place speaks for exchange, and place yields
 0x2c68e80	434	staking	staking	R4	probable	keep	yes	five	-	exchange	07253bfdb32f	TokenDelegate: works on the staking state in Exchange; 0x2c68bb0 and 0x55f3d50 are equal bodies. Its place speaks for exchange, and place yields
-0x2c69d40	2300	none	undecided	R7	weak	undecided	none	other	exchange	-	8604f2bf3c04	between 0x2c64870 (l1/src/exchange/simulate_portfolio_margin.rs:66) and 0x2c6a640 (l1/src/exchange/impl_trading.rs:401), 17354 B besides it; place is a lead
+0x2c69d40	2300	exchange	exchange	R7	weak	keep	yes	other	-	-	8604f2bf3c04	registered after the first version, main decides; before: between 0x2c64870 (l1/src/exchange/simulate_portfolio_margin.rs:66) and 0x2c6a640 (l1/src/exchange/impl_trading.rs:401), 17354 B besides it; place is a lead
 0x2c6eed0	467	assets	assets	R7	weak	keep	yes	five	-	exchange	b502512be867	code order does not bracket it within 20,000 B; first answer: stands between 0x2c6bbf0 and 0x2c71250, both of module l1::exchange; inlined lines l1/src/spot_meta.rs:590
 0x2c6f0b0	467	assets	assets	R7	weak	keep	yes	five	-	exchange	9e60132ed044	code order does not bracket it within 20,000 B; first answer: stands between 0x2c6bbf0 and 0x2c71250, both of module l1::exchange; inlined lines l1/src/spot_meta.rs:590
 0x2c6fa00	940	assets	assets	R7	weak	keep	yes	five	-	exchange	79cbc1e3789a	code order does not bracket it within 20,000 B; first answer: stands between 0x2c6bbf0 and 0x2c71250, both of module l1::exchange
@@ -4549,7 +4549,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2d49a20	337	foundation	foundation	R7	weak	keep	yes	five	-	foundation	6b753d93e0ec	registered under foundation; no rule finds it; reached from 0x2772c80
 0x2d4a040	25	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	3c271ecb1acd	derive text names Round (T4)
 0x2d4a060	25	foundation	foundation	R1	strong	keep	yes	five	-	foundation	8c55763f38b8	derive text names LatestValue (T4)
-0x2d4a160	25	node-runtime	foundation	R1	probable	move	yes	five	-	foundation	a5974aee1e10	derive text names ErrDurGuard (T3)
+0x2d4a160	25	node-runtime	node-runtime	R7	weak	keep	yes	other	foundation	foundation	a5974aee1e10	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x2d4a1e0	25	staking	staking	R1	strong	keep	yes	five	-	staking	4836b5af748b	derive text names L1VoteStakes (T4)
 0x2d4a260	25	foundation	foundation	R1	probable	keep	yes	five	-	foundation	0416b9f1dd71	derive text names MedianStreamTracker (T4)
 0x2d4a2c0	25	assets	assets	R1	strong	keep	yes	five	-	assets	762efe7cdaf2	derive text names Spot (T4)
@@ -4573,9 +4573,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2d4e2a0	634	foundation	foundation	R7	weak	keep	yes	five	-	foundation	4dce618f7aa2	registered under foundation; no rule finds it; reached from 0x2accee0 0x2ad0db0
 0x2d4e730	646	foundation	foundation	R7	weak	keep	yes	five	-	foundation	b198f4832ce8	registered under foundation; no rule finds it; reached from 0x2accee0 0x2ad0db0
 0x2d4ebd0	522	foundation	foundation	R7	weak	keep	yes	five	-	foundation	db472917c344	registered under foundation; no rule finds it; reached from 0x2ad0db0
-0x2d4ede0	704	abci	foundation	R1	probable	move	yes	five	-	foundation	b6a1100c6b1d	writes the fields of ErrDurGuard
-0x2d4f0a0	964	abci	foundation	R1	probable	move	yes	five	-	foundation	ecde9b97296d	writes the fields of ErrDurGuard
-0x2d4f470	672	foundation	foundation	R1	strong	keep	yes	five	-	foundation	c5c3a0cc4214	writes the fields of ErrDurGuard
+0x2d4ede0	704	abci	abci	R7	weak	keep	yes	other	foundation	foundation	b6a1100c6b1d	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x2d4f0a0	964	abci	abci	R7	weak	keep	yes	other	foundation	foundation	ecde9b97296d	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x2d4f470	672	foundation	foundation	R7	weak	keep	yes	five	-	foundation	c5c3a0cc4214	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x2d4f790	273	foundation	foundation	R3	probable	keep	yes	five	-	foundation	f4528bc17401	base/src/lu.rs:63
 0x2d4f8b0	784	foundation	foundation	R3	probable	keep	yes	five	-	foundation	459187b40f59	base/src/lu.rs:75 base/src/lu.rs:74
 0x2d55a60	200	orderbook	orderbook	R7	weak	keep	yes	other	foundation	orderbook	5128deb59c82	label on main names an ordered map; the body shows no own evidence
@@ -5344,7 +5344,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2eddfa0	519	assets	assets	R7	weak	keep	yes	five	-	assets	ef48e2beb092	no evidence of its own; the owner on main stays
 0x2edfa70	306	exchange	assets	R1	probable	move	yes	five	-	-	ff5208ac6c1c	equal body to 0x5a27050: reader or writer of disabled, enabled, blocked: the enum in field gm of Hip3DeployerFee, GrowthMode
 0x2ee3cc0	311	action-wire	staking	R1	strong	move	yes	peer	-	staking	acc379bcf0ad	uses the names of VoteChoice: yes no abstain
-0x2ee3e00	284	assets	assets	R1	strong	keep	yes	five	-	assets	7dae2a05be4b	uses the field names of EvmContract: evm_extra_wei_decimals
+0x2ee3e00	284	assets	assets	R1	probable	keep	yes	five	-	assets	7dae2a05be4b	uses the field names of EvmContract: evm_extra_wei_decimals
 0x2ee7500	57	foundation	foundation/rust-core	R2	strong	retag	yes	five	-	foundation/rust-core	a82e8d131b3e	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ee7a10	297	storage	foundation/rust-core	R2	strong	move	yes	other	-	-	14b1f8319f59	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2ee7e50	215	info-api	foundation/rust-core	R2	strong	move	yes	other	-	-	fc979e8ff068	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -5365,7 +5365,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2ef3930	1487	none	undecided	R7	weak	undecided	none	other	-	-	ccd43eee4c07	no type, no own line, no bracket on both sides
 0x2ef3f00	333	assets	assets	R7	weak	keep	yes	five	-	assets	4ef76cc1915f	no evidence of its own; the owner on main stays
 0x2f018d0	415	assets	assets	R7	weak	keep	yes	five	-	assets	e1dbd0eda1e8	no evidence of its own; the owner on main stays
-0x2f01d50	205	none	undecided	R7	weak	undecided	none	other	-	-	d3bbfc34bb47	no type, no own line, no bracket on both sides
+0x2f01d50	205	info-api/vendored-crates	info-api/vendored-crates	R7	weak	keep	yes	other	-	-	d3bbfc34bb47	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x2f02240	259	info-api	foundation/rust-core	R2	strong	move	yes	other	-	-	593ac9b734e4	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2f025a0	206	info-api	foundation/rust-core	R2	strong	move	yes	other	-	-	033dc5867e5d	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
 0x2f02700	57	foundation	foundation/rust-core	R2	strong	retag	yes	five	-	foundation/rust-core	76a597715e3b	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -5478,7 +5478,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2f8a910	565	assets	assets	R1	strong	keep	yes	five	-	assets	bd79520abc93	derive text names TokenSpec (T4)
 0x2f8c880	974	staking	staking	R1	strong	keep	yes	five	-	staking	0e522606a3c0	derive text names ValidatorState (T4)
 0x2f8d2c0	263	foundation	foundation	R7	weak	keep	yes	five	dex-registry	dex-registry	ea62d23d58bc	only callers speak for another owner: field reader or writer; every way up meets first MainOrHip3: reviewed
-0x2f8d3d0	481	assets	assets	R1	strong	keep	yes	five	-	assets	eea06c7bc0d6	derive text names EvmContract (T2)
+0x2f8d3d0	481	assets	assets	R1	probable	keep	yes	five	-	assets	eea06c7bc0d6	derive text names EvmContract (T2)
 0x2f8d5c0	217	staking	staking	R7	weak	keep	yes	five	-	staking	3bc96058ca0c	only callers speak for another owner: compares its input byte by byte with start_time validator_states; every path up the call graph ends in a function that names staking
 0x2f8dc20	425	bridge	bridge	R7	weak	keep	yes	other	-	bridge	79dda29a0ee9	main moved it from foundation, the new owner stays; before: derived visit_seq over bytes; names no type itself; its only caller is the DepositVoteStats reader 0x335a1d0 (call at +0x5e0), and the body occurs only in the three copies of that reader [not tested]
 0x2f8ddd0	432	foundation	foundation	R1	strong	keep	yes	five	-	foundation	67b2bb5e494c	derive text names Signature: reviewed; r, s, v
@@ -5503,7 +5503,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2f96e70	367	foundation	foundation	R1	strong	keep	yes	five	-	foundation	3ea30ed05262	derive text names BucketLimits (T4)
 0x2f970d0	2427	exchange/vendored-crates	exchange	R1	strong	retag	yes	other	-	-	aa0116742a05	derive text names ExchangeMisc (T4)
 0x2f97a50	877	assets	assets	R7	weak	keep	yes	five	fees	fees	d913d462df3e	only callers speak for another owner: every way up the call graph that names something first meets FeeTracker
-0x2f97dc0	657	foundation	foundation	R1	probable	keep	yes	five	-	foundation	e757d020a6dc	derive text names ErrDurGuard (T3)
+0x2f97dc0	657	foundation	foundation	R7	weak	keep	yes	five	-	foundation	e757d020a6dc	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x2f98cd0	230	foundation/vendored-crates	l1-shared	R1	strong	move	yes	five	-	l1-shared	abd1cd49eab0	field visitor of Hyperliquidity, ExtraAgent, AgentTracker, Context or RawSignatureTracker
 0x2f99030	468	foundation	exchange	R1	probable	move	yes	five	-	exchange	8ffb83b9f794	derive text names ReserveLegState (T4)
 0x2f99210	429	foundation	foundation	R7	weak	keep	yes	five	-	foundation	4b6847a089f3	no evidence of its own; the owner on main stays
@@ -5561,7 +5561,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2fc7c00	1034	assets	assets	R1	strong	keep	yes	five	-	assets	fb79a5c34942	derive text names TokenGenesis (T4)
 0x2fc8260	393	staking	staking	R7	weak	keep	yes	five	-	staking	1ff27844652e	only callers speak for another owner: compares its input byte by byte with delegator_to_epoch_delegation total_delegated; every path up the call graph ends in a function that names staking
 0x2fc86d0	141	foundation	staking	R1	strong	move	yes	five	-	staking	34e88df39fab	reads the field name of StakingLinkTracker
-0x2fc8920	832	staking	staking	R1	strong	keep	yes	five	-	staking	5b92f0c37e5c	derive text names ActionTracker (T3)
+0x2fc8920	832	staking	staking	R1	probable	keep	yes	five	-	staking	5b92f0c37e5c	derive text names ActionTracker (T3)
 0x2fc9a90	333	staking	staking	R7	weak	keep	yes	five	-	staking	b869ab8777c0	only callers speak for another owner: compares its input byte by byte with lazy_epoch_round lazy_min; every path up the call graph ends in a function that names staking
 0x2fce170	478	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	dd22bf5412ec	field visitor: compares the field names of SpotMeta, TokenInfo, PerpMeta, TokenGenesis, PerpAssetInfo or Aqav2TokenInfo
 0x2fd3950	361	staking	staking	R1	strong	keep	yes	five	-	staking	8450fe3e805b	derive text names CWithdrawal (T4)
@@ -5574,7 +5574,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x2fd6830	287	foundation/vendored-crates	staking	R1	probable	move	yes	five	-	staking	1ce89716b3e4	derive text names TotalWithdrawal (T3)
 0x2fea4a0	1242	staking	staking	R1	strong	keep	yes	five	-	staking	4908d6a9c7c6	derive text names CValidatorProfile (T4)
 0x2fea980	268	staking	staking	R7	weak	keep	yes	five	-	staking	4967355fddad	only callers speak for another owner: compares its input byte by byte with active at2 hc prune_bucket_guard; every path up the call graph ends in a function that names staking
-0x2fead60	1034	staking	staking	R1	strong	keep	yes	five	-	staking	498081f6380b	derive text names PendingWithdrawals (T3)
+0x2fead60	1034	staking	staking	R1	probable	keep	yes	five	-	staking	498081f6380b	derive text names PendingWithdrawals (T3)
 0x2feb490	329	staking	staking	R7	weak	keep	yes	five	-	staking	0a287658b95b	only callers speak for another owner: compares its input byte by byte with hv max_n_validators validator_to_stake; every path up the call graph ends in a function that names staking
 0x2feb880	603	staking	staking	R7	weak	keep	yes	five	-	staking	ff6c74514aa9	only callers speak for another owner: compares its input byte by byte with commission_bps delegations_disabled description name node_ip signer; every path up the call graph ends in a function that names staking
 0x2fec280	239	staking	staking	R7	weak	keep	yes	five	-	staking	65f095f4e617	only callers speak for another owner: compares its input byte by byte with queue user_to_total_withdrawal; every path up the call graph ends in a function that names staking
@@ -5742,13 +5742,13 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x31cc040	8278	assets	action-wire	R1	probable	move	yes	peer	-	action-wire	ce5143c2e4f6	derive text names RegisterAssetRequest2 (T3)
 0x31cf310	9999	staking	staking	R1	strong	keep	yes	five	-	staking	13f40002c911	derive text names Staking (T4)
 0x31db850	9138	staking	staking	R1	strong	keep	yes	five	-	staking	ce7d14ab451d	derive text names CStaking (T4)
-0x31f74a0	7496	assets	assets	R1	strong	keep	yes	five	-	assets	3084b15cb77b	derive text names EvmContract (T2)
+0x31f74a0	7496	assets	assets	R1	probable	keep	yes	five	-	assets	3084b15cb77b	derive text names EvmContract (T2)
 0x31fa240	7929	staking	staking	R1	strong	keep	yes	five	-	staking	385ebe03ca2c	derive text names Delegations (T4)
 0x3202bc0	5835	staking	staking	R1	strong	keep	yes	five	-	staking	c87458213cb4	derive text names ValidatorState (T4)
 0x320b510	4424	assets	assets	R7	weak	keep	yes	five	-	assets	07d64ad71110	no evidence of its own; the owner on main stays
 0x3229af0	4972	vaults	vaults	R1	strong	keep	yes	five	-	vaults	8aeca8d08500	uses the names of VaultRelationship: childAddresses
 0x322ae60	8689	staking	staking	R1	strong	keep	yes	five	-	staking	f2a55b355a3c	derive text names EpochTracker (T4)
-0x32379c0	10095	staking	staking	R1	strong	keep	yes	five	-	staking	462dc3a0b28d	derive text names ActionTracker (T3)
+0x32379c0	10095	staking	staking	R1	probable	keep	yes	five	-	staking	462dc3a0b28d	derive text names ActionTracker (T3)
 0x323a950	9698	none	risk	R1	strong	claim	none	other	-	-	8181c2ca4682	derive text names ReferenceOracle (T4)
 0x323d8d0	20058	assets	assets	R1	probable	keep	yes	five	-	assets	452c1584336b	answers-round-3.tsv: reader: holds the derive text of SpotMeta and reads the field set spot_infos, token_infos, canonical_tokens2 .. quote_token_to_status; T2
 0x3245da0	11172	staking	staking	R1	strong	keep	yes	five	-	staking	833cc1bfb4af	derive text names ValidatorState (T4)
@@ -5759,7 +5759,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x328b2a0	2509	assets	risk	R1	probable	move	yes	five	-	risk	11d0453842e4	derive text names ReferenceOracleKey (T4)
 0x3294480	4578	foundation	foundation	R1	strong	keep	yes	five	-	foundation	c47b875b9255	derive text names BucketLimits (T4)
 0x3296e10	6953	assets	risk	R1	probable	move	yes	five	-	risk	bf5b44f88578	derive text names OracleUpdates (T4)
-0x32a9920	5713	foundation/vendored-crates	foundation	R1	probable	retag	yes	five	-	foundation	0da4b35d2edc	derive text names ErrDurGuard (T3)
+0x32a9920	5713	foundation/vendored-crates	foundation/vendored-crates	R7	weak	keep	yes	five	-	foundation	0da4b35d2edc	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x32b1830	8889	foundation	exchange	R1	probable	move	yes	five	-	exchange	ceee9c36f0fb	derive text names DeployerState (T3)
 0x32b4310	3734	foundation/vendored-crates	foundation	R1	strong	retag	yes	five	-	foundation	2265a7b4ab11	derive text names LatestValue (T4)
 0x32c08f0	4214	staking	staking	R1	strong	keep	yes	five	-	staking	ad30008a8b91	derive text names EpochValues (T4)
@@ -5778,7 +5778,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x333a320	5464	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	327b6dd360e7	derive text names ValueState (T3)
 0x3342410	5485	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	89d8fae3a938	derive text names ValueState (T3)
 0x334d170	5069	exchange	foundation	R1	probable	move	yes	five	-	foundation	27a2e9f8f295	derive text names MedianStreamTracker (T4)
-0x334ed60	7838	staking	staking	R1	strong	keep	yes	five	-	staking	5d4994627fa8	derive text names PendingWithdrawals (T3)
+0x334ed60	7838	staking	staking	R1	probable	keep	yes	five	-	staking	5d4994627fa8	derive text names PendingWithdrawals (T3)
 0x3352840	5279	staking	staking	R1	strong	keep	yes	five	-	staking	d3ba4f6e9737	uses the names of StakingLinkTracker: user_to_staking_link2
 0x335a1d0	5640	bridge	bridge	R1	probable	keep	yes	other	-	bridge	f3734fd55b80	MessagePack reader, fields ms, nv, ne; calls the visitor methods 0x43e9050 0x43ee590 0x441d040, which use the vtable of 'struct DepositVoteStats'; only Bridge2 decoders use it [not tested]
 0x335d760	4647	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	11fb63453feb	derive text names UniqueKeyState (T3)
@@ -5882,9 +5882,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x367d400	1162	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	73fd9c8afaa4	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x367d890	630	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	56cf9c378d67	holds the field names of UniqueKeyState: qst vts
 0x367db10	1062	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	f19c7b4f6c53	holds the field names of UniqueKeyState: qst vts
-0x367df40	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	48a27d042e64	holds the field names of UniqueKeyState: qst vts
-0x367e1f0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	d4426883d0e8	holds the field names of UniqueKeyState: qst vts
-0x367e4a0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	1f41aa18933d	holds the field names of UniqueKeyState: qst vts
+0x367df40	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	48a27d042e64	holds the field names of UniqueKeyState: qst vts
+0x367e1f0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	d4426883d0e8	holds the field names of UniqueKeyState: qst vts
+0x367e4a0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	1f41aa18933d	holds the field names of UniqueKeyState: qst vts
 0x367e750	664	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	2821ed148f14	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x367e9f0	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	938496c6096f	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x367ee80	630	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	b971bd6cca96	row writer of the tracker: keys of UniqueKeyState or ValueState
@@ -5892,21 +5892,21 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x367f3a0	1162	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	851e2443d0eb	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x367f830	1062	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	a19e89e44c86	holds the field names of UniqueKeyState: qst vts
 0x367fc60	1062	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	7820bb82d04c	row writer of the tracker: keys of UniqueKeyState or ValueState
-0x3680090	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	a15e1992755d	holds the field names of UniqueKeyState: qst vts
+0x3680090	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a15e1992755d	holds the field names of UniqueKeyState: qst vts
 0x3680340	1014	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	48b1ce31e1e3	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x3680740	710	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	aaaff83d9f2f	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x3680a10	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	47f40bdfe40d	row writer of the tracker: keys of UniqueKeyState or ValueState
-0x3680c90	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ced9d5228e53	holds the field names of UniqueKeyState: qst vts
-0x3680f40	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	07d0e645b633	holds the field names of UniqueKeyState: qst vts
+0x3680c90	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ced9d5228e53	holds the field names of UniqueKeyState: qst vts
+0x3680f40	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	07d0e645b633	holds the field names of UniqueKeyState: qst vts
 0x36811f0	630	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	81568cbc7717	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x3681470	1162	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	99304f62029f	holds the field names of UniqueKeyState: qst vts
 0x3681900	1014	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	aedd3aa2529c	row writer of the tracker: keys of UniqueKeyState or ValueState
-0x3681d00	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	d19e4b7883a9	holds the field names of UniqueKeyState: qst vts
-0x3681fb0	730	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	84cdbeea5e97	holds the field names of UniqueKeyState: qst vts
-0x3682290	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	f90b285d6f37	holds the field names of UniqueKeyState: qst vts
-0x3682540	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	35ef6054ec68	holds the field names of UniqueKeyState: qst vts
-0x36827f0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	a9011c269a65	holds the field names of UniqueKeyState: qst vts
-0x3682aa0	1021	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	f445136d58ad	holds the field names of UniqueKeyState: qst vts
+0x3681d00	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	d19e4b7883a9	holds the field names of UniqueKeyState: qst vts
+0x3681fb0	730	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	84cdbeea5e97	holds the field names of UniqueKeyState: qst vts
+0x3682290	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	f90b285d6f37	holds the field names of UniqueKeyState: qst vts
+0x3682540	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	35ef6054ec68	holds the field names of UniqueKeyState: qst vts
+0x36827f0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a9011c269a65	holds the field names of UniqueKeyState: qst vts
+0x3682aa0	1021	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	f445136d58ad	holds the field names of UniqueKeyState: qst vts
 0x3682ea0	710	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	20ba1be327cb	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x3683170	664	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	13392ad9fe2c	holds the field names of UniqueKeyState: qst vts
 0x3683980	585	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	7395c6c9f48b	holds the field names of RawSignatureTracker: name hsc
@@ -5950,9 +5950,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x368e2e0	3020	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	81944b717ba0	l1/src/raw_signature_tracker.rs:231
 0x368eeb0	2943	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	d882ab25827d	l1/src/raw_signature_tracker.rs:231
 0x368fa30	2894	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	741a971bfce2	l1/src/raw_signature_tracker.rs:231
-0x3690580	841	abci	staking	R1	strong	move	yes	five	-	staking	89b44fbf86f1	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
-0x36908d0	679	staking	staking	R1	strong	keep	yes	five	-	staking	8f8498a3cac7	uses the names of ActionTracker: eti vtr qre sta
-0x3690b80	678	staking	staking	R1	strong	keep	yes	five	-	staking	4fbf67699f69	uses the names of ActionTracker: eti vtr qre sta
+0x3690580	841	abci	staking	R1	probable	move	yes	five	-	staking	89b44fbf86f1	MessagePack writer of ActionTracker (key sta, a Time and the votes): copies of the body of 0x518c2b0, which is registered under staking; only sequences of (action, tracker) of ValidatorL1VoteTracker call them
+0x36908d0	679	staking	staking	R1	probable	keep	yes	five	-	staking	8f8498a3cac7	uses the names of ActionTracker: eti vtr qre sta
+0x3690b80	678	staking	staking	R1	probable	keep	yes	five	-	staking	4fbf67699f69	uses the names of ActionTracker: eti vtr qre sta
 0x3690ec0	897	abci	staking	R1	strong	move	yes	five	-	staking	892b376104fc	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
 0x3691250	561	staking	staking	R1	strong	keep	yes	five	-	staking	2504a0c10136	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
 0x3691520	2964	none	staking	R4	strong	claim	none	five	-	staking	65a55cc704d0	method of ValidatorL1VoteTracker; the tracker it holds is a field
@@ -6003,7 +6003,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x36ca940	582	staking	staking	R1	strong	keep	yes	five	-	staking	a1766b8051bb	anchor: validator snapshot store: key to 20-byte address query, Err 155 on epoch miss, Err 152 on key miss (RE-009-i3928-staking-relocations-wave2-115)
 0x36cab90	1564	staking	staking	R1	strong	keep	yes	five	-	staking	cacbc674e4c1	anchor: snapshot step: history insert, LazyLock force and 1000-row trim (RE-008-i3928-staking-bound-relocations-115)
 0x36cb1b0	599	none	undecided	R7	weak	undecided	none	other	-	undecided	2fd147de7b1e	code order names a component on one side only
-0x36cb410	276	abci	vaults	R1	strong	move	yes	five	-	vaults	d499dbbcd1a9	uses the names of ParentVaultState: mptc ptc
+0x36cb410	276	vaults	vaults	R1	strong	keep	yes	five	-	vaults	d499dbbcd1a9	uses the names of ParentVaultState: mptc ptc
 0x36cb530	573	vaults	vaults	R1	strong	keep	yes	five	-	vaults	639cc5206596	uses the names of ParentVaultState: mptc ptc
 0x36cb770	737	staking	staking	R1	strong	keep	yes	five	-	staking	ddf7382eaeb1	anchor: enqueue (RE-008-node115-staking-closure)
 0x36cba60	303	staking	staking	R7	weak	keep	yes	five	-	staking	3281dfe9c76f	only callers speak for another owner: every path up the call graph ends in a function that names staking
@@ -6012,7 +6012,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x36cc100	483	staking	staking	R7	weak	keep	yes	five	-	staking	3f0bc7bef08e	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x36cc2f0	279	staking	staking	R7	weak	keep	yes	five	-	staking	ca43a0e3d426	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x36cc410	573	staking	staking	R7	weak	keep	yes	five	-	staking	15e2e1455c7e	only callers speak for another owner: every path up the call graph ends in a function that names staking
-0x36cc650	573	staking	staking	R1	strong	keep	yes	five	-	staking	26b439ce8c05	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
+0x36cc650	573	staking	staking	R1	probable	keep	yes	five	-	staking	26b439ce8c05	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x36cc890	671	abci	staking	R1	probable	move	yes	five	-	staking	7367b4c52fec	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x36cce90	25	foundation	foundation	R7	weak	keep	yes	five	-	foundation	e9ddf5d0a9cd	registered under foundation; no rule finds it; reached from 0x35cfa80 0x35cfb70 0x35cfce0 0x35cfec0 and 2660 more
 0x36cced0	25	vaults	vaults	R1	strong	keep	yes	five	-	vaults	0e21c2ab745d	derive text names ParentVaultState (T4)
@@ -6942,7 +6942,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x38b4cb0	353	dex-registry	dex-registry	R7	weak	keep	yes	other	foundation	dex-registry	b3f6ce34c7a0	label on main names an ordered map; the body shows no own evidence
 0x38b7060	695	assets	assets	R7	weak	keep	yes	five	-	assets	a92259c159f4	no evidence of its own; the owner on main stays
 0x38b7320	2375	none	risk	P	probable	claim	none	other	-	-	37609650d590	RE-001-node115-open-lead-rulings (strong, cited-neighbours): between clearinghouse functions; these oracle.rs Locations do not travel
-0x38b7c70	559	none	undecided	R7	weak	undecided	none	other	risk	undecided	e2ac3dd392e8	between 0x38b54b0 (l1/src/clearinghouse/margin_table.rs:145) and 0x38ba5d0 (l1/src/clearinghouse/oracle/oracle.rs:272), 19886 B besides it; place is a lead
+0x38b7c70	559	risk	risk	R7	weak	keep	yes	other	-	undecided	e2ac3dd392e8	registered after the first version, main decides; before: between 0x38b54b0 (l1/src/clearinghouse/margin_table.rs:145) and 0x38ba5d0 (l1/src/clearinghouse/oracle/oracle.rs:272), 19886 B besides it; place is a lead
 0x38b7ea0	791	assets	assets	R7	weak	keep	yes	five	risk	risk	284f9c452378	only a label names the type: the packet of its window reads it as code of OraclePx, which the type table gives to risk; the function itself names no type
 0x38b97a0	1940	none	undecided	R7	weak	undecided	none	other	risk	undecided	8b3ec550b42d	between 0x38b54b0 (l1/src/clearinghouse/margin_table.rs:145) and 0x38ba5d0 (l1/src/clearinghouse/oracle/oracle.rs:272), 18505 B besides it; place is a lead
 0x38b9f40	1673	none	risk	P	probable	claim	none	other	-	undecided	1b95b24b3eab	RE-001-node115-open-lead-rulings (strong, cited-neighbours): between clearinghouse functions; these oracle.rs Locations do not travel
@@ -6998,10 +6998,10 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x38db940	25	assets	assets	R1	strong	keep	yes	five	-	assets	6a09f617bc1f	derive text names Perp (T4)
 0x38dba60	25	foundation	l1-shared	R1	probable	move	yes	five	-	l1-shared	b8b99a50053c	derive text names Range (T3)
 0x38dbac0	25	foundation	l1-shared	R1	probable	move	yes	five	-	l1-shared	af639924420c	derive text names Point (T3)
-0x38dbb20	25	node-runtime	foundation	R1	probable	move	yes	five	-	foundation	15e4174d32bc	derive text names ErrDurGuard (T3)
-0x38dbef0	964	abci	foundation	R1	probable	move	yes	five	-	foundation	574932d71407	writes the fields of ErrDurGuard
-0x38dc2c0	727	abci	foundation	R1	probable	move	yes	five	-	foundation	b0f05211a44a	writes the fields of ErrDurGuard
-0x38dc5a0	552	node-runtime	foundation	R1	probable	move	yes	five	-	foundation	79e084f047d2	writes the fields of ErrDurGuard
+0x38dbb20	25	node-runtime	node-runtime	R7	weak	keep	yes	other	foundation	foundation	15e4174d32bc	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x38dbef0	964	abci	abci	R7	weak	keep	yes	other	foundation	foundation	574932d71407	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x38dc2c0	727	abci	abci	R7	weak	keep	yes	other	foundation	foundation	b0f05211a44a	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x38dc5a0	552	node-runtime	node-runtime	R7	weak	keep	yes	other	foundation	foundation	79e084f047d2	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x38de120	808	orderbook	orderbook	R7	weak	keep	yes	other	foundation	orderbook	8f5431c79c86	label on main names an ordered map; the body shows no own evidence
 0x38e06a0	2481	none	undecided	R7	weak	undecided	none	other	-	-	7a1a06ec8340	no type, no own line, no bracket on both sides
 0x38e1060	1782	evm	evm	R7	weak	keep	does not match	other	-	undecided	167d0c206c8c	registered after the first version, main decides; before: no window; no rule decides it
@@ -7144,7 +7144,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x3bd0c40	213	assets	assets	R7	weak	keep	yes	five	-	assets	00045155dd66	only callers speak for another owner: every path up the call graph ends in functions that show assets: 0x405e090
 0x3bd0d20	213	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	4b4108a2e176	field visitor: compares the field names of SpotMeta, TokenInfo, PerpMeta, TokenGenesis, PerpAssetInfo or Aqav2TokenInfo
 0x3bd2110	995	foundation/vendored-crates	l1-shared	R1	strong	move	yes	five	-	l1-shared	73211a1eed20	field visitor of Hyperliquidity, ExtraAgent, AgentTracker, Context or RawSignatureTracker
-0x3bd2d10	974	foundation	foundation	R7	weak	keep	yes	five	action-wire	action-wire	54ebbf1381b2	only callers speak for another owner: field reader or writer; every way up meets first ActionDelayer: split
+0x3bd2d10	974	foundation	foundation	R7	weak	keep	yes	five	-	action-wire	54ebbf1381b2	only callers speak for another owner: field reader or writer; every way up meets first ActionDelayer, whose owner is undecided
 0x3bd45c0	4147	staking	staking	R7	weak	keep	yes	five	-	staking	4ad308da812a	only callers speak for another owner: compares its input byte by byte with broadcasters disabled_node_ips disabled_validators distribute_reward_bucket_guard jail_until jailed_signers proposals retired_signers signer_to_l
 0x3bd5600	1268	staking	staking	R1	strong	keep	yes	five	-	staking	f89cd7a12117	uses the names of CStaking: signer_to_last_manual_unjail_time
 0x3bd5b00	1268	staking	staking	R1	strong	keep	yes	five	-	staking	860542a1b78d	uses the names of CStaking: signer_to_last_manual_unjail_time
@@ -7187,7 +7187,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x3becda0	2805	none	undecided	R7	weak	undecided	none	other	-	undecided	07cc6346608a	no window; no rule decides it
 0x3bed8a0	2814	none	undecided	R7	weak	undecided	none	other	-	undecided	0635fde92707	no window; no rule decides it
 0x3bee3a0	237	action-dispatch	action-dispatch	R7	weak	keep	yes	other	-	-	cea66ac8a290	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
-0x3bee640	1255	none	exchange	R1	probable	claim	none	other	-	-	eb5f3d513b1e	answers-round-3.tsv: writer: writes the fields user, action, id, is_frontend and others; T3
+0x3bee640	1255	none	action-wire	R1	strong	claim	none	peer	-	-	eb5f3d513b1e	answers-round-3.tsv: writer: writes the fields user, action, id, is_frontend and others. its only holder ActionDelayer is undecided, so T3 is silent; T4: the reviewed table row says ...
 0x3bf09c0	1208	exchange	foundation	R1	strong	move	yes	five	-	foundation	b578bb3c0d93	writes the fields of DeterministicEma
 0x3bf0e80	548	exchange	foundation	R1	strong	move	yes	five	-	foundation	d5452cf474c4	writes the fields of DeterministicEma
 0x3bf10b0	380	foundation	foundation	R1	strong	keep	yes	five	-	foundation	de2623508f5b	writes the fields of DeterministicEma
@@ -7326,9 +7326,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x3c45120	720	action-wire	assets	R1	strong	move	yes	peer	-	assets	78762546765f	uses the field names of TokenSpec: name szDecimals weiDecimals
 0x3c453f0	340	action-wire	assets	R1	strong	move	yes	peer	-	assets	e94a601ca5de	uses the field names of TokenSpec: name szDecimals weiDecimals
 0x3c45550	442	action-wire	assets	R1	strong	move	yes	peer	-	assets	8d9b7a658cdc	uses the field names of TokenSpec: name szDecimals weiDecimals
-0x3c45890	307	assets	assets	R1	strong	keep	yes	five	-	assets	1a647ea4dec2	uses the field names of EvmContract: evm_extra_wei_decimals
-0x3c459d0	560	assets	assets	R1	strong	keep	yes	five	-	assets	d7a18e9edf3c	uses the field names of EvmContract: evm_extra_wei_decimals
-0x3c45c00	701	assets	assets	R1	strong	keep	yes	five	-	assets	000c2b223769	uses the field names of EvmContract: evm_extra_wei_decimals
+0x3c45890	307	assets	assets	R1	probable	keep	yes	five	-	assets	1a647ea4dec2	uses the field names of EvmContract: evm_extra_wei_decimals
+0x3c459d0	560	assets	assets	R1	probable	keep	yes	five	-	assets	d7a18e9edf3c	uses the field names of EvmContract: evm_extra_wei_decimals
+0x3c45c00	701	assets	assets	R1	probable	keep	yes	five	-	assets	000c2b223769	uses the field names of EvmContract: evm_extra_wei_decimals
 0x3c45ec0	1043	assets	assets	R7	weak	keep	yes	five	assets	assets	f508f978b1d8	between 0x3c43150 (l1/src/perp_meta.rs:247) and 0x3c479c0 (l1/src/spot_meta.rs:1206), 17081 B besides it; place is a lead
 0x3c462e0	968	assets	assets	R1	strong	keep	yes	five	-	assets	eb66926e195a	uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x3c466b0	693	abci	assets	R1	strong	move	yes	five	-	assets	9699b9890d59	uses the field names of Aqav2TokenInfo: tes trs tea erc
@@ -7380,7 +7380,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x3c4d230	25	assets	assets	R1	strong	keep	yes	five	-	assets	53da6e0f3a7d	derive text names TokenInfos (T4)
 0x3c4d250	25	assets	assets	R1	strong	keep	yes	five	-	assets	5054353db9bd	derive text names TokenGenesis (T4)
 0x3c4d270	25	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	6c5b3767a08b	derive text names AgentTracker (T4)
-0x3c4d290	25	assets	assets	R1	strong	keep	yes	five	-	assets	c4e030d988a9	derive text names EvmContract (T2)
+0x3c4d290	25	assets	assets	R1	probable	keep	yes	five	-	assets	c4e030d988a9	derive text names EvmContract (T2)
 0x3c4d310	25	staking	staking	R1	probable	keep	yes	five	-	staking	6601e18f5735	derive text names RetiredSigner (T4)
 0x3c4d430	25	staking	staking	R1	strong	keep	yes	five	-	staking	a757e43363cf	derive text names EpochValues (T4)
 0x3c4d4d0	25	risk	assets	R1	probable	move	yes	five	-	assets	e44a2fa0cc53	answers-round-3.tsv: writes only the derive text of MarginMode (Visitor::expecting); T2
@@ -8304,7 +8304,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x3d70460	752	staking	staking	R1	strong	keep	yes	five	-	staking	ac84ecc96e16	anchor: Withdrawal batch collection before balance debits (RE-008-staking-drain-collect-3d70460)
 0x3d70a50	864	staking	staking	R1	strong	keep	yes	five	-	staking	79fd9b410f20	anchor: Active owner minimum stake projection (RE-008-staking-owner-minima-3d70a50)
 0x3d70db0	541	none	undecided	R7	weak	undecided	none	other	-	-	cdcc171ef846	no type, no own line, no bracket on both sides
-0x3d72dd0	1373	none	undecided	R7	weak	undecided	none	other	assets	assets	153ed8e80a3a	RE-001-node115-open-lead-rulings (convention, library-closure): library collect body with first-party closure code inlined. The function-owners rule leaves a library generic to the library only if it names no first-party
+0x3d72dd0	1373	assets	assets	R7	weak	keep	yes	five	-	assets	153ed8e80a3a	registered after the first version, main decides; before: RE-001-node115-open-lead-rulings (convention, library-closure): library collect body with first-party closure code inlined. The function-owners rule leaves a library generic to the library only if it names no first-party
 0x3d73430	2241	none	undecided	R7	weak	undecided	none	other	-	-	5f169ccb0f53	no type, no own line, no bracket on both sides
 0x3d73f20	885	none	undecided	R7	weak	undecided	none	other	-	-	3e499709f7c8	no type, no own line, no bracket on both sides
 0x3d81d80	43	foundation	foundation/rust-core	R2	strong	retag	yes	five	-	foundation/rust-core	9870abf80630	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
@@ -8598,7 +8598,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4035850	4216	foundation	l1-shared	R1	probable	move	yes	five	-	l1-shared	93fc6eaf82a5	derive text names ValueState (T3)
 0x4039710	3348	none	risk	P	probable	claim	none	other	-	-	d518391b3167	RE-001-node115-open-lead-rulings (strong, reviewed): JSON reader of BackstopLiquidator (fields e, eh, er): same field set as 0x1eda470, 0x1a9b600, 0x312a930, 0x4b9ad80; called by the BolePool reader 0x407eed0. type-owner
 0x403a430	3541	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	057761ecfe12	derive text names UniqueKeyState (T3)
-0x403b210	2784	assets	assets	R1	strong	keep	yes	five	-	assets	b3acc30290a8	derive text names EvmContract (T2)
+0x403b210	2784	assets	assets	R1	probable	keep	yes	five	-	assets	b3acc30290a8	derive text names EvmContract (T2)
 0x403bcf0	2230	bridge	bridge	R1	strong	keep	yes	other	-	bridge	c5af0675027c	JSON reader, fields ms, nv, ne; loads the visitor vtable whose expecting 0x44dca70 says 'struct DepositVoteStats'; only Bridge2 decoders use it [not tested]
 0x403c5b0	1894	foundation	foundation	R7	weak	keep	yes	five	-	foundation	49df7a14256f	no evidence of its own; the owner on main stays
 0x403cd20	2390	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	92674b79fb40	derive text names Range (T3)
@@ -8609,7 +8609,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x404cb30	1635	fees	fees	R1	probable	keep	yes	other	-	fees	54f3e52e992e	Expected vtable names ReferralState; nearest type-naming callers FeeTracker [not tested]
 0x404db80	3860	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	4061dd8aa805	derive text names UniqueKeyState (T3)
 0x404eaa0	5385	staking/vendored-crates	staking	R1	probable	retag	yes	five	-	staking	d297f7a82175	derive text names PendingWithdrawals (T3)
-0x4050b60	6117	staking	staking	R1	strong	keep	yes	five	-	staking	23b06cdf7736	derive text names ActionTracker (T3)
+0x4050b60	6117	staking	staking	R1	probable	keep	yes	five	-	staking	23b06cdf7736	derive text names ActionTracker (T3)
 0x405b0e0	3390	foundation	fees	R1	probable	move	yes	peer	-	foundation	426384b4cf98	answers-round-3.tsv: reads the struct with the keys r T F V U C and uses the visitor text of UserTokenState; reached from the reader of FeeTracker. T3: only FeeTracker (fees) holds it, see ...
 0x405be20	3669	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	9c4ca264fa9d	derive text names UniqueKeyState (T3)
 0x405e090	9954	assets	assets	R1	strong	keep	yes	five	-	assets	b64df6a3b1e0	derive text names Aqav2TokenInfo (T4)
@@ -8627,7 +8627,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4084aa0	4055	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	0432630f2d0e	derive text names MultiSigSigners (T4)
 0x4085a80	2997	foundation/vendored-crates	foundation/vendored-crates	R2	strong	keep	yes	five	-	foundation/vendored-crates	cb529bada6b3	library code without evidence of its own
 0x4086640	2015	foundation/vendored-crates	staking	R1	strong	move	yes	five	-	staking	8a972d07fcb7	derive text names Vote (T4)
-0x40898f0	2781	foundation	foundation	R1	probable	keep	yes	five	-	foundation	8d1ba4c4a146	derive text names ErrDurGuard (T3)
+0x40898f0	2781	foundation	foundation	R7	weak	keep	yes	five	-	foundation	8d1ba4c4a146	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x408a3d0	2030	staking	staking	R1	probable	keep	yes	five	-	staking	dca3318fd0ff	derive text names TotalWithdrawal (T3)
 0x408abc0	3969	vaults	vaults	R1	strong	keep	yes	five	-	vaults	3220b04414ba	derive text names SubAccount (T4)
 0x408bb50	1806	fees	fees	R1	probable	keep	yes	other	-	fees	4bc287f32b1c	Expected vtable names AddCrossScaledVlm; nearest type-naming callers SpotClearinghouse UserStates [not tested]
@@ -8773,7 +8773,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4208860	1175	foundation	foundation	R7	weak	keep	yes	five	-	foundation	b1b5e7da8478	no evidence of its own; the owner on main stays
 0x4208d00	1281	none	undecided	R7	weak	undecided	none	other	-	-	ede882039cf2	no type, no own line, no bracket on both sides
 0x4209430	665	none	undecided	R7	weak	undecided	none	other	-	-	d5cbea422b30	no type, no own line, no bracket on both sides
-0x42096d0	896	none	undecided	R7	weak	undecided	none	other	-	undecided	d546758555b6	no window; no rule decides it
+0x42096d0	896	risk	risk	R7	weak	keep	yes	other	-	undecided	d546758555b6	registered after the first version, main decides; before: no window; no rule decides it
 0x420aa40	687	foundation	foundation	R7	weak	keep	yes	five	risk	risk	28eac7191a83	only callers speak for another owner: field reader or writer; every way up meets first Position: file
 0x420ad70	17	foundation	risk	R1	probable	move	yes	five	-	risk	c9135028875c	passes the type name RawLeverage: reviewed
 0x420ad90	17	foundation	risk	R1	probable	move	yes	five	-	risk	bb73b10e6a69	passes the type name RawLeverage: reviewed
@@ -9271,7 +9271,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4506810	607	foundation	foundation	R7	weak	keep	yes	five	-	foundation	f841f2c56f34	registered under foundation; no rule finds it; reached from 0x369a480
 0x4506a70	571	foundation	foundation	R7	weak	keep	yes	five	-	foundation	d63ebadb51d1	registered under foundation; no rule finds it; reached from 0x3688520
 0x4506cb0	592	foundation	foundation	R7	weak	keep	yes	five	-	foundation	9b2a2e0941f3	registered under foundation; no rule finds it; reached from 0x422a630
-0x45156f0	404	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	32050d81266e	uses the field names of EvmContract: evm_extra_wei_decimals
+0x45156f0	404	foundation/vendored-crates	assets	R1	probable	move	yes	five	-	assets	32050d81266e	uses the field names of EvmContract: evm_extra_wei_decimals
 0x4515ea0	242	action-wire/vendored-crates	vaults	R1	strong	move	yes	peer	-	vaults	b093730b33be	uses the names of VaultSpotMode: D U
 0x4516320	394	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	25af1d088708	passes the type name Range
 0x4516810	226	foundation/vendored-crates	assets	R1	strong	move	yes	five	-	assets	65f7d42c7f15	writes the debug text of Px
@@ -9699,7 +9699,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x47dd5e0	679	assets	assets	R1	strong	keep	yes	five	-	assets	37004867f6a9	derive text names TokenSpec (T4)
 0x47df5c0	974	staking	staking	R1	strong	keep	yes	five	-	staking	11f4a62665a3	derive text names ValidatorState (T4)
 0x47e0000	263	foundation	foundation	R7	weak	keep	yes	five	dex-registry	dex-registry	bf4908285cff	only callers speak for another owner: field reader or writer; every way up meets first MainOrHip3: reviewed
-0x47e0110	481	assets	assets	R1	strong	keep	yes	five	-	assets	a72a08511ee9	derive text names EvmContract (T2)
+0x47e0110	481	assets	assets	R1	probable	keep	yes	five	-	assets	a72a08511ee9	derive text names EvmContract (T2)
 0x47e0300	217	staking	staking	R7	weak	keep	yes	five	-	staking	3bc96058ca0c	only callers speak for another owner: compares its input byte by byte with start_time validator_states; every path up the call graph ends in a function that names staking
 0x47e0960	425	bridge	bridge	R7	weak	keep	yes	other	-	bridge	bb5382c4f876	main moved it from foundation, the new owner stays; before: derived visit_seq over bytes; names no type itself; its only caller is the DepositVoteStats reader 0x497d630 (call at +0x5e0), and the body occurs only in the three copies of that reader [not tested]
 0x47e0b10	432	foundation	foundation	R1	strong	keep	yes	five	-	foundation	5bed83f96dd3	derive text names Signature: reviewed; r, s, v
@@ -9724,7 +9724,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x47e9390	171	l1-shared	l1-shared	R7	weak	keep	yes	five	-	l1-shared	40364521d7af	registered under l1-shared; no rule finds it. Earlier packets: registered-here-owned-elsewhere, owner table lead component:foundation. Reached from 0x49c78f0
 0x47e9680	367	foundation	foundation	R1	strong	keep	yes	five	-	foundation	f5d551654738	derive text names BucketLimits (T4)
 0x47ea220	877	assets	assets	R7	weak	keep	yes	five	fees	fees	5c6b994e2688	only callers speak for another owner: every way up the call graph that names something first meets FeeTracker
-0x47ea590	657	foundation	foundation	R1	probable	keep	yes	five	-	foundation	b44c67c88872	derive text names ErrDurGuard (T3)
+0x47ea590	657	foundation	foundation	R7	weak	keep	yes	five	-	foundation	b44c67c88872	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x47eb520	230	foundation/vendored-crates	l1-shared	R1	strong	move	yes	five	-	l1-shared	11af11951035	field visitor of Hyperliquidity, ExtraAgent, AgentTracker, Context or RawSignatureTracker
 0x47eb880	468	foundation	exchange	R1	probable	move	yes	five	-	exchange	e63ef9230926	derive text names ReserveLegState (T4)
 0x47eba60	429	foundation	foundation	R7	weak	keep	yes	five	-	foundation	469309e0a23f	no evidence of its own; the owner on main stays
@@ -9784,7 +9784,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4818e00	1034	assets	assets	R1	strong	keep	yes	five	-	assets	e1231869c631	derive text names TokenGenesis (T4)
 0x4819460	393	staking	staking	R7	weak	keep	yes	five	-	staking	1ff27844652e	only callers speak for another owner: compares its input byte by byte with delegator_to_epoch_delegation total_delegated; every path up the call graph ends in a function that names staking
 0x4819950	141	foundation	staking	R1	strong	move	yes	five	-	staking	34e88df39fab	reads the field name of StakingLinkTracker
-0x4819c20	832	staking	staking	R1	strong	keep	yes	five	-	staking	664b7811e871	derive text names ActionTracker (T3)
+0x4819c20	832	staking	staking	R1	probable	keep	yes	five	-	staking	664b7811e871	derive text names ActionTracker (T3)
 0x481ad90	333	staking	staking	R7	weak	keep	yes	five	-	staking	e2764a82c989	only callers speak for another owner: compares its input byte by byte with lazy_epoch_round lazy_min; every path up the call graph ends in a function that names staking
 0x481aee0	2887	none	risk	R1	strong	claim	none	other	-	-	06ef56ba620c	derive text names Oracle (T4)
 0x481ba30	720	node-runtime	foundation	R1	probable	move	yes	five	-	foundation	e96010ed1136	derive text names SignedIndexedUpload (T4)
@@ -9801,7 +9801,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4827440	287	foundation/vendored-crates	staking	R1	probable	move	yes	five	-	staking	d8ae02cc778a	derive text names TotalWithdrawal (T3)
 0x48372a0	1242	staking	staking	R1	strong	keep	yes	five	-	staking	2bffca9e2383	derive text names CValidatorProfile (T4)
 0x4837780	268	staking	staking	R7	weak	keep	yes	five	-	staking	039898b500c0	only callers speak for another owner: compares its input byte by byte with active at2 hc prune_bucket_guard; every path up the call graph ends in a function that names staking
-0x4837b60	1034	staking	staking	R1	strong	keep	yes	five	-	staking	542168530e36	derive text names PendingWithdrawals (T3)
+0x4837b60	1034	staking	staking	R1	probable	keep	yes	five	-	staking	542168530e36	derive text names PendingWithdrawals (T3)
 0x4838290	329	staking	staking	R7	weak	keep	yes	five	-	staking	0a287658b95b	only callers speak for another owner: compares its input byte by byte with hv max_n_validators validator_to_stake; every path up the call graph ends in a function that names staking
 0x4838680	603	staking	staking	R7	weak	keep	yes	five	-	staking	90e4a513fb7e	only callers speak for another owner: compares its input byte by byte with commission_bps delegations_disabled description name node_ip signer; every path up the call graph ends in a function that names staking
 0x4839210	239	staking	staking	R7	weak	keep	yes	five	-	staking	65f095f4e617	only callers speak for another owner: compares its input byte by byte with queue user_to_total_withdrawal; every path up the call graph ends in a function that names staking
@@ -10004,15 +10004,15 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4912500	5027	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	e368c60f5dab	derive text names ValidatorHardPolicy (T4)
 0x491a300	6571	staking	staking	R1	strong	keep	yes	five	-	staking	f4b033db6252	derive text names StakingLink (T4)
 0x4927c70	4928	foundation/vendored-crates	staking	R1	probable	move	yes	five	-	staking	1127047d9486	derive text names TotalWithdrawal (T3)
-0x4936050	7551	staking	staking	R1	strong	keep	yes	five	-	staking	3b57190bc36c	derive text names PendingWithdrawals (T3)
-0x4947ff0	7496	assets	assets	R1	strong	keep	yes	five	-	assets	dd203ac8b70a	derive text names EvmContract (T2)
+0x4936050	7551	staking	staking	R1	probable	keep	yes	five	-	staking	3b57190bc36c	derive text names PendingWithdrawals (T3)
+0x4947ff0	7496	assets	assets	R1	probable	keep	yes	five	-	assets	dd203ac8b70a	derive text names EvmContract (T2)
 0x495bae0	16670	none	exchange	R1	strong	claim	none	other	-	-	7e2cc2d39855	derive text names BolePool (T4)
 0x4963c70	9999	staking	staking	R1	strong	keep	yes	five	-	staking	035ac138bdd9	derive text names Staking (T4)
 0x4966c90	4932	assets	exchange	R1	probable	move	yes	five	-	exchange	94683cbbac75	derive text names ReserveLegState (T4)
 0x4973dc0	5554	vaults	vaults	R1	strong	keep	yes	five	-	vaults	e691077e1aa3	names the user state of a Vault (struct UserState with 4 elements, the one that holds an Ownership)
 0x4975380	8839	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	8e5d6c6da678	derive text names Context (T4)
 0x497d630	5640	bridge	bridge	R1	probable	keep	yes	other	-	bridge	8bcd3ea98834	MessagePack reader, fields ms, nv, ne; calls the visitor methods 0x5abc9c0 0x5abead0 0x5ac7a10, which use the vtable of 'struct DepositVoteStats'; only Bridge2 decoders use it [not tested]
-0x4982ab0	10095	staking	staking	R1	strong	keep	yes	five	-	staking	017018368607	derive text names ActionTracker (T3)
+0x4982ab0	10095	staking	staking	R1	probable	keep	yes	five	-	staking	017018368607	derive text names ActionTracker (T3)
 0x4985220	8184	staking	staking	R1	strong	keep	yes	five	-	staking	2b8266add19d	derive text names ValidatorL1VoteTracker (T4)
 0x498ca00	15730	vaults	vaults	R1	strong	keep	yes	five	-	vaults	3a233a212cb0	derive text names Vault (T4)
 0x499c210	4851	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	91629233363e	derive text names UniqueKeyState (T3)
@@ -10024,7 +10024,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x49e3700	9138	staking	staking	R1	strong	keep	yes	five	-	staking	a6c644eb96cf	derive text names CStaking (T4)
 0x49e6630	5460	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	69d56e2eaec2	derive text names ValueState (T3)
 0x49eca20	4851	foundation/vendored-crates	l1-shared	R1	probable	move	yes	five	-	l1-shared	fdc7bfe10552	derive text names UniqueKeyState (T3)
-0x49eff30	5713	foundation/vendored-crates	foundation	R1	probable	retag	yes	five	-	foundation	c1eb4fa9894c	derive text names ErrDurGuard (T3)
+0x49eff30	5713	foundation/vendored-crates	foundation/vendored-crates	R7	weak	keep	yes	five	-	foundation	c1eb4fa9894c	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x49f2b50	8889	foundation	exchange	R1	probable	move	yes	five	-	exchange	e4637174d538	derive text names DeployerState (T3)
 0x49f6b90	6004	staking	staking	R1	strong	keep	yes	five	-	staking	a655abbe4617	derive text names EpochState (T4)
 0x49fabc0	2378	risk/vendored-crates	assets	R1	strong	move	yes	five	-	assets	05800b083df4	derive text names UsdcNtlScaleSerde (T4)
@@ -10169,7 +10169,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4d63590	126	vaults	vaults	R1	strong	keep	yes	five	-	vaults	4f5ed1582899	uses the names of VaultRelationship: child normal parent
 0x4d63610	607	vaults	vaults	R1	strong	keep	yes	five	-	vaults	afd7dd96a9ff	uses the names of VaultRelationship: childAddresses
 0x4d68ab0	995	foundation/vendored-crates	l1-shared	R1	strong	move	yes	five	-	l1-shared	6898269055a4	field visitor of Hyperliquidity, ExtraAgent, AgentTracker, Context or RawSignatureTracker
-0x4d68ea0	974	foundation	foundation	R7	weak	keep	yes	five	action-wire	action-wire	edc948dcb7e6	only callers speak for another owner: field reader or writer; every way up meets first ActionDelayer: split
+0x4d68ea0	974	foundation	foundation	R7	weak	keep	yes	five	-	action-wire	edc948dcb7e6	only callers speak for another owner: field reader or writer; every way up meets first ActionDelayer, whose owner is undecided
 0x4d699c0	249	staking	staking	R7	weak	keep	yes	five	-	staking	64b4df7e4049	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x4d69ac0	272	action-wire	staking	R1	strong	move	yes	peer	-	staking	109cdf0a78d9	uses the names of VoteChoice: yes no abstain
 0x4d69bd0	118	consensus	staking	R1	strong	move	yes	five	-	staking	5c8f97d8fd95	uses the names of VoteChoice: yes no abstain
@@ -10275,7 +10275,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4d9c490	25	assets	assets	R1	strong	keep	yes	five	-	assets	fa3c8c7b6776	derive text names Token (reviewed in the type table)
 0x4d9c4b0	25	staking	staking	R1	strong	keep	yes	five	-	staking	2fe777fa9b78	derive text names Vote (T4)
 0x4d9c4f0	25	vaults	vaults	R1	strong	keep	yes	five	-	vaults	62b60b326261	derive text names VaultSpotMode (T4)
-0x4d9c550	25	node-runtime	foundation	R1	probable	move	yes	five	-	foundation	3ca5e8373b41	derive text names ErrDurGuard (T3)
+0x4d9c550	25	node-runtime	node-runtime	R7	weak	keep	yes	other	foundation	foundation	3ca5e8373b41	derive text names ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x4d9c590	25	vaults	vaults	R1	strong	keep	yes	five	-	vaults	024ab6f67251	derive text names SubAccountTracker (T4)
 0x4d9c5b0	25	staking	staking	R1	strong	keep	yes	five	-	staking	fff73ec7a958	derive text names EpochTracker (T4)
 0x4d9c5f0	25	assets	assets	R1	strong	keep	yes	five	-	assets	581b1280384b	derive text names Pdi (T4)
@@ -10289,9 +10289,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x4d9c8a0	25	action-wire	action-wire	R1	probable	keep	yes	other	-	vaults	454d7090d525	reader or writer of VoteGlobalVaultModification (T3)
 0x4d9c8c0	25	foundation	foundation	R1	strong	keep	yes	five	-	foundation	bcacffbcd046	derive text names DeterministicEma (T4)
 0x4d9c940	25	staking	staking	R1	strong	keep	yes	five	-	staking	5ffc9835ee39	derive text names VoteWeight (T4)
-0x4d9ca80	704	abci	foundation	R1	probable	move	yes	five	-	foundation	145e6154c677	writes the fields of ErrDurGuard
-0x4d9cd40	672	foundation	foundation	R1	strong	keep	yes	five	-	foundation	36600b4f839c	writes the fields of ErrDurGuard
-0x4d9cfe0	964	risk	foundation	R1	probable	move	yes	five	-	foundation	abd09d6f0d70	writes the fields of ErrDurGuard
+0x4d9ca80	704	abci	abci	R7	weak	keep	yes	other	foundation	foundation	145e6154c677	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x4d9cd40	672	foundation	foundation	R7	weak	keep	yes	five	-	foundation	36600b4f839c	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
+0x4d9cfe0	964	risk	risk	R7	weak	keep	yes	other	foundation	foundation	abd09d6f0d70	writes the fields of ErrDurGuard, whose owner is undecided: the state carrier Exchange holds it directly, so T3 is silent, and the table row names no owner
 0x4d9d3b0	1865	foundation	foundation	R7	weak	keep	yes	five	-	foundation	80866125fb7e	no evidence of its own; the owner on main stays
 0x4da39a0	200	orderbook	orderbook	R7	weak	keep	yes	other	foundation	orderbook	5128deb59c82	label on main names an ordered map; the body shows no own evidence
 0x4da3a70	191	foundation	foundation	R7	weak	keep	yes	five	-	foundation	e9a031557c0d	registered under foundation; no rule finds it; reached from 0x55aca20 0x55b2720
@@ -11230,7 +11230,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x50e1a40	388	foundation	foundation	R7	weak	keep	yes	five	-	foundation	4d2cccacdfb5	registered under foundation; no rule finds it; reached from 0x4e3c960
 0x50e1bd0	388	foundation	foundation	R7	weak	keep	yes	five	-	foundation	791ddddc6973	registered under foundation; no rule finds it; reached from 0x4e3b4c0
 0x50e1d60	388	foundation	foundation	R7	weak	keep	yes	five	-	foundation	b81f2479c303	registered under foundation; no rule finds it; reached from 0x4e3be20
-0x50e1ef0	1526	none	foundation	P	probable	claim	none	five	-	foundation	11f50a6ce1ce	RE-001-node115-open-lead-rulings (strong, reviewed): JSON line writer; address order: inside the run of registered foundation line writers; called by a registered rolling writer 0x4e3f970
+0x50e1ef0	1526	foundation	foundation	P	probable	keep	yes	five	-	foundation	11f50a6ce1ce	RE-001-node115-open-lead-rulings (strong, reviewed): JSON line writer; address order: inside the run of registered foundation line writers; called by a registered rolling writer 0x4e3f970
 0x50e24f0	388	foundation	foundation	R7	weak	keep	yes	five	-	foundation	242294e4cfe0	registered under foundation; no rule finds it; reached from 0x4e3c5a0
 0x50e2680	388	foundation	foundation	R7	weak	keep	yes	five	-	foundation	88f7622d1b6a	registered under foundation; no rule finds it; reached from 0x4e3af20
 0x50e2810	388	foundation	foundation	R7	weak	keep	yes	five	-	foundation	12ff13dac6bb	registered under foundation; no rule finds it; reached from 0x4e3c000
@@ -11337,9 +11337,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x518b110	518	exchange	l1-shared	R1	strong	move	yes	five	-	l1-shared	430a633db061	holds the field names of MultiSigTracker: user_to_multi_sig_signers
 0x518b3a0	573	staking	action-wire	R1	strong	move	yes	peer	-	action-wire	863f323d2ec6	writer of the record {profiles, epoch} in the field validatorSet: only the writers of SignValidatorSetUpdateAction and VoteEthFinalizedValidatorSetUpdateAction reach it. No type name; the owner is an inference from the f
 0x518b7e0	284	staking	action-wire	R1	strong	move	yes	peer	-	action-wire	80c6e66bf78e	writer of the record {profiles, epoch} in the field validatorSet: only the writers of SignValidatorSetUpdateAction and VoteEthFinalizedValidatorSetUpdateAction reach it. No type name; the owner is an inference from the f
-0x518bd50	687	staking	staking	R1	strong	keep	yes	five	-	staking	b4b68b44256d	uses the names of ActionTracker: eti vtr qre sta
-0x518c000	678	staking	staking	R1	strong	keep	yes	five	-	staking	9668adc01ea2	uses the names of ActionTracker: eti vtr qre sta
-0x518c2b0	841	staking	staking	R7	weak	keep	yes	five	-	staking	441c460071d9	only callers speak for another owner: every path up the call graph ends in a function that names staking
+0x518bd50	687	staking	staking	R1	probable	keep	yes	five	-	staking	b4b68b44256d	uses the names of ActionTracker: eti vtr qre sta
+0x518c000	678	staking	staking	R1	probable	keep	yes	five	-	staking	9668adc01ea2	uses the names of ActionTracker: eti vtr qre sta
+0x518c2b0	841	staking	staking	R1	probable	keep	yes	five	-	staking	441c460071d9	MessagePack writer of ActionTracker (key sta, a Time and the votes), equal to 0x275c7a0 and 0x3690580
 0x518c690	561	staking	staking	R1	strong	keep	yes	five	-	staking	e804aaf28532	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
 0x518c8d0	897	abci	staking	R1	strong	move	yes	five	-	staking	4599cc45a784	uses the names of ValidatorL1VoteTracker: active prune_bucket_guard
 0x518e370	798	assets	assets	R7	weak	keep	yes	five	-	undecided	eecf3ed0fbf6	registered after the first version, main decides; before: no window; no rule decides it
@@ -11487,7 +11487,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x531c750	1550	none	undecided	R7	weak	undecided	none	other	-	-	4cd738c2c38d	no type, no own line, no bracket on both sides
 0x531e200	3449	none	undecided	R7	weak	undecided	none	other	-	-	cc5661e03bd4	no type, no own line, no bracket on both sides
 0x532ee30	94	action-wire	action-wire	R7	weak	keep	yes	other	foundation	action-wire	56158da6a75b	label on main names an ordered map; the body shows no own evidence
-0x5342e30	2246	none	undecided	R7	weak	undecided	none	other	-	action-dispatch	cd7587d5e289	code order does not bracket it within 20,000 B; first answer: handler inside the action-dispatch run; only action-dispatch calls it
+0x5342e30	2246	action-dispatch	action-dispatch	R7	weak	keep	yes	other	-	action-dispatch	cd7587d5e289	registered after the first version, main decides; before: code order does not bracket it within 20,000 B; first answer: handler inside the action-dispatch run; only action-dispatch calls it
 0x5343700	2621	none	undecided	R7	weak	undecided	none	other	-	action-dispatch	8e886aeed29a	code order does not bracket it within 20,000 B; first answer: handler inside the action-dispatch run; only action-dispatch calls it
 0x5347470	994	none	undecided	R7	weak	undecided	none	other	-	-	1041088bcec6	no type, no own line, no bracket on both sides
 0x53485b0	410	l1-shared/rust-alloc	foundation/rust-alloc	R2	probable	move	yes	five	-	foundation/rust-alloc	919b5f178a20	VecDeque, BTreeSet or Vec code; no first-party text, Location or type
@@ -11551,36 +11551,36 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x5369300	573	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	778dd4f825a2	answers-round-3.tsv: writer: writes both fields vks and hvs; T3
 0x5369540	666	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	5ddabc15d71d	answers-round-3.tsv: reader: takes both fields vks and hvs; T3
 0x53697e0	832	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	b631af9bac6b	answers-round-3.tsv: reader: takes both fields vks and hvs; T3
-0x5369f10	730	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	5fa7ed6a7a45	holds the field names of UniqueKeyState: qst vts
+0x5369f10	730	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	5fa7ed6a7a45	holds the field names of UniqueKeyState: qst vts
 0x536a1f0	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ed2cce757560	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x536a470	710	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	991d8900c650	row writer of the tracker: keys of UniqueKeyState or ValueState
 0x536a740	1014	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	a099d8637351	row writer of the tracker: keys of UniqueKeyState or ValueState
-0x536ab40	1062	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	5cfb799113d7	holds the field names of UniqueKeyState: qst vts
-0x536af70	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	e1f2c4157bde	holds the field names of UniqueKeyState: qst vts
-0x536b400	1021	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	a66f41518100	holds the field names of UniqueKeyState: qst vts
+0x536ab40	1062	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	5cfb799113d7	holds the field names of UniqueKeyState: qst vts
+0x536af70	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	e1f2c4157bde	holds the field names of UniqueKeyState: qst vts
+0x536b400	1021	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a66f41518100	holds the field names of UniqueKeyState: qst vts
 0x536b800	664	bridge	l1-shared	R1	probable	move	yes	peer	-	l1-shared	7685c78049e3	row writer of the tracker: keys of UniqueKeyState or ValueState
-0x536baa0	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	23a64bb493ce	holds the field names of UniqueKeyState: qst vts
-0x536bf30	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	bf060de14bba	holds the field names of UniqueKeyState: qst vts
-0x536c1e0	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	73b53a945479	holds the field names of UniqueKeyState: qst vts
-0x536c490	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	c0a813a8b6f6	holds the field names of UniqueKeyState: qst vts
-0x536c740	710	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	a6bda8165d41	holds the field names of UniqueKeyState: qst vts
-0x536ca10	1062	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	8231ca082a39	holds the field names of UniqueKeyState: qst vts
-0x536ce40	685	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ee217460440a	holds the field names of UniqueKeyState: qst vts
+0x536baa0	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	23a64bb493ce	holds the field names of UniqueKeyState: qst vts
+0x536bf30	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	bf060de14bba	holds the field names of UniqueKeyState: qst vts
+0x536c1e0	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	73b53a945479	holds the field names of UniqueKeyState: qst vts
+0x536c490	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	c0a813a8b6f6	holds the field names of UniqueKeyState: qst vts
+0x536c740	710	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a6bda8165d41	holds the field names of UniqueKeyState: qst vts
+0x536ca10	1062	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	8231ca082a39	holds the field names of UniqueKeyState: qst vts
+0x536ce40	685	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ee217460440a	holds the field names of UniqueKeyState: qst vts
 0x536d0f0	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	a04ec3d3b1e9	answers-round-3.tsv: writer of UniqueKeyState (keys qst, vts), the only holder of QuorumStatus; outer type UniqueKeyState, T3 l1-shared
-0x536d370	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	5b5f99816ac8	holds the field names of UniqueKeyState: qst vts
-0x536d620	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	feb68d4d8c82	holds the field names of UniqueKeyState: qst vts
-0x536dab0	1014	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	46c84b1e799f	holds the field names of UniqueKeyState: qst vts
+0x536d370	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	5b5f99816ac8	holds the field names of UniqueKeyState: qst vts
+0x536d620	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	feb68d4d8c82	holds the field names of UniqueKeyState: qst vts
+0x536dab0	1014	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	46c84b1e799f	holds the field names of UniqueKeyState: qst vts
 0x536deb0	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	2a80ff524ddb	answers-round-3.tsv: writer of UniqueKeyState (keys qst, vts), the only holder of QuorumStatus; outer type UniqueKeyState, T3 l1-shared
-0x536e130	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	952b5a04e5b7	holds the field names of UniqueKeyState: qst vts
-0x536e3e0	664	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	259115080e14	holds the field names of UniqueKeyState: qst vts
-0x536e680	1062	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ab4e8f3f0d40	holds the field names of UniqueKeyState: qst vts
-0x536eab0	664	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	5ea39d5ded10	holds the field names of UniqueKeyState: qst vts
-0x536ed50	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	ee508d888409	holds the field names of UniqueKeyState: qst vts
+0x536e130	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	952b5a04e5b7	holds the field names of UniqueKeyState: qst vts
+0x536e3e0	664	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	259115080e14	holds the field names of UniqueKeyState: qst vts
+0x536e680	1062	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ab4e8f3f0d40	holds the field names of UniqueKeyState: qst vts
+0x536eab0	664	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	5ea39d5ded10	holds the field names of UniqueKeyState: qst vts
+0x536ed50	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	ee508d888409	holds the field names of UniqueKeyState: qst vts
 0x536f000	630	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	10a9d9b5bc65	answers-round-3.tsv: writer of UniqueKeyState (keys qst, vts), the only holder of QuorumStatus; outer type UniqueKeyState, T3 l1-shared
-0x536f280	1162	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	039f3aa71fdb	holds the field names of UniqueKeyState: qst vts
-0x536f710	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	f011ee908bc5	holds the field names of UniqueKeyState: qst vts
-0x536f9c0	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	e34ee8e1b87b	holds the field names of UniqueKeyState: qst vts
-0x536fc70	675	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	e40a62ba1c5c	holds the field names of UniqueKeyState: qst vts
+0x536f280	1162	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	039f3aa71fdb	holds the field names of UniqueKeyState: qst vts
+0x536f710	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	f011ee908bc5	holds the field names of UniqueKeyState: qst vts
+0x536f9c0	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	e34ee8e1b87b	holds the field names of UniqueKeyState: qst vts
+0x536fc70	675	l1-shared	l1-shared	R1	probable	keep	yes	five	-	l1-shared	e40a62ba1c5c	holds the field names of UniqueKeyState: qst vts
 0x5370490	585	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	8f6d5088164b	holds the field names of RawSignatureTracker: name hsc
 0x53706e0	624	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	0629a10d708d	holds the field names of RawSignatureTracker: name hsc
 0x5370950	585	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	47d0476b3918	holds the field names of RawSignatureTracker: name hsc
@@ -11728,7 +11728,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x5483f50	1811	l1-shared	l1-shared	R1	strong	keep	yes	five	-	l1-shared	85252fe6edfb	l1/src/simulate_panic.rs:10
 0x5486720	12480	none	undecided	R7	weak	undecided	none	other	abci	undecided	ef292b5036f1	between 0x5485f80 (l1/src/abci/state.rs:201) and 0x548d8c0 (l1/src/abci/abci_hash.rs:28), 17249 B besides it; place is a lead
 0x54897e0	12544	none	undecided	R7	weak	undecided	none	other	abci	undecided	0c4280a2e7f2	between 0x5485f80 (l1/src/abci/state.rs:201) and 0x548d8c0 (l1/src/abci/abci_hash.rs:28), 17185 B besides it; place is a lead
-0x548ce30	2701	none	undecided	R7	weak	undecided	none	other	-	-	6da478a11bd5	no type, no own line, no bracket on both sides
+0x548ce30	2701	abci	abci	R7	weak	keep	yes	other	-	-	6da478a11bd5	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x548e580	720	assets	assets	R7	weak	keep	yes	five	exchange	exchange	6156b7f4e9f6	only a label names the type: the packet of its window reads it as code of UserTokenLegState, which the type table gives to exchange; the function itself names no type
 0x548ebd0	2132	l1-shared	l1-shared	R5a	probable	keep	yes	five	-	l1-shared	d7152e5e368f	holds l1/src/bole/user_state.rs:239; same path rule for all eight bodies
 0x548f430	3191	l1-shared	l1-shared	P	probable	keep	yes	five	-	l1-shared	46ac35608029	ruled in RE-001-node115-open-lead-rulings; stands between bodies with l1/src/bole/user_state.rs:239
@@ -11823,8 +11823,8 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x556d0b0	1538	none	undecided	R7	weak	undecided	none	other	-	-	fb670334cf4c	no type, no own line, no bracket on both sides
 0x556daa0	1106	none	undecided	R7	weak	undecided	none	other	-	-	a4fc6cabc5f5	no type, no own line, no bracket on both sides
 0x556df00	1106	none	undecided	R7	weak	undecided	none	other	-	-	196fe2f0c075	no type, no own line, no bracket on both sides
-0x556e360	1954	none	undecided	R7	weak	undecided	none	other	-	-	048dd2f1ad3c	no type, no own line, no bracket on both sides
-0x556eb10	1954	none	undecided	R7	weak	undecided	none	other	-	-	2dddb5e2ddcb	no type, no own line, no bracket on both sides
+0x556e360	1954	orderbook	orderbook	R7	weak	keep	yes	other	-	-	048dd2f1ad3c	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
+0x556eb10	1954	orderbook	orderbook	R7	weak	keep	yes	other	-	-	2dddb5e2ddcb	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x5570660	6159	none	exchange	R5a	probable	claim	none	other	-	undecided	da1ac62431f7	own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components
 0x5571e70	6154	none	exchange	R5a	probable	claim	none	other	-	undecided	f28d4421f8cc	own source line l1/src/exchange/impl_trading.rs:903; the file also appears in code of other components
 0x5573d40	2452	none	undecided	R7	weak	undecided	none	other	-	-	8b918a8bb4b3	no type, no own line, no bracket on both sides
@@ -11940,8 +11940,8 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x55ea030	40220	none	undecided	R7	weak	undecided	none	other	-	-	9af9f2da1022	no type, no own line, no bracket on both sides
 0x55f3d50	720	action-dispatch	staking	R4	probable	move	yes	five	-	exchange	7c892b631371	TokenDelegate: works on the staking state in Exchange; 0x2c68bb0 and 0x55f3d50 are equal bodies. Its place speaks for exchange, and place yields
 0x55f4020	893	staking	staking	R4	probable	keep	yes	five	-	exchange	a7a512ef6c4d	TokenDelegate: works on the staking state in Exchange; 0x2c68bb0 and 0x55f3d50 are equal bodies. Its place speaks for exchange, and place yields
-0x55f5e90	2300	none	undecided	R7	weak	undecided	none	other	-	-	be8b62a130d9	no type, no own line, no bracket on both sides
-0x55f6790	2300	none	undecided	R7	weak	undecided	none	other	-	-	3f70883d7532	no type, no own line, no bracket on both sides
+0x55f5e90	2300	exchange	exchange	R7	weak	keep	yes	other	-	-	be8b62a130d9	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
+0x55f6790	2300	exchange	exchange	R7	weak	keep	yes	other	-	-	3f70883d7532	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x55feb90	532	staking	exchange	R1	probable	move	yes	five	-	exchange	ece16b18e47c	does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
 0x55fedb0	532	staking	exchange	R1	probable	move	yes	five	-	exchange	16ed83a7fbf1	does a user occur in the state: the argument is the whole Exchange, and the body goes through its perp dexs (rows of 0x510 bytes) and touches nothing of CStaking. Only the admission check of a signer calls it
 0x55ff970	100	assets	assets	R7	weak	keep	yes	five	-	exchange	4c12e5b827cc	code order does not bracket it within 20,000 B; first answer: stands between 0x55f9290 and 0x560fa10, both of module l1::exchange
@@ -12415,7 +12415,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x593f960	573	staking	staking	R7	weak	keep	yes	five	-	staking	d91c30afeee4	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x593fba0	279	staking	staking	R7	weak	keep	yes	five	-	staking	9019f50649b8	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x593fcc0	483	staking	staking	R7	weak	keep	yes	five	-	staking	ebb67729bd40	only callers speak for another owner: every path up the call graph ends in a function that names staking
-0x593ff30	573	staking	staking	R1	strong	keep	yes	five	-	staking	80acfd6a8e8f	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
+0x593ff30	573	staking	staking	R1	probable	keep	yes	five	-	staking	80acfd6a8e8f	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x5940170	671	abci	staking	R1	probable	move	yes	five	-	staking	d40978962053	uses the names of PendingWithdrawals: queue user_to_total_withdrawal
 0x5941cb0	25	staking	staking	R1	strong	keep	yes	five	-	staking	4cc071ee2474	derive text names L1ValidatorStakes (T4)
 0x5941cf0	25	consensus	l1-shared	R1	probable	move	yes	five	-	l1-shared	71bc59747da7	derive text names ValidatorHardPolicy (T4)
@@ -13080,9 +13080,9 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x5a29b10	326	assets	assets	R1	strong	keep	yes	five	-	assets	d125843b9c5c	uses the field names of TokenSpec: name szDecimals weiDecimals
 0x5a29c60	552	assets	assets	R1	strong	keep	yes	five	-	assets	83b82c64233c	uses the field names of TokenSpec: name szDecimals weiDecimals
 0x5a29e90	851	action-wire	assets	R1	strong	move	yes	peer	-	assets	90371c972b40	uses the field names of TokenSpec: name szDecimals weiDecimals
-0x5a2a370	307	assets	assets	R1	strong	keep	yes	five	-	assets	e8455d791852	uses the field names of EvmContract: evm_extra_wei_decimals
-0x5a2a4b0	701	assets	assets	R1	strong	keep	yes	five	-	assets	a488a80b6c53	uses the field names of EvmContract: evm_extra_wei_decimals
-0x5a2a770	560	assets	assets	R1	strong	keep	yes	five	-	assets	4d0da815860e	uses the field names of EvmContract: evm_extra_wei_decimals
+0x5a2a370	307	assets	assets	R1	probable	keep	yes	five	-	assets	e8455d791852	uses the field names of EvmContract: evm_extra_wei_decimals
+0x5a2a4b0	701	assets	assets	R1	probable	keep	yes	five	-	assets	a488a80b6c53	uses the field names of EvmContract: evm_extra_wei_decimals
+0x5a2a770	560	assets	assets	R1	probable	keep	yes	five	-	assets	4d0da815860e	uses the field names of EvmContract: evm_extra_wei_decimals
 0x5a2aa20	1043	assets	assets	R7	weak	keep	yes	five	-	assets	dcd7d5566508	code order does not bracket it within 20,000 B; first answer: names nothing, stands in the run 0x5a26740..0x5a2b9f0 (the same writers, third unit)
 0x5a2ae40	968	assets	assets	R1	strong	keep	yes	five	-	assets	ffeeb3c9c41a	uses the field names of Aqav2TokenInfo: tes trs tea erc
 0x5a2b210	693	abci	assets	R1	strong	move	yes	five	-	assets	b84b47964f3c	uses the field names of Aqav2TokenInfo: tes trs tea erc
@@ -13092,7 +13092,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x5a2e1e0	47	foundation	foundation/vendored-crates	R2	strong	retag	yes	five	-	foundation/vendored-crates	a2d4a58a396f	Debug writer whose string table is that of std, h2, hyper or the EVM library
 0x5a2eeb0	25	foundation	foundation	R1	strong	keep	yes	five	-	foundation	8a35d957525d	derive text names BucketGuard (T4)
 0x5a2eef0	25	assets	assets	R1	strong	keep	yes	five	-	assets	c40d7f77ac12	derive text names SpotInfo (T4)
-0x5a2ef30	25	assets	assets	R1	strong	keep	yes	five	-	assets	07f89aa347a0	derive text names EvmContract (T2)
+0x5a2ef30	25	assets	assets	R1	probable	keep	yes	five	-	assets	07f89aa347a0	derive text names EvmContract (T2)
 0x5a2efb0	25	assets	assets	R1	strong	keep	yes	five	-	assets	dde1fae0fc9f	derive text names TokenSpec (T4)
 0x5a2f030	25	assets	assets	R1	probable	keep	yes	five	-	assets	d4bcf314e270	answers-round-3.tsv: writes only the derive text of QuoteTokenStatus (Visitor::expecting); T3
 0x5a2f0f0	25	assets	assets	R1	strong	keep	yes	five	-	assets	0e95287f02c1	derive text names PerpMeta (T4)
@@ -13341,7 +13341,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x5ad0110	1302	none	undecided	R7	weak	undecided	none	other	-	undecided	3082e7b06ecb	no window; no rule decides it
 0x5ad0d90	674	action-wire	action-wire	R7	weak	keep	yes	other	foundation	action-wire	066f3d69c86e	label on main names an ordered map; the body shows no own evidence
 0x5adf700	428	evm	foundation/rust-core	R2	strong	move	yes	other	-	-	3199b50263c0	drop glue by the body: no argument besides the pointer (and its length), only release calls, no line, text or type
-0x5ae6250	5786	none	undecided	R7	weak	undecided	none	other	-	-	272ae3da77ff	no type, no own line, no bracket on both sides
+0x5ae6250	5786	evm	evm	R7	weak	keep	yes	other	-	-	272ae3da77ff	registered after the first version, main decides; before: no type, no own line, no bracket on both sides
 0x5aeade0	499	abci	staking	R1	strong	move	yes	five	-	staking	86e991bcae5f	uses the names of EpochValues: initial_round round_to_val
 0x5aeafe0	271	staking	staking	R1	strong	keep	yes	five	-	staking	509a864448cf	uses the names of EpochValues: initial_round round_to_val
 0x5aeb0f0	519	abci	staking	R1	strong	move	yes	five	-	staking	9edecb0dd129	uses the names of EpochValues: initial_round round_to_val
@@ -13366,7 +13366,7 @@ address	bytes	owner_on_main	owner_under_rules	rule	strength	change	window	scope	
 0x5b05740	1713	none	undecided	R7	weak	undecided	none	other	-	-	cb2a597c6e76	no type, no own line, no bracket on both sides
 0x5b05e00	1713	none	undecided	R7	weak	undecided	none	other	-	-	a496062915e2	no type, no own line, no bracket on both sides
 0x5b064c0	274	vaults	vaults	R1	strong	keep	yes	five	-	vaults	7ca213e231ea	uses the names of ParentVaultState: mptc ptc
-0x5b065e0	276	abci	vaults	R1	strong	move	yes	five	-	vaults	1769689316ff	uses the names of ParentVaultState: mptc ptc
+0x5b065e0	276	vaults	vaults	R1	strong	keep	yes	five	-	vaults	1769689316ff	uses the names of ParentVaultState: mptc ptc
 0x5b068d0	345	staking	staking	R7	weak	keep	yes	five	-	staking	497c35460a52	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x5b06a30	625	staking	staking	R7	weak	keep	yes	five	-	staking	171e2602addd	only callers speak for another owner: every path up the call graph ends in a function that names staking
 0x5b06d30	390	staking	staking	R7	weak	keep	yes	five	-	staking	00841e5d1d4d	only callers speak for another owner: every path up the call graph ends in a function that names staking

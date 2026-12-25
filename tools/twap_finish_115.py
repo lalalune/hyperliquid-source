@@ -360,6 +360,10 @@ def decode(read, va):
         return finish("nop")
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
+    if byte in (0x9C, 0x9D):
+        # PUSHF/POPF: 64-bit by default in long mode, 16-bit with 66;
+        # there is no 32-bit form and REX.W is redundant.
+        return finish("pushf" if byte == 0x9C else "popf", w=2 if opsize else 8)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -507,6 +511,15 @@ def decode(read, va):
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
+        if two == 0x5A:
+            reg, rm = modrm(True)
+            if rep:
+                return finish("cvtss2sd", ("x", reg), rm, 4)
+            if repne:
+                return finish("cvtsd2ss", ("x", reg), rm, 8)
+            if opsize:
+                return finish("cvtpd2ps", ("x", reg), rm, 16)
+            return finish("cvtps2pd", ("x", reg), rm, 8)
         if two == 0xC2 and repne:
             reg, rm = modrm(True)
             value = immediate(1)
@@ -528,9 +541,13 @@ def decode(read, va):
             if rm[0] == "x":
                 rm = ("r", rm[1])
             return finish("pinsrw", ("x", reg), rm, 16, target=value)
-        if two == 0x2E and opsize:
+        if two in (0x2E, 0x2F) and not rep and not repne:
             reg, rm = modrm(True)
-            return finish("ucomisd", ("x", reg), rm, 8)
+            if opsize:
+                return finish("ucomisd" if two == 0x2E else "comisd",
+                              ("x", reg), rm, 8)
+            return finish("ucomiss" if two == 0x2E else "comiss",
+                          ("x", reg), rm, 4)
         if two == 0x6E and opsize and wide:
             reg, rm = modrm()
             return finish("movq", ("x", reg), rm, 8)
@@ -562,6 +579,15 @@ def decode(read, va):
         if two in (0xA5, 0xAD):
             reg, rm = modrm()
             return finish("shld" if two == 0xA5 else "shrd", rm, ("r", reg), width)
+        if two == 0xBC:
+            reg, rm = modrm()
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two in (0xB0, 0xB1):
+            reg, rm = modrm()
+            return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xBD:
+            reg, rm = modrm()
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -1053,6 +1079,64 @@ class Machine:
                     self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
             else:  # a zero count still clears the upper half of a 32-bit register
                 self.put(row.a, width, self.get(row.a, width))
+        elif op == "bsf":
+            # BSF defines ZF (set iff the source is zero); a zero source
+            # leaves the destination unchanged, mirroring BSR in these tools.
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "cmpxchg":
+            current = self.get(row.a, width)
+            wanted = self.regs[RAX] & MASK[width]
+            self.add_sub(wanted, current, 0, width, True)
+            if wanted == current:
+                self.put(row.a, width, self.get(row.b, width))
+            else:
+                self.put(("r", RAX), width, current)
+        elif op == "pushf":
+            # Modelled status bits plus the reserved 1 and IF, the
+            # ordinary CPL3 image; AF/DF are not modelled in this copy
+            # and read as 0.
+            value = (int(self.cf) | 1 << 1 | int(self.pf) << 2
+                     | int(self.zf) << 6 | int(self.sf) << 7 | 1 << 9
+                     | int(self.of) << 11)
+            if width == 2:
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(value)
+        elif op == "popf":
+            value = self.memory.read(self.regs[RSP], width)
+            if value & 0x100:
+                # TF would single-step the next instruction; that trap
+                # is not modelled, so refuse instead of dropping it.
+                raise Halt("unmodeled POPF trap flag at %#x" % row.va)
+            self.regs[RSP] += width
+            # Only the modelled status flags load; IF/IOPL/NT/VM
+            # cannot load at CPL3 and AF/DF are not modelled here.
+            self.cf = bool(value & 0x001)
+            self.pf = bool(value & 0x004)
+            self.zf = bool(value & 0x040)
+            self.sf = bool(value & 0x080)
+            self.of = bool(value & 0x800)
+        elif op == "tzcnt":
+            source = self.get(row.b, width)
+            count = (source & -source).bit_length() - 1 if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
+        elif op == "bsr":  # a zero source sets ZF and keeps the destination
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source:
+                self.put(row.a, width, source.bit_length() - 1)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length()
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -1141,6 +1225,33 @@ class Machine:
                 self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
+        elif op in ("cvtss2sd", "cvtsd2ss", "cvtpd2ps", "cvtps2pd"):
+            # Precision conversions: scalar forms change only the low
+            # lane and preserve the rest of the destination; cvtpd2ps
+            # zeroes bits 127:64. NaN payloads are carried across and
+            # signalling NaNs quieted, per Intel SDM.
+            def widen(bits):
+                if (bits >> 23) & 0xFF == 0xFF and bits & ((1 << 23) - 1):
+                    return ((bits >> 31) << 63) | (0x7FF << 52) | ((bits & ((1 << 23) - 1)) << 29) | (1 << 51)
+                return to_bits(struct.unpack("<f", struct.pack("<I", bits & MASK[4]))[0])
+            def narrow(bits):
+                if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
+                    return ((bits >> 63) << 31) | (0xFF << 23) | ((bits >> 29) & ((1 << 23) - 1)) | (1 << 22)
+                try:
+                    return struct.unpack("<I", struct.pack("<f", to_float(bits)))[0]
+                except OverflowError:
+                    return 0xFF800000 if bits >> 63 else 0x7F800000
+            if op == "cvtss2sd":
+                src = self.xmm[row.b[1]] & MASK[4] if row.b[0] == "x" else self.memory.read(self.address(row.b), 4)
+                self.set_low(row.a[1], widen(src))
+            elif op == "cvtsd2ss":
+                self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | narrow(self.low(row.b))
+            elif op == "cvtpd2ps":
+                src = self.vector(row.b)
+                self.xmm[row.a[1]] = narrow(src & MASK[8]) | narrow(src >> 64) << 32
+            else:
+                src = self.low(row.b)
+                self.xmm[row.a[1]] = widen(src & MASK[4]) | widen((src >> 32) & MASK[4]) << 64
         elif op == "cmpeqsd":
             left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
             self.set_low(row.a[1], MASK[8] if left == right else 0)
@@ -1153,7 +1264,7 @@ class Machine:
             elif op == "mulsd":
                 result = left * right
             elif op == "divsd":
-                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+                result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else left + left if left != left else -math.nan
             elif op == "minsd":
                 result = left if left < right else right
             else:
@@ -1195,10 +1306,24 @@ class Machine:
                     except OverflowError:
                         result_bits = 0xFF800000 if result < 0 else 0x7F800000
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | result_bits
-        elif op == "ucomisd":
-            left, right = to_float(self.low(row.a)), to_float(self.low(row.b))
+        elif op in ("ucomisd", "comisd", "ucomiss", "comiss"):
+            # Scalar compares set EFLAGS like an unsigned compare
+            # (Intel SDM): unordered ZF=PF=CF=1, greater all clear,
+            # less CF=1, equal ZF=1; OF, SF and AF are cleared.
+            # The single forms read only the low 32 bits of each side.
+            if op.endswith("ss"):
+                def f32(bits):
+                    return struct.unpack("<f", struct.pack(
+                        "<I", bits & MASK[4]))[0]
+                left = f32(self.xmm[row.a[1]])
+                right = f32(self.xmm[row.b[1]] if row.b[0] == "x"
+                            else self.memory.read(
+                                self.address(row.b), 4))
+            else:
+                left = to_float(self.low(row.a))
+                right = to_float(self.low(row.b))
             unordered = left != left or right != right
-            self.of = self.sf = False
+            self.of = self.sf = self.af = False
             self.pf = unordered
             self.zf = unordered or left == right
             self.cf = unordered or left < right

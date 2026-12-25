@@ -46,6 +46,14 @@ def main():
         env = dict(os.environ, PYTHONPATH=str(HERE), UNWIND_CAPTURE=str(objs), TMPDIR=str(tmp),
                    UNWIND_CAPTURE_STOP=os.pathsep.join([str(tree), str(Path.home())]))
         began, notes = time.time(), []
+        work_before = {}
+        if (tree / 'work').is_dir():
+            for q in (tree / 'work').rglob('*.o'):
+                try:
+                    st = q.stat()
+                except OSError:
+                    continue
+                work_before[q] = (st.st_mtime_ns, st.st_size)
         for command in commands:
             words = [w.replace('{out}', str(out)) for w in command]
             try:
@@ -58,8 +66,12 @@ def main():
         for rlib in sorted(objs.glob('*.rlib')):
             blobs += list(compare.archive(rlib))
         if (tree / 'work').is_dir():
-            blobs += [p.read_bytes() for p in (tree / 'work').rglob('*.o')
-                      if p.stat().st_mtime >= began - 1 and p.read_bytes()[:4] == b'\x7fELF']
+            # Only objects this packet's commands wrote: the old began-1
+            # window also fed the previous packet's last-second objects
+            # from the persistent worktree work/ tree to this packet.
+            blobs += [p.read_bytes() for p in sorted((tree / 'work').rglob('*.o'))
+                      if work_before.get(p) != (p.stat().st_mtime_ns, p.stat().st_size)
+                      and p.read_bytes()[:4] == b'\x7fELF']
         row = ledger.add_objects(name, blobs, '; '.join(notes) + f'; {len(blobs)} objects', time.time() - began)
         print(json.dumps(row), flush=True)
         ledger.save()

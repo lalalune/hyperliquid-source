@@ -26,7 +26,8 @@ sys.path[:0] = [str(ITEMS / 'RE-001-node115-relocation-engine'), str(ROOT / 'too
 import engine  # noqa: E402
 
 LIST = ITEMS / 'RE-011-i3917-bridge-binary-inventory/inventory.tsv'
-FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-settle-expired-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
+FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-plain-writers-relocations-final',
+          'RE-011-i3917-bridge-settle-expired-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
           *('RE-010-i3912-action-wire-%s-relocations-final' % x for x in ('b', 'c', 'd', 'e', 'f', 'h', 'named-copies')))
 OBJECTS = ITEMS / 'RE-011-i3917-bridge-relocation-destinations/destinations.tsv'
 CONTENT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
@@ -58,6 +59,7 @@ NAMES_OF_SEVERAL = {
     'write_array_len': 'writer', 'write_map_len': 'writer', 'write_str': 'writer', 'write_uint': 'writer'}
 BUILDS = Path(__file__).resolve().parent / 'builds.tsv'  # packets whose build needs more than release with overflow checks and unedited libraries
 EDITED = 'an edited library source'
+OWN_LOCATIONS = ITEMS / 'RE-011-i3917-bridge-own-locations/locations.json'  # Locations that the compiled bridge functions themselves emit
 RELEASES = Path(__file__).resolve().parent / 'releases.tsv'  # the serde_json release behind every counted function with a Location in serde_json
 CONTRADICTED = 'equal bytes, but built with a serde_json release that #115 contradicts'
 SERDE = '/z_vendor/serde_json/src/'
@@ -501,14 +503,15 @@ def measure(world, support):
             bad[5]['reached through a pointer, no data window'].append('%#x' % to)
         elif kind == '.text' and (to not in image.starts or len(world.code.get(to, ())) != 1):
             bad[4]['reached through a pointer, no window'].append('%#x' % to)
-    # A first-party panic Location counts as rebuilt only if the compiled function itself had that Location, not a probe at coordinates read from #115.
-    locations = {}
+    # A first-party panic Location counts as rebuilt only if its line and column were not read from #115. So all stay open, also those that the
+    # compiled function itself emits once its statement stands at the position read there.
+    locations, own_build = {}, {r['address'] for r in json.loads(OWN_LOCATIONS.read_text())['records']}
     for line in rows:
         va = int(line[0], 16) if line[1] == '.data.rel.ro' else 0
         at = location(world, va) if va else None
         if at and not at.startswith('/') and '/' in at:
             locations['%#x' % va] = '%s, %d operands, window %s' % (at, line[4], line[5])
-            bad[5]['first-party panic Location known only from a probe'].append('%#x' % va)
+            bad[5]['first-party panic Location ' + ('compiled in its function, but at a line and column read from #115' if '%#x' % va in own_build else 'known only from a probe')].append('%#x' % va)
     # One compiled name must not lead to functions with different code, unless the name leaves out what distinguishes them.
     split = {s: v for s, v in called.items() if len(v) > 1}
     for s in split.keys() - NAMES_OF_SEVERAL.keys():

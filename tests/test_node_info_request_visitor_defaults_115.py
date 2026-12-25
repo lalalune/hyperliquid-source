@@ -14,6 +14,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 import verify_packets  # noqa: E402
+from replaced_rows import packet_rows  # noqa: E402
 
 
 def _sha(data: bytes) -> str:
@@ -53,7 +54,9 @@ class NodeInfoRequestVisitorDefaults115Tests(unittest.TestCase):
         data = (ROOT / self.mod.WAVE1 / "previous.json").read_bytes()
         self.assertEqual(_sha(data), self.mod.WAVE1_ARCHIVE_SHA)
         archived = {x["id"]: x for x in json.loads(data)["entries"]}
-        live = {w["id"]: w for w in byte_progress.load_registry(ROOT)["windows"]}
+        # Relocation packets replaced the wave 1 rows later. Read those rows; each replacement must equal node #115.
+        rows = [w for w in byte_progress.load_registry(ROOT)["windows"] if w["id"] in archived]
+        live = {w["id"]: w for w in packet_rows(ROOT, rows, self.mod.WAVE1.split("/")[2])}
         records = self.doc["records"]
         inputs = self.mod.build_delta(records, self.doc["bodies_sha256"],
                                       _sha((PACKET / "census.json").read_bytes()))["windows"]

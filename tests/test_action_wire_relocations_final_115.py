@@ -52,8 +52,11 @@ class ActionWireRelocations(unittest.TestCase):
             self.assertEqual(s["placed"], s["predicted_independently"] + s["read_from_115"], name)
             starts = {r["start"] for r in result["records"]}
             self.assertEqual(len(starts), s["windows"])
-            self.assertFalse(starts & seen)
-            seen |= starts
+            if "named-variants-2" in name:  # it gives windows of the slices another body
+                self.assertTrue(all("-relocations-final/placed.bin" in r["prior_candidate"]["source"]["path"] for r in self.previous[name]))
+            else:
+                self.assertFalse(starts & seen)
+                seen |= starts
             self.assertTrue(all(r["raw_equal"] and r["fields"] and not r["open"] for r in result["records"]))
             left_out = {int(start, 16) for _, start, _ in json.loads((ROOT / "research/work-items" / name / "packet.json").read_text())["excluded"]}
             self.assertFalse(starts & left_out)
@@ -94,6 +97,19 @@ class ActionWireRelocations(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "0x53c9970\\+104"):
             packet.proof(lambda line: None, lambda start: {**real(start), "references": [], "rodata_anchors": ["CreateSubAccountAction", "code"]}
                          if start == 0x53C9970 else real(start))
+
+    def test_named_variants_name_what_node_115_names(self):
+        second = self.load("named-variants-2")
+        self.assertEqual((second.texts(lambda line: None), len(second.RECORDS)), (129, 25))
+        packet = self.load("named-variants")
+        records = packet.RECORDS
+        self.assertEqual(packet.texts(lambda line: None), sum(len(r["texts"]) for r in records))
+        first = next(r for r in records if any("VoteGlobalAction::" in t for _, t in r["texts"].values()))
+        off = next(o for o, (_, t) in first["texts"].items() if "VoteGlobalAction::" in t)
+        kind, text = first["texts"][off]
+        first["texts"][off] = [kind, text.replace("VoteGlobalAction::", "VoteGlobalAction::X")]
+        with self.assertRaisesRegex(ValueError, "%#x\\+%s: the compiled body has" % (first["start"], off)):
+            packet.texts(lambda line: None)
 
     def test_named_copies_hold_the_texts_of_node_115(self):
         packet = self.load("named-copies")

@@ -8,8 +8,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PKT = ROOT / "research/work-items/RE-011-node115-agy-bridge-relocation-fields"
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import byte_progress  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 class TestAgyBridgeRelocationFields115(unittest.TestCase):
@@ -31,9 +32,11 @@ class TestAgyBridgeRelocationFields115(unittest.TestCase):
 
         reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
+        chain = ReplacedRows(ROOT, reg)
         for wid, rec in promoted_ids.items():
             self.assertIn(wid, by_id, f"missing promoted window {wid}")
-            w = by_id[wid]
+            # a later packet may replace the row if it keeps this one as prior_candidate and its own body equals #115
+            w = chain.pinned(by_id[wid], lambda old: old["source"]["path"] == PKT.relative_to(ROOT).as_posix() + "/placed.bin")
             self.assertEqual(w.get("component"), "bridge")
             self.assertNotIn("dependency", w)
             self.assertIsNone(w.get("relocations"))

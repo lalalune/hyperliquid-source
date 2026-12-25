@@ -1,32 +1,51 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-info-api-i3921-r3-fee-schedule-reply-2ed6590",
-   "component": "fees",
-   "target": "node115",
-   "start": 49112464,
-   "end": 49113352,
-   "label": "fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)",
-   "target_body_sha256": "beed4e7cb8074b5acee4b41043197f0be8136234a096814a39bd8ff6e41199c6",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3d-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 888,
-    "body_sha256": "339b735a9d0024e30c6959f6c6f60552542550543f3483e95e5a92a831e7067a"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3d-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3d-115/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-r3-fee-schedule-reply-2ed6590",
+      "component": "fees",
+      "target": "node115",
+      "start": 49112464,
+      "end": 49113352,
+      "label": "fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)",
+      "target_body_sha256": "beed4e7cb8074b5acee4b41043197f0be8136234a096814a39bd8ff6e41199c6",
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "source": {
+        "path": "research/work-items/RE-004-node115-agy-fees-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 555,
+        "length": 888,
+        "body_sha256": "beed4e7cb8074b5acee4b41043197f0be8136234a096814a39bd8ff6e41199c6"
+      },
+      "evidence": "research/work-items/RE-004-node115-agy-fees-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-fee-schedule-reply-2ed6590",
+        "component": "fees",
+        "target": "node115",
+        "start": 49112464,
+        "end": 49113352,
+        "label": "fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts (0x2ed6590)",
+        "target_body_sha256": "beed4e7cb8074b5acee4b41043197f0be8136234a096814a39bd8ff6e41199c6",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3d-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 888,
+          "body_sha256": "339b735a9d0024e30c6959f6c6f60552542550543f3483e95e5a92a831e7067a"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3d-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3d-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

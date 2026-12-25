@@ -1,0 +1,12 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+base = { path = "../base" }
+ext = { path = "../ext" }
+tikv-jemallocator = "=0.6.0"
+clearing = { path = "../clearing" }

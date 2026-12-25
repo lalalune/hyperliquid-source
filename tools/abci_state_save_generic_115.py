@@ -254,6 +254,44 @@ class Machine(cpu.Machine):
         self.case, self.start, self.log = case, start, []
         self.roles = roles_for(image, start)
 
+    # -- scalar/packed double multiply: mulsd (F2 0F 59) and mulpd (66 0F 59)
+    def step(self):
+        insn = self.image.fetch(self.pc)
+        key = insn.key
+        if isinstance(key, tuple) and key[0] == 0x0F and insn.modrm is not None and self.sse(insn, key[1], self.image.data):
+            return
+        super().step()
+
+    def sse(self, insn, two, data):
+        if two != 0x59:
+            return False
+        scalar, packed66 = insn.rep == 0xF2, insn.wide16
+        # F2 selects mulsd (low lane only), 66 selects mulpd (both lanes);
+        # bare/F3 0F 59 are mulps/mulss and a doubled F2+66 prefix is not
+        # modelled here, so refuse them instead of executing the wrong form.
+        if scalar == packed66:
+            return False
+        reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+        operand = self.operand(insn)
+        self.pc = insn.va + insn.size
+        if operand[0] == "r":
+            src = self.xmm[operand[1]]
+        else:
+            at = self.address(operand)
+            lo = self.load(at, 8)
+            hi = self.load(at + 8, 8) if packed66 else 0
+            src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+        dst = self.xmm[reg]
+        if src is None or dst is None:
+            cpu.fail(f"double multiply operand unknown at {insn.va:#x}")
+        d0, d1 = struct.unpack("<dd", dst)
+        s0, s1 = struct.unpack("<dd", src)
+        if packed66:                             # mulpd: both lanes
+            self.xmm[reg] = struct.pack("<dd", d0 * s0, d1 * s1)
+        else:                                    # mulsd: low lane, high preserved
+            self.xmm[reg] = struct.pack("<d", d0 * s0) + dst[8:]
+        return True
+
     def bytes_at(self, at, n):
         return bytes(self.load(at + i, 1) for i in range(n))
 

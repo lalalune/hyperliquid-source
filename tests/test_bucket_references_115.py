@@ -8,9 +8,10 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 from bole_rate115 import load_image
 from byte_progress import compare, load_registry
+from replaced_rows import placed_rows
 
 HERE = ROOT / 'research/work-items/RE-001-node115-bucket-references'
 OLD = HERE.parent / 'RE-001-node115-foundation-bucket-run'
@@ -48,7 +49,9 @@ class BucketReferences(unittest.TestCase):
         for name in ('comparison.json', 'previous.json', 'placed.bin'):
             p = HERE / name
             self.assertEqual(sig(p.read_bytes()), current['evidence_sha256'][str(p.relative_to(ROOT))])
-        indexed = {r['id']: r for r in current['windows']}
+        ids = {r['id'] for r in self.records}
+        rows = [r for r in current['windows'] if r['id'] in ids]
+        indexed = {r['id']: r for r in placed_rows(ROOT, rows, HERE.name)}
         counts = Counter()
         full = set()
         for i, (r, w) in enumerate(zip(self.records, expected, strict=True)):

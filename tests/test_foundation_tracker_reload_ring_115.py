@@ -31,7 +31,7 @@ class TrackerReloadRingTests(unittest.TestCase):
             self.assertEqual(w["end"], r["end"])
             self.assertNotIn("comparison_mode", w)
             self.assertNotIn("unmatched", w["label"])
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertEqual((w.get("prior_candidate") or w)["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
         self.assertEqual(len({r["source_body_sha256"] for r in rec["records"]}), 1)
 

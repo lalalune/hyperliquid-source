@@ -11,7 +11,7 @@
 ## After the owner moves
 
 [RE-001-node115-four-list-owner-moves](../RE-001-node115-four-list-owner-moves/README.md) moved the registry rows of this list to their owners.
-The tables and the offline log of this packet are recomputed after it: **488 functions**, 476 raw-equal, 11 equal outside relocation fields
+The tables and the offline log of this packet are recomputed after it: **488 functions**, 488 raw-equal, 0 equal outside relocation fields
 (compare states of that day; 0x2ed6590 was added when 255f0f6779 matched it). `SubBuilder` went to orderbook, `UnvalidatedHip3DeployerFee` and the field visitors of actions to action-wire, and 20 constant-key field writers are library code by ruling.
 The sections below describe the first version of the list; where they say that rows still carry an old owner, that is done.
 

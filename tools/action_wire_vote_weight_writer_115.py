@@ -324,6 +324,10 @@ def decode(image, va):
             kw.update(op='dec', rm=rm)
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
+    elif not two and 0x90 <= op <= 0x97:
+        # XCHG rAX, reg; operand size follows 66h/REX.W, flags unchanged.
+        # 90h without REX.B is NOP (f3h 90h pause stays rejected above).
+        kw.update(op='xchg', reg=(op - 0x90) | (rex_b << 3), rm=('reg', 0))
     elif not two and 0x50 <= op <= 0x57:
         kw.update(op='push', reg=(op - 0x50) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
@@ -529,6 +533,11 @@ class Machine:
                 else:
                     r = a
                 self.put(ins.rm, r, size)  # also for count 0: a 32-bit register's upper half clears
+            elif op == 'xchg':
+                if ins.reg:
+                    a, b = self.regs[0] & m, self.regs[ins.reg] & m
+                    self.put(('reg', 0), b, size)
+                    self.put(('reg', ins.reg), a, size)
             elif op == 'bswap':
                 self.put(('reg', ins.reg), int.from_bytes((self.regs[ins.reg] & m).to_bytes(size, 'little'), 'big'), size)
             elif op == 'cmov':

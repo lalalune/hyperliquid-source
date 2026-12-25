@@ -1,0 +1,144 @@
+{
+  "work_item": "RE-004-node115-dual-l1map-row176-lookup-2b92a50",
+  "issue": "#3908",
+  "related_issues": [
+    "#3929",
+    "#3906"
+  ],
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x2b92a50",
+    "va_end": "0x2b92be6",
+    "file_offset": "0x2b91a50",
+    "bytes": 406,
+    "body_sha256": "aedebadcafec4da400cf5d4d264dae1b3987f75683f5bb6316f58f4ec3109ad5",
+    "fde_index": 37515,
+    "fde_va": "0xd81d54",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "direct_caller_fde": {
+      "va_start": "0x296a390",
+      "va_end": "0x296cf96",
+      "fde_index": 33726
+    },
+    "direct_callers": [
+      "0x296ba1e"
+    ],
+    "direct_call_count": 1,
+    "tail_call_count": 0
+  },
+  "external_witnesses": [
+    {
+      "offset": 172,
+      "insn_offset": 171,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x24cb0a0",
+      "target_end": "0x24cb1d4",
+      "target_fde_index": 21935,
+      "role": "primary L1Map Small VecDeque::binary_search_by (node115-alt-l1map-rows-24cb0a0)"
+    },
+    {
+      "offset": 273,
+      "insn_offset": 272,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x35bf460",
+      "target_end": "0x35bf4f2",
+      "target_fde_index": 48564,
+      "role": "fallback L1Map Large NodeRef::search_tree (node115-w20-sysroot-mono-35bf460)"
+    },
+    {
+      "offset": 327,
+      "insn_offset": 326,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x4556410",
+      "target_end": "0x4556544",
+      "target_fde_index": 83543,
+      "role": "fallback L1Map Small VecDeque::binary_search_by (node115-alt-l1map-rows-4556410)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "sources": [
+      "harness/src/main.rs",
+      "harness/base/src/lib.rs"
+    ],
+    "main_sha256": "626e7f15ab1d2ef66c8ace24bbcdeece1ccb9f0d5fe504aee08d84c2c53fe782",
+    "base_sha256": "c762c9eb237af9fe78881b3d8dc4b62661521ab593ddbbe7f571cde51f925aa2",
+    "body_path": "body.hex",
+    "body_encoding": "hex",
+    "body_sha256": "4ad57d5a71baab7aa209090a616f8948e844b9288e923ec72996e7671af058ac",
+    "symbol": "_ZN11dual_lookup10lookup_row17hHASH_REDACTED_E",
+    "bytes": 406,
+    "has_lsda": false,
+    "build_command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--",
+      "-Csave-temps"
+    ],
+    "relocations": [
+      {
+        "offset": 172,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 273,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hHASH_REDACTED_E"
+      },
+      {
+        "offset": 327,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hHASH_REDACTED_E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 406,
+    "raw_equal_bytes": 395,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 394,
+    "equal_non_relocation_bytes": 394,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      172,
+      173,
+      174,
+      175,
+      273,
+      274,
+      275,
+      327,
+      328,
+      329,
+      330
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": true,
+  "notes": "Exact 406/406 B extent and 394/394 non-relocation byte match (395/406 = 97.29% raw-equal, relocation_qualified=True) across all three 4-byte R_X86_64_PLT32 direct call slots (+0xac -> 0x24cb0a0 primary VecDeque::binary_search_by; +0x111 -> 0x35bf460 fallback NodeRef::search_tree; +0x147 -> 0x4556410 fallback VecDeque::binary_search_by). Byte +276 inside relocation +273..+277 is 0x00 in both the zero-initialized object slot and linked displacement 0x00a2c8fb. Uses #![forbid(unsafe_code)] and zero external crates; compiled bytes are stored as plain UTF-8 hex (body.hex). The window is registered in research/byte-windows/pr-triage-a-dual-l1map-row176-lookup-2b92a50.json."
+}

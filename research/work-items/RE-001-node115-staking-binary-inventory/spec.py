@@ -7,6 +7,8 @@ roots    types whose module, name or only container puts them in the component
 names    literal names that only this component has (a name also found in a function with evidence for something else is dropped)
 shared   types that sit in the component and also in another container: leads
 """
+# Types whose owner is only probable: type-owners.tsv has them by their holder or by a split (T3), so a row that rests on them alone is not strong.
+PROBABLE = {'ActionTracker', 'PendingWithdrawals', 'TotalWithdrawal', 'RetiredSigner'}
 IN = 'read only inside '
 SPEC = {
     'staking': {

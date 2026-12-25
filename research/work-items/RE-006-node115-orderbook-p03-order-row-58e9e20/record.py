@@ -1,157 +1,191 @@
-"""Static comparison of the node 115 stored-order to frontend-row conversion pair 0x58e9e20..0x58ea8c9 (spot) and
-0x58ea8d0..0x58eb379 (perp) (partial).
+"""Static comparison of the node 115 order-to-row conversion pair 0x58e9e20..0x58ea8c9 and 0x58ea8d0..0x58eb379.
 
-harness/ is a cargo workspace built with rustc 1.95.0 (release, opt-level 3, overflow checks, ThinLTO, four codegen
-units for the l1 crate, tikv-jemallocator as the global allocator of the bin crate). The two STT_FUNC instances of
-convert are read from the linked executable and told apart by the slab stand-in each one calls. Nothing built or
-captured is run. Listings replace rip displacements and branch targets, so GOT calls compare equal as text; raw
-equality counts relocated fields as different.
+time.rs, types.rs and convert.rs are built with rustc 1.95.0 (ThinLTO, 2 codegen units). The two post-LTO instances of
+convert::convert are placed at the target addresses with the destinations in CALLS and SLOTS, each of which is checked
+against #115 first. Nothing built or captured is run, except the source's own tests. See README.md.
 """
 import argparse
-import difflib
 import io
 import json
-import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
-import capstone
 from elftools.elf.elffile import ELFFile
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(REPO / "research/work-items/RE-009-node115-abci-maintenance-identity"))
-sys.path.insert(0, str(REPO / "tools"))
-from dispatch import Target, require, sha
+sys.path[:0] = [str(ROOT / 'tools'), str(HERE.parent / 'RE-006-i3915-trigger-row')]
+import byte_progress
+import compare_trigger as old
 
-TOOLCHAIN = "rustc 1.95.0 (59807616e 2026-04-14)"
-TARGETS = [("spot", 0x58E9E20, 2729), ("perp", 0x58EA8D0, 2729)]
-REG = re.compile(r"\b(r[a-d]x|e[a-d]x|r[sd]i|e[sd]i|rbp|ebp|r\d+[dwb]?|sil|dil|[a-d]l|[a-d]h|bpl)\b")
-MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-L = "l1/src/lib.rs"
-VARIANTS = dict([
-    ("codegen-units-1", (1, [])),
-    ("codegen-units-2", (2, [])),
-    ("thin-lto-off", (4, [("Cargo.toml", "lto = \"thin\"", "lto = false")])),
-    ("fat-lto", (4, [("Cargo.toml", "lto = \"thin\"", "lto = \"fat\"")])),
-    ("convert-pub-generic", (4, [(L, "pub(crate) fn convert<", "pub fn convert<")])),
-])
-
-
-def listing(body, base, mode):
-    rows = []
-    for i in MD.disasm(body, base):
-        o = re.sub(r"rip [+-] 0x[0-9a-f]+", "rip", i.op_str)
-        if i.mnemonic == "call" or i.mnemonic.startswith("j"):
-            o = re.sub(r"0x[0-9a-f]+", "L", o)
-        if mode != "operands_exact":
-            o = REG.sub("R", o)
-        if mode == "registers_and_stack_masked":
-            o = re.sub(r"\[rsp( \+ 0x[0-9a-f]+)?\]", "[rsp+S]", o)
-        rows.append(i.mnemonic + " " + o)
-    return rows
+SIZE, CGU = 2729, 2
+ROWS = {'spot': 0x58E9E20, 'perp': 0x58EA8D0}
+FLAGS = ['rustc', '+1.95.0', '--edition', '2021', '-Copt-level=3', '-Coverflow-checks=yes']
+ROLES = ('layout_error layout_error malloc memcpy slab memcpy malloc memcpy trigger free collect row_drop_a free memcpy '
+         'free order_drop row_drop_a free row_drop_b abort abort free free resume').split()
+# role: (symbol fragment, #115 callee per instance). The row drop exists twice in #115 and twice in the build.
+CALLS = dict(slab=('_slab', 0x58EB380, 0x58EB9D0), trigger=('_trigger', 0x58ECAC0, 0x58ED0F0),
+             collect=('12collect_rows', 0x5B304D0, 0x5B30830), row_drop_a=('types..Row', 0x5B1E430, 0x5B1E430),
+             row_drop_b=('types..Row', 0x5953470, 0x5953470), order_drop=('types..Terms', 0x5957F70, 0x5957F70),
+             resume=('_Unwind_Resume', 0x63F0A50, 0x63F0A50))
+# role: (symbol fragment, GOT slot, resolved function or dynamic symbol)
+SLOTS = dict(memcpy=('memcpy', 0x64DF508, 'memcpy'), malloc=('_rjem_malloc', 0x64DF480, 0x6355830),
+             free=('_rjem_sdallocx', 0x64DF4A0, 0x635DE30), layout_error=('12handle_error', 0x64DF498, 0x141E264),
+             abort=('16panic_in_cleanup', 0x64DF4C0, 0x1680CAB))
+ITER = '    let rows = children.into_iter().map(|c| V::child(book, &user, meta, &id, &time, &linked, c));\n    row.children = collect_rows(rows);\n'
+FIELDS = 'pub struct Resting { pub head: (Option<u64>, Option<u64>), pub untriggered: bool, pub sz: u64, pub orig: u64, pub priority: Option<u32>, pub user: User, pub tif: Tif, pub terms: Terms, pub id: u64 }'
+CONTROLS = {
+    'codegen-units-1': (1, []),
+    'iterator-as-temporary': (CGU, [('convert.rs', ITER, ITER.split('\n')[1].replace('collect_rows(rows)', 'collect_rows(' + ITER.split('\n')[0][15:-1] + ')') + '\n')]),
+    'record-declared-in-layout-order': (CGU, [('types.rs', FIELDS, '#[repr(C)]\npub struct Resting { pub head: (Option<u64>, Option<u64>), pub terms: Terms, pub priority: Option<u32>, pub sz: u64, pub orig: u64, pub id: u64, pub user: User, pub untriggered: bool, pub tif: Tif }')]),
+    'no-unit-steering': (CGU, [('convert.rs', 'fill_i0 3 fill_i1 4 fill_i2 5 fill_i3 6 fill_i4 7 fill_i5 8 fill_i6 9 fill_i7 10', '')]),
+}
+check, sha, text = old.check, old.sha, old.text
 
 
-def shape(body, native, start):
-    out = {}
-    for mode in ("operands_exact", "registers_masked", "registers_and_stack_masked"):
-        a, b = listing(native, start, mode), listing(body, 0, mode)
-        sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-        out[mode] = dict(target_instructions=len(a), built_instructions=len(b),
-                         equal_instructions=sum(x.size for x in sm.get_matching_blocks()))
-    return out
+class Node:
+    def __init__(self):
+        self.data = (ROOT / old.NODE).read_bytes()
+        check(sha(self.data) == old.SHA, old.NODE)
+        self.elf = ELFFile(io.BytesIO(self.data))
+        self.entries = {e['start']: e for e in old.fde_extents.eh_frame_records(self.data)[1]}
+        dyn = self.elf.get_section_by_name('.dynsym')
+        self.rel = {r['r_offset']: r['r_addend'] if r['r_info_type'] == 8 else dyn.get_symbol(r['r_info_sym']).name
+                    for r in self.elf.get_section_by_name('.rela.dyn').iter_relocations()}
+
+    def read(self, name, va, n):
+        s = self.elf.get_section_by_name(name)
+        check(0 <= va - s['sh_addr'] <= s['sh_size'] - n, name)
+        pos = s['sh_offset'] + va - s['sh_addr']
+        return self.data[pos:pos + n]
+
+    def audit_destinations(self):
+        for role, (_, *dests) in CALLS.items():
+            check(all(role == 'resume' or d in self.entries for d in dests), role)
+        for role, (_, slot, dest) in SLOTS.items():
+            check(self.rel[slot] == dest and (isinstance(dest, str) or role in ('free', 'malloc') or dest in self.entries), role)
 
 
-def frame(body):
-    i = [x for x in MD.disasm(body[:32], 0) if x.mnemonic == "sub" and x.op_str.startswith("rsp")]
-    return i[0].op_str.split(", ")[1] if i else None
+def build(tmp, cgu=CGU, edits=()):
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    files = {n: (HERE / n).read_text() for n in ('time.rs', 'types.rs', 'convert.rs')}
+    for name, a, b in edits:
+        check(files[name].count(a) == 1, 'control edit')
+        files[name] = files[name].replace(a, b)
+    for n, s in files.items():
+        (tmp / n).write_text(s)
+
+    def run(*args):
+        r = subprocess.run(FLAGS + list(args), capture_output=True, text=True, cwd=tmp)
+        check(r.returncode == 0, r.stderr[-3000:])
+    rlib = ['--crate-type=rlib', '-Crelocation-model=pic', '-Cembed-bitcode=yes', '-Ldependency=.']
+    run(*rlib, 'time.rs')
+    run(*rlib, '-Ccodegen-units=2', '--extern', 'time=libtime.rlib', 'types.rs')
+    run('--crate-type=staticlib', '-Crelocation-model=pic', '-Clto=thin', '-Ccodegen-units=%d' % cgu, '-Csave-temps',
+        '-Ldependency=.', '--extern', 'types=libtypes.rlib', 'convert.rs')
+    return [ELFFile(io.BytesIO(p.read_bytes())) for p in sorted(tmp.glob('convert.convert.*.rcgu.o'))]
 
 
-def build(out, edits=(), cgu=4):
-    ver = subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True, check=True).stdout.strip()
-    require(ver == TOOLCHAIN, ver)
-    src = out / "harness"
-    shutil.rmtree(src, ignore_errors=True)
-    shutil.copytree(HERE / "harness", src)
-    cargo = (src / "Cargo.toml").read_text()
-    require("codegen-units = 4\n" in cargo, "cgu line")
-    (src / "Cargo.toml").write_text(cargo.replace("codegen-units = 4\n", "codegen-units = %d\n" % cgu))
-    for path, old, new in edits:
-        text = (src / path).read_text()
-        require(text.count(old) == 1, "variant edit %r" % old[:40])
-        (src / path).write_text(text.replace(old, new))
-    env = {k: v for k, v in __import__("os").environ.items() if not k.startswith("CARGO_PROFILE") and k != "RUSTFLAGS"}
-    env["CARGO_INCREMENTAL"] = "0"
-    r = subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--target-dir", str(out / "target")],
-                       cwd=src, env=env, capture_output=True, text=True)
-    if r.returncode:
-        raise SystemExit(r.stderr[-4000:])
-    elf = ELFFile(io.BytesIO((out / "target/release/hl_cv_bin").read_bytes()))
-    text = elf.get_section_by_name(".text")
-    syms = [s for s in elf.get_section_by_name(".symtab").iter_symbols() if s["st_size"] and s["st_info"]["type"] == "STT_FUNC"]
-    by_addr = dict((s["st_value"], s.name) for s in syms)
-    found = dict()
-    for s in syms:
-        if "8hl_cv_l17convert17h" not in s.name:
-            continue
-        off = s["st_value"] - text["sh_addr"]
-        body = text.data()[off:off + s["st_size"]]
-        calls = [by_addr.get(int(i.op_str, 16), "") for i in MD.disasm(body, s["st_value"])
-                 if i.mnemonic == "call" and i.op_str.startswith("0x")]
-        kinds = [k for k in ("spot", "perp") if any(k + "_slab" in c for c in calls)]
-        require(len(kinds) == 1 and kinds[0] not in found, "instance %s" % s.name)
-        found[kinds[0]] = body
-    require(sorted(found) == ["perp", "spot"], "instances")
+def bodies(objects):
+    found = {}
+    for o in objects:
+        for s in o.get_section_by_name('.symtab').iter_symbols():
+            if '7convert7convert17h' in s.name and s['st_info']['type'] == 'STT_FUNC' and s['st_shndx'] != 'SHN_UNDEF':
+                sec = o.get_section(s['st_shndx'])
+                check(sec.name == '.text.' + s.name and s['st_value'] == 0 and s['st_size'] == sec.data_size, 'extent')
+                used = [text.name_of(o, o.get_section_by_name('.symtab').get_symbol(r['r_info_sym']))
+                        for r in o.get_section_by_name('.rela' + sec.name).iter_relocations()]
+                n, = [n for n in ROWS if any(n + '_slab' in u for u in used)]
+                check(n not in found, 'duplicate')
+                found[n] = o, s, sec
+    check(sorted(found) == sorted(ROWS), 'instances')
     return found
 
 
-def summary(name, body, native, start):
-    cmp = shape(body, native, start)
-    return "%s built %d frame %s masked %d stack-masked %d / %d" % (
-        name, len(body), frame(body), cmp["registers_masked"]["equal_instructions"],
-        cmp["registers_and_stack_masked"]["equal_instructions"], cmp["registers_masked"]["target_instructions"])
+def examine(objects, node, n):
+    o, s, sec = bodies(objects)[n]
+    rows = []
+    check(sec.data_size == SIZE, 'size')
+    for r, role in zip(o.get_section_by_name('.rela' + sec.name).iter_relocations(), ROLES, strict=True):
+        sym = o.get_section_by_name('.symtab').get_symbol(r['r_info_sym'])
+        name, kind = text.name_of(o, sym), 4
+        if role in CALLS:
+            frag, *dests = CALLS[role]
+            dest = dests[list(ROWS).index(n)]
+            check(frag in name, role + ' ' + name)
+        else:
+            frag, dest, _ = SLOTS[role]
+            kind = 9
+            check(frag in name, role + ' ' + name)
+        check((r['r_info_type'], r['r_addend']) == (kind, -4), 'field ' + role)
+        rows.append(dict(offset=r['r_offset'], kind=kind, symbol=old.slab.stable(name),
+                         role=role, base=dest, addend=-4, width=4))
+    return sec.data(), rows, old.frame_parts(o, s['st_shndx'])
 
 
-def audit(out, write, variants):
-    target = Target()
-    print("node 115", sha(target.data))
-    natives = {n: target.body(a) for n, a, _ in TARGETS}
-    for n, a, size in TARGETS:
-        require(len(natives[n]) == size, "target size %x" % a)
-    if variants:
-        for key, (cgu, edits) in VARIANTS.items():
-            found = build(out, edits, cgu)
-            print("(negative) %s" % key, "|", " | ".join(summary(n, found[n], natives[n], a) for n, a, _ in TARGETS))
-        return
-    found = build(out)
-    blob, records = b"", []
-    for name, start, size in TARGETS:
-        body, native = found[name], natives[name]
-        cmp = shape(body, native, start)
-        raw = sum(x == y for x, y in zip(body, native))
-        print(hex(start), "target", len(native), "frame", frame(native), "| built", len(body), "frame", frame(body), "raw", raw,
-              sha(body), json.dumps(cmp, sort_keys=True))
-        records.append(dict(start=start, end=start + size, target_body_sha256=sha(native), symbol=name, raw_equal_bytes=raw,
-                            source_offset=len(blob), source_length=len(body), source_body_sha256=sha(body),
-                            comparison_mode="extent-mismatch", target_frame=frame(native), built_frame=frame(body),
-                            instruction_alignment=cmp))
-        blob += body
-    result = dict(target_sha256=sha(target.data), toolchain=TOOLCHAIN, records=records)
-    for fname, data in (("bodies.bin", blob), ("compiled.json", (json.dumps(result, indent=2) + chr(10)).encode())):
-        path = HERE / fname
+def place(raw, rows, start):
+    blob = bytearray(raw)
+    for r in rows:
+        struct.pack_into('<i', blob, r['offset'], r['base'] + r['addend'] - start - r['offset'])
+    return bytes(blob)
+
+
+def audit(out, write):
+    node = Node()
+    node.audit_destinations()
+    first, second = build(out / 'a'), build(out / 'b')
+    blob, records = b'', []
+    for n, start in ROWS.items():
+        entry = node.entries[start]
+        check(entry['end'] == start + SIZE, 'FDE extent')
+        target = node.read('.text', start, SIZE)
+        raw, rows, parts = got = examine(first, node, n)
+        check(got == examine(second, node, n), 'two builds')
+        check(all(raw[r['offset']:r['offset'] + 4] == bytes(4) for r in rows), 'field contents')
+        check(place(raw, rows, start) == target, 'full placement')
+        stats = byte_progress.compare(raw, target, rows)
+        check(stats['relocation_qualified'] and stats['relocation_bytes'] == 4 * len(rows), 'non-field difference')
+        mask = {r['offset'] + j for r in rows for j in range(4)}
+        for i in set(range(SIZE)) - mask:
+            bad = bytearray(raw)
+            bad[i] ^= 1
+            check(place(bad, rows, start) != target, 'non-field mutation')
+        for i, r in enumerate(rows):
+            check(place(raw, rows[:i] + [dict(r, base=r['base'] + 1)] + rows[i + 1:], start) != target, 'wrong destination')
+        personality, = [va for va, dest in node.rel.items() if dest == 0x5cad7b0]
+        cie, _ = old.linked_frame(*parts[:2], entry, personality)
+        lsda = node.read('.gcc_except_table', entry['lsda'], len(parts[2]))
+        unwind = dict(cie_equal=cie == node.read('.eh_frame', entry['cie'], len(cie)), lsda_length=len(lsda),
+                      lsda_differing_offsets=[i for i, (a, b) in enumerate(zip(parts[2], lsda)) if a != b])
+        records.append(dict(start=start, end=start + SIZE, instance=n, target_body_sha256=sha(target), source_offset=len(blob),
+                            source_length=SIZE, source_body_sha256=sha(raw), codegen_units=CGU, stats=stats, relocations=rows, unwind=unwind))
+        blob += raw
+        print(hex(start), 'raw', stats['raw_equal_bytes'], '/', SIZE, 'fields', len(rows), 'placed', SIZE, '/', SIZE)
+        print('  unwind', json.dumps(unwind))
+        print('  rejected', SIZE - len(mask), 'byte mutations and', len(rows), 'shifted destinations')
+    controls = {}
+    for key, (cgu, edits) in CONTROLS.items():
+        found = bodies(build(out / key, cgu, edits))
+        controls[key] = {hex(ROWS[n]): dict(length=found[n][2].data_size, body_sha256=sha(found[n][2].data())) for n in ROWS}
+        for n in ROWS:
+            check(found[n][2].data() != blob[SIZE * list(ROWS).index(n):][:SIZE], 'control equals ' + key)
+        print('(negative)', key, 'lengths', [v['length'] for v in controls[key].values()])
+    result = dict(target_sha256=old.SHA, toolchain='rustc 1.95.0', records=records, controls=controls)
+    for name, data in (('bodies.bin', blob), ('compiled.json', (json.dumps(result, indent=1) + '\n').encode())):
         if write:
-            path.write_bytes(data)
-        require(path.read_bytes() == data, fname)
-        print(fname, sha(data))
+            (HERE / name).write_bytes(data)
+        check((HERE / name).read_bytes() == data, 'drift in ' + name)
+        print(name, sha(data))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--write", action="store_true")
-    parser.add_argument("--variants", action="store_true")
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
-    audit(args.out.resolve(), args.write, args.variants)
+    audit(args.out.resolve(), args.write)
