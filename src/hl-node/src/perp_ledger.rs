@@ -226,10 +226,12 @@ impl PerpLedger {
         ex.open_orders.counts = std::mem::take(&mut self.open_orders);
 
         let mut venue = Venue { ex, live };
-        let result = operation(&mut venue, self, books)?;
-        if let Some(trading) = &mut self.trading {
-            trading.store(&mut venue)?;
-        }
+        let result = operation(&mut venue, self, books);
+        let store_result = if result.is_ok() {
+            self.trading.as_mut().map_or(Ok(()), |trading| trading.store(&mut venue))
+        } else {
+            Ok(())
+        };
         let mut ex = venue.ex;
 
         for index in 0..self.markets.len() as u64 {
@@ -237,11 +239,15 @@ impl PerpLedger {
                 *books.entry_or_default(index as u32) = std::mem::take(book);
             }
         }
+        self.open_orders = ex.open_orders.counts;
+        if let Ok(dex) = ex.dex_registry.get_mut(Pdi(0)) {
+            self.margin = std::mem::take(&mut dex.clearinghouse.margin.leverage_index);
+        }
+        let result = result?;
+        store_result?;
         self.next_order_id = ex.next_order_id;
         self.counters = ex.placement_counters;
-        self.open_orders = ex.open_orders.counts;
         let house = &mut ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?.clearinghouse;
-        self.margin = std::mem::take(&mut house.margin.leverage_index);
         self.balances =
             house.funding.accounts.iter().map(|(user, a)| (*user, a.cross_balance)).collect();
         for (user, account) in &house.funding.accounts {

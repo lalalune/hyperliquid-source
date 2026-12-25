@@ -562,4 +562,17 @@ eq(_w.serialize_options([], Env(wrapped=Env(tag="x")), None,
                         lambda e, o: "<%s>" % e.tag),
    "base-serializationtarget=<x>", "slot 12 exact operands still work")
 
+# --- regression: SSO counts bytes, null buffers are not freed ---
+_v = OptionsVector()
+_v.append("\u00e9" * 8, 0, 0)
+check(_v.records[0]["heap"],
+      "16 UTF-8 bytes in 8 characters go to the heap (0x6099d5f)")
+check(not _v.buffer_freed, "first grow has no old buffer (0x6099a02)")
+_v.append("\u00e9" * 7, 0, 0)
+check(not _v.records[1]["heap"], "14 UTF-8 bytes stay inline")
+check(_v.buffer_freed, "second grow frees the old buffer")
+_v = OptionsVector()
+_v.destroy()
+check(not _v.buffer_freed, "destroy skips a null buffer (0x5fcf54e)")
+
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)

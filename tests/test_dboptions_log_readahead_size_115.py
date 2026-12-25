@@ -368,4 +368,13 @@ except ValueError:
 else:
     check(False, "bool log_readahead_size refused")
 
+# Regression: 0x60c3929..0x60c3950 copies +0x218..+0x21a then +0x220, skipping +0x21b.
+_dst, _src = m.DBOptions(), m.DBOptions()
+_dst.write_dbid_to_manifest = False
+_src.write_dbid_to_manifest = True
+_src.log_readahead_size = 77
+_dst.assign(_src)
+check(_dst.write_dbid_to_manifest is False and _dst.log_readahead_size == 77,
+      "DBOptions.assign keeps destination +0x21b (0x60c394a..0x60c3950)")
+
 print("%d tests passed" % N)
