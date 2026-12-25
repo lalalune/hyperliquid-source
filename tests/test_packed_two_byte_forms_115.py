@@ -76,15 +76,21 @@ spot = load_tool("spot_deploy_charge_115")
 
 
 class Insn:
-    def __init__(self, modrm, wide16=False, rep=0, rex=0):
-        self.modrm, self.wide16, self.rep, self.rex = 0, wide16, rep, rex
-        self.va, self.off, self.size, self.key, self.target = 0, 0, 4, None, None
+    def __init__(self, modrm, wide16=False, rep=0, rex=0, prefixes=()):
+        # Real byte layout prefixes + 0F + opcode + ModRM, so the
+        # overrides can re-read prefix order from image.data.
+        self.prefixes = prefixes or ((0x66,) if wide16 else (rep,) if rep else ())
+        self.modrm = len(self.prefixes) + 2
+        self.wide16 = 0x66 in self.prefixes
+        self.rep = next((b for b in reversed(self.prefixes) if b in (0xF2, 0xF3)), 0)
+        self.rex = rex
+        self.va, self.off, self.size, self.key, self.target = 0, 0, self.modrm + 1, None, None
         self.byte = modrm
 
 
-def machine(cls, modrm):
+def machine(cls, modrm, prefixes=(), two=0):
     m = cls.__new__(cls)
-    m.image = types.SimpleNamespace(data=bytes([modrm]))
+    m.image = types.SimpleNamespace(data=bytes(prefixes) + bytes([0x0F, two, modrm]))
     m.xmm = [bytes(16) for _ in range(16)]
     m.regs = [0] * 16
     m.mem = {}
@@ -92,11 +98,12 @@ def machine(cls, modrm):
     return m
 
 
-def run(cls, two, modrm, wide16=False, rep=0, rex=0, setup=None):
-    m = machine(cls, modrm)
+def run(cls, two, modrm, wide16=False, rep=0, rex=0, setup=None, prefixes=()):
+    insn = Insn(modrm, wide16, rep, rex, prefixes)
+    m = machine(cls, modrm, insn.prefixes, two)
     if setup:
         setup(m)
-    m.two_byte(Insn(modrm, wide16, rep, rex), (0x0F, two), 64 if rex & 8 else 32, 0, 0)
+    m.two_byte(insn, (0x0F, two), 64 if rex & 8 else 32, 0, 0)
     return m
 
 
@@ -166,5 +173,30 @@ for rex, value, want in ((0, 3.9, 3), (0, -3.9, (-3) & 0xFFFFFFFF),
     m = run(spot.FloatMachine, 0x2C, 0xC2, rep=0xF2, rex=rex,
             setup=lambda m, v=value: m.xmm.__setitem__(2, struct.pack("<d", v) + bytes(8)))
     assert m.regs[0] == want, (rex, value, m.regs[0])
+
+# prefix order: the last of 66/F2/F3 is the mandatory prefix
+for two in (0x57, 0xEF):
+    assert raises(lambda two=two: run(token.Machine, two, 0xCA, prefixes=(0x66, 0xF2)))  # 66 F2: #UD
+    m = run(token.Machine, two, 0xC9, prefixes=(0xF2, 0x66),
+            setup=lambda m: m.xmm.__setitem__(1, bytes(range(16))))
+    assert m.xmm[1] == bytes(16), two  # F2 66: still xorpd/pxor
+    def unaligned(m):
+        m.xmm[1] = bytes(16); m.regs[0] = 0x1001
+        for i in range(16):
+            m.mem[0x1001 + i] = 0
+    assert raises(lambda two=two: run(token.Machine, two, 0x08, wide16=True, setup=unaligned))
+assert raises(lambda: run(spot.Machine, 0x76, 0xCA, prefixes=(0x66, 0xF2), setup=pcm_setup))
+m = run(spot.Machine, 0x76, 0xCA, prefixes=(0xF2, 0x66), setup=pcm_setup)
+assert m.xmm[1] == struct.pack("<4I", 0xFFFFFFFF, 0, 0xFFFFFFFF, 0)
+def pcm_unaligned(m):
+    pcm_setup(m); m.regs[0] = 0x2001
+    for i in range(16):
+        m.mem[0x2001 + i] = 0
+assert raises(lambda: run(spot.Machine, 0x76, 0x08, wide16=True, setup=pcm_unaligned))
+assert raises(lambda: run(spot.Machine, 0x2A, 0xC8, prefixes=(0xF2, 0x66), setup=cvt_setup(1)))
+m = run(spot.Machine, 0x2A, 0xC8, prefixes=(0x66, 0xF2), setup=cvt_setup(0xFFFFFFFF))
+assert m.xmm[1] == struct.pack("<d", -1.0) + upper  # 66 F2: still cvtsi2sd
+assert raises(lambda: run(token.Machine, 0x50, 0xC2, prefixes=(0x66, 0xF3),
+                          setup=lambda m: m.xmm.__setitem__(2, src)))
 
 print("packed two-byte forms ok")

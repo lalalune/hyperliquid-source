@@ -55,6 +55,21 @@ class Panic(Exception):
         self.name = name
 
 
+def _mandatory_prefix(data, insn):
+    """Last of 66/F2/F3 before the opcode (the mandatory SSE prefix).
+
+    The shared decoder keeps only wide16/rep booleans, which lose
+    order: 66 f2 0f 57 is #UD (F2 last), not xorpd, and f2 66 0f 2a
+    is not cvtsi2sd.  Re-read the prefix bytes up to the ModRM.
+    """
+    mand = 0
+    if insn.modrm is not None:
+        for byte in data[insn.off:insn.modrm]:
+            if byte in (0x66, 0xF2, 0xF3):
+                mand = byte
+    return mand
+
+
 class Machine(cpu.Machine):
     """Shared evaluator plus the packed forms and wide moves these bodies use."""
 
@@ -68,7 +83,8 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
-        if two in (0x57, 0xef) and insn.wide16:
+        mand = _mandatory_prefix(self.image.data, insn)
+        if two in (0x57, 0xef) and mand == 0x66:
             # 66 0F 57 xorpd / 66 0F EF pxor: dest ^= src128 for any
             # xmm/m128 source, not only the same-register zeroing form.
             operand = self.operand(insn)
@@ -78,6 +94,8 @@ class Machine(cpu.Machine):
             src = self.xmm[operand[1]] if operand[0] == "r" else None
             if operand[0] != "r":
                 at = self.address(operand)
+                if at % 16:  # legacy SSE m128 source must be aligned (#GP)
+                    raise cpu.ToolError("xorpd/pxor unaligned m128 source")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
@@ -90,7 +108,7 @@ class Machine(cpu.Machine):
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
-        if two == 0x50 and not insn.rep:
+        if two == 0x50 and mand in (0, 0x66):
             # 0F 50 movmskps (4 dword sign bits) vs 66 0F 50 movmskpd
             # (2 qword sign bits); F2/F3 0F 50 is #UD and the source is
             # an xmm register only (mod=11), never r/m memory.
@@ -100,7 +118,7 @@ class Machine(cpu.Machine):
             src = self.xmm[operand[1]]
             if src is None:
                 self.put(reg, 32, None)
-            elif insn.wide16:
+            elif mand == 0x66:
                 lanes = struct.unpack("<2Q", src)
                 self.put(reg, 32, sum((lane >> 63) << i for i, lane in enumerate(lanes)))
             else:

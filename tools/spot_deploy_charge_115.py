@@ -64,6 +64,21 @@ LOC_REG = {"panic_idx0": cpu.RDX, "panic_idx1": cpu.RDX, "panic_key": cpu.RDI, "
 DIVISOR = 1e6
 
 
+def _mandatory_prefix(data, insn):
+    """Last of 66/F2/F3 before the opcode (the mandatory SSE prefix).
+
+    The shared decoder keeps only wide16/rep booleans, which lose
+    order: 66 f2 0f 57 is #UD (F2 last), not xorpd, and f2 66 0f 2a
+    is not cvtsi2sd.  Re-read the prefix bytes up to the ModRM.
+    """
+    mand = 0
+    if insn.modrm is not None:
+        for byte in data[insn.off:insn.modrm]:
+            if byte in (0x66, 0xF2, 0xF3):
+                mand = byte
+    return mand
+
+
 class Machine(cpu.Machine):
     """Shared evaluator plus the few forms this path needs: ror, pcmpeqd, cvtsi2sd, divsd, movsd store."""
 
@@ -80,7 +95,8 @@ class Machine(cpu.Machine):
     def two_byte(self, insn, key, bits, rexr, here):
         data = self.image.data
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
-        if len(key) == 2 and key[1] == 0x76 and insn.wide16:
+        mand = _mandatory_prefix(data, insn)
+        if len(key) == 2 and key[1] == 0x76 and mand == 0x66:
             # 66 0F 76 pcmpeqd: per-dword equality against any xmm/m128
             # source, not only the same-register all-ones form.
             operand = self.operand(insn)
@@ -92,6 +108,8 @@ class Machine(cpu.Machine):
                 src = self.xmm[operand[1]]
             else:
                 at = self.address(operand)
+                if at % 16:  # legacy SSE m128 source must be aligned (#GP)
+                    raise cpu.ToolError("pcmpeqd unaligned m128 source")
                 lo, hi = self.load(at, 8), self.load(at + 8, 8)
                 src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
             if dest is None or src is None:
@@ -100,7 +118,7 @@ class Machine(cpu.Machine):
                 a, b = struct.unpack("<4I", dest), struct.unpack("<4I", src)
                 self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
-        if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf2:
+        if len(key) == 2 and key[1] == 0x2a and mand == 0xf2:
             # F2 0F 2A cvtsi2sd reads r/m32, F2 REX.W 0F 2A reads r/m64;
             # the destination high quadword is preserved, not zeroed.
             width = 64 if insn.rex & 8 else 32
@@ -110,7 +128,12 @@ class Machine(cpu.Machine):
                 return
             signed = value - (1 << width) if value >> (width - 1) else value
             dest = self.xmm[reg]
-            self.xmm[reg] = None if dest is None else struct.pack("<d", float(signed)) + dest[8:]
+            # Unknown destination: the converted low quadword is
+            # still concrete (scalar consumers read only it), so
+            # keep it and zero the unmodelled high half as before;
+            # a known high quadword is preserved above.
+            high = dest[8:] if dest is not None else bytes(8)
+            self.xmm[reg] = struct.pack("<d", float(signed)) + high
             return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
             operand = self.operand(insn)
@@ -855,7 +878,7 @@ class FloatMachine(Machine):
             self.flags = [unordered or left < right, unordered or left == right, False, False, unordered]  # ucomisd PF=1 iff unordered
             self.pf = unordered
             return
-        if two == 0x2c and insn.rep == 0xf2:
+        if two == 0x2c and _mandatory_prefix(data, insn) == 0xf2:
             # F2 0F 2C cvttsd2si writes r32 (indefinite 0x80000000),
             # F2 REX.W 0F 2C writes r64 (indefinite 2**63).
             width = 64 if insn.rex & 8 else 32
