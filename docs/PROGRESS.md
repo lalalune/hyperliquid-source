@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **71/92**.
 
-**405 active Rust implementation areas · 404 top-level Cargo manifests · 16728 #115 research work items.**
+**405 active Rust implementation areas · 404 top-level Cargo manifests · 16729 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -51,15 +51,15 @@ These inventory counts describe available work, not completed components.
 | Target .text bytes compared | 78,028,386/83,719,936 | 93.20168% |
 | Target .text bytes raw-equal | 74,943,510/83,719,936 | 89.51692% |
 | Target .text bytes relocation-qualified | 77,979,075/83,719,936 | 93.14278% |
-| Non-.text file-backed bytes compared | 19,097,209/22,176,096 | 86.11619% |
-| Non-.text file-backed bytes raw-equal | 19,097,209/22,176,096 | 86.11619% |
-| Whole-ELF bytes compared | 97,125,595/105,896,032 | 91.71788% |
-| Whole-ELF bytes raw-equal | 94,040,719/105,896,032 | 88.80476% |
+| Non-.text file-backed bytes compared | 19,097,233/22,176,096 | 86.11630% |
+| Non-.text file-backed bytes raw-equal | 19,097,233/22,176,096 | 86.11630% |
+| Whole-ELF bytes compared | 97,125,619/105,896,032 | 91.71790% |
+| Whole-ELF bytes raw-equal | 94,040,743/105,896,032 | 88.80478% |
 | First-party .text bytes compared | 24,875,531/83,719,936 | 29.71279% |
 | Indexed unwind starts with a comparison window at the same address | 133,928/135,313 | 98.97645% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,623/16,728 | 99.37% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 16,624/16,729 | 99.37% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -142,7 +142,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 Compared .text: 78,028,386/83,719,936 bytes (93.20168%). Raw-equal positions: 74,943,510/83,719,936 (89.51692%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 19,097,209/22,176,096 bytes (86.11619%). Raw-equal positions: 19,097,209/22,176,096 (86.11619%).
+Compared non-.text file-backed data: 19,097,233/22,176,096 bytes (86.11630%). Raw-equal positions: 19,097,233/22,176,096 (86.11630%).
 
 Of 135,313 node #115 unwind-index entries, 133,928 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -134103,7 +134103,7 @@ Of 135,313 node #115 unwind-index entries, 133,928 start at the address of a com
 
 ## Registered data windows
 
-Per-window records (189,075 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
+Per-window records (189,076 windows) are indexed in [data-coverage.json](../research/catalogue/data-coverage.json) and sharded under `research/catalogue/data-coverage/` so every generated file stays below GitHub's 100 MiB limit.
 
 | Section | Windows | Raw matching bytes | Relocated bytes |
 | --- | ---: | ---: | ---: |
@@ -134111,7 +134111,7 @@ Per-window records (189,075 windows) are indexed in [data-coverage.json](../rese
 | `.eh_frame` | 44,845 | 7,116,840/7,116,840 (100.00%) | 0 |
 | `.gcc_except_table` | 37,954 | 2,152,438/2,152,438 (100.00%) | 0 |
 | `.eh_frame_hdr` | 45,267 | 1,015,144/1,015,144 (100.00%) | 0 |
-| `.data.rel.ro` | 22,641 | 809,344/809,344 (100.00%) | 336,720 |
+| `.data.rel.ro` | 22,642 | 809,368/809,368 (100.00%) | 336,728 |
 | `.rela.dyn` | 3,809 | 473,592/473,592 (100.00%) | 0 |
 | `.data` | 628 | 61,196/61,196 (100.00%) | 5,184 |
 | `.dynstr` | 1 | 12,533/12,533 (100.00%) | 0 |
