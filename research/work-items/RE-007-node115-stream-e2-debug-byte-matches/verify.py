@@ -583,7 +583,7 @@ def verify_records(rec: dict, *, run_self_test: bool = False) -> None:
         ext_s = ext0["start"] if isinstance(ext0["start"], int) else int(ext0["start"], 16)
         ext_e = ext0["end"] if isinstance(ext0["end"], int) else int(ext0["end"], 16)
         bad_ext = copy.deepcopy(windows)
-        bad_ext[0]["start_va"] = hex(ext_s)
+        bad_ext[0]["start_va"] = hex(ext_s + 1)
         bad_ext[0]["end_va"] = hex(ext_e)
         try:
             check_disjointness(bad_ext, fdes)
