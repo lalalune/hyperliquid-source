@@ -83,6 +83,8 @@ fn engine(home: &Home) -> NodeEngine {
     let mut node = home.engine();
     apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
     apply(&mut node, OWNER, START + 1, append("xyz:TWO", "12.125", None), Applied);
+    apply(&mut node, OWNER, START + 2, halt("xyz:NEW", false), Applied);
+    apply(&mut node, OWNER, START + 3, halt("xyz:TWO", false), Applied);
     node.ledgers.deployment.as_mut().unwrap().spot_tokens = Some(SpotTokenInputs::default());
     node.ledgers.epochs = EpochTracker { period: 1, n_keep: 1, ..Default::default() };
     node.ledgers.l1_votes = Some(L1Votes::new(0.0, true, BucketGuard::new(HOUR)));
@@ -92,7 +94,7 @@ fn engine(home: &Home) -> NodeEngine {
 fn market(node: &NodeEngine) -> (Vec<u64>, DisabledState) {
     let dex = node.deployment().unwrap().dex("xyz").unwrap();
     let DexMetadata::Hip3 { state, .. } = &dex.metadata else { unreachable!() };
-    (dex.clearinghouse.halted.iter().copied().collect(), state.disabled_state)
+    (dex.clearinghouse.halted().iter().copied().collect(), state.disabled_state)
 }
 
 #[test]

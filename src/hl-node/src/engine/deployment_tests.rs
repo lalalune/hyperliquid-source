@@ -21,6 +21,7 @@ use std::path::PathBuf;
 #[cfg(test)]
 mod info;
 mod l1_votes;
+mod oracle;
 
 const START: u64 = 1_735_689_600_000;
 const CHAIN: ChainName = ChainName::Testnet;
@@ -282,24 +283,28 @@ fn signed_create_append_halt_disable_and_disk_reload() {
     );
     assert_eq!(oracles[1][0].stamp[8..], 2_000_000u32.to_le_bytes());
     let mut node = home.reopen(node);
-    apply(&mut node, OWNER, START + 3, disable("xyz"), Rejected(0xf0));
-    apply(&mut node, OWNER, START + 4, halt("xyz:NEW", true), Applied);
+    for coin in ["xyz:NEW", "xyz:TWO"] {
+        let ms = START + 3 + u64::from(coin == "xyz:TWO");
+        apply(&mut node, OWNER, ms, halt(coin, false), Applied);
+    }
     apply(&mut node, OWNER, START + 5, disable("xyz"), Rejected(0xf0));
+    apply(&mut node, OWNER, START + 6, halt("xyz:NEW", true), Applied);
+    apply(&mut node, OWNER, START + 7, disable("xyz"), Rejected(0xf0));
     apply(
         &mut node,
         OWNER,
-        START + 300_003,
+        START + 300_005,
         halt("xyz:TWO", true),
         Rejected(0x7d),
     );
     apply(
         &mut node,
         OWNER,
-        START + 300_004,
+        START + 300_006,
         halt("xyz:TWO", true),
         Applied,
     );
-    apply(&mut node, OWNER, START + 300_005, disable("xyz"), Applied);
+    apply(&mut node, OWNER, START + 300_007, disable("xyz"), Applied);
     let mut node = home.reopen(node);
     let deployment = node.deployment().unwrap();
     let xyz = deployment.dex("xyz").unwrap();
@@ -316,7 +321,7 @@ fn signed_create_append_halt_disable_and_disk_reload() {
     assert_eq!(schema.oracle_updater, Some([8; 20]));
     assert_eq!(*limits, inputs().limits);
     assert_eq!(state.disabled_state, DisabledState::UserDisabled);
-    assert_eq!(xyz.clearinghouse.halted, [10_000, 10_001].into());
+    assert_eq!(*xyz.clearinghouse.halted(), [10_000, 10_001].into());
     assert_eq!(deployment.dex("abc").unwrap().pdi, Pdi(2));
     assert_eq!(metadata(&node, "abc"), abc);
     let before = rows(&node);
@@ -331,12 +336,92 @@ fn signed_create_append_halt_disable_and_disk_reload() {
         apply(
             &mut node,
             OTHER,
-            START + 300_006 + offset as u64,
+            START + 300_008 + offset as u64,
             op,
             Rejected(0x178),
         );
         assert_eq!(rows(&node), before);
     }
+}
+
+/// The fourth asset of a DEX and each later one costs the price of the
+/// auction, once per bucket.
+fn open_auction(node: &mut NodeEngine) {
+    let deployment = node.ledgers.deployment.as_mut().unwrap();
+    deployment.inputs.auction.as_mut().unwrap().context.tag = 0;
+    let spot = node.ledgers.spot.user_states.get_mut(&OWNER).unwrap();
+    spot.entry(0).or_default().total = 10_000;
+}
+
+/// Runs of haltTrading, disableDex and the asset step on a DEX that #115 made
+/// (`RE-007-i3920-new-asset-halted`), against the same signed actions.
+#[test]
+fn a_new_asset_is_halted_until_the_deployer_resumes_it() {
+    const ORACLE: &str = include_str!(
+        "../../../../research/work-items/RE-007-i3920-new-asset-halted/oracle.tsv"
+    );
+    let mut steps_run = 0;
+    for line in ORACLE.lines().filter(|line| !line.starts_with('#')) {
+        let [label, steps, results] = line.split('\t').collect::<Vec<_>>()[..] else {
+            panic!("{line}")
+        };
+        let home = Home::new(&format!("new-asset-{label}"));
+        let mut node = home.engine();
+        apply(&mut node, OWNER, START, register("xyz", "xyz:TEST", true), Applied);
+        for (i, coin) in ["xyz:B", "xyz:C", "xyz:D"].into_iter().enumerate() {
+            open_auction(&mut node);
+            apply(&mut node, OWNER, START + 1 + i as u64, append(coin, "8", None), Applied);
+        }
+        let mut halts = Vec::new();
+        let mut results = results.split(" ;; ");
+        let check = |node: &NodeEngine, state: &str, halts: &[(u64, u64)], step: &str| {
+            let [halted, settled, disabled] = state.split(" | ").collect::<Vec<_>>()[..] else {
+                panic!("{state}")
+            };
+            let row = node.deployment().unwrap().dex("xyz").unwrap();
+            let DexMetadata::Hip3 { state, .. } = &row.metadata else { unreachable!() };
+            let got: Vec<_> = row.clearinghouse.halted().iter().map(|id| id % 10_000).collect();
+            let want: Vec<u64> =
+                halted.split(' ').filter(|id| *id != "-").map(|id| id.parse().unwrap()).collect();
+            assert_eq!(got, want, "{label}: {step}");
+            let second = settled.strip_prefix("2026/100/").map(|time| {
+                time.strip_suffix(".000000000").unwrap().parse::<u64>().unwrap() - 3_600
+            });
+            let at = second.map_or(0, |second| {
+                halts.iter().rfind(|(halt, _)| *halt == second).expect("a halt").1
+            });
+            let at = crate::perp_ledger::exchange_time(at).unwrap();
+            assert_eq!(exchange::clock::ExchangeTime::from(state.last_settlement_time), at, "{label}: {step}");
+            assert_eq!(state.disabled_state as u8, disabled.parse::<u8>().unwrap(), "{label}: {step}");
+        };
+        check(&node, results.next().unwrap(), &halts, "new");
+        for (i, (step, result)) in steps.split(", ").zip(results).enumerate() {
+            let mut words = step.split(' ');
+            let second: u64 = words.next().unwrap().parse().unwrap();
+            let ms = START + 10 + second * 1_000 + i as u64;
+            open_auction(&mut node);
+            let bytes = match (words.next().unwrap(), words.next()) {
+                ("register", _) => append("xyz:E", "7", None),
+                ("disable", _) => disable("xyz"),
+                (what, Some(coin)) => halt(&format!("xyz:{coin}"), what == "halt"),
+                _ => panic!("{step}"),
+            };
+            let (status, state) = result.split_once(" ~ ").unwrap();
+            let expected = match status.split(' ').next().unwrap() {
+                "ok" => Applied,
+                tag => Rejected(u16::from_str_radix(&tag[2..], 16).unwrap()),
+            };
+            apply(&mut node, OWNER, ms, bytes, expected);
+            if step.contains("halt") {
+                halts.push((second, ms));
+            }
+            check(&node, state, &halts, step);
+            node = home.reopen(node);
+            check(&node, state, &halts, step);
+            steps_run += 1;
+        }
+    }
+    assert_eq!(steps_run, 47);
 }
 
 #[test]
@@ -1466,26 +1551,28 @@ fn signed_caps_group_before_authorization_and_resolve_before_writing() {
     };
     assert_eq!(schema.asset_to_oi_cap, [(10_001, OI_CAP_MIN)].into());
     assert_eq!(metadata(&node, "abc"), abc);
-    apply(&mut node, OWNER, START + 14, halt("xyz:TWO", true), Applied);
+    apply(&mut node, OWNER, START + 14, halt("xyz:TWO", false), Applied);
+    apply(&mut node, OWNER, START + 15, halt("xyz:ONE", false), Applied);
+    apply(&mut node, OWNER, START + 16, halt("xyz:TWO", true), Applied);
     apply(
         &mut node,
         OWNER,
-        START + 15,
+        START + 17,
         halt("xyz:ONE", true),
         Rejected(0x7d),
     );
     apply(
         &mut node,
         OWNER,
-        START + 300_014,
+        START + 300_016,
         halt("xyz:ONE", true),
         Applied,
     );
-    apply(&mut node, OWNER, START + 300_015, disable("xyz"), Applied);
+    apply(&mut node, OWNER, START + 300_017, disable("xyz"), Applied);
     apply(
         &mut node,
         OWNER,
-        START + 300_016,
+        START + 300_018,
         caps(&[("xyz:TWO", low)]),
         Rejected(0x178),
     );
@@ -1973,11 +2060,11 @@ fn a_checkpoint_with_dexes_of_the_older_form_is_refused_by_name() {
 
     apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
     let (mut bytes, at) = section(&node);
-    assert_eq!(bytes[at], 2);
-    for (form, want) in [
-        (1, "the checkpoint has 1 HIP-3 DEXes written by an older hl-node"),
-        (3, "unknown form 3 of the HIP-3 deployment section"),
-    ] {
+    assert_eq!(bytes[at], 3);
+    let older = "the checkpoint has 1 HIP-3 DEXes written by an older hl-node";
+    for (form, want) in
+        [(1, older), (2, older), (4, "unknown form 4 of the HIP-3 deployment section")]
+    {
         bytes[at] = form;
         let error = Ledgers::decode(CHAIN, &bytes).err().unwrap();
         assert!(error.contains(want), "{error}");

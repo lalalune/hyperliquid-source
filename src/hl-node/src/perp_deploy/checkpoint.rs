@@ -1,7 +1,7 @@
 //! Canonical extension of the local ledger, not the native outer state file.
-//! Persist each HIP-3 row using the named #115 format. The three oracle lanes,
-//! empty books, margin seed and per-PDI IDs are derived only for markets made
-//! by this registration path. No trades or subsequent price updates are accepted.
+//! Persist each HIP-3 row using the named #115 format. The empty books, margin
+//! seed and per-PDI IDs are derived only for markets made by this registration
+//! path. No trades are accepted.
 
 use super::*;
 use crate::ledgers::{put, take};
@@ -12,7 +12,10 @@ use dex_registry::registry::{
 };
 use dex_registry::reload::decode_exact;
 
-type Price = (u64, [u8; 12]);
+/// Price, daily price and time of an oracle lane.
+type Lane = (u64, u64, [u8; 12]);
+/// The last trade and the three lanes.
+type Price = (u64, [Lane; 3]);
 type Asset = ((Vec<u8>, u32), (u8, u8, bool), Price);
 /// The bits of each funding value, in the order of the native map.
 type FundingRow = [Vec<(u64, u64)>; 3];
@@ -22,14 +25,16 @@ type TableRow = (String, Vec<(u64, u8)>);
 /// Asset, category, description, display name, keywords and time.
 type AnnotationText = ((String, String), (Option<String>, Vec<String>));
 type AnnotationRow = (u64, AnnotationText, [u32; 3]);
-type Settings = (FundingRow, Vec<TableRow>, Vec<AnnotationRow>);
+type Settings = ((FundingRow, [u8; 12]), Vec<TableRow>, Vec<AnnotationRow>);
 type SlotRow = (Vec<u8>, u64, (Vec<Asset>, Settings));
-/// First byte of the section. Older nodes wrote 1 also with rows. Those rows
-/// lack funding values, margin tables or annotations, and their forms cannot
-/// be told apart.
+/// First byte of the section. Older nodes wrote 1 or 2 also with rows. Rows of
+/// form 1 lack funding values, margin tables or annotations, and their forms
+/// cannot be told apart. Rows of form 2 lack oracle lanes, and their new
+/// assets were not halted.
 const ABSENT: u8 = 0;
 const NO_ROWS: u8 = 1;
-const ROWS: u8 = 2;
+const OLD_ROWS: u8 = 2;
+const ROWS: u8 = 3;
 type AuctionRow = (u32, [u64; 2], [u64; 4]);
 
 impl DeployInputs {
@@ -130,11 +135,14 @@ fn slot_row(slot: &PerpDexSlot<Market>) -> SlotRow {
         .enumerate()
         .map(|(index, record)| {
             let entry = &slot.asset_entries[index];
-            let halted = market.halted.contains(&entry.word_110);
+            let halted = market.halted().contains(&entry.word_110);
             (
                 (record.name.clone(), record.key),
                 (record.flag, record.decimals, halted),
-                (entry.word_108, market.house.oracle[index][0].stamp),
+                (
+                    entry.word_108,
+                    market.house.oracle[index].map(|l| (l.values[0], l.values[1], l.stamp)),
+                ),
             )
         })
         .collect();
@@ -159,7 +167,8 @@ fn slot_row(slot: &PerpDexSlot<Market>) -> SlotRow {
         );
         (asset, text, a.updated_at.words())
     });
-    let settings = (funding, tables.collect(), annotations.collect());
+    let settings =
+        ((funding, super::stamp(market.oracle_time)), tables.collect(), annotations.collect());
     (metadata, market.collateral, (assets, settings))
 }
 
@@ -248,7 +257,7 @@ impl Deployment {
         if count >= 2000 {
             return Err("too many HIP-3 DEXes".into());
         }
-        if form == NO_ROWS && count > 0 {
+        if [NO_ROWS, OLD_ROWS].contains(&form) && count > 0 {
             return Err(format!(
                 "the checkpoint has {count} HIP-3 DEXes written by an older hl-node, without all \
                  their settings; replay the blocks from a state before the first DEX"
@@ -263,7 +272,7 @@ impl Deployment {
 
     fn restore(
         &mut self,
-        (bytes, collateral, (assets, (funding_row, table_rows, annotation_rows))): SlotRow,
+        (bytes, collateral, (assets, ((funding_row, oracle_time), table_rows, annotation_rows))): SlotRow,
         chain: ChainName,
         main: &PerpLedger,
         spot: &SpotClearinghouse,
@@ -326,7 +335,6 @@ impl Deployment {
             margin_tables::insert(&mut house.metadata.tables, table, collateral)
                 .map_err(|e| format!("HIP-3 margin table: {e}"))?;
         }
-        let mut halted = BTreeSet::new();
         let mut entries = Vec::new();
         let names = &mut self
             .registry
@@ -337,7 +345,7 @@ impl Deployment {
         if ss.is_some() && names.metadata.assets.records.is_empty() {
             index_main(names, main);
         }
-        for ((name, key), (flag, decimals, is_halted), (value, stamp)) in assets {
+        for ((name, key), (flag, decimals, is_halted), (value, lanes)) in assets {
             let rules = Admission {
                 prefix: &schema.name,
                 kind: network(chain) as u8,
@@ -349,14 +357,16 @@ impl Deployment {
                 .check_asset(names, rules, &name, flag, 0)
                 .map_err(|e| format!("DEX asset: {e:?}"))?;
             let records = &mut house.metadata.assets.records;
-            let words = stamp.as_chunks::<4>().0;
             if flag > 2
                 || decimals > 6
                 || (key >= 50 && !house.metadata.tables.contains(key))
                 || !(1..=0x7fff_ffff_ffff_fffe).contains(&value)
                 || records.iter().any(|r| r.name == name)
-                || ExchangeTime::from_words(std::array::from_fn(|i| u32::from_le_bytes(words[i])))
-                    .is_none()
+                || lanes.iter().any(|&(price, daily, stamp)| {
+                    price == 0
+                        || !(1..=0x7fff_ffff_ffff_fffe).contains(&daily)
+                        || ExchangeTime::from_words(oracle_update::words(&stamp)).is_none()
+                })
             {
                 return Err("invalid DEX registration record".into());
             }
@@ -367,21 +377,13 @@ impl Deployment {
                 flag,
                 decimals,
             });
-            let live = OracleLane {
-                values: [value; 2],
-                stamp,
-            };
-            let initial = OracleLane {
-                stamp: super::stamp(exchange_time(0).unwrap()),
-                ..live
-            };
-            house.oracle.push([live, live, initial]);
-            house.tracked.as_mut().expect("new HIP-3").insert(id);
+            let lane = |(price, daily, stamp)| OracleLane { values: [price, daily], stamp };
+            house.oracle.push(lanes.map(lane));
             if let Some(overrides) = &mut house.overrides {
                 overrides.insert(id, checked[1]);
             }
             if is_halted {
-                halted.insert(id);
+                house.tracked.as_mut().expect("new HIP-3").insert(id);
             }
             entries.push(PerpAssetEntry {
                 word_108: value,
@@ -447,12 +449,14 @@ impl Deployment {
                 return Err("invalid HIP-3 annotation".into());
             }
         }
-        if state.disabled_state == DisabledState::UserDisabled && halted.len() != entries.len() {
+        let oracle_time = ExchangeTime::from_words(oracle_update::words(&oracle_time))
+            .ok_or("invalid HIP-3 oracle time")?;
+        if state.disabled_state == DisabledState::UserDisabled && house.tracked.as_ref().map(BTreeSet::len) != Some(entries.len()) {
             return Err("user-disabled DEX has a live asset".into());
         }
         let market = Market {
             house,
-            halted,
+            oracle_time,
             collateral,
             funding,
             annotations,

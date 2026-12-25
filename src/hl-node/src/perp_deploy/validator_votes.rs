@@ -7,7 +7,7 @@ use super::*;
 impl Market {
     /// `0x2bee760`. The market has no positions here that it would settle.
     fn halt(slot: &mut PerpDexSlot<Self>, id: u64, now: ExchangeTime) {
-        if slot.clearinghouse.halted.insert(id)
+        if slot.clearinghouse.halted_mut().insert(id)
             && let DexMetadata::Hip3 { state, .. } = &mut slot.metadata
         {
             state.last_settlement_time = now.into();

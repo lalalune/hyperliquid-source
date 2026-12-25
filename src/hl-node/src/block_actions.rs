@@ -722,6 +722,9 @@ impl Plan {
             && advance(&mut ledgers.perps.oi_caps.cancel_guard, ledgers.replay.time_ms);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
+            if let Some(deployment) = &mut ledgers.deployment {
+                deployment.roll_daily_prices(previous_ms, ledgers.replay.time_ms);
+            }
         }
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it, nor a key for a

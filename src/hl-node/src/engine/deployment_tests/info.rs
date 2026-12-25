@@ -97,7 +97,7 @@ fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
                 tracked: None,
                 overrides: None,
             },
-            halted: Default::default(),
+            oracle_time: crate::perp_ledger::exchange_time(0).unwrap(),
             funding,
             annotations: Default::default(),
         },
