@@ -20,11 +20,12 @@ commands that only a packet's README gives.
 
 | Section | Records | Windows | Bytes | Filled link-field bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 2,462 | 1,961 | 163,096 | 25,156 |
-| `.gcc_except_table` | 1,365 | 1,063 | 71,600 | 0 |
-| `.eh_frame_hdr` | 2,462 | 1,983 | 19,696 | 19,696 (all computed) |
+| `.eh_frame` | 2,210 | 1,761 | 143,896 | 22,420 |
+| `.gcc_except_table` | 1,185 | 919 | 63,820 | 0 |
+| `.eh_frame_hdr` | 2,210 | 1,786 | 17,680 | 17,680 (all computed) |
 
-254,392 bytes in all. They come from 253 builds ([builds.tsv](builds.tsv)); the largest:
+225,396 bytes in all. The import kept 2,462 functions; 252 of them were dropped when this packet was merged, because
+other packets on main had registered their records in the meantime. The build counts below are those of the import. They come from 253 builds ([builds.tsv](builds.tsv)); the largest:
 
 | Build | FDEs registered here |
 | --- | ---: |
@@ -37,7 +38,7 @@ commands that only a packet's README gives.
 | `research/work-items/RE-001-node115-foundation-l1map-iter-eq (README commands)` | 39 |
 | `research/work-items/RE-002-node115-alloc-ring-row-units (README commands)` | 36 |
 
-3,515 rebuilt functions are left out, because another packet had registered their bytes by the time of the import.
+3,767 rebuilt functions are left out, because another packet had registered their bytes: 3,515 at the import, 252 at the merge.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts the filled bytes
 as equal non-relocation bytes, as for the other unwind shards.
