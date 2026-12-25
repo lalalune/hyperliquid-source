@@ -30,6 +30,7 @@ use action_wire::user::{
 };
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
+use exchange::global_actions::markets_at_cap;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
@@ -75,7 +76,7 @@ use crate::leverage;
 use crate::vault_address;
 use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
-use crate::trades::{Due, Venue};
+use crate::trades::{Due, Venue, advance, main_dex};
 use crate::spot_orders::{self, FIRST_SPOT_ASSET};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
@@ -681,6 +682,8 @@ impl Plan {
             }
             _ => Due::default(),
         };
+        let cancel_at_cap = (new_bucket || ledgers.begin_block.bucket_millis == 0)
+            && advance(&mut ledgers.perps.oi_caps.cancel_guard, ledgers.replay.time_ms);
         if new_bucket || ledgers.begin_block.bucket_millis == 0 {
             select_fees(ledgers, chain_to_staking_chain(self.chain), previous_ms)?;
         }
@@ -720,6 +723,9 @@ impl Plan {
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
                 let decimals: Vec<_> = perps.markets.iter().map(|market| market.sz_decimals).collect();
                 funding.begin_block(venue, &decimals, due, time_ms)?;
+            }
+            if cancel_at_cap {
+                perp_ledger::cancel_at_cap(venue)?;
             }
             if new_bucket {
                 let spot_pairs = deployment
@@ -1235,10 +1241,26 @@ impl Planned {
                 force_epoch::run(state.l1_validators, state.bridge, state.chain, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
-            Step::VoteGlobal(choice) => state
-                .freeze
-                .vote(state.disabled_nodes, state.l1_validators, state.chain, state.height, signer, choice)
-                .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
+            Step::VoteGlobal(choice) => {
+                let (perps, deployment) = (state.perps, state.deployment.as_ref());
+                let caps = &mut main_dex(&mut state.venue.ex)?.order_caps;
+                let set_at_cap = |assets: &BTreeSet<u32>| {
+                    let assets: Vec<_> = assets.iter().copied().collect();
+                    let count = |dex| match dex {
+                        0 => Some(perps.markets.len()),
+                        _ => deployment?.hip3_dexes().nth(dex as usize - 1).map(|slot| slot.clearinghouse.house.metadata.assets.records.len()),
+                    };
+                    let pairs = deployment.and_then(|d| d.spot_market.as_ref()).map_or(0, |m| m.pairs.pairs.len());
+                    let is_spot = |asset| (asset as usize).checked_sub(10_000).is_some_and(|pair| pair < pairs);
+                    caps.at_cap = markets_at_cap(&assets, count, is_spot)
+                        .map_err(|error| error.status().expect("a refusal has a tag"))?;
+                    Ok(())
+                };
+                state
+                    .freeze
+                    .vote(state.disabled_nodes, state.l1_validators, state.chain, state.height, signer, choice, set_at_cap)
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::L1Vote(request) => {
                 let Staking { validators, delegations, epochs, chain, now, spot, .. } = &mut state.staking;
                 let voters = l1_votes::Voters {
@@ -1631,9 +1653,11 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     mod begin_block_active;
+    mod cap_markets_vote;
     mod claim_rewards;
     mod disable_trader;
     mod link_staking;
+    mod linked_trades;
     mod register_referrer;
     mod set_referrer;
 
@@ -3205,12 +3229,16 @@ mod tests {
 
     /// Write `kind` ("peer" or "child") links between orders of `OWNER`.
     fn link(book: &mut Book, kind: &str, orders: &[u64]) {
+        link_orders(book, &OWNER, kind, orders);
+    }
+
+    fn link_orders(book: &mut Book, owner: &Address, kind: &str, orders: &[u64]) {
         match kind {
-            "peer" => link_peers(book, &OWNER, orders[0], orders[1]),
+            "peer" => link_peers(book, owner, orders[0], orders[1]),
             _ => {
                 for &child in &orders[1..] {
-                    book.find_order_mut(&OWNER, orders[0]).unwrap().child_oids.push(child);
-                    book.find_order_mut(&OWNER, child).unwrap().parent_oid = Some(orders[0]);
+                    book.find_order_mut(owner, orders[0]).unwrap().child_oids.push(child);
+                    book.find_order_mut(owner, child).unwrap().parent_oid = Some(orders[0]);
                 }
             }
         }

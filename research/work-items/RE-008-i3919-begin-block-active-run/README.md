@@ -42,8 +42,8 @@ records after the cancels, and the next call publishes it. The Rust trait `OiCap
 - `exchange::begin_block`: new are `Exchange::aggressive_perp_orders` and `Exchange::cancel_aggressive_perp_orders`.
 - `src/exchange/tests/whole_call_115.rs` does the same operations and steps. All records and states of the 18 runs are
   equal. Seven edited vectors are detected.
-- `src/hl-node/src/block_actions/tests/begin_block_active.rs` runs two blocks of `hl-node` for each of the eight runs
-  without the cap step and without trigger orders. The balances, positions, orders, reserved margins, recent open
+- `src/hl-node/src/block_actions/tests/begin_block_active.rs` runs two blocks of `hl-node` for each of the 15 runs
+  without trigger orders. The balances, positions, orders, reserved margins, recent open
   interest and samples are equal. Five changed inputs are detected.
 
 ## Controls
@@ -52,8 +52,8 @@ records after the cancels, and the next call publishes it. The Rust trait `OiCap
 
 ## Limits
 
-- `hl-node` has no cap step, because it has no set of main markets at their cap. The test world writes that set
-  directly at +0x3d0 of the market. Its writer in the target is not traced here.
+- The test world writes the set of main markets at their cap directly at +0x3d0 of the market. In the target, the global
+  vote `l` writes it ([`RE-010-i3919-cap-markets-vote`](../RE-010-i3919-cap-markets-vote/README.md)).
 - `hl-node` clears the recent open interest before the payments and not at the end. No step in between reads it.
 - One market, cross margin, no links between orders. Links are in
   [`RE-010-i3919-linked-cancel`](../RE-010-i3919-linked-cancel/README.md). The status that `0x58e0fa0` gives to a linked

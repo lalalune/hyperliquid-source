@@ -104,7 +104,7 @@ pub(crate) struct Due {
 
 type HeldRow = ((Address, u64), ((i64, i64), ((i64, (i64, i64)), u64)));
 
-fn advance(guard: &mut BucketGuard, time_ms: u64) -> bool {
+pub(crate) fn advance(guard: &mut BucketGuard, time_ms: u64) -> bool {
     match time_ms.checked_div(guard.bucket_millis) {
         Some(bucket) if bucket > guard.last_bucket => {
             guard.last_bucket = bucket;
@@ -457,9 +457,10 @@ impl Live {
         inputs: PerpPretrade<'_>,
     ) -> Result<Result<Placement<PerpAsset>, OrderError>, String> {
         let asset = request.order.asset;
-        let orders = ex.perp_books.get(&asset).map_or(Vec::new(), |book| book.open_orders());
-        if orders.iter().any(|o| o.parent_oid.is_some() || o.peer_oid.is_some() || !o.child_oids.is_empty()) {
-            return Err("trading in a book with linked orders is not implemented".into());
+        let book = ex.perp_books.get(&asset);
+        let orders = book.map_or(Vec::new(), |book| book.open_orders());
+        if book.is_some_and(|book| orders.iter().any(|order| crate::perp_ledger::links_leave_the_book(book, order))) {
+            return Err("trading in a book with these linked orders is not implemented".into());
         }
         if orders.iter().any(|o| o.builder.is_some()) {
             return Err("builder fees on orders are not implemented".into());
@@ -1112,7 +1113,7 @@ mod tests {
     #[test]
     fn orders_with_more_than_a_size_refuse_the_block() {
         let fee = OrderBuilder { recipient: C, fee: 1, shares: vec![] };
-        for (builder, reason) in [(Some(fee), "builder fees"), (None, "linked orders")] {
+        for (builder, reason) in [(Some(fee), "builder fees"), (None, "these linked orders")] {
             let mut s = State::new();
             for oid in [50, 51] {
                 let request = InsertOrderRequest {
@@ -1131,7 +1132,8 @@ mod tests {
                 s.books.insert_order(0, request, risk, sink).unwrap();
             }
             if builder.is_none() {
-                link_peers(s.books.get_mut(&0).unwrap(), &A, 50, 51);
+                // The peer is not in the book.
+                link_peers(s.books.get_mut(&0).unwrap(), &A, 50, 52);
             }
             assert!(s.place(B, order(true, 10_000, 1_000)).unwrap_err().contains(reason));
         }

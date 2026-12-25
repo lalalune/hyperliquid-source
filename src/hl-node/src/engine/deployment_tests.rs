@@ -169,10 +169,7 @@ fn quote(arm: u8) -> Vec<u8> {
         .collect()
 }
 
-// Like the other signed-action tests, use a fixed synthetic signature. Map
-// the recovered test address through the agent tracker before each block.
-// The payload, signing hash, admission, nonce, weight and handler all run.
-fn block(node: &mut NodeEngine, user: Address, ms: u64, bytes: &[u8]) -> NodeBlock {
+fn signed(ms: u64, bytes: &[u8]) -> (SignedAction<'_>, Address) {
     let mut signature = [1; 65];
     signature[64] = 27;
     let action = SignedAction {
@@ -186,6 +183,14 @@ fn block(node: &mut NodeEngine, user: Address, ms: u64, bytes: &[u8]) -> NodeBlo
     let key = action
         .recover_named_signer(ChainSelector::Testnet, &verification_primitives().curve)
         .unwrap();
+    (action, key)
+}
+
+// Like the other signed-action tests, use a fixed synthetic signature. Map
+// the recovered test address through the agent tracker before each block.
+// The payload, signing hash, admission, nonce, weight and handler all run.
+fn block(node: &mut NodeEngine, user: Address, ms: u64, bytes: &[u8]) -> NodeBlock {
+    let (action, key) = signed(ms, bytes);
     // A fresh tracker avoids exercising the unrelated pending-removal queue.
     node.ledgers.agents = crate::agents::Agents::new();
     node.ledgers
@@ -2082,5 +2087,35 @@ fn checkpoint_rejects_caps_outside_the_row_or_admissible_range() {
             Some("invalid HIP-3 open interest cap")
         );
         assert_eq!(metadata(&node, "xyz"), before);
+    }
+}
+
+/// `l` takes the markets of the main DEX only. #115 tells a market of a created DEX (`0x65`) from
+/// one that is not there (`0x64`): RE-010-i3919-cap-markets-vote.
+#[test]
+fn a_market_of_a_created_dex_cannot_be_voted_to_its_cap() {
+    use action_wire::user::nested::global::GlobalVote;
+    let home = Home::new("cap-vote");
+    let mut node = home.engine();
+    apply(&mut node, OWNER, START, register("xyz", "xyz:NEW", true), Applied);
+    for (offset, (asset, expected)) in (1..).zip([
+        (110_000, Rejected(0x65)),
+        (110_001, Rejected(0x64)),
+        (120_000, Rejected(0x64)),
+        (0, Rejected(0x64)),
+    ]) {
+        let vote = GlobalVote::l(vec![asset]).encode(ContainerMode::Map).unwrap();
+        // The key votes itself, not the account that it is an agent of.
+        let key = signed(START + offset, &vote).1;
+        let store = node.ledgers.l1_validators.store.as_mut().unwrap();
+        let snapshot = store.history.get_mut(&store.selected_epoch).unwrap();
+        // One validator with all of the stake.
+        while snapshot.members.len() > 1 {
+            snapshot.members.pop_last();
+        }
+        snapshot.members.first_entry().unwrap().get_mut().signer = key;
+        let block = block(&mut node, OWNER, START + offset, &vote);
+        node.apply_block(block).unwrap();
+        assert_eq!(node.last_action_results(), &[expected], "{asset}");
     }
 }

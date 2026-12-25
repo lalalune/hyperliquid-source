@@ -64,9 +64,14 @@ pub struct PerpExecution {
     pub entry: PerpMatchEntry,
     pub sweep: PerpSweep,
     pub removals: Vec<PerpRemoval>,
+    /// How many of the removals come before the disposition.
+    pub swept: usize,
     pub disposition: PerpDisposition,
     /// Size replacements after disposition, in affected-owner order.
     pub reduce_changes: Vec<Record>,
+    /// Stored orders that went with a resting one, as its peer or its child.
+    /// The record of each comes before that of the removal with this index.
+    pub linked_statuses: Vec<(usize, crate::perp_stored_status::PerpStoredStatus)>,
     /// Secondary-map cancellations after the ordinary level changes.
     pub stored_removals: Vec<PerpStoredRemoval>,
     pub stored_statuses: Vec<crate::perp_stored_status::PerpStoredStatus>,
@@ -246,10 +251,22 @@ impl Exchange {
         let finalized = if order.crosses {
             ex.remove_perp_makers_at(order.asset, &sweep.progress, order.timestamp, sink)?
         } else {
-            vec![]
+            Default::default()
         };
+        let (finalized, linked) = finalized;
         let mut removals = Vec::with_capacity(finalized.len());
         let mut statuses = Vec::new();
+        let mut linked_statuses = Vec::new();
+        let describe = |ex: &Self, first: usize, linked: Vec<(usize, PerpStoredRemoval)>| {
+            linked
+                .into_iter()
+                .map(|(at, row)| {
+                    let meta = ex.perp_order_meta(order.asset)?;
+                    Ok((first + at, row.describe(meta, order.asset, context.now)?))
+                })
+                .collect::<Result<Vec<_>, OrderError>>()
+        };
+        linked_statuses.extend(describe(ex, 0, linked)?);
         ex.finalize_perp_removals(
             finalized,
             context.now,
@@ -258,6 +275,7 @@ impl Exchange {
             &mut *execution.accounts,
             &mut report,
         )?;
+        let swept = removals.len();
         let disposition = match ex.finish_perp_remainder(
             entry.clone(),
             (&sweep).into(),
@@ -326,8 +344,9 @@ impl Exchange {
             )?;
             reduce_changes.append(&mut pass.changes);
             if !pass.cancellations.is_empty() {
-                let rows =
+                let (rows, linked) =
                     ex.remove_perp_makers_at(order.asset, &pass, order.timestamp, sink)?;
+                linked_statuses.extend(describe(ex, removals.len(), linked)?);
                 ex.finalize_perp_removals(
                     rows,
                     context.now,
@@ -369,12 +388,14 @@ impl Exchange {
             })
             .collect::<Result<_, _>>()?;
         Ok(PerpExecution {
+            linked_statuses,
             stored_statuses,
             stored_removals,
             reduce_changes,
             entry,
             sweep,
             removals,
+            swept,
             disposition,
             statuses,
         })

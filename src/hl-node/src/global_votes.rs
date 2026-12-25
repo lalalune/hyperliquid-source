@@ -1,15 +1,18 @@
 //! `VoteGlobalAction` (action arm 20) for its choices `G`, the last height of
-//! the chain, `Z`, a validator that is disabled or enabled again, and `aa`, the
-//! same for the IP of a node. Every other choice still refuses the block.
+//! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
+//! same for the IP of a node, and `l`, the markets of the main DEX that are at
+//! their open interest cap. Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
 //! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. `Z` and
-//! `aa` also need the vote of one address of the list, and `G` does not
+//! `aa` also need the vote of one address of the list, and `G` and `l` do not
 //! (`0x2bf03e3`). The vote that decides removes every open proposal and stores
 //! the height (`0x28cf27a`, `0x2bee670`), also if the store then refuses it, or
-//! the member of the set (`0x28cea5c`, `0x28cebcf`). The evidence is in
+//! the member of the set (`0x28cea5c`, `0x28cebcf`), or replaces the markets
+//! (`0x28cf7b7`). The evidence is in
 //! `research/work-items/RE-010-node115-exchange-global-vote`,
-//! `RE-012-i11360-scheduled-freeze` and `RE-012-i3927-node-disabler-votes`.
+//! `RE-012-i11360-scheduled-freeze`, `RE-012-i3927-node-disabler-votes` and
+//! `RE-010-i3919-cap-markets-vote`.
 
 use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
@@ -27,11 +30,13 @@ use crate::l1_validators::L1Validators;
 use crate::ledgers::{put, take};
 
 /// The choices that blocks take.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Choice {
     Freeze(u64),
     DisableValidator(Address, bool),
     DisableNodeIp(Ipv4Addr, bool),
+    /// Asset IDs of the wire. A set also in #115.
+    MarketsAtCap(BTreeSet<u32>),
 }
 
 impl Choice {
@@ -41,15 +46,17 @@ impl Choice {
             GlobalVote::G(height) => Some(Self::Freeze(height)),
             GlobalVote::Z((validator, disabled)) => Some(Self::DisableValidator(validator, disabled)),
             GlobalVote::aa((ip, disabled)) => Some(Self::DisableNodeIp(ip, disabled)),
+            GlobalVote::l(assets) => Some(Self::MarketsAtCap(assets.into_iter().collect())),
             _ => None,
         }
     }
 
-    fn vote(self) -> GlobalVote<'static> {
-        match self {
+    fn vote(&self) -> GlobalVote<'static> {
+        match *self {
             Self::Freeze(height) => GlobalVote::G(height),
             Self::DisableValidator(validator, disabled) => GlobalVote::Z((validator, disabled)),
             Self::DisableNodeIp(ip, disabled) => GlobalVote::aa((ip, disabled)),
+            Self::MarketsAtCap(ref assets) => GlobalVote::l(assets.iter().copied().collect()),
         }
     }
 }
@@ -119,7 +126,9 @@ impl Freeze {
     }
 
     /// `Err` is a #115 tag. A success does not say whether the vote decided.
-    /// `height` is that of the block with the vote.
+    /// `height` is that of the block with the vote. `set_at_cap` stores the
+    /// markets of `l`.
+    #[allow(clippy::too_many_arguments)]
     pub fn vote(
         &mut self,
         disabled: &mut DisabledNodes,
@@ -128,6 +137,7 @@ impl Freeze {
         height: u64,
         signer: Address,
         choice: Choice,
+        set_at_cap: impl FnOnce(&BTreeSet<u32>) -> Result<(), u16>,
     ) -> Result<(), u16> {
         let epoch = validators.epoch();
         let mut snapshots = SnapshotStore::new(epoch.as_ref().map_or(0, |epoch| epoch.epoch));
@@ -142,6 +152,7 @@ impl Freeze {
                 .map_err(|error: GlobalActionError| error.status().expect("a refusal has a tag"))?,
             Choice::DisableValidator(validator, on) => membership(&mut disabled.validators, validator, on),
             Choice::DisableNodeIp(ip, on) => membership(&mut disabled.ips, ip, on),
+            Choice::MarketsAtCap(assets) => set_at_cap(&assets)?,
         }
         Ok(())
     }
@@ -178,8 +189,8 @@ mod tests {
 
     fn vote(state: &mut (Freeze, DisabledNodes), signer: Address, choice: Choice) -> Result<(), u16> {
         let action = choice.vote().encode(ContainerMode::Map).unwrap();
-        assert_eq!(Choice::decode(&action), Some(choice));
-        state.0.vote(&mut state.1, &validators(), CHAIN, 5, signer, choice)
+        assert_eq!(Choice::decode(&action), Some(choice.clone()));
+        state.0.vote(&mut state.1, &validators(), CHAIN, 5, signer, choice, |_| panic!("no vote on markets"))
     }
 
     #[test]
@@ -204,7 +215,7 @@ mod tests {
         // The address first, then 40 and 70 of 100.
         let by_key = Choice::DisableValidator(validator, true);
         for (signer, expected) in [(listed, sets(&[], &[ip])), ([1; 20], sets(&[], &[ip])), ([2; 20], sets(&[validator], &[ip]))] {
-            assert_eq!(vote(&mut state, signer, by_key), Ok(()));
+            assert_eq!(vote(&mut state, signer, by_key.clone()), Ok(()));
             assert_eq!(state.1, expected);
         }
         // The other direction. A member that is not there is not refused.

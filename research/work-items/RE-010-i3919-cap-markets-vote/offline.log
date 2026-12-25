@@ -1,0 +1,58 @@
+$ python3 -B research/work-items/RE-010-i3919-cap-markets-vote/verify.py
+A 0x28cd7a0..0x28d8ac4: word 30 at 0x28cf7b7
+B 0x538cd30..0x5397b4d: word 30 at 0x538eddb
+C 0x5397b50..0x53a296d: word 30 at 0x5399bfb
+oracle.tsv rows 58 sha256 791df1c7c575d9d09d56d6684758e239ac59c8ab0eef5765059772f96ad9c923
+the three handlers agree: 0x64=16 0x65=5 0x158=1 0x174=5 0x195=15 0x1a2=16
+turned around 0x28cf839: 54 rows change
+turned around 0x28cf862: 53 rows change
+turned around 0x28cf878: 51 rows change
+turned around 0x28cf917: 54 rows change
+turned around 0x28cf946: 51 rows change
+turned around 0x28cf951: 22 rows change
+turned around 0x28cf97a: 19 rows change
+turned around 0x28cf9af: 19 rows change
+turned around 0x28cf9d6: 16 rows change
+turned around 0x28cf9f3: 0 rows change
+turned around 0x28cfa0d: 5 rows change
+turned around 0x28cfa15: 0 rows change
+turned around 0x28cfa24: 6 rows change
+turned around 0x28d4935: 14 rows change
+turned around 0x28d4964: 14 rows change
+turned around 0x28d5082: 40 rows change
+turned around 0x28d5bc1: 14 rows change
+turned around 0x28d5bce: 13 rows change
+turned around 0x28d5c4c: 0 rows change
+turned around 0x28d5c83: 14 rows change
+turned around 0x28d5cb7: 13 rows change
+turned around 0x24a44c6: 54 rows change
+turned around 0x24a44d3: 0 rows change
+turned around 0x24a4551: 0 rows change
+turned around 0x46aac1d: 46 rows change
+turned around 0x46aac36: 16 rows change
+turned around 0x46aac4f: 5 rows change
+turned around 0x46aac81: 5 rows change
+turned around 0x46aac8c: 0 rows change
+turned around 0x46aacb0: 0 rows change
+turned around 0x46aacc3: 5 rows change
+turned around 0x46aace1: 40 rows change
+turned around 0x46aace9: 25 rows change
+turned around 0x46aad1a: 27 rows change
+turned around 0x46aadbf: 5 rows change
+turned around 0x46aadd8: 25 rows change
+29/36 turned jumps change a row
+rc 0
+
+$ cargo test: exchange --test cap_markets_vote_115; hl-node --lib cap_markets_vote, begin_block_active, deployment_tests (full runs)
+test a_vote_replaces_the_set_as_115_does ... ok
+test block_actions::tests::begin_block_active::a_block_begins_as_the_target_does_on_positions_and_orders ... ok
+test block_actions::tests::begin_block_active::a_changed_input_of_the_block_is_detected ... ok
+test block_actions::tests::cap_markets_vote::a_voted_market_loses_its_aggressive_orders_when_the_guard_is_due ... ok
+test block_actions::tests::cap_markets_vote::orders_in_a_voted_market_are_restricted ... ok
+test block_actions::tests::cap_markets_vote::stake_alone_replaces_the_set_and_a_refusal_keeps_it ... ok
+test engine::deployment_tests::a_market_of_a_created_dex_cannot_be_voted_to_its_cap ... ok
+test votes_for_the_same_set_count_together ... ok
+test a_vote_replaces_the_set_as_115_does ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exchange, all targets: 366 passed, 0 failed
+hl-node, all targets: 1091 passed, 0 failed

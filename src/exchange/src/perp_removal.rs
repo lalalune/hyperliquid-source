@@ -1,7 +1,8 @@
 //! Deferred maker removal after the ordinary perpetual sweep.
 //! Node #115, RE-010-node115-exchange-perp-removal.
 use crate::{
-    orchestrator::Exchange, perp_fill_size::PerpMatchProgress, trading::OrderError, Address,
+    orchestrator::Exchange, perp_fill_size::PerpMatchProgress,
+    perp_trigger_cleanup::PerpStoredRemoval, trading::OrderError, Address,
 };
 use node115_assets::{qtys::OverflowSink, PerpAsset};
 use node115_orderbook::{
@@ -60,7 +61,16 @@ struct RemovalPass<'a, S> {
     window: Option<(u64, f64)>,
     sink: &'a mut S,
     removed: Vec<(PerpRemoval, Tif, bool)>,
+    /// Stored orders that went with a resting one, each with the number of
+    /// `removed` before it.
+    stored: Vec<(usize, PerpStoredRemoval)>,
 }
+
+/// The two lists of [`RemovalPass`].
+type Removed = (
+    Vec<(PerpRemoval, Tif, bool)>,
+    Vec<(usize, PerpStoredRemoval)>,
+);
 
 impl<S: OverflowSink> RemovalPass<'_, S> {
     // 0x23ce3e0 / 0x58e2a80 detaches the children that are still present,
@@ -145,7 +155,7 @@ impl<S: OverflowSink> RemovalPass<'_, S> {
                 if self.book.get_order(id).is_some_and(|o| &o.user == user) {
                     self.remove(user, id, code)?;
                 } else {
-                    self.remove_stored(user, id);
+                    self.remove_stored(user, id, code);
                 }
                 continue;
             }
@@ -170,7 +180,7 @@ impl<S: OverflowSink> RemovalPass<'_, S> {
         Ok(())
     }
 
-    fn remove_stored(&mut self, user: &Address, oid: u64) {
+    fn remove_stored(&mut self, user: &Address, oid: u64, code: u8) {
         let key = (self.asset, *user);
         let removed = {
             let Some(orders) = self.open_orders.perp_stored.get_mut(&key) else {
@@ -209,6 +219,8 @@ impl<S: OverflowSink> RemovalPass<'_, S> {
         if let Some(cloid) = removed.order.cloid {
             self.book.untrack_cloid(*user, cloid, oid);
         }
+        let removal = PerpStoredRemoval { removed, code };
+        self.stored.push((self.removed.len(), removal));
     }
 }
 
@@ -224,6 +236,7 @@ impl Exchange {
     ) -> Result<Vec<PerpRemoval>, OrderError> {
         Ok(self
             .remove_perp_makers_at(asset, progress, self.block_time_ms, sink)?
+            .0
             .into_iter()
             .map(|(removed, _, _)| removed)
             .collect())
@@ -235,7 +248,7 @@ impl Exchange {
         progress: &PerpMatchProgress,
         now_ms: u64,
         sink: &mut impl OverflowSink,
-    ) -> Result<Vec<(PerpRemoval, Tif, bool)>, OrderError> {
+    ) -> Result<Removed, OrderError> {
         let book = self.perp_books.get_mut(&asset).ok_or(InvalidLayout)?;
         let mut pass = RemovalPass {
             asset,
@@ -246,6 +259,7 @@ impl Exchange {
                 .map(|seconds| (now_ms, seconds)),
             sink,
             removed: Vec::new(),
+            stored: Vec::new(),
         };
         let scheduled = progress
             .statuses
@@ -271,6 +285,6 @@ impl Exchange {
         for row in &progress.cancellations {
             pass.cancel(&row.user, row.oid, row.code)?;
         }
-        Ok(pass.removed)
+        Ok((pass.removed, pass.stored))
     }
 }

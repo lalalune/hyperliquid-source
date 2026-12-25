@@ -1,0 +1,20 @@
+$ python3 -B research/work-items/RE-010-i3919-linked-trades/verify.py
+control 0x5903b04 in peers detected: the sweep handles the peer (call 0x58f6080); first change: 'change 0300000000000000................................3cc300000000000000000000000000006500000000000000919191919191919191919191919191919191919100' -> 'change 0300000000000000................................46c300000000000000000000000000006400000000000000919191919191919191919191919191919191919100'
+control 0x58f649a in peers detected: the peer goes with status 11; first change: 'status A ABC Limit 101 25000 16138266/25/0 4013fdf3b645a1cb 4034000000000000 4034000000000000 0 0 0 - 2 11' -> 'status A ABC Limit 101 25000 16138266/25/0 4013fdf3b645a1cb 4034000000000000 4034000000000000 0 0 0 - 2 12'
+control 0x58f63f5 in peers-in-one-sweep detected: a peer that is filled in the same sweep is not cancelled; first change: 'change 0300000000000000................................46c300000000000000000000000000006400000000000000919191919191919191919191919191919191919100' -> 'change 0300000000000000................................3cc300000000000000000000000000006500000000000000919191919191919191919191919191919191919100'
+control 0x58e65f2 in parent detected: the children lose their parent; first change: 'links 102 - 103 -' -> 'links 102 100 103 -'
+control 0x58e5448 in chain-middle detected: the filled order leaves the list of its parent; first change: None -> 'links 101 - - 100'
+30 scenarios, 254 operations match, 2541783 instructions
+rc 0
+
+$ cargo test: exchange --test whole_call_115; hl-node --lib linked_trades (full runs)
+test block_actions::tests::a_cancel_follows_the_links_as_115_does ... ok
+test block_actions::tests::linked_trades::an_edited_vector_is_detected ... ok
+test block_actions::tests::linked_trades::linked_orders_trade_as_in_the_target ... ok
+test edited_link_vectors_are_detected ... ok
+test linked_modify_detects_only_a_changed_status_code - should panic ... ok
+test linked_modify_matches_node115_after_each_operation ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test trades_with_linked_orders_change_the_links_as_the_target_does ... ok
+exchange, all targets: 366 passed, 0 failed
+hl-node, all targets: 1091 passed, 0 failed
