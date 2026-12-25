@@ -139,6 +139,11 @@ def texts(heads, content, rows, section, offset):
         text = content(heads[symbol[2]])[symbol[3] + addend:]
         if heads[symbol[2]][2] & 0x30 == 0x10:  # mergeable entries of one size
             text = text[:heads[symbol[2]][9]]
+        if heads[symbol[2]][2] & 0x30 == 0x30:  # mergeable zero-terminated strings
+            stop = text.find(b'\0')
+            if stop < 0:
+                return ''
+            text = text[:stop]
         if not 0 < len(text) <= 64:
             return ''
         out.append(text.hex())
