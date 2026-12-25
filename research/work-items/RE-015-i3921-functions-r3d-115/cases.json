@@ -1,0 +1,24 @@
+{
+ "builds": {
+  "t": {
+   "manifest": "tables/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecNtNtCs[0-9A-Za-z]+_15info_tables_r3d4fees5StakeE.*$": "0x2ee5bc0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_15info_tables_r3d4fees5TiersE.*$": "0x2ed8e80"
+ },
+ "cases": [
+  {
+   "address": "0x2ed6590",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_15info_tables_r3d4fees5reply$",
+   "build": "t",
+   "component": "fees",
+   "label": "fee schedule to userFees reply: rates, VIP and maker tiers, zero-prefixed staking discounts"
+  }
+ ]
+}

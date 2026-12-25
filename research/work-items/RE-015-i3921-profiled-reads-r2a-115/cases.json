@@ -1,0 +1,54 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB[0-9A-Za-z]+_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]+_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model5limit(\\.llvm\\.\\d+)?$": "0x2b91990",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model4find(\\.llvm\\.\\d+)?$": "0x4716880",
+  "^_RNvNtCs[0-9A-Za-z]+_18profiled_reads_r2a9portfolio7summary(\\.llvm\\.\\d+)?$": "0x2b807f0",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*3VecNtNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model10SubAccountE.*from_iter.*$": "0x236be20",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*3VecNtNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model6DexRowE.*from_iter.*$": "0x2380f50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINt.*10SubAccount.*11ActionError.*$": "0x29e6120",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_18profiled_reads_r2a4lock5TimedTINtNtB4_6result6Result.*10SubAccount.*$": "0x29eb7b0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6Result.*10SubAccount.*$": "0x29e9310",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model9PortfolioE.*$": "0x29eeaa0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_18profiled_reads_r2a4lock5TimedTNtNt.*5model9Portfolio.*$": "0x29e72a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_18profiled_reads_r2a5model9Portfolio.*$": "0x29e2550"
+ },
+ "cases": [
+  {
+   "address": "0x2a3bf20",
+   "symbol": "^_RNCINvM.*r_2a3bf20",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: rate limit of a user, with the volume in hundredths"
+  },
+  {
+   "address": "0x2a35de0",
+   "symbol": "^_RNCINvM.*r_2a35de0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: list of 0x110-byte sub-account rows of a user"
+  },
+  {
+   "address": "0x2a391b0",
+   "symbol": "^_RNCINvM.*r_2a391b0",
+   "build": "main",
+   "component": "info-api",
+   "label": "profiled read closure: 0x50-byte summary of a user and one 0x38-byte row for every book"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+rebuilt with cargo 1.95.0 against rmp 0.8.14 and 0.8.15: same bodies as compiled.json
+evidence.json equals the evidence recomputed from the ELF
+ok  21 functions cite db/src and none lies in the base run 0x14c2a40..0x15ed290
+ok  0x1535fd0 is called by 0x1561970 inside the run, which cites base/src/shell.rs
+ok  0x1505a50 is called by 0x2b27960, which cites only base/src/fu.rs
+ok  0x15024a0 is called by 0x1505a50 and by the typed writers inside the run
+ok  the literals "-R", "-al", "cp" of 0x15028f0 are packed between literals of base file helpers
+ok  0x14ceaa0 and 0x14ceac0: 2 descriptors, every reader decoded, chains reach l1/src/abci/abci_hash.rs
+ok  0x14ceaa0: no chain ends in a function that cites db/src
+ok  0x3ef3790 and 0x3ef37b0: 3 descriptors, every reader decoded, chains reach l1/src/abci/abci_hash.rs
+ok  0x3ef3790: no chain ends in a function that cites db/src
+ok  0x430a290 and 0x430a2b0: 1 descriptors, every reader decoded, chains reach l1/src/abci/abci_hash.rs
+ok  0x430a290: no chain ends in a function that cites db/src
+ok  0x4671620 and 0x4671640: 1 descriptors, every reader decoded, chains reach l1/src/abci/abci_hash.rs
+ok  0x4671620: no chain ends in a function that cites db/src
+ok  0x2ddea30 has one caller, 0x2df9560, and its three copies call the same shape at the same offsets
+ok  only the three Debug bodies load "InvalidMarkerWrite" or "InvalidDataWrite"
+rmp 0.8.14 value_write_error 0x25eaba0: 274 of 274 bytes outside operands equal, 12 operand referents agree, open at +0xe8
+rmp 0.8.14 value_write_error 0x3d525a0: 274 of 274 bytes outside operands equal, 12 operand referents agree, open at +0xe8
+rmp 0.8.14 value_write_error 0x57d0ec0: 274 of 274 bytes outside operands equal, 12 operand referents agree, open at +0xe8
+rmp 0.8.14 error             0x26e1980: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.14 error             0x3713ab0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.14 error             0x3915460: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.14 error             0x3d17ca0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.14 error             0x43021e0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.14 error             0x4e00bf0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.14 error             0x4ecced0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 value_write_error 0x25eaba0: 274 of 274 bytes outside operands equal, 12 operand referents agree, open at +0xe8
+rmp 0.8.15 value_write_error 0x3d525a0: 274 of 274 bytes outside operands equal, 12 operand referents agree, open at +0xe8
+rmp 0.8.15 value_write_error 0x57d0ec0: 274 of 274 bytes outside operands equal, 12 operand referents agree, open at +0xe8
+rmp 0.8.15 error             0x26e1980: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 error             0x3713ab0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 error             0x3915460: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 error             0x3d17ca0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 error             0x43021e0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 error             0x4e00bf0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+rmp 0.8.15 error             0x4ecced0: 640 of 640 bytes outside operands equal, 35 operand referents agree, open at +0x2e +0x1f3 +0x259 +0x2bc
+proposal: 16 windows, 16 not applied
+rejected  one changed byte outside the operands of the compiled rmp body
+rejected  another variant name in the compiled rmp body
+rejected  the rmp body against another 326-byte function
+rejected  the literal rule for 0x1697b60, a function without literals in that run
+rejected  the literal rule for 0x15028f0 in the run of 0x1535fd0
+rejected  the state-hash climb from the storage route drop 0x5b0d4b0
+rejected  the base run rule for a db function
+OK
