@@ -16,8 +16,8 @@ use std::collections::BTreeMap;
 
 const NAMED_RMP: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
-const EXTENDED_SLOTS: [usize; 16] = [
-    3, 6, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 56, 57, 58,
+const EXTENDED_SLOTS: [usize; 18] = [
+    3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
 const EXTENDED_LOCUS: [usize; 6] = [4, 7, 10, 11, 12, 15];
 const HEIGHT: u64 = 30;
@@ -186,7 +186,7 @@ fn write_dense_table(image: &mut [u8], offset: usize, cap: u64, ptr: u64, len: u
 }
 
 #[test]
-fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twentytwo_slots() {
+fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twentyfour_slots() {
     let a1 = [0x10u8; 20];
     let a2 = [0x20u8; 20];
     let s1 = [0x51u8; 20];
@@ -809,9 +809,111 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
         (mp_str("aci"), mp_u64(3000)),
     ]);
 
+    let f9 = mp_map(&[
+        (
+            mp_str("epoch_states"),
+            mp_map(&[(
+                mp_u64(1),
+                mp_map(&[
+                    (
+                        mp_str("validator_states"),
+                        mp_map(&[(
+                            mp_hex32(&d1),
+                            mp_map(&[
+                                (mp_str("delegations"), mp_map(&[(mp_addr(&a1), mp_u64(500))])),
+                                (mp_str("hot_user"), mp_addr(&s1)),
+                                (mp_str("cold_user"), mp_addr(&s2)),
+                            ]),
+                        )]),
+                    ),
+                    (mp_str("start_time"), mp_str(t1)),
+                ]),
+            )]),
+        ),
+        (mp_str("active_epoch"), mp_u64(1)),
+        (
+            mp_str("cur_epoch_state"),
+            mp_map(&[
+                (
+                    mp_str("validator_states"),
+                    mp_map(&[(
+                        mp_hex32(&d2),
+                        mp_map(&[
+                            (mp_str("delegations"), mp_map(&[])),
+                            (mp_str("hot_user"), mp_addr(&a1)),
+                            (mp_str("cold_user"), mp_addr(&a2)),
+                        ]),
+                    )]),
+                ),
+                (mp_str("start_time"), mp_str(t2)),
+            ]),
+        ),
+        (mp_str("cur_epoch"), mp_u64(2)),
+        (mp_str("epoch_duration_seconds"), mp_u64(3600)),
+        (mp_str("allowed_validators"), mp_array(&[mp_hex32(&d1), mp_hex32(&d2)])),
+    ]);
+    let f53 = mp_map(&[
+        (
+            mp_str("gpa"),
+            mp_array(&[mp_map(&[
+                (
+                    mp_str("a"),
+                    mp_map(&[
+                        (
+                            mp_str("bucket_guard"),
+                            mp_map(&[
+                                (mp_str("last_bucket"), mp_u64(10)),
+                                (mp_str("bucket_millis"), mp_u64(1000)),
+                            ]),
+                        ),
+                        (mp_str("start_gas_wei"), mp_u64(200)),
+                        (mp_str("end_gas_wei"), mp_u64(300)),
+                        (mp_str("token"), mp_u64(5)),
+                        (mp_str("initial_gas_to_last_auction_gas_ratio"), mp_u64(2)),
+                        (mp_str("min_gas"), mp_u64(50)),
+                    ]),
+                ),
+                (
+                    mp_str("cw"),
+                    mp_map(&[(
+                        mp_str("Ip"),
+                        mp_array(&[mp_u64(10), mp_u64(0), mp_u64(0), mp_u64(1)]),
+                    )]),
+                ),
+                (mp_str("pw"), mp_nil()),
+            ])]),
+        ),
+        (mp_str("gpc"), mp_map(&[(mp_str("gm"), mp_u64(99))])),
+        (
+            mp_str("pgp"),
+            mp_array(&[mp_array(&[
+                mp_addr(&a2),
+                mp_map(&[
+                    (mp_str("w"), mp_u64(11)),
+                    (mp_str("u"), mp_u64(22)),
+                    (mp_str("C"), mp_i64(-33)),
+                    (mp_str("P"), mp_i64(44)),
+                ]),
+            ])]),
+        ),
+        (
+            mp_str("prp"),
+            mp_map(&[
+                (mp_str("d"), mp_f64_bits(dur)),
+                (mp_str("D"), mp_f64_bits(one_five)),
+                (mp_str("r"), mp_f64_bits(three_quarters)),
+                (mp_str("b"), mp_f64_bits(dur)),
+                (mp_str("a"), mp_bool(true)),
+                (mp_str("A"), mp_nil()),
+            ]),
+        ),
+        (mp_str("mdb"), mp_u64(555)),
+    ]);
+
     let mut state = read_state_file(NAMED_RMP).unwrap();
     state.exchange.fields[3] = Some(&f3);
     state.exchange.fields[6] = Some(&f6);
+    state.exchange.fields[9] = Some(&f9);
     state.exchange.fields[18] = Some(&f18);
     state.exchange.fields[19] = Some(&f19);
     state.exchange.fields[21] = Some(&f21);
@@ -823,6 +925,7 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     state.exchange.fields[48] = Some(&f48);
     state.exchange.fields[49] = Some(&f49);
     state.exchange.fields[52] = Some(&f52);
+    state.exchange.fields[53] = Some(&f53);
     state.exchange.fields[56] = Some(&f56);
     state.exchange.fields[57] = Some(&f57);
     state.exchange.fields[58] = Some(&f58);
@@ -836,12 +939,12 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
     assert_eq!(named_report.source(), RootInputSource::NamedStateFile);
     assert_eq!(named_report.height(), HEIGHT);
-    // 48/59 Exchange slots present => 11 missing; 12/16 Locus children => 4 missing.
-    assert_eq!(named_report.missing_slots().count(), 11);
+    // 50/59 Exchange slots present => 9 missing; 12/16 Locus children => 4 missing.
+    assert_eq!(named_report.missing_slots().count(), 9);
     assert_eq!(named_report.missing_locus_children().count(), 4);
     assert!(matches!(
         named_report.compute_state_root(),
-        Err(Node115RootError::MissingSlots(m)) if m.len() == 11
+        Err(Node115RootError::MissingSlots(m)) if m.len() == 9
     ));
 
     // --- 2. Materialize the EXACT SAME 10 slots in a #115 compact 0x42c8 Exchange image ---
@@ -1389,6 +1492,79 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_twent
     write_time(&mut image, b58 + 232, t1);
     image[b58 + 244] = 1; // tde
     image[b58 + 245] = 0; // tce
+
+    // Slot 9 `staking` @ 0x3f08..0x3f88
+    let b9 = 0x3f08;
+    let mut del9 = vec![0u8; 32];
+    del9[0..20].copy_from_slice(&a1);
+    write_word(&mut del9, 24, 500);
+    allocs.insert(9001, del9);
+    let mut vs9_1 = vec![0u8; 104];
+    vs9_1[0..32].copy_from_slice(&d1);
+    write_ring_header(&mut vs9_1, 32, 1, 9001, 0, 1);
+    vs9_1[32 + 32..32 + 52].copy_from_slice(&s1);
+    vs9_1[32 + 52..32 + 72].copy_from_slice(&s2);
+    allocs.insert(9002, vs9_1);
+    let mut hist9 = vec![0u8; 56];
+    write_word(&mut hist9, 0, 1);
+    write_ring_header(&mut hist9, 8, 1, 9002, 0, 1);
+    write_time(&mut hist9, 8 + 32, t1);
+    allocs.insert(9003, hist9);
+    write_ring_header(&mut image, b9, 1, 9003, 0, 1);
+    // cur_epoch_state at +32..+80
+    let mut vs9_2 = vec![0u8; 104];
+    vs9_2[0..32].copy_from_slice(&d2);
+    vs9_2[32 + 32..32 + 52].copy_from_slice(&a1);
+    vs9_2[32 + 52..32 + 72].copy_from_slice(&a2);
+    allocs.insert(9004, vs9_2);
+    write_ring_header(&mut image, b9 + 32, 1, 9004, 0, 1);
+    write_time(&mut image, b9 + 32 + 32, t2);
+    write_word(&mut image, b9 + 80, 3600);
+    write_word(&mut image, b9 + 88, 1);
+    write_word(&mut image, b9 + 96, 2);
+    allocs.insert(9005, make_set32_leaf(&[d1, d2]));
+    write_word(&mut image, b9 + 104, 9005);
+    write_word(&mut image, b9 + 112, 0);
+    write_word(&mut image, b9 + 120, 2);
+
+    // Slot 53 `pt` @ 0x3858..0x3908
+    let b53 = 0x3858;
+    // settings (prp) at +0..+64
+    image[b53..b53 + 4].copy_from_slice(&1u32.to_le_bytes()); // b = Some(dur)
+    write_word(&mut image, b53 + 8, dur);
+    image[b53 + 16..b53 + 20].copy_from_slice(&0u32.to_le_bytes()); // A = None
+    write_word(&mut image, b53 + 32, dur); // d
+    write_word(&mut image, b53 + 40, one_five); // D
+    write_word(&mut image, b53 + 48, three_quarters); // r
+    image[b53 + 56] = 1; // a
+    // pgp dense map at +64..+136 (stride 64: w(+0), u(+8), C(+16), P(+24), key(+40..+60))
+    let mut pgp53 = vec![0u8; 64];
+    write_word(&mut pgp53, 0, 11);
+    write_word(&mut pgp53, 8, 22);
+    write_word(&mut pgp53, 16, (-33i64) as u64);
+    write_word(&mut pgp53, 24, 44);
+    pgp53[40..60].copy_from_slice(&a2);
+    allocs.insert(5301, pgp53);
+    write_dense_table(&mut image, b53 + 64, 1, 5301, 1);
+    // gpa Vec at +136..+160 (80B entries)
+    let mut gpa53 = vec![0u8; 80];
+    gpa53[0..4].copy_from_slice(&1u32.to_le_bytes()); // end_gas_wei Some
+    write_word(&mut gpa53, 8, 300);
+    write_word(&mut gpa53, 16, 1000); // bucket_millis
+    write_word(&mut gpa53, 24, 10); // last_bucket
+    write_word(&mut gpa53, 32, 2); // ratio
+    write_word(&mut gpa53, 40, 200); // start_gas_wei
+    write_word(&mut gpa53, 48, 5); // token
+    write_word(&mut gpa53, 56, 50); // min_gas
+    gpa53[64] = 1; // cw = Some([10, 0, 0, 1])
+    gpa53[65..69].copy_from_slice(&[10, 0, 0, 1]);
+    gpa53[69] = 0; // pw = None
+    allocs.insert(5302, gpa53);
+    write_word(&mut image, b53 + 136, 1); // cap
+    write_word(&mut image, b53 + 144, 5302); // ptr
+    write_word(&mut image, b53 + 152, 1); // len
+    write_word(&mut image, b53 + 160, 99); // gpc.gm
+    write_word(&mut image, b53 + 168, 555); // mdb
 
     let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
     let compact_report =

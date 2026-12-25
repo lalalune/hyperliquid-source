@@ -17,6 +17,8 @@ use super::{
             ValidatorL1StreamTracker,
         },
         exchange_misc,
+        stake::{EpochState, Staking},
+        timers::{NodeIp, PriorityTracker},
         vote_trackers::{HashSignatureTracker, Quorum},
     },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
@@ -1377,6 +1379,169 @@ fn project_exchange_misc(m: &exchange_misc::ExchangeMisc) -> Node {
     ])
 }
 
+fn project_staking_clocked(states: &[&EpochState]) -> Node {
+    let mut keys = Stream::new();
+    let mut counts = Stream::new();
+    let mut clocks = Stream::new();
+    let mut entries = Vec::new();
+    for state in states {
+        counts.word(state.validator_states.len() as u64);
+        for (k, vs) in &state.validator_states {
+            keys.append(&k.0);
+            entries.push(vs);
+        }
+        clocks.time(state.start_time);
+    }
+    let values = (!entries.is_empty()).then(|| {
+        let mut d_keys = Stream::new();
+        let mut d_words = Stream::new();
+        let mut d_counts = Stream::new();
+        let mut first = Stream::new();
+        let mut second = Stream::new();
+        for vs in &entries {
+            d_counts.word(vs.delegations.len() as u64);
+            for (u, w) in &vs.delegations {
+                d_keys.append(&u.0);
+                d_words.word(w.0);
+            }
+            first.append(&vs.hot_user.0);
+            second.append(&vs.cold_user.0);
+        }
+        let inner = opt_group([d_keys.finish(), d_words.finish(), d_counts.finish()]);
+        opt_group([Some(inner), first.finish(), second.finish()])
+    });
+    let map = opt_group([keys.finish(), values, counts.finish()]);
+    opt_group([Some(map), clocks.finish()])
+}
+
+// Slot 9: #115 staking.rs (epoch_states, active_epoch, cur_epoch_state, cur_epoch, duration, allowed_validators).
+fn project_staking(s: &Staking) -> Node {
+    let mut keys = Stream::new();
+    let mut states = Vec::new();
+    for (&epoch, state) in &s.epoch_states {
+        keys.word(epoch);
+        states.push(state);
+    }
+    let clocks = (!states.is_empty()).then(|| project_staking_clocked(&states));
+    let outer = opt_group([keys.finish(), clocks, Some(word(states.len() as u64))]);
+    let one = project_staking_clocked(&[&s.cur_epoch_state]);
+    let mut members = Stream::new();
+    for k in &s.allowed_validators {
+        members.append(&k.0);
+    }
+    let set = opt_group([
+        members.finish(),
+        Some(word(s.allowed_validators.len() as u64)),
+    ]);
+    group([
+        outer,
+        word(s.active_epoch),
+        one,
+        word(s.cur_epoch),
+        word(s.epoch_duration_seconds.0.get()),
+        set,
+    ])
+}
+
+fn project_packed_ips(ips: impl Iterator<Item = Option<NodeIp>>) -> Node {
+    let mut tags = Stream::new();
+    let mut data = Stream::new();
+    let mut zeros = Stream::new();
+    for ip in ips {
+        match ip {
+            None => tags.word(0),
+            Some(NodeIp(octets)) => {
+                tags.word(1);
+                data.append(&octets);
+                zeros.word(0);
+            }
+        }
+    }
+    let payload = data.finish().map(|d| opt_group([Some(d), zeros.finish()]));
+    opt_group([payload, tags.finish()])
+}
+
+// Slot 53: #115 pt.rs (gpa, gpc, pgp, prp, mdb).
+fn project_priority_tracker(t: &PriorityTracker) -> Node {
+    let values = match &t.gpa {
+        None => optional(None),
+        Some(list) => {
+            let records = (!list.is_empty()).then(|| {
+                let mut a = Stream::new();
+                let mut b = Stream::new();
+                let mut c = Stream::new();
+                let mut d = Stream::new();
+                let mut e = Stream::new();
+                let mut f = Stream::new();
+                let mut end_tags = Stream::new();
+                let mut end_data = Stream::new();
+                for row in list {
+                    let g = &row.auction.0;
+                    a.word(g.bucket_guard.last_bucket);
+                    b.word(g.bucket_guard.bucket_millis.get());
+                    c.word(g.start_gas_wei);
+                    d.word(g.token);
+                    e.word(g.initial_gas_to_last_auction_gas_ratio.get());
+                    f.word(g.min_gas);
+                    end_tags.word(u64::from(g.end_gas_wei.is_some()));
+                    if let Some(end_wei) = g.end_gas_wei {
+                        end_data.word(end_wei);
+                    }
+                }
+                let pair = opt_group([a.finish(), b.finish()]);
+                let amount = opt_group([with_unit(end_data.finish()), end_tags.finish()]);
+                let main = opt_group([
+                    Some(pair),
+                    with_unit(c.finish()),
+                    Some(amount),
+                    d.finish(),
+                    e.finish(),
+                    with_unit(f.finish()),
+                ]);
+                let cw = project_packed_ips(list.iter().map(|r| r.cw));
+                let pw = project_packed_ips(list.iter().map(|r| r.pw));
+                opt_group([Some(main), Some(cw), Some(pw)])
+            });
+            optional(Some(opt_group([records, Some(word(list.len() as u64))])))
+        }
+    };
+    let wrapped = opt_group([Some(word(t.gpc.gm))]);
+    let map = {
+        let mut keys = Stream::new();
+        let mut c0 = Stream::new();
+        let mut c1 = Stream::new();
+        let mut c2 = Stream::new();
+        let mut c3 = Stream::new();
+        for (u, p) in &t.pgp.0 {
+            keys.append(&u.0);
+            c0.word(p.w.0);
+            c1.word(p.u.0);
+            c2.append(&p.upper_c.0.to_le_bytes());
+            c3.append(&p.upper_p.0.to_le_bytes());
+        }
+        let vals = (!t.pgp.0.is_empty()).then(|| {
+            opt_group([
+                with_unit(c0.finish()),
+                with_unit(c1.finish()),
+                with_unit(c2.finish()),
+                with_unit(c3.finish()),
+            ])
+        });
+        opt_group([keys.finish(), vals, Some(word(t.pgp.0.len() as u64))])
+    };
+    let prp = &t.prp;
+    let config = group([
+        word(prp.d.0),
+        word(prp.upper_d.0),
+        word(prp.r.0),
+        optional(prp.b.map(|s| word(s.0))),
+        leaf(&[u8::from(prp.a)]),
+        optional(prp.upper_a.map(|s| word(s.0))),
+    ]);
+    let amount = with_unit(Some(word(t.mdb.0))).expect("mdb present");
+    group([values, wrapped, map, config, amount])
+}
+
 impl StateFile<'_> {
     /// Project a named checkpoint into the established raw captures.
     /// A refused known value aborts the projection. Unread fields stay
@@ -1507,11 +1672,11 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 16 additional
-    /// recovered Exchange slots (3, 6, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49,
-    /// 52, 56, 57, 58 => 48/59) and the 6 base Locus children + 6 additional
-    /// Locus children (4 `ust`, 7 `uaR`, 10 `ctr`, 11 `uac`, 12 `vlt`,
-    /// 15 `msc` => 12/16).
+    /// Extended projection covering the 32 base Exchange slots + 18 additional
+    /// recovered Exchange slots (3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48,
+    /// 49, 52, 53, 56, 57, 58 => 50/59) and the 6 base Locus children + 6
+    /// additional Locus children (4 `ust`, 7 `uaR`, 10 `ctr`, 11 `uac`,
+    /// 12 `vlt`, 15 `msc` => 12/16).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -1529,6 +1694,10 @@ impl StateFile<'_> {
             let tracker: SubAccountTracker =
                 decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[6]))?;
             out.slots[6] = Some(CaptureSlot::Value(project_sub_account_tracker(&tracker)));
+        }
+        if let Some(bytes) = self.exchange.fields[9] {
+            let staking: Staking = decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[9]))?;
+            out.slots[9] = Some(CaptureSlot::Value(project_staking(&staking)));
         }
         if let Some(bytes) = self.exchange.fields[18] {
             let tracker: SpotTwapTracker =
@@ -1594,6 +1763,11 @@ impl StateFile<'_> {
             out.slots[48] = Some(CaptureSlot::Value(project_validator_l1_stream_tracker(
                 &tracker,
             )));
+        }
+        if let Some(bytes) = self.exchange.fields[53] {
+            let pt: PriorityTracker =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[53]))?;
+            out.slots[53] = Some(CaptureSlot::Value(project_priority_tracker(&pt)));
         }
         for slot in [56, 57] {
             if let Some(bytes) = self.exchange.fields[slot] {

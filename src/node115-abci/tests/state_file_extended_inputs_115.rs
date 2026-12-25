@@ -17,8 +17,8 @@ use node115_abci::state::{
 const FILE: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
 
-const EXTENDED_EXCHANGE_SLOTS: [usize; 16] = [
-    3, 6, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 56, 57, 58,
+const EXTENDED_EXCHANGE_SLOTS: [usize; 18] = [
+    3, 6, 9, 18, 19, 21, 22, 34, 35, 36, 40, 48, 49, 52, 53, 56, 57, 58,
 ];
 const EXTENDED_LOCUS_CHILDREN: [usize; 6] = [4, 7, 10, 11, 12, 15];
 
@@ -272,9 +272,41 @@ fn empty_collections_emit_exact_node115_shapes() {
             ]),
         ),
     ]);
+    let empty_staking = mp_map(&[
+        (mp_str("epoch_states"), mp_map(&[])),
+        (mp_str("active_epoch"), mp_u64(0)),
+        (
+            mp_str("cur_epoch_state"),
+            mp_map(&[
+                (mp_str("validator_states"), mp_map(&[])),
+                (mp_str("start_time"), mp_str("1970-01-01T00:00:00")),
+            ]),
+        ),
+        (mp_str("cur_epoch"), mp_u64(0)),
+        (mp_str("epoch_duration_seconds"), mp_u64(60)),
+        (mp_str("allowed_validators"), mp_array(&[])),
+    ]);
+    let empty_pt = mp_map(&[
+        (mp_str("gpa"), mp_nil()),
+        (mp_str("gpc"), mp_map(&[(mp_str("gm"), mp_u64(1))])),
+        (mp_str("pgp"), mp_array(&[])),
+        (
+            mp_str("prp"),
+            mp_map(&[
+                (mp_str("d"), mp_f64_bits(0)),
+                (mp_str("D"), mp_f64_bits(0)),
+                (mp_str("r"), mp_f64_bits(0)),
+                (mp_str("b"), mp_nil()),
+                (mp_str("a"), mp_bool(false)),
+                (mp_str("A"), mp_nil()),
+            ]),
+        ),
+        (mp_str("mdb"), mp_u64(0)),
+    ]);
 
     state.exchange.fields[3] = Some(&empty_agent);
     state.exchange.fields[6] = Some(&empty_sub);
+    state.exchange.fields[9] = Some(&empty_staking);
     state.exchange.fields[18] = Some(&empty_twap);
     state.exchange.fields[19] = Some(&empty_map);
     state.exchange.fields[21] = Some(&empty_map);
@@ -286,6 +318,7 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.exchange.fields[48] = Some(&empty_v48);
     state.exchange.fields[49] = Some(&empty_map);
     state.exchange.fields[52] = Some(&empty_arr);
+    state.exchange.fields[53] = Some(&empty_pt);
     state.exchange.fields[56] = Some(&empty_sig);
     state.exchange.fields[57] = Some(&empty_sig);
     state.exchange.fields[58] = Some(&empty_emsc);
@@ -297,11 +330,11 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 48);
+    assert_eq!(out.slots.iter().flatten().count(), 50);
     assert_eq!(out.locus.iter().flatten().count(), 12);
     // Slot 0 remains None because 4 Locus children (cls, scl, ftr, blp) remain unread.
     assert!(out.slots[0].is_none());
-    for slot in [3, 6, 18, 56, 57, 58] {
+    for slot in [3, 6, 9, 18, 53, 56, 57, 58] {
         let Some(CaptureSlot::Value(node)) = &out.slots[slot] else {
             panic!("slot {slot} missing");
         };
@@ -931,13 +964,15 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
         );
     }
 
-    // Corrupt controls for slots 3, 6, 18, 48, 56, 57, 58 + Locus 7, 10, 11, 12, 15.
+    // Corrupt controls for slots 3, 6, 9, 18, 48, 53, 56, 57, 58 + Locus 7, 10, 11, 12, 15.
     let bad_empty_map = mp_map(&[]);
     for (slot, name) in [
         (3, "agent_tracker"),
         (6, "sub_account_tracker"),
+        (9, "staking"),
         (18, "spot_twap_tracker"),
         (48, "validator_l1_stream_tracker"),
+        (53, "pt"),
         (56, "lhvt"),
         (57, "advt"),
         (58, "msc"),
