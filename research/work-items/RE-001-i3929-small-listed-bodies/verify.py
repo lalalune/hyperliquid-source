@@ -77,14 +77,15 @@ def build():
         return result
 
 
-def main(args):
-    need(set(args) <= {'--rebuild', '--write'}, 'unknown option')
+def image():
     data = NODE.read_bytes()
     need(sha(data) == SHA, 'node digest')
     fdes = {row['start']: row['end'] for row in fde_extents(data)[1]}
     with NODE.open('rb') as handle:
         elf = ELFFile(handle)
         loads = [(s['p_vaddr'], s['p_offset'], s['p_filesz']) for s in elf.iter_segments() if s['p_type'] == 'PT_LOAD']
+        ro = elf.get_section_by_name('.rodata')
+        rodata = ro['sh_addr'], ro['sh_size']
         rows = elf.get_section_by_name('.rela.dyn')
         names = elf.get_section(rows['sh_link'])
         slots = {}
@@ -96,6 +97,93 @@ def main(args):
             if start <= va and va + size <= start + length:
                 return data[offset + va - start:offset + va - start + size]
         raise SystemExit(f'FAIL unmapped {va:#x}')
+
+    return read, fdes, slots, rodata
+
+
+def unique(values, role):
+    values = set(values)
+    need(len(values) == 1, f'{role}: {len(values)} candidates')
+    return values.pop()
+
+
+def predict(read, fdes, slots, rodata):
+    """Resolve the five fields without reading the two functions being placed."""
+    def guarded(va, size):
+        for start, end in ((0x15d86b0, 0x15d8722), (0x2330440, 0x2330445)):
+            need(va + size <= start or va >= end, 'target read during placement')
+        return read(va, size)
+
+    def relative(pc, opcode):
+        raw = guarded(pc, len(opcode) + 4)
+        need(raw.startswith(opcode), f'wrong witness opcode at {pc:#x}')
+        return pc + len(raw) + struct.unpack_from('<i', raw, len(opcode))[0]
+
+    # Three unrelated order-notional gates load the same scalar constant.
+    loads = (0x2894c90, 0x517ac5a, 0x517bd4a)
+    tenth = unique((relative(pc, bytes.fromhex('f30f7e05')) for pc in loads), 'threshold')
+    need(guarded(tenth, 8) == struct.pack('<d', 0.1), 'threshold value')
+    address, size = rodata
+    literals = guarded(address, size)
+    need(literals.count(LABEL) == 1, 'observer name')
+    dest = {'const:' + LABEL.hex(): address + literals.index(LABEL),
+            'const:' + struct.pack('<d', 0.1).hex(): tenth}
+    for name, value in [('construct', CONSTRUCTOR), ('memcpy', 'memcpy')]:
+        dest[name] = unique((a for a, v in slots.items() if v == value), name)
+
+    # The parent identifies the thunk, not its destination.
+    descriptor = relative(0x2456856, bytes.fromhex('488d0d'))
+    need(slots[descriptor + 24] == 0x2330440 and slots[descriptor + 32] == 0x23303f0, 'visitor slots')
+    packet = HERE.parent / 'RE-009-node115-abci-two-maps'
+    seq, jump, init, _ = json.loads((packet / 'census.json').read_bytes())['records']
+    code = (packet / 'bodies.bin').read_bytes()
+    maps = HERE.parent / 'RE-009-i3923-abci-root-maps-wave2-115/records.json'
+    visitor, = (r for r in json.loads(maps.read_bytes())['records'] if r['start'] == 0x2d552d0)
+    need(sha(guarded(visitor['start'], visitor['end'] - visitor['start'])) == visitor['sha256'], 'map body')
+    template = code[:475]
+    need(sha(template) == seq['source_body_sha256'], 'sequence template')
+    need(sha(guarded(init['start'], init['end'] - init['start'])) == init['target_body_sha256'],
+         'constructor body')
+    peers = [a for a, end in fdes.items() if end - a == len(template)
+             and compare(template, guarded(a, len(template)), seq['relocations'])['relocation_qualified']]
+    need(len(peers) == 2, 'sequence twins')
+    calls = [r['offset'] for r in seq['relocations'] if r['kind'] == 4]
+    method = unique((a for a in peers if [relative(a + off - 1, b'\xe8') for off in calls]
+                     == [init['start'], visitor['start']] * 2), 'matching map sequence')
+
+    scheduled, _ = json.loads((HERE / 'records.json').read_bytes())['records']
+    out, rows = bytearray(), []
+    for r, blob, addresses in [
+        (scheduled, (HERE / 'bodies.bin').read_bytes(), [dest[f['symbol']] for f in scheduled['relocations']]),
+        (jump, code, [method]),
+    ]:
+        start, end = r['start'], r['end']
+        off = r['source_offset']
+        raw = blob[off:off + end - start]
+        need(fdes[start] == end and sha(raw) == r['source_body_sha256'], 'compiler extent or hash')
+        if start == 0x2330440:
+            need(raw == b'\xe9' + bytes(4) and r['relocations'] ==
+                 [{'offset': 1, 'kind': 4, 'width': 4, 'addend': -4}], 'forwarding jump')
+        placed = bytearray(raw)
+        for f, to in zip(r['relocations'], addresses, strict=True):
+            i = f['offset']
+            need(f['width'] == 4 and f['addend'] == -4 and placed[i:i + 4] == bytes(4), 'field')
+            struct.pack_into('<i', placed, i, to - start - i - 4)
+        rows.append(dict(start=start, end=end, source_offset=len(out), source_body_sha256=sha(placed),
+                         object_sha256=sha(raw), destinations=addresses, relocations=[]))
+        out.extend(placed)
+    return bytes(out), dict(target_sha256=SHA, records=rows)
+
+
+def main(args):
+    need(set(args) <= {'--rebuild', '--write'}, 'unknown option')
+    read, fdes, slots, rodata = image()
+    placed, report = predict(read, fdes, slots, rodata)
+    for row in report['records']:
+        start, end, at = row['start'], row['end'], row['source_offset']
+        need(placed[at:at + end - start] == read(start, end - start), 'placement differs')
+    need(placed == (HERE / 'placed.bin').read_bytes(), 'placed.bin differs')
+    need(report == json.loads((HERE / 'placement.json').read_bytes()), 'placement.json differs')
 
     saved = HERE / 'bodies.bin', HERE / 'records.json'
     if '--write' in args or '--rebuild' in args:
