@@ -7,9 +7,9 @@ use std::hint::black_box;
 
 pub type Address = [u8; 20];
 
-/// The record that the caller passes by reference: a version and four addresses.
+/// The record that the caller passes by reference: a token index and four addresses.
 #[repr(C)]
-pub struct Request { pub version: u64, pub a: Address, pub b: Address, pub c: Address, pub d: Address }
+pub struct Request { pub token_index: u64, pub a: Address, pub b: Address, pub c: Address, pub d: Address }
 /// Token row (0x158 bytes); +0x12c holds the token's optional EVM contract.
 #[repr(C)]
 pub struct Token { _p: [u64; 37], _q: [u8; 4], pub contract: Option<Address>, _r: [u8; 3], _s: [u64; 2] }

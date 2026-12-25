@@ -34,5 +34,5 @@ impl<K: Ord, V> L1Map<K, V> {
 
 static ARGUMENTS: LazyLock<String> = LazyLock::new(|| std::env::args().collect::<Vec<_>>().join(" "));
 
-/// A text that is computed from the program arguments on first use. The close-out evaluates it and drops the result.
+/// A text that is computed from the program arguments on first use. The release evaluates it and drops the result.
 pub fn cached_arguments() -> &'static str { &ARGUMENTS }
