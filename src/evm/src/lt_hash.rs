@@ -9,6 +9,8 @@
 
 use std::fmt::Write as _;
 
+use node115_abci_blake3::blake3_xof;
+
 pub const LT_HASH_BYTES: usize = 0x800; // 2048 bytes
 pub const LT_HASH_LANES: usize = LT_HASH_BYTES / 2; // 1024 u16 lanes
 
@@ -92,6 +94,34 @@ impl LtHash {
         }
         self.n_elements = self.n_elements.saturating_add(other.n_elements);
         self.n_bytes = self.n_bytes.saturating_add(other.n_bytes);
+    }
+
+    /// Take the old element of a row out and put the new one in (`0x3c28d80`, `0x3c28a90`, `0x3c287d0`; a deleted row has
+    /// no new one, `0x3c27a20`, `0x3c27ba0`, `0x3c27d10`). `0x36c6100` expands an element to the 1,024 lanes.
+    pub fn replace(&mut self, old: Option<&[u8]>, new: Option<&[u8]>) {
+        if old == new {
+            return;
+        }
+        let mut lanes = [0; LT_HASH_BYTES];
+        if let Some(old) = old {
+            blake3_xof(old, &mut lanes);
+            self.each_lane(&lanes, u16::wrapping_sub);
+            self.n_elements = self.n_elements.saturating_sub(1);
+            self.n_bytes = self.n_bytes.saturating_sub(old.len() as u64);
+        }
+        if let Some(new) = new {
+            blake3_xof(new, &mut lanes);
+            self.each_lane(&lanes, u16::wrapping_add);
+            self.n_elements = self.n_elements.saturating_add(1);
+            self.n_bytes = self.n_bytes.saturating_add(new.len() as u64);
+        }
+    }
+
+    fn each_lane(&mut self, other: &[u8; LT_HASH_BYTES], op: fn(u16, u16) -> u16) {
+        for (a, b) in self.hash.chunks_exact_mut(2).zip(other.chunks_exact(2)) {
+            let lane = op(u16::from_be_bytes([a[0], a[1]]), u16::from_be_bytes([b[0], b[1]]));
+            a.copy_from_slice(&lane.to_be_bytes());
+        }
     }
 
     /// Serialize in exact `0x36c5cf0` / `0x4670ae0` JSON field order:

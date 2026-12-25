@@ -4,7 +4,7 @@ use exchange::orderbook::{tif_name_codec::Tif, InsertOrderRequest, UnboundedRisk
 use exchange::perp_modify::{ModifyTarget, PerpModifyError};
 use exchange::spot_modify::SpotModifyError;
 use exchange::spot_orders::SpotOrder;
-use exchange::trading::{PerpOrder, PreparedType};
+use exchange::trading::{OrderError, PerpOrder, PreparedType};
 
 #[test]
 fn spot_modify_target_rejects_trigger_orders_when_always_is_true() {
@@ -47,17 +47,19 @@ fn spot_modify_target_rejects_trigger_orders_when_always_is_true() {
         client_id: None,
     };
 
+    // Status 0x104 of 0x555d81a, before the lookup of the old order
+    // (RE-006-i3915-spot-trigger-modify).
     assert_eq!(
         ex.spot_modify_target(&user, ModifyTarget::Oid(100), &mut trigger, true),
-        Err(SpotModifyError::Unsupported(
-            "trigger orders are not implemented"
-        ))
+        Err(SpotModifyError::Order(OrderError::UnsupportedSpot(
+            "Placing trigger orders"
+        )))
     );
     assert_eq!(
         ex.spot_modify_target(&user, ModifyTarget::Oid(999), &mut trigger, true),
-        Err(SpotModifyError::Unsupported(
-            "trigger orders are not implemented"
-        ))
+        Err(SpotModifyError::Order(OrderError::UnsupportedSpot(
+            "Placing trigger orders"
+        )))
     );
 }
 

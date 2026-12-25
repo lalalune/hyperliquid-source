@@ -353,6 +353,8 @@ def main(argv: list[str]) -> int:
         if committed_rec != rec_doc:
             raise RuntimeError('Committed records.json differs from live rebuild')
         committed_shard = json.loads((ROOT / SHARD_REL).read_text(encoding='utf-8'))
+        # A later packet may give a window a better body; it keeps this packet's row whole as prior_candidate.
+        committed_shard['windows'] = [w.get('prior_candidate', w) for w in committed_shard['windows']]
         if committed_shard != shard_doc:
             raise RuntimeError(f'Committed {SHARD_REL} differs from live rebuild')
 

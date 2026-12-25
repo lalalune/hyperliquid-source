@@ -1,24 +1,8 @@
-$ git rev-parse HEAD
-ad09483ebf257d462224e00d1cf76c1eee5067f3
-$ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
-{"counted_functions": 866, "distinct_targets": 2343, "by_class": {"counted": {"targets": 406, "bytes": 463463}, "registered": {"targets": 1891, "bytes": 852526}, "unregistered": {"targets": 46, "bytes": 104045}}, "unregistered_by_inventory_set": {"not listed": {"targets": 40, "bytes": 57625}, "open": {"targets": 6, "bytes": 46420}}, "unregistered_called_from_a_compared_window": {"targets": 14, "bytes": 16330}}
-$ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
-functions decoded 866, call/jump/lea sites 8192, targets 2343, disagreements 0, class drift since written 0
+$ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
+10aff042f7
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
+{"counted_functions": 889, "distinct_targets": 2392, "by_class": {"counted": {"targets": 424, "bytes": 486444}, "registered": {"targets": 1945, "bytes": 875644}, "unregistered": {"targets": 23, "bytes": 84065}}, "unregistered_by_inventory_set": {"not listed": {"targets": 21, "bytes": 42498}, "open": {"targets": 2, "bytes": 41567}}, "unregistered_called_from_a_compared_window": {"targets": 13, "bytes": 18106}}
+$ python3 -B research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
+functions decoded 889, call/jump/lea sites 8499, targets 2392, disagreements 0, class drift since written 0
 control drop caller of 0x14994f0: detected
 control move 0x141c980 by 1: detected
-$ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv'),delimiter='\t') if x['class']=='unregistered' and int(x['compared_callers'])>0]; r.sort(key=lambda x:-int(x['size'])); print(len(r), sum(int(x['size']) for x in r)); [print(x['target_va'],x['size'],x['how'],x['inventory_set'] or '-',x['owners_owner'] or '-',x['owners_class'] or '-',x['counted_callers']) for x in r[:30]]"
-14 16330
-0x4dfe6d0 4777 call - component:consensus proved 1
-0x2c85400 1504 call - - unknown 2
-0x2aa59f0 1206 call,jmp - - unknown 3
-0x2aa7750 1206 call,jmp - - unknown 3
-0x2aa1640 1113 call,jmp - - unknown 2
-0x2aa3920 1113 call,jmp - - unknown 2
-0x2aa1170 1042 call - - unknown 2
-0x2c8d400 1042 call - - unknown 2
-0x230bc90 775 call - - unknown 1
-0x531bff0 616 call - - unknown 1
-0x5a3ae50 596 call,jmp - - unknown 2
-0x5a5ae00 531 call,jmp - - unknown 3
-0x2ca4090 493 call - - unknown 2
-0x2aa1c40 316 call,jmp - - unknown 5

@@ -1,0 +1,41 @@
+{
+ "changes": [
+  {
+   "at": "0x555d81a",
+   "new": "3c00",
+   "old": "3c02",
+   "result": "differs",
+   "scenario": "resting",
+   "what": "arm Y: take the trigger kind 0 for a limit order"
+  },
+  {
+   "at": "0x555d81c",
+   "new": "0f1f44000090",
+   "old": "0f855a050000",
+   "result": "stops",
+   "scenario": "resting",
+   "what": "arm Y: go on to the lookup with a trigger order"
+  },
+  {
+   "at": "0x555dd7c",
+   "new": "66c78424d00300003c00",
+   "old": "66c78424d00300000401",
+   "result": "differs",
+   "scenario": "missing",
+   "what": "arm Y: answer 0x3c"
+  }
+ ],
+ "instructions": 229069,
+ "modify_replies": {
+  "reply modify 0x104 Placing trigger orders": 10,
+  "reply modify 0x1a2": 1,
+  "reply modify 0x62": 1,
+  "reply modify 0x63 4039000000000000": 1,
+  "reply modify 0x69": 1,
+  "reply modify 0xc8 10000 9": 1
+ },
+ "operations": 37,
+ "scenarios": 6,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors": "cb0c9e03690ff343157095a65fc8e3a0f7f58758f61fe51e8636efb32e65856d"
+}

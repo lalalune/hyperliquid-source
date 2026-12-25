@@ -1,0 +1,63 @@
+{
+ "builds": {
+  "sums": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "flags": [
+    "--cfg=sums"
+   ]
+  },
+  "plain": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389: MessagePack writer of the alloy block header, copy with the key `extraData` built into its field writer (0x432adb0, 0x43cb2a0)",
+  "issues": "#11389",
+  "notes": "Observed:\n\n- `0x432adb0` (1,178 B) writes the 23 header keys (`parentHash`, `sha3Uncles`, `miner`, ... `slotNumber`) with their values, or an array without keys when the serializer flag at +0xb is off. Optional values are left out, so the length is counted first.\n- `0x43cb2a0` (256 B) writes one field; its only caller is `0x432adb0` (+0x2c8) and the key text `extraData` (9 bytes) is part of its body. It writes the bytes as hex text (`0x4592490`) or as a byte string (`0x4199e30`), depending on the flag at +0xa.\n- The registered copies `0x5ae0e20` and `0x22daf00` of the header writer pass the key `extraData` in registers and are 12 bytes longer.\n\nInferred: the Rust types are those of alloy-consensus 2.1.1, alloy-primitives 1.7.3, const-hex 1.14.0, rmp 0.8.14 and rmp-serde 1.3.0. With const-hex 1.20.0 the 20-byte and 32-byte writers become so small that LLVM inlines them into the header writer; with 1.14.0 they stay calls, as in the node.\n\nBuild devices (not claims about the node): two builds of one crate, both at 2 codegen units. Build `sums` (cfg `sums`) adds a second record method on `Header`; rustc puts it into the unit of the header writer, so `serialize_field::<U256>` has several keys there and keeps the key as an argument. Build `plain` has no such method. `Raw` and `Lists` give `serialize_bytes` and `write_bin_len` more users. The allocator binding crate `jem` only declares the allocator symbols.\n\nNot claimed: the target of a call beyond the recorded bindings, and which first-party record contains the header (callers `0x415aaa0`, `0x44eeea0`)."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x3d4f6d0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x41c6110",
+  "^_RINvXNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB[0-9A-Za-z]+_5fixed10FixedBytesKj20_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterEECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x3d3fa20",
+  "^_RINvXNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5serdeINtNtB[0-9A-Za-z]+_5fixed10FixedBytesKj14_ENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterEECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x3d40000",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cc970",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5bloom5BloomECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cb780",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtCs[0-9A-Za-z]+_5ruint4UintKj100_Kj4_EECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cc2d0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serialize15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cc9d0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cb710",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes0_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cb410",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes1_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cb3a0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_16alloy_primitives6bytes_5BytesECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cb2a0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj8_EECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cc330",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes2_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cc450",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtCs[0-9A-Za-z]+_16alloy_primitives4bits5fixed10FixedBytesKj20_EEECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cbed0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes3_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cc130",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes4_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43cbb90",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtB[0-9A-Za-z]+_9Serialize9serializes5_15___SerializeWithECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x43ccbe0",
+  "^_RINvCs[0-9A-Za-z]+_9const_hex12encode_innerKb0_Kb1_ECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x4592490",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB[0-9A-Za-z]+_10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer15serialize_bytesCs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$": "0x4199e30",
+  "^_rjem_je_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x432adb0",
+   "build": "sums",
+   "symbol": "^_RINvXNvNtNtCs[0-9A-Za-z]+_15alloy_consensus5block6header1__NtB[0-9A-Za-z]+_6HeaderNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB[0-9A-Za-z]+_14FallibleWriterEECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_consensus::block::header::Header as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x43cb2a0",
+   "build": "plain",
+   "symbol": "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB[0-9A-Za-z]+_8CompoundQNtB[0-9A-Za-z]+_14FallibleWriterNtNtB[0-9A-Za-z]+_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_16alloy_primitives6bytes_5BytesECs[0-9A-Za-z]+_10header_rmp(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<alloy_primi",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

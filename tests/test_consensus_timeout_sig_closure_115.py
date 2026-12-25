@@ -30,7 +30,10 @@ class ConsensusTimeoutSigClosure(unittest.TestCase):
         [window] = json.loads((ROOT / SHARD).read_text())["windows"]
         self.assertEqual((window["start"], window["end"]), (rec["start"], rec["end"]))
         self.assertEqual(window["component"], "consensus")
-        self.assertEqual(window["source"]["body_sha256"], rec["source_body_sha256"])
+        orig = window
+        while orig["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual(orig["source"]["body_sha256"], rec["source_body_sha256"])
         self.assertEqual(window["target_body_sha256"], rec["target_body_sha256"])
 
 

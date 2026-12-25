@@ -1,33 +1,61 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-consensus-mempool-expiry-extract-if-239d3b0",
-   "component": "consensus",
-   "target": "node115",
-   "start": 37344176,
-   "end": 37345561,
-   "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Pending> 20 s expiry retain (0x239d3b0) [stand-in type arguments]",
-   "target_body_sha256": "68302bc47c63107a520439abd2111c5910c7106ddc8a8b2dc0e521c425e14b3d",
-   "source": {
-    "path": "research/work-items/RE-001-i3924-consensus-mempool-expiry-extract-if/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1385,
-    "body_sha256": "1411ec476276979dc8eac41c310b462e39309eab5e14b535d7ff6c2cced3a678"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-001-i3924-consensus-mempool-expiry-extract-if/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3924-consensus-mempool-expiry-extract-if/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   },
-   "dependency": "rust-alloc"
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-consensus-mempool-expiry-extract-if-239d3b0",
+      "component": "consensus",
+      "target": "node115",
+      "start": 37344176,
+      "end": 37345561,
+      "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Pending> 20 s expiry retain (0x239d3b0) [stand-in type arguments]",
+      "target_body_sha256": "68302bc47c63107a520439abd2111c5910c7106ddc8a8b2dc0e521c425e14b3d",
+      "source": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 36593,
+        "length": 1385,
+        "body_sha256": "ba6febc4191193410e9edc326f434d5bfb26e8e0ee24624b201de1f0d2a63397"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          31,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-consensus-mempool-expiry-extract-if-239d3b0",
+        "component": "consensus",
+        "target": "node115",
+        "start": 37344176,
+        "end": 37345561,
+        "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Pending> 20 s expiry retain (0x239d3b0) [stand-in type arguments]",
+        "target_body_sha256": "68302bc47c63107a520439abd2111c5910c7106ddc8a8b2dc0e521c425e14b3d",
+        "source": {
+          "path": "research/work-items/RE-001-i3924-consensus-mempool-expiry-extract-if/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1385,
+          "body_sha256": "1411ec476276979dc8eac41c310b462e39309eab5e14b535d7ff6c2cced3a678"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-001-i3924-consensus-mempool-expiry-extract-if/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3924-consensus-mempool-expiry-extract-if/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
+    }
+  ]
 }

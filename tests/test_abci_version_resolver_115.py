@@ -41,9 +41,12 @@ class VersionResolver115(unittest.TestCase):
         self.assertEqual((reg["start"], reg["end"], row["start"], row["end"]), (VA, END, VA, END))
         self.assertEqual(reg["component"], "abci")
         self.assertNotIn("dependency", reg)
-        self.assertEqual((ROOT / reg["source"]["path"], ROOT / reg["evidence"]),
+        orig = reg
+        while ROOT / orig["evidence"] != PACKET / "census.json" and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual((ROOT / orig["source"]["path"], ROOT / orig["evidence"]),
                          (PACKET / "bodies.bin", PACKET / "census.json"))
-        self.assertEqual(digest(raw), reg["source"]["body_sha256"])
+        self.assertEqual(digest(raw), orig["source"]["body_sha256"])
         self.assertEqual(digest(native), reg["target_body_sha256"])
         self.assertEqual(digest(raw), row["source_body_sha256"])
         self.assertEqual(digest(native), row["target_body_sha256"])

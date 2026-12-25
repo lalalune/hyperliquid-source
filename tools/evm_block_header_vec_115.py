@@ -634,7 +634,9 @@ class Machine:
         elif op == 0xa9:
             self.flags_logic(self.regs[0] & f["imm"] & ((1 << size) - 1), size)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            # 66 B8+rw is mov r16, imm16: write only the low 16 bits
+            # and preserve the rest (size already folds in REX.W/66).
+            self.set_reg(f["r"], size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
