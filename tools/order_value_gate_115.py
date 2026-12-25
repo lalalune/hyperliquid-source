@@ -362,7 +362,15 @@ class Machine:
             return None
         return self.form(value.a, value.c - (block << 32))
 
-    def get(self, reg, bits):
+    def get(self, reg, bits, rex=1):
+        if bits == 8 and not rex and 4 <= reg <= 7:
+            # Without any REX byte, byte registers 4-7 are the high bytes
+            # ah/ch/dh/bh (bits 15:8 of rax/rcx/rdx/rbx), not spl/bpl/
+            # sil/dil. An affine or partly known source stays unknown.
+            source = self.regs[reg - 4]
+            if source is None or source.a:
+                return None
+            return const((source.v >> 8) & 0xFF)
         if bits == 8:
             if self.regs[reg] is None:
                 low = self.low8.get(reg)
@@ -474,9 +482,9 @@ class Machine:
     def poke(self, at, size, value):
         self.store(const(at), size, const(value))
 
-    def read(self, operand, bits):
+    def read(self, operand, bits, rex=1):
         if operand[0] == "r":
-            return self.get(operand[1], bits)
+            return self.get(operand[1], bits, rex)
         return self.load(self.address(operand), bits // 8)
 
     def write(self, operand, bits, value):
@@ -863,7 +871,7 @@ class Machine:
             self.write(self.operand(insn), 8, None if taken is None else const(int(taken)))
             return
         if two in (0xb6, 0xb7):
-            value = self.read(self.operand(insn), 8 if two == 0xb6 else 16)
+            value = self.read(self.operand(insn), 8 if two == 0xb6 else 16, insn.rex)
             self.put(((data[insn.modrm] >> 3) & 7) | rexr, bits, value)
             return
         if two == 0xaf:

@@ -62,7 +62,7 @@ fn state_retry_expires_inside_the_delay_and_keeps_local_limits_terminal() {
                     socket.write_all(&[0, 0, 0, 129, 0]).unwrap();
                 }
             });
-            exchange(req, None)
+            exchange(req, &callbacks::Listeners::default())
         });
         let elapsed = start.elapsed();
         let error = result.err().expect("missing state reply");
@@ -161,6 +161,19 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 assert_eq!(initial.read(&mut [0]).unwrap(), 0);
                 let mut status = accept(&rpc);
                 assert_eq!(read_frame(&mut status, 100, 100).unwrap().0, [2]);
+                if let Some(local) = bind {
+                    // The state socket has closed. The old peer's return
+                    // check must still reach the listener during admission.
+                    let mut check = crate::observe::dial(
+                        std::net::SocketAddrV4::new(local, 4002),
+                        Some(ip),
+                        Duration::from_secs(2),
+                    ).unwrap();
+                    check.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+                    write_frame(&mut check, &[1], 4002).unwrap();
+                    assert_eq!(read_frame(&mut check, 100, 100).unwrap().0, [1, 0]);
+                    println!("callback accepted between startup and live greeting");
+                }
                 let fork_height = if fault == "stale" { 12 } else { 11 };
                 write_frame(&mut status, &[2, 1, fork_height, 14, 109, 50, 0], 4002).unwrap();
                 if fault == "stale" {
@@ -195,13 +208,14 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                     write_frame(&mut socket, &following, 4001).unwrap();
                 }
             });
+            let listeners = callbacks::Listeners::open(bind).unwrap();
             let published = restore_from_roots(
                 config.clone(),
                 &out,
                 Some(&release),
                 DEFAULT_EVM_BYTES,
                 |_| panic!("unexpected referral lookup"),
-                |req| exchange(req, bind),
+                |req| exchange(req, &listeners),
                 |vote, evidence| {
                     vote.height == 11
                         && vote.l1_hash == linked
@@ -214,7 +228,7 @@ fn published_snapshot_releases_the_state_socket_before_verifying_a_live_gap() {
                 published,
                 &out,
                 &config,
-                bind,
+                &listeners,
                 Some((ChainName::Mainnet, release.index(), count)),
                 &mut output,
             )

@@ -382,11 +382,18 @@ pub fn run(cmd: &ParsedCommand) -> ExitCode {
     if dry {
         return ExitCode::SUCCESS;
     }
+    let listeners = match callbacks::Listeners::open(bind) {
+        Ok(listeners) => listeners,
+        Err(error) => {
+            eprintln!("gossip bind: {error}");
+            return ExitCode::from(4);
+        }
+    };
     match observe(
         &config,
         tracker,
         mode,
-        bind,
+        &listeners,
         checkpoint,
         release.as_ref(),
         &mut io::stdout().lock(),
@@ -495,12 +502,10 @@ fn dial(addr: SocketAddrV4, bind: Option<Ipv4Addr>, left: Duration) -> io::Resul
 fn connect(
     ip: Ipv4Addr,
     greeting: net_utils::gossip::TcpGreeting,
-    bind: Option<Ipv4Addr>,
-) -> Result<(TcpStream, Option<tokio::runtime::Runtime>), NodeError> {
-    let callbacks = bind
-        .map(|local| callbacks::listen(local, ip))
-        .transpose()
-        .map_err(|err| NodeError::Config(format!("gossip bind: {err}")))?;
+    listeners: &callbacks::Listeners,
+) -> Result<TcpStream, NodeError> {
+    listeners.select(ip);
+    let bind = listeners.local();
     let addr = SocketAddrV4::new(ip, NodePort::Gossip.port());
     // INFERRED #115 RE-012-peer-ingress. A clone would keep a failed
     // connection alive across the drop at 0x5a66fb1 and the retry wait.
@@ -509,7 +514,7 @@ fn connect(
         eprintln!("{ip} TCP connected, awaiting live greeting");
         FramedTcpStream::new(socket, MESSAGE_LIMIT, MESSAGE_LIMIT).map_err(gossip_error)
     })?;
-    Ok((stream.into_inner(), callbacks))
+    Ok(stream.into_inner())
 }
 
 // 0x5a806f0. Use the same absolute deadline, size limits and typed reader as
@@ -642,7 +647,7 @@ fn observe(
     initial: &GossipConfigInner,
     mut tracker: Option<GossipConfigReloader>,
     mode: Mode,
-    bind: Option<Ipv4Addr>,
+    listeners: &callbacks::Listeners,
     mut checkpoint: Option<Source>,
     release: Option<&Release>,
     out: &mut impl Write,
@@ -693,6 +698,7 @@ fn observe(
     // #115 0x5a84ae9 polls on entry to each search. The greeting retry
     // edge at 0x5a86a77 stays inside that search. Preserve the command's
     // opt-in and referral budget across all searches.
+    let bind = listeners.local();
     let checkpoint_stream = checkpoint.is_some();
     let mut next_search = |config: &mut GossipConfigInner| -> io::Result<_> {
         if limit.is_none()
@@ -714,7 +720,7 @@ fn observe(
             .attempt(
                 || RandomState::new().build_hasher().finish(),
                 |ip, _, greeting| {
-                    let connected = connect(ip, greeting, bind);
+                    let connected = connect(ip, greeting, listeners);
                     skip.set(matches!(
                         connected,
                         Err(NodeError::Config(_) | NodeError::PeerRateLimit)
@@ -730,7 +736,7 @@ fn observe(
                 },
             )
             .ok_or_else(|| io::Error::other("no roots"))?;
-        let (ip, (socket, callbacks)) = match result {
+        let (ip, socket) = match result {
             Ok(peer) => peer,
             Err(failure) => {
                 eprintln!("{} greeting: {}", failure.ip, failure.error);
@@ -779,7 +785,7 @@ fn observe(
                 }
             }
         }
-        drop((socket, callbacks));
+        drop(socket);
         thread::sleep(NvReceiver::RECONNECT_DELAY);
         candidates = next_search(&mut config)?;
     }

@@ -556,6 +556,79 @@ fn follow_retries_the_old_list_on_refusal_and_reloads_after_disconnect() {
 
 #[cfg(target_os = "linux")]
 #[test]
+fn callbacks_cover_discovery_but_switch_to_the_new_peer_before_its_greeting() {
+    use bincode_fork::{encode_to_vec, standard};
+    use net_utils::{GossipRpcResponse, PeerEntry};
+    use node_processes::{dial, exchange, ip};
+    let dir = Dir::new("callback-discovery");
+    let root = TcpListener::bind((ip(31), 4001)).unwrap();
+    let rpc = TcpListener::bind((ip(31), 4002)).unwrap();
+    let next = TcpListener::bind((ip(32), 4001)).unwrap();
+    configure(&dir, ip(31), true);
+    let mut child = Follower(
+        node(&dir)
+            .args([
+                "1",
+                "--discover-gossip",
+                "--gossip-bind",
+                &ip(30).to_string(),
+            ])
+            .spawn()
+            .unwrap(),
+    );
+    let mut peer = accept(&root);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    peer.write_all(&frame(&[4])).unwrap();
+    drop(peer);
+    let mut lookup = accept(&rpc);
+    assert_eq!(read_frame(&mut lookup), frame(&[1]));
+    let check = |from| {
+        let mut s = dial(Some(from), 30, 4002);
+        s.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        exchange(&mut s, &[1])
+    };
+    // The state of the outbound exchange determines exactly which peer
+    // can make a return check. No dependence on polling a sleep interval.
+    println!("selected root lost the greeting, outbound Peers is pending");
+    assert_eq!(check(31), Some(frame(&[1, 0])));
+    assert_eq!(check(32), None);
+    drop(dial(Some(31), 30, 4001));
+    let referrals = GossipRpcResponse::Peers(vec![PeerEntry {
+        ip: ip(32),
+        is_validator: true,
+        value: 0,
+    }]);
+    lookup
+        .write_all(&frame(&encode_to_vec(referrals, standard()).unwrap()))
+        .unwrap();
+    drop(lookup);
+    let mut peer = accept(&next);
+    assert_eq!(read_frame(&mut peer), wire("live/greeting", "dialer"));
+    assert_eq!(check(31), None);
+    assert_eq!(check(32), Some(frame(&[1, 0])));
+    println!("callback source changed from the root to the selected referral");
+    peer.write_all(&wire("live/greeting", "listener")).unwrap();
+    peer.write_all(&wire("live/stream-split-tx-two", "listener"))
+        .unwrap();
+    assert!(child.0.wait().unwrap().success());
+    let mut line = String::new();
+    child
+        .0
+        .stdout
+        .take()
+        .unwrap()
+        .read_to_string(&mut line)
+        .unwrap();
+    let row: Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(row["peer"], ip(32).to_string());
+    assert_eq!(row["tx_bytes"], 3);
+    for port in [4001, 4002] {
+        assert!(TcpStream::connect((ip(30), port)).is_err());
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
 fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
     use node_processes::{dial, ip};
     let dir = Dir::new("observe-callback");
@@ -575,10 +648,17 @@ fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
             }
         }
     });
+    let mut pending = None::<TcpStream>;
     for round in [3, 4] {
         let mut peer = accept(&listener);
         assert_eq!(peer.peer_addr().unwrap().ip(), ip(1));
         assert_eq!(read_frame(&mut peer), wire("sync/greeting-0", "dialer"));
+        if let Some(mut call) = pending.take() {
+            // This RPC started before the live socket disconnected.
+            call.write_all(&[1]).unwrap();
+            assert_eq!(read_frame(&mut call), frame(&[1, 0]));
+            println!("completed a partial Peers request across a live reconnect");
+        }
         let mut other = dial(Some(3), 1, 4002);
         other
             .set_read_timeout(Some(Duration::from_secs(2)))
@@ -597,6 +677,12 @@ fn only_the_selected_root_can_check_both_ports_and_follow_reconnects() {
         check.write_all(&frame(&[1])).unwrap();
         assert_eq!(read_frame(&mut check), frame(&[1, 0]));
         drop(dial(Some(2), 1, 4001));
+        if round == 3 {
+            let mut call = dial(Some(2), 1, 4002);
+            call.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            call.write_all(&[0, 0, 0, 1, 0]).unwrap();
+            pending = Some(call);
+        }
         peer.write_all(&frame(&[3])).unwrap();
         peer.write_all(&wire(&format!("live/stream-default-{round}"), "listener"))
             .unwrap();

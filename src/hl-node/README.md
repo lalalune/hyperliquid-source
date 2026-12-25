@@ -94,9 +94,13 @@ keeps the original pin until restarted. Agreement covers the version
 only. The height, round and peer identity remain unauthenticated.
 
 Stream modes and startup transfer accept `--gossip-bind <IPv4>`. This opens local
-ports 4001 and 4002 to answer return checks from the selected root. It requires
-both ports to be reachable at the source address seen by that root. There
+ports 4001 and 4002 to answer return checks from the selected peer. Both
+ports must be reachable at the source address seen by that peer. There
 is no listener by default. Local-chain observations require loopback.
+The [listener pair](../../research/work-items/RE-012-peer-ingress/listeners.md)
+stays open during discovery, retries and the handoff from a saved checkpoint
+to the live stream. A reconnect to the same IP preserves pending checks.
+Selecting a different IP cancels pending checks from the previous peer.
 The [inferred callback handler](../../research/work-items/RE-012-peer-ingress/callbacks.md)
 allows two simultaneous RPCs from the selected peer. It answers only
 `Peers` with an empty list. A log entry for a connection on 4002 means
