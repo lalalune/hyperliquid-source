@@ -59,14 +59,14 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 66 of 102 | **65%** |
 | Node code matched | 25.8 of 28.6 MB | **90%** |
-| All code matched, including libraries | 78.1 of 83.7 MB | 93% |
+| All code matched, including libraries | 78.2 of 83.7 MB | 93% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 2 of 23 | 9% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 2.8 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 2.7 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -78,8 +78,8 @@ masking linked addresses. Another 2.8 MB is not yet assigned to a module or a ma
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **97%** | 434 of 437 | 482 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 370 of 371 | 416 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,859 of 4,878 | 5,634 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,572 of 6,640 | 5,129 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **96%** | 4,860 of 4,879 | 5,639 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,574 of 6,640 | 5,129 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **94%** | 236 of 240 | 387 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **93%** | 1,020 of 1,041 | 1,178 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **91%** | 585 of 597 | 1,009 KB |
@@ -92,7 +92,7 @@ masking linked addresses. Another 2.8 MB is not yet assigned to a module or a ma
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **81%** | 1,677 of 1,755 | 2,625 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **80%** | 629 of 690 | 980 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 631 of 678 | 449 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,215 of 1,401 | 3,491 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **66%** | 1,218 of 1,402 | 3,493 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **57%** | 772 of 818 | 666 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **49%** | 836 of 937 | 1,261 KB |
 
