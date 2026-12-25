@@ -597,6 +597,11 @@ def decode(read, va):
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
+        if two == 0xD7 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pmovmskb memory operand at %#x" % va)
+            return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0xBC:
             reg, rm = modrm()
             return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
@@ -931,6 +936,9 @@ class Machine:
                 self.memory.write(self.regs[RSP], 2, value)
             else:
                 self.push(value)
+        elif op == "pmovmskb":
+            data = self.xmm[row.b[1]].to_bytes(16, "little")
+            self.put(row.a, 4, sum((byte >> 7) << index for index, byte in enumerate(data)))
         elif op == "movzx":
             self.put(row.a, width, self.get(row.b, row.cc))
         elif op == "movsx":
