@@ -1,16 +1,15 @@
 $ git rev-parse HEAD
-52e0d59c4936ee2545b9beb19437cdde18b7e3de
+a8804fc692a1a788d4c858fdadeb90baecc18e75
 Python 3.12.3
-Capstone 5.0.7
 GNU objdump (GNU Binutils for Ubuntu) 2.42
 $ sha256sum (node, inventory.tsv, owners.tsv.gz)
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
-cbe07e3980c22ece63fbe36d1dd868645af16d69a5ec273ceb1d736322f1804b  research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
+ba2a04efe7b582eed3e69275cc5376e31a256ed42d303b5f35ecd6448954ef18  research/work-items/RE-009-node115-abci-function-inventory/inventory.tsv
 37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798  research/work-items/RE-001-node115-function-owners/owners.tsv.gz
 $ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py
-{"counted_functions": 2388, "distinct_targets": 2279, "by_class": {"counted": {"targets": 651, "bytes": 407218}, "registered": {"targets": 1587, "bytes": 1176517}, "unregistered": {"targets": 41, "bytes": 113134}}, "unregistered_by_inventory_set": {"library": {"targets": 15, "bytes": 31008}, "not listed": {"targets": 16, "bytes": 55152}, "open": {"targets": 10, "bytes": 26974}}, "unregistered_called_from_a_compared_window": {"targets": 35, "bytes": 81463}}
+{"counted_functions": 2392, "distinct_targets": 2286, "by_class": {"counted": {"targets": 651, "bytes": 407218}, "registered": {"targets": 1599, "bytes": 1188925}, "unregistered": {"targets": 36, "bytes": 107982}}, "unregistered_by_inventory_set": {"library": {"targets": 14, "bytes": 30316}, "not listed": {"targets": 14, "bytes": 53768}, "open": {"targets": 8, "bytes": 23898}}, "unregistered_called_from_a_compared_window": {"targets": 32, "bytes": 79387}}
 $ python3 -B research/work-items/RE-009-node115-abci-call-target-closure/verify.py
-functions decoded 2388, call/jump/lea sites 8095, targets 2279, disagreements 0, class drift since written 0
+functions decoded 2392, call/jump/lea sites 8111, targets 2286, disagreements 0, class drift since written 0
 control drop caller of 0x14c3950: detected
 control drop caller of 0x141aa00: detected
 control move 0x141a8c0 by 1: detected

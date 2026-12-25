@@ -9,25 +9,25 @@
 - Claim status: observation (edges decoded from the ELF, registry and owners-table lookups). No window, gate or
   denominator changes.
 
-## Current inventory (2026-12-24, 2,388 functions)
+## Current inventory (2026-12-24, 2,392 functions)
 
-The [inventory rerun](../RE-009-node115-abci-function-inventory/README.md) of 2026-12-24 (`cbe07e39…`) changed the counted set:
-47 functions joined and 82 left. This packet was not rerun with it, so its tests failed until this refresh.
+The [inventory reruns](../RE-009-node115-abci-function-inventory/README.md) of 2026-12-24 (now `ba2a04ef…`) changed the counted
+set of 2026-12-23: 51 functions joined and 82 left. This packet was not rerun with them, so its tests failed until this refresh.
 
 | Class | Targets | Bytes |
 | --- | ---: | ---: |
 | counted | 651 | 407,218 |
-| registered | 1,587 | 1,176,517 |
-| unregistered | 41 | 113,134 |
-| **distinct targets, from 8,095 call, jump and lea sites** | **2,279** | |
+| registered | 1,599 | 1,188,925 |
+| unregistered | 36 | 107,982 |
+| **distinct targets, from 8,111 call, jump and lea sites** | **2,286** | |
 
-- Unregistered targets went from 71 to 41. 35 of them have a registered caller. The largest are `0x54897e0` (12,544 B) and `0x5486720`
-  (12,480 B), the two `exchange_end_block` candidates below.
-- 213 targets are new and 124 are gone. In the 2,066 common ones, 103 caller counts changed and no extent did.
+- Unregistered targets went from 71 to 36. 32 of them have a registered caller. The largest are `0x54897e0` (12,544 B) and
+  `0x5486720` (12,480 B), the two `exchange_end_block` candidates below.
+- 220 targets are new and 124 are gone. In the 2,066 common ones, 105 caller counts changed and no extent did.
 - All 2,108 registered rows of the 2,190-target table that this one replaces still have a window with the same extent and a matching
   #115 body digest (checked once, at this refresh). That table is in git history before this change.
 - verify.py now gives objdump the bytes of one function at a time, six at once. Before, each call loaded all of `.text`. On every 40th
-  function (60) the edges of both ways are equal.
+  function (60) of the 2,388-function inventory the edges of both ways are equal.
 
 [Current targets](current/targets.tsv), [summary](current/summary.json), [verification](current/offline.log).
 
