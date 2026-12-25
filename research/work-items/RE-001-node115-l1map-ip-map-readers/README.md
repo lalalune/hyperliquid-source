@@ -92,3 +92,5 @@ python3 -B research/work-items/RE-001-node115-l1map-ip-map-readers/verify.py --r
 ```
 
 `verify.py` alone replays the stored bodies. [offline.log](offline.log) is the output of the command above.
+
+Registered elsewhere: `0x5996930` by `node115-five-fo2-5996930`, `0x59c6ff0` by `node115-five-fo2-59c6ff0`. Another packet put the same function on main first, so this packet keeps its evidence without a window.
