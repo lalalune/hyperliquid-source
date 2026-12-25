@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -234,6 +235,24 @@ class ManifestLookupTests(unittest.TestCase):
         # so artifacts.check() raises its own ValueError, not a lookup error.
         with self.assertRaisesRegex(ValueError, 'Missing artifact'):
             self.run_main({'files': [{'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': '0' * 64}]})
+
+
+class WriteAliasTests(unittest.TestCase):
+    def test_aliased_outputs_and_binary_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory) / 'node-115'
+            binary = Path(directory) / 'hl-node'
+            binary.write_bytes(b'captured')
+            os.link(binary, Path(directory) / 'node-115-gap-classes.tsv')
+            with self.assertRaisesRegex(ValueError, 'overwrite the binary'):
+                g.write(prefix, {}, [], [], binary=binary)
+            self.assertEqual(binary.read_bytes(), b'captured')
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory) / 'node-115'
+            (Path(directory) / 'node-115-gap-classes.tsv').symlink_to(
+                'node-115-gap-classes.json')
+            with self.assertRaisesRegex(ValueError, 'alias each other'):
+                g.write(prefix, {}, [], [])
 
 
 class TargetScopeTests(unittest.TestCase):
