@@ -1,0 +1,40 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Move of collateral between the spot balances and a perp DEX (0x55806e0)",
+  "issues": "#3920, #3929",
+  "notes": "**What the function does** (0x55806e0, 1,575 bytes, state layout with the clearinghouses at +0x1330), read from the node code:\n\n- Arguments: result pointer, state, account, token, source (tag, DEX), target (tag, DEX), optional limit (tag, value). Result: the 112-byte error enum, Ok niche 0x1a2, moved amount at +8.\n- The counter at +0x1620 and the account's counter at +0x38 of its row in the map at +0x1520 go up by one and stop at the largest value.\n- Source equal to target: Ok(0). Account present in the map at +0x1588: Ok(0). That map is a ring or a tree; the ring search 0x57f8ff0 returns a `Result<usize, usize>` (0 = found), the tree search is inlined.\n- 0x5588940 returns the movable amount; the smaller one of it and the limit is moved; 0 gives Ok(0).\n- Source is a DEX: its clearinghouse (stride 0x510) must hold the token at +0x58, else error 0x17d with the text \"token mismatch\". Then 0x54e03e0(state, dex, account, 1, amount); an error becomes 0x17d with the text \"move_token to_spot: \" and the inner error.\n- Target is a DEX: the same check, then 0x54e03e0(state, dex, account, 0, amount). On an error 0x54e11c0(state, source, account, amount) is called before the text \"move_token from_spot: \" is built; that it undoes the first step is inferred from its arguments and place.\n\n**What the code showed about the source** (inferred):\n\n- The first message is built in a closure (`map_err(|e| ..)?`), the second one in place after the call of 0x54e11c0. The closure is a cold call before the link step and is inlined during ThinLTO. This needs one more test early in the function that disappears after inlining: the model lets the counter helper return a `Result` that is always Ok. Which check the node's source has there is not known.\n- The direction and the amount are one enum with a 64-bit tag, `Out(u64)` or `In(u64)`: with a `bool` the only difference is the place of `mov r8d, 1`.\n\n**Stand-ins and build devices**: field names, `Rows`, `Place`, `Delta` and the callees are stand-ins that only have the node's size, offsets, tags and calling convention. Callees are `#[inline(never)]` and may panic. The clearinghouse lookup is in a crate of its own, because the node drops its error with another copy of the drop glue. `vary` calls the function twice with different tokens so that no argument becomes a constant. The function is equal at 2, 4, 8 and 16 units."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_23node115_collateral_move5stateNtB2_8Counters5entry(\\.llvm\\.\\d+)?$": "0x4ef46d0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_23node115_collateral_move5stateNtB4_5Entry10or_default(\\.llvm\\.\\d+)?$": "0x582c0a0",
+  "^memcmp(\\.llvm\\.\\d+)?$": "memcmp",
+  "^_RINvNtCs[0-9A-Za-z]+_23node115_collateral_move5state4findAyj17_EB4_(\\.llvm\\.\\d+)?$": "0x57f8ff0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_23node115_collateral_move5stateINtB5_5StateKjb70_E7movableB7_(\\.llvm\\.\\d+)?$": "0x5588940",
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_23node115_collateral_move5stateINtB5_5StateKjb70_E7betweenB7_(\\.llvm\\.\\d+)?$": "0x54e03e0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN53_\\$LT\\$l1err\\.\\.L1Error\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x46ef710",
+  "^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$": "0x141e3a0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_23node115_collateral_move5stateINtB5_5StateKjb70_E4undoB7_(\\.llvm\\.\\d+)?$": "0x54e11c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_23node115_collateral_move(\\.llvm\\.\\d+)?$": "0x5630000",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x55806e0",
+   "build": "main",
+   "symbol": "^_RNvMs2_NtCs[0-9A-Za-z]+_23node115_collateral_move5stateINtB5_5StateKjb70_E8transferB7_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "<node115_collateral_move::state::State<2928>>::transfer [probe names]"
+  }
+ ]
+}
