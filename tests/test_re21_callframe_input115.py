@@ -27,7 +27,7 @@ class CallFrameStaticTests(unittest.TestCase):
 
     @staticmethod
     def fake_code(raw, base=0x1000):
-        return [dict(name='.text', type=1, flags=4, address=base, offset=0, size=len(raw))]
+        return [dict(name='.text', type=1, flags=6, address=base, offset=0, size=len(raw))]
 
     def test_generated_evidence_matches_checked_in_files(self):
         expected = re21.ROOT / 'research/work-items/RE-021-callframe-input-115'

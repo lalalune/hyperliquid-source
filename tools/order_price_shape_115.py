@@ -523,9 +523,9 @@ def decode(read, va):
             if rm[0] != "x":
                 raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
-        if two == 0xBC and rep:
+        if two == 0xBC and not repne:
             reg, rm = modrm()
-            return finish("tzcnt", ("r", reg), rm, width)
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
         if two == 0xD6 and opsize:
             reg, rm = modrm(True)
             return finish("movq", rm, ("x", reg), 8)
@@ -1198,6 +1198,12 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, row.width, count)
+        elif op == "bsf":
+            source = self.get(row.b, row.width)
+            self.zf = source == 0
+            if source == 0:
+                raise Halt("bsf of zero at %#x" % row.va)
+            self.put(row.a, row.width, (source & -source).bit_length() - 1)
         elif op == "movhps":
             self.xmm[row.a[1]] = (self.xmm[row.a[1]] & MASK[8]) | self.get(row.b, 8) << 64
         elif op == "movlhps":

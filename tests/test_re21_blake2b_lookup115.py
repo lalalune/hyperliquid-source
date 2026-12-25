@@ -78,7 +78,7 @@ class ArtifactControls(unittest.TestCase):
 
     def test_instruction_pin_tamper(self):
         original = bytes.fromhex('488b3e488db190000000e8f70600004885c07420')
-        text = section('.text', 0x1000, len(original), flags=4)
+        text = section('.text', 0x1000, len(original), flags=6)
         self.assertEqual(re21.check_pin(original, [text], 0x1000, original)['bytes'], original.hex())
         corrupt = bytearray(original)
         corrupt[3] ^= 1
@@ -87,7 +87,7 @@ class ArtifactControls(unittest.TestCase):
 
     def test_relative_branch_opcode_bounds_and_signed_displacement(self):
         code = bytes.fromhex('e9020000009090c3ebf6')
-        text = section('.text', 0x1000, len(code), flags=4)
+        text = section('.text', 0x1000, len(code), flags=6)
         self.assertEqual(re21.rel32_or_rel8(code, [text], 0x1000, 'e9')['target_va'], '0x1007')
         self.assertEqual(re21.rel32_or_rel8(code, [text], 0x1008, 'eb')['target_va'], '0x1000')
         with self.assertRaises(ValueError):
@@ -125,7 +125,7 @@ class ArtifactControls(unittest.TestCase):
         code = re21.read_va(self.data, self.secs, start, end - start)[0]
         data = re21.read_va(self.data, self.secs, rec_base, 56 * count)[0]
         image = bytearray(code + data)
-        secs = [section('.text', start, len(code), flags=4),
+        secs = [section('.text', start, len(code), flags=6),
                 section('.rodata', rec_base, len(data), offset=len(code))]
         rows = re21.copy_group(image, secs, name, start, end, stack, rec_base, count)
         self.assertEqual(sum(row['width'] for row in rows), 56 * count)
@@ -148,7 +148,7 @@ class ArtifactControls(unittest.TestCase):
         base, target = 0x3000, 0x4000
         table = struct.pack('<i', target - base)
         blob = bytearray(table + b'\x90' * 8)
-        secs = [section('.rodata', base, 4), section('.text', target, 8, offset=4, flags=4)]
+        secs = [section('.rodata', base, 4), section('.text', target, 8, offset=4, flags=6)]
         entries = re21.conversion_entries(blob, secs, base, 1, target, target + 8)
         self.assertEqual(entries[0]['target_va'], hex(target))
         blob[:4] = struct.pack('<i', target + 8 - base)
@@ -167,7 +167,7 @@ class ArtifactControls(unittest.TestCase):
         literal = re21.read_va(self.data, self.secs, literal_va, case['length'])[0]
         image = bytearray(table + code + literal)
         secs = [section('.table', table_va, 4),
-                section('.text', code_va, len(code), offset=4, flags=4),
+                section('.text', code_va, len(code), offset=4, flags=6),
                 section('.literal', literal_va, len(literal), offset=4 + len(code))]
         self.assertEqual(re21.diagnostic_entry(image, secs, 1)['literal'],
                          'wrong input length for blake2')
@@ -213,7 +213,7 @@ class ArtifactControls(unittest.TestCase):
 
     def test_immediate_value_and_opcode_corruption(self):
         raw = bytearray(bytes.fromhex('48b80102030405060708'))
-        secs = [section('.text', 0x1000, len(raw), flags=4)]
+        secs = [section('.text', 0x1000, len(raw), flags=6)]
         expected = int.from_bytes(raw[2:], 'little')
         self.assertEqual(re21.movabs_immediate(raw, secs, 0x1000, '48b8', expected)['value'], hex(expected))
         raw[-1] ^= 1

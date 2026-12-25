@@ -11,7 +11,7 @@ from tools import re21_call_host115 as packet
 WORK_ITEM = packet.ROOT / "research/work-items/RE-021-call-host-115"
 
 
-def section(name, address, offset, size, section_type=1, flags=4):
+def section(name, address, offset, size, section_type=1, flags=6):
     return {"name": name, "address": address, "offset": offset, "size": size,
             "type": section_type, "flags": flags}
 

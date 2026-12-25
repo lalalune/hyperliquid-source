@@ -533,7 +533,7 @@ class DeletedFieldControls(_ut.TestCase):
     def _image(self):
         img = TOOL_MOD.Image.__new__(TOOL_MOD.Image)
         img.data = b"12345678"
-        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
                      "address": 0x1000, "size": 8, "offset": 0}]
         return img
     def test_deleted_image_fields_refused(self):
