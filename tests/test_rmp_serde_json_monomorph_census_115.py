@@ -95,6 +95,36 @@ class RmpSerdeJsonMonomorphCensus115Tests(unittest.TestCase):
         self.assertFalse(repeats(placed, mine, None))
         self.assertFalse(repeats(placed, mine, dict(registered, id='another-window')))
 
+    def test_shared_comparisons_require_the_original_evidence(self):
+        readers = self.mod.ReaderEvidence(ROOT, PACKET, byte_progress.load_registry(ROOT),
+                                          self.mod.WINDOW_PREFIX)
+        readers.originals()
+        repeats = self.mod.repeated_comparison
+        for name, collection, start in (
+                ('RE-004-i3913-fees-tagged-relocations-final/previous.json', 'windows', 0x267bab0),
+                ('RE-005-i3912-trailing-helpers/comparison.json', 'records', 0x4719120)):
+            path = PACKET.parent / name
+            raw = path.read_bytes()
+            row, = (r for r in json.loads(raw)[collection] if r['start'] == start)
+            key = start, row['end']
+            self.assertTrue(repeats(path, raw, row, readers, key))
+            self.assertFalse(repeats(path, raw + b' ', row, readers, key))
+            self.assertFalse(repeats(path.with_suffix('.other'), raw, row, readers, key))
+            changed = dict(id='wrong') if collection == 'windows' else dict(offset=row['offset'] + 1)
+            for edit in (changed, dict(end=row['end'] - 1), dict(target_body_sha256='0' * 64)):
+                self.assertFalse(repeats(path, raw, {**row, **edit}, readers, key))
+
+        for start in (0x17fbb40, 0x21df140, 0x2cf1300):
+            key, = (k for k in readers.active if k[0] == start)
+            own, _, _ = readers.owner(key)
+            report, = (r for r in readers.direct.values() if own['id'] in r)
+            placed = report[own['id']]
+            for edit in (dict(id='wrong'), dict(relocations=[{}]), dict(length=0),
+                         dict(source_offset=-1), dict(source_body_sha256='0' * 64)):
+                report[own['id']] = {**placed, **edit}
+                self.assertIsNone(readers.owner(key))
+            report[own['id']] = placed
+
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:
@@ -114,7 +144,12 @@ class RmpSerdeJsonMonomorphCensus115Tests(unittest.TestCase):
                 (len(rows), sum(r['bytes'] for r in rows)),
                 (self.census['window_count'], self.census['total_bytes']),
             )
-            self.assertTrue(all('dependency' in r for r in rows))
+            # Three ids now belong to fees. Check the original attribution
+            # only after reversing exact, documented owner transitions.
+            from owner_moves import before
+            original = before(reg_rows)
+            self.assertTrue(all(r['component'] == 'foundation' and
+                                r.get('dependency') == 'vendored-crates' for r in original))
             self.assertTrue(all(r['relocation_qualified'] for r in rows))
 
     def test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak(self):

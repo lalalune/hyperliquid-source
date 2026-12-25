@@ -38,6 +38,14 @@ class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
         cls.text, cls.rodata, cls.datarelro, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
         cls.visitor_vas, cls.err_custom_vas = cls.mod.load_authenticated_callees()
 
+    def test_exact_storage_requires_matching_bodies_without_fields(self):
+        path = PACKET.parent / 'RE-009-i3910-helpers41/comparison.json'
+        row, = (r for r in json.loads(path.read_bytes())['records'] if r['start'] == 0x4c225d0)
+        self.assertEqual(self.mod.exact_storage_digest(row), row['source_body_sha256'])
+        for change in (dict(target_body_sha256='0' * 64), dict(source_body_sha256=None),
+                       dict(relocations=[{}]), dict(relocations=None)):
+            self.assertIsNone(self.mod.exact_storage_digest({**row, **change}))
+
     def test_verify_packet_end_to_end(self):
         self.mod.verify(rebuild=False)
         self.assertEqual(self.doc['window_count'], 1117)

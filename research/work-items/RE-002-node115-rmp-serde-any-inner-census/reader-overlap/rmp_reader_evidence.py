@@ -109,7 +109,7 @@ class ReaderEvidence:
                     or len(body) != n or digest(body) != ref['body_sha256']):
                 return None
             fields = []
-            if link := row['relocations']:
+            if link := row.get('relocations'):
                 if link['path'] != row['evidence'] or link['pointer'][-1] != 'relocations':
                     return None
                 placed = self.record(dict(path=link['path'], pointer=link['pointer'][:-1]))
@@ -124,7 +124,21 @@ class ReaderEvidence:
                     records = self.record(dict(path=path, pointer=['records']))
                     self.direct[path] = {r['id']: r for r in records if 'id' in r}
                 placed = self.direct[path][own['id']]
-                if (placed['sha256'] != digest(target)
+                # The storage rebuilds omit the registry relocation key for
+                # exact placements. Their reports use source_body_sha256
+                # and one serializes the two addresses as hex strings.
+                if path in ('research/work-items/RE-009-i3910-serde35/comparison.json',
+                            'research/work-items/RE-009-i3910-helpers41/comparison.json',
+                            'research/work-items/RE-009-i3910-rmp37/comparison.json'):
+                    doc = self.docs[path]
+                    if (placed['id'] != own['id'] or doc.get('node115_sha256', doc.get('target_sha256')) != TARGET
+                            or placed['relocations'] != [] or placed['source_body_sha256'] != digest(target)
+                            or placed['target_body_sha256'] != digest(target)
+                            or placed['start'] not in (start, hex(start))
+                            or placed['end'] not in (end, hex(end))
+                            or placed['length'] != n or placed['source_offset'] != off):
+                        return None
+                elif ('relocations' not in row or placed['sha256'] != digest(target)
                         or placed.get('target_body_sha256', digest(target)) != digest(target)
                         or placed.get('start', start) != start or placed.get('end', end) != end
                         or placed.get('length', n) != n

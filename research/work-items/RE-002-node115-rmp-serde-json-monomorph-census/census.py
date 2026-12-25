@@ -237,6 +237,42 @@ def repeats_own_window(row, mine, registered):
     return row.get('source_body_sha256') == body
 
 
+def repeated_comparison(path, raw, row, readers, key):
+    """Check the fees archive and independent serializer against the original census slice."""
+    work = ROOT / 'research/work-items'
+    fees = work / 'RE-004-i3913-fees-tagged-relocations-final/previous.json'
+    helper = work / 'RE-005-i3912-trailing-helpers/comparison.json'
+    if (path not in (fees, helper) or key not in readers.active
+            or (row.get('start'), row.get('end')) != key):
+        return False
+    try:
+        if readers.mine is None:
+            readers.originals()
+        match = readers.owner(key)
+        if not match:
+            return False
+        _, body, target = match
+        if path == fees:
+            if sha(raw) != '39331e6465747f70c02437c539d1332ffd734164e8251aac2cfb161f6f7c0f98':
+                return False
+            # previous.json describes the old comparison, including
+            # contradicted destinations. It is not a new body claim.
+            prior = readers.active[key]['prior_candidate']
+            fields = ('id', 'start', 'end', 'target_body_sha256', 'evidence',
+                      'source', 'source_kind', 'relocations')
+            return all(row[k] == prior[k] for k in fields)
+        if sha(raw) != '749f2e967e1d0ca89058fbc95e1ec616855d80b976d28c4ae533200c0e769d93':
+            return False
+        start, end = key
+        at = row['offset']
+        return (row['object_sha256'] == sha(body) and row['source_body_sha256'] == sha(target)
+                and row['target_body_sha256'] == sha(target)
+                and (path.parent / 'object.bin').read_bytes()[at:at + end - start] == body
+                and (path.parent / 'placed.bin').read_bytes()[at:at + end - start] == target)
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return False
+
+
 def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
@@ -322,6 +358,8 @@ def load_occupied_intervals():
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 if copies_registered_row(w, registered.get((s, e))):
+                    continue
+                if repeated_comparison(p, raw, w, readers, (s, e)):
                     continue
                 intervals.append((s, e))
     intervals.sort()

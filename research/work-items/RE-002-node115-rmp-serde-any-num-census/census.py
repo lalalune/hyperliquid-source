@@ -228,6 +228,14 @@ def authenticate_any_num_window(data: bytes, text: dict, rodata: dict, datarelro
     }
 
 
+def exact_storage_digest(row):
+    """The helpers41 exact placement records both sides instead of sha256."""
+    body = row.get('source_body_sha256')
+    if body and body == row.get('target_body_sha256') and row.get('relocations') == []:
+        return body
+    return None
+
+
 def load_occupied_intervals():
     """Load all occupied intervals from live byte-windows.json and all committed sibling work-item packets."""
     intervals = []
@@ -273,8 +281,11 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 # A later packet can re-link one of these registered FDEs.
                 # Skip only its digest-pinned record for that same body.
-                if (isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
-                        and (p, w.get('id'), s, e, w.get('sha256')) in placements):
+                body = w.get('sha256')
+                if p == wi_root / 'RE-009-i3910-helpers41/comparison.json':
+                    body = exact_storage_digest(w)
+                if (body and isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
+                        and (p, w.get('id'), s, e, body) in placements):
                     continue
                 intervals.append((s, e, p.parent.name))
     intervals.sort()
