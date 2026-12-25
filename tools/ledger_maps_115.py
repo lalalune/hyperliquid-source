@@ -394,6 +394,14 @@ def decode_one(code, i, va):
         if b2 in (0xb6, 0xb7):
             reg, rm = modrm(8 if b2 == 0xb6 else 16)
             return done('movzx', (gpr(reg | rr << 3, width), rm))
+        if 0xc8 <= b2 <= 0xcf:
+            # BSWAP r32/r64 (0F C8+rd, REX.B extends rd): reverse the
+            # operand bytes; the 32-bit form zero-extends. 66h without
+            # REX.W is the undefined-result r16 form: refuse it.
+            if p66 and not w:
+                raise EvidenceError(f'{va:#x}: bswap r16 undefined')
+            bits = 64 if w else 32
+            return done('bswap', (gpr((b2 & 7) | rb << 3, bits),), bits)
         raise EvidenceError(f'{va:#x}: unlisted opcode 0f {b2:02x}')
     if b < 0x40 and b & 7 <= 3:
         bits = 8 if not b & 1 else width
@@ -868,6 +876,9 @@ class Machine:
                 return
             elif op == 'nop':
                 pass
+            elif op == 'bswap':
+                a = self.rd(ops[0])
+                self.wr(ops[0], int.from_bytes(a.to_bytes(ins.width // 8, 'little'), 'big'))
             elif op == 'xchg':
                 a, b = self.rd(ops[0]), self.rd(ops[1])
                 self.wr(ops[0], b)
