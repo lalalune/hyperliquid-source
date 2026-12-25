@@ -16,7 +16,8 @@ class ShiftFlagTests(unittest.TestCase):
         machine.regs = [0] * 16
         machine.regs[0] = value
         machine.cf = machine.of = None
-        row = types.SimpleNamespace(op=op, width=width, a=("r", 0), b=("i", count), next=0)
+        machine.intercepts = {}
+        row = types.SimpleNamespace(op=op, width=width, a=("r", 0), b=("i", count), next=0, va=0)
         machine.step(row)
         return machine
 
@@ -46,7 +47,8 @@ class ShiftFlagTests(unittest.TestCase):
             machine.regs = [0] * 16
             machine.regs[0] = 0x80000000
             machine.cf = machine.of = True
-            row = types.SimpleNamespace(op="shl", width=4, a=("r", 0), b=("i", 0), next=0)
+            machine.intercepts = {}
+            row = types.SimpleNamespace(op="shl", width=4, a=("r", 0), b=("i", 0), next=0, va=0)
             machine.step(row)
             self.assertTrue(machine.cf)
             self.assertTrue(machine.of)
