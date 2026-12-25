@@ -73,6 +73,8 @@ pub fn sides(trade: &AdlTrade, short: bool) -> [DeleveragedSide; 2] {
 pub struct DeleverageStep {
     /// The accounts below maintenance margin at the new marks.
     pub scanned: BTreeSet<Address>,
+    /// The set that `0x446c200` leaves behind its pointer in `r9`. The market liquidations look at these.
+    pub left: BTreeSet<Address>,
     /// The trades become fills in this order, all of them before the first cancellation.
     pub outcome: AdlOutcome,
     /// What each settled account had left, and the payments made from it.
@@ -149,6 +151,7 @@ pub fn deleverage_step(
     diags.append(&mut credit_diags);
     step.outcome = result.map_err(RiskStop::Adl)?;
     step.scanned = scanned;
+    step.left = accounts;
     if !step.outcome.trades.is_empty() {
         *counters.deleveraged = counters.deleveraged.saturating_add(1);
     }

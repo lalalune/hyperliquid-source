@@ -33,8 +33,16 @@ class RootHashVisitor(unittest.TestCase):
         self.assertEqual(v.sha(self.node.data), v.SHA)
         self.assertEqual(v.sha(self.bodies), self.packet['bodies_sha256'])
         shard = json.loads((ROOT / 'research/byte-windows/abci-p03.json').read_bytes())
-        windows = {w['start']: w for w in shard['windows']
-                   if w['source']['path'] == str((PACKET / 'bodies.bin').relative_to(ROOT))}
+        pkt_bin = str((PACKET / 'bodies.bin').relative_to(ROOT))
+        windows = {}
+        for w in shard['windows']:
+            cur = w
+            while cur and cur.get('source', {}).get('path') != pkt_bin:
+                cur = cur.get('prior_candidate')
+            if cur:
+                self.assertEqual((w['start'], w['end'], w['target_body_sha256']),
+                                 (cur['start'], cur['end'], cur['target_body_sha256']))
+                windows[cur['start']] = cur
         self.assertEqual(len(windows), 1)
         self.assertNotIn(v.COLD, windows)
         for i, row in enumerate(self.packet['records']):

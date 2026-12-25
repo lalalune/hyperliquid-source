@@ -4989,23 +4989,51 @@
       "source_kind": "published-crate rebuild",
       "target_body_sha256": "15d2b24bcd42f8818b6083b2e5e6059c9a40de871fd681e272c2850397185569",
       "boundary_basis": "Complete node #115 .text FDE body (359 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-row-column-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 66876,
         "length": 359,
-        "body_sha256": "0509498e8376e361ba65f8a14cd3046bd0219037e7a0674a043ebd58d5041e32"
+        "body_sha256": "dce26c8ae5d738c2e2263dcade3bdec85e2a9f0afa22ccd0a9b92c35a74372bb"
       },
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          85,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-abci-row-column-drop-2781f30",
+        "component": "abci",
+        "target": "node115",
+        "start": 41426736,
+        "end": 41427095,
+        "label": "core::ptr::drop_in_place of the ABCI batch-runner row column enum (field at +0xf0 of a 0x130-byte row; stand-in type names) (0x2781f30)",
+        "source_kind": "published-crate rebuild",
+        "target_body_sha256": "15d2b24bcd42f8818b6083b2e5e6059c9a40de871fd681e272c2850397185569",
+        "boundary_basis": "Complete node #115 .text FDE body (359 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-row-column-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 359,
+          "body_sha256": "0509498e8376e361ba65f8a14cd3046bd0219037e7a0674a043ebd58d5041e32"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-abci-row-column-drop-2c9f490",
@@ -5017,23 +5045,51 @@
       "source_kind": "published-crate rebuild",
       "target_body_sha256": "23f67001e9aaa78d5130d4de0e50fdef70b868f4ac12dce6f01861cb38df7c9a",
       "boundary_basis": "Complete node #115 .text FDE body (359 B before int3 padding) and whole rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-009-node115-abci-row-column-drop/bodies.bin",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 80339,
         "length": 359,
-        "body_sha256": "0509498e8376e361ba65f8a14cd3046bd0219037e7a0674a043ebd58d5041e32"
+        "body_sha256": "773a3a69915869c597668f474f80bc7b1c05d5b6b31e9478c8ec97827b902486"
       },
       "relocations": {
-        "path": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          111,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-abci-row-column-drop-2c9f490",
+        "component": "abci",
+        "target": "node115",
+        "start": 46789776,
+        "end": 46790135,
+        "label": "core::ptr::drop_in_place of the ABCI batch-runner row column enum (field at +0xf0 of a 0x130-byte row; stand-in type names) (0x2c9f490)",
+        "source_kind": "published-crate rebuild",
+        "target_body_sha256": "23f67001e9aaa78d5130d4de0e50fdef70b868f4ac12dce6f01861cb38df7c9a",
+        "boundary_basis": "Complete node #115 .text FDE body (359 B before int3 padding) and whole rustc 1.95.0 function section",
+        "evidence": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+        "source": {
+          "path": "research/work-items/RE-009-node115-abci-row-column-drop/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 359,
+          "body_sha256": "0509498e8376e361ba65f8a14cd3046bd0219037e7a0674a043ebd58d5041e32"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-node115-abci-row-column-drop/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-alloy-txkind-rmp-26e5610",

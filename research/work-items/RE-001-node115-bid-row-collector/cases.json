@@ -1,0 +1,66 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": [
+    "--cfg",
+    "bidpush",
+    "--cfg",
+    "bids",
+    "--cfg",
+    "bids2",
+    "--cfg",
+    "einto",
+    "--cfg",
+    "growb",
+    "--cfg",
+    "growmany",
+    "--cfg",
+    "keys",
+    "--cfg",
+    "plain",
+    "--cfg",
+    "refs2",
+    "--cfg",
+    "wbids",
+    "--cfg",
+    "wbiter",
+    "--cfg",
+    "wbtree",
+    "--cfg",
+    "wide",
+    "--cfg",
+    "winto",
+    "--cfg",
+    "wvec"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of the filtered bid rows (0x231d2e0)",
+  "issues": "#3906 #3919 #3929",
+  "notes": "0x231d2e0 (878 bytes) is `Vec::from_iter` over `filter_map` of a `vec::IntoIter` with rows of 24 bytes; the output rows have 648 bytes. Its only caller is 0x2bdf8f0\n(call at 0x2be97a2).\n\nObserved: input stride 0x18, output stride 0x288, closure 0x2c80670 called with (output slot, captures, item) in both loops; the first word of the output is 2 when the closure returns\nnothing, so it is the tag of an optional part; growth through 0x231e050 with alignment 8 and size 0x288; landing pads through the glue of one row (0x23023a0) and of the vector (0x23000a0).\nThe names `Bid` and `Both`, the contents of the rows and the closure body are stand-ins.\n\nThe recorded copies 0x5b31b30 and 0x5b2eae0 (873 bytes, RE-010-i3919-exchange-relocations-wave3 and RE-002-node115-bole-order-collect) have the same calls. In this copy the item of the second loop has\na stack slot of its own (+0x80), because the slot of the pushed row (+0xa0) lives through the whole loop. This follows from the order in which the compiler inlines the growth\nloop, which depends on the codegen units.\n\nBuild devices, no claim about the node: 3 codegen units; weights (`impl Weight` for four library types and one function in `bids`); other users of the helpers in `users`, `refs` and `wide`\n(growth with other sizes and alignments, 80 element sizes for `grow_one`, a zero-sized box, a push of the same row); a second copy of the collector; `#[inline(never)]`.\nThe set was found by a search over optional parts and reduced to the ones that are needed. The cfg names in cases.json switch them on."
+ },
+ "bindings": {
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCNvNtCs[0-9A-Za-z]+_25node115_bid_row_collector4bids5first0INtB7_5FnMutTNtBS_3BidEE8call_mutBU_(\\.llvm\\.\\d+)?$": "0x2c80670",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_25node115_bid_row_collector(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_25node115_bid_row_collector4bids4BothEBK_(\\.llvm\\.\\d+)?$": "0x23023a0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_25node115_bid_row_collector4bids4BothEEB1h_(\\.llvm\\.\\d+)?$": "0x23000a0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x231d2e0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_25node115_bid_row_collector4bids4BothEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters10filter_map9FilterMapINtNtB4_9into_iter8IntoIterNtB13_3BidENCNvB13_5first0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<node115_bid_row_collector::bids::Both> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_bid_row_collector::bids::Both, core::iter::adapte [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

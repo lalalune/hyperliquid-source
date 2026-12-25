@@ -125,6 +125,11 @@ Thirteenth pass (2026-12-25): the inventory reran to 731 counted rows (5b26cdeae
 rows are exact copies (0x4152580, 0x4161ca0, 0x4161f60, 0x416bc40, 0x416d5b0); they bind directly to compiled
 functions. No earlier verdict changed. Headline: 675 of 709 -> 695 of 731.
 
+Fourteenth pass (2026-12-25, #3929): the inventory reran to 734 counted rows. `0x241d410`, `0x36c8a10` and `0x4159450` joined, and
+`0x3c3c260`, `0x4224b30` and `0x422abf0` are registered now. No earlier verdict changed: 695 of 734 rows are equal and 33 differ only in
+padding. Five rows are complete compared windows whose compiled object is not bound here yet (`0x241d410`, `0x36c8a10`, `0x3c3c260`,
+`0x4159450`, `0x4224b30`); nothing was compiled for this pass. The counts in the sections above are from the thirteenth pass.
+
 ## Reproduce
 
     p=research/work-items/RE-002-i11364-staking-unwind-115
