@@ -16,8 +16,6 @@ fn perp_dexs_matches_the_configured_exchange_and_never_counts_markets() {
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: MethodRouter::new(),
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::new(600, 60_000)),
-        started_at: Instant::now(),
     };
     let ask = || {
         let req = Request {

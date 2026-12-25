@@ -119,34 +119,32 @@ fn bypass_uses_precalculation_rows_including_an_explicit_empty_list() {
 }
 
 #[test]
-fn a_present_flag_requires_a_boolean_before_charging_the_request() {
-    use info_api::router::{InfoHttpRouter, InfoRequestRateLimiter};
-    let mut router = InfoHttpRouter::new(fixture(true), InfoRequestRateLimiter::new(2, 60_000));
+fn a_present_flag_requires_a_boolean() {
+    use info_api::router::InfoHttpRouter;
+    let mut router = InfoHttpRouter::new(fixture(true));
     let peer: IpAddr = "192.0.2.1".parse().unwrap();
     for invalid in ["null", "1", r#""true""#, "{}", "[]"] {
         let request = format!(
             r#"{{"type":"spotClearinghouseState","user":"0x{}","ignorePortfolioMargin":{invalid}}}"#,
             "42".repeat(20)
         );
-        let response = router.route("POST", "/info", peer, request.as_bytes(), 1_000, 0.0);
+        let response = router.route("POST", "/info", peer, request.as_bytes(), 0.0);
         assert_eq!(response.status, 422, "{invalid}");
         assert_eq!(
             response.body,
             "Failed to deserialize the JSON body into the target type"
         );
-        assert_eq!(router.rate_limiter.used_weight(peer, 1_000), 0);
     }
     let request = format!(
         r#"{{"type":"spotClearinghouseState","user":"0x{}","ignorePortfolio\u004dargin":true}}"#,
         "42".repeat(20)
     );
-    let response = router.route("POST", "/info", peer, request.as_bytes(), 1_000, 0.0);
+    let response = router.route("POST", "/info", peer, request.as_bytes(), 0.0);
     assert_eq!(response.status, 200);
     assert_eq!(
         response.body,
         r#"{"portfolioMarginEnabled":true,"balances":[]}"#
     );
-    assert_eq!(router.rate_limiter.used_weight(peer, 1_000), 2);
 }
 
 #[test]

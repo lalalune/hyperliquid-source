@@ -114,6 +114,8 @@ ARMS = {
     19: ('subAccounts', 0x2EF6040),
     20: ('subAccounts2', 0x2EFAC90),
     21: ('userFees', 0x2EF9110),
+    1: ('webData2', 0x2EFCE50),  # Box<WebData2> -> 0x2f13180
+    2: ('webData3', 0x2EF58E0),  # -> 0x2f134b0
 }
 
 
@@ -297,6 +299,10 @@ MAP_U64_F64 = dict(leaf=0xC0, parent=0, key_at=0x8, key=8, val_at=0x60, val=8, p
 # internal 0x648 (12 edges from +0x5e8).
 MAP_STR_CH = dict(leaf=0x5E8, parent=0x4D0, key_at=0x4D8, key=24, val_at=0, val=0x70,
                   pidx=0x5E0, len=0x5E2)
+# BTreeMap<u64, TwapState> (arm 1 twapStates writer 0x2eb29b0, drop 0x2f08ea0): leaf 0x590 (parent +0,
+# 11 u64 keys from +8, 11 0x78-B TwapState values from +0x60, parent_idx +0x588, len +0x58a),
+# internal 0x5f0 (12 edges from +0x590).
+MAP_U64_TWAP = dict(leaf=0x590, parent=0, key_at=0x8, key=8, val_at=0x60, val=0x78, pidx=0x588, len=0x58A)
 
 
 def btree(b: Builder, layout, entries, put):
@@ -1482,6 +1488,155 @@ def interest_history(b: Builder, dst, shape, rows):
         mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
 
 
+def _opt_f64(v) -> bytes:
+    """Option<f64> (16 B): byte tag +0 (0x2ec4170 tests only the low byte), f64 +8. The bytes no
+    writer may read are 0xa5."""
+    return b'\0' + b'\xa5' * 15 if v is None else b'\1' + b'\xa5' * 7 + struct.pack('<d', v)
+
+
+def _opt_u64(v) -> bytes:
+    """Option<u64> (16 B): word tag +0, u64 +8 (0x2ec8740 -> 0x2eac1f0)."""
+    return struct.pack('<Q', 0) + b'\xa5' * 8 if v is None else struct.pack('<2Q', 1, v)
+
+
+def _coin_set(b: Builder, dst, coins):
+    """BTreeSet<String> {root, height, length} (writer 0x2ec6df0 -> 0x2eb07a0, drop 0x2f0ac40)."""
+    need(coins == sorted(set(coins)), 'sorted unique coins')
+    root, height, n = btree(b, SET_STR, coins, lambda k, _v, e: b.string(k, e))
+    b.m.memory.put_bytes(dst, struct.pack('<3Q', root, height, n))
+
+
+def _asset_ctxs(b: Builder, dst, rows):
+    """Vec<PerpAssetCtx> (0x2f15fc0 -> 0x2eca1c0, row writer 0x2ed7ce0). Each 0x78-B row: premium
+    Option<f64> +0x00, markPx Option<f64> +0x10, midPx Option<f64> +0x20, impactPxs
+    Option<[f64; 2]> +0x30 (byte tag, pair at +8; 0x2ec5650 -> 0x2f01e20), funding +0x48,
+    openInterest +0x50, prevDayPx +0x58, dayNtlVlm +0x60, oraclePx +0x68, dayBaseVlm +0x70."""
+    out = []
+    for funding, oi, prev, ntl, premium, oracle, mark, mid, impact, base in rows:
+        pair = b'\0' + b'\xa5' * 23 if impact is None else b'\1' + b'\xa5' * 7 + struct.pack('<2d', *impact)
+        out.append(_opt_f64(premium) + _opt_f64(mark) + _opt_f64(mid) + pair
+                   + struct.pack('<6d', funding, oi, prev, ntl, oracle, base))
+    b.vec(dst, out, 0x78)
+
+
+def _spot_asset_ctxs(b: Builder, dst, rows):
+    """Vec<SpotAssetCtx> (0x2f16040 -> 0x2ebb420, row writer 0x2ed7f30). Each 0x58-B row: midPx
+    Option<f64> +0x00, coin String +0x10, prevDayPx +0x28, dayNtlVlm +0x30, markPx +0x38,
+    circulatingSupply +0x40, totalSupply +0x48, dayBaseVlm +0x50."""
+    mem = b.m.memory
+    b.vec(dst, [b'\xa5' * 0x58] * len(rows), 0x58)
+    buf = mem.read(dst + 8, 8)
+    for i, (prev, ntl, mark, mid, circ, coin, total, base) in enumerate(rows):
+        row = buf + 0x58 * i
+        mem.put_bytes(row, _opt_f64(mid))
+        b.string(row + 0x10, coin)
+        mem.put_bytes(row + 0x28, struct.pack('<6d', prev, ntl, mark, circ, total, base))
+
+
+def _twap_state_into(b: Builder, dst, state):
+    """TwapState (0x78 B, writer 0x2ed8740): stopPx Option<f64> +0x00, coin String +0x10, trigger
+    +0x28 (px f64, above byte at +8 whose value 2 is None; 0x2ec33e0 -> 0x2ed89f0), sz +0x38,
+    executedSz +0x40, executedNtl +0x48, minutes u64 +0x50, timestamp u64 +0x58, user +0x60,
+    side +0x74, reduceOnly +0x75, randomize +0x76."""
+    mem = b.m.memory
+    coin, user, side, sz, done_sz, done_ntl, minutes, reduce_only, randomize, ts, trigger, stop = state
+    need(side in (0, 1) and reduce_only in (0, 1) and randomize in (0, 1), 'twap flags')
+    mem.put_bytes(dst, b'\xa5' * 0x78)
+    mem.put_bytes(dst, _opt_f64(stop))
+    b.string(dst + 0x10, coin)
+    if trigger is None:
+        mem.write(dst + 0x30, 1, 2)
+    else:
+        mem.write(dst + 0x28, 8, f64(trigger[0]))
+        mem.write(dst + 0x30, 1, trigger[1])
+    mem.put_bytes(dst + 0x38, struct.pack('<3d2Q', sz, done_sz, done_ntl, minutes, ts))
+    mem.put_bytes(dst + 0x60, addr(user) + bytes([side, reduce_only, randomize]))
+
+
+def _twap_states(b: Builder, dst, args):
+    """L1Map<u64, TwapState> (32 B, 0x2f15e00 -> 0x2ebe9d0 -> 0x2eb29b0); ring stride 0x80."""
+    mem = b.m.memory
+    shape, rows = args
+    if shape == TREE:
+        need([k for k, _ in rows] == sorted(set(k for k, _ in rows)), 'sorted unique twap ids')
+
+        def put(k_at, v_at, row):
+            mem.write(k_at, 8, row[0])
+            _twap_state_into(b, v_at, row[1])
+
+        root, height, n = btree(b, MAP_U64_TWAP, rows, put)
+        mem.put_bytes(dst, struct.pack('<4Q', 1 << 63, root, height, n))
+        return
+    _, cap, head = shape
+    need(len(rows) <= cap and (cap == 0 or head < cap), 'twapStates ring shape')
+    if cap == 0:
+        mem.put_bytes(dst, struct.pack('<4Q', 0, 8, 0, 0))
+        return
+    buf = b.heap.take(0x80 * cap)
+    mem.put_bytes(buf, b'\xa5' * (0x80 * cap))
+    for i, (key, state) in enumerate(rows):
+        row = buf + 0x80 * ((head + i) % cap)
+        mem.write(row, 8, key)
+        _twap_state_into(b, row + 8, state)
+    mem.put_bytes(dst, struct.pack('<4Q', cap, buf, head, len(rows)))
+
+
+def web_data2(b: Builder, dst, args):
+    """Box<WebData2> (arm 1, ctor 0x2efce50, writer 0x2f13180, drop 0x2f03390, which frees 0x248 B):
+    agentValidUntil Option<u64> +0x000, spotState 0xa8 B +0x010, clearinghouseState 0x70 B +0x0b8,
+    leadingVaults Vec +0x128, openOrders Vec<FrontendOpenOrder> +0x140, meta 0x40 B +0x158,
+    assetCtxs Vec +0x198, spotAssetCtxs Vec +0x1b0, twapStates L1Map +0x1c8, totalVaultEquity
+    +0x1e8, cumLedger +0x1f0, serverTime u64 +0x1f8, perpsAtOpenInterestCap BTreeSet<String>
+    +0x200, user +0x218, agentAddress Option<[u8; 20]> +0x22c, isVault +0x241, optOut +0x242."""
+    mem = b.m.memory
+    (ch, vaults, vault_equity, orders, agent, agent_until, cum_ledger, meta, ctxs, now, is_vault,
+     user, twaps, spot, spot_ctxs, opt_out, capped) = args
+    need(is_vault in (0, 1) and opt_out in (0, 1), 'webData2 flags')
+    at = b.heap.take(0x248)
+    mem.put_bytes(at, b'\xa5' * 0x248)
+    mem.write(dst, 8, at)
+    mem.put_bytes(at, _opt_u64(agent_until))
+    _spot_state_into(b, at + 0x10, spot)
+    _clearinghouse_state_into(b, at + 0xB8, ch)
+    leading_vaults(b, at + 0x128, vaults)
+    frontend_open_orders(b, at + 0x140, orders)
+    perp_meta(b, at + 0x158, meta)
+    _asset_ctxs(b, at + 0x198, ctxs)
+    _spot_asset_ctxs(b, at + 0x1B0, spot_ctxs)
+    _twap_states(b, at + 0x1C8, twaps)
+    mem.put_bytes(at + 0x1E8, struct.pack('<2dQ', vault_equity, cum_ledger, now))
+    _coin_set(b, at + 0x200, capped)
+    mem.put_bytes(at + 0x218, addr(user))
+    mem.put_bytes(at + 0x22C, _opt_addr_bytes(agent))
+    mem.put_bytes(at + 0x241, bytes([is_vault, opt_out]))
+
+
+def web_data3(b: Builder, dst, args):
+    """WebData3 (0x68 B inline, arm 2, ctor 0x2ef58e0, writer 0x2f134b0, drop 0x2f02990).
+    userState 0x50 B (writer 0x2f12e00): agentValidUntil Option<u64> +0x00, cumLedger +0x10,
+    serverTime u64 +0x18, user +0x20, agentAddress Option<[u8; 20]> +0x34, isVault +0x49,
+    optOutOfSpotDusting +0x4a, dexAbstractionEnabled Option<bool> +0x4b (2 = None), abstraction
+    u8 +0x4c (0 is skipped). perpDexStates Vec +0x50 of 0x38-B rows (writer 0x2f13010, drop
+    0x2ee8150): leadingVaults Vec +0x00, totalVaultEquity +0x18, perpsAtOpenInterestCap
+    BTreeSet<String> +0x20."""
+    mem = b.m.memory
+    state, dexs = args
+    agent, agent_until, cum_ledger, now, is_vault, user, opt_out, dex_abstraction, abstraction = state
+    need(is_vault in (0, 1) and opt_out in (0, 1), 'webData3 flags')
+    need(dex_abstraction in (None, 0, 1) and 0 <= abstraction <= 4, 'webData3 abstraction')
+    mem.put_bytes(dst, b'\xa5' * 0x68)
+    mem.put_bytes(dst, _opt_u64(agent_until) + struct.pack('<dQ', cum_ledger, now) + addr(user)
+                  + _opt_addr_bytes(agent)
+                  + bytes([is_vault, opt_out, 2 if dex_abstraction is None else dex_abstraction, abstraction]))
+    b.vec(dst + 0x50, [b'\xa5' * 0x38] * len(dexs), 0x38)
+    buf = mem.read(dst + 0x58, 8)
+    for i, (equity, capped, vaults) in enumerate(dexs):
+        row = buf + 0x38 * i
+        leading_vaults(b, row, vaults)
+        mem.write(row + 0x18, 8, f64(equity))
+        _coin_set(b, row + 0x20, capped)
+
+
 def fill(kind, args, b: Builder):
     """Write the reply payload at REPLY+8; return the jump-table index."""
     p = REPLY + 8
@@ -1741,6 +1896,12 @@ def fill(kind, args, b: Builder):
     if kind == 'userFees':
         user_fees(b, REPLY, args)
         return 21
+    if kind == 'webData2':
+        web_data2(b, p, args)
+        return 1
+    if kind == 'webData3':
+        web_data3(b, p, args)
+        return 2
     raise Fail('unknown kind ' + kind)
 
 
@@ -1813,6 +1974,37 @@ SPOT_POPULATED = (
 )
 FEES_SCHED = (0.00045, 0.00015, 0.0007, 0.0004, 0.04)
 FEES_USER = (0.00045, 0.00015, 0.0007, 0.0004, 0.0, 0.0)
+
+META_EMPTY = ([], (RING(0, 0), []), 0)
+META_ONE = ([(5, b'BTC', 40, 56, 0, 0, 0, 1, None, None),
+             (4, b'xyz:ETH', 25, 55, 1, 1, 2, 0, (2025, 6, 15, 12, 30, 45, 123000000), 0.5)],
+            (RING(2, 1), [(56, b'tiered 40x', [(0.0, 40), (150000000.0, 20)]), (55, b'', [])]), 0)
+FE_CHILD = (b'BTC', 1, 95000.0, 0.5, 78, 1710000000001, b'Price above 95000', 1, 95000.0, [], 1, 1,
+            b'Take Profit Market', 0.5, 5, None)
+FE_PARENT = (b'BTC', 0, 90000.5, 1.25, 77, 1710000000000, b'N/A', 0, 0.0, [FE_CHILD], 0, 0,
+             b'Limit', 2.5, 2, CLOID_HEX)
+CTX_FULL = (0.0000125, 12345.5, 89000.25, 1234567.875, 0.00031, 90010.0, 90000.5, 90001.0,
+            (89999.5, 90002.5), 13.75)
+CTX_BARE = (-0.0, 0.0, 1.0, 0.0, None, 1.0, None, None, None, 0.0)
+SPOT_CTX_FULL = (24.5, 1000000.25, 25.125, 25.0625, 333000000.5, b'@107', 999999999.75, 40000.125)
+SPOT_CTX_BARE = (1.0, 0.0, 1.0, None, 0.0, ESC, 0.0, -0.0)
+TWAP_FULL = (b'HYPE', A, 0, 100.0, 12.5, 312.5, 30, 1, 0, 1710000000000, (25.5, 1), 20.25)
+TWAP_BELOW = (ESC, B, 1, 1.23456789016, 0.0, -0.0, (1 << 64) - 1, 0, 1, 0, (0.0, 0), None)
+TWAP_BARE = (b'', C, 1, 0.0, 0.0, 0.0, 0, 0, 0, (1 << 64) - 1, None, 0.0)
+WD2_EMPTY = (CH_EMPTY, [], 0.0, [], None, None, 0.0, META_EMPTY, [], 0, 0, ADDR_ZERO,
+             (RING(0, 0), []), SPOT_EMPTY, [], 0, [])
+SPOT_BALANCES_ONLY = (0, [(b'USDC', 0, 50.0, 0.0, 0.0, None, None, None, None)], [], None, None, None, None)
+SPOT_ESCROWS_ONLY = (0, [], [(b'HYPE', 150, 0.5)], None, None, None, None)
+# Everything but balances and escrows is set; 0x2f133a7..0x2f133b1 still omits the object.
+SPOT_HIDDEN = (1, [], [], 0.45, (TREE, [(0, 0.5)]), (RING(1, 0), [(1, 0.25)]), (RING(0, 0), []))
+
+
+def wd2(**kw):
+    names = ('ch', 'vaults', 'equity', 'orders', 'agent', 'until', 'ledger', 'meta', 'ctxs', 'now',
+             'is_vault', 'user', 'twaps', 'spot', 'spot_ctxs', 'opt_out', 'capped')
+    need(set(kw) <= set(names), 'webData2 case fields')
+    return tuple(kw.get(n, v) for n, v in zip(names, WD2_EMPTY))
+
 
 CASES = (
     [('maxBuilderFee', [v]) for v in (0, 1, 12345, 2 ** 64 - 1)]
@@ -2500,6 +2692,35 @@ CASES = (
          (float('nan'), float('inf'), float('-inf'), -0.0, 123456),
          None, (float('nan'), float('-inf')), (0, ADDR_ZERO)),
     )]
+    + [('webData2', x) for x in (
+        WD2_EMPTY,
+        (CH_POPULATED, [(A, b'HLP'), (B, ESC)], 1234.5, [FE_PARENT], C, 1750000000000, -12.25, META_ONE,
+         [CTX_FULL, CTX_BARE], 1710000000123, 1, B,
+         (RING(4, 3), [(9, TWAP_FULL), (2, TWAP_BELOW), ((1 << 64) - 1, TWAP_BARE)]),
+         SPOT_POPULATED, [SPOT_CTX_FULL, SPOT_CTX_BARE], 1, [b'BTC', b'xyz:ETH']),
+        wd2(spot=SPOT_HIDDEN, agent=A),
+        wd2(spot=SPOT_BALANCES_ONLY, until=0),
+        wd2(spot=SPOT_ESCROWS_ONLY, spot_ctxs=[SPOT_CTX_BARE]),
+        wd2(twaps=(TREE, [(3, TWAP_BARE), (4, TWAP_FULL)]), opt_out=1),
+        wd2(twaps=(TREE, [(i * 7, (TWAP_FULL, TWAP_BELOW, TWAP_BARE)[i % 3]) for i in range(13)]),
+            capped=[b'C%02d' % i for i in range(13)], user=C),
+        wd2(equity=float('nan'), ledger=float('-inf'), now=(1 << 64) - 1, until=(1 << 64) - 1,
+            ctxs=[(float('nan'), float('inf'), float('-inf'), 2.0 ** 70, -0.0, -6e-11, 5e-11, 0.0,
+                   (float('nan'), -0.0), 1.23456789016),
+                  (1e21, 1.0 / 2048.0, 999.99999999999, 0.0, None, 0.0, 1.0, None, (0.0, 1.0), 0.0),
+                  (0.0, 0.0, 0.0, 0.0, 1.0, 0.0, None, 2.0, None, 0.0)]),
+    )]
+    + [('webData3', x) for x in (
+        ((None, None, 0.0, 0, 0, ADDR_ZERO, 0, None, 0), []),
+        ((C, 1750000000000, -12.25, 1710000000123, 1, B, 1, 1, 3),
+         [(1234.5, [b'BTC', b'ETH'], [(A, b'HLP'), (B, ESC)]), (0.0, [], []),
+          (-0.0, [b'xyz:TSLA'], []), (1.23456789016, [], [(C, b'')])]),
+        ((A, None, float('nan'), (1 << 64) - 1, 0, C, 0, 0, 1), [(float('inf'), [ESC], [])]),
+        ((None, 0, 2.0 ** 70, 1, 1, A, 0, None, 2),
+         [(5e-11, [b'C%02d' % i for i in range(13)], [])]),
+        ((B, (1 << 64) - 1, -6e-11, 2, 0, B, 1, 1, 4), [(float('-inf'), [], [(A, b'v')])]),
+        ((None, None, 1.0, 3, 0, A, 0, 0, 0), [(1.0, [], [])] * 2),
+    )]
 )
 
 
@@ -2838,6 +3059,41 @@ def run_case(img, kind, args, patches=None):
             need(0x2EAC1F0 in m.seen, 'userFees nextTrial u64 writer not reached')
         if link is not None:
             need(0x2ED73C0 in m.seen, 'userFees stakingLink writer not reached')
+    if kind == 'webData2':
+        need({0x2F13180, 0x2EC96E0, 0x2F13FB0, 0x2EC1690, 0x2EBDC50, 0x2F15F80, 0x2EBBC50, 0x2F15D40,
+              0x2EC8740, 0x2F15D80, 0x2F18910, 0x2F15FC0, 0x2ECA1C0, 0x2F15E00, 0x2EBE9D0, 0x2EB29B0,
+              0x2F03390, 0x2EEA880, 0x2F02B70, 0x2F03F70} <= m.seen,
+             'webData2 writer chain or drop not reached')
+        orders, ctxs, (shape, twaps), spot, spot_ctxs, capped = (args[i] for i in (3, 8, 12, 13, 14, 16))
+        need((0x2F16000 in m.seen) == bool(spot[1] or spot[2]), 'webData2 spotState presence')
+        need((0x2F16040 in m.seen) == bool(spot_ctxs), 'webData2 spotAssetCtxs presence')
+        need((0x2F15DC0 in m.seen) == bool(capped), 'webData2 perpsAtOpenInterestCap presence')
+        if orders:
+            need(0x2F15790 in m.seen, 'webData2 openOrders row writer not reached')
+        if ctxs:
+            need({0x2ED7CE0, 0x2ED90C0, 0x2EC5650, 0x2EC4170} <= m.seen, 'webData2 asset context not reached')
+            if any(c[8] is not None for c in ctxs):
+                need(0x2F01E20 in m.seen, 'webData2 impactPxs pair writer not reached')
+        if spot_ctxs:
+            need({0x2EBB420, 0x2ED7F30, 0x2ED8FC0} <= m.seen, 'webData2 spot asset context not reached')
+        if twaps:
+            need({0x2ED8740, 0x2ED8F80, 0x2EC33E0} <= m.seen, 'webData2 TWAP writer not reached')
+            if any(t[10] is not None for _, t in twaps):
+                need(0x2ED89F0 in m.seen, 'webData2 TWAP trigger writer not reached')
+            if shape == TREE:
+                need(0x2F08EA0 in m.seen, 'webData2 twapStates BTreeMap drop not reached')
+        if capped:
+            need({0x2EC6DF0, 0x2EB07A0, 0x2F0AC40} <= m.seen, 'webData2 cap set writer or drop not reached')
+    if kind == 'webData3':
+        need({0x2F134B0, 0x2EC85C0, 0x2F12E00, 0x2EBBC50, 0x2EC8740, 0x2EC0FF0, 0x2F02990} <= m.seen,
+             'webData3 writer chain or drop not reached')
+        state, dexs = args
+        need((0x2F15E80 in m.seen) == (state[7] is not None), 'webData3 dexAbstractionEnabled presence')
+        need(({0x2F15EC0, 0x2EDE720} <= m.seen) == bool(state[8]), 'webData3 abstraction presence')
+        need((0x2EC6DF0 in m.seen) == any(d[1] for d in dexs), 'webData3 cap set presence')
+        need((0x2EC1690 in m.seen) == any(d[2] for d in dexs), 'webData3 leadingVaults presence')
+        if dexs:
+            need({0x2F13010, 0x2EE8150} <= m.seen, 'webData3 DEX row writer or drop not reached')
     need(all(a not in heap.live for a in payload_blocks), 'payload blocks still live: %s' % heap.live)
     rd = lambda o: m.memory.read(OUT + o, 8)  # noqa: E731
     status = m.memory.read(OUT + STATUS, 2)
@@ -3066,6 +3322,23 @@ def static_checks(img):
                        (0x2ED73C0, 0x2ED7612), (0x2ED8F00, 0x2ED8F37),
                        (0x2EC2C40, 0x2EC2DC0)):
         need(img.exact_fde(start) == (start, end), 'userFees FDE at %#x' % start)
+    for start, end in ((0x2EFCE50, 0x2EFD1FB), (0x2F13180, 0x2F134A9), (0x2F03390, 0x2F038A3),
+                       (0x2F15D40, 0x2F15D77), (0x2F15D80, 0x2F15DB7), (0x2F15DC0, 0x2F15DF7),
+                       (0x2F15E00, 0x2F15E37), (0x2F15F80, 0x2F15FB7), (0x2F15FC0, 0x2F15FF7),
+                       (0x2F16040, 0x2F16077), (0x2EBBC50, 0x2EBBE4E), (0x2EC8740, 0x2EC8923),
+                       (0x2EBDC50, 0x2EBDEDE), (0x2EC1690, 0x2EC1918), (0x2ECA1C0, 0x2ECA448),
+                       (0x2ED7CE0, 0x2ED7F30), (0x2ED90C0, 0x2ED90F7), (0x2EC5650, 0x2EC582E),
+                       (0x2F01E20, 0x2F01F0E), (0x2EBB420, 0x2EBB6A8), (0x2ED7F30, 0x2ED8120),
+                       (0x2ED8FC0, 0x2ED8FF7), (0x2EBE9D0, 0x2EBEC07), (0x2EB29B0, 0x2EB346D),
+                       (0x2ED8740, 0x2ED89E5), (0x2ED8F80, 0x2ED8FB7), (0x2EC33E0, 0x2EC35BB),
+                       (0x2ED89F0, 0x2ED8B0C), (0x2F08EA0, 0x2F0924A), (0x2EC6DF0, 0x2EC6F70),
+                       (0x2EB07A0, 0x2EB0C38), (0x2F0AC40, 0x2F0AFEA)):
+        need(img.exact_fde(start) == (start, end), 'webData2 FDE at %#x' % start)
+    for start, end in ((0x2EF58E0, 0x2EF5C8B), (0x2F134B0, 0x2F135CC), (0x2F02990, 0x2F02A3D),
+                       (0x2EC85C0, 0x2EC8740), (0x2F12E00, 0x2F13003), (0x2F15E80, 0x2F15EB7),
+                       (0x2EC6830, 0x2EC6A8F), (0x2F15EC0, 0x2F15EF7), (0x2EC0FF0, 0x2EC1278),
+                       (0x2F13010, 0x2F13175), (0x2EE8150, 0x2EE82A9)):
+        need(img.exact_fde(start) == (start, end), 'webData3 FDE at %#x' % start)
     need(img.relative().get(0x64E1158) == 0x1628BC0, 'NaiveDate formatter slot')
     need(img.relative().get(0x64E1160) == 0x162A760, 'NaiveTime formatter slot')
     need(img.relative().get(0x64E4D08) == 0x2EABB50, 'cloid hex encoder slot')
@@ -3217,6 +3490,20 @@ CONTROLS = [
     ('userFees nextTrialAvailTs len 27 -> 26', 'code', 0x2ED714C, 26),
     ('userFees trial perpCrossBaseRate 17 -> 16', 'code', 0x2ED6E34, 16),
     ('userFees stakingUser/tradingUser 11 -> 10', 'code', 0x2ED750A, 10),
+    ('webData2 agentAddress off 0x22c -> 0x218', 'code', 0x2F1327E, 0x18),
+    ('webData2 spotState escrow len 0x48 -> 0x30', 'code', 0x2F133AF, 0x30),
+    ('webData2 isVault off 0x241 -> 0x242', 'code', 0x2F13340, 0x42),
+    ('webData2 trigger None byte 2 -> 3', 'code', 0x2EC3489, 0x03),
+    ('webData2 TWAP tree value slot 0x60 -> 0x58', 'code', 0x2EB2D13, 0x58),
+    ('webData2 TWAP reduceOnly off 0x75 -> 0x76', 'code', 0x2ED88BC, 0x76),
+    ('webData2 perp markPx off 0x10 -> 0x20', 'code', 0x2ED7E2D, 0x20),
+    ('webData2 impactPxs off 0x30 -> 0x20', 'code', 0x2ED7E7E, 0x20),
+    ('webData2 circulatingSupply off 0x40 -> 0x48', 'code', 0x2ED8021, 0x48),
+    ('webData3 dexAbstraction None byte 2 -> 0', 'code', 0x2F12F5D, 0x00),
+    ('webData3 abstraction off 0x4c -> 0x4a', 'code', 0x2F12F74, 0x4A),
+    ('webData3 totalVaultEquity off 0x18 -> 0x30', 'code', 0x2F13056, 0x30),
+    ('webData3 cap-set test off 0x30 -> 0x10', 'code', 0x2F13027, 0x10),
+    ('webData optOutOfSpotDusting o -> x', 'data', 0x64412B, ord('x')),
 ]
 
 
@@ -3260,7 +3547,11 @@ CONTROL_ORIGINAL = {0x2F00C45: 0x02, 0x2F13BD4: 0x0B, 0x44A6225: 0x30, 0x2F154D2
                     0x2ED7B86: 12, 0x2ED7C4C: 16, 0x2ED8D7C: 4, 0x2ED869D: 14,
                     0x2EF6099: ord('n'), 0x2F1364C: 14, 0x2F136AA: 18,
                     0x2EFACE9: ord('n'), 0x2F1382A: 23, 0x2F13853: 0, 0x2EAF5A8: 0xF0,
-                    0x2F00C47: 0x15, 0x2ED6FB8: 12, 0x2ED714C: 27, 0x2ED6E34: 17, 0x2ED750A: 11}
+                    0x2F00C47: 0x15, 0x2ED6FB8: 12, 0x2ED714C: 27, 0x2ED6E34: 17, 0x2ED750A: 11,
+                    0x2F1327E: 0x2C, 0x2F133AF: 0x48, 0x2F13340: 0x41, 0x2EC3489: 0x02,
+                    0x2EB2D13: 0x60, 0x2ED88BC: 0x75, 0x2ED7E2D: 0x10, 0x2ED7E7E: 0x30,
+                    0x2ED8021: 0x40, 0x2F12F5D: 0x02, 0x2F12F74: 0x4C, 0x2F13056: 0x18,
+                    0x2F13027: 0x30, 0x64412B: ord('o')}
 
 
 def mutated_image(img, kind, at, value):
