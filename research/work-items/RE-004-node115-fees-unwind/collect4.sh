@@ -66,3 +66,6 @@ rustc +1.95.0 --crate-type=lib --crate-name=fees_probe --edition=2021 --emit=obj
     -Coverflow-checks=on -Ccodegen-units=16 -L dependency=$O/rw/t/release/deps --extern tikv_jemallocator=$L \
     $W/RE-004-node115-reward-writer/probe.rs
 echo "reward-writer by hand rc=$?"; feed reward-writer $O/rw/obj
+(cd src/node115-fees/segments && CARGO_TARGET_DIR=$O/segpie RUSTFLAGS="-C save-temps -Crelocation-model=pie" \
+    cargo +1.95.0 build --release --locked --offline -j3) > $O/segpie.log 2>&1
+echo "b-segments pie rc=$?"; feed b-segments-pie $O/segpie/release
