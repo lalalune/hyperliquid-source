@@ -12,6 +12,9 @@ The functions are those that [the list decided from the binary](../RE-011-i3917-
 bc4b651261: 424, 547,440 bytes. Of these, 406 are decided as bridge. The other 18 are undecided there and stay counted because main registers them under
 bridge.
 
+**This list is provisional.** A second check of the owner moves found that the ownership rule is not applied evenly between the components. Its repair can
+add or remove functions, so the function list is not complete and every total here can change.
+
 ## Result
 
 [closure.py](closure.py) measures all points from #115, the registry and the unwind ledgers.
@@ -43,9 +46,17 @@ bridge.
 | 23 bodies from an edited library | see below | the same bytes from unedited rmp, rmp-serde and serde_json |
 | 15 first-party panic Locations | see below | the compiled bridge source must contain the panicking line itself |
 
-Every one of them needs a compiler, and the machine had too little free disk for its build queue until this packet was finished. A first trial build
-gives the five readers with the right type name and equal unwind records, but a set reader of 687 and 777 bytes where #115 has 897 and 1,035. So
-**in the registered source of these five the element type of the set is wrong**, not only a name; their code outside the fields is equal all the same.
+Trial builds, compared by relocation target and unwind record; nothing from them is registered:
+
+- *The five readers.* With the right type name all five have equal unwind records, but their set reader compiles to 687 and 777 bytes where #115
+  has 897 and 1,035. So **in the registered source of these five the element type of the set is wrong**, not only a name; their code outside the
+  fields is equal all the same.
+- *0x47daad0.* With the type name `UserAndNonce` the unwind record is equal and 12 of 14 operands lead to equal contents. One differs only in the path of a
+  library Location. The other leads through the vtable at 0x649aa38 to 0x4d9c2f0, a 25-byte `Expected::fmt` whose text #115 takes from 0x7d0f05
+  with length 18; the compiled one differs.
+- *0x44e5f40 and 0x457cf20.* A compiled object has equal unwind records; the unwind ledgers do not have them yet.
+- *0x2922b10.* Two trial builds of the draft give 4,911 and 5,642 bytes where #115 has 4,382. It is not a match.
+
 For the other rows nothing here shows that a build would fail, or that it would succeed.
 
 ## What "met" does not say
