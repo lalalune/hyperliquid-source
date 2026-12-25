@@ -251,6 +251,8 @@ class Image:
 
     def offset(self, va, size):
         _require_fields(self, "sections")
+        require(type(va) is int and type(size) is int and va >= 0 and size >= 0,
+                'offset requires exact int va >= 0 and exact int size >= 0')
         matches = [s for s in self.sections if s['type'] != 8 and
                    s['address'] <= va and va + size <= s['address'] + s['size']]
         require(len(matches) == 1, 'Ambiguous or missing ELF mapping')
