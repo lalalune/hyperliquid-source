@@ -34,6 +34,21 @@ class Machine(cpu.Machine):
  def spill(self,a,r,n):
   if type(r) is not int or not 0<=r<16:raise ValueError('size-state register')
   self.bounds(a,n,True);return super().spill(a,r,n)
+ def two_byte(self,insn,key,bits,rexr,here):
+  if len(key)==2 and key[1]==0xf8 and insn.wide16 and not insn.rep:
+   # 66 0F F8 psubb: per-byte wrapping dest -= src128; a legacy
+   # SSE m128 operand must be aligned (#GP), unknown stays unknown.
+   reg=((self.image.data[insn.modrm]>>3)&7)|rexr;operand=self.operand(insn)
+   if operand[0]=='r':src=self.xmm[operand[1]]
+   else:
+    at=self.address(operand)
+    if at%16:raise cpu.ToolError('unaligned m128 source at %#x'%at)
+    lo,hi=self.load(at,8),self.load(at+8,8)
+    src=None if lo is None or hi is None else struct.pack('<QQ',lo,hi)
+   dest=self.xmm[reg]
+   self.xmm[reg]=None if dest is None or src is None else bytes((a-b)&0xff for a,b in zip(dest,src))
+   return
+  return super().two_byte(insn,key,bits,rexr,here)
  def call(self,*args):raise ValueError('all size-state calls forbidden')
 def put(m,a,v,n=8):
  # Same exact spellings as the domain check: a bool value/width
