@@ -353,7 +353,7 @@ def _unwrap_merged(w: dict, predicate=None, load_json_ev=None) -> dict:
 
 
 # Packets that later replaced the source of a window this packet had examined.
-LATER_SOURCES = ("research/work-items/RE-004-i3908-qtys-finite-clamp-scale/",)
+LATER_SOURCES = ("research/work-items/RE-004-i3908-qtys-finite-clamp-scale/", "research/work-items/RE-001-node115-five-expecting-texts/")
 
 
 def load_original_assets_window(w: dict, load_json_ev=None) -> dict:

@@ -86,7 +86,7 @@ def find_standalone_rodata_hits(ro_bytes: bytes, ro_addr: int, needle: bytes) ->
 
 def unwrap_original(w: dict) -> dict:
     cur = w
-    while cur.get("evidence") == f"{PACKET_REL}/comparison.json":
+    while cur.get("evidence") in (f"{PACKET_REL}/comparison.json", "research/work-items/RE-001-node115-five-expecting-texts/comparison.json"):
         cur = cur["prior_candidate"]
     return cur
 
