@@ -50,7 +50,9 @@ filled field moved by +8.
 
 A window that another packet re-sourced in place under its own evidence (same id, extent and digest) is kept
 as it is. Its record also stays as it was, filled or not, because the archived row names the record's body and
-relocations. The first one was `node115-dcopy-3c6f090`, the Bridge2 `collect_seq` rebuild of
+relocations. `--register`, `--fill` and `--place` write neither, even if the search now lists the function in the
+other group, and `--check` accepts that the packet which compiled the record's body has rebuilt that file since. The
+first one was `node115-dcopy-3c6f090`, the Bridge2 `collect_seq` rebuild of
 RE-001-i3917-bridge-dispatcher-helpers. An hourly `--register` had overwritten it with the RE-010 source. It is
 restored here from 6c8f24d1d6. Relocation packets such as RE-009-i3910-storage-relocations-wave5 place some fields of
 a filled copy and leave others open. The test accepts such a window when its open fields are also open in the copy,

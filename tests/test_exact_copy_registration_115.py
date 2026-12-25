@@ -1,4 +1,5 @@
 """RE-001 #11355: registered copies of matched node 115 functions, rechecked against the captured bytes."""
+import copy
 import hashlib
 import json
 import re
@@ -38,6 +39,8 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertEqual([r['start'] for r in search.live(rows)], [10, 30, 40])
         # A function that no other packet covers any more takes its index back.
         self.assertEqual(search.settled(rows, [dict(start=20, run=3)])[1], dict(start=20, run=3))
+        # A copy that another packet refreshed in place stays live, whether or not the search still lists it in this group.
+        self.assertEqual(search.settled(old, [], kept={10: None})[0], old[0])
 
     def test_a_rerun_leaves_refreshed_records(self):
         # The row that another packet archived names the filled body, so a rerun must not reset the record to the compiled one.
@@ -46,6 +49,27 @@ class ExactCopyRegistration115(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(search, 'HERE', Path(tmp)):
             search.fill('strict', rows, None, kept={10: None})
         self.assertEqual(rows, [row])
+
+    def test_a_refreshed_record_outlives_its_compiled_body(self):
+        # No rerun updates such a record, so --check must accept that the packet which compiled its body rebuilds the file.
+        doc = json.loads((PACKET / 'strict.json').read_text())
+        kept = search.refreshed('strict')
+        first = [r for r in doc['records'] if r['start'] in search.FROZEN]
+        rows = [r for r in search.live(doc['records']) if r['start'] not in search.FROZEN]
+        for refreshed, filled in ((True, False), (True, True), (False, False)):
+            row = copy.deepcopy(next(r for r in rows if (r['start'] in kept, 'filled_fields' in r) == (refreshed, filled)))
+            row['compiled_source' if filled else 'source']['body_sha256'] = '0' * 64
+            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(search, 'HERE', Path(tmp)):
+                table = {**doc, 'records': [*first, row], 'summary': search.totals([*first, row])}
+                (Path(tmp) / 'strict.json').write_text(json.dumps(table))
+                if refreshed:
+                    self.assertEqual(search.check('strict')[0], len(first) + 1)
+                    # What is left of the record is still compared.
+                    row['raw_equal_bytes'] += filled
+                    row['end'] += not filled
+                    (Path(tmp) / 'strict.json').write_text(json.dumps(table))
+                with self.assertRaises(AssertionError):
+                    search.check('strict')
 
     def test_a_rerun_keeps_recorded_moves(self):
         # The hourly --register used to give reviewed copies the owner of their source window again.
@@ -61,9 +85,12 @@ class ExactCopyRegistration115(unittest.TestCase):
         self.assertEqual(job.place({'start': 0x154f790})[2], 'own-name')
         # Every live record already has the owner that a rerun must keep.
         for group in GROUPS:
+            kept = search.refreshed(group)
             for r in search.live(json.loads((PACKET / f'{group}.json').read_text())['records']):
+                # No rerun updates the record of a copy that another packet refreshed in place; there the window has the owner.
+                w = kept.get(r['start'], r)
                 if r['start'] in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
-                    self.assertEqual((r['component'], r.get('dependency')), moves[r['start']], hex(r['start']))
+                    self.assertEqual((w['component'], w.get('dependency')), moves[r['start']], hex(r['start']))
 
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
