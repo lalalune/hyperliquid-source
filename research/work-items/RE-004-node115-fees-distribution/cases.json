@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-004 #3913: Distribution of a collected fee (0x3c1ae50)",
+  "issues": "#3913",
+  "notes": "`0x3c1ae50` (1,320 bytes) books one collected fee into the credit ledger of the fee tracker. Its callers are 0x3c10000 and 0x44896f0. Three earlier packets describe the\nbehavior and stopped at unequal rebuilds (RE-004-fees-indexed-distribution, RE-004-node115-fee-distribution-identity, RE-004-fees-indexed-distribution-wei-probe); the\nrow they registered as unmatched is replaced by this equal one.\n\nObserved in the node code\n\n- Arguments: RDI = fee tracker, RSI = address, RDX = token, RCX = fee. The fee has an optional primary part (tag at +0, amount +8, address +0x10), an optional list of shares\n  (vector at +0x28 whose capacity is the niche, total +0x40, address of the remainder +0x48) and three amounts: gross +0x60, rebate +0x68, protocol +0x70.\n- The credits of (address, token) are created if needed: hash 0x4717440, probe 0x3ee6280, `or_default` 0x4717c50 on the map at +0xb0, then the token map at +0xa0 of the row\n  (0x3cd7aa0, 0x3f14bc0). Word +0x28 grows by the protocol amount.\n- With a primary part: word +0x20 grows by gross - rebate - protocol, word +0x18 by the primary amount, and word +8 of the recipient's credits by the same amount. The row of the\n  recipient is created through 0x4718060, a second copy of the creation code that also gets the address of the recipient in RSI and ignores it.\n- With a list and a total other than zero: each 32-byte row holds a share in hundred-thousandths and an address. A share above 1.01 is skipped. The amount is share * total as\n  a float, a value that is not finite counts as 0, at most 2^64, then cut to an integer. An amount above what is left is skipped, otherwise 0x3c1a250 credits it.\n  What is left at the end goes to the last address, also through 0x3c1a250.\n- Sums report a carry through 0x4524e40 with Location l1/src/qtys/mod.rs:835:1 and saturate; differences report with l1/src/qtys/impl_wei.rs:6:1 and give 0.\n\nWhat the source had to say for equal bytes\n\n- The default row stores its fields in the order address, cached state, map, date, map. With this field order and default layout rules both copies of the creation code\n  (0x4717c50 and 0x4718060) are equal too.\n- The scaling function sits in the crate of the caller and is too large for inlining before code generation, so its `Option` still exists when LLVM joins the two checks of the\n  loop into one block. That gives the second comparison with 1.01. In another crate, or written shorter, one comparison is left.\n- Both checks leave the round with `continue`, and the copied address is passed on by value to a small forwarding function. The copy then has no storage markers, the failing\n  checks jump straight to the head of the loop, and the loop is not rotated.\n- The credit function takes the address by reference: the last call passes the address inside the fee without a copy.\n- The parts of the list are bound in the pattern, which computes the address of the last recipient before the loop.\n\nInferred: all names, and that the unread words exist only as space. The limit is written as a range test; the code shows only \"not at most 1.01\".\n\nBuild devices: a second crate for the overflow report, `remove` as a second user of the user map, `#[inline(never)]` on the three credit functions, and `weight`, a function without\neffect that keeps the quantity module a codegen unit of its own. The body is equal at 7, 10, 15 and 16 codegen units.\n0x3c1a3f0, already registered elsewhere, is equal in this harness too. 0x3c1a250 is not (435 bytes here, 411 in the node): it is matched in RE-004-node115-indexed-fee-credit."
+ },
+ "bindings": {
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtNtCs[0-9A-Za-z]+_17fees_distribution6ledger7AddressNtBQ_7UserRowE4hashBO_EBS_(\\.llvm\\.\\d+)?$": "0x4717440",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentNtNtCs[0-9A-Za-z]+_17fees_distribution6ledger7AddressNtB1P_7UserRowB1N_E0EB1R_(\\.llvm\\.\\d+)?$": "0x3ee6280",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryNtNtCs[0-9A-Za-z]+_17fees_distribution6ledger7AddressNtB10_7UserRowE10or_defaultB12_(\\.llvm\\.\\d+)?$": "0x4717c50",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB4_5L1MapyNtNtCs[0-9A-Za-z]+_17fees_distribution6ledger7CreditsE5entryBW_(\\.llvm\\.\\d+)?$": "0x3cd7aa0",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_12node115_base6l1_mapINtB5_5EntryyNtNtCs[0-9A-Za-z]+_17fees_distribution6ledger7CreditsE10or_defaultBX_(\\.llvm\\.\\d+)?$": "0x3f14bc0",
+  "^_ZN7outside8overflow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RINvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB5_5EntryNtNtCs[0-9A-Za-z]+_17fees_distribution6ledger7AddressNtB11_7UserRowE14or_insert_withNCNvMs0_B11_NtB11_10FeeTracker10distribute0EB13_(\\.llvm\\.\\d+)?$": "0x4718060",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_17fees_distribution6ledgerNtB5_10FeeTracker12credit_split(\\.llvm\\.\\d+)?$": "0x3c1a250"
+ },
+ "cases": [
+  {
+   "address": "0x3c1ae50",
+   "build": "main",
+   "symbol": "^_RNvMs0_NtCs[0-9A-Za-z]+_17fees_distribution6ledgerNtB5_10FeeTracker10distribute(\\.llvm\\.\\d+)?$",
+   "component": "fees",
+   "label": "Distribution of a collected fee into the credits of users"
+  }
+ ]
+}

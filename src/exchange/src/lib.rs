@@ -23,6 +23,7 @@ pub mod funding_events;
 pub mod funding_settlement;
 pub mod global_actions;
 pub mod hard_policy;
+pub mod l1_vote_apply;
 pub mod global_vote;
 pub mod halt;
 pub mod liquidation_plan;
