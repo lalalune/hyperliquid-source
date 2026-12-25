@@ -338,6 +338,7 @@ class Cpu:
     def setszf(self, r, size):
         self.zf = int(r == 0)
         self.sf = (r >> (size - 1)) & 1
+        self.pf = int(bin(r & 0xff).count('1') % 2 == 0)
 
     def cond(self, c):
         base = c >> 1
@@ -351,12 +352,12 @@ class Cpu:
             r = self.cf | self.zf
         elif base == 4:
             r = self.sf
+        elif base == 5:
+            r = self.pf
         elif base == 6:
             r = self.sf ^ self.of
         elif base == 7:
             r = self.zf | (self.sf ^ self.of)
-        else:
-            raise Fault('parity condition not supported')
         return bool(r ^ (c & 1))
 
     def alu(self, name, a, b, size):
