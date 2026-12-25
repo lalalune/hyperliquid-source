@@ -62,11 +62,9 @@ class P07Drops(unittest.TestCase):
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], r["component"], r["dependency"]))
             target = self.rd(r["start"], r["end"] - r["start"])
             self.assertEqual(sha256(target).hexdigest(), w["target_body_sha256"])
-            orig = (
-                w["prior_candidate"]
-                if "prior_candidate" in w and w.get("evidence", "").startswith("research/work-items/RE-001-i3906-foundation-relocations-wave")
-                else w
-            )
+            orig = w
+            while isinstance(orig.get("prior_candidate"), dict) and orig.get("evidence") != "research/work-items/RE-002-i3929-rust-core-p07-drops/windows.json":
+                orig = orig["prior_candidate"]
             if r["dependency"]:
                 self.assertTrue("stand-in" in orig["label"] or "real type" in orig["label"], orig["label"])
             self.assertEqual(orig["label"], r["label"] + " (0x%x)" % r["start"])
