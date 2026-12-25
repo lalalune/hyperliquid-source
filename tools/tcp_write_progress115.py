@@ -85,6 +85,23 @@ def native_record(D):
     record = dict(target_sha256=hashlib.sha256(D).hexdigest(), checks=checks, branches=branches, tables=tables, calls=calls, imports=imports, resume_dump=[f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}' for i in resume], limit='Conditional raw helper outputs only; send/readiness/CAS behavior, error conversion, alias interference and scheduler remain unclosed. Shared owner with PR2068 and2117 retained as context, not claimed as newly recovered whole function.')
     return record
 
+class WriteProgressMachine(engine.Machine):
+    def i_paddusw(self, ops):
+        # PADDUSW (66 0F DD): eight unsigned word lanes saturate at 0xFFFF;
+        # a legacy SSE m128 source must be 16-byte aligned and EFLAGS are
+        # untouched.  MMX/other operand shapes stay unmodelled.
+        dst, src = ops
+        if dst[0] != 'x' or not 0 <= dst[1] < 16 or src[0] not in ('x', 'm'):
+            raise engine.Unmodelled(f'paddusw operand shape at {self.pc:#x}')
+        if src[0] == 'm' and self.ea(src) % 16:
+            raise engine.Unmodelled(f'misaligned paddusw at {self.pc:#x}')
+        a, b = self.xrd(dst), self.xrd(src)
+        out = 0
+        for lane in range(8):
+            total = ((a >> (16 * lane)) & 0xFFFF) + ((b >> (16 * lane)) & 0xFFFF)
+            out |= min(0xFFFF, total) << (16 * lane)
+        self.xwr(dst, out)
+
 def own_machine(path):
     data = Path(path).read_bytes()
     if len(data) < 64:
@@ -110,8 +127,12 @@ def own_machine(path):
         operands = []
         for op in ins.operands:
             if op.type == CS_OP_REG:
-                register, width = engine.REGS[ins.reg_name(op.reg)]
-                operands.append(('r', register, width))
+                name = ins.reg_name(op.reg)
+                if name.startswith('xmm') and name[3:].isdigit() and int(name[3:]) < 16:
+                    operands.append(('x', int(name[3:])))
+                else:
+                    register, width = engine.REGS[name]
+                    operands.append(('r', register, width))
             elif op.type == CS_OP_IMM:
                 operands.append(('i', op.imm))
             elif op.type == CS_OP_MEM:
@@ -125,7 +146,7 @@ def own_machine(path):
         if ins.mnemonic == 'call':
             raise ValueError('Opaque compiled helper call')
         rows.append((ins.address, ins.mnemonic, tuple(operands), ins.address + ins.size))
-    return (engine.Machine(rows, NoExternalMemory(), {}), body, instructions)
+    return (WriteProgressMachine(rows, NoExternalMemory(), {}), body, instructions)
 
 class NativeStep:
 

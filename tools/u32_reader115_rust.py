@@ -22,6 +22,22 @@ class ReaderMachine(engine.Machine):
         if self.flag('zf') or self.flag('sf') != self.flag('of'):
             self.i_jmp(operands)
 
+    def i_paddusw(self, ops):
+        # PADDUSW (66 0F DD): eight unsigned word lanes saturate at 0xFFFF;
+        # a legacy SSE m128 source must be 16-byte aligned and EFLAGS are
+        # untouched.  MMX/other operand shapes stay unmodelled.
+        dst, src = ops
+        if dst[0] != 'x' or not 0 <= dst[1] < 16 or src[0] not in ('x', 'm'):
+            raise engine.Unmodelled(f'paddusw operand shape at {self.pc:#x}')
+        if src[0] == 'm' and self.ea(src) % 16:
+            raise engine.Unmodelled(f'misaligned paddusw at {self.pc:#x}')
+        a, b = self.xrd(dst), self.xrd(src)
+        out = 0
+        for lane in range(8):
+            total = ((a >> (16 * lane)) & 0xFFFF) + ((b >> (16 * lane)) & 0xFFFF)
+            out |= min(0xFFFF, total) << (16 * lane)
+        self.xwr(dst, out)
+
 
 def own_machine(path):
     data = Path(path).read_bytes()
@@ -48,8 +64,12 @@ def own_machine(path):
         operands = []
         for op in ins.operands:
             if op.type == CS_OP_REG:
-                register, width = engine.REGS[ins.reg_name(op.reg)]
-                operands.append(('r', register, width))
+                name = ins.reg_name(op.reg)
+                if name.startswith('xmm') and name[3:].isdigit() and int(name[3:]) < 16:
+                    operands.append(('x', int(name[3:])))
+                else:
+                    register, width = engine.REGS[name]
+                    operands.append(('r', register, width))
             elif op.type == CS_OP_IMM:
                 operands.append(('i', op.imm))
             elif op.type == CS_OP_MEM:
