@@ -24,12 +24,12 @@
 
 | Section | Records | Windows | Bytes | Filled link-field bytes |
 | --- | ---: | ---: | ---: | ---: |
-| `.eh_frame` | 513 | 455 | 40,824 | 5,464 |
-| `.gcc_except_table` | 340 | 299 | 36,740 | 0 |
-| `.eh_frame_hdr` | 513 | 454 | 4,104 | 4,104 (all computed) |
+| `.eh_frame` | 494 | 439 | 39,288 | 5,280 |
+| `.gcc_except_table` | 332 | 291 | 33,956 | 0 |
+| `.eh_frame_hdr` | 494 | 438 | 3,952 | 3,952 (all computed) |
 
-81,668 bytes in all, from 206 builds ([builds.tsv](builds.tsv)). 219 more rebuilt functions are left out, because another packet had
-registered their bytes. In the join, `program-only` falls from 470 to 138 functions with these windows, and `no-result` from 4,419 to 4,272.
+77,196 bytes in all, from 206 builds ([builds.tsv](builds.tsv)). 246 more records are left out, because another packet has
+registered their bytes, 27 of them (19 functions) RE-006-i3915-orderbook-unwind-data. In the join, `program-only` falls from 470 to 138 functions with these windows, and `no-result` from 4,419 to 4,272.
 
 **Filled bytes are not compiled content.** The windows have `relocations: null`, so the catalogue counts the filled bytes
 as equal non-relocation bytes, as for the other unwind shards.

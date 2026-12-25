@@ -1,29 +1,28 @@
 $ python3 research/work-items/RE-002-i11364-verify-unwind-data-windows/register.py --check
-853 records recomputed from the committed files; shards and pins reproduce
+826 records recomputed from the committed files; shards and pins reproduce
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "left_out": {
-  "another packet registered these bytes": 219
+  "another packet registered these bytes": 246
  },
  "sections": {
   ".eh_frame": {
    "section_bytes": 7803772,
    "registered": true,
-   "records": 513,
-   "windows": 455,
-   "windows_if_registered": 455,
-   "bytes": 40824,
-   "filled_link_field_bytes": 5464,
-   "compiled_bytes": 35360,
+   "records": 494,
+   "windows": 439,
+   "windows_if_registered": 439,
+   "bytes": 39288,
+   "filled_link_field_bytes": 5280,
+   "compiled_bytes": 34008,
    "owners": {
     "foundation/vendored-crates": 152,
     "foundation/rust-alloc": 67,
     "foundation/-": 35,
     "foundation/rust-core": 31,
-    "exchange/-": 28,
-    "orderbook/-": 26,
-    "action-wire/-": 20,
+    "exchange/-": 29,
     "risk/-": 20,
+    "action-wire/-": 19,
     "fees/-": 16,
     "node-runtime/-": 16,
     "assets/-": 10,
@@ -32,6 +31,7 @@ $ python3 research/work-items/RE-002-i11364-verify-unwind-data-windows/register.
     "abci/-": 8,
     "action-wire/vendored-crates": 7,
     "evm/vendored-crates": 7,
+    "orderbook/-": 7,
     "action-dispatch/-": 5,
     "staking/-": 4,
     "evm-rpc/rust-core": 4,
@@ -64,29 +64,29 @@ $ python3 research/work-items/RE-002-i11364-verify-unwind-data-windows/register.
   ".gcc_except_table": {
    "section_bytes": 2900276,
    "registered": true,
-   "records": 340,
-   "windows": 299,
-   "windows_if_registered": 299,
-   "bytes": 36740,
+   "records": 332,
+   "windows": 291,
+   "windows_if_registered": 291,
+   "bytes": 33956,
    "filled_link_field_bytes": 0,
-   "compiled_bytes": 36740,
+   "compiled_bytes": 33956,
    "owners": {
     "foundation/vendored-crates": 99,
     "foundation/rust-alloc": 57,
     "foundation/-": 29,
+    "exchange/-": 22,
     "foundation/rust-core": 21,
-    "exchange/-": 21,
     "node-runtime/-": 14,
     "risk/-": 13,
-    "orderbook/-": 12,
-    "action-wire/-": 9,
     "abci/rust-core": 9,
+    "action-wire/-": 8,
     "abci/vendored-crates": 8,
     "fees/-": 8,
     "abci/-": 7,
     "action-dispatch/-": 5,
     "consensus/-": 4,
     "evm/vendored-crates": 4,
+    "orderbook/-": 4,
     "assets/-": 3,
     "storage/rust-core": 3,
     "orderbook/vendored-crates": 2,
@@ -114,7 +114,7 @@ control: table four bytes later: rejected
 control: compiled record without filled fields: rejected
 control: last call-frame byte flipped: rejected
 $ python3 research/work-items/RE-002-i11364-verify-unwind-data-windows/hdr.py --check
-513 committed entries verified against the node; files, shard and pins reproduce
+494 committed entries verified against the node; files, shard and pins reproduce
 $ python3 research/work-items/RE-002-i11364-verify-unwind-data-windows/hdr.py --self-test
 rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
 rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
