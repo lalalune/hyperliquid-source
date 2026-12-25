@@ -510,7 +510,7 @@ class Machine:
                 if op in ('add', 'adc'):
                     r = a + b + (1 if op == 'adc' and self.cf else 0)
                     self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & top))
-                    self.put(dst, r, size)
+                    self.put(dst, r & m, size)
                 elif op == 'sbb':
                     carry = 1 if self.cf else 0
                     r = (a - b - carry) & m
