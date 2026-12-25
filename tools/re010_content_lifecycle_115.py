@@ -368,6 +368,9 @@ def decode(img, va):
         elif op2 in (0x11, 0x29) and not rep and opsz is None:
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
+        elif op2 == 0xe9 and opsz == 16 and not rep:
+            reg, rm = modrm()  # psubsw xmm, xmm/m128 (66 0f e9)
+            ins.op, ins.a, ins.b = 'psubsw', reg, rm
         elif op2 == 0xd7 and opsz == 16 and not rep:
             reg, rm = modrm()  # pmovmskb r32/r64, xmm (register source only)
             if rm[0] != 'r':
@@ -807,6 +810,15 @@ class World:
             if op == 'xstore_a' and self.addr(ins.a, nxt) % 16:
                 raise Fault('misaligned movaps store at %#x' % self.addr(ins.a, nxt))
             self.store(self.addr(ins.a, nxt), self.x[ins.b])
+        elif op == 'psubsw':
+            src = self.x[ins.b[1]] if ins.b[0] == 'r' else self.load(self.addr(ins.b, nxt), 16)
+            dst = int.from_bytes(self.x[ins.a], 'little')
+            sub = int.from_bytes(src, 'little')
+            def lane(at):
+                a = ((dst >> at) & 0xFFFF) - (1 << 16) if dst >> (at + 15) & 1 else (dst >> at) & 0xFFFF
+                b = ((sub >> at) & 0xFFFF) - (1 << 16) if sub >> (at + 15) & 1 else (sub >> at) & 0xFFFF
+                return max(-32768, min(32767, a - b)) & 0xFFFF
+            self.x[ins.a] = sum(lane(at) << at for at in range(0, 128, 16)).to_bytes(16, 'little')
         elif op == 'pmovmskb':
             mask = sum((byte >> 7) << i for i, byte in enumerate(self.x[ins.b]))
             self.put(ins.a, w, mask, nxt)

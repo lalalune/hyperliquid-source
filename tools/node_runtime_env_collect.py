@@ -298,9 +298,11 @@ def decode(image, va):
     cur = Cursor(image, va)
     rex = 0
     lock = False
+    opsize = False
     while True:
         b = cur.take(1)
         if b in (0x66, 0x2e):
+            opsize = opsize or b == 0x66
             continue
         if b == 0xf0:
             lock = True
@@ -424,6 +426,11 @@ def decode(image, va):
             rel = cur.stake(4)
             cc = b2 & 15
             return mk('j' + CONDS[cc], lambda nxt: jump_fn(cc, nxt + rel))
+        if b2 == 0xe9:
+            if not opsize or lock:
+                raise EmuError('psubsw without 66 prefix at %#x' % va)
+            _, reg, rm = read_modrm(cur, rex)
+            return mk('psubsw', lambda nxt: psubsw_fn(reg, rm, operand(rm, nxt)))
         if b2 in (0x10, 0x11):
             _, reg, rm = read_modrm(cur, rex)
             if rm[0] != 'm':
@@ -560,6 +567,20 @@ def movups_fn(opc, reg, opnd):
             cpu.x[reg] = cpu.mem.u(a, 16)
         else:
             cpu.mem.put(a, cpu.x[reg], 16)
+    return f
+
+
+def psubsw_fn(reg, rm, opnd):
+    ea = opnd[2]
+
+    def f(cpu):
+        src = cpu.x[rm[1]] if rm[0] == 'r' else cpu.mem.u(ea(cpu), 16)
+        dst, sub = cpu.x[reg], src
+        def lane(at):
+            a = ((dst >> at) & 0xFFFF) - (1 << 16) if dst >> (at + 15) & 1 else (dst >> at) & 0xFFFF
+            b = ((sub >> at) & 0xFFFF) - (1 << 16) if sub >> (at + 15) & 1 else (sub >> at) & 0xFFFF
+            return max(-32768, min(32767, a - b)) & 0xFFFF
+        cpu.x[reg] = sum(lane(at) << at for at in range(0, 128, 16))
     return f
 
 
