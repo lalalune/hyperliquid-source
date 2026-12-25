@@ -416,6 +416,16 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0x50 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
+            return finish("movmskpd", ("r", reg), rm, 4)
+        if two == 0x50 and not opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskps memory operand at %#x" % va)
+            return finish("movmskps", ("r", reg), rm, 4)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x1F:
@@ -1173,6 +1183,12 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
+        elif op == "movmskps":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, sum(((value >> (32 * index + 31)) & 1) << index for index in range(4)))
+        elif op == "movmskpd":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
