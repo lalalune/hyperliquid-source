@@ -1,0 +1,110 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions_examined": 2292,
+  "decisions": {
+    "library": 1554,
+    "other:abci": 34,
+    "other:action-dispatch": 30,
+    "other:action-wire": 46,
+    "other:assets": 16,
+    "other:bridge": 29,
+    "other:consensus": 4,
+    "other:dex-registry": 24,
+    "other:evm": 16,
+    "other:exchange": 45,
+    "other:fees": 2,
+    "other:foundation": 143,
+    "other:info-api": 8,
+    "other:l1-shared": 2,
+    "other:orderbook": 20,
+    "other:risk": 16,
+    "other:staking": 8,
+    "undecided": 10,
+    "vaults": 285
+  },
+  "owned": {
+    "functions": 289,
+    "bytes": 404797,
+    "states": {
+      "raw-equal": 188,
+      "relocation-qualified": 101
+    },
+    "undecided_among_them": [
+      "0x2bdd3b0",
+      "0x46dba10",
+      "0x54a45a0",
+      "0x54a4cb0"
+    ]
+  },
+  "registered_under_vaults": {
+    "functions": 240,
+    "bytes": 366775,
+    "states": {
+      "raw-equal": 187,
+      "relocation-qualified": 53
+    }
+  },
+  "registered_under_vaults_not_owned": {
+    "functions": 27,
+    "bytes": 15155,
+    "decisions": {
+      "library": 4,
+      "other:action-wire": 2,
+      "other:bridge": 1,
+      "other:dex-registry": 6,
+      "other:exchange": 7,
+      "other:info-api": 4,
+      "other:orderbook": 3
+    }
+  },
+  "owned_but_registered_elsewhere": {
+    "functions": 76,
+    "bytes": 53177,
+    "owners": {
+      "abci": 3,
+      "action-wire": 11,
+      "action-wire/vendored-crates": 3,
+      "foundation": 15,
+      "foundation/vendored-crates": 37,
+      "info-api": 2,
+      "risk": 3,
+      "staking": 2
+    }
+  },
+  "owned_without_a_window": [],
+  "undecided_and_not_counted": [
+    "0x285c7e0",
+    "0x2bddac0",
+    "0x5342e30",
+    "0x5343700",
+    "0x54a53c0",
+    "0x54a6000"
+  ],
+  "users_of_owned_functions_without_a_window": [
+    "0x285c7e0",
+    "0x28cd7a0",
+    "0x2bddac0",
+    "0x2bdf8f0",
+    "0x2c3d6a0",
+    "0x2c3f5e0",
+    "0x2d3cc30",
+    "0x2d40ae0",
+    "0x38e06a0",
+    "0x3efb050",
+    "0x5342e30",
+    "0x5343700",
+    "0x538cd30",
+    "0x5397b50",
+    "0x54a53c0",
+    "0x54a6000",
+    "0x54a9c70",
+    "0x54b66b0",
+    "0x5594f60",
+    "0x55988f0",
+    "0x559ac10",
+    "0x559e900",
+    "0x592fd30",
+    "0x5932490",
+    "0x596c600"
+  ]
+}

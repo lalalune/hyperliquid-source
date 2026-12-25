@@ -1,0 +1,66 @@
+{
+  "owned_functions": 289,
+  "unwind": {
+    "equal": 282,
+    "no verdict": 3,
+    "padding": 4
+  },
+  "unwind_not_equal": {
+    "no verdict": [
+      "0x274bfc0",
+      "0x274c270",
+      "0x47fd9b0"
+    ],
+    "padding": [
+      "0x44aad40",
+      "0x44abfb0",
+      "0x44acdc0",
+      "0x44ae810"
+    ]
+  },
+  ".rodata": {
+    "referenced_addresses": 454,
+    "in_a_data_window": 451,
+    "without": 3,
+    "owned_functions_with_one_without": 7
+  },
+  ".data.rel.ro": {
+    "referenced_addresses": 206,
+    "in_a_data_window": 201,
+    "without": 5,
+    "owned_functions_with_one_without": 3
+  },
+  ".data": {
+    "referenced_addresses": 6,
+    "in_a_data_window": 6,
+    "without": 0,
+    "owned_functions_with_one_without": 0
+  },
+  "call_targets": {
+    "functions_called_or_jumped_to": 928,
+    "states": {
+      "none": 1,
+      "raw-equal": 505,
+      "relocation-qualified": 422
+    },
+    "without_a_window": [
+      "0x4e386d0"
+    ]
+  },
+  "functions_only_taken_by_address": {
+    "functions": 13,
+    "states": {
+      "raw-equal": 8,
+      "relocation-qualified": 5
+    },
+    "without_a_window": []
+  },
+  "imported_symbols": [
+    "_Unwind_Resume",
+    "bcmp",
+    "memcmp",
+    "memcpy"
+  ],
+  "calls_through_a_pointer": 212,
+  "other_places": {}
+}
