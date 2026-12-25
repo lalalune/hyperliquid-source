@@ -7,4 +7,5 @@ pub mod shell;
 pub mod singleton_set;
 pub mod sleep_retry;
 pub mod static_config;
+pub mod u;
 pub mod word;
