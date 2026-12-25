@@ -19,10 +19,11 @@ use info_api::handler::{InfoStateSnapshot, dex_name_refused, perp_coin_refused};
 use info_api::save_l4_snapshots::name_is_accepted;
 use info_api::response::extended::{
     BorrowLendHealth, BorrowLendUserStateSnapshot, FIRST_CUSTOM_MARGIN_TABLE_ID,
-    all_borrow_lend_reserve_states_json, annotation_opt_json, aqav2_interest_history_json,
-    gossip_priority_auction_status_json, outcome_templates_json, perp_categories_json,
-    perp_concise_annotations_json, settled_outcome_json, settled_question_json,
-    token_concise_annotations_json, user_star_state_json, validator_l1_votes_json,
+    OutcomeMetaSnapshot, all_borrow_lend_reserve_states_json, annotation_opt_json,
+    aqav2_interest_history_json, gossip_priority_auction_status_json, outcome_meta_json,
+    outcome_templates_json, perp_categories_json, perp_concise_annotations_json,
+    settled_outcome_json, settled_question_json, token_concise_annotations_json,
+    user_star_state_json, validator_l1_votes_json, votes_json,
 };
 
 use super::deployed_dexs;
@@ -119,6 +120,11 @@ pub(super) fn json(request: &InfoRequest) -> Option<String> {
         InfoRequest::SettledOutcome { .. } => settled_outcome_json(None),
         InfoRequest::SettledQuestion { .. } => settled_question_json(None),
         InfoRequest::UserStarState { .. } => user_star_state_json(&[]),
+        // `0x2a3b6a0` -> `0x2efcaa0` (`Exchange + 0x1a28` governance map) and
+        // `0x2a389f0`/`0x2b91db0` -> `0x2efecb0`/`0x2f16a00` (`OutcomeTracker` untouched,
+        // `fs = +0.0` omitted). See RE-012-i11361-votes-auctions-and-outcome-meta.
+        InfoRequest::Votes { .. } => votes_json(&[]),
+        InfoRequest::OutcomeMeta => outcome_meta_json(&OutcomeMetaSnapshot::default()),
         _ => return None,
     })
 }

@@ -67,6 +67,34 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "window count"):
                     verifier.check_disjointness(own, {})
 
+    def test_repeated_measurement_needs_the_one_registered_row(self) -> None:
+        spec = importlib.util.spec_from_file_location("stream_e2_repeats", VERIFY_PY)
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        body = "ab" * 32
+        own = [{"start_va": "0x100", "end_va": "0x110", "label": "local", "target_sha256": body}]
+        row = {"id": "node115-local", "target": "node115", "start": 0x100, "end": 0x110, "target_body_sha256": body}
+        again = {"start": "0x100", "bytes": 16}
+        with tempfile.TemporaryDirectory() as tmp:
+            verifier.REPO = Path(tmp)
+            verifier.BYTE_WINDOWS_PATH = Path(tmp) / "research/byte-windows.json"
+            peer = Path(tmp) / "research/work-items/peer/records.json"
+            peer.parent.mkdir(parents=True)
+
+            def check(registered, measured):
+                verifier.BYTE_WINDOWS_PATH.write_text(json.dumps({"schema_version": 1, "windows": registered}))
+                peer.write_text(json.dumps([measured]))
+                verifier.check_disjointness(own, {})
+
+            check([row], again)
+            check([row], dict(again, target_sha256=body))
+            for registered, measured in (([], again), ([dict(row, target_body_sha256="0" * 64)], again),
+                                         ([row], dict(again, target_sha256="0" * 64)),
+                                         ([row], dict(again, bytes=15)), ([row], dict(again, start="0x108"))):
+                with self.subTest(registered=registered, measured=measured):
+                    with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
+                        check(registered, measured)
+
     def test_high_rate_probe_is_the_same_compiler_body(self) -> None:
         spec = importlib.util.spec_from_file_location("stream_e2_rates", VERIFY_PY)
         v = importlib.util.module_from_spec(spec)
