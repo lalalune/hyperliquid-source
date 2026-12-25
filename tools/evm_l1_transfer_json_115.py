@@ -616,8 +616,12 @@ class Machine:
                 size = 8
             count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
+            if kind == 0:  # rol: CF is the last bit rotated; OF is defined for count 1
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
             elif kind == 7:
                 res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
                 self.flags_logic(res, size)
