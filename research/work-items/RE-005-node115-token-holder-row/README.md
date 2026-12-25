@@ -1,8 +1,8 @@
 # Row closure of the token holders scan (0x38daf80)
 
-- Component: action-wire; dependencies: none. Issues: #3912 #3929.
+- Component: risk; dependencies: none. Issues: #3916 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `3dfd10a72e`.
+- Base: `origin/main` `194fe596a4`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -26,6 +26,8 @@ Observed: offsets, sizes, constants, call targets and the order of the tests. In
 The source form that decides the body: the map lookup takes the key by reference, and the key is a local of the method that reads the total. Its stack slot then lives until the total is known, LLVM does not send the missing balance (0) past the subtraction, and every arm loads its own value. With a lookup that takes the key by value the body is 17 bytes shorter.
 
 Build devices: the staking reader is a stand-in with the same signature, `#[inline(never)]`; one extra push of the row type in the lower crate; unit count.
+
+Owner: risk. The only call chain is 0x3bfb650 (at 0x3bfbb70) -> 0x3d9ce70 (at 0x3d9cf05) -> 0x3ec09f0 (at 0x3ec0a9e) -> 0x38daf80. 0x3bfb650 refers to the texts "existing token missing max supply", "SpotClearinghouse" and "unable to distribute genesis tokens to users", builds the captured values and hands the rows to 0x3bfd3c0, which is registered as risk. The captured floor is the dust limit computed there: 1e-6 of the supply of the existing token. The packet RE-007-node115-spot-clearinghouse-accounting (part holder-weights) decodes the same chain. The packet folder keeps its RE-005 name because other records refer to it; an earlier version registered the function as action-wire, which rested only on an ownership lead.
 
 ## What is compared
 
