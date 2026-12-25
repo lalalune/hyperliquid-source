@@ -191,13 +191,6 @@ impl TriggerBook {
             let Some(order) = self.orders.remove(&oid) else {
                 continue;
             };
-            let mut cancelled_peer_oid = None;
-            if let Some(peer) = order.peer_oid
-                && self.orders.get(&peer).is_some_and(|p| p.user == order.user)
-            {
-                self.orders.remove(&peer);
-                cancelled_peer_oid = Some(peer);
-            }
             let tif = if order.trigger.is_market {
                 Tif::FrontendMarket
             } else {
@@ -219,6 +212,20 @@ impl TriggerBook {
                 risk,
                 sink,
             );
+            // The OCO peer is cancelled only once the triggered order has
+            // actually been placed. Cancelling it first loses both orders
+            // when the insert is rejected (zero size/price, margin, ...):
+            // the triggered order is consumed and its peer is gone too,
+            // even though nothing reached the book. On failure the peer
+            // stays resting and is still evaluated on its own turn.
+            let mut cancelled_peer_oid = None;
+            if outcome.is_ok()
+                && let Some(peer) = order.peer_oid
+                && self.orders.get(&peer).is_some_and(|p| p.user == order.user)
+            {
+                self.orders.remove(&peer);
+                cancelled_peer_oid = Some(peer);
+            }
             results.push(TriggerFireResult {
                 oid: order.oid,
                 cancelled_peer_oid,
