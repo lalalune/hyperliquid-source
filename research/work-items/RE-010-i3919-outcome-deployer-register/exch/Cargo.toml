@@ -1,0 +1,13 @@
+[package]
+name = "exch"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+ext = { path = "../ext" }
+tikv-jemallocator = "=0.6.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(ctl_wrong_aux_shift)", "cfg(ctl_wrong_tier_cmp)"] }

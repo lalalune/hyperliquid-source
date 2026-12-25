@@ -51,7 +51,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_re007_adl_multiuser_ran
 ```
 
 The verifier works from an isolated copy of the packet without the repository. When
-run inside the repository it also checks the eight live-pinned evidence-file hashes, confirms
+run inside the repository it also checks the six live-pinned evidence-file hashes, confirms
 no registered byte window contains `0x446c200`, and validates the artifact as the
 pinned Git LFS pointer, or, in a checkout that fetched LFS (CI), as the target ELF
 authenticated by size and SHA-256; neither state runs it. It rejects any mismatched ELF,
@@ -64,6 +64,11 @@ digest against that commit's blob and recomputes every progress count from it. A
 live file and the byte registry it checks the fact the boundary relies on: no window covers any
 part of `0x446c200..0x4472001`. Two later windows (`0x3ec1350`, `0x3d70750`) name the function only
 as a caller.
+
+The risk function inventory is refreshed by its own packet, so its `README.md` and
+`inventory.tsv` are pinned as snapshots of the same commit. Against the live `inventory.tsv` the
+verifier checks the row cited here: `0x446c200..0x4472001`, `confirmed-location`, in
+`clearinghouse.rs`.
 
 ## Evidence
 
