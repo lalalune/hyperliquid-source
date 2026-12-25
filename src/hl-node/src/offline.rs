@@ -8,13 +8,14 @@
 //! `POST /shutdown` stores the state and ends the process.
 
 use std::fs::{self, File, TryLockError};
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::process;
 use std::sync::{Arc, RwLock};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use action_wire::Address;
 use chrono::DateTime;
 use global_constants::ChainName;
 use node_runtime::gossip_config::GossipStartup;
@@ -22,6 +23,7 @@ use node_runtime::{GossipConfigInner, GossipConfigReloader};
 
 use crate::cli::VERSION;
 use crate::engine::NodeEngine;
+use crate::home_node;
 use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
 
@@ -32,6 +34,8 @@ pub const FOLLOWER_THREAD: &str = "node handle client blocks";
 pub struct OfflineNode {
     pub chain: ChainName,
     pub subcommand: &'static str,
+    /// The address of the wallet of `run-validator`.
+    pub signer: Option<Address>,
     pub data_dir: PathBuf,
     pub bind_addr: SocketAddr,
     pub serve_info: bool,
@@ -73,6 +77,15 @@ impl OfflineNode {
             .build()
             .map_err(|e| format!("cannot start the task runtime: {e}"))?;
         let _runtime = runtime.enter();
+        // #115 launches this before its listeners and its block thread
+        // (0x2aecd56, 0x2cb8376), in both modes.
+        let home_ip = self.loopback_listen.or(match self.bind_addr.ip() {
+            IpAddr::V4(ip) => Some(ip),
+            IpAddr::V6(_) => None,
+        });
+        if let Some(ip) = home_ip {
+            home_node::spawn_check(&engine, self.signer, ip);
+        }
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
             let relay = loopback_sync::serve(ip, &engine)?;

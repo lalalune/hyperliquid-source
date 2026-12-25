@@ -749,6 +749,29 @@ def test_cold_release_0x5d35070():
           events3 == ["dispose"] and cb3.weak == 0xFFFFFFFF and not cb3.destroyed)
 
 
+def test_status_move_subcode_u8_and_copy_record_u32():
+    # 0x5fcdf7d..0x5fcdf89 copies both code (+0x00) and subcode (+0x01) as
+    # single bytes (movzbl -> mov %al).
+    dst = m.Status(code=1, subcode=2, state=b"old")
+    src = m.Status(code=0x104, subcode=0x305, state=b"new")
+    m.status_move(dst, src)
+    check("status_move truncates code to low byte", dst.code == 4)
+    check("status_move truncates subcode to low byte", dst.subcode == 5)
+    check("status_move clears src fields", src.is_empty())
+    # 0x5e332cf/0x5e33419/0x5e33427 copy offset, type, verification, and
+    # flags at 32-bit dword width.
+    src_rec = m.build_record(0, 0, 0)
+    src_rec["+0x00"] = (1 << 32) | 0x18
+    src_rec["+0xa8"] = (1 << 32) | 22
+    src_rec["+0xac"] = (1 << 32) | 3
+    src_rec["+0xb0"] = (1 << 32) | 0x401
+    out_rec = m.copy_record({}, src_rec)
+    check("copy_record masks offset to u32", out_rec["+0x00"] == 0x18)
+    check("copy_record masks type to u32", out_rec["+0xa8"] == 22)
+    check("copy_record masks verification to u32", out_rec["+0xac"] == 3)
+    check("copy_record masks flags to u32", out_rec["+0xb0"] == 0x401)
+
+
 def main():
     test_native_widths()
     test_builder_layout()
@@ -776,6 +799,7 @@ def main():
     test_null_qword_pointers()
     test_host_control_lifetime()
     test_cold_release_0x5d35070()
+    test_status_move_subcode_u8_and_copy_record_u32()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0

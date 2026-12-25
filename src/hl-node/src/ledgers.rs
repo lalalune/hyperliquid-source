@@ -41,7 +41,7 @@ use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::delegation;
 use crate::epochs::EpochTracker;
-use crate::global_votes::Freeze;
+use crate::global_votes::{DisabledNodes, Freeze};
 use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
 use crate::fee_tiers::FeeTiers;
@@ -142,6 +142,8 @@ pub(crate) struct Ledgers {
     pub quote_tokens: Option<QuoteTokenState>,
     /// The last height of the chain, and the votes on it.
     pub freeze: Freeze,
+    /// The validators and node IPs that a vote disabled.
+    pub disabled_nodes: DisabledNodes,
     pub deployment: Option<crate::perp_deploy::Deployment>,
 }
 
@@ -463,6 +465,7 @@ impl Ledgers {
             multi_sig: MultiSigUsers::default(),
             quote_tokens: None,
             freeze: Freeze::default(),
+            disabled_nodes: DisabledNodes::default(),
             deployment: None,
         }
     }
@@ -604,6 +607,7 @@ impl Ledgers {
             },
             self.freeze.encode(),
             crate::perp_deploy::Deployment::encode(self.deployment.as_ref()),
+            self.disabled_nodes.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -818,6 +822,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.deployment = crate::perp_deploy::Deployment::decode(input, chain, &out.perps, &out.spot)?;
         }
+        if !input.is_empty() {
+            out.disabled_nodes = DisabledNodes::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -967,6 +974,8 @@ mod tests {
             first_enabled: [(2, [0x40; 12]), (3, [0x41; 12])].into(),
         });
         l.freeze = Freeze::sample();
+        l.disabled_nodes.validators = [[93; 20]].into();
+        l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
         l
     }
 
@@ -1093,9 +1102,14 @@ mod tests {
         Ledgers { quote_tokens: None, ..without_bridge_statistics() }
     }
 
+    /// The state before disabled nodes were stored.
+    fn without_disabled_nodes() -> Ledgers {
+        Ledgers { disabled_nodes: DisabledNodes::default(), ..full() }
+    }
+
     /// The state before votes on the freeze height were stored.
     fn without_freeze() -> Ledgers {
-        Ledgers { freeze: Freeze::default(), ..full() }
+        Ledgers { freeze: Freeze::default(), ..without_disabled_nodes() }
     }
 
     /// The state before the statistics of deposit votes were stored.
@@ -1348,6 +1362,7 @@ mod tests {
             without_quote_tokens(),
             without_bridge_statistics(),
             without_freeze(),
+            without_disabled_nodes(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

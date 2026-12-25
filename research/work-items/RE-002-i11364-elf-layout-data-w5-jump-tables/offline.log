@@ -1,19 +1,19 @@
-# 2026-12-25T02:22:40Z base 919a252c5f4, Linux x86-64, python 3.12.3
-# input: extract.py output of 25 harness builds (rustc 1.95.0; cargo --offline --locked or the packet's own recipe)
+# 2026-12-25T02:49:12Z base bc9c4f2ee78, Linux x86-64, python 3.12.3
+# input: extract.py output of 179 harness builds (rustc 1.95.0; cargo --offline --locked or the packet's own recipe)
 $ W5_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py  # import run 1
-489 tables (489 new), 20032 B; left out: {'meets a data window of another shard': 16, 'case offset outside the consumer': 11}
-02cabeb743c6c0a74f617a7b2d1053ebdf04d5539b84fcac001da3646c7e4995  research/data-windows/elf-layout-data-w5-jump-tables.json
-a1a1f5ffab1b39afc8830c297ee7c08b115e14fcd615edaf9b34fb88b0f7f89a  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
-8101236d83f74484620f058196f37ae253fb4b82221269a4c7265dfc337b0d52  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
-e992037e901e0f7088e1d2ef332df2675a098a33a84b8b62d7cd1c51fbd6d9a1  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+781 tables (292 new), 36932 B; left out: {'case offset outside the consumer': 62, 'meets a data window of another shard': 51, 'meets another table of this packet': 54}
+b7bdb50b12daccbee5538d9da341a0c87d09e8aff00dff6f7e1a1405c27e7d30  research/data-windows/elf-layout-data-w5-jump-tables.json
+1ecd9a560a44f8d71d5c0d4c3279bd0d467f5f01b7f14b87f8c7c6b549f70f6c  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+7ac74a259081130bbc8aa3015a1222bac96836b9a916bae82a36867589c5aa4e  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+4c140439b7760a27349f324911a25257d2d5aa1acee3d1d73a2eeba8b0ef0c95  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
 $ W5_EXTRACT=<snapshot> python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py  # import run 2, from the same committed state
-489 tables (489 new), 20032 B; left out: {'meets a data window of another shard': 16, 'case offset outside the consumer': 11}
-02cabeb743c6c0a74f617a7b2d1053ebdf04d5539b84fcac001da3646c7e4995  research/data-windows/elf-layout-data-w5-jump-tables.json
-a1a1f5ffab1b39afc8830c297ee7c08b115e14fcd615edaf9b34fb88b0f7f89a  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
-8101236d83f74484620f058196f37ae253fb4b82221269a4c7265dfc337b0d52  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
-e992037e901e0f7088e1d2ef332df2675a098a33a84b8b62d7cd1c51fbd6d9a1  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
+781 tables (292 new), 36932 B; left out: {'case offset outside the consumer': 62, 'meets a data window of another shard': 51, 'meets another table of this packet': 54}
+b7bdb50b12daccbee5538d9da341a0c87d09e8aff00dff6f7e1a1405c27e7d30  research/data-windows/elf-layout-data-w5-jump-tables.json
+1ecd9a560a44f8d71d5c0d4c3279bd0d467f5f01b7f14b87f8c7c6b549f70f6c  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/placed.bin
+7ac74a259081130bbc8aa3015a1222bac96836b9a916bae82a36867589c5aa4e  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/records.tsv
+4c140439b7760a27349f324911a25257d2d5aa1acee3d1d73a2eeba8b0ef0c95  research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/summary.json
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --check
-489 committed tables (20032 B) verified against the node; files, shard and pins reproduce
+781 committed tables (36932 B) verified against the node; files, shard and pins reproduce
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w5-jump-tables/register.py --self-test
 accepted: uncorrupted control
 rejected: case offset moved by one byte: cells differ from the node
@@ -28,8 +28,70 @@ rejected: inner lea names another cell: an inner lea names another cell
 rejected: the same table twice: meets another table of this packet
 corruptions rejected, uncorrupted control accepted
 $ python3 tools/byte_window_overlaps.py
-elf-data-core-dec24-w1-section-7cb39e@research/data-windows/elf-data-core-dec24-w1.json [0x7cb39e,0x7cb3a4) overlaps node115-agy-storage-data-w4-7cb39e@research/data-windows/agy-storage-data-wave4.json [0x7cb39e,0x7cb3a4)
+elf-data-core-dec24-w1-lsda-21ba48@research/data-windows/elf-data-core-dec24-w1.json [0x21ba48,0x21ba5c) overlaps node115-unwind-w4-lsda-21ba48@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x21ba48,0x21ba5c)
+elf-data-core-dec24-w1-lsda-228948@research/data-windows/elf-data-core-dec24-w1.json [0x228948,0x22899d) overlaps node115-unwind-w4-lsda-228948@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x228948,0x22899d)
+elf-data-core-dec24-w1-lsda-2289a0@research/data-windows/elf-data-core-dec24-w1.json [0x2289a0,0x2289f5) overlaps node115-unwind-w4-lsda-2289a0@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x2289a0,0x2289f5)
+elf-data-core-dec24-w1-lsda-228aa0@research/data-windows/elf-data-core-dec24-w1.json [0x228aa0,0x228af5) overlaps node115-unwind-w4-lsda-228aa0@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x228aa0,0x228af5)
+elf-data-core-dec24-w1-lsda-228af8@research/data-windows/elf-data-core-dec24-w1.json [0x228af8,0x228b4d) overlaps node115-unwind-w4-lsda-228af8@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x228af8,0x228b4d)
+elf-data-core-dec24-w1-lsda-22cdc4@research/data-windows/elf-data-core-dec24-w1.json [0x22cdc4,0x22ce19) overlaps node115-unwind-w4-lsda-22cdc4@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x22cdc4,0x22ce19)
+elf-data-core-dec24-w1-lsda-22ce1c@research/data-windows/elf-data-core-dec24-w1.json [0x22ce1c,0x22ce71) overlaps node115-unwind-w4-lsda-22ce1c@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x22ce1c,0x22ce71)
+elf-data-core-dec24-w1-lsda-230730@research/data-windows/elf-data-core-dec24-w1.json [0x230730,0x230785) overlaps node115-unwind-w4-lsda-230730@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x230730,0x230785)
+elf-data-core-dec24-w1-lsda-2ba784@research/data-windows/elf-data-core-dec24-w1.json [0x2ba784,0x2ba7d9) overlaps node115-unwind-w4-lsda-2ba784@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x2ba784,0x2ba7d9)
+elf-data-core-dec24-w1-lsda-2d35bc@research/data-windows/elf-data-core-dec24-w1.json [0x2d35bc,0x2d35d0) overlaps node115-unwind-w4-lsda-2d35bc@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x2d35bc,0x2d35d0)
+elf-data-core-dec24-w1-lsda-350ee8@research/data-windows/elf-data-core-dec24-w1.json [0x350ee8,0x350f0d) overlaps node115-unwind-w4-lsda-350ee8@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x350ee8,0x350f0d)
+elf-data-core-dec24-w1-lsda-351dd4@research/data-windows/elf-data-core-dec24-w1.json [0x351dd4,0x351df5) overlaps node115-unwind-w4-lsda-351dd4@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x351dd4,0x351df5)
+elf-data-core-dec24-w1-lsda-352924@research/data-windows/elf-data-core-dec24-w1.json [0x352924,0x352945) overlaps node115-unwind-w4-lsda-352924@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x352924,0x352945)
+elf-data-core-dec24-w1-lsda-353044@research/data-windows/elf-data-core-dec24-w1.json [0x353044,0x353069) overlaps node115-unwind-w4-lsda-353044@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x353044,0x353069)
+elf-data-core-dec24-w1-lsda-3530ec@research/data-windows/elf-data-core-dec24-w1.json [0x3530ec,0x353111) overlaps node115-unwind-w4-lsda-3530ec@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x3530ec,0x353111)
+elf-data-core-dec24-w1-lsda-353164@research/data-windows/elf-data-core-dec24-w1.json [0x353164,0x353189) overlaps node115-unwind-w4-lsda-353164@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x353164,0x353189)
+elf-data-core-dec24-w1-lsda-35318c@research/data-windows/elf-data-core-dec24-w1.json [0x35318c,0x3531b1) overlaps node115-unwind-w4-lsda-35318c@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x35318c,0x3531b1)
+elf-data-core-dec24-w1-lsda-353204@research/data-windows/elf-data-core-dec24-w1.json [0x353204,0x353229) overlaps node115-unwind-w4-lsda-353204@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x353204,0x353229)
+elf-data-core-dec24-w1-lsda-359858@research/data-windows/elf-data-core-dec24-w1.json [0x359858,0x359895) overlaps node115-unwind-w4-lsda-359858@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x359858,0x359895)
+elf-data-core-dec24-w1-lsda-35c048@research/data-windows/elf-data-core-dec24-w1.json [0x35c048,0x35c085) overlaps node115-unwind-w4-lsda-35c048@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x35c048,0x35c085)
+elf-data-core-dec24-w1-lsda-3613e0@research/data-windows/elf-data-core-dec24-w1.json [0x3613e0,0x36141d) overlaps node115-unwind-w4-lsda-3613e0@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x3613e0,0x36141d)
+elf-data-core-dec24-w1-lsda-361b54@research/data-windows/elf-data-core-dec24-w1.json [0x361b54,0x361b91) overlaps node115-unwind-w4-lsda-361b54@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x361b54,0x361b91)
+elf-data-core-dec24-w1-lsda-362fc4@research/data-windows/elf-data-core-dec24-w1.json [0x362fc4,0x363001) overlaps node115-unwind-w4-lsda-362fc4@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x362fc4,0x363001)
+elf-data-core-dec24-w1-lsda-363380@research/data-windows/elf-data-core-dec24-w1.json [0x363380,0x3633bd) overlaps node115-unwind-w4-lsda-363380@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x363380,0x3633bd)
+elf-data-core-dec24-w1-lsda-366088@research/data-windows/elf-data-core-dec24-w1.json [0x366088,0x3660c5) overlaps node115-unwind-w4-lsda-366088@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x366088,0x3660c5)
+elf-data-core-dec24-w1-lsda-38bcf0@research/data-windows/elf-data-core-dec24-w1.json [0x38bcf0,0x38bd45) overlaps node115-unwind-w4-lsda-38bcf0@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x38bcf0,0x38bd45)
+elf-data-core-dec24-w1-lsda-395e08@research/data-windows/elf-data-core-dec24-w1.json [0x395e08,0x395e1c) overlaps node115-unwind-w4-lsda-395e08@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x395e08,0x395e1c)
+elf-data-core-dec24-w1-lsda-39c698@research/data-windows/elf-data-core-dec24-w1.json [0x39c698,0x39c6e1) overlaps node115-unwind-w4-lsda-39c698@research/data-windows/elf-layout-data-w4-gcc-except-table.json [0x39c698,0x39c6e1)
+elf-data-core-dec24-w2-fde-d3e354@research/data-windows/elf-data-core-dec24-w2.json [0xd3e354,0xd3e3a0) overlaps node115-unwind-w4-fde-d3e354@research/data-windows/elf-layout-data-w4-eh-frame.json [0xd3e354,0xd3e3a0)
+elf-data-core-dec24-w2-fde-d3e954@research/data-windows/elf-data-core-dec24-w2.json [0xd3e954,0xd3e9a0) overlaps node115-unwind-w4-fde-d3e954@research/data-windows/elf-layout-data-w4-eh-frame.json [0xd3e954,0xd3e9ec)
+node115-unwind-w4-fde-dfc7c4@research/data-windows/elf-layout-data-w4-eh-frame.json [0xdfc7c4,0xdfc810) overlaps elf-data-core-dec24-w2-fde-dfc7c4@research/data-windows/elf-data-core-dec24-w2.json [0xdfc7c4,0xdfc85c)
+elf-data-core-dec24-w2-fde-dfc9fc@research/data-windows/elf-data-core-dec24-w2.json [0xdfc9fc,0xdfca48) overlaps node115-unwind-w4-fde-dfc9fc@research/data-windows/elf-layout-data-w4-eh-frame.json [0xdfc9fc,0xdfca94)
+elf-data-core-dec24-w2-fde-f02d9c@research/data-windows/elf-data-core-dec24-w2.json [0xf02d9c,0xf02dec) overlaps node115-unwind-w4-fde-f02d9c@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf02d9c,0xf02dec)
+elf-data-core-dec24-w2-fde-f06054@research/data-windows/elf-data-core-dec24-w2.json [0xf06054,0xf06094) overlaps node115-unwind-w4-fde-f06054@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf06054,0xf06094)
+elf-data-core-dec24-w2-fde-f06820@research/data-windows/elf-data-core-dec24-w2.json [0xf06820,0xf06860) overlaps node115-unwind-w4-fde-f06820@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf06820,0xf06860)
+elf-data-core-dec24-w2-fde-f08814@research/data-windows/elf-data-core-dec24-w2.json [0xf08814,0xf08864) overlaps node115-unwind-w4-fde-f08814@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf08814,0xf08864)
+elf-data-core-dec24-w2-fde-f1bf84@research/data-windows/elf-data-core-dec24-w2.json [0xf1bf84,0xf1bfd0) overlaps node115-unwind-w4-fde-f1bf84@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf1bf84,0xf1bfd0)
+elf-data-core-dec24-w2-fde-f1c030@research/data-windows/elf-data-core-dec24-w2.json [0xf1c030,0xf1c07c) overlaps node115-unwind-w4-fde-f1c030@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf1c030,0xf1c07c)
+elf-data-core-dec24-w2-fde-f279bc@research/data-windows/elf-data-core-dec24-w2.json [0xf279bc,0xf279ec) overlaps node115-unwind-w4-fde-f279bc@research/data-windows/elf-layout-data-w4-eh-frame.json [0xf279bc,0xf279ec)
+elf-data-core-dec24-w2-fde-110dc9c@research/data-windows/elf-data-core-dec24-w2.json [0x110dc9c,0x110dcec) overlaps node115-unwind-w4-fde-110dc9c@research/data-windows/elf-layout-data-w4-eh-frame.json [0x110dc9c,0x110dcec)
+elf-data-core-dec24-w2-fde-1122444@research/data-windows/elf-data-core-dec24-w2.json [0x1122444,0x11224c4) overlaps node115-unwind-w4-fde-1122444@research/data-windows/elf-layout-data-w4-eh-frame.json [0x1122444,0x11224c4)
+elf-data-core-dec24-w2-fde-1122548@research/data-windows/elf-data-core-dec24-w2.json [0x1122548,0x11225c8) overlaps node115-unwind-w4-fde-1122548@research/data-windows/elf-layout-data-w4-eh-frame.json [0x1122548,0x11225c8)
+elf-data-core-dec24-w2-fde-112bf18@research/data-windows/elf-data-core-dec24-w2.json [0x112bf18,0x112bf98) overlaps node115-unwind-w4-fde-112bf18@research/data-windows/elf-layout-data-w4-eh-frame.json [0x112bf18,0x112bf98)
+elf-data-core-dec24-w2-fde-113292c@research/data-windows/elf-data-core-dec24-w2.json [0x113292c,0x113296c) overlaps node115-unwind-w4-fde-113292c@research/data-windows/elf-layout-data-w4-eh-frame.json [0x113292c,0x113296c)
+elf-data-core-dec24-w2-fde-11ef198@research/data-windows/elf-data-core-dec24-w2.json [0x11ef198,0x11ef1d8) overlaps node115-unwind-w4-fde-11ef198@research/data-windows/elf-layout-data-w4-eh-frame.json [0x11ef198,0x11ef1d8)
+elf-data-core-dec24-w2-fde-122520c@research/data-windows/elf-data-core-dec24-w2.json [0x122520c,0x122525c) overlaps node115-unwind-w4-fde-122520c@research/data-windows/elf-layout-data-w4-eh-frame.json [0x122520c,0x122525c)
+elf-data-core-dec24-w2-fde-12cab58@research/data-windows/elf-data-core-dec24-w2.json [0x12cab58,0x12cabac) overlaps node115-unwind-w4-fde-12cab58@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cab58,0x12cabac)
+elf-data-core-dec24-w2-fde-12cbc74@research/data-windows/elf-data-core-dec24-w2.json [0x12cbc74,0x12cbcc4) overlaps node115-unwind-w4-fde-12cbc74@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cbc74,0x12cbcc4)
+elf-data-core-dec24-w2-fde-12cc858@research/data-windows/elf-data-core-dec24-w2.json [0x12cc858,0x12cc8ac) overlaps node115-unwind-w4-fde-12cc858@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cc858,0x12cc8ac)
+node115-unwind-w4-fde-12cd2a4@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cd2a4,0x12cd34c) overlaps elf-data-core-dec24-w2-fde-12cd2f8@research/data-windows/elf-data-core-dec24-w2.json [0x12cd2f8,0x12cd34c)
+elf-data-core-dec24-w2-fde-12cd3f4@research/data-windows/elf-data-core-dec24-w2.json [0x12cd3f4,0x12cd49c) overlaps node115-unwind-w4-fde-12cd448@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cd448,0x12cd5ec)
+node115-unwind-w4-fde-12cd448@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cd448,0x12cd5ec) overlaps elf-data-core-dec24-w2-fde-12cd544@research/data-windows/elf-data-core-dec24-w2.json [0x12cd544,0x12cd5ec)
+elf-data-core-dec24-w2-fde-12cd694@research/data-windows/elf-data-core-dec24-w2.json [0x12cd694,0x12cd6e8) overlaps node115-unwind-w4-fde-12cd694@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12cd694,0x12cd6e8)
+elf-data-core-dec24-w2-fde-12d9c84@research/data-windows/elf-data-core-dec24-w2.json [0x12d9c84,0x12d9cd8) overlaps node115-unwind-w4-fde-12d9c84@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12d9c84,0x12d9cd8)
+elf-data-core-dec24-w2-fde-12dbf34@research/data-windows/elf-data-core-dec24-w2.json [0x12dbf34,0x12dbf88) overlaps node115-unwind-w4-fde-12dbf34@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12dbf34,0x12dbf88)
+elf-data-core-dec24-w2-fde-12dfaa0@research/data-windows/elf-data-core-dec24-w2.json [0x12dfaa0,0x12dfaf4) overlaps node115-unwind-w4-fde-12dfaa0@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12dfaa0,0x12dfaf4)
+elf-data-core-dec24-w2-fde-12e01a0@research/data-windows/elf-data-core-dec24-w2.json [0x12e01a0,0x12e01f4) overlaps node115-unwind-w4-fde-12e01a0@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12e01a0,0x12e01f4)
+elf-data-core-dec24-w2-fde-12e13cc@research/data-windows/elf-data-core-dec24-w2.json [0x12e13cc,0x12e1420) overlaps node115-unwind-w4-fde-12e13cc@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12e13cc,0x12e1420)
+elf-data-core-dec24-w2-fde-12e1680@research/data-windows/elf-data-core-dec24-w2.json [0x12e1680,0x12e16d4) overlaps node115-unwind-w4-fde-12e1680@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12e1680,0x12e16d4)
+elf-data-core-dec24-w2-fde-12e38b8@research/data-windows/elf-data-core-dec24-w2.json [0x12e38b8,0x12e390c) overlaps node115-unwind-w4-fde-12e38b8@research/data-windows/elf-layout-data-w4-eh-frame.json [0x12e38b8,0x12e390c)
+elf-data-core-dec24-w2-fde-1319cdc@research/data-windows/elf-data-core-dec24-w2.json [0x1319cdc,0x1319d1c) overlaps node115-unwind-w4-fde-1319cdc@research/data-windows/elf-layout-data-w4-eh-frame.json [0x1319cdc,0x1319d1c)
+elf-data-core-dec24-w2-fde-132f128@research/data-windows/elf-data-core-dec24-w2.json [0x132f128,0x132f178) overlaps node115-unwind-w4-fde-132f128@research/data-windows/elf-layout-data-w4-eh-frame.json [0x132f128,0x132f178)
+elf-data-core-dec24-w2-fde-1338800@research/data-windows/elf-data-core-dec24-w2.json [0x1338800,0x1338854) overlaps node115-unwind-w4-fde-1338800@research/data-windows/elf-layout-data-w4-eh-frame.json [0x1338800,0x1338854)
 $ python3 -m unittest tests.test_elf_layout_data_w5_jump_tables
-Ran 2 tests in 6.424s
+Ran 2 tests in 7.164s
 
 OK

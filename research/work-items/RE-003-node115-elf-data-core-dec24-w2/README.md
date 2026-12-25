@@ -11,10 +11,10 @@
 
 ## Result
 
-1,099 FDEs in 805 windows, 90,792 bytes; 40,948 bytes belong to first-party functions.
-876 of the functions have an exception table.
+1,307 FDEs in 999 windows, 107,756 bytes; 46,672 bytes belong to first-party functions.
+1,064 of the functions have an exception table.
 
-**12,296 of these bytes are computed link fields, not compiled content**; 78,496 are compiled. The windows have
+**14,712 of these bytes are computed link fields, not compiled content**; 93,044 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -44,6 +44,11 @@
 | `RE-010-alt-trading-state-json-decoders/harness -@alt_trading_json_decode/second` (54) | 8 | 672 |
 | `RE-002-node115-serde-family-b/harness 16@json,content` (55) | 12 | 976 |
 | `RE-010-alt-action-serializers/harness 4@separate-unit` (56) | 21 | 1,488 |
+| `RE-010-i3919-exchange-state-readers/harness 10@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo` (57) | 91 | 7,524 |
+| `RE-010-i3919-exchange-state-readers/harness 16@no-default,rmp,json,book,exchange,fam_a_decode/sizes,second,walk-hi` (58) | 82 | 6,564 |
+| `RE-008-alt-state-type-decoders/harness/state -@json,vote-rows` (59) | 20 | 1,588 |
+| `RE-008-alt-state-type-decoders/harness/state -@full` (60) | 8 | 672 |
+| `RE-008-alt-state-type-decoders/harness/state -@json,io-drop-value` (61) | 7 | 616 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 

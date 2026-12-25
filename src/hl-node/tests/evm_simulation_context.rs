@@ -10,7 +10,10 @@ use evm_rpc::gas_price::{ParentGas, gas_price_quote};
 use global_constants::ChainName;
 use hl_node::block_actions::encode_payload;
 use hl_node::engine::{NodeBlock, NodeEngine, format_hex_20};
-use hl_node::evm::{EvmAccountRecord, ExecutorConfig, HyperEvmSpecId, L1Effect, keccak256};
+use hl_node::evm::interpreter::PrecompileResult;
+use hl_node::evm::{
+    EvmAccountRecord, ExecutorConfig, HyperEvmPrecompiles, HyperEvmSpecId, L1Effect, Precompiles, keccak256,
+};
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use serde_json::Value;
 
@@ -414,10 +417,10 @@ fn out_of_gas_kinds_match_115() {
             (0xa1, _) => (vec![offset, length, word(1)], 375),
             (0xf0, _) => (vec![zero, offset, length], 0),
             (0xf1, "CALL input") => {
-                (vec![zero.clone(), zero.clone(), zero.clone(), offset, length, zero.clone(), zero], 0)
+                (vec![zero.clone(), zero.clone(), zero.clone(), offset, length, zero.clone(), zero], 100)
             }
             (0xf1, _) => {
-                (vec![zero.clone(), zero.clone(), zero.clone(), zero.clone(), zero, offset, length], 0)
+                (vec![zero.clone(), zero.clone(), zero.clone(), zero.clone(), zero, offset, length], 100)
             }
             (0xf3 | 0xfd, _) => (vec![offset, length], 0),
             (0x51, _) => (vec![offset], 3),
@@ -473,6 +476,23 @@ fn refused_precompile_inputs_match_115() {
     for row in rows(REFUSED) {
         let to = format!("0x{}{}", "0".repeat(38), &row[0][2..]);
         let input = row[3].trim_matches('-');
+        // The vectors of 0x0b to 0x11 come from the precompiles of Prague. #115 runs Cancun, where these are
+        // accounts without code (RE-011-i3918-transaction-execution), so only `evm` can give the text.
+        let suffix = u8::from_str_radix(&row[0][2..], 16).unwrap();
+        if suffix > 0x0a {
+            assert_eq!(node.rpc("eth_call", &format!(r#"[{{"to":"{to}","data":"0x{input}"}}]"#))["result"], "0x");
+            let mut address = [0u8; 20];
+            address[19] = suffix;
+            let input: Vec<u8> =
+                (0..input.len()).step_by(2).map(|i| u8::from_str_radix(&input[i..i + 2], 16).unwrap()).collect();
+            let mut prague = HyperEvmPrecompiles { spec: HyperEvmSpecId::Prague, read_provider: None };
+            match prague.run(&address, &input, 30_000_000).unwrap() {
+                PrecompileResult::Failed(Some(why)) => assert_eq!(why.text(), row[2], "{} {}", row[0], row[1]),
+                other => panic!("{} {}: {other:?}", row[0], row[1]),
+            }
+            compared += 1;
+            continue;
+        }
         for method in ["eth_call", "eth_estimateGas"] {
             let reply = node.rpc(method, &format!(r#"[{{"to":"{to}","data":"0x{input}"}}]"#));
             assert_eq!(reply["error"]["code"], -32003, "{method} {} {}", row[0], row[1]);

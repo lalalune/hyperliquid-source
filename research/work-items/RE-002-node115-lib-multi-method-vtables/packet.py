@@ -234,8 +234,21 @@ def compute():
     return raw, found, rejected, log
 
 
-def render():
+def drop_later_windows(found, saved):
+    """Forget windows registered later over users that had none in the saved records, and the owner they gave."""
+    old = {f["address"]: f for key in ("data", "already_registered") for f in json.loads(saved)[key]}
+    for f in found:
+        for u, v in zip(f["users"], old.get(f["address"], {"users": []})["users"]):
+            if v["window"] is None:
+                u.update(window=None, component=None)
+        comps = sorted({u["component"] for u in f["users"] if u["component"]})
+        f["component"] = comps[0] if len(comps) == 1 else "foundation"
+
+
+def render(saved=None):
     raw, found, rejected, log = compute()
+    if saved is not None:
+        drop_later_windows(found, saved)
     new = [f for f in found if not f["already_registered_as"]]
     for f in found:
         log.append("vtable %s <%s as %s> %d B slots %s users %d component %s%s" % (
@@ -294,9 +307,10 @@ def as_recorded(text, saved):
 
 
 def main(write):
-    rec, shard, log = render()
+    saved = None if write else (HERE / "records.json").read_text()
+    rec, shard, log = render(saved)
     if not write:
-        rec = as_recorded(rec, (HERE / "records.json").read_text())
+        rec = as_recorded(rec, saved)
     files = [(HERE / "records.json", rec), (ROOT / SHARD, shard), (HERE / "offline.log", log)]
     for path, text in files:
         if write:

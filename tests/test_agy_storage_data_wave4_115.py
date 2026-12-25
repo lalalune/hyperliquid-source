@@ -28,11 +28,11 @@ class TestAgyStorageDataWave4(unittest.TestCase):
         ):
             self.assertEqual(reg["evidence_sha256"][rel], hashlib.sha256((ROOT / rel).read_bytes()).hexdigest())
         mine = json.loads((ROOT / SHARD).read_text())["data_windows"]
-        self.assertEqual(len(mine), 33)
-        self.assertEqual(sum(w["size"] for w in mine), 638)
-        self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 27)
+        self.assertEqual(len(mine), 32)
+        self.assertEqual(sum(w["size"] for w in mine), 632)
+        self.assertEqual(sum(1 for w in mine if w["section"] == ".rodata"), 26)
         self.assertEqual(sum(1 for w in mine if w["section"] == ".data.rel.ro"), 6)
-        self.assertEqual(sum(1 for w in mine if "dependency" not in w), 24)
+        self.assertEqual(sum(1 for w in mine if "dependency" not in w), 23)
         for w in mine:
             self.assertEqual(w["component"], "storage")
             if w["section"] == ".data.rel.ro":
@@ -75,8 +75,8 @@ class TestAgyStorageDataWave4(unittest.TestCase):
         comps = json.loads((ROOT / "research/components.json").read_text())["components"]
         cov = byte_progress.load_coverage(ROOT, "research/data-windows.json", comps)
         w4 = [r for r in cov["data_windows"] if r["id"].startswith("node115-agy-storage-data-w4-")]
-        self.assertEqual(len(w4), 33)
-        self.assertEqual(sum(r["bytes"] for r in w4), 638)
+        self.assertEqual(len(w4), 32)
+        self.assertEqual(sum(r["bytes"] for r in w4), 632)
         self.assertTrue(all(r["relocation_qualified"] for r in w4))
 
 

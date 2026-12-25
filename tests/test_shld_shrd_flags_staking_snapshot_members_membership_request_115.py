@@ -68,6 +68,16 @@ class ShldShrdTests(unittest.TestCase):
         self.check("shrd", 4, 0x12345678, 0x9ABCDEF0, 8, 0xF0123456,
                    False, False, True)
 
+    def test_count_zero_clears_the_upper_half_of_a_dword_register(self):
+        # The CPU writes the 32-bit destination even when the count is 0.
+        for tool in TOOLS:
+            for op in ("shld", "shrd"):
+                with self.subTest(tool=tool.__name__, op=op):
+                    machine = run(tool, op, 4, 0xDEADBEEF12345678, 0, 0)
+                    self.assertEqual(machine.regs[tool.RBX], 0x12345678)
+                    machine = run(tool, op, 2, 0xDEADBEEF12345678, 0, 0)
+                    self.assertEqual(machine.regs[tool.RBX], 0xDEADBEEF12345678)
+
     def test_count_zero_preserves_dest_and_flags(self):
         # Count 0, and count 32 at dword width (masked to 0), change nothing.
         for count in (0, 32):

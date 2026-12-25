@@ -358,12 +358,15 @@ def run_operation(op, guard_status, resolve, key, value=None,
         raise ValueError("dispatch must be callable or None")
     out = Status()
     if not guard_status.ok:
-        # Wrapper: copy the guard Status (message deep-copied).
+        # Wrapper: copy the guard Status; non-null message goes through
+        # 0x61cf610 (strdup: strlen@plt + __strncpy_chk), truncating at
+        # the first NUL byte.
         out.code = _exact(_field(guard_status, "code"), 0xFFFF,
                           "status code")
         out.subcode = _exact(_field(guard_status, "subcode"),
                              0xFFFFFFFF, "status subcode")
-        out.message = _field(guard_status, "message")
+        msg = _field(guard_status, "message")
+        out.message = msg.split("\x00", 1)[0] if msg is not None else None
         return out, None, None, None
     if type(op) is not str or op not in OPS:
         raise ValueError("unknown WriteBatch operation %r" % (op,))
@@ -379,7 +382,10 @@ def run_operation(op, guard_status, resolve, key, value=None,
     if resolve is None:
         raise ValueError("resolve must be an exact CfResolve for %s" % op)
     if not resolve.ok:
-        out.code = _exact(_field(resolve, "code"), 0xFF,
+        # All six middles test cmpb $0x0 (+0x10) for OK, but copy the full
+        # 16-bit (code_, subcode_) word via movzwl -> mov %r8w/%r9w,(%rbx)
+        # (e.g. mid_put 0x5fbf61a/0x5fbf753, mid_putentity 0x5fc4df9/0x5fc4eae).
+        out.code = _exact(_field(resolve, "code"), 0xFFFF,
                           "resolve code")
         out.message = _field(resolve, "message")
         return out, None, None, None
