@@ -153,7 +153,7 @@ node115-overflow-event = { path = "../node115-overflow-event" }
 node115-read-admission = { path = "../node115-l1-block-number-precompile/admission" }
 node115-vaults-field-visitors = { path = "../node115-vaults-field-visitors" }
 # Dial peers from the address that this node listens on.
-socket2 = "=0.6.5"
+socket2 = "=0.6.4"
 ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -250,7 +250,7 @@ version_check = { path = "../node115-db/vendor/version_check-0.9.5" }
 autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
 byteorder = { path = "../node-runtime/vendor/byteorder-1.5.0" }
 itoa = { path = "../node115-risk-question-entry/vendor/itoa-1.0.11" }
-memchr = { path = "../global-constants/vendor/memchr-2.8.2" }
+memchr = { path = "vendor/memchr-2.7.4" }
 num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
 proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
 quote = { path = "../node-runtime/vendor/quote-1.0.47" }
@@ -275,7 +275,7 @@ arrayvec = { path = "vendor/arrayvec-0.7.9" }
 rust_decimal = { path = "vendor/rust_decimal-1.36.0" }
 cfg-if = { path = "vendor/cfg-if-1.0.4" }
 cpufeatures = { path = "../node115-db/vendor/cpufeatures-0.3.1" }
-libc = { path = "../net-utils/vendor/libc-0.2.191" }
+libc = { path = "vendor/libc-0.2.186" }
 lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
 parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
 parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
@@ -286,14 +286,14 @@ smallvec = { path = "vendor/smallvec-1.13.2" }
 anyhow = { path = "../node115-base/vendor/anyhow-1.0.86" }
 bytes = { path = "../node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
 futures-core = { path = "vendor/futures-core-0.3.31" }
-futures-task = { path = "../net-utils/vendor/futures-task-0.3.34" }
+futures-task = { path = "vendor/futures-task-0.3.31" }
 futures-util = { path = "../net-utils/vendor/futures-util-0.3.31" }
-mio = { path = "../net-utils/vendor/mio-1.2.5" }
-pin-project-lite = { path = "../net-utils/vendor/pin-project-lite-0.2.19" }
-pin-utils = { path = "../net-utils/vendor/pin-utils-0.1.1" }
-socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
+mio = { path = "vendor/mio-1.2.2" }
+pin-project-lite = { path = "vendor/pin-project-lite-0.2.14" }
+pin-utils = { path = "vendor/pin-utils-0.1.0" }
+socket2 = { path = "vendor/socket2-0.6.4" }
 tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
-getrandom = { path = "../net-utils/vendor/getrandom-0.2.17" }
+getrandom = { path = "vendor/getrandom-0.2.15" }
 ppv-lite86 = { path = "../net-utils/vendor/ppv-lite86-0.2.21" }
 rand = { path = "../net-utils/vendor/rand-0.8.5" }
 rand_chacha = { path = "../net-utils/vendor/rand_chacha-0.3.1" }
@@ -339,10 +339,10 @@ vcpkg = { path = "../node115-db/vendor/vcpkg-0.2.15" }
 zstd-sys = { path = "../node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0" }
 
 # Outgoing HTTPS/TLS client via OpenSSL (RE-002 #11387), vendored for empty-registry offline builds.
-bitflags-2-13-2 = { package = "bitflags", path = "../node115-l1-block-number-precompile/vendor/bitflags-2.13.2" }
+bitflags-2-13-1 = { package = "bitflags", path = "vendor/bitflags-2.13.1" }
 foreign-types = { path = "vendor/foreign-types-0.3.2" }
 foreign-types-shared = { path = "vendor/foreign-types-shared-0.1.1" }
-log = { path = "vendor/log-0.4.35" }
+log = { path = "vendor/log-0.4.22" }
 native-tls = { path = "vendor/native-tls-0.2.12" }
 once_cell = { path = "../node115-db/vendor/once_cell-1.21.4" }
 openssl = { path = "vendor/openssl-0.10.72" }

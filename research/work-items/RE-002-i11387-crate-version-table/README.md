@@ -154,4 +154,4 @@ python3 -m unittest tests.test_i11387_crate_version_table
 ## Limitations and next step
 
 - No range row has an open code difference any more: `111` rows are exact and `20` are proven indistinguishable on Linux x86-64, which is a stated reason for each.
-- `check_lock.py src/hl-node/Cargo.lock` reports 31 match, 10 conflict and 90 missing (`lock-check-hl-node.log`). After aligning `openssl 0.10.72` and `openssl-sys 0.9.107` in `src/hl-node/Cargo.lock`, the ten remaining conflicts are `const-hex`, `memchr`, `mio`, `serde_json`, `socket2`, and five further releases of crates that the lock holds once.
+- `check_lock.py src/hl-node/Cargo.lock` reports 37 match, 21 conflict and 73 missing (`lock-check-hl-node.log`), after aligning 10 further `TypeId`-proven crates (`bitflags 2.13.1`, `futures-task 0.3.31`, `getrandom 0.2.15`, `libc 0.2.186`, `log 0.4.22`, `memchr 2.7.4`, `mio 1.2.2`, `pin-project-lite 0.2.14`, `pin-utils 0.1.0`, `socket2 0.6.4`) in `src/hl-node/Cargo.lock` and reflecting the newly linked EVM/alloy lock entries (`RE-002-i11387-lock-feature-join`).
