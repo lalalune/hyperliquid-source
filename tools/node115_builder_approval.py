@@ -259,7 +259,7 @@ def file_offset(secs, va, size=1, executable=False):
         raise ValueError('invalid address or length')
     if va + size > 1 << 64:
         raise ValueError('address range overflows')
-    matches = [s for s in secs if s['type'] != 8 and s['size'] and
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['size'] and
                s['address'] <= va and va + size <= s['address'] + s['size'] and
                (not executable or s['flags'] & 4)]
     if len(matches) != 1:
