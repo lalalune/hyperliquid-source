@@ -3,8 +3,7 @@ forms for the transport poll-shell and peer-count evaluators (#115).
 
 Both tools decoded only a slice of these encodings: 66 50 pushed an
 8-byte slot, rotates/SAL/SAR and byte/CL shifts were refused (peer
-count had only C1 shl/shr and a masked count of 0 still wrote the
-width-truncated result back), group-3 mul/imul/div/idiv/not and the
+count had only C1 shl/shr), group-3 mul/imul/div/idiv/not and the
 F6 test form were missing, and 68/6a/86/87/90-97/98/99/c2/ff-/6/8f
 had no decode at all.  The same byte sequences run on both machines.
 """
@@ -116,9 +115,9 @@ class Forms(unittest.TestCase):
             self.assertEqual(out[2], 0xFFFFFFFFFFFFFFFF)
 
     def test_shifts_rotates(self):
-        # Masked count 0 writes nothing (upper half survives).
+        # Masked count 0 keeps the flags; the upper half still clears.
         for out in both(bytes.fromhex("c1e000c3"), {0: 0x1122334455667788}):
-            self.assertEqual(out[0], 0x1122334455667788)
+            self.assertEqual(out[0], 0x55667788)
         # sar / sal / rol / ror by 1 and by imm8, byte by CL.
         for out in both(bytes.fromhex("d1f8c3"), {0: 0x80000000}):
             self.assertEqual(out[0], 0xC0000000)

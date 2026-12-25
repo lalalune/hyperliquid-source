@@ -160,16 +160,16 @@ def decode(code, base, va):
 
     if opcode in (0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57):
         # 66 50 is PUSH r16: a 2-byte slot, not 8.
-        return done("push", a=("r", (opcode & 7) | ((rex & 1) << 3)), width=2 if opsize else 8)
+        return done("push", a=("r", (opcode & 7) | ((rex & 1) << 3)), width=2 if width == 2 else 8)
     if 0x58 <= opcode <= 0x5F:
-        return done("pop", a=("r", (opcode & 7) | ((rex & 1) << 3)), width=2 if opsize else 8)
+        return done("pop", a=("r", (opcode & 7) | ((rex & 1) << 3)), width=2 if width == 2 else 8)
     if opcode in (0x68, 0x6A):
         # PUSH imm32/imm8, sign-extended; with 66 a 16-bit slot.
         if opcode == 0x68:
             value = imm(2 if opsize else 4)
         else:
             value = imm(1)
-        return done("push", a=("i", value), width=2 if opsize else 8)
+        return done("push", a=("i", value), width=2 if width == 2 else 8)
     if 0x90 <= opcode <= 0x97:
         if opcode == 0x90 and not rex & 1:
             return done("nop")
@@ -188,7 +188,7 @@ def decode(code, base, va):
         reg, rm = modrm()
         if reg & 7:
             raise EvidenceError("8f form not in subset")
-        return done("popm", a=rm, width=2 if opsize else 8)
+        return done("popm", a=rm, width=2 if width == 2 else 8)
     if opcode < 0x40 and (opcode & 7) < 4:
         op = ALU[opcode >> 3]
         reg, rm = modrm()
@@ -295,7 +295,7 @@ def decode(code, base, va):
         if sub == 4:
             return done("jmpm", a=rm)
         if sub == 6:
-            return done("push", a=rm, width=2 if opsize else 8)
+            return done("push", a=rm, width=2 if width == 2 else 8)
         raise EvidenceError("ff form not in subset")
     if opcode == 0xE8:
         rel = imm(4)
@@ -610,6 +610,8 @@ class Machine:
             v = self.get(i.a, w, i)
             n = self.get(i.b, 1, i) & (63 if w == 8 else 31)
             name = i.cc
+            if not n:  # flags stay; a 32-bit register's upper half clears
+                self.put(i.a, v, w, i)
             if n:
                 if name in ("rol", "ror"):
                     m = n % bits

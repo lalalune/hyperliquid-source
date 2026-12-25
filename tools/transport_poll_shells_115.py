@@ -513,6 +513,8 @@ class Machine:
                 v = self.get(ins.a, s, nxt)
                 n = self.get(ins.b, 1, nxt) & (63 if s == 8 else 31)
                 name = ins.c
+                if not n:  # flags stay; a 32-bit register's upper half clears
+                    self.put(ins.a, s, v, nxt)
                 if n:
                     if name in ('rol', 'ror'):
                         m = n % bits
