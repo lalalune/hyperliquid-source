@@ -224,8 +224,12 @@ def decode(code, va):
 
     if 0x50 <= op <= 0x5f:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-    elif op in (0xc3, 0x90, 0x0f0b, 0xcc, 0x98, 0x99):
+    elif op in (0xc3, 0x90, 0x0f0b, 0xcc, 0x98, 0x99, 0xc9):
         pass
+    elif op == 0xc8:  # enter imm16, imm8
+        form["imm"] = struct.unpack_from("<H", code, p)[0]
+        form["level"] = code[p + 2]
+        p += 3
     elif op in (0x00, 0x02, 0x10, 0x12, 0x18, 0x1a, 0x2a, 0x30, 0x32, 0x3a, 0x86, 0x8a, 0x8f, 0xd0, 0xd2,
                 0x0fbe, 0x0fbf, 0x0fab, 0x0fb3, 0x0fbb, 0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
                 0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
@@ -567,7 +571,7 @@ class Machine:
 
         Group-2 rotates/SAL and byte/CL shifts, group-3 mul/imul/div/idiv
         and not (byte and wider), the missing byte ALU/mov/xchg forms,
-        accumulator immediates, push imm, ret imm16, pop r/m, xchg rAX,
+        accumulator immediates, push imm, ret imm16, enter/leave, pop r/m, xchg rAX,
         cbw/cwd family, movsx and bt/bts/btr/btc.  Returns the next pc,
         or None when the base chain owns the opcode.
         """
@@ -720,6 +724,25 @@ class Machine:
                 self.push(f["imm"] & 0xFFFF, 2)
             else:
                 self.push(f["imm"] & M64)
+            return nxt
+        if op == 0xC9:  # leave: rsp = rbp, then pop rbp (66h pops a 2-byte bp)
+            width = 2 if size == 16 else 8
+            self.regs[4] = self.regs[5]
+            self.set_reg(5, width * 8, self.pop(width), f)
+            return nxt
+        if op == 0xC8:  # enter imm16, imm8: push rbp, copy the display, reserve imm16
+            width = 2 if size == 16 else 8
+            level = f["level"] & 31
+            self.push(self.regs[5] & ((1 << (8 * width)) - 1), width)
+            frame = self.regs[4]
+            if level:
+                bp = self.regs[5]
+                for _ in range(1, level):
+                    bp = (bp - width) & M64
+                    self.push(self.load(bp, width), width)
+                self.push(frame & ((1 << (8 * width)) - 1), width)
+            self.regs[5] = frame
+            self.regs[4] = (self.regs[4] - f["imm"]) & M64
             return nxt
         if op == 0xC2:  # ret imm16: pop the return address, then drop imm bytes
             target = self.pop()

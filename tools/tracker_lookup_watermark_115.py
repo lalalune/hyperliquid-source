@@ -164,6 +164,50 @@ class Machine(cpu.Machine):
         self.by_target = {t: r for r, t in roles.items()}
 
     def step(self):
+        # enter/leave: the shared decoder lengths leave (c9) but refuses
+        # enter (c8) outright, and its step models neither, so both frame
+        # forms are taken here from the raw bytes (prefixes, optional REX).
+        off = self.image.file_offset(self.pc)
+        data0, q, wide16 = self.image.data, off, False
+        while data0[q] in (0x66, 0x67, 0xf2, 0xf3, 0x2e, 0x36, 0x3e, 0x26, 0x64, 0x65, 0xf0):
+            wide16 = wide16 or data0[q] == 0x66
+            q += 1
+        rex = data0[q] if 0x40 <= data0[q] <= 0x4f else 0
+        if rex:
+            q += 1
+        if data0[q] in (0xc8, 0xc9):
+            self.seen.add(self.pc)
+            width = 2 if wide16 and not rex & 8 else 8
+            if data0[q] == 0xc9:  # leave: rsp = rbp, then pop rbp
+                bp = self.get(cpu.RBP, 64)
+                if bp is None:
+                    cpu.fail(f"leave through unknown rbp at {self.pc:#x}")
+                self.put(cpu.RBP, width * 8, self.load(bp, width))
+                self.set_reg(cpu.RSP, bp + width)
+                self.pc += q - off + 1
+                return
+            alloc = struct.unpack_from("<H", data0, q + 1)[0]
+            level = data0[q + 3] & 31
+            sp = self.get(cpu.RSP, 64)
+            if sp is None:
+                cpu.fail(f"enter through unknown rsp at {self.pc:#x}")
+            sp -= width
+            self.spill(sp, cpu.RBP, width)
+            frame = sp
+            if level:
+                bp = self.get(cpu.RBP, 64)
+                if bp is None and level > 1:
+                    cpu.fail(f"enter display through unknown rbp at {self.pc:#x}")
+                for _ in range(1, level):
+                    bp -= width
+                    sp -= width
+                    self.store(sp, width, self.load(bp, width))
+                sp -= width
+                self.store(sp, width, frame)
+            self.set_reg(cpu.RBP, frame)
+            self.set_reg(cpu.RSP, sp - alloc)
+            self.pc += q - off + 4
+            return
         insn = self.image.fetch(self.pc)
         here, data = self.pc, self.image.data
         key = insn.key
