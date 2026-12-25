@@ -1,0 +1,23 @@
+[package]
+name = "l1map_absorb"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+base = { path = "b" }
+bytes = "1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 9
+
+[patch.crates-io]
+tikv-jemallocator = { path = "jem" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
