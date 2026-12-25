@@ -1,4 +1,5 @@
 import hashlib
+import os
 from pathlib import Path
 import struct
 import sys
@@ -287,6 +288,39 @@ class GenerateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'overwrite the binary'):
                 generate(binary, Path(directory) / 'node')
             self.assertEqual(binary.read_bytes(), data)
+
+    def test_hardlink_alias_of_binary_refused(self):
+        # resolve() compares spellings: a hardlink of the binary at an
+        # output name is the same inode under a different path, so the
+        # write used to overwrite the binary itself (elf_index already
+        # refuses this; fde_extents did not).
+        with tempfile.TemporaryDirectory() as directory:
+            binary, data = self.write_binary(directory)
+            for alias in ('out.tsv', 'out-gaps.tsv', 'out.json'):
+                os.link(binary, Path(directory) / alias)
+                with self.subTest(alias=alias):
+                    with self.assertRaisesRegex(
+                            ValueError, 'overwrite the binary'):
+                        generate(binary, Path(directory) / 'out')
+                    self.assertEqual(binary.read_bytes(), data)
+                (Path(directory) / alias).unlink()
+
+    def test_aliased_outputs_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            binary, _ = self.write_binary(directory)
+            tsv = Path(directory) / 'out.tsv'
+            tsv.write_bytes(b'placeholder')
+            os.link(tsv, Path(directory) / 'out.json')
+            with self.assertRaisesRegex(ValueError, 'alias each other'):
+                generate(binary, Path(directory) / 'out')
+        with tempfile.TemporaryDirectory() as directory:
+            binary, _ = self.write_binary(directory)
+            # A dangling symlink from one output name to another: neither
+            # file exists yet, so only the resolved spellings collide and
+            # the summary write would overwrite the TSV.
+            (Path(directory) / 'out.tsv').symlink_to('out.json')
+            with self.assertRaisesRegex(ValueError, 'alias each other'):
+                generate(binary, Path(directory) / 'out')
 
     def test_bool_artifact_size_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
