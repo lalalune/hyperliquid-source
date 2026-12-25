@@ -22,9 +22,9 @@
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **85** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **39** | — |
-| Range — open code diff | **7** | — |
+| Exact across all published releases | **86** | 101 (included cache-only false exacts) |
+| Range — proven indistinguishable on Linux x86-64 | **42** | — |
+| Range — open code diff | **3** | — |
 | Unknown | **0** | 0 |
 | Directories with binary-evidenced features | **20** | 0 |
 
@@ -107,6 +107,13 @@ All 10 are now exhaustively verified across every published crates.io release:
 - **Binary witness #32 — `alloy-evm` (`0.37.0`/`0.37.1`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole `#115` file `alloy-evm/src/eth/env.rs` is byte-identical across `0.37.0`/`0.37.1` and does not reference `EvmInternals` or `BlockEnvironment`; all 5 changed files (`src/{env,evm,precompiles,traits}.rs`, `src/eth/block.rs`) and `EvmInternals`/`BlockEnvironment`/`PrecompilesMap`/`EthBlockExecutor`/`DynPrecompile` are absent from `#115`.
 - **Binary witness #33 — `arrayvec` (`0.7.4`, `0.7.6..0.7.9`) -> `proven_indistinguishable_on_linux_x86_64`**: `arrayvec/src/arrayvec.rs`, `ArrayVec: largest supported capacity`, and `cfg(feature = "borsh")` (`"Expected a string no more than"`) are absent from `#115`; in `src/array_string.rs`, `#[repr(C)] { len: u32, xs: [u8; CAP] }` matches x86-64 `#[repr(Rust)]` alignment-sorted layout, `pop()` `chars().rev().next() == chars().next_back()`, and `as_ptr`/`AsRef<Path>` are purely additive.
 
+### Additional refinements (v2.7)
+
+- **Binary witness #34 — `ethers-core` pinned to exact `2.0.14`**: `#115` `0x16a2462..0x16a2484` executes `assert_eq!(pubkey.len(), 64, "raw public key must be 64 bytes")` (`0x459bd0` = `64usize`, `0x47be09` message) with Location `0x6408f68` (`src/utils/mod.rs:406:5`). Across all 11 candidate releases (`2.0.1-alpha.1..2.0.14`), **only `2.0.14`** places that `assert_eq!` at line 406 (`2.0.1-alpha.1..2.0.10` place `to_checksum` or doc comments at line 406).
+- **Binary witness #35 — `anyhow` narrowed to `1.0.80..1.0.86` (`proven_indistinguishable_on_linux_x86_64`)**: `#115` `0x1456897` executes `call *0x28(%rax)` (`ErrorVTable.object_backtrace` at `+0x28`, 5 slots before `object_backtrace`) and `0x1456a3e` calls `.expect("backtrace capture failed")` (`0x45b6b2`) at Location `0x63f7258` (`src/error.rs:939:14`), excluding `1.0.101` (which added `object_reallocate_boxed`, shifting `object_backtrace` to `+0x30` and moving line 939 into `struct ErrorImpl`). Across `1.0.80..1.0.86`, all diffs are docs, macro metavariable renames in `ensure.rs`, and an unused import under `cfg(feature = "backtrace")` (zero runtime code diff).
+- **Binary witness #36 — `alloy-rpc-types-eth` (`2.0.0..2.3.0`) -> `proven_indistinguishable_on_linux_x86_64`**: `"Transaction is not buildable"` (`request.rs::build_typed_simulate_transaction`) is absent from `#115`; all remaining diffs across `2.0.0..2.3.0` are docs, unit tests, identical MIR (`match -> ?` in `filter.rs`), or default type parameter `L = RpcLog` on `FilterChanges`.
+- **Binary witness #37 — `axum-extra` (`0.4.0-rc.1..0.8.0`) -> `proven_indistinguishable_on_linux_x86_64`**: The sole `#115` file `src/extract/with_rejection.rs` has `0` diff lines across all 16 releases `0.4.0-rc.1..0.8.0`, and all 13 other `axum-extra` module/rejection strings are absent from `#115`.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -119,9 +126,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 33 binary witnesses directly on `#115`, runs 41 fail-closed corruption controls (including 13 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 37 binary witnesses directly on `#115`, runs 45 fail-closed corruption controls (including 15 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
-- 7 range rows still have open code diffs between their candidate releases; compiling changed functions with `rustc 1.95.0` against `#115` can narrow those further.
+- Only 3 range rows (`alloy-primitives`, `futures-util`, `serde_json`) still have open code diffs between their candidate releases (`128/131 = 97.7%` exact or proven indistinguishable on Linux x86-64).
 - `check_lock.py src/hl-node/Cargo.lock` currently reports 24 match, 8 conflict (`bzip2-sys`, `const-hex`, `smallvec`, plus missing sibling versions of `secp256k1`, `secp256k1-sys`, `socket2`), and 99 missing. Next increment: resolve the conflicting `src/hl-node/Cargo.lock` pins (`bzip2-sys`, `const-hex`, `smallvec`, and `bytes 1.12.2` cleanup) with licensed public vendor sources and verify offline build + `linked_bodies.py` non-regression.
