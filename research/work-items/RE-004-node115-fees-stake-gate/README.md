@@ -2,7 +2,7 @@
 
 - Component: exchange; dependencies: none. Issues: #3919 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `47af72b87d`.
+- Base: `origin/main` `1b0db5a579`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -16,10 +16,10 @@
 
 Builds: `timed` is `harness/Cargo.toml`, 8 units, flags `['--cfg', 'f0', '--cfg', 'f1', '--cfg', 'f2', '--cfg', 'f3', '--cfg', 'o0', '--cfg', 'o1', '--cfg', 'o2', '--cfg', 'o3', '--cfg', 'o4', '--cfg', 'o5', '--cfg', 'o6', '--cfg', 'o7', '--cfg', 'o8', '--cfg', 'o9', '--cfg', 'o10', '--cfg', 'o11', '--cfg', 'o12', '--cfg', 'o13', '--cfg', 'o14', '--cfg', 'ra', '--cfg', 'ri', '--cfg', 'sa', '--cfg', 'si', '--cfg', 'vi', '--cfg', 'vn', '--cfg', 'w0']`; `central` is `harness/Cargo.toml`, 2 units, flags `['--cfg', 'f2', '--cfg', 'f3', '--cfg', 'o0', '--cfg', 'o6', '--cfg', 'o8', '--cfg', 'o9', '--cfg', 'o13', '--cfg', 'vi', '--cfg', 'w0', '--cfg', 'ra', '--cfg', 'vn', '--cfg', 'sa', '--cfg', 'each']`.
 
-**What the functions do (observed in the node).** The stake gate of an account for one kind of action (`kind`, one byte). `0x2c59480` and `0x55cf5d0` read the compact state layout, `0x55cfa30` the one in which everything behind the dex vector is 0xb70 bytes further.
+**What the functions do (observed in the node).** The stake gate of an account. The last argument is an optional additional stake category in one byte (0..3; 4 is `None`): the cursor `0x294ceb0` compares it with the category index and adds one to the count (`0x2c58c70`) of the category equal to it. The owner check and the volume check run only when a category is given. `0x2c59480` and `0x55cf5d0` read the compact state layout, `0x55cfa30` the one in which everything behind the dex vector is 0xb70 bytes further.
 
-1. For every kind except 4: if the ring-or-tree map at +0x40a0 (address to optional address) has an owner for the user, the result is error tag 0x118.
-2. For every kind except 4: the scaled volume of the user and of all its sub-accounts (IndexMap at +0x3c58, rows of 0x40 bytes, address at +0x18) is added up. More than 2,000,000,000 gives tag 0x119.
+1. With an additional category: if the ring-or-tree map at +0x40a0 (address to optional address) has an owner for the user, the result is error tag 0x118.
+2. With an additional category: the scaled volume of the user and of all its sub-accounts (IndexMap at +0x3c58, rows of 0x40 bytes, address at +0x18) is added up. More than 2,000,000,000 gives tag 0x119.
 3. Four amounts are collected into a vector (`0x235a050`, `0x5b7a610`, `0x5b9c890`); the first failure is returned as it is (112 bytes).
 4. The sum of the four (reported and saturated on overflow, `qtys/mod.rs:835:1`) is compared with the free stake of the user (`0x3c3bf50`, staking state at +0xd88). No account or less free stake than the sum gives tag 0x11a, otherwise the result is tag 0x1a2 (no error).
 
