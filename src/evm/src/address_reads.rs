@@ -12,6 +12,7 @@
 //! matching build. Evidence: `research/work-items/RE-011-node115-evm-spot-info-read`
 //! and `research/work-items/RE-004-bole-user-reply-115`.
 
+pub mod margin_rows;
 pub mod vault_account;
 pub mod vault_amount;
 pub mod vault_clock;
