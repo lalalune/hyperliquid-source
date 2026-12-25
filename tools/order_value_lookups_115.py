@@ -189,7 +189,8 @@ class Machine(cpu.Machine):
             fail(f"double shift of an unknown value at {here:#x}")
         count &= 63 if bits == 64 else 31
         if not count:
-            self.write(operand, bits, value)  # flags stay; a 32-bit register's upper half clears
+            # Masked count 0 touches nothing: writing the value back
+            # would clear a 32-bit register destination's upper half.
             return
         mask = (1 << bits) - 1
         if two in (0xa4, 0xa5):
@@ -208,18 +209,36 @@ class Machine(cpu.Machine):
         data = self.image.data
         modrm = data[insn.modrm]
         reg, rm = ((modrm >> 3) & 7) | ((insn.rex & 4) << 1), (modrm & 7) | ((insn.rex & 1) << 3)
-        if op == 0xd7:                                          # pmovmskb r32, xmm
-            src = self.xmm[rm]
+        if op == 0xd7:                                          # pmovmskb r32/r64, xmm
+            # Register source only: a memory ModRM was silently read as
+            # the xmm register named by the r/m field.
+            if modrm >> 6 != 3:
+                fail("pmovmskb with a memory source is not modelled")
+            src = self.xmm.get(rm)
             if src is None:
                 fail("pmovmskb of an unknown vector")
-            self.put(reg, 32, sum(1 << i for i, b in enumerate(src) if b & 0x80))
+            self.put(reg, 64 if insn.rex & 8 else 32,
+                     sum(1 << i for i, b in enumerate(src) if b & 0x80))
             return
-        if op == 0x6e:                                          # movd xmm, m32
+        if op == 0x6e:                                          # movd/movq xmm, r/m32/r/m64
+            # 66 REX.W 0f 6e is movq: it reads 64 bits, not 32.
             operand = self.operand(insn)
-            value = self.read(operand, 32)
-            self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
+            if insn.rex & 8:
+                value = self.read(operand, 64)
+                self.xmm[reg] = None if value is None else struct.pack("<Q", value) + bytes(8)
+            else:
+                value = self.read(operand, 32)
+                self.xmm[reg] = None if value is None else struct.pack("<I", value) + bytes(12)
             return
-        left, right = self.xmm[reg], self.xmm[rm]
+        # pcmpeqb/pand take an xmm/m128 source: a memory operand was
+        # silently replaced by the xmm register named by the r/m field.
+        if modrm >> 6 == 3:
+            right = self.xmm.get(rm)
+        else:
+            at = self.address(self.operand(insn))
+            low, high = self.load(at, 8), self.load(at + 8, 8)
+            right = None if low is None or high is None else struct.pack("<QQ", low, high)
+        left = self.xmm.get(reg)
         if left is None or right is None:
             fail("vector operation on an unknown value")
         if op == 0x74:
