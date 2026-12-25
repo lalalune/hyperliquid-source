@@ -1,0 +1,114 @@
+{
+  "windows": [
+    {
+      "id": "node115-node115-archive-value-ownership-units-4355260",
+      "component": "foundation",
+      "target": "node115",
+      "start": 70603360,
+      "end": 70603790,
+      "label": "core::ptr::drop_in_place<alloy_consensus::block::BlockBody<alloy_consensus::transaction::envelope::Ethere [stand-in type (0x4355260)",
+      "target_body_sha256": "80a833104c5766cf43d287169a09a12fbe561f16281f40be036f622ee3133b71",
+      "source": {
+        "path": "research/work-items/RE-009-node115-archive-value-ownership-units/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 430,
+        "body_sha256": "e496d43b4bb1f3d19fecb562f3b38f9b0474c74c638af99bf05f2a5beeee7c85"
+      },
+      "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-009-node115-archive-value-ownership-units/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-archive-value-ownership-units/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      },
+      "dependency": "rust-core"
+    },
+    {
+      "id": "node115-abci-state-diagnostic-string-37be6f0",
+      "component": "abci",
+      "target": "node115",
+      "start": 58451696,
+      "end": 58451716,
+      "label": "Rust 1.95.0 ABCI state diagnostic string (0x37be6f0)",
+      "source_kind": "published-artifact",
+      "target_body_sha256": "05fbed50293a7bd568025a7ed1fca81965f8f2edbc7667e1e8750918c9b9bb99",
+      "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for string",
+      "evidence": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.bin",
+        "encoding": "binary",
+        "offset": 2539,
+        "length": 20,
+        "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+      },
+      "dependency": "rust-alloc",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json",
+        "pointer": [
+          "records",
+          27,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-abci-state-diagnostic-string-59dbfb0",
+      "component": "abci",
+      "target": "node115",
+      "start": 94224304,
+      "end": 94224324,
+      "label": "Rust 1.95.0 ABCI state diagnostic string (0x59dbfb0)",
+      "source_kind": "published-artifact",
+      "target_body_sha256": "cae420b426669c6b15824475dc01b0408d5ae2a22b2fd3225a09591b716043aa",
+      "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for string",
+      "evidence": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.bin",
+        "encoding": "binary",
+        "offset": 2539,
+        "length": 20,
+        "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+      },
+      "dependency": "rust-alloc",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.json",
+        "pointer": [
+          "records",
+          29,
+          "relocations"
+        ]
+      }
+    }
+  ],
+  "open": {
+    "boundary_basis": "Complete node #115 FDE and Rust STT_FUNC with 67 of 72 fields independently placed. Five PLT32 setter aliases remain masked.",
+    "component": "evm",
+    "end": 24571028,
+    "evidence": "research/work-items/RE-009-i3910-dep-archive-callee/records.json",
+    "id": "node115-evm-archive-wire-176d6c0",
+    "label": "HyperEVM archived transaction wire to signed Alloy envelope (0x176d6c0)",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-dep-archive-callee/records.json",
+      "pointer": [
+        "relocations"
+      ]
+    },
+    "source": {
+      "body_sha256": "4fdc2c04f62511f6961be4c0291afe931f92694bcecafb7198bae6147e92b0dc",
+      "encoding": "binary",
+      "length": 5588,
+      "offset": 0,
+      "path": "research/work-items/RE-009-i3910-dep-archive-callee/placed.bin"
+    },
+    "source_kind": "First-party Rust conversion using alloy-consensus 2.1.1",
+    "start": 24565440,
+    "target": "node115",
+    "target_body_sha256": "c1d86a5ed177d1bde2a34911a2a1c5f9b356dc325c242b9c4e5c91fbae8e797c"
+  },
+  "commit": "49bd592fdcd0d9d4d4c80d981ad292c909b182c2"
+}

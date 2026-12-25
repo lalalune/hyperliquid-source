@@ -600,19 +600,29 @@ fn whype_slots() -> [[u8; 32]; 3] {
 }
 
 /// Install the three contracts as `0x434d2c0` does: the code (keyed by `keccak256`) goes to an account that keeps its
-/// nonce and balance, and a new one starts with nonce 0. Wrapped HYPE also gets its first three slots.
+/// nonce and balance, and a new one starts with nonce 0. Wrapped HYPE gets its first three slots only
+/// when the installer creates or repairs the contract.
 pub fn install_system_contracts(state: &mut EvmStateAdapter) {
     for spec in HYPER_EVM_SYSTEM_CONTRACTS {
         let code = system_contract_code(&spec.address).expect("every spec has clean-room code");
         let code_hash = keccak256(&code);
-        let (nonce, balance) = state.account(&spec.address).map_or((0, 0), |a| (a.nonce, a.balance));
-        state.insert_code(code_hash, code);
+        let account = state.account(&spec.address);
+        // The early return at 0x434d518 bypasses even the wrapped-token slot writes.
+        if account.is_some_and(|a| a.code_hash == code_hash)
+            && state.code_by_hash(&code_hash) == Some(code.as_slice())
+        {
+            continue;
+        }
+        let (nonce, balance) = account.map_or((0, 0), |a| (a.nonce, a.balance));
+        state.store_contract_code(code_hash, code);
         state.set_account(spec.address, EvmAccountRecord { nonce, balance, code_hash });
-    }
-    for (slot, value) in whype_slots().into_iter().enumerate() {
-        let mut key = [0; 32];
-        key[31] = slot as u8;
-        state.sstore(WHYPE_SYSTEM_ADDRESS, key, value);
+        if spec.address == WHYPE_SYSTEM_ADDRESS {
+            for (slot, value) in whype_slots().into_iter().enumerate() {
+                let mut key = [0; 32];
+                key[31] = slot as u8;
+                state.sstore(spec.address, key, value);
+            }
+        }
     }
 }
 

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "component": "storage",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "evidence": "research/work-items/RE-009-i3910-dep-twin-callee/records.json",
+      "id": "node115-storage-dep-twin-callee-23702c0",
+      "start": 37159616,
+      "end": 37159889,
+      "label": "Vec collector of the optional EvmState directory row from BTreeMap::from_iter at 0x23b0180 (0x23702c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-twin-callee/placed.bin",
+        "offset": 0,
+        "length": 273,
+        "encoding": "binary",
+        "body_sha256": "497d863e5e59751ccd0c491c88616a9d6bca057dc89235dcd5e99fcedc2cc69f"
+      },
+      "source_kind": "Rust 1.95.0 Vec::extend collector with ten compiler fields placed from a separate EVM collector, ELF roles and disjoint reference census",
+      "boundary_basis": "Entire Rust STT_FUNC and #115 FDE with matching CIE, CFA, LSDA, call sites and unwind index",
+      "target_body_sha256": "497d863e5e59751ccd0c491c88616a9d6bca057dc89235dcd5e99fcedc2cc69f",
+      "relocations": null
+    }
+  ]
+}

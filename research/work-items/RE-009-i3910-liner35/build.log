@@ -1,0 +1,274 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ for key in reg node115-base global-constants
++ path=src/reg
++ [[ reg = reg ]]
++ path=research/work-items/RE-001-node115-foundation-registration-retry
++ CARGO_TARGET_DIR=/home/user/storage-1223/liner35/work/target/reg
++ cargo +1.95.0 build --locked --offline --release --jobs=1 --manifest-path research/work-items/RE-001-node115-foundation-registration-retry/Cargo.toml
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling zerocopy v0.8.66
+   Compiling cc v1.13.0
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling getrandom v0.2.17
+   Compiling parking_lot_core v0.9.12
+   Compiling rand_core v0.6.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.5
+   Compiling tikv-jemallocator v0.6.0
+   Compiling chrono v0.4.38 (/home/user/storage-1223/liner35/work/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/storage-1223/liner35/work/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling parking_lot v0.12.3
+   Compiling registration-retry v0.1.0 (/home/user/storage-1223/liner35/work/research/work-items/RE-001-node115-foundation-registration-retry)
+    Finished `release` profile [optimized] target(s) in 3m 16s
++ for key in reg node115-base global-constants
++ path=src/node115-base
++ [[ node115-base = reg ]]
++ CARGO_TARGET_DIR=/home/user/storage-1223/liner35/work/target/node115-base
++ cargo +1.95.0 build --locked --offline --release --jobs=1 --manifest-path src/node115-base/Cargo.toml
+warning: patch `bitflags v2.13.2 (/home/user/storage-1223/liner35/work/src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling autocfg v1.5.1 (/home/user/storage-1223/liner35/work/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (/home/user/storage-1223/liner35/work/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling zmij v1.0.23 (/home/user/storage-1223/liner35/work/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling node115-date-time-display v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-date-time-display)
+   Compiling anyhow v1.0.86 (/home/user/storage-1223/liner35/work/src/node115-base/vendor/anyhow-1.0.86)
+   Compiling node115-time-producer v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-time-producer)
+   Compiling node115-checkpoint-clock-text v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-checkpoint-clock-text)
+   Compiling node115-rng-refill v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-rng-refill)
+   Compiling node115-owned-cstring v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-owned-cstring)
+   Compiling node115-nonce-ring v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-nonce-ring)
+   Compiling node115-nonce-text v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-nonce-text)
+   Compiling node115-command-construction v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-command-construction)
+   Compiling node115-rng-buffer-selection v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-rng-buffer-selection)
+   Compiling node115-latency-ema-projection v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-latency-ema-projection)
+   Compiling chrono v0.4.38 (/home/user/storage-1223/liner35/work/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling node115-host-ip-gates v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-host-ip-gates)
+   Compiling node115-cpu-quota v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-cpu-quota)
+   Compiling node115-timespec-difference v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-timespec-difference)
+   Compiling node115-file-write-lifecycle v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-file-write-lifecycle)
+   Compiling node115-reverse-word256 v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-reverse-word256)
+   Compiling node115-scalar-reduction v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-scalar-reduction)
+   Compiling node115-billion-remainder v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-billion-remainder)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-byte-prefix-step-projection)
+   Compiling node115-ready-identity v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-ready-identity)
+   Compiling node115-json-string-scanner v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-json-string-scanner)
+   Compiling node115-numeric-selector v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-numeric-selector)
+   Compiling node115-recursive-directory-create v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-recursive-directory-create)
+   Compiling node115-daycount-date v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-daycount-date)
+   Compiling node115-json-error-position v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-json-error-position)
+   Compiling node115-f64-powi-leaf v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-f64-powi-leaf)
+   Compiling node115-reverse-path-components v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-reverse-path-components)
+   Compiling node115-shortstring-intern v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-shortstring-intern)
+   Compiling node115-newline-requests v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-newline-requests)
+   Compiling node115-iso-week-date v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-iso-week-date)
+   Compiling node115-tagged-count v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-tagged-count)
+   Compiling node115-stable-record-insertion v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-stable-record-insertion)
+   Compiling node115-u128-binary64 v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-u128-binary64)
+   Compiling node115-wide-byte-select v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-wide-byte-select)
+   Compiling node115-utf8-admission v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-utf8-admission)
+   Compiling node115-bounded-offset v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-bounded-offset)
+   Compiling node115-elf-build-id v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-elf-build-id)
+   Compiling node115-gated-byte-consume v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-gated-byte-consume)
+   Compiling node115-two-span-projection v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-two-span-projection)
+   Compiling node115-buffer-hash32 v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-buffer-hash32)
+   Compiling node115-three-digit-decimal v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-three-digit-decimal)
+   Compiling node115-base v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-base)
+    Finished `release` profile [optimized] target(s) in 10.12s
++ for key in reg node115-base global-constants
++ path=src/global-constants
++ [[ global-constants = reg ]]
++ CARGO_TARGET_DIR=/home/user/storage-1223/liner35/work/target/global-constants
++ cargo +1.95.0 build --locked --offline --release --jobs=1 --manifest-path src/global-constants/Cargo.toml
+   Compiling node115-chain-name-codec v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 (/home/user/storage-1223/liner35/work/src/node115-spot-mark-codec)
+   Compiling global-constants v0.1.0 (/home/user/storage-1223/liner35/work/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.93s
++ for mode in open hourly
++ bash research/work-items/RE-001-node115-foundation-daily-liner/open/build.sh target target/open
++ for mode in open hourly
++ bash research/work-items/RE-001-node115-foundation-daily-liner/hourly/build.sh target target/hourly
++ a=target/node115-base/release/deps
++ g=target/reg/release/deps
++ mkdir -p target/writer
+++ echo target/node115-base/release/deps/libchrono-302bf67f28fd9b73.rlib
+++ echo target/node115-base/release/deps/libanyhow-dfbfafbc43bc5c31.rlib
+++ echo target/reg/release/deps/libtikv_jemallocator-39f553f55acda356.rlib
++ rustc +1.95.0 --crate-name opener --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=16 -Clto=thin -Csave-temps -Clinker=true --out-dir target/writer -L dependency=target/node115-base/release/deps -L dependency=target/reg/release/deps --extern chrono=target/node115-base/release/deps/libchrono-302bf67f28fd9b73.rlib --extern anyhow=target/node115-base/release/deps/libanyhow-dfbfafbc43bc5c31.rlib --extern tikv_jemallocator=target/reg/release/deps/libtikv_jemallocator-39f553f55acda356.rlib research/work-items/RE-001-node115-foundation-record-writer/main.rs

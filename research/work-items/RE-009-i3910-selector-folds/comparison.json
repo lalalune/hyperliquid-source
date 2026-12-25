@@ -1,0 +1,848 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "objects_sha256": "599a86ca0586bfcaa6ca611718b3586e377260d2be940a405f6bfd99d5c6a416",
+  "unplaced_sha256": "af9da9aea428c6731d1fc60b896b9b3072419ddb8336ae1ad2c931f71fe9ecc1",
+  "placed_sha256": "61487aa1192a52adb3f370d20aa619b462bee7184ca6caff48897fb3edd9d6d9",
+  "controls": {
+    "overlap": 3,
+    "changed_l4_spacing": 1,
+    "changed_callers": 3,
+    "missing_bridge": 3,
+    "duplicate_bridge": 3,
+    "changed_location_references": 2,
+    "wrong_slots": 5,
+    "bad_relas": 216,
+    "changed_field_bytes": 216,
+    "bridge_swaps": 6,
+    "alternative_locations": 78
+  },
+  "witnesses": {
+    "callers": {
+      "build_b": {
+        "start": 36825216,
+        "site": 41139693,
+        "row": 80,
+        "books": 5344,
+        "bridge": 44015712,
+        "fold": 38689248,
+        "state": 5184,
+        "worker": 96196480,
+        "list_drop": 48545216,
+        "vec_drop": 36685232
+      },
+      "build_a": {
+        "start": 36826928,
+        "site": 41139165,
+        "row": 80,
+        "books": 2416,
+        "bridge": 44020112,
+        "fold": 38691776,
+        "state": 2256,
+        "worker": 96196480,
+        "list_drop": 48545216,
+        "vec_drop": 36685232
+      },
+      "collect_rows": {
+        "start": 36826000,
+        "site": 47537491,
+        "row": 48,
+        "books": null,
+        "bridge": 44024384,
+        "fold": 38688688,
+        "state": null,
+        "worker": 96196480,
+        "list_drop": 48544608,
+        "vec_drop": 36718864
+      }
+    },
+    "l4_translation": 160,
+    "common": {
+      "copy": 105772296,
+      "registry": 105795184,
+      "overflow": 105772320,
+      "cleanup": 105772224,
+      "free": 105772192,
+      "resume": 104794704,
+      "worker": 96196480,
+      "reserve": 36823120,
+      "location": 105043752
+    },
+    "jump_slot": 105832824,
+    "location": {
+      "references": [
+        [
+          36823480,
+          105043752
+        ],
+        [
+          36827960,
+          105043752
+        ]
+      ],
+      "candidates": [
+        104828968,
+        104841944,
+        104852360,
+        104882024,
+        104883160,
+        104893784,
+        104923600,
+        104973104,
+        105043752,
+        105084600,
+        105100424,
+        105122704,
+        105136160,
+        105153416,
+        105178832,
+        105311120,
+        105359168,
+        105398768,
+        105412424,
+        105432712,
+        105465312,
+        105504040,
+        105581784,
+        105605320,
+        105630440,
+        105640864,
+        105662672
+      ]
+    },
+    "linked": [
+      {
+        "role": "worker",
+        "path": "research/work-items/RE-002-node115-rayon-link/linked-code.bin",
+        "offset": 7156,
+        "start": 96196480,
+        "size": 17,
+        "sha256": "6f06233e8fc7b357846e1ac3840628b33ca96e57bfe4813037f0de5c8c31cba7"
+      },
+      {
+        "role": "registry",
+        "path": "research/work-items/RE-002-node115-rayon-link/linked-code.bin",
+        "offset": 1700,
+        "start": 96190992,
+        "size": 242,
+        "sha256": "1235fe23e94da2f05c875f0a109ebbfe2d44b4bae160dccafa367bdbc0b9b3cd"
+      },
+      {
+        "role": "free",
+        "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+        "offset": 84307,
+        "start": 104193584,
+        "size": 165,
+        "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+      },
+      {
+        "role": "overflow",
+        "path": "research/work-items/RE-002-node115-p256-keccak-sha2-link/linked-code.bin",
+        "offset": 0,
+        "start": 23600544,
+        "size": 25,
+        "sha256": "e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54"
+      },
+      {
+        "role": "cleanup",
+        "path": "research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin",
+        "offset": 3181,
+        "start": 23596203,
+        "size": 20,
+        "sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"
+      },
+      {
+        "role": "reserve",
+        "path": "research/work-items/RE-002-node115-sort-reverse-link/linked-code.bin",
+        "offset": 2354,
+        "start": 36823120,
+        "size": 142,
+        "sha256": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484"
+      },
+      {
+        "role": "vec48",
+        "path": "research/work-items/RE-002-node115-hashbrown-collections-vec-link/linked-code.bin",
+        "offset": 3282,
+        "start": 36452432,
+        "size": 360,
+        "sha256": "3a7133cf7cc4b42d89fcc14ff4d679bc1e94f282b839c156e18b55dff256e9d4"
+      },
+      {
+        "role": "vec80",
+        "path": "research/work-items/RE-002-node115-hashbrown-collections-vec-link/linked-code.bin",
+        "offset": 13054,
+        "start": 36475536,
+        "size": 377,
+        "sha256": "3dcc192328f6742e8d681280c99dad9be98c4797e2e1688301dd3f85c2905062"
+      }
+    ],
+    "parent_objects": [
+      {
+        "packet": "RE-011-i3921-info-api-relocations-wave2-115",
+        "start": 41138960,
+        "call_field": 206,
+        "bytes": 521,
+        "source_sha256": "9d46dbff510523c8887e1de64a5d3842a7d09dcf88ed5b89128cb2fadd551acc",
+        "fixed": 473
+      },
+      {
+        "packet": "RE-011-i3921-info-api-relocations-wave2-115",
+        "start": 41139488,
+        "call_field": 206,
+        "bytes": 521,
+        "source_sha256": "7fea1d94f32dcdf926b860249696d6879c9de776a1b547745a75a40c076bf367",
+        "fixed": 473
+      },
+      {
+        "packet": "RE-010-node115-dex-par-collect-wrapper",
+        "start": 46002704,
+        "call_field": 81,
+        "bytes": 94,
+        "source_sha256": "d79893729eee9930495f4a0ae859938a7a9fa78fbfb904c194b5486994439e19",
+        "fixed": 90
+      },
+      {
+        "packet": "RE-001-node115-exact-copy-registration",
+        "start": 47537456,
+        "call_field": 36,
+        "bytes": 314,
+        "source_sha256": "af45916598ed430700fff15b3c0cbe1529b599463a564fc91b0a6d795e267661",
+        "fixed": 274
+      }
+    ]
+  },
+  "records": [
+    {
+      "start": 36825216,
+      "end": 36825995,
+      "source_offset": 0,
+      "caller": "build_b",
+      "placed_sha256": "fcce7e0d6260f52f85ef72ca1c28070e6f1e5e53509f95911b887e17de702084",
+      "fields": [
+        {
+          "offset": 86,
+          "role": "worker",
+          "destination": 96196480,
+          "displacement": 59371174
+        },
+        {
+          "offset": 108,
+          "role": "registry",
+          "destination": 105795184,
+          "displacement": 68969856
+        },
+        {
+          "offset": 178,
+          "role": "bridge",
+          "destination": 44015712,
+          "displacement": 7190314
+        },
+        {
+          "offset": 251,
+          "role": "location",
+          "destination": 105043752,
+          "displacement": 68218281
+        },
+        {
+          "offset": 257,
+          "role": "overflow",
+          "destination": 105772320,
+          "displacement": 68946843
+        },
+        {
+          "offset": 419,
+          "role": "free",
+          "destination": 105772192,
+          "displacement": 68946553
+        },
+        {
+          "offset": 509,
+          "role": "copy",
+          "destination": 105772296,
+          "displacement": 68946567
+        },
+        {
+          "offset": 545,
+          "role": "free",
+          "destination": 105772192,
+          "displacement": 68946427
+        },
+        {
+          "offset": 577,
+          "role": "reserve",
+          "destination": 36823120,
+          "displacement": -2677
+        },
+        {
+          "offset": 617,
+          "role": "list_drop",
+          "destination": 48545216,
+          "displacement": 11719379
+        },
+        {
+          "offset": 680,
+          "role": "reserve",
+          "destination": 36823120,
+          "displacement": -2780
+        },
+        {
+          "offset": 717,
+          "role": "vec_drop",
+          "destination": 36685232,
+          "displacement": -140705
+        },
+        {
+          "offset": 725,
+          "role": "list_drop",
+          "destination": 48545216,
+          "displacement": 11719271
+        },
+        {
+          "offset": 745,
+          "role": "list_drop",
+          "destination": 48545216,
+          "displacement": 11719251
+        },
+        {
+          "offset": 755,
+          "role": "vec_drop",
+          "destination": 36685232,
+          "displacement": -140743
+        },
+        {
+          "offset": 763,
+          "role": "resume",
+          "destination": 104794704,
+          "displacement": 67968721
+        },
+        {
+          "offset": 769,
+          "role": "cleanup",
+          "destination": 105772224,
+          "displacement": 68946235
+        },
+        {
+          "offset": 775,
+          "role": "cleanup",
+          "destination": 105772224,
+          "displacement": 68946229
+        }
+      ],
+      "unplaced": {
+        "bytes": 779,
+        "raw_equal_bytes": 711,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 707,
+        "equal_non_relocation_bytes": 707,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          86,
+          87,
+          88,
+          89,
+          108,
+          109,
+          110,
+          111,
+          178,
+          179,
+          180,
+          251,
+          252,
+          253,
+          254,
+          257,
+          258,
+          259,
+          260,
+          419,
+          420,
+          421,
+          422,
+          509,
+          510,
+          511,
+          512,
+          545,
+          546,
+          547,
+          548,
+          577,
+          578,
+          579,
+          580,
+          617,
+          618,
+          619,
+          680,
+          681,
+          682,
+          683,
+          717,
+          718,
+          719,
+          720,
+          725,
+          726,
+          727,
+          745,
+          746,
+          747,
+          755,
+          756,
+          757,
+          758,
+          763,
+          764,
+          765,
+          766,
+          769,
+          770,
+          771,
+          772,
+          775,
+          776,
+          777,
+          778
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "placed": {
+        "bytes": 779,
+        "raw_equal_bytes": 779,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 779,
+        "equal_non_relocation_bytes": 779,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "source_sha256": "8dc35a4f8755faf2043f0e16b006f3cb2257c7ce40cc0ea23d08180395101f21",
+      "target_sha256": "fcce7e0d6260f52f85ef72ca1c28070e6f1e5e53509f95911b887e17de702084",
+      "remaining_relocations": []
+    },
+    {
+      "start": 36826000,
+      "end": 36826913,
+      "source_offset": 779,
+      "caller": "collect_rows",
+      "placed_sha256": "064df510ccfaad6d22b467222aaa0e266c640fd5d0674bd6c2374433f1e74afd",
+      "fields": [
+        {
+          "offset": 87,
+          "role": "worker",
+          "destination": 96196480,
+          "displacement": 59370389
+        },
+        {
+          "offset": 109,
+          "role": "registry",
+          "destination": 105795184,
+          "displacement": 68969071
+        },
+        {
+          "offset": 179,
+          "role": "bridge",
+          "destination": 44024384,
+          "displacement": 7198201
+        },
+        {
+          "offset": 251,
+          "role": "location",
+          "destination": 105043752,
+          "displacement": 68217497
+        },
+        {
+          "offset": 257,
+          "role": "overflow",
+          "destination": 105772320,
+          "displacement": 68946059
+        },
+        {
+          "offset": 327,
+          "role": "free",
+          "destination": 105772192,
+          "displacement": 68945861
+        },
+        {
+          "offset": 506,
+          "role": "copy",
+          "destination": 105772296,
+          "displacement": 68945786
+        },
+        {
+          "offset": 524,
+          "role": "free",
+          "destination": 105772192,
+          "displacement": 68945664
+        },
+        {
+          "offset": 578,
+          "role": "reserve",
+          "destination": 36823120,
+          "displacement": -3462
+        },
+        {
+          "offset": 801,
+          "role": "reserve",
+          "destination": 36823120,
+          "displacement": -3685
+        },
+        {
+          "offset": 839,
+          "role": "vec_drop",
+          "destination": 36718864,
+          "displacement": -107979
+        },
+        {
+          "offset": 849,
+          "role": "list_drop",
+          "destination": 48544608,
+          "displacement": 11717755
+        },
+        {
+          "offset": 864,
+          "role": "vec_drop",
+          "destination": 36718864,
+          "displacement": -108004
+        },
+        {
+          "offset": 872,
+          "role": "resume",
+          "destination": 104794704,
+          "displacement": 67967828
+        },
+        {
+          "offset": 885,
+          "role": "list_drop",
+          "destination": 48544608,
+          "displacement": 11717719
+        },
+        {
+          "offset": 895,
+          "role": "vec_drop",
+          "destination": 36718864,
+          "displacement": -108035
+        },
+        {
+          "offset": 903,
+          "role": "resume",
+          "destination": 104794704,
+          "displacement": 67967797
+        },
+        {
+          "offset": 909,
+          "role": "cleanup",
+          "destination": 105772224,
+          "displacement": 68945311
+        }
+      ],
+      "unplaced": {
+        "bytes": 913,
+        "raw_equal_bytes": 845,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 841,
+        "equal_non_relocation_bytes": 841,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          87,
+          88,
+          89,
+          90,
+          109,
+          110,
+          111,
+          112,
+          179,
+          180,
+          181,
+          251,
+          252,
+          253,
+          254,
+          257,
+          258,
+          259,
+          260,
+          327,
+          328,
+          329,
+          330,
+          506,
+          507,
+          508,
+          509,
+          525,
+          526,
+          527,
+          578,
+          579,
+          580,
+          581,
+          801,
+          802,
+          803,
+          804,
+          839,
+          840,
+          841,
+          842,
+          849,
+          850,
+          851,
+          864,
+          865,
+          866,
+          867,
+          872,
+          873,
+          874,
+          875,
+          885,
+          886,
+          887,
+          895,
+          896,
+          897,
+          898,
+          903,
+          904,
+          905,
+          906,
+          909,
+          910,
+          911,
+          912
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "placed": {
+        "bytes": 913,
+        "raw_equal_bytes": 913,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 913,
+        "equal_non_relocation_bytes": 913,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "source_sha256": "7e30f4ac51d5a18cf23b1ab587a1b1d0fb73477f9e0f79fde40d11e2e2aae640",
+      "target_sha256": "064df510ccfaad6d22b467222aaa0e266c640fd5d0674bd6c2374433f1e74afd",
+      "remaining_relocations": []
+    },
+    {
+      "start": 36826928,
+      "end": 36827707,
+      "source_offset": 1692,
+      "caller": "build_a",
+      "placed_sha256": "2b96dcd972d0e45ed03ca03e624975fbcc0aeca83ea3ba030e947ac64bf616b8",
+      "fields": [
+        {
+          "offset": 86,
+          "role": "worker",
+          "destination": 96196480,
+          "displacement": 59369462
+        },
+        {
+          "offset": 108,
+          "role": "registry",
+          "destination": 105795184,
+          "displacement": 68968144
+        },
+        {
+          "offset": 178,
+          "role": "bridge",
+          "destination": 44020112,
+          "displacement": 7193002
+        },
+        {
+          "offset": 251,
+          "role": "location",
+          "destination": 105043752,
+          "displacement": 68216569
+        },
+        {
+          "offset": 257,
+          "role": "overflow",
+          "destination": 105772320,
+          "displacement": 68945131
+        },
+        {
+          "offset": 419,
+          "role": "free",
+          "destination": 105772192,
+          "displacement": 68944841
+        },
+        {
+          "offset": 509,
+          "role": "copy",
+          "destination": 105772296,
+          "displacement": 68944855
+        },
+        {
+          "offset": 545,
+          "role": "free",
+          "destination": 105772192,
+          "displacement": 68944715
+        },
+        {
+          "offset": 577,
+          "role": "reserve",
+          "destination": 36823120,
+          "displacement": -4389
+        },
+        {
+          "offset": 617,
+          "role": "list_drop",
+          "destination": 48545216,
+          "displacement": 11717667
+        },
+        {
+          "offset": 680,
+          "role": "reserve",
+          "destination": 36823120,
+          "displacement": -4492
+        },
+        {
+          "offset": 717,
+          "role": "vec_drop",
+          "destination": 36685232,
+          "displacement": -142417
+        },
+        {
+          "offset": 725,
+          "role": "list_drop",
+          "destination": 48545216,
+          "displacement": 11717559
+        },
+        {
+          "offset": 745,
+          "role": "list_drop",
+          "destination": 48545216,
+          "displacement": 11717539
+        },
+        {
+          "offset": 755,
+          "role": "vec_drop",
+          "destination": 36685232,
+          "displacement": -142455
+        },
+        {
+          "offset": 763,
+          "role": "resume",
+          "destination": 104794704,
+          "displacement": 67967009
+        },
+        {
+          "offset": 769,
+          "role": "cleanup",
+          "destination": 105772224,
+          "displacement": 68944523
+        },
+        {
+          "offset": 775,
+          "role": "cleanup",
+          "destination": 105772224,
+          "displacement": 68944517
+        }
+      ],
+      "unplaced": {
+        "bytes": 779,
+        "raw_equal_bytes": 711,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 707,
+        "equal_non_relocation_bytes": 707,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          86,
+          87,
+          88,
+          89,
+          108,
+          109,
+          110,
+          111,
+          178,
+          179,
+          180,
+          251,
+          252,
+          253,
+          254,
+          257,
+          258,
+          259,
+          260,
+          419,
+          420,
+          421,
+          422,
+          509,
+          510,
+          511,
+          512,
+          545,
+          546,
+          547,
+          548,
+          577,
+          578,
+          579,
+          580,
+          617,
+          618,
+          619,
+          680,
+          681,
+          682,
+          683,
+          717,
+          718,
+          719,
+          720,
+          725,
+          726,
+          727,
+          745,
+          746,
+          747,
+          755,
+          756,
+          757,
+          758,
+          763,
+          764,
+          765,
+          766,
+          769,
+          770,
+          771,
+          772,
+          775,
+          776,
+          777,
+          778
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "placed": {
+        "bytes": 779,
+        "raw_equal_bytes": 779,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 779,
+        "equal_non_relocation_bytes": 779,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "source_sha256": "8dc35a4f8755faf2043f0e16b006f3cb2257c7ce40cc0ea23d08180395101f21",
+      "target_sha256": "2b96dcd972d0e45ed03ca03e624975fbcc0aeca83ea3ba030e947ac64bf616b8",
+      "remaining_relocations": []
+    }
+  ]
+}

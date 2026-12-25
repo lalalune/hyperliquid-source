@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-mixed41-data-6180a8",
+      "component": "consensus",
+      "target": "node115",
+      "address": 6389928,
+      "size": 48,
+      "section": ".rodata",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-mixed41/data.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 48,
+        "body_sha256": "97dd2e267e950d903701e3df0e8b7f7cda99366810050cfd21e1d877532e6e42"
+      },
+      "source_kind": "Rust 1.95.0 compiler data from the registered caller harness",
+      "label": "Consensus stage Debug variant byte lengths (0x6180a8)",
+      "boundary_basis": "Six u64 lengths from two Debug users in the enum harness.",
+      "evidence": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+      "target_body_sha256": "97dd2e267e950d903701e3df0e8b7f7cda99366810050cfd21e1d877532e6e42",
+      "relocations": null
+    },
+    {
+      "id": "node115-mixed41-data-64bcbd8",
+      "component": "abci",
+      "target": "node115",
+      "address": 105630680,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-mixed41/data.bin",
+        "encoding": "binary",
+        "offset": 81,
+        "length": 24,
+        "body_sha256": "df4508ba489e588d83d1f30a6b42c7d6af8f33480af59f1a4c83176067757dc3"
+      },
+      "source_kind": "Rust 1.95.0 compiler data from the registered caller harness",
+      "label": "Rayon vector drain split source location (0x64bcbd8)",
+      "boundary_basis": "Rust Location, path addend checked against the unique full source path.",
+      "evidence": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+      "target_body_sha256": "df4508ba489e588d83d1f30a6b42c7d6af8f33480af59f1a4c83176067757dc3",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+        "pointer": [
+          "data_records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-mixed41-data-64bcc08",
+      "component": "abci",
+      "target": "node115",
+      "address": 105630728,
+      "size": 24,
+      "section": ".data.rel.ro",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-mixed41/data.bin",
+        "encoding": "binary",
+        "offset": 57,
+        "length": 24,
+        "body_sha256": "4eb0e9c3fdaaec75507ade5b73258c44c1c1e2948a1ca4c01c0248a3e1486091"
+      },
+      "source_kind": "Rust 1.95.0 compiler data from the registered caller harness",
+      "label": "Rayon mutable slice split source location (0x64bcc08)",
+      "boundary_basis": "Rust Location, path addend checked against the unique full source path.",
+      "evidence": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+      "target_body_sha256": "4eb0e9c3fdaaec75507ade5b73258c44c1c1e2948a1ca4c01c0248a3e1486091",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-mixed41/comparison.json",
+        "pointer": [
+          "data_records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates"
+    }
+  ]
+}

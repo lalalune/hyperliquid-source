@@ -1,0 +1,59 @@
+{
+  "windows": [
+    {
+      "id": "node115-evm-block-node-176cc20",
+      "label": "evm Reth115 wire block -> node block conversion (From<SealedBlockWire>, from_sealed_parts + reseal of the once_cell hash, tx collect call) (0x176cc20)",
+      "component": "evm",
+      "target": "node115",
+      "start": 24562720,
+      "end": 24563325,
+      "target_body_sha256": "b0bed298fc61ad89131983eceb0279ca20ad1d2279eb14bcc5a4eefe2b12801b",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-node-176cc20/object-blocknode.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 605,
+        "body_sha256": "573035bbbabc07f22a9ead317dd37e9ee4ccf1c66806cbf72febf9d83c0108e3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; each exact relocation symbol decodes to one distinct target destination",
+      "evidence": "research/work-items/RE-011-node115-evm-block-node-176cc20/object.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-node-176cc20/object.json",
+        "pointer": [
+          "object",
+          "blocknode",
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-alloy-ommers-432b940",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "start": 70433088,
+      "end": 70433673,
+      "label": "alloy-consensus calculate_ommers_root<Header>",
+      "target_body_sha256": "ddc345d01a490d634b02538acb41b986312a29650d8800083339d6682e305dc7",
+      "evidence": "research/work-items/RE-002-i3929-elf-bufmut-tables/records.json",
+      "source_kind": "Rust 1.95.0 ThinLTO alloy-consensus 2.1.1",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-elf-bufmut-tables/bodies.bin",
+        "encoding": "binary",
+        "offset": 254,
+        "length": 585,
+        "body_sha256": "8ad38b6cdbcea9a2510aaa128e5cf7460df798188c3c2b83366547de7ef2d1ac"
+      },
+      "boundary_basis": "Complete #115 FDE, Header payload length and BufMut loop",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-elf-bufmut-tables/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

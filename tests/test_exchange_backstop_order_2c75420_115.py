@@ -6,9 +6,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research/work-items/RE-006-node115-backstop-order-2c75420"
-sys.path.insert(0, str(REPO / "tools"))
+sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
 import byte_progress
 import elf_index
+from replaced_rows import ReplacedRows
 
 IDS = {a: "node115-exchange-backstop-order-%x" % a for a in (0x2C75420, 0x560B5F0, 0x560B7F0)}
 AUX = {0x2C75420: 0x3AD8, 0x560B5F0: 0x3AD8, 0x560B7F0: 0x4648}
@@ -36,11 +37,14 @@ class BackstopOrder115(unittest.TestCase):
                          hashlib.sha256((PACKET / "Cargo.lock").read_bytes()).hexdigest())
         self.assertNotIn(b"registry+", (PACKET / "Cargo.lock").read_bytes())
         self.assertEqual(sorted(r["start"] for r in self.data["records"]), sorted(IDS))
+        reg = byte_progress.load_registry(REPO)
+        rr = ReplacedRows(REPO, reg)
+        prefix = f"research/work-items/{PACKET.name}/"
         windows = {}
-        for w in byte_progress.load_registry(REPO)["windows"]:
-            # An equal window that replaced one of these rows keeps it as prior_candidate.
-            prior = w.get("prior_candidate", {})
-            w = prior if prior.get("id") in IDS.values() else w
+        for w in reg["windows"]:
+            if w["start"] in IDS:
+                w = rr.pinned(w, lambda r: r["evidence"].startswith(prefix),
+                              same=("target", "start", "end", "target_body_sha256", "component"))
             windows[w["id"]] = w
         for rec in self.data["records"]:
             native, body = self.pair(rec)

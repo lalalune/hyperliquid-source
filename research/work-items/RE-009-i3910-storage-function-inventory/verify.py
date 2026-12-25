@@ -1,13 +1,13 @@
-"""Check inventory.tsv against node #115. Only check 7 reads the byte-window registry (for the callee's owner).
+"""Check inventory.tsv against node #115. Checks 1 and 7 also read the registration for each owner.
 
-1. Every row is a complete .text FDE extent.
+1. Every row is a complete .text FDE extent. Each A row names a Storage registration of that extent.
 2. Every B row holds a db/src Location of storage, and its rule fits the Location counts.
 3. Every C row has no panic Location and every direct, address-taken or vtable caller is a counted row.
 4. summary.json totals equal a recount of inventory.tsv.
 5. Every B closure-body row is listed in closure-bodies.tsv and its caller chain holds:
    the body's only caller is the shim, the shim's only caller the helper, the helper's only caller the
    origin, and the origin is a counted row.
-6. Negative controls: dropping one B seed or shifting a C row must fail checks 1 or 3; a wrong shim
+6. Negative controls: dropping the writer caller or shifting a C row must fail checks 1 or 3; a wrong shim
    or origin must fail the closure chain.
 7. Every C typed-callee row is listed in typed-callees.tsv: its only caller is the listed counted row, its panic
    Locations are all /rustc/ ones, and GNU objdump plus readelf show it calling the listed callee directly or
@@ -61,9 +61,13 @@ def check(rows, F, callers):
     seeds = {c[0]: c for c in closures()}
     for r in rows:
         va, end = int(r['start_va'], 16), int(r['end_va'], 16)
-        if va not in F.by or F.by[va][1] != end:
+        if va not in F.by or F.by[va][1] != end or int(r['size']) != end - va:
             bad.append(('not an FDE extent', r['start_va']))
             continue
+        if r['set'] == 'A':
+            w = REG.get(va)
+            if (not w or w.get('dependency') or w['component'] != ME or w['end'] != end or w['id'] != r['note']):
+                bad.append(('not a storage registration', r['start_va']))
         n = collections.Counter(F.component[p[0]] for p in F.locations[va] if p[0] in F.component)
         if r['set'] == 'B' and r['rule'] == 'closure-body':
             c = seeds.get(va)
@@ -92,19 +96,6 @@ COUNTED = set()
 TYPED, REG = typed_callees(), registry()
 
 
-def with_c_row(rows, F, callers):
-    """rows, or, once every private callee is registered and no C row is left, rows with one A row relabelled C: an A row
-    without a Location whose callers are all counted, so that the C controls still test the caller rule."""
-    if any(r['set'] == 'C' for r in rows):
-        return rows
-    counted = {int(r['start_va'], 16) for r in rows if r['set'] in ('A', 'B', 'C')}
-    for r in rows:
-        va = int(r['start_va'], 16)
-        if r['set'] == 'A' and not F.locations[va] and callers[va] and callers[va] <= counted - {va}:
-            return [dict(r, set='C', rule='private-callee;control') if x is r else x for x in rows]
-    raise SystemExit('no row can stand in for the C controls')
-
-
 def main():
     F, callers = F_and_callers()
     rows = load()
@@ -115,24 +106,35 @@ def main():
     if {k: summary[k] for k in recount} != recount:
         bad.append(('summary differs', recount))
     controls = {}
-    rows = with_c_row(rows, F, callers)
-    controls['unchanged_rows_pass'] = not check(rows, F, callers)
-    c_rows = [int(r['start_va'], 16) for r in rows if r['set'] == 'C' and r['rule'].startswith('private-callee')]
-    seed = next(r for r in rows if r['set'] in ('A', 'B') and any(int(r['start_va'], 16) in callers[c] for c in c_rows))
-    dropped = [r for r in rows if r is not seed]
-    controls['drop_caller_seed_breaks_C'] = any(k[0].startswith('C') for k in check(dropped, F, callers))
-    c = next(r for r in rows if r['set'] == 'C')
-    shifted = [dict(r, start_va=hex(int(r['start_va'], 16) + 4)) if r is c else r for r in rows]
-    controls['shift_C_start_rejected'] = bool(check(shifted, F, callers))
+    # The private writer is registered now. Exercise the caller rule on
+    # the same function with its registration withheld, as in the old C row.
+    writer, parent = 0x5828a30, 0x5b57860
+    private = [dict(r, set='C', rule='private-callee;call') if int(r['start_va'], 16) == writer else r
+               for r in rows]
+    if writer not in COUNTED or callers[writer] != {parent} or check(private, F, callers):
+        bad.append(('private writer caller changed', hex(writer)))
+    dropped = [r for r in private if int(r['start_va'], 16) != parent]
+    controls['drop_caller_seed_breaks_C'] = ('C caller rule does not hold', hex(writer)) in check(dropped, F, callers)
+    shifted = [dict(r, start_va=hex(writer + 4)) if int(r['start_va'], 16) == writer else r for r in private]
+    controls['shift_C_start_rejected'] = ('not an FDE extent', hex(writer + 4)) in check(shifted, F, callers)
+    renamed = [dict(r, note='wrong-owner') if int(r['start_va'], 16) == writer else r for r in rows]
+    controls['wrong_A_registration_rejected'] = ('not a storage registration', hex(writer)) in check(renamed, F, callers)
+    # Restore the live counted set before checking typed callees.
+    check(rows, F, callers)
     if closures():
         body, shim, helper, origin = closures()[0]
         controls['closure_wrong_shim_rejected'] = not chain_ok(callers, body, shim + 0x10, helper, origin)
         controls['closure_wrong_origin_rejected'] = not chain_ok(callers, body, shim, helper, origin + 0x10)
-    t = next((r for r in rows if r['rule'].startswith('typed-callee')), None)
-    if t is not None:
-        tva, tend = int(t['start_va'], 16), int(t['end_va'], 16)
-        controls['typed_wrong_callee_rejected'] = not typed_ok(tva, tend, callers, F, TYPED, REG, wrong=0x10)
-        controls['typed_unlisted_rejected'] = not typed_ok(tva, tend, callers, F, {}, REG)
+    # Keep the positive and negative call-edge controls after registration
+    # of 0x1696780 as the owned directory drop. That helper no longer enters set C.
+    for tva in TYPED:
+        tend = F.by[tva][1]
+        if not typed_ok(tva, tend, callers, F, TYPED, REG):
+            bad.append(('typed-callee path changed', hex(tva)))
+        controls[f'typed_wrong_callee_rejected_{tva:x}'] = not typed_ok(
+            tva, tend, callers, F, TYPED, REG, wrong=0x10)
+        controls[f'typed_unlisted_rejected_{tva:x}'] = not typed_ok(
+            tva, tend, callers, F, {}, REG)
     out = {'rows': len(rows), 'counted': recount, 'failures': bad[:20], 'failure_count': len(bad), 'negative_controls': controls}
     print(json.dumps(out, indent=1))
     return 0 if not bad and all(controls.values()) else 1

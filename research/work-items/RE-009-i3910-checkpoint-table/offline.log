@@ -1,0 +1,57 @@
+Linux x86-64 offline replay of standalone-packet/build.sh in new scratch. Cargo progress and dependency diagnostics omitted.
+Full log SHA-256 f93b327542d38ea21c9392bf6ac3b533ade24154fa3ee154852a8eb352c5cfd2
+warning lines 1065
+LtHash results checked: 75/78 before, 78/78 after
+28 original snapshot input hashes verified
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `dev` profile [unoptimized] target(s) in 29.65s
+before public table results reproduced
+    Finished `dev` profile [unoptimized] target(s) in 30.82s
+after public table results reproduced
+    Finished `test` profile [unoptimized] target(s) in 1.09s
+     Running unittests lib.rs
+running 9 tests
+test dispatch::tests::first_failure_stops_a_serial_worker_after_construction ... ok
+test dispatch::tests::initialized_slot_skips_constructor_and_keeps_ordinal ... ok
+test exchange::tests::observation_panic_releases_the_partially_filled_vector ... ok
+test exchange::tests::only_status_four_moves_the_slots_before_observation ... ok
+test tests::account_fields_alias_and_default ... ok
+test tests::checkpoint_hex_prefix_only_applies_to_valid_text ... ok
+test tests::contract_original_length_and_delegation_marker ... ok
+test tests::full_and_partial_folds_skip_invalid_rows_and_stop_on_prefix_exit ... ok
+test tests::storage_key_and_value_byte_order ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/cache.rs
+running 10 tests
+test byte_string_counts_decoded_bytes_without_hex_conversion ... ok
+test directory_at_lt_hashes_json_is_rebuilt ... ok
+test duplicate_missing_and_unknown_fields ... ok
+test fifo_at_lt_hashes_json_is_missing_without_blocking ... ok
+test invalid_json_sidecar_reports_from_str ... ok
+test invalid_utf8_sidecar_reports_read_to_string ... ok
+test named_and_positional_forms_and_all_tail_bytes ... ok
+test native_indentation_decimal_bytes_and_no_final_newline ... ok
+test record_width_integer_ranges_and_container_boundaries ... ok
+test select_then_save_and_preserve_failure_order ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/lt_hashes_emulation_115.rs
+running 1 test
+test replay_all_115_read_lt_hashes_vectors ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+   Doc-tests node115_checkpoint_hash
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit=0
+c52cb6bfe729893192b8f0a2f319d052e99e30a9cd50589ef779f6f91f155585  before
+10db5ebda0d806fea0cbf3d845c9dc2bca48447cc4de6ef18301b1b3be19b588  after
+f9d1f0e97bee13f18c1b7f79234b039e2bfeb5c092d918fbb2c6d86f844b936c  vectors.tsv
+0481609b0a88f48dcef5e481ba444c48da52f4f8886da586e76dc7d5257cc154  compare_table.rs
+faf83e6f4c3276558ff7073d84e4d07d5999024c19911f80857b8de6f9b26089  before.tsv
+560afd4de186bc79d4852392a3bd4711d2c7f82f077b6e2965092b7800250d78  after.tsv

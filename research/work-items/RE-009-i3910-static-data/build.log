@@ -1,0 +1,30 @@
+40fede49cfb128524edb6dacb9482a0b75bf6513bcf1456b306d216556acd4a9  research/work-items/RE-009-i3910-static-data/cells.rs
+7cf31df90319b293462441f7518ba37bba504f61e5767f55583fad0c3ebc1ae7  research/work-items/RE-009-i3910-static-data/objects.json
+681b44dae36bf7a3013a665d8863373ca8fa5e4cc5abd61dd121e45c03cab865  research/work-items/RE-009-i3910-static-data/extract.py
+619664e30c2671ae39e5a42b7fed6b1d016775986b3be8630fa9e61a5828cb83  research/work-items/RE-009-node115-abci-program-label/probe.rs
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  src/node115-base/src/build_mode.rs
++ set -euo pipefail
++ p=research/work-items/RE-009-i3910-static-data
++ mkdir -p work
+++ mktemp -d work/slot-hex.XXXXXX
++ out=work/slot-hex.AZtMVC
++ echo 'output work/slot-hex.AZtMVC'
+output work/slot-hex.AZtMVC
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cd work/slot-hex.AZtMVC
++ rustc +1.95.0 --edition 2024 -Cllvm-args=-import-instr-limit=100 -O -Clto=thin -Coverflow-checks=yes --emit=link -Csave-temps --crate-type=cdylib -Ccodegen-units=4 ../../research/work-items/RE-009-i3910-static-data/cells.rs
++ sha256sum cells.cells.4d8762e56756c1d9-cgu.0.rcgu.o cells.cells.4d8762e56756c1d9-cgu.1.rcgu.o cells.cells.4d8762e56756c1d9-cgu.2.rcgu.o cells.cells.4d8762e56756c1d9-cgu.3.rcgu.o
+efa9d2bb854357d32ee8f652993edfb7048f986b673695a266ab06edef924a75  cells.cells.4d8762e56756c1d9-cgu.0.rcgu.o
+a9e3c6d5697557b22b4e7b2a191fdce5806ca6edbe1ce471516e86ff2ccb3c55  cells.cells.4d8762e56756c1d9-cgu.1.rcgu.o
+4e4351d806ae48380c0ef0c485cffd88d439097004cf20cf981cd2f507d7a6d7  cells.cells.4d8762e56756c1d9-cgu.2.rcgu.o
+efa5a019f22b21de3c64d1349328fe7e2a6743b0317e2fce5146b3a4ef195bba  cells.cells.4d8762e56756c1d9-cgu.3.rcgu.o
++ python3 -B research/work-items/RE-009-i3910-static-data/extract.py work/slot-hex.AZtMVC
++ cmp - research/work-items/RE-009-i3910-static-data/objects.json
+projection equals objects.json

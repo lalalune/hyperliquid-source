@@ -1,0 +1,134 @@
+Linux x86-64, rustc 1.95.0, offline. One job, CPU 6, nice 17. Static inspection only.
+Both builds used archive-private release dependencies via ARCHIVE_DEPS.
+The object and source directories are separate. Scratch prefix shortened.
+
+=== unmodified verifier, current sources, historical pin differences ===
+42c8872fa3f3627e5951db916e2547e27cefda0c585da037cef0dfd068553d84  research/work-items/RE-009-i3910-twin-reference/INPUTS.sha256
+664ef0b2944b57d0db7c2ecd217b2af979da84deaa5bdaec649784ee57e7f771  research/work-items/RE-009-i3910-twin-reference/records.json
+c28753ef1980349db4403eb57f5999cbbfdab099fdcb88ce0d530de065698e5b  research/work-items/RE-009-i3910-twin-reference/trials.json
+834732236bdac67d1ce6400b3d5d9e7b267b4f8e2b4733f038aea7bf8e4ed685  research/work-items/RE-009-i3910-twin-reference/deeper.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+src/node115-base/src/production.rs: FAILED
+src/node115-db/rocksdb-checkpoint/kv.rs: FAILED
+src/node115-db/src/db_home/publish.rs: FAILED
+src/node115-db/src/db_home/restore.rs: FAILED
+sha256sum: WARNING: 4 computed checksums did NOT match
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+Python 3.12.3
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+512c82ee8fcfb8d7e1f5e689eec7ae0f2d418643943878e0e11e2552952aee4f  libnode115_base-8304b433a08123bb.rlib
+868ec4a672908e7a278d2b7c8eb2f0d92a64e4f41fb35786a88f4cd8edd74195  libnode115_db-c4bf38b783a950de.rlib
+8bbc534cf369e841be849d870d63b21f468ef750feab285dc4ef4ca0d98ede9d  libchrono-18f502c4feacdd26.rlib
+8168c65914d3aac2a20b6140440091439cd1320f08115a1c2f5c747b098fc637  libanyhow-2b15496f70d8f475.rlib
+e070b98656f40246ea26943ca2b58fe488bddde496d96ef17b288ac55181e2e2  librocksdb-e537f9873d3c2501.rlib
+89b108a78542f2d50895a48eebf8e4cafb4f933afc7f206ece75760861adddd8  libtikv_jemallocator-b30db4defcd55941.rlib
+route 218 objects
+plain 218 objects
+writer 219 objects
+578M	<scratch>
+snapshot 18 windows, 12560 B, 366 fields: 250 code, 0 data, 0 table, 116 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 18 windows, 12560 B
+snapshot2 2 windows, 388 B, 14 fields: 8 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+snapshot4 2 windows, 388 B, 14 fields: 6 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+tracker 6 windows, 138 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 138 B
+route 5 windows, 765 B, 40 fields: 22 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 1 windows, 153 B
+plain 5 windows, 765 B, 40 fields: 20 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 10 other; every reference equal in 0 windows, 0 B
+writer 5 windows, 765 B, 40 fields: 13 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 17 other; every reference equal in 0 windows, 0 B
+PASS compiler replay
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused
+
+=== target, evidence and input hashes ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+42c8872fa3f3627e5951db916e2547e27cefda0c585da037cef0dfd068553d84  research/work-items/RE-009-i3910-twin-reference/INPUTS.sha256
+2f59b6a4aec676b61fe30deb5bb33a1a5a365f830a61df71f3ff4c4769c02241  research/work-items/RE-009-i3910-twin-reference/inputs-55e6c914.sha256
+664ef0b2944b57d0db7c2ecd217b2af979da84deaa5bdaec649784ee57e7f771  research/work-items/RE-009-i3910-twin-reference/records.json
+c28753ef1980349db4403eb57f5999cbbfdab099fdcb88ce0d530de065698e5b  research/work-items/RE-009-i3910-twin-reference/trials.json
+834732236bdac67d1ce6400b3d5d9e7b267b4f8e2b4733f038aea7bf8e4ed685  research/work-items/RE-009-i3910-twin-reference/deeper.json
+=== historical source check ===
+PASS source digest list 535 original
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused
+=== mixed-source negatives ===
+rejected one updated source in historical list: src/node115-base/src/production.rs
+rejected one updated source in historical list: src/node115-db/rocksdb-checkpoint/kv.rs
+rejected one updated source in historical list: src/node115-db/src/db_home/publish.rs
+rejected one updated source in historical list: src/node115-db/src/db_home/restore.rs
+=== fresh integrated-source build ===
+897fe1a15b2a53b12d7776f470e5fc6d3a72cdc23585dd60146ad0e0815f8db0  research/work-items/RE-009-i3910-twin-reference/build.sh
+103ff658148ad23b91900cb08f700da57f625c8f91a3c6fb0ac635bf88cc0f22  research/work-items/RE-009-i3910-twin-reference/routes.sh
+af5cd7fe123387287f982b352d118f9290db9a2d49600e5030f2eface35c1738  research/work-items/RE-009-i3910-twin-reference/replay.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+512c82ee8fcfb8d7e1f5e689eec7ae0f2d418643943878e0e11e2552952aee4f  libnode115_base-8304b433a08123bb.rlib
+2a664733cffe3c5f7279b00ce48c231f1cff15b3dc0b9de9a532beba529b2a6c  libnode115_db-c4bf38b783a950de.rlib
+8bbc534cf369e841be849d870d63b21f468ef750feab285dc4ef4ca0d98ede9d  libchrono-18f502c4feacdd26.rlib
+8168c65914d3aac2a20b6140440091439cd1320f08115a1c2f5c747b098fc637  libanyhow-2b15496f70d8f475.rlib
+e070b98656f40246ea26943ca2b58fe488bddde496d96ef17b288ac55181e2e2  librocksdb-e537f9873d3c2501.rlib
+89b108a78542f2d50895a48eebf8e4cafb4f933afc7f206ece75760861adddd8  libtikv_jemallocator-b30db4defcd55941.rlib
+route 218 objects
+plain 218 objects
+writer 219 objects
+=== full Rust object replay ===
+PASS source digest list 535 55e6c914
+snapshot 18 windows, 12560 B, 366 fields: 250 code, 0 data, 0 table, 116 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 18 windows, 12560 B
+snapshot2 2 windows, 388 B, 14 fields: 8 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+snapshot4 2 windows, 388 B, 14 fields: 6 code, 0 data, 0 table, 4 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+tracker 6 windows, 138 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 6 windows, 138 B
+route 5 windows, 765 B, 40 fields: 22 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 1 windows, 153 B
+plain 5 windows, 765 B, 40 fields: 20 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 10 other; every reference equal in 0 windows, 0 B
+writer 5 windows, 765 B, 40 fields: 13 code, 0 data, 0 table, 10 symbol, 0 location, 0 cell, 0 position, 0 callees, 17 other; every reference equal in 0 windows, 0 B
+PASS compiler replay
+PASS 29 windows, 13463 B, 406 fields: 272 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 25 windows, 12851 B
+PASS 95 complete candidates checked including the rejected builds
+LIMIT twin-route 0x2df9c40 child (offset, compiler B, target B) [(21, 132, 213)]
+LIMIT twin-writer 0x5b1f1c0 child (offset, compiler B, target B) [(27, 230, 354), (35, 5, 346), (52, 173, 209), (80, 31, 442)]
+PASS 9 damaged records refused
+=== downstream source lock compatibility ===
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 543 source and comparator pins
+PASS 4 callers / 612 B, 32 of 32 fields, 24 prior positives unchanged, 8 writer fields improved
+PASS all 24 candidate rows including both wrong-width and compiler controls
+COMBINED 29 windows, 13463 B, 406 fields: 280 code, 0 data, 0 table, 126 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 29 windows, 13463 B
+LIMIT 0x51c3960 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x51aff30', 103, 103, True), (336, '0x51c4520', 79, 79, True)]
+LIMIT 0x5b1f1c0 (offset, #115 address, compiler bytes, #115 bytes, masked equality) [(27, '0x14c3950', 650, 354, False), (35, '0x1533e80', 6, 346, False), (52, '0x14c4d00', 173, 209, False), (80, '0x582c410', 442, 442, True), (284, '0x5b0b790', 103, 103, True), (336, '0x5b20840', 79, 79, True)]
+PASS 13 record corruption controls
+1.2G	<scratch>

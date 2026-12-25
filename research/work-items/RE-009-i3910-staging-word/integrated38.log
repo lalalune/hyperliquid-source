@@ -1,0 +1,22 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test link 606676ad70123480cd61bbf9c508cc6e9371a769b317782c0ad70122a27be707
+0xbc380 112 56812aad6010089ce81329d754136e11eb78ff8d144df4c51118c9a828c9fe76 node115_db::db_home::publish::current_name
+  0xbc394 -> 0xc55d0 rand::rngs::thread::thread_rng
+  0xbc3a5 -> 0xbf8c0 node115_db::db_home::publish::read_name
+  0xbc3d1 -> 0xc1390 core::ptr::drop_in_place<rand::rngs::thread::ThreadRng>
+0xbf8c0 430 b4f2c54ed604d73b3da9556b6857296603c15d78d81bb08d640864dc5468d722 node115_db::db_home::publish::read_name
+  0xbf8f5 -> 0xc12f0 core::ops::function::FnOnce::call_once
+  0xbf935 -> 0xc1330 core::ops::function::FnOnce::call_once
+  0xbf972 -> 0x12dcb0 <std::time::SystemTime>::duration_since
+  0xbf995 -> 0x103eb0 core::result::Result<T,E>::expect
+  0xbf9b9 -> 0xc4580 core::time::Duration::as_secs
+  0xbf9fb -> 0xc4580 core::time::Duration::as_secs
+  0xbfa2a -> 0xc4570 core::time::Duration::subsec_nanos
+  0xbfa4e -> 0xbc850 node115_db::db_home::publish::generated_name
+0xc12f0 60 19792b649e8c7667e6de28586a0408e66001d3ae8f8ce298f0d4390a0d1f9cfe core::ops::function::FnOnce::call_once
+  0xc12fe -> 0xbf860 node115_db::db_home::publish::current_name::{{closure}}
+0xc1330 12 944d019a0012666acd68d3f3b3e9c6daa2077301f9b547025faa202844b9236b core::ops::function::FnOnce::call_once
+  0xc1338 -> 0x12dcf0 <std::time::SystemTime>::now
+0xbf860 91 9cc76279c95addc6a1013c8b7312be6092405093b53c17bb8054eba7da5ba5ab node115_db::db_home::publish::current_name::{{closure}}
+  0xbf8b3 -> 0xbfa70 <rand_core::block::BlockRng<R> as rand_core::RngCore>::next_u32
+PASS thread handle, word, UTC, elapsed, formatter, handle drop

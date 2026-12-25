@@ -1,0 +1,62 @@
+$ bash research/work-items/RE-009-i3910-archive-checked/rebuild.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+84df72143f33372c8b5dc7bfa08cf48c520bf45d4b345dec13fb9abc96be6e5c  src/node115-db/archive-block/Cargo.toml
+13b3de76788aef0a368cd24947839050d7228b553f7a2f9538b0c39d6acbd412  src/node115-db/archive-block/Cargo.lock
+11a54b6c940a4716c26892511b337e2b9a05a25327ce1b843a4c31c3c06fdaa1  src/node115-db/archive-block/checked.rs
+3c43836bd414c5eec26ef3a9063af4046bf1039b3dd0c2290cb3de5e9e0b6caa  src/node115-db/archive-block/wire.rs
+
+running 3 tests
+test admission_vectors ... chk_genesis_ok_no_body_w ok
+chk_genesis_ok_overrides_body_w ok
+chk_genesis_reject_hdr_w_none err
+chk_genesis_reject_hdr_w_computed err
+chk_genesis_reject_zero_state err
+chk_nonzero_ok_none_w ok
+chk_nonzero_ok_empty_w ok
+chk_nonzero_ok_nonempty_w ok
+chk_nonzero_ok_mutated_receipts_root ok
+chk_nonzero_reject_hash_mismatch err
+chk_nonzero_reject_state_empty_trie err
+chk_nonzero_reject_nonempty_ommers err
+chk_nonzero_reject_wrong_ommers_hash err
+chk_nonzero_reject_wrong_tx_root err
+chk_nonzero_reject_hdr_w_some_body_none err
+chk_nonzero_reject_hdr_w_none_body_some err
+chk_nonzero_reject_hdr_w_wrong_bytes err
+chk_nonzero_ok_tx_legacy ok
+chk_nonzero_ok_tx_eip2930 ok
+chk_nonzero_ok_tx_eip1559 ok
+chk_nonzero_ok_tx_eip4844 ok
+chk_nonzero_ok_tx_eip7702 ok
+chk_nonzero_reject_tx_eip1559_bad_root err
+ok
+test high_number_and_both_hash_halves ... ok
+test result_and_record_layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x41d5d90..0x41d60cc 153 instructions
+object 1547ee83d5e11f5b4f42c0f3f7119d2d891b09cd1cf62da4824c480e64b28d45 770 raw equal of 828 764 non-relocation bytes
+placed 0a02f0c83aafc051d184a238f1da6a93027744d11439e4a4d6bd1864c6fcf500 819 raw equal of 828 12 bytes masked
+conditional 72919df983d7b7fc0957e541a264f61c100d3310ddf9c65d9acc8a88ba04219d all 828 bytes equal assuming the Storage drop pair
+unwind FDE 52B CIE 32B address-adjusted, LSDA 56B exact
+caller sites 11 control counts {'non_relocation_bit_flips': 764, 'wrong_destinations': 16, 'VA_plus_one': 1, 'shifts': 2, 'truncations': 1, 'source_controls': {'wrong_tag': {'sha256': '5fc3cac9842083dc973e00b4e148e5bba37d80c7e4284dad74b988681a71096a', 'differences': [505]}, 'short': {'sha256': 'eac4caecd07d1c0af25f53bb6734b0f75054956230590d8e169f3232ddd127fa', 'differences': [640, 641]}}}
+PASS fresh rebuild
+$ python3 -OB research/work-items/RE-009-i3910-archive-checked/verify.py
+Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x41d5d90..0x41d60cc 153 instructions
+object 1547ee83d5e11f5b4f42c0f3f7119d2d891b09cd1cf62da4824c480e64b28d45 770 raw equal of 828 764 non-relocation bytes
+placed 0a02f0c83aafc051d184a238f1da6a93027744d11439e4a4d6bd1864c6fcf500 819 raw equal of 828 12 bytes masked
+conditional 72919df983d7b7fc0957e541a264f61c100d3310ddf9c65d9acc8a88ba04219d all 828 bytes equal assuming the Storage drop pair
+unwind FDE 52B CIE 32B address-adjusted, LSDA 56B exact
+caller sites 11 control counts {'non_relocation_bit_flips': 764, 'wrong_destinations': 16, 'VA_plus_one': 1, 'shifts': 2, 'truncations': 1, 'source_controls': {'wrong_tag': {'sha256': '5fc3cac9842083dc973e00b4e148e5bba37d80c7e4284dad74b988681a71096a', 'differences': [505]}, 'short': {'sha256': 'eac4caecd07d1c0af25f53bb6734b0f75054956230590d8e169f3232ddd127fa', 'differences': [640, 641]}}}
+PASS static replay
+$ rustfmt +1.95.0 --edition 2024 --check model.rs tests.rs
