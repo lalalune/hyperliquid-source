@@ -911,10 +911,11 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "xadd":
-            old = self.get(row.a, width)
-            total = self.add_sub(old, self.get(row.b, width), 0, width, False)
-            self.put(row.b, width, old)
-            self.put(row.a, width, total)
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)

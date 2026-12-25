@@ -1017,11 +1017,11 @@ class Machine:
                     "prefetcht1", "prefetcht2"):
             pass
         elif op == "xadd":
-            old = self.get(row.a, width)
-            src = self.get(row.b, width)
-            self.add_sub(old, src, 0, width, False)
-            self.put(row.a, width, (old + src) & MASK[width])
-            self.put(row.b, width, old)
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
