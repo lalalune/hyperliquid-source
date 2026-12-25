@@ -1,0 +1,887 @@
+//! INFERRED #115 RE-012-peer-ingress, entire module. The opt-in CLI, local
+//! budgets, strict projection and publication layout are integration choices.
+//! The optional signed release pins a version for reading, never execution.
+mod policy;
+mod receipt;
+pub(super) mod release;
+pub(super) use receipt::resume;
+
+use super::{Timed, callbacks, dial, gossip_error};
+use bincode_fork::{encode_to_vec, standard};
+use hl_node::{
+    checkpoint_root::{Node115RootReport, evm_db_lt_hashes as evm},
+    cli::{CatchUpRequest, CheckpointHandoff},
+    engine::format_hex_32,
+    gossip::NativeEvmCheckpointStore,
+};
+use net_utils::{AbciStreamGreeting, EvmKvsMsg, FramedTcpStream, tcp::read_bincode_frame};
+use node_runtime::{
+    Chain, EvmCheckpointHome, GossipConfigInner, NodeError, StateQuorum,
+    connections::AdmittedState, state_signature_quorum,
+};
+use node115_abci::lt_hash::LtHashes;
+use node115_abci::state::{
+    named_checkpoint_typed::decode_named_checkpoint, state_file::read_state_file,
+};
+use node115_db::db_home::DbHome;
+use node115_rocksdb_checkpoint::NativeShardKvStore;
+use serde_json::json;
+use std::{
+    fs,
+    hash::{BuildHasher, Hasher, RandomState},
+    net::{Ipv4Addr, TcpStream},
+    os::unix::fs::DirBuilderExt,
+    path::Path,
+    time::{Duration, Instant},
+};
+
+// The #115 greeting and EVM snapshot ceilings are 4 GB and 100 GB. Bound
+// this implementation's resident input while the projection uses full scans.
+const GREETING_LIMIT: u64 = 256 << 20;
+const EVM_LIMIT: u64 = 256 << 20;
+struct Continuation {
+    socket: TcpStream,
+    _callbacks: Option<tokio::runtime::Runtime>,
+}
+
+impl Continuation {
+    fn page(&self, limit: u64, deadline: Instant) -> Result<EvmKvsMsg, String> {
+        let until = deadline.min(Instant::now() + Duration::from_secs(60));
+        read_bincode_frame(&mut Timed(&self.socket, until), limit, limit, Some(limit))
+            .map_err(|e| e.to_string())
+    }
+}
+
+fn exchange(
+    req: CatchUpRequest,
+    bind: Option<Ipv4Addr>,
+) -> Result<(AbciStreamGreeting, Continuation), NodeError> {
+    let runtime = bind
+        .map(|local| callbacks::listen(local, *req.peer.ip()))
+        .transpose()
+        .map_err(|e| NodeError::Config(format!("gossip bind: {e}")))?;
+    let deadline = Instant::now() + req.timeout;
+    let socket = dial(req.peer, bind, req.timeout).map_err(gossip_error)?;
+    eprintln!("{} TCP connected, awaiting state greeting", req.peer);
+    let limit = req.reply_limit.min(GREETING_LIMIT);
+    let mut stream = FramedTcpStream::new(socket.try_clone().map_err(gossip_error)?, limit, limit)
+        .map_err(gossip_error)?;
+    let greeting = stream
+        .exchange_until(req.greeting, limit, deadline)
+        .map_err(gossip_error)?;
+    Ok((
+        greeting,
+        Continuation {
+            socket,
+            _callbacks: runtime,
+        },
+    ))
+}
+
+// Share the live and saved Kind0 admission decisions. The policy comes
+// from a chain-authenticated cache or download, never from the greeting.
+fn quorum<'a>(
+    chain: Chain,
+    curve: &'a node115_consensus::RecoveryContext,
+    maps: Option<&'a node_runtime::GossipArtifacts>,
+) -> impl Fn(&node_runtime::StateVote, StateQuorum<'_>) -> bool + 'a {
+    let lists = state_signature_quorum(chain, curve);
+    move |vote, evidence| match evidence {
+        StateQuorum::Maps { .. } => match maps {
+            Some(policy) if policy.chain() == chain => policy.state_quorum(curve)(vote, evidence),
+            _ => {
+                eprintln!("map quorum requires signed node_artifact_2.json");
+                false
+            }
+        },
+        _ => lists(vote, evidence),
+    }
+}
+
+pub(super) fn run(
+    config: GossipConfigInner,
+    bind: Option<Ipv4Addr>,
+    out: &Path,
+    dry: bool,
+    selection: Option<&str>,
+) -> Result<(), NodeError> {
+    let chain = config.chain;
+    if !matches!(chain, Chain::Testnet | Chain::Mainnet) {
+        return Err(gossip_error(
+            "startup signature checks require Testnet or Mainnet",
+        ));
+    }
+    if out.as_os_str().is_empty() || out.try_exists().map_err(gossip_error)? {
+        return Err(gossip_error("--bootstrap-gossip requires a new directory"));
+    }
+    let count = config.root_ips().len();
+    if count == 0 {
+        return Err(gossip_error("no startup peers"));
+    }
+    let remote = !dry && config.root_ips().any(|ip| !ip.is_loopback());
+    let release = selection
+        .map(|s| release::Release::load(chain, s, remote))
+        .transpose()?;
+    if let Some(record) = &release {
+        eprintln!(
+            "signed release index={} hardfork={}",
+            record.index(),
+            record.version()
+        );
+    }
+    let maps = policy::load(chain, remote)?;
+    if let Some(policy) = &maps {
+        let current = policy.snapshot();
+        eprintln!(
+            "signed node-artifact-2 index={} signers={}",
+            current.index,
+            current.signers.len()
+        );
+    }
+    eprintln!(
+        "startup gossip: requested_chain={} roots={count} signed_map_policy={} dry_run={dry}",
+        chain.as_str(),
+        maps.is_some()
+    );
+    if dry {
+        return Ok(());
+    }
+    let curve = &node115_consensus::verification_primitives().curve;
+    let receipt = restore_from_roots(
+        config,
+        out,
+        release.as_ref(),
+        |req| exchange(req, bind),
+        quorum(chain, curve, maps.as_ref()),
+        std::thread::sleep,
+    )?;
+    println!("{receipt}");
+    Ok(())
+}
+
+// #115 0x2ada503, 0x2ada676, 0x2ada7d1 and 0x2adbc85. A failed
+// restore also reaches the retry delay and shuffled queue. Limit the
+// CLI to one pass. A local write failure cannot be fixed by a peer.
+fn restore_from_roots(
+    config: GossipConfigInner,
+    out: &Path,
+    release: Option<&release::Release>,
+    mut request: impl FnMut(CatchUpRequest) -> Result<(AbciStreamGreeting, Continuation), NodeError>,
+    check: impl Fn(&node_runtime::StateVote, StateQuorum<'_>) -> bool,
+    mut wait: impl FnMut(Duration),
+) -> Result<serde_json::Value, NodeError> {
+    let chain = config.chain;
+    let count = config.root_ips().len();
+    let handoff = CheckpointHandoff::Missing(config);
+    let mut peers = handoff.catch_up_peers().expect("missing checkpoint");
+    for attempt in 0..count {
+        if attempt != 0 {
+            wait(Duration::from_secs(5));
+        }
+        let mut continuation = None;
+        let admitted = peers
+            .request_state(
+                || RandomState::new().build_hasher().finish(),
+                |req| {
+                    let (reply, stream) = request(req)?;
+                    continuation = Some(stream);
+                    Ok(reply)
+                },
+                &check,
+            )
+            .ok_or_else(|| gossip_error("empty startup queue"))?;
+        let state = match admitted {
+            Ok(state) => state,
+            Err(err @ NodeError::Config(_)) => return Err(err),
+            Err(err) => {
+                eprintln!("state request failed: {err}");
+                continue;
+            }
+        };
+        let stream = continuation.ok_or(NodeError::PeerTimeout)?;
+        let deadline = Instant::now() + Duration::from_secs(600);
+        let result = restore(out, chain, state, release, |limit| {
+            stream.page(limit, deadline)
+        });
+        match result {
+            Err(
+                error @ (NodeError::EvmKvsRead(_)
+                | NodeError::AbciStateDeserialize(_)
+                | NodeError::L1HashHeightMismatch { .. }
+                | NodeError::Chain
+                | NodeError::AbciDigestMismatch { .. }),
+            ) if attempt + 1 < count => {
+                // Never reuse or delete a previous attempt's leftovers.
+                match out.symlink_metadata() {
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    _ => return Err(error),
+                }
+                eprintln!("state restore failed: {error}");
+            }
+            other => return other,
+        }
+    }
+    Err(gossip_error(
+        "no configured peer supplied an admitted state",
+    ))
+}
+
+// Reject keys that the root scanner would skip and require the strictly
+// increasing order produced by #115's inclusive resume scan (0x2b202ab).
+#[derive(Default)]
+struct PageBudget {
+    bytes: u64,
+    last: Vec<u8>,
+}
+
+impl PageBudget {
+    fn check(&mut self, msg: &EvmKvsMsg) -> Result<(), String> {
+        if let EvmKvsMsg::Batch(rows) = msg {
+            if rows.is_empty() {
+                return Err("empty kv batch".into());
+            }
+            for (k, v) in rows {
+                self.row(&k.0, &v.0, None)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn row(
+        &mut self,
+        key: &[u8],
+        value: &[u8],
+        hashes: Option<&mut LtHashes>,
+    ) -> Result<(), String> {
+        self.bytes += 32 + key.len() as u64 + value.len() as u64;
+        if self.bytes > EVM_LIMIT {
+            return Err("local EVM budget exceeded".into());
+        }
+        if key <= self.last.as_slice() {
+            return Err("unordered EVM key".into());
+        }
+        let (element, lane) = match key {
+            [b'E', b'a', suffix @ ..] => (
+                evm::encode_account_row(suffix, value),
+                hashes.map(|h| &mut h.accounts_hash),
+            ),
+            [b'E', b'c', suffix @ ..] => (
+                evm::encode_contract_row(suffix, value),
+                hashes.map(|h| &mut h.contracts_hash),
+            ),
+            [b'E', b's', suffix @ ..] => (
+                evm::encode_storage_row(suffix, value),
+                hashes.map(|h| &mut h.storage_hash),
+            ),
+            _ => (None, None),
+        };
+        let element = element.ok_or("unsupported EVM checkpoint row")?;
+        if let Some(hash) = lane {
+            hash.mix_in(&element);
+        }
+        self.last.clear();
+        self.last.extend_from_slice(key);
+        Ok(())
+    }
+}
+
+// INFERRED #115 RE-012-peer-ingress. Hash the actual persisted rows
+// on both publication and restart, without materializing three vectors
+// or accepting a row that the prefix-only hash builder would skip.
+fn persisted_hashes(dir: &Path, height: u64) -> std::io::Result<LtHashes> {
+    let home = DbHome::new(dir).map_err(std::io::Error::other)?;
+    let mut hashes = LtHashes::default();
+    let mut budget = PageBudget::default();
+    NativeShardKvStore::visit_evm_receipt(&home, height, |k, v| {
+        budget
+            .row(k, v, Some(&mut hashes))
+            .map_err(std::io::Error::other)
+    })?;
+    Ok(hashes)
+}
+
+// The native receiver may delete an existing height. Give it only a new
+// private tree. Publish the whole pair with one rename after the final check.
+fn restore(
+    out: &Path,
+    chain: Chain,
+    state: AdmittedState,
+    release: Option<&release::Release>,
+    mut read: impl FnMut(u64) -> Result<EvmKvsMsg, String>,
+) -> Result<serde_json::Value, NodeError> {
+    let height = state.height;
+    let bytes = &state.serialized_state.0;
+    let named = decode_named_checkpoint(bytes)
+        .map_err(|e| NodeError::AbciStateDeserialize(e.to_string()))?;
+    if named.locus.ctx.height != height {
+        return Err(NodeError::L1HashHeightMismatch {
+            expected: height,
+            found: named.locus.ctx.height,
+        });
+    }
+    if Chain::from(named.locus.chn) != chain {
+        return Err(NodeError::Chain);
+    }
+    if let Some(record) = release {
+        record.check(chain, named.locus.ctx.hardfork.version)?;
+    }
+    drop(named);
+    fs::DirBuilder::new()
+        .mode(0o700)
+        .create(out)
+        .map_err(gossip_error)?;
+    let stage = out.join(".incoming");
+    let result = (|| {
+        fs::create_dir(&stage).map_err(gossip_error)?;
+        let path = stage.canonicalize().map_err(gossip_error)?;
+        let home = EvmCheckpointHome(
+            path.to_str()
+                .ok_or_else(|| gossip_error("non-UTF8 path"))?
+                .to_owned(),
+        );
+        let mut store = NativeEvmCheckpointStore::new(&home).map_err(gossip_error)?;
+        let mut budget = PageBudget::default();
+        // The native receiver uses EvmKvsRead for failed local opens
+        // and writes too. Retry only errors raised by the input callback.
+        let mut bad_input = false;
+        let evm_bytes = home
+            .receive_from(
+                height,
+                |limit| {
+                    let page = read(limit).and_then(|msg| {
+                        budget.check(&msg)?;
+                        Ok(msg)
+                    });
+                    bad_input = page.is_err();
+                    page
+                },
+                &mut store,
+            )
+            .map_err(|error| {
+                if bad_input {
+                    error
+                } else {
+                    gossip_error(error)
+                }
+            })?;
+        let hashes = persisted_hashes(&path, height).map_err(gossip_error)?;
+        let frame = read_state_file(bytes).map_err(gossip_error)?;
+        let report =
+            Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&frame, Some(&hashes))
+                .map_err(|e| gossip_error(format!("checkpoint projection failed: {e:?}")))?;
+        if report.height() != height || report.missing_locus_children().next().is_some() {
+            return Err(gossip_error("incomplete or inconsistent Locus projection"));
+        }
+        let computed = report.compute_state_root().map_err(gossip_error)?;
+        if computed != state.abci_digest {
+            return Err(NodeError::AbciDigestMismatch {
+                computed,
+                quorum: state.abci_digest,
+            });
+        }
+        let mut receipt = json!({"kind": "startup_checkpoint", "chain": chain.as_str(), "height": height,
+             "abci_digest": format_hex_32(&computed), "l1_hash": format_hex_32(&state.l1_hash),
+             "evm_bytes": evm_bytes, "state_bytes": bytes.len(), "executed": false});
+        if let Some(record) = release {
+            fs::write(
+                stage.join(node_runtime::artifact::NODE_METADATA_FILENAME),
+                record.bytes(),
+            )
+            .map_err(gossip_error)?;
+            receipt["release_index"] = json!(record.index());
+            receipt["release_hardfork"] = json!(record.version());
+        }
+        fs::write(stage.join("state.rmp"), bytes).map_err(gossip_error)?;
+        fs::write(
+            stage.join("lt_hashes.json"),
+            evm::encode_lt_hashes_sidecar(&hashes).map_err(gossip_error)?,
+        )
+        .map_err(gossip_error)?;
+        fs::write(
+            stage.join("greeting_hash.bin"),
+            encode_to_vec(*state.hash, standard()).map_err(gossip_error)?,
+        )
+        .map_err(gossip_error)?;
+        fs::write(stage.join("receipt.json"), receipt.to_string()).map_err(gossip_error)?;
+        fs::rename(&stage, out.join("verified")).map_err(gossip_error)?;
+        Ok(receipt)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_dir_all(&stage);
+        let _ = fs::remove_dir(out);
+    }
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bincode_fork::ByteVec;
+    use net_utils::GreetingHash;
+    use node115_abci::{abci_hash::compute_linked_l1_digest, lt_hash::LtHashes};
+
+    const BLOB: &[u8] = include_bytes!(
+        "../../../../research/work-items/RE-009-node115-abci-named-checkpoint/populated.rmp"
+    );
+
+    fn row() -> EvmKvsMsg {
+        let key = [b"Ea".as_slice(), &[9; 20]].concat();
+        EvmKvsMsg::Batch(vec![(ByteVec(key), ByteVec(vec![0x80]))])
+    }
+
+    // Only in this test binary. Exercise post-admission code without
+    // private chain signers. The process test rejects these empty lists.
+    fn admitted() -> AdmittedState {
+        admitted_blob(BLOB)
+    }
+
+    fn admitted_blob(blob: &[u8]) -> AdmittedState {
+        let mut hashes = LtHashes::default();
+        hashes
+            .accounts_hash
+            .mix_in(&evm::encode_account_row(&[9; 20], &[0x80]).unwrap());
+        let frame = read_state_file(blob).unwrap();
+        let report =
+            Node115RootReport::from_state_file_extended_with_evm_lt_hashes(&frame, Some(&hashes))
+                .unwrap();
+        assert_eq!(report.height(), 14);
+        let last = report.compute_state_root().unwrap();
+        let first = compute_linked_l1_digest(blob, &last);
+        EvmCheckpointHome::admit_state_reply(
+            AbciStreamGreeting::Kind0 {
+                blob: ByteVec(blob.to_vec()),
+                height: 14,
+                hash: Box::new(GreetingHash::Signatures {
+                    first,
+                    last,
+                    left: vec![],
+                    right: vec![],
+                }),
+            },
+            |vote, evidence| {
+                vote.height == 14
+                    && vote.l1_hash == first
+                    && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
+            },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn paired_snapshot_checks_release_before_pages_and_saves_original_signed_bytes() {
+        let out = std::env::temp_dir().join(format!("hl-startup-release-{}", std::process::id()));
+        let doc = include_bytes!("../../../../artifacts/node/115/node_metadata.json");
+        let release = release::Release::authenticate(Chain::Mainnet, 115, doc.to_vec()).unwrap();
+        let mut named = decode_named_checkpoint(BLOB).unwrap();
+        named.locus.chn = global_constants::ChainName::Mainnet;
+        let receive = |bytes: &[u8], read| {
+            restore(
+                &out,
+                Chain::Mainnet,
+                admitted_blob(bytes),
+                Some(&release),
+                read,
+            )
+        };
+        let error = receive(&named.encode().unwrap(), |_: u64| {
+            panic!("read before fork check")
+        })
+        .unwrap_err();
+        assert!(error.to_string().contains("hardfork version"), "{error}");
+        assert!(!out.exists());
+        named.locus.ctx.hardfork.version = 109;
+        let mut msgs = [row(), EvmKvsMsg::Done].into_iter();
+        let saved = restore(
+            &out,
+            Chain::Mainnet,
+            admitted_blob(&named.encode().unwrap()),
+            Some(&release),
+            |_| Ok(msgs.next().unwrap()),
+        )
+        .unwrap();
+        assert_eq!(saved["release_index"], 115);
+        assert_eq!(saved["release_hardfork"], 109);
+        assert_eq!(
+            fs::read(out.join("verified/node_metadata.json")).unwrap(),
+            doc
+        );
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    #[test]
+    fn joined_snapshot_reopens_the_marked_db_and_publishes_the_checked_pair_once() {
+        let out = std::env::temp_dir().join(format!("hl-startup-pair-{}", std::process::id()));
+        let state = admitted();
+        let expected = state.abci_digest;
+        use net_utils::{
+            gossip::{BroadcastGroup, TcpGreeting, TcpId},
+            tcp::write_bincode_frame,
+        };
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let peer =
+            std::net::SocketAddrV4::new(Ipv4Addr::LOCALHOST, listener.local_addr().unwrap().port());
+        let greeting = TcpGreeting {
+            send_abci: true,
+            broadcast_group: BroadcastGroup::Default,
+            id: TcpId::Live,
+        };
+        let linked = state.l1_hash;
+        let sender = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            socket
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            let actual: TcpGreeting =
+                read_bincode_frame(&mut socket, 1000, 1000, Some(1000)).unwrap();
+            assert_eq!(actual, greeting);
+            let reply = AbciStreamGreeting::Kind0 {
+                blob: state.serialized_state,
+                height: state.height,
+                hash: state.hash,
+            };
+            write_bincode_frame(&mut socket, reply, 4001).unwrap();
+            write_bincode_frame(&mut socket, row(), 4001).unwrap();
+            write_bincode_frame(&mut socket, EvmKvsMsg::Done, 4001).unwrap();
+        });
+        let (reply, stream) = exchange(
+            CatchUpRequest {
+                peer,
+                greeting,
+                timeout: Duration::from_secs(5),
+                reply_limit: EvmCheckpointHome::STATE_GREETING_LIMIT,
+            },
+            None,
+        )
+        .unwrap();
+        let state = EvmCheckpointHome::admit_state_reply(reply, |vote, evidence| {
+            vote.height == 14
+                && vote.l1_hash == linked
+                && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
+        })
+        .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let receipt = restore(&out, Chain::Testnet, state, None, |limit| {
+            assert_eq!(limit, 4_000_000);
+            stream.page(limit, deadline)
+        })
+        .unwrap();
+        sender.join().unwrap();
+        assert_eq!(receipt["height"], 14);
+        assert_eq!(receipt["evm_bytes"], 55);
+        let verified = out.join("verified");
+        assert!(!out.join(".incoming").exists());
+        assert_eq!(fs::read(verified.join("state.rmp")).unwrap(), BLOB);
+        assert_eq!(receipt["abci_digest"], format_hex_32(&expected));
+        let hashes =
+            evm::decode_lt_hashes_sidecar(&fs::read(verified.join("lt_hashes.json")).unwrap())
+                .unwrap();
+        assert_eq!(hashes.accounts_hash.n_elements, 1);
+        assert_eq!(
+            serde_json::from_slice::<serde_json::Value>(
+                &fs::read(verified.join("receipt.json")).unwrap()
+            )
+            .unwrap(),
+            receipt
+        );
+        assert!(restore(&out, Chain::Testnet, admitted(), None, |_| panic!()).is_err());
+        assert_eq!(fs::read(verified.join("state.rmp")).unwrap(), BLOB);
+        // Re-read the published wire evidence. The test-only callback
+        // checks both lists and the original vote independent of receipt.json.
+        let check = || {
+            EvmCheckpointHome::admit_state_reply(
+                receipt::greeting(&verified).unwrap(),
+                |vote, evidence| {
+                    vote.height == 14
+                        && vote.l1_hash == linked
+                        && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
+                },
+            )
+        };
+        let replay = check().unwrap();
+        assert_eq!(replay.abci_digest, expected);
+        assert_eq!(replay.serialized_state.0, BLOB);
+        let proof_path = verified.join("greeting_hash.bin");
+        let mut proof = fs::read(&proof_path).unwrap();
+        *proof.last_mut().unwrap() ^= 1;
+        fs::write(&proof_path, proof).unwrap();
+        assert!(matches!(check(), Err(NodeError::L1HashMismatch { .. })));
+        println!("post-admission synthetic {receipt}");
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    #[test]
+    fn bad_height_chain_missing_page_and_mismatched_root_publish_nothing() {
+        let out = std::env::temp_dir().join(format!("hl-startup-rollback-{}", std::process::id()));
+        let mut state = admitted();
+        state.height += 1;
+        assert!(matches!(
+            restore(&out, Chain::Testnet, state, None, |_| panic!()),
+            Err(NodeError::L1HashHeightMismatch { .. })
+        ));
+        assert!(matches!(
+            restore(&out, Chain::Mainnet, admitted(), None, |_| panic!()),
+            Err(NodeError::Chain)
+        ));
+        assert!(!out.exists());
+        let mut first = Some(row());
+        assert!(matches!(
+            restore(&out, Chain::Testnet, admitted(), None, |_| first
+                .take()
+                .ok_or("EOF".into())),
+            Err(NodeError::EvmKvsRead(_))
+        ));
+        assert!(!out.exists());
+        assert!(matches!(
+            restore(&out, Chain::Testnet, admitted(), None, |_| Ok(
+                EvmKvsMsg::Done
+            )),
+            Err(NodeError::AbciDigestMismatch { .. })
+        ));
+        assert!(!out.exists());
+    }
+
+    #[test]
+    fn retry_admits_each_root_again_and_never_splices_two_checkpoints() {
+        use net_utils::tcp::write_bincode_frame;
+        use std::{cell::Cell, collections::BTreeSet, net::TcpListener};
+
+        // Test-only vote decisions. Exercise the actual greeting, EVM
+        // reader, staging and paired-root check on fresh loopback sockets.
+        let out = std::env::temp_dir().join(format!("hl-startup-retry-{}", std::process::id()));
+        let config = |n| {
+            let roots = (1..=n).map(|i| Ipv4Addr::new(127, 0, 0, i)).collect();
+            GossipConfigInner::default_for_chain(Chain::Testnet, roots).unwrap()
+        };
+        let mut seen = BTreeSet::new();
+        let mut waits = Vec::new();
+        let votes = Cell::new(0);
+        let expected = admitted().l1_hash;
+        let request = |mut req: CatchUpRequest, pages: Vec<EvmKvsMsg>| {
+            let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+            req.peer = std::net::SocketAddrV4::new(
+                Ipv4Addr::LOCALHOST,
+                listener.local_addr().unwrap().port(),
+            );
+            let sender = std::thread::spawn(move || {
+                let (mut socket, _) = listener.accept().unwrap();
+                socket
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let greeting = read_bincode_frame(&mut socket, 1000, 1000, Some(1000)).unwrap();
+                assert_eq!(req.greeting, greeting);
+                let state = admitted();
+                let reply = AbciStreamGreeting::Kind0 {
+                    blob: state.serialized_state,
+                    height: state.height,
+                    hash: state.hash,
+                };
+                write_bincode_frame(&mut socket, reply, 4001).unwrap();
+                for page in pages {
+                    write_bincode_frame(&mut socket, page, 4001).unwrap();
+                }
+            });
+            let reply = exchange(req, None);
+            sender.join().unwrap();
+            reply
+        };
+        let check = |vote: &node_runtime::StateVote, evidence: StateQuorum<'_>| {
+            votes.set(votes.get() + 1);
+            vote.height == 14
+                && vote.l1_hash == expected
+                && matches!(evidence, StateQuorum::Left([]) | StateQuorum::Right([]))
+        };
+        let receipt = restore_from_roots(
+            config(5),
+            &out,
+            None,
+            |req| {
+                assert!(!out.exists());
+                assert!(seen.insert(req.peer));
+                let pages = match seen.len() {
+                    1 => vec![row()], // EOF after one valid row
+                    2 => vec![EvmKvsMsg::Batch(vec![])],
+                    3 => vec![EvmKvsMsg::Done], // cannot inherit the first row
+                    4 => vec![row(), EvmKvsMsg::Done],
+                    _ => panic!("retried after publication"),
+                };
+                request(req, pages)
+            },
+            check,
+            |delay| waits.push(delay),
+        )
+        .unwrap();
+        assert_eq!(receipt["evm_bytes"], 55);
+        assert_eq!(seen.len(), 4);
+        assert_eq!(votes.get(), 8);
+        assert_eq!(waits, [Duration::from_secs(5); 3]);
+        assert!(out.join("verified/state.rmp").is_file());
+        fs::remove_dir_all(&out).unwrap();
+
+        let mut waits = 0;
+        let err = restore_from_roots(
+            config(2),
+            &out,
+            None,
+            |req| request(req, vec![EvmKvsMsg::Done]),
+            check,
+            |_| waits += 1,
+        )
+        .unwrap_err();
+        assert!(matches!(err, NodeError::AbciDigestMismatch { .. }));
+        assert_eq!(waits, 1);
+        assert!(!out.exists());
+        let err = restore_from_roots(
+            config(2),
+            &out.join("missing-parent"),
+            None,
+            |req| request(req, vec![]),
+            check,
+            |_| panic!("retried a local error"),
+        )
+        .unwrap_err();
+        assert!(matches!(err, NodeError::Gossip(_)));
+        assert!(!out.exists());
+        let err = restore_from_roots(
+            config(2),
+            &out,
+            None,
+            |_| Err(NodeError::Config("bind".into())),
+            check,
+            |_| panic!("retried a local bind error"),
+        )
+        .unwrap_err();
+        assert!(matches!(err, NodeError::Config(_)));
+        let err = restore_from_roots(
+            config(2),
+            &out,
+            None,
+            |req| {
+                let reply = request(req, vec![row(), EvmKvsMsg::Done])?;
+                fs::create_dir(&out).unwrap();
+                fs::write(out.join("other"), b"untouched").unwrap();
+                Ok(reply)
+            },
+            check,
+            |_| panic!("retried over another writer"),
+        )
+        .unwrap_err();
+        assert!(matches!(err, NodeError::Gossip(_)));
+        assert_eq!(fs::read(out.join("other")).unwrap(), b"untouched");
+        fs::remove_dir_all(&out).unwrap();
+    }
+
+    #[test]
+    fn resume_reads_the_exact_completed_shard_and_rejects_changed_or_skipped_rows() {
+        use node115_db::rocks_db::RocksDbShard::EvmState;
+        use std::{collections::BTreeMap, os::unix::fs::symlink, path::PathBuf, time::SystemTime};
+
+        fn capture(dir: &Path, tree: &mut BTreeMap<PathBuf, (SystemTime, Vec<u8>)>) {
+            for entry in fs::read_dir(dir).unwrap() {
+                let entry = entry.unwrap();
+                let meta = entry.metadata().unwrap();
+                let bytes = if meta.is_dir() {
+                    capture(&entry.path(), tree);
+                    vec![]
+                } else {
+                    fs::read(entry.path()).unwrap()
+                };
+                tree.insert(entry.path(), (meta.modified().unwrap(), bytes));
+            }
+        }
+
+        let out = std::env::temp_dir().join(format!("hl-receipt-disk-{}", std::process::id()));
+        let mut msgs = [row(), EvmKvsMsg::Done].into_iter();
+        restore(&out, Chain::Testnet, admitted(), None, |_| {
+            Ok(msgs.next().unwrap())
+        })
+        .unwrap();
+        let dir = out.join("verified");
+        let height_dir = DbHome::new(&dir).unwrap().checkpoint_dir_for_height(14);
+        let shard = height_dir.join(EvmState.dir_name());
+        let marker = EvmState.checkpoint_complete_marker_path(&height_dir);
+        let expected = evm::read_lt_hashes_sidecar(&dir).unwrap();
+        let check = || receipt::check_database(&dir, 14, &expected);
+        let mut before = BTreeMap::new();
+        capture(&dir, &mut before);
+        check().unwrap();
+        check().unwrap();
+        assert!(receipt::check_database(&dir, 15, &expected).is_err());
+        let mut after = BTreeMap::new();
+        capture(&dir, &mut after);
+        assert!(
+            before == after,
+            "receipt changed during read-only verification"
+        );
+
+        let moved = out.join("moved");
+        for path in [marker, shard.join("CURRENT"), shard.clone()] {
+            fs::rename(&path, &moved).unwrap();
+            assert!(check().is_err());
+            assert!(!path.exists());
+            symlink(&moved, &path).unwrap();
+            assert!(check().is_err());
+            fs::remove_file(&path).unwrap();
+            fs::rename(&moved, &path).unwrap();
+        }
+        symlink(shard.join("CURRENT"), shard.join("extra")).unwrap();
+        assert!(check().is_err());
+        fs::remove_file(shard.join("extra")).unwrap();
+        check().unwrap();
+
+        let mut db = NativeShardKvStore::open(&height_dir, EvmState).unwrap();
+        db.put_page([
+            (
+                [b"Ea".as_slice(), &[9; 20]].concat(),
+                vec![0x81, 0xa1, b'n', 1],
+            ),
+            ([b"Ec".as_slice(), &[7; 32]].concat(), vec![0xc4, 1, 0x60]),
+            (
+                [b"Es".as_slice(), &[5; 52]].concat(),
+                [&[0xc4, 32][..], &[6; 32]].concat(),
+            ),
+        ])
+        .unwrap();
+        db.compact_all();
+        let changed = evm::rebuild_evm_lt_hashes_from_kv(&db).unwrap();
+        drop(db);
+        assert_ne!(expected.accounts_hash, changed.accounts_hash);
+        assert_eq!(changed.storage_hash.n_elements, 1);
+        assert_eq!(changed.contracts_hash.n_elements, 1);
+        assert_eq!(persisted_hashes(&dir, 14).unwrap(), changed);
+        fs::write(
+            dir.join("lt_hashes.json"),
+            evm::encode_lt_hashes_sidecar(&changed).unwrap(),
+        )
+        .unwrap();
+        assert!(check().unwrap_err().to_string().contains("disagree"));
+
+        let mut db = NativeShardKvStore::open(&height_dir, EvmState).unwrap();
+        db.put_page([(b"Ex".to_vec(), vec![0x80])]).unwrap();
+        db.compact_all();
+        assert_eq!(evm::rebuild_evm_lt_hashes_from_kv(&db).unwrap(), changed);
+        drop(db);
+        let err = receipt::check_database(&dir, 14, &changed).unwrap_err();
+        assert!(
+            err.to_string().contains("unsupported EVM checkpoint row"),
+            "{err}"
+        );
+        fs::remove_dir_all(out).unwrap();
+    }
+
+    #[test]
+    fn page_budget_rejects_skipped_rows_repeat_keys_and_overflow_before_write() {
+        let mut budget = PageBudget::default();
+        budget.check(&row()).unwrap();
+        assert!(budget.check(&row()).is_err());
+        let mut budget = PageBudget::default();
+        let bad = EvmKvsMsg::Batch(vec![(ByteVec(b"Ea".to_vec()), ByteVec(vec![0x80]))]);
+        assert!(budget.check(&bad).is_err());
+        let mut budget = PageBudget {
+            bytes: EVM_LIMIT - 55,
+            ..Default::default()
+        };
+        budget.check(&row()).unwrap();
+        assert_eq!(budget.bytes, EVM_LIMIT);
+        assert!(budget.check(&row()).unwrap_err().contains("budget"));
+    }
+}

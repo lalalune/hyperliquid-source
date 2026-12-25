@@ -673,6 +673,7 @@ class Machine:
                 self.put(ins.a, w, r, nxt)
                 self.flags['z'] = int(r == 0)
                 self.flags['s'] = r >> (w - 1) & 1
+                self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
                 self.flags['c'] = int((v >> (w - n)) & 1) if n <= w else 0
                 self.flags['o'] = ((r >> (w - 1)) & 1) ^ self.flags['c'] if n == 1 else None
         elif op == 'mov':

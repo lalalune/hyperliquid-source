@@ -74,14 +74,8 @@ class StateTypeDecoders(unittest.TestCase):
             row = windows.get(w["start"]) or registered[w["start"]]
             pred = lambda r: (r["start"], r["end"], r["component"], r.get("dependency"),
                               r.get("comparison_mode")) == expected
-            if not pred(row) and "prior_candidate" in row and row["prior_candidate"].get("id") != row.get("id"):
-                rows.compare(row)
-                prior = row["prior_candidate"]
-                for k in ("target", "start", "end", "target_body_sha256"):
-                    self.assertEqual(row[k], prior[k])
-                self.assertTrue(pred(prior), (row["id"], prior))
-            else:
-                rows.pinned(row, pred)
+            # The newer packet may also have its own row id and owner; `pred` pins this row's.
+            rows.pinned(row, pred, same=("target", "start", "end", "target_body_sha256"))
         named = {w["start"] for name in ("census.json", "extras.json")
                  for w in json.loads((PACKET / name).read_text(encoding="utf-8"))["windows"]}
         self.assertFalse(named & {w["start"] for w in doc["windows"]})
