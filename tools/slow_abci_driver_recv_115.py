@@ -153,6 +153,16 @@ def location(data, rel, va):
 
 def gap_seconds(secs, nanos):
     """Model of 0x5a34d3d..0x5a34d97: seconds from the duration, clamped."""
+    # secs is the signed 64-bit seconds field and nanos the
+    # unsigned 32-bit sub-second field: float()/bool/str
+    # spellings alias-matched field values nobody stored
+    # (gap_seconds(True, 0) recorded 1.0, gap_seconds('5', 0)
+    # recorded 5.0), and wide spellings kept bits the native
+    # fields never hold. Read both at native width.
+    if type(secs) is not int or type(nanos) is not int:
+        raise ValueError('duration fields must be exact integers')
+    secs = ((secs + (1 << 63)) & ((1 << 64) - 1)) - (1 << 63)
+    nanos &= (1 << 32) - 1
     x = max(float(secs) + float(nanos) / 1e9, 0.0)
     x = 0.0 if x == float('inf') else x
     return min(60.0, x)
