@@ -395,6 +395,19 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x38 and repne and not rep:
+            # CRC32 (F2 0F 38 F0 byte source / F1 word/dword/qword
+            # source): Castagnoli CRC into a 32/64-bit register.
+            # Without F2h this is MOVBE, not modelled here.
+            three = window[pos]
+            pos += 1
+            if three not in (0xF0, 0xF1) or (three == 0xF0 and opsize):
+                raise EvidenceError("unsupported crc32 form at %#x" % va)
+            reg, rm = modrm()
+            if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            source = 1 if three == 0xF0 else 2 if opsize else width
+            return finish("crc32", ("r", reg), rm, 8 if wide else 4, cc=source)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -772,6 +785,14 @@ class Machine:
         width = row.width
         if op == "mov":
             self.put(row.a, width, self.get(row.b, width))
+        elif op == "crc32":
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for index in range(row.cc):
+                crc ^= source >> (8 * index) & 0xFF
+                for _ in range(8):
+                    crc = crc >> 1 ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, width, crc & 0xFFFFFFFF)
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
         elif op == "lea":

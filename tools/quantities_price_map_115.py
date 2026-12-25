@@ -428,6 +428,19 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
+        if two == 0x38 and repne and not rep:
+            # CRC32 (F2 0F 38 F0 byte source / F1 word/dword/qword
+            # source): Castagnoli CRC into a 32/64-bit register.
+            # Without F2h this is MOVBE, not modelled here.
+            three = window[pos]
+            pos += 1
+            if three not in (0xF0, 0xF1) or (three == 0xF0 and opsize):
+                raise EvidenceError("unsupported crc32 form at %#x" % va)
+            reg, rm = modrm()
+            if three == 0xF0 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
+                raise EvidenceError("high byte register at %#x" % va)
+            source = 1 if three == 0xF0 else 2 if opsize else width
+            return finish("crc32", ("r", reg), rm, 8 if wide else 4, cc=source)
         if two == 0xC6 and opsize:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
@@ -1133,6 +1146,14 @@ class Machine:
             pass
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
+        elif op == "crc32":
+            crc = self.get(row.a, 4)
+            source = self.get(row.b, row.cc)
+            for index in range(row.cc):
+                crc ^= source >> (8 * index) & 0xFF
+                for _ in range(8):
+                    crc = crc >> 1 ^ (0x82F63B78 if crc & 1 else 0)
+            self.put(row.a, width, crc & 0xFFFFFFFF)
         elif op == "bsr":
             source = self.get(row.b, width)
             self.zf = source == 0
