@@ -616,12 +616,14 @@ class Emu:
             elif w == 4:
                 self.setr(reg, 4, rex, self.getr(reg, 4, rex))
             return
-        if op in (0xb6, 0xb7):
+        if op in (0xb6, 0xb7, 0xbe, 0xbf):
             n, mod, reg, rm = self.modrm(p, rex, None)
             end = p + n
             self.ip = end
-            size = 1 if op == 0xb6 else 2
+            size = 1 if op in (0xb6, 0xbe) else 2
             v = self.getr(rm[1], size, rex) if rm[0] == 'r' else self.rd(self.ea(rm, end), size)
+            if op in (0xbe, 0xbf) and v & (1 << (8 * size - 1)):
+                v -= 1 << (8 * size)
             self.setr(reg, w, rex, v)
             return
         if op in (0x10, 0x11, 0x28, 0x29):
