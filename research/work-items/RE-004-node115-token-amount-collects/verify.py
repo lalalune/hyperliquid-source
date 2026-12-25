@@ -4,7 +4,7 @@
 verify.py           rebuild twice, run the tests, compare, and require the saved packet files to be reproduced
 verify.py --write   write bodies.bin and census.json (maintainer step)
 """
-import bisect, hashlib, io, json, os, re, struct, subprocess, sys, tempfile
+import bisect, hashlib, io, json, os, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -17,12 +17,13 @@ from byte_progress import compare  # noqa: E402
 
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 RUSTC = ['rustc', '+1.95.0', '--edition=2024']
-TARGET = ['--target', 'x86_64-unknown-linux-gnu', '-Copt-level=3', '-Coverflow-checks=yes', '-Awarnings',
-          '-Cllvm-args=-inline-threshold=100']
+TARGET = ['--target', 'x86_64-unknown-linux-gnu', '-Copt-level=3', '-Coverflow-checks=yes', '-Awarnings']
+LOW = ['-Cllvm-args=-inline-threshold=100']
 MAP = 'src/node115-base/src/l1_map.rs'
-# address, codegen units, function whose collector it is
+# address, source and role, codegen units, extra flags, part of the symbol
 WINDOWS = [
-    (0x235e200, 16, 'listed_amounts'),
+    (0x235e200, 'listed_amounts', 16, LOW, 'from_iter'),
+    (0x5b753b0, 'side_amounts', 16, [], 'from_iter'),
 ]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
@@ -67,12 +68,14 @@ class Node:
 
 class Objects:
     def __init__(self, blobs):
-        self.fn = {}
+        self.fn, self.data = {}, []
         for blob in blobs.values():
             e = ELFFile(io.BytesIO(blob))
             for s in e.get_section_by_name('.symtab').iter_symbols():
                 if s['st_info']['type'] == 'STT_FUNC' and s['st_size']:
                     self.fn.setdefault(s.name, (e, s))
+                elif s['st_info']['type'] == 'STT_OBJECT' and s['st_size'] and s['st_shndx'] != 'SHN_UNDEF':
+                    self.data.append((e, s))
 
     def get(self, name):
         """Code, relocations [(offset, kind, addend, name, symbol)] and exception table of one function."""
@@ -90,29 +93,45 @@ class Objects:
         return e, sec.data(), rel, lsda.data() if lsda else b''
 
 
+def data_check(obj, node, dest, entry, addend, width):
+    """Compare the constant behind a data operand with the node; a record with pointers is only named."""
+    e, y = entry
+    if y['st_shndx'] == 'SHN_UNDEF':
+        e, y = next(((e2, s2) for e2, s2 in obj.data if s2.name == y.name), (None, None))
+        if e is None:
+            return 'data operand of another crate, not compared'
+    sec = e.get_section(y['st_shndx'])
+    at = y['st_value'] + addend + 4
+    if e.get_section_by_name('.rela' + sec.name):
+        return 'panic location, not compared'
+    ours = sec.data()[at:at + (y['st_size'] or width)]
+    need(ours and ours == node.read(dest, len(ours)), f'constant at {dest:#x}')
+    return f'constant, {len(ours)} bytes equal'
+
+
 def stage(d):
     for f in (HERE / 'harness').iterdir():
         (Path(d) / f.name).write_bytes(f.read_bytes())
     (Path(d) / 'l1_map.rs').write_bytes((ROOT / MAP).read_bytes())
 
 
-def build(units):
+def build(src, units, extra):
     with tempfile.TemporaryDirectory() as d:
         stage(d)
-        flags = RUSTC + TARGET + [f'-Ccodegen-units={units}', '-L', '.']
+        flags = RUSTC + TARGET + extra + [f'-Ccodegen-units={units}', '-L', '.']
         for args in (['--crate-type=rlib', 'callee.rs'],
-                     ['--crate-type=rlib', '--extern', 'callee=libcallee.rlib', 'collects.rs'],
-                     ['--crate-type=bin', '--crate-name=m', '--extern', 'collects=libcollects.rlib', '-Clto=thin',
+                     ['--crate-type=rlib', '--extern', 'callee=libcallee.rlib', '--crate-name=probe', src + '.rs'],
+                     ['--crate-type=bin', '--crate-name=m', '--extern', 'probe=libprobe.rlib', '-Clto=thin',
                       '-Csave-temps', '-Clinker=true', 'main.rs']):
             subprocess.run(flags + args, cwd=d, check=True, env=dict(os.environ, TMPDIR=d), stderr=subprocess.DEVNULL)
-        return {p.name: p.read_bytes() for p in sorted(Path(d).glob('m.collects.*.rcgu.o'))}
+        return {p.name: p.read_bytes() for p in sorted(Path(d).glob('m.probe.*.rcgu.o'))}
 
 
-def tests():
+def tests(src):
     with tempfile.TemporaryDirectory() as d:
         stage(d)
         for args in (['--crate-type=rlib', 'callee.rs'],
-                     ['--test', '--extern', 'callee=libcallee.rlib', 'collects.rs', '-o', 'tests']):
+                     ['--test', '--extern', 'callee=libcallee.rlib', src + '.rs', '-o', 'tests']):
             subprocess.run(RUSTC + ['-O', '-Awarnings', '-Coverflow-checks=yes', '-L', '.'] + args, cwd=d, check=True, stderr=subprocess.DEVNULL)
         out = subprocess.run(['./tests'], cwd=d, check=True, capture_output=True, text=True).stdout
         return next(l for l in out.splitlines() if l.startswith('test result: ok.')).split(';')[0]
@@ -124,21 +143,22 @@ def fields(rel):
 
 def main():
     node = Node()
-    print('tests', tests())
-    units = sorted({w[1] for w in WINDOWS})
+    builds = {w[1]: w[1:4] for w in WINDOWS}
+    for src in builds:
+        print('tests', src, tests(src))
     with ThreadPoolExecutor(2) as ex:
-        one, two = ({n: f.result() for n, f in r.items()} for r in [{n: ex.submit(build, n) for n in units} for _ in range(2)])
+        one, two = ({n: f.result() for n, f in r.items()} for r in [{n: ex.submit(build, *b) for n, b in builds.items()} for _ in range(2)])
     digest = lambda r: {(n, k): sha(v) for n, o in r.items() for k, v in o.items()}
     need(digest(one) == digest(two), 'two builds differ')
-    print(f'{len(units)} builds, each made twice: {len(digest(one))} identical objects')
+    print(f'{len(builds)} builds, each made twice: {len(digest(one))} identical objects')
     objs = {n: Objects(o) for n, o in one.items()}
     records, bodies = [], bytearray()
-    for va, which, role in WINDOWS:
-        obj = objs[which]
+    for va, role, units, extra, needle in WINDOWS:
+        obj = objs[role]
         frame = node.fde(va)
         target = node.read(va, frame['end'] - va)
         fits = []
-        for name in sorted(n for n in obj.fn if re.search(r'from_iter|iterINt', n)):
+        for name in sorted(n for n in obj.fn if needle in n):
             _, code, rel, lsda = obj.get(name)
             got = compare(code, target, fields(rel)) if len(code) == len(target) else None
             if got and got['relocation_qualified']:
@@ -168,7 +188,7 @@ def main():
             elif k == 4:
                 row['check'] = 'external callee, not compared'
             else:
-                row['check'] = 'data operand, not compared'
+                row['check'] = data_check(obj, node, dest, (obj.fn[name][0], y), a, 16)
             rows.append(row)
         need(len(set(seen.values())) == len(seen), role + ': two symbols share a target')
         mask = {o + i for o, *_ in rel for i in range(4)}
@@ -179,7 +199,7 @@ def main():
                 bad[i] ^= 1
                 rejected += not compare(bytes(bad), target, fields(rel))['relocation_qualified']
         need(rejected == len(code) - len(mask), 'bit-flip controls')
-        records.append(dict(role=role, start=va, end=frame['end'], frame=frame, codegen_units=which, symbol=name,
+        records.append(dict(role=role, start=va, end=frame['end'], frame=frame, codegen_units=units, extra_flags=extra, symbol=name,
                             source_offset=len(bodies), source_body_sha256=sha(code), target_body_sha256=sha(target),
                             lsda_bytes=len(lsda), relocations=rows,
                             comparison={k: v for k, v in got.items() if not k.endswith('offsets')}))
@@ -190,7 +210,7 @@ def main():
         for r in rows:
             print(f"  +{r['offset']:#05x} -> {r['target_destination']:#x} {r['check']}")
     doc = json.dumps(dict(node_sha256=SHA, build=' '.join(RUSTC + TARGET), records=records,
-                          inputs={f.name: sha(f.read_bytes()) for f in sorted([*(HERE / 'harness').iterdir(), ROOT / MAP])}),
+                          inputs={f.name: sha(f.read_bytes()) for f in sorted([*(HERE / 'harness').iterdir(), ROOT / MAP], key=lambda f: f.name)}),
                      indent=1).encode() + b'\n'
     for name, data in (('bodies.bin', bytes(bodies)), ('census.json', doc)):
         if '--write' in sys.argv:

@@ -1,55 +1,14 @@
-//! Collectors over token amounts kept in an `L1Map` (a sorted `VecDeque` or a `BTreeMap`).
+//! 0x235e200: amounts of listed tokens from an `L1Map` (a sorted `VecDeque` or a `BTreeMap`).
 #[cfg(not(test))]
 mod jem;
 mod l1_map;
 
-use callee::class_token;
 use l1_map::L1Map;
 use std::{collections::BTreeSet, hint::black_box};
 
-static POW10: [f64; 256] = {
-    let mut table = [1.0; 256];
-    let mut i = 1;
-    while i < 256 {
-        table[i] = table[i - 1] * 10.0;
-        i += 1;
-    }
-    table
-};
+include!("spot.rs");
 
-#[repr(C)]
-pub struct TokenInfo {
-    head: [u8; 0x49],
-    wei_decimals: u8,
-    tail: [u8; 0x158 - 0x4a],
-}
-const _: () = assert!(size_of::<TokenInfo>() == 0x158);
-
-#[repr(C)]
-pub struct SpotMeta {
-    a: [u64; 3],
-    tokens: Vec<TokenInfo>,
-    b: [u64; 3],
-    classes: [u64; 4],
-}
-
-impl SpotMeta {
-    #[inline]
-    fn token(&self, token: u64) -> &TokenInfo {
-        self.tokens.get(token as usize).unwrap()
-    }
-    #[inline]
-    fn to_f64(&self, token: u64, wei: u64) -> f64 {
-        wei as f64 / POW10[self.token(token).wei_decimals as usize]
-    }
-    #[inline]
-    fn human(&self, token: u64, wei: u64) -> f64 {
-        class_token(&self.classes, token);
-        self.to_f64(token, wei)
-    }
-}
-
-/// 0x235e200: the amounts of the tokens in `set`, in units of the token.
+/// The amounts of the tokens in `set`, in units of the token.
 #[inline(never)]
 pub fn listed_amounts(amounts: &L1Map<u64, u64>, set: &BTreeSet<u64>, meta: &SpotMeta) -> Vec<(u64, f64)> {
     amounts.iter().filter(|(token, _)| set.contains(token)).map(|(token, wei)| (*token, meta.human(*token, *wei))).collect()
@@ -61,12 +20,7 @@ pub fn keep() -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    fn meta(decimals: &[u8]) -> SpotMeta {
-        let token = |&wei_decimals| TokenInfo { head: [0; 0x49], wei_decimals, tail: [0; 0x158 - 0x4a] };
-        SpotMeta { a: [0; 3], tokens: decimals.iter().map(token).collect(), b: [0; 3], classes: [0; 4] }
-    }
+    use super::{sample as meta, *};
 
     #[test]
     fn listed_amounts_keep_order_and_scale() {
