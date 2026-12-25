@@ -248,22 +248,41 @@
       "end": 37348666,
       "target_body_sha256": "fb8a0b1d22f89ab429c88533f9ad96c99d52e2133f64d0f8905f45f552a09d24",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-user-action-count/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 679588,
         "length": 138,
-        "body_sha256": "1fe84595bcba112ff36467c5c91f73f89d848ec017021ffc493a931197b38052"
+        "body_sha256": "fb8a0b1d22f89ab429c88533f9ad96c99d52e2133f64d0f8905f45f552a09d24"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-user-action-count/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-user-action-count/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-user-action-count-239e4b0",
+        "label": "exchange per-user action count without limit check: saturating global counter +0xaa8, IndexMap<H160,_> entry (map +0x9b0) or_insert_with, saturating per-user counter +0x30 (0x239e4b0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 37348528,
+        "end": 37348666,
+        "target_body_sha256": "fb8a0b1d22f89ab429c88533f9ad96c99d52e2133f64d0f8905f45f552a09d24",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-user-action-count/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 138,
+          "body_sha256": "1fe84595bcba112ff36467c5c91f73f89d848ec017021ffc493a931197b38052"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-user-action-count/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-user-action-count/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -303,22 +322,41 @@
       "end": 41251547,
       "target_body_sha256": "2b2b21591712ee7d7f1d2677df5f4923cc7237f2d744bd44be528d014aaa903b",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 711056,
         "length": 539,
-        "body_sha256": "6379ef2b44757c70d51056e05ce0c4de23fb77b67322dd1995a6f3e9b524d8cd"
+        "body_sha256": "2b2b21591712ee7d7f1d2677df5f4923cc7237f2d744bd44be528d014aaa903b"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-27570c0",
+        "label": "Serialize for record {authorizedUsers, threshold}, rmp-serde Vec writer (0x27570c0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 41251008,
+        "end": 41251547,
+        "target_body_sha256": "2b2b21591712ee7d7f1d2677df5f4923cc7237f2d744bd44be528d014aaa903b",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 539,
+          "body_sha256": "6379ef2b44757c70d51056e05ce0c4de23fb77b67322dd1995a6f3e9b524d8cd"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -330,22 +368,41 @@
       "end": 41251875,
       "target_body_sha256": "62e4ad4a0549a4324c022221b6b1c02accd7838158d5f32d74e7a66b5cd416e2",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 539,
+        "offset": 711595,
         "length": 323,
-        "body_sha256": "1b4250cbd2631dc8e7f0afc71f2fda40d69b767c4aba4ea8151ef5daf97a1211"
+        "body_sha256": "62e4ad4a0549a4324c022221b6b1c02accd7838158d5f32d74e7a66b5cd416e2"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-27572e0",
+        "label": "Serialize for record {authorizedUsers, threshold}, rmp-serde to_vec writer (0x27572e0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 41251552,
+        "end": 41251875,
+        "target_body_sha256": "62e4ad4a0549a4324c022221b6b1c02accd7838158d5f32d74e7a66b5cd416e2",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 539,
+          "length": 323,
+          "body_sha256": "1b4250cbd2631dc8e7f0afc71f2fda40d69b767c4aba4ea8151ef5daf97a1211"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -403,22 +460,41 @@
       "end": 41293787,
       "target_body_sha256": "e7cf5c9689fd171b6d87e1dd456d99c3fd72c5633261c487d47b990d51e2f021",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2055,
+        "offset": 716990,
         "length": 1835,
-        "body_sha256": "bb6a1a68c545d741044d9339cc123917c099900e0a6409c1629565aae4dd0941"
+        "body_sha256": "e7cf5c9689fd171b6d87e1dd456d99c3fd72c5633261c487d47b990d51e2f021"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          3,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-27610b0",
+        "label": "Serialize for 22-field record (dp..u), rmp-serde to_vec writer (0x27610b0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 41291952,
+        "end": 41293787,
+        "target_body_sha256": "e7cf5c9689fd171b6d87e1dd456d99c3fd72c5633261c487d47b990d51e2f021",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 2055,
+          "length": 1835,
+          "body_sha256": "bb6a1a68c545d741044d9339cc123917c099900e0a6409c1629565aae4dd0941"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1010,21 +1086,40 @@
       "end": 46296209,
       "target_body_sha256": "2c028dd8eb5ef38385c035649a313a825f9bc10527e331c0824a2692e51313c1",
       "source": {
-        "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54"
+        "offset": 763851,
+        "length": 273,
+        "body_sha256": "2c028dd8eb5ef38385c035649a313a825f9bc10527e331c0824a2692e51313c1"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-re010-outcome-apply-2c26b80",
+        "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x2c26b80)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 46295936,
+        "end": 46296209,
+        "target_body_sha256": "2c028dd8eb5ef38385c035649a313a825f9bc10527e331c0824a2692e51313c1",
+        "source": {
+          "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1036,22 +1131,41 @@
       "end": 46564443,
       "target_body_sha256": "b90a1fbf0a9a5c2561f9b5516fdd87e85809aa73a330c60cf8570ac276e9defc",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 4939,
+        "offset": 788799,
         "length": 955,
-        "body_sha256": "0e02f87eec977b71e22b4d9c2b6b65bee122fda2057d6f41a20d7c2ef90a1963"
+        "body_sha256": "b90a1fbf0a9a5c2561f9b5516fdd87e85809aa73a330c60cf8570ac276e9defc"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          6,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-2c680a0",
+        "label": "Serialize for 7-field record (apw..scri), rmp-serde to_vec writer (0x2c680a0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 46563488,
+        "end": 46564443,
+        "target_body_sha256": "b90a1fbf0a9a5c2561f9b5516fdd87e85809aa73a330c60cf8570ac276e9defc",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 4939,
+          "length": 955,
+          "body_sha256": "0e02f87eec977b71e22b4d9c2b6b65bee122fda2057d6f41a20d7c2ef90a1963"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1063,23 +1177,15 @@
       "end": 46565002,
       "target_body_sha256": "8153dcac598be14ee7436e64931533306874bff7c132595b6f652425a28c81bd",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 185186,
+        "offset": 789754,
         "length": 554,
-        "body_sha256": "57d895b066712433a0e0672c125054f8d11602a1c69c7bcf285a77498daa7961"
+        "body_sha256": "8153dcac598be14ee7436e64931533306874bff7c132595b6f652425a28c81bd"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          41,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-exchange-state-ser-2c68460",
         "label": "Serialize for 7-field record (apw..scri), serde_json PrettyFormatter (0x2c68460)",
@@ -1089,22 +1195,49 @@
         "end": 46565002,
         "target_body_sha256": "8153dcac598be14ee7436e64931533306874bff7c132595b6f652425a28c81bd",
         "source": {
-          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 5894,
+          "offset": 185186,
           "length": 554,
-          "body_sha256": "7329977c0b91a0afa4ea1a44a46457053cfcdfdf6aa88d049147f8a2e89440ef"
+          "body_sha256": "57d895b066712433a0e0672c125054f8d11602a1c69c7bcf285a77498daa7961"
         },
         "source_kind": "independent rustc 1.95.0 rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            7,
+            41,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-exchange-state-ser-2c68460",
+          "label": "Serialize for 7-field record (apw..scri), serde_json PrettyFormatter (0x2c68460)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 46564448,
+          "end": 46565002,
+          "target_body_sha256": "8153dcac598be14ee7436e64931533306874bff7c132595b6f652425a28c81bd",
+          "source": {
+            "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+            "encoding": "binary",
+            "offset": 5894,
+            "length": 554,
+            "body_sha256": "7329977c0b91a0afa4ea1a44a46457053cfcdfdf6aa88d049147f8a2e89440ef"
+          },
+          "source_kind": "independent rustc 1.95.0 rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+          "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+            "pointer": [
+              "records",
+              7,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -1865,22 +1998,41 @@
       "end": 62858051,
       "target_body_sha256": "833456f844e6f8db0610b0665f469c6a5926cc91225346760a758f88323e9abe",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 539,
+        "offset": 1290415,
         "length": 323,
-        "body_sha256": "1b4250cbd2631dc8e7f0afc71f2fda40d69b767c4aba4ea8151ef5daf97a1211"
+        "body_sha256": "833456f844e6f8db0610b0665f469c6a5926cc91225346760a758f88323e9abe"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          10,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-3bf2200",
+        "label": "Serialize for record {authorizedUsers, threshold}, rmp-serde to_vec writer (0x3bf2200)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 62857728,
+        "end": 62858051,
+        "target_body_sha256": "833456f844e6f8db0610b0665f469c6a5926cc91225346760a758f88323e9abe",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 539,
+          "length": 323,
+          "body_sha256": "1b4250cbd2631dc8e7f0afc71f2fda40d69b767c4aba4ea8151ef5daf97a1211"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1892,22 +2044,41 @@
       "end": 62858603,
       "target_body_sha256": "7214f486e61133e738a709627c9d276a8af1f1d8e3a1a8a87fb2f499ac820712",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1290738,
         "length": 539,
-        "body_sha256": "6379ef2b44757c70d51056e05ce0c4de23fb77b67322dd1995a6f3e9b524d8cd"
+        "body_sha256": "7214f486e61133e738a709627c9d276a8af1f1d8e3a1a8a87fb2f499ac820712"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          11,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-3bf2350",
+        "label": "Serialize for record {authorizedUsers, threshold}, rmp-serde Vec writer (0x3bf2350)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 62858064,
+        "end": 62858603,
+        "target_body_sha256": "7214f486e61133e738a709627c9d276a8af1f1d8e3a1a8a87fb2f499ac820712",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 539,
+          "body_sha256": "6379ef2b44757c70d51056e05ce0c4de23fb77b67322dd1995a6f3e9b524d8cd"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2682,22 +2853,41 @@
       "end": 85502595,
       "target_body_sha256": "9af28ee42ad6e78f18d9f00f685a0be2caff6d82f30a7a7a5934d2019014b4b0",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 539,
+        "offset": 1956798,
         "length": 323,
-        "body_sha256": "1b4250cbd2631dc8e7f0afc71f2fda40d69b767c4aba4ea8151ef5daf97a1211"
+        "body_sha256": "9af28ee42ad6e78f18d9f00f685a0be2caff6d82f30a7a7a5934d2019014b4b0"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          14,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-518a940",
+        "label": "Serialize for record {authorizedUsers, threshold}, rmp-serde to_vec writer (0x518a940)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 85502272,
+        "end": 85502595,
+        "target_body_sha256": "9af28ee42ad6e78f18d9f00f685a0be2caff6d82f30a7a7a5934d2019014b4b0",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 539,
+          "length": 323,
+          "body_sha256": "1b4250cbd2631dc8e7f0afc71f2fda40d69b767c4aba4ea8151ef5daf97a1211"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2709,22 +2899,41 @@
       "end": 85503147,
       "target_body_sha256": "23b390cb1227ab9e5b732f46ae4bbdd6ad5b17dbb8263a688d81f2882ac7ad6c",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1957121,
         "length": 539,
-        "body_sha256": "6379ef2b44757c70d51056e05ce0c4de23fb77b67322dd1995a6f3e9b524d8cd"
+        "body_sha256": "23b390cb1227ab9e5b732f46ae4bbdd6ad5b17dbb8263a688d81f2882ac7ad6c"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
-        "pointer": [
-          "records",
-          15,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-518aa90",
+        "label": "Serialize for record {authorizedUsers, threshold}, rmp-serde Vec writer (0x518aa90)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 85502608,
+        "end": 85503147,
+        "target_body_sha256": "23b390cb1227ab9e5b732f46ae4bbdd6ad5b17dbb8263a688d81f2882ac7ad6c",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 539,
+          "body_sha256": "6379ef2b44757c70d51056e05ce0c4de23fb77b67322dd1995a6f3e9b524d8cd"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3643,23 +3852,15 @@
       "end": 89510673,
       "target_body_sha256": "57c85738aae396829a89b63eba7cb855b7f10fc83527af7f05827fe9b5c59ec7",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 724045,
+        "offset": 2002656,
         "length": 273,
-        "body_sha256": "380a2e67d7001393c1fcbba239cc9b1eed8c0a57a48b0883c6300a37e912c2b4"
+        "body_sha256": "57c85738aae396829a89b63eba7cb855b7f10fc83527af7f05827fe9b5c59ec7"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          201,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-re010-outcome-apply-555d200",
         "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d200)",
@@ -3668,6 +3869,78 @@
         "start": 89510400,
         "end": 89510673,
         "target_body_sha256": "57c85738aae396829a89b63eba7cb855b7f10fc83527af7f05827fe9b5c59ec7",
+        "source": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+          "encoding": "binary",
+          "offset": 724045,
+          "length": 273,
+          "body_sha256": "380a2e67d7001393c1fcbba239cc9b1eed8c0a57a48b0883c6300a37e912c2b4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
+          "pointer": [
+            "records",
+            201,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-re010-outcome-apply-555d200",
+          "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d200)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 89510400,
+          "end": 89510673,
+          "target_body_sha256": "57c85738aae396829a89b63eba7cb855b7f10fc83527af7f05827fe9b5c59ec7",
+          "source": {
+            "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+          "evidence": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "node115-re010-outcome-apply-555d320",
+      "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d320)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 89510688,
+      "end": 89510961,
+      "target_body_sha256": "bd80372dd9e6d36c18c5927208c71f22a967696b9c4e32fd35a2f77b90d82c87",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2002929,
+        "length": 273,
+        "body_sha256": "bd80372dd9e6d36c18c5927208c71f22a967696b9c4e32fd35a2f77b90d82c87"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-re010-outcome-apply-555d320",
+        "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d320)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 89510688,
+        "end": 89510961,
+        "target_body_sha256": "bd80372dd9e6d36c18c5927208c71f22a967696b9c4e32fd35a2f77b90d82c87",
         "source": {
           "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
           "encoding": "binary",
@@ -3681,36 +3954,10 @@
           "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
           "pointer": [
             "records",
-            1,
+            2,
             "relocations"
           ]
         }
-      }
-    },
-    {
-      "id": "node115-re010-outcome-apply-555d320",
-      "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d320)",
-      "component": "exchange",
-      "target": "node115",
-      "start": 89510688,
-      "end": 89510961,
-      "target_body_sha256": "bd80372dd9e6d36c18c5927208c71f22a967696b9c4e32fd35a2f77b90d82c87",
-      "source": {
-        "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
       }
     },
     {
@@ -3722,23 +3969,15 @@
       "end": 90081457,
       "target_body_sha256": "0cc2aa845a72e3ada1918d1911f7e9bb52c026f7ecc84eb478085dde9dafd4c8",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 727934,
+        "offset": 2031425,
         "length": 545,
-        "body_sha256": "c774f237aed9ecc2f5b0a4313234a48e563523fe277691e18155827912025746"
+        "body_sha256": "0cc2aa845a72e3ada1918d1911f7e9bb52c026f7ecc84eb478085dde9dafd4c8"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          208,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-exchange-state-ser-55e8690",
         "label": "Serialize for 7-field record (apw..scri), serde_json PrettyFormatter (0x55e8690)",
@@ -3748,22 +3987,49 @@
         "end": 90081457,
         "target_body_sha256": "0cc2aa845a72e3ada1918d1911f7e9bb52c026f7ecc84eb478085dde9dafd4c8",
         "source": {
-          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 7652,
+          "offset": 727934,
           "length": 545,
-          "body_sha256": "073525d60d72ffc06c12942b6982abd3f83920fb2b77c5a1cb1b226271d7baaf"
+          "body_sha256": "c774f237aed9ecc2f5b0a4313234a48e563523fe277691e18155827912025746"
         },
         "source_kind": "independent rustc 1.95.0 rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            18,
+            208,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-exchange-state-ser-55e8690",
+          "label": "Serialize for 7-field record (apw..scri), serde_json PrettyFormatter (0x55e8690)",
+          "component": "exchange",
+          "target": "node115",
+          "start": 90080912,
+          "end": 90081457,
+          "target_body_sha256": "0cc2aa845a72e3ada1918d1911f7e9bb52c026f7ecc84eb478085dde9dafd4c8",
+          "source": {
+            "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+            "encoding": "binary",
+            "offset": 7652,
+            "length": 545,
+            "body_sha256": "073525d60d72ffc06c12942b6982abd3f83920fb2b77c5a1cb1b226271d7baaf"
+          },
+          "source_kind": "independent rustc 1.95.0 rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+          "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+            "pointer": [
+              "records",
+              18,
+              "relocations"
+            ]
+          }
         }
       }
     },

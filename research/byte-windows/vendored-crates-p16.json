@@ -684,22 +684,41 @@
       "end": 68059464,
       "target_body_sha256": "d936aef745811de94bd43434f0db10253d807d7f617acc198b0dcbd4895dd96c",
       "source": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 86807,
+        "offset": 1454835,
         "length": 6552,
-        "body_sha256": "1d86db0052ce9b7c74f453c48e7ba4d43b868c7ecdb4f80c068905d11a26be14"
+        "body_sha256": "d936aef745811de94bd43434f0db10253d807d7f617acc198b0dcbd4895dd96c"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
-        "pointer": [
-          "models",
-          38,
-          "fields"
-        ]
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p16-json-struct-reader-40e67b0",
+        "label": "JSON reader of struct OutcomeSpec (0x40e67b0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 68052912,
+        "end": 68059464,
+        "target_body_sha256": "d936aef745811de94bd43434f0db10253d807d7f617acc198b0dcbd4895dd96c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 86807,
+          "length": 6552,
+          "body_sha256": "1d86db0052ce9b7c74f453c48e7ba4d43b868c7ecdb4f80c068905d11a26be14"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-vendored-p16-json-readers/records.json",
+          "pointer": [
+            "models",
+            38,
+            "fields"
+          ]
+        }
       }
     },
     {
