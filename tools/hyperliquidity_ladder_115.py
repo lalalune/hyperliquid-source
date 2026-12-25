@@ -218,6 +218,20 @@ class Machine(cpu.Machine):
             operand = self.operand(insn)
             if operand[0] != "r" and self.address(operand) % 16:
                 cpu.fail(f"unaligned movaps source at {here:#x}")
+        if two in (0xEB, 0xDF):
+            # 66 0F EB POR / 66 0F DF PANDN xmm, xmm/m128. The bare
+            # forms are MMX and F2/F3 forms are #UD; F0 lock is #UD
+            # and 67h truncates the address operand() cannot model.
+            if mand != 0x66 or bad_prefix:
+                cpu.fail(f"mandatory-prefix {mand:#x} form of 0f {two:#x} not modelled at {here:#x}")
+            src = self.x128(self.operand(insn))
+            if dest is None or src is None:
+                self.xmm[reg] = None
+            elif two == 0xEB:
+                self.xmm[reg] = bytes(a | b for a, b in zip(dest, src))
+            else:  # PANDN: (not dest) and src, dest is first operand
+                self.xmm[reg] = bytes((~a & 0xFF) & b for a, b in zip(dest, src))
+            return
         super().two_byte(insn, key, bits, rexr, here)
 
 
