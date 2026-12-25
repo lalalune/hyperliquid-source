@@ -1039,6 +1039,7 @@ class Machine:
             source = self.get(row.b, width)
             if source == 0:
                 raise Halt("bsr of zero at %#x" % row.va)
+            self.zf = False
             self.put(row.a, width, source.bit_length() - 1)
         elif op in ("shld", "shrd"):
             bits = 8 * width
