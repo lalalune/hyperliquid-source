@@ -66,7 +66,7 @@ def data_operands(nd, w):
 def run():
     nd = N.Node(E.Image()); W, _ = rows(); R = records.harvest(W); C = captures(); T = tags(); have = {w['start']: w for w in W}
     PL = records.placed(nd, lambda s: {o: v for o, v, _ in data_operands(nd, have[s])} if s in have else {})
-    out = []
+    CT = records.content(nd); cell = CT.pop('cell', (None, None, None)); out = []
     for w in W:
         a = w['start']; org, chain, _ = origin(w); ops = list(data_operands(nd, w))
         if not ops: continue
@@ -83,6 +83,11 @@ def run():
             if (pick is None or pick[0] == N.OPEN) and rec:
                 got = [recorded(nd, d, add, va, tail, a) + (d, 'record: ' + p) for p, _, d, add in rec]
                 pick = min(got, key=lambda g: N.RANK[g[0]] if g[0] != N.OPEN else 9)
+            if (pick is None or pick[0] in (N.OPEN, N.DIFFERS)) and off in CT.get(a, {}):      # its harnesses are the newest build of these windows
+                p, _, d = CT[a][off]; r = judge(nd, d, va, a)
+                if r[0] == N.DIFFERS and va == cell[0]: p, d = cell[1:]; r = judge(nd, d, va, a)
+                pick = r + (d, 'record: ' + p)
+            if pick and pick[0] == N.DIFFERS and va == cell[0] and judge(nd, cell[2], va, a)[0] == N.EQUAL: pick = (N.EQUAL, '', cell[2], 'record: ' + cell[1])
             if (pick is None or pick[0] == N.OPEN) and best and not best[5] and best[4][off][0] == N.EQUAL:
                 pick = best[4][off] + (best[3].get(off), 'rebuilt elsewhere: ' + best[1])
             if (pick is None or pick[0] == N.OPEN) and off in PL.get(a, {}):
@@ -124,6 +129,7 @@ def collect():
     table, index, basis, wins = [], {}, {}, []
     by = collections.defaultdict(list)
     for r in out: by[r['window']].append(r)
+    first = set(json.loads((HERE / 'first.json').read_text())) if (HERE / 'first.json').exists() else {w['start'] for w in json.loads(lzma.decompress((HERE / 'evidence.json.xz').read_bytes()))['windows'] if not w['joined']}
     for w in sorted(W, key=lambda w: w['start']):
         fields = []
         for r in by[w['start']]:
@@ -131,7 +137,7 @@ def collect():
             if key not in index: index[key] = len(table); table.append(r['d'])
             fields.append([r['field'], index[key], basis.setdefault(r['basis'], len(basis)), r['cls'], r['note']])
         wins.append({'start': w['start'], 'end': w['end'], 'id': w['id'], 'component': w['component'], 'target_body_sha256': w['target_body_sha256'],
-                     'origin': origin(w)[0], 'row_source': w['source']['path'], 'fields': fields})
+                     'joined': w['start'] not in first, 'origin': origin(w)[0], 'row_source': w['source']['path'], 'fields': fields})
     doc = {'target_sha256': E.SHA256, 'basis': list(basis), 'contents': table, 'windows': wins}
     (pack / 'evidence.json.xz').write_bytes(lzma.compress(json.dumps(doc, separators=(',', ':')).encode(), preset=9))
     _, copies = reuse.run(nd, own); reuse.write(copies, pack / 'reuse.tsv')
@@ -139,6 +145,7 @@ def collect():
     kinds = collections.defaultdict(collections.Counter)
     for w, _, _, _, v in copies: kinds[w['component']][v] += 1
     (pack / 'counts.json').write_text(json.dumps({'windows': dict(sorted(collections.Counter(w['component'] for w in W).items())), 'fields': counts(out),
+        'fields_of_joined_windows': counts([r for r in out if r['window'] not in first]), 'joined_windows': dict(sorted(collections.Counter(w['component'] for w in W if w['start'] not in first).items())),
         'reused_bodies': {k: dict(sorted(v.items())) for k, v in sorted(kinds.items())}, 'not_recorded_by_origin': left.most_common()}, indent=1) + '\n')
     print(json.dumps(counts(out), indent=1)); print(json.dumps(kinds, indent=1))
 
@@ -168,9 +175,10 @@ def check():
                 if cls == N.EQUAL: good.append((d, note, va, tail, a))
             elif d is not None: n['stored content without a verdict'] += 1
             else: n['nothing stored'] += 1
-            out.append(dict(window=a, component=w['component'], field=off, va=va, cls=cls, note=note, compiled=text(d) if d else '-', node=nd.show(va), basis=doc['basis'][b], origin=w['origin']))
+            out.append(dict(window=a, component=w['component'], field=off, va=va, cls=cls, note=note, compiled=text(d) if d else '-', node=nd.show(va), basis=doc['basis'][b], origin=w['origin'], joined=w['joined']))
     if HEAD + ''.join(map(line, out)) != lzma.decompress((here / 'findings.tsv.xz').read_bytes()).decode(): raise SystemExit('audit: findings.tsv.xz is stale')
     if counts(out) != json.loads((here / 'counts.json').read_text())['fields']: raise SystemExit('audit: counts.json is stale')
+    if counts([r for r in out if r['joined']]) != json.loads((here / 'counts.json').read_text())['fields_of_joined_windows']: raise SystemExit('audit: counts.json is stale')
     print('audit: %d windows, %d data operands, %s' % (len(doc['windows']), len(out), json.dumps(dict(n))))
     print(json.dumps(counts(out), indent=1))
     controls(nd, good)
