@@ -86,7 +86,9 @@ class CrossHostTarget(unittest.TestCase):
         self.assertEqual(v.CROSS_FLAGS, expected)
         # Both the cargo dependency build and the rustc object rebuild must name the target,
         # otherwise the extern rlib and the compared ELF objects are host objects off Linux.
-        self.assertEqual(inspect.getsource(v.compile_sources).count("*CROSS_FLAGS"), 2)
+        src = inspect.getsource(v.compile_sources)
+        self.assertEqual(src.count("*CROSS_FLAGS"), 2)
+        self.assertIn("X86_64_UNKNOWN_LINUX_GNU_JEMALLOC_OVERRIDE", src)
 
 
 if __name__ == "__main__":
