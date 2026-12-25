@@ -221,7 +221,11 @@ def refresh(dest, source, hooks):
                 new_ptr = hooks.refresh(source.field_1100)
                 old = source.ptr_field
                 source.ptr_field = new_ptr
-        except Exception:
+        except BaseException:
+            # The LSDA pad tears the temporaries down and exits
+            # the lock on every unwind, not only Exception
+            # subclasses: a KeyboardInterrupt/SystemExit from
+            # build/refresh skipped both teardowns and the exit.
             if temp2 is not None:
                 hooks.teardown(temp2)
             hooks.teardown(temp1)
@@ -245,8 +249,11 @@ def refresh(dest, source, hooks):
     if _exact(dest.byte0, "dest byte0", MASK8) != 0:
         try:
             ptr08 = hooks.virtual318(source)
-        except Exception:
-            # The lock is already released. The pad at 0x5d50da1 uses
+        except BaseException:
+            # The lock is already released. The pad at
+            # 0x5d50da1 releases the destination array before
+            # resuming on BaseException unwinds too.
+            # The pad at 0x5d50da1 uses
             # RBP (the destination), while the normal load uses RSP.
             array = dest.ptr08
             if not _is_null_qword(array):
