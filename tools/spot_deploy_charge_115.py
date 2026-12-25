@@ -12,6 +12,7 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import random
 import struct
 import sys
@@ -173,7 +174,8 @@ class Machine(cpu.Machine):
             bits64 = self.read(operand, 64)
             left = struct.unpack("<d", self.xmm[reg][:8])[0]
             right = struct.unpack("<d", struct.pack("<Q", bits64))[0]
-            self.xmm[reg] = struct.pack("<d", left / right) + self.xmm[reg][8:]
+            result = left / right if right else math.copysign(math.inf, left) * math.copysign(1.0, right) if left == left and left else math.nan
+            self.xmm[reg] = struct.pack("<d", result) + self.xmm[reg][8:]
             return
         if len(key) == 2 and key[1] == 0x11 and insn.rep == 0xf2:
             operand = self.operand(insn)
