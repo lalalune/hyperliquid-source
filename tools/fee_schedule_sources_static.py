@@ -16,6 +16,7 @@ No captured code is executed.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import fee_schedule_gate_static as gate
@@ -298,7 +299,43 @@ def _analyze(data):
             'limits': 'Normal-path, ABI-preserving calls assumed (vector growth helpers 0x64e6148/0x64e8d58/0x43bd910 are opaque and assumed to keep {cap,ptr,len} with existing elements). Alias/overlap fallbacks of the extend loops are reached only through the same three paths decoded here. No source names, no 0x3d3b6c0 gate, no success path.'}
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('jump-table.txt', 'records.json'))
     data = binary.read_bytes()
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     report = analyze(data)
