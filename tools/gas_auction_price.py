@@ -596,6 +596,9 @@ def decode(read, va):
         if two == 0xB8 and rep and not repne:
             reg, rm = modrm()
             return finish("popcnt", ("r", reg), rm, width)
+        if two in (0xC0, 0xC1):
+            reg, rm = modrm()
+            return finish("xadd", rm, ("r", reg), 1 if two == 0xC0 else width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -970,6 +973,12 @@ class Machine:
             self.cf = self.of = self.sf = self.pf = False
             self.zf = source == 0
             self.put(row.a, width, bin(source).count("1"))
+        elif op == "xadd":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, self.add_sub(first, second, 0, width, False))
+            # An aliased register keeps the sum. For memory, use its address before updating the register.
+            if row.a != row.b:
+                self.put(row.b, width, first)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
