@@ -31,7 +31,7 @@ blinded, the rules place all 20 fields and all 1,083 bytes equal #115 ([records.
 ## Reproduce
 
     p=research/work-items/RE-009-i3910-storage-dec24-file-line-count-placement
-    python3 -B $p/verify.py --rebuild --self-test   # two builds with an empty CARGO_HOME, 16 rejected corruptions
+    python3 -B $p/verify.py --rebuild --self-test   # two builds with an empty CARGO_HOME, 17 rejected corruptions
     python3 -m unittest tests/test_storage_i3910_dec25_file_line_count_placement_115.py
 
 [offline.log](offline.log) is the output of the first command.
