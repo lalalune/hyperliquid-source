@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "packet_id": "RE-010-i3912-action-wire-wave2",
+  "issue": "#3912",
+  "component": "action-wire",
+  "target_release": "hl-node-115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (opt-level=3, overflow-checks=true, lto=thin, codegen-units=16, tiny-keccak cgu=1, -C relocation-model=pic -C link-arg=-Wl,--emit-relocs)",
+  "summary": {
+    "window_count": 1,
+    "total_bytes": 540,
+    "raw_equal_bytes": 521,
+    "raw_equal_pct": 96.48,
+    "relocation_count": 5,
+    "non_relocation_diffs": 0,
+    "bodies_bin_sha256": "5e120b4a9170658e34efb222687be8e34c4bc5106a2431d4af99c3baa9faaf03",
+    "rust_unit_tests": "4/4 PASS",
+    "source_negative_controls": "3/3 rejected",
+    "binary_mutation_controls": "4/4 rejected"
+  },
+  "negative_controls": {
+    "source": [
+      {
+        "name": "mutate_min_payload_69_to_70",
+        "status": "rejected",
+        "length": 540,
+        "non_relocation_diffs": 1
+      },
+      {
+        "name": "mutate_sig_len_65_to_64",
+        "status": "rejected",
+        "length": 540,
+        "non_relocation_diffs": 1
+      },
+      {
+        "name": "mutate_err_tag_0x8a_to_0x89",
+        "status": "rejected",
+        "length": 540,
+        "non_relocation_diffs": 1
+      }
+    ],
+    "binary": [
+      {
+        "name": "non_reloc_bitflip",
+        "status": "rejected",
+        "non_relocation_diffs": 1
+      },
+      {
+        "name": "truncation_minus_1",
+        "status": "rejected",
+        "non_relocation_diffs": 1079
+      },
+      {
+        "name": "reloc_offset_shift_plus_1",
+        "status": "rejected",
+        "non_relocation_diffs": 1
+      },
+      {
+        "name": "target_sha256_corrupt",
+        "status": "rejected"
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-i3912-action-wire-recover-signed-action-signer-36ac200",
+      "label": "action-wire SignedAction signer recovery (0x36ac200..0x36ac41c)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 57328128,
+      "end": 57328668,
+      "target_start": "0x36ac200",
+      "target_end": "0x36ac41c",
+      "length": 540,
+      "source_offset": 0,
+      "source_length": 540,
+      "source_body_sha256": "5e120b4a9170658e34efb222687be8e34c4bc5106a2431d4af99c3baa9faaf03",
+      "target_body_sha256": "3eb276a9b595a879895e2905147d651e07b94e1f6703c18c69121baebf0253df",
+      "raw_equal_bytes": 521,
+      "raw_equal_pct": 96.48,
+      "non_relocation_diffs": 0,
+      "relocation_count": 5,
+      "relocations": [
+        {
+          "offset": 65,
+          "width": 4,
+          "kind": 4,
+          "addend": 254204,
+          "symbol": "",
+          "node_target": "0x38f6320"
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN67_$LT$tiny_keccak..keccak..Keccak$u20$as$u20$tiny_keccak..Hasher$GT$6update17hed0f337c3d9a6fe7E",
+          "node_target": "0x64e0148"
+        },
+        {
+          "offset": 365,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "node_target": "0x64df508"
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN67_$LT$tiny_keccak..keccak..Keccak$u20$as$u20$tiny_keccak..Hasher$GT$8finalize17h270a89e3e505602aE",
+          "node_target": "0x64e0150"
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN3sig15recover_address17h9fe1081af99ef349E",
+          "node_target": "0x64e0ad8"
+        }
+      ]
+    }
+  ]
+}

@@ -16,6 +16,7 @@ use exchange::orchestrator::PerpDexClearinghouse;
 use exchange::token_scaling::{TokenDecimals, scale_div_rounded, scaled_mul_div};
 
 use crate::spot_deployment::SpotMarketInputs;
+use crate::cum_ledger::{Move, Moves};
 use crate::usd::{self, NATIVE_SYSTEM, TAG_SEND_TO_SELF, TAG_SYSTEM_ADDRESS};
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
@@ -144,6 +145,7 @@ fn selected(
 pub(crate) fn send(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
     ids: &TokenIds,
     vaults: &Vaults,
     (native_token, quote, market): Tokens<'_>,
@@ -174,7 +176,7 @@ pub(crate) fn send(
         Ok(plan) => plan,
         Err(tag) => return Ok(Err(tag)),
     };
-    settle(house, spot, vaults, (native_token, quote, market), (user, unpaid), to, token, amount)
+    settle(house, spot, moves, vaults, (native_token, quote, market), (user, unpaid), to, token, amount)
 }
 
 /// The fields of a `subAccountSpotTransfer`.
@@ -194,6 +196,7 @@ pub(crate) struct SubAccountSend {
 pub(crate) fn sub_account_send(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
     (ids, vaults, sub_accounts): (&TokenIds, &Vaults, &SubAccounts),
     (native_token, quote, market): Tokens<'_>,
     unpaid: impl Fn(&Address) -> bool,
@@ -228,7 +231,7 @@ pub(crate) fn sub_account_send(
         Ok(plan) => plan,
         Err(tag) => return Ok(Err(tag)),
     };
-    settle(house, spot, vaults, (native_token, quote, market), (from, unpaid(&from)), to, token, amount)
+    settle(house, spot, moves, vaults, (native_token, quote, market), (from, unpaid(&from)), to, token, amount)
 }
 
 /// `0x2bfd360`, from `user` to `to`.
@@ -236,6 +239,7 @@ pub(crate) fn sub_account_send(
 fn settle(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
+    moves: &mut Moves,
     vaults: &Vaults,
     (native_token, quote, market): Tokens<'_>,
     (user, unpaid): (Address, bool),
@@ -277,8 +281,10 @@ fn settle(
         let Some(quote) = quote else {
             return Err("the fee for a new account is not implemented".into());
         };
-        if let Err(tag) = pay_fee(house, spot, quote, user, (token, amount), fee)? {
-            return Ok(Err(tag));
+        match pay_fee(house, spot, quote, user, (token, amount), fee)? {
+            // `0x2bfc14d`
+            Ok((token, wei)) => moves.push(Move::Spot { user, token, wei, debit: true }),
+            Err(tag) => return Ok(Err(tag)),
         }
     }
     // `0x3bf4b00` puts the amount on hold and `0x3bfa910` takes it from both. It
@@ -293,6 +299,8 @@ fn settle(
     };
     change(user, true)?;
     change(to, false)?;
+    // `0x2bfe649` and `0x2c01e64`.
+    moves.extend([(user, true), (to, false)].map(|(user, debit)| Move::Spot { user, token, wei: amount, debit }));
     Ok(Ok(fee != 0))
 }
 
@@ -305,7 +313,7 @@ fn settle(
 /// hold plus that (plus the amount, for the token sent) fits its total pays: the units go
 /// on hold (`0x3bf4b00`) and are debited (`0x3bfa910`; a token other than USDC gets an
 /// entry_ntl through `0x434f660` with the price `10^(wei of USDC - sz)`), and they are added
-/// to `token_fees_collected` (`0x2dbaf90`, saturating).
+/// to `token_fees_collected` (`0x2dbaf90`, saturating). Returns that token and its units.
 fn pay_fee(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
@@ -313,7 +321,7 @@ fn pay_fee(
     user: Address,
     (token, amount): (usize, u64),
     fee: u64,
-) -> Result<Result<(), u16>, String> {
+) -> Result<Result<(usize, u64), u16>, String> {
     let tried: Vec<usize> = if quote.get(&token) == Some(&0) {
         vec![token]
     } else {
@@ -357,7 +365,7 @@ fn pay_fee(
         balance.apply_delta(t, true, units, t != 0, entry).map_err(|e| format!("{e:?}"))?;
         let collected = spot.token_fees_collected.entry(t).or_default();
         *collected = collected.saturating_add(units);
-        return Ok(Ok(()));
+        return Ok(Ok((t, units)));
     }
     Ok(Err(TAG_FEE_UNPAID))
 }
@@ -365,6 +373,7 @@ fn pay_fee(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cum_ledger::Coverage;
     use clearinghouse::spot_clearinghouse::{SpotBalance, SpotTokenSpec};
 
     const USER: Address = [1; 20];
@@ -395,7 +404,7 @@ mod tests {
 
         fn text(&mut self, to: &str, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), token: token.into(), amount: amount.into(), time: 0 };
-            send(&self.house, &mut self.spot, &self.ids, &self.vaults, (Some(1), None, self.market.as_ref()), (USER, false), &request)
+            send(&self.house, &mut self.spot, &mut Vec::new(), &self.ids, &self.vaults, (Some(1), None, self.market.as_ref()), (USER, false), &request)
                 .map(|r| r.map(drop))
         }
 
@@ -737,7 +746,7 @@ mod tests {
             let request = Send { destination: crate::engine::format_hex_20(&to), token, amount, time: 0 };
             let row = |s: &State, user, token| s.row(user, token).unwrap_or((0, 0));
             let before = s.spot.user_states.clone();
-            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, (native, None, s.market.as_ref()), (sender, unpaid), &request)
+            let got = send(&s.house, &mut s.spot, &mut Vec::new(), &s.ids, &s.vaults, (native, None, s.market.as_ref()), (sender, unpaid), &request)
                 .map(|r| r.map(drop));
             let to_evm = matches!(&got, Err(e) if e.contains("to the EVM"));
             let value = |field: &str| field.split_once('=').unwrap().1.parse::<u64>().unwrap();
@@ -838,7 +847,7 @@ mod tests {
                 f[6].split(':').map(|kv| kv.split_once('=').unwrap()).map(|(k, v)| (k, v.parse().unwrap())).collect();
             let token = passed["token"] as usize;
             let before = (settle_row(&s, sender, token), settle_row(&s, to, token));
-            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, (native, None, s.market.as_ref()), (sender, unpaid), &request)
+            let got = send(&s.house, &mut s.spot, &mut Vec::new(), &s.ids, &s.vaults, (native, None, s.market.as_ref()), (sender, unpaid), &request)
                 .map(|r| r.map(drop));
             let after = (settle_row(&s, sender, token), settle_row(&s, to, token));
             let kind = match (f[5], passed["fee"], passed["mode"]) {
@@ -926,6 +935,7 @@ mod tests {
             FEE_STATES.lines().skip(1).map(|line| (line.split('\t').next().unwrap(), line.split('\t').collect())).collect();
         let sender: Address = std::array::from_fn(|i| i as u8 + 1);
         let mut counts = BTreeMap::<&str, usize>::new();
+        let mut counted = 0;
         for line in FEE_CASES.lines().skip(1) {
             let f: Vec<&str> = line.split('\t').collect();
             let st = &states[f[0]];
@@ -957,7 +967,8 @@ mod tests {
             let context = format!("{} {token:?} {amount:?} -> {}: #115 {}", f[0], f[3], f[4..].join(" "));
             let request = Send { destination: crate::engine::format_hex_20(&to), token, amount, time: 0 };
             let before = (fee_rows(&s, sender), fee_rows(&s, to), s.spot.token_fees_collected.clone());
-            let got = send(&s.house, &mut s.spot, &s.ids, &s.vaults, (None, Some(&quote), None), (sender, unpaid), &request);
+            let mut moves = Vec::new();
+            let got = send(&s.house, &mut s.spot, &mut moves, &s.ids, &s.vaults, (None, Some(&quote), None), (sender, unpaid), &request);
             let after = (fee_rows(&s, sender), fee_rows(&s, to), s.spot.token_fees_collected.clone());
             let kind = match f[4] {
                 "tag:0x1a2" => {
@@ -987,9 +998,19 @@ mod tests {
                 }
                 _ => panic!("{line}"),
             };
+            if f[4].starts_with("tag:") {
+                // Record +0x10, to which 0x2a8a8e0 adds. The packet has no spot pair.
+                let (mut claims, mut coverage) = (Default::default(), Coverage::genesis());
+                coverage.apply(&mut claims, &s.spot, |_| false, moves);
+                let cents = |field: &str| field.split_once('/').map_or(0, |(cents, _)| cents.parse().unwrap());
+                let got = [sender, to].map(|user| coverage.cents(&claims, &user));
+                assert_eq!(got, [Some(cents(f[10])), Some(cents(f[11]))], "{context}");
+                counted += usize::from(cents(f[10]) != 0);
+            }
             *counts.entry(kind).or_default() += 1;
         }
         let want = [("balance 0x106", 66), ("fee paid", 223), ("no fee", 159), ("no token pays 0x105", 104), ("panic", 18)];
         assert_eq!(counts, want.into_iter().collect(), "570 rows");
+        assert_eq!(counted, 228, "rows that change cumLedger");
     }
 }

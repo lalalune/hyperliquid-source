@@ -159,6 +159,19 @@ class Machine(cpu.Machine):
             return
         super().step()
 
+    def shift(self, kind, value, count, bits):
+        res = super().shift(kind, value, count, bits)
+        if res is not None and count is not None and (count & (63 if bits == 64 else 31)) == 1:
+            # OF is defined for a one-bit shift; the shared evaluator leaves
+            # it unknown, so jo/jno/jl/jge after such a shift saw no flag.
+            if kind == 4:        # shl: MSB of the result xor CF
+                self.flags[3] = bool((res >> (bits - 1)) & 1) != bool(self.flags[0])
+            elif kind == 5:      # shr: MSB of the original operand
+                self.flags[3] = bool((value >> (bits - 1)) & 1)
+            elif kind == 7:      # sar: cleared
+                self.flags[3] = False
+        return res
+
     def sse(self, insn, op):
         data = self.image.data
         modrm = data[insn.modrm]

@@ -291,8 +291,37 @@ def test_field_offset_keys_are_exact_integers():
     assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
 
 
+def test_null_begin_returns_before_capacity_read():
+    # 0x5f7800a jumps to the ret at 0x5f78020 before 0x5f7800c
+    # loads obj+0x10, so a null begin needs no capacity field.
+    for begin in (0, 1 << 64):
+        obj = {0x00: begin}
+        assert release_storage(obj) is None
+        assert obj == {0x00: begin}
+    middle = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    deletes = []
+    cleanup_sequence({0x00: 0}, middle, {0x00: 0x2000, 0x10: 0x2400},
+                     deletes)
+    assert deletes == [(0x2000, 0x400)]
+    assert middle == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
+    cleared = {0x00: 0, 0x190: 0x2000, 0x198: 0x2800}
+    deletes = []
+    landing_sequence({0x00: 0}, cleared, True, deletes)
+    assert deletes == [] and cleared[0x198] == 0x2000
+    # A live begin still reads obj+0x10, and obj+0x00 is always read.
+    for bad in ({0x00: 0x1000}, {0x00: 0x1000, 16.0: 0x1400},
+                {0x10: 0x1400}, {}):
+        try:
+            release_storage(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("missing read field did not raise")
+
+
 if __name__ == "__main__":
     main()
+    test_null_begin_returns_before_capacity_read()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
     test_qword_fields_are_exact_integers_not_int_subclasses()

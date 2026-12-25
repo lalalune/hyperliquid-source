@@ -219,6 +219,10 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
             assert_eq!(ask(&shared, json!({"type": kind, "dex": "xyz", "user": user})), (200, "[]".into()));
         }
         assert_eq!(ask(&shared, json!({"type": "perpAnnotation", "coin": "xyz:AA"})), (200, "null".into()));
+        // Main and the two created DEXes have a row each.
+        let (status, reply) = ask(&shared, json!({"type": "webData3", "user": user}));
+        let dexes = r#""perpDexStates":[{"totalVaultEquity":"0.0"},{"totalVaultEquity":"0.0"},{"totalVaultEquity":"0.0"}]}"#;
+        assert!(status == 200 && reply.ends_with(dexes), "{status} {reply}");
         // Two caps, prices and no open interest, as `a new DEX without trades` of the packet.
         for dex in ["xyz", "abc"] {
             assert_eq!(ask(&shared, json!({"type": "perpsAtOpenInterestCap", "dex": dex})), (200, "[]".into()));

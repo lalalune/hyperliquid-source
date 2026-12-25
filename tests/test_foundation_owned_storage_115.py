@@ -31,12 +31,15 @@ class OwnedStorage(unittest.TestCase):
         for i, r in enumerate(report["records"]):
             s, end = r["start"], r["end"]
             row = rows[s]
+            orig = row
+            while isinstance(orig.get("prior_candidate"), dict) and PACKET.name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
             self.assertEqual(row["end"], end)
-            self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
-            off = row["source"]["offset"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
+            off = orig["source"]["offset"]
             src = archive[off:off+end-s]
             dst = node[s+shift:end+shift]
-            self.assertEqual(hashlib.sha256(src).hexdigest(), row["source"]["body_sha256"])
+            self.assertEqual(hashlib.sha256(src).hexdigest(), orig["source"]["body_sha256"])
             self.assertEqual(hashlib.sha256(dst).hexdigest(), row["target_body_sha256"])
             result = compare(src, dst, r["relocations"])
             self.assertEqual(result, r["comparison"])

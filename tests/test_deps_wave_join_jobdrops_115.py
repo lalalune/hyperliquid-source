@@ -56,7 +56,13 @@ class JobDropTests(unittest.TestCase):
         rows = self.m.windows(self.doc)
         self.assertEqual(len(rows), 9)
         for w in rows:
-            self.assertEqual(live[w['id']], w)
+            cur = live[w['id']]
+            orig = cur
+            while isinstance(orig.get('prior_candidate'), dict) and 'RE-002-node115-deps-wave-join-jobdrops' not in str(orig.get('evidence', '')):
+                orig = orig['prior_candidate']
+            self.assertEqual((cur['id'], cur['start'], cur['end'], cur['target_body_sha256']),
+                             (w['id'], w['start'], w['end'], w['target_body_sha256']))
+            self.assertEqual(orig, w)
             self.assertEqual(w['dependency'], 'vendored-crates')
             self.assertIn('stand-ins', w['label'])
 

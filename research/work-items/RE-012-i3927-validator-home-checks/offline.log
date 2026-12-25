@@ -3,6 +3,31 @@ $ python3 research/work-items/RE-012-i3927-validator-home-checks/verify.py
 480 wallets through 406 instructions of 0x24b7920: {'29': 138, '45': 36, '61': 7, 'accepted': 246, 'accepted after a warning': 53}
 78 instructions carry the signer from the startup result to the node_disabler launch in the two pollers
 9 byte patches each change outcomes
+$ python3 research/work-items/RE-012-i3927-validator-home-checks/startup_panic.py | tail -n 24
+  "0x2aef1fb",
+  "0x2ae68d0",
+  "0x2ae25b2",
+  "0x0"
+ ],
+ "pins": 30,
+ "controls": [
+  {
+   "va": "0x2ae16cc",
+   "what": "a current-thread runtime",
+   "rejected": "instruction 0x2ae16cc"
+  },
+  {
+   "va": "0x2abbaf8",
+   "what": "a timeout for the blocking pool",
+   "rejected": "instruction 0x2abbaf8"
+  },
+  {
+   "va": "0x2ae25b8",
+   "what": "a jump past the drop of the runtime",
+   "rejected": "a way around the drop of the runtime"
+  }
+ ]
+}
 $ (cd src/node-runtime && cargo test --offline --locked --test home_validator)
 test local_has_no_main_validators - should panic ... ok
 test every_wallet_ends_as_in_115 ... ok
@@ -13,4 +38,4 @@ test other_nodes_go_on ... ok
 test a_disabled_validator_ends_the_node_that_signs_for_it ... ok
 test a_disabled_validator_ends_a_node_that_serves_on_ipv6_only ... ok
 test a_disabled_ip_ends_the_node ... ok
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.40s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.81s

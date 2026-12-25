@@ -101,7 +101,10 @@ class FoundationMigration(unittest.TestCase):
             row, = [r for r in doc["records"] if r["start"] == start]
             self.assertEqual((window["end"], window["component"]), (end, "foundation"))
             self.assertNotIn("dependency", window)
-            self.assertEqual(window["source"]["body_sha256"], row["source_body_sha256"])
+            orig = window
+            while isinstance(orig.get("prior_candidate"), dict) and name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], row["source_body_sha256"])
             for file in ("records.json", "rebuilt.hex"):
                 self.assertEqual(registry["evidence_sha256"][f"{ITEMS}{name}/{file}"],
                                  hashlib.sha256((base / file).read_bytes()).hexdigest())

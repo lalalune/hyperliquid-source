@@ -22,7 +22,15 @@ class OwnedIterDrop(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual(json.loads(verify.SHARD.read_text()), verify.shard(c))
+        live = json.loads(verify.SHARD.read_text())
+        # RE-001-i3906-foundation-relocations-wave4 may re-register a window; this packet's own row is then its prior_candidate.
+        for i, row in enumerate(live["windows"]):
+            if "foundation-relocations-wave4" in row["evidence"]:
+                prior = row["prior_candidate"]
+                for field in ("id", "start", "end", "target", "target_body_sha256"):
+                    self.assertEqual(row[field], prior[field])
+                live["windows"][i] = prior
+        self.assertEqual(live, verify.shard(c))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:
