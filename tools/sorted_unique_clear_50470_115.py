@@ -45,6 +45,9 @@ dereferences the pointer with no check).
 """
 
 
+import numbers
+
+
 class NullObjectError(ValueError):
     pass
 
@@ -154,6 +157,12 @@ def clear_container(obj, tracker):
             tracker["disposed"].append((first, second))
         obj["pairs"] = []  # array end reset to begin
         head = _field(obj, "head")  # 0x5d5059d loads RAX once for both the test and call.
+        if isinstance(head, numbers.Number) and type(head) is not int:
+            # The head is a qword function pointer: a bool/float/
+            # Decimal spelling hashes equal to the null (or a
+            # live) address it aliases, so it is neither the
+            # null arm nor a disposer id the routine calls.
+            raise ValueError("head is not a pointer value")
         if not _is_null_pointer(head):
             # Do not preflight or snapshot virtual state. Its shapes are
             # checked at the same ordered reads as the values themselves.
@@ -170,8 +179,22 @@ def clear_container(obj, tracker):
                         "func", "args"} or any(
                         type(key) is not str for key in node):
                     raise ValueError("chain node must be an exact dict with 'func'/'args'")
+                func = node["func"]
+                if isinstance(func, numbers.Number) and \
+                        type(func) is not int:
+                    raise ValueError(
+                        "chain node func is not a pointer value")
+                if _is_null_pointer(func):
+                    # Each chain node is called through its +0x00
+                    # function pointer before it is deleted: a
+                    # null func is a call through address 0, not
+                    # a call the tracker records and deletes past.
+                    # Refuse at this node's read, after any
+                    # preceding chain calls, like the malformed
+                    # args arm below it.
+                    raise ValueError("chain node func is null")
                 a, b = _args_pair(node["args"], "chain node args")
-                tracker["chain_calls"].append((node["func"], a, b))
+                tracker["chain_calls"].append((func, a, b))
                 tracker["chain_deleted"].append(32)  # 0x20 per node
         # +0x00 and +0x18 are zeroed on both paths; on the null-head
         # path the chain nodes are abandoned, never called or deleted,
