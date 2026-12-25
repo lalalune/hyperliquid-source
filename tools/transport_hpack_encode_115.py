@@ -441,9 +441,9 @@ def decode(read, va):
         if two == 0xAB:
             reg, rm = modrm()
             return finish("btsr", rm, ("r", reg), width)
-        if two == 0xA3:
+        if two in (0xA3, 0xB3):
             reg, rm = modrm()
-            return finish("btr", rm, ("r", reg), width)
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two in (0xBE, 0xBF):
             reg, rm = modrm()
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
@@ -893,7 +893,11 @@ class Machine:
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            # BT copies the selected bit to CF without modifying the
+            # destination; the index is an immediate (0f ba /4) or a
+            # register (0f a3).
+            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1010,13 +1014,24 @@ class Machine:
             self.put(row.a, width, count)
         elif op in ("shld", "shrd"):
             bits = 8 * width
-            count = (row.target if row.target is not None else self.regs[RCX]) & (bits - 1)
-            high, low = self.get(row.a, width), self.get(row.b, width)
-            if op == "shld":
-                value = (high << count | low >> (bits - count)) if count else high
-            else:
-                value = (high >> count | low << (bits - count)) if count else high
-            self.put(row.a, width, value)
+            count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
+            if count:
+                high, low = self.get(row.a, width), self.get(row.b, width)
+                if op == "shld":
+                    pair = high << bits | low
+                    value = pair << count >> bits & MASK[width]
+                    self.cf = bool(pair >> (2 * bits - count) & 1) if count <= 2 * bits else False
+                else:
+                    pair = low << bits | high
+                    value = pair >> count & MASK[width]
+                    self.cf = bool(pair >> (count - 1) & 1) if count <= 2 * bits else False
+                self.put(row.a, width, value)
+                self.zf = value == 0
+                self.sf = bool(value & SIGN[width])
+                if count == 1:
+                    self.of = bool(high & SIGN[width]) != bool(value & SIGN[width])
+            else:  # a zero count still clears the upper half of a 32-bit register
+                self.put(row.a, width, self.get(row.a, width))
         elif op == "div":
             divisor = self.get(row.a, width)
             if divisor == 0:

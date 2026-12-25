@@ -134,16 +134,24 @@ pub(crate) fn expire(
         planned.push((user, perp_orders, spot_orders));
     }
 
+    if planned.iter().any(|(_, _, spot_orders)| !spot_orders.is_empty()) {
+        perp_ledger::exchange_time(now_ms).ok_or("block time out of range")?;
+    }
+
     // All due accounts passed validation; now consume their schedules and run cancels.
     let _ = schedule_cancel::collect_due(tracker, now);
 
     for (user, perp_orders, spot_orders) in planned {
-        for (PerpAsset(asset), oid) in perp_orders {
+        for (asset, oid) in perp_orders {
+            // The cancel of a parent has already taken its children.
+            if venue.perp_books.get(&asset).is_some_and(|book| book.get_order(oid).is_none()) {
+                continue;
+            }
+            let PerpAsset(asset) = asset;
             perp_ledger::cancel(venue, &user, asset as u32, OrderId::Numeric(oid))?
                 .map_err(|error| format!("order not removed: {error:?}"))?;
         }
         for (asset, oid) in spot_orders {
-            // The cancel of a parent has already taken its children.
             if books.get(&asset).is_some_and(|book| book.get_order(oid).is_none()) {
                 continue;
             }

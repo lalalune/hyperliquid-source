@@ -83,6 +83,28 @@ def pinned(r):
     return (0, r['start']) if r['start'] in FROZEN else (1, 0)
 
 
+def settled(old, rows, kept=()):
+    """rows at the index they had in old, new ones after them.
+
+    A packet that replaces a copy archives its row, which names the record by index and the filled body by offset. So no
+    record moves: one that is no longer a live copy of this group stays where it was, marked 'replaced', without a window.
+    A record in kept (see refreshed()) stays as it was, because the archived row reads its relocations."""
+    new, out = {r['start']: r for r in rows}, []
+    for r in old:
+        now = new.pop(r['start'], None)
+        out.append({**r, 'replaced': True} if now is None else r if r['start'] in kept else now)
+    return out + list(new.values())
+
+
+def live(rows):
+    return [r for r in rows if not r.get('replaced')]
+
+
+def recorded(group):
+    path = HERE / f'{group}.json'
+    return json.loads(path.read_text())['records'] if path.exists() else []
+
+
 REUSED = re.compile(r'twin|duplicate|\bcop(?:y|ies)\b|reused|xcopy|dcopy', re.I)
 COMPARED = ('offset', 'width', 'kind', 'type', 'addend', 'relaxation', 'tls_offset')
 MIN = 12
@@ -186,10 +208,12 @@ def placed(im, r, body):
 def fill(group, rows, im, kept):
     """Point each record whose body placed() changes at its filled body in PLACED[group]; recount its bytes.
 
-    A record whose window another packet refreshed in place (kept) or freezes (FROZEN) keeps the compiled body."""
-    so, blob = Sources(), bytearray()
+    A record whose window another packet refreshed in place (kept) or freezes (FROZEN) keeps the compiled body.
+    PLACED[group] only grows, so an archived row finds its body at the offset it recorded."""
+    so, path = Sources(), HERE / PLACED[group]
+    blob = bytearray(path.read_bytes() if path.exists() else b'')
     rel = f'{REL}/{PLACED[group]}'
-    for r in rows:
+    for r in live(rows):
         compiled = r.pop('compiled_source', None) or r['source']
         r.pop('filled_fields', None)
         n = r['end'] - r['start']
@@ -200,14 +224,17 @@ def fill(group, rows, im, kept):
         assert all(body[o:o + 4] == target[o:o + 4] for o in filled), hex(r['start'])
         source = compiled
         if filled:
-            source = {'path': rel, 'encoding': 'binary', 'offset': len(blob), 'length': n, 'body_sha256': sha(body)}
+            offset = blob.find(body)
+            if offset < 0:
+                offset = len(blob)
+                blob += body
+            source = {'path': rel, 'encoding': 'binary', 'offset': offset, 'length': n, 'body_sha256': sha(body)}
             r['compiled_source'], r['filled_fields'] = compiled, filled
-            blob += body
         r['source'], r['source_offset'], r['source_body_sha256'] = source, source.get('offset', 0), source['body_sha256']
         c = compare(body, target, r['relocations'])
         assert c['relocation_qualified'], hex(r['start'])
         r.update({k: c[k] for k in STATS})
-    (HERE / PLACED[group]).write_bytes(bytes(blob))
+    path.write_bytes(bytes(blob))
 
 
 def search(whole):
@@ -367,6 +394,8 @@ def write(group, out, kept):
     rel = f'{REL}/{group}.json'
     windows = []
     for i, r in enumerate(out['records']):
+        if r.get('replaced'):
+            continue
         w = kept.get(r['start'])
         if w is not None and (w['end'], w['target_body_sha256']) == (r['end'], r['target_body_sha256']):
             windows.append(w)
@@ -389,7 +418,7 @@ def refill(group):
     doc = json.loads((HERE / f'{group}.json').read_text())
     shard = {w['id']: w for w in json.loads((ROOT / SHARDS[group]).read_text())['windows']}
     kept = refreshed(group)
-    rows = sorted((r for r in doc['records'] if free(r)), key=pinned)
+    rows = [{k: v for k, v in r.items() if k != 'replaced'} for r in doc['records'] if free(r)]
     # The fill changes sources only: a kept record is the live window of its id, or is registered again when its
     # window was dropped although no other window covers the function.
     for r in rows:
@@ -403,6 +432,7 @@ def refill(group):
         assert (w['start'], w['end'], w['component'], w['label']) == (r['start'], r['end'], r['component'], label(r, group)), hex(r['start'])
     doc['registered_elsewhere_since_search'] = sorted(set(doc['registered_elsewhere_since_search'])
                                                       | {r['start'] for r in doc['records'] if not free(r)})
+    rows = settled(doc['records'], rows)
     fill(group, rows, Image(), kept)
     doc['records'], doc['summary'] = rows, totals(rows)
     path, rel = write(group, doc, kept)
@@ -411,7 +441,7 @@ def refill(group):
     reg['evidence_sha256'][f'{REL}/{PLACED[group]}'] = sha((HERE / PLACED[group]).read_bytes())
     REG.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
     print(group, {k: doc['summary'][k] for k in ('windows', 'bytes', 'raw_equal_bytes', 'raw_equal_windows')},
-          'filled windows', sum('filled_fields' in r for r in rows), 'fields', sum(len(r.get('filled_fields', ())) for r in rows))
+          'filled windows', sum('filled_fields' in r for r in live(rows)), 'fields', sum(len(r.get('filled_fields', ())) for r in live(rows)))
 
 
 def register(group):
@@ -429,6 +459,7 @@ def register(group):
         if dependency:
             r['dependency'] = dependency
     kept = refreshed(group)
+    rows = settled(recorded(group), rows, kept)
     fill(group, rows, im, kept)
     rejected = doc['rejected'] if group == 'strict' else []
     out = {'schema_version': 1, 'work_item': 'RE-001', 'issue': 11355, 'target_sha256': SHA, 'group': group,
@@ -437,7 +468,7 @@ def register(group):
            'summary': totals(rows), 'records': rows, 'rejected': rejected}
     path, rel = write(group, out, kept)
     reg = json.loads(REG.read_text())
-    gone = {r['replaces_mismatch'] for r in rows if 'replaces_mismatch' in r}
+    gone = {r['replaces_mismatch'] for r in live(rows) if 'replaces_mismatch' in r}
     assert all(w['id'] not in gone for s in reg['shards'] if s != SHARDS[group]
                for w in json.loads((ROOT / s).read_text())['windows']), 'a replaced window lives in a shard'
     reg['windows'] = [w for w in reg['windows'] if w['id'] not in gone]
@@ -458,7 +489,7 @@ def place(group, rules=('enum-names', 'owner-audit', 'own-name')):
     doc, reg, out = json.loads(path.read_text()), json.loads(REG.read_text()), json.loads(shard.read_text())
     windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
                and w['id'] not in own_ids()]
-    owners = Owners(Image(), windows, [r['start'] for r in doc['records']])
+    owners = Owners(Image(), windows, [r['start'] for r in live(doc['records'])])
     by_start = {w['start']: w for w in out['windows']}
     assert len(by_start) == len(out['windows'])
     for r in doc['records']:
@@ -518,6 +549,7 @@ def withheld():
 
 
 def totals(rows):
+    rows = live(rows)
     by = defaultdict(lambda: [0, 0])
     for r in rows:
         k = r['component'] + ('/' + r['dependency'] if 'dependency' in r else '')
@@ -547,6 +579,9 @@ def check(group):
         assert ra[0] == rs[0], at
         assert r['referents'] == [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(ra[1], rs[1])], at
         assert (cmp.same(a, s) is None) == (group == 'strict'), at
+        if r.get('replaced'):
+            assert sha(im.read(s, n)) == r['target_body_sha256'], at
+            continue    # its owner and compiled body are no longer this packet's claim
         if group == 'differing':
             assert r['differing_fields'] == differences(im, cmp, a, s) != [], at
         if r['owner_rule'] == 'vtable':
@@ -607,9 +642,10 @@ def check(group):
             assert cmp.code(calls[0][0], calls[0][1] + 4, DEPTH), at
             controls += 1
     assert totals(doc['records']) == doc['summary']
-    print(group, 'records', len(doc['records']), 'bytes', doc['summary']['bytes'], 'raw-equal bytes',
-          doc['summary']['raw_equal_bytes'], 'controls rejected', controls)
-    return len(doc['records']), controls
+    count = len(live(doc['records']))
+    print(group, 'records', count, 'replaced', len(doc['records']) - count, 'bytes', doc['summary']['bytes'],
+          'raw-equal bytes', doc['summary']['raw_equal_bytes'], 'controls rejected', controls)
+    return count, controls
 
 
 if __name__ == '__main__':

@@ -13,7 +13,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use hl_node::http_server::http_get;
+use node115_staking::delegation::ActiveValidatorStake;
 use node115_staking::jailing::JailingTime;
+use node115_staking::snapshot::history::HistoryRows;
+use node115_staking::snapshot::membership::StakeRow;
 use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorProfileInput};
 
 mod node_processes;
@@ -34,13 +37,17 @@ struct Running {
 
 impl Running {
     fn start(dir: &Dir, mode: &str, node: u8) -> Self {
+        let listen = ip(node).to_string();
+        Self::start_on(dir, mode, &["--http-bind", "127.0.0.1:0", "--loopback-listen", &listen])
+    }
+
+    fn start_on(dir: &Dir, mode: &str, addresses: &[&str]) -> Self {
         let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
         command
             .current_dir(&dir.0)
             .env("HOME", &dir.0)
             .args(["--chain", "Testnet", mode, "--data-dir", "data"])
-            .args(["--http-bind", "127.0.0.1:0"])
-            .args(["--loopback-listen", &ip(node).to_string()])
+            .args(addresses)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         let mut child = command.spawn().unwrap();
@@ -120,6 +127,9 @@ fn state(label: &str, validator: [u8; 20], disabled: &[[u8; 20]], ips: &[u8]) ->
     };
     let row = RegisteredValidator { profile, registered_at: at, last_signer_or_ip_change: at, total_delegated: 0 };
     engine.validators_mut().validators.insert(validator, row);
+    let stake = ActiveValidatorStake { epoch_min_stake: 7, current_stake: 9 };
+    let row = StakeRow { limit: None, active: [(validator, stake)].into() };
+    engine.epochs_mut().history.rows = HistoryRows::Ring([(0, row)].into());
     let mut sets = engine.disabled_nodes_mut();
     sets.validators = disabled.iter().copied().collect();
     sets.ips = ips.iter().map(|&node| ip(node)).collect();
@@ -148,6 +158,13 @@ fn a_disabled_validator_ends_the_node_that_signs_for_it() {
     Running::start(&dir, "run-validator", 82).ends(&wallet());
 }
 
+/// A node without an IPv4 address still signs for its validator.
+#[test]
+fn a_disabled_validator_ends_a_node_that_serves_on_ipv6_only() {
+    let dir = state("disabled-ipv6", VALIDATOR, &[VALIDATOR], &[]);
+    Running::start_on(&dir, "run-validator", &["--http-bind", "[::1]:0"]).ends(&wallet());
+}
+
 /// The set names validators, and a node that is no validator has no signer.
 #[test]
 fn other_nodes_go_on() {
@@ -169,6 +186,38 @@ fn other_nodes_go_on() {
         assert!(node.healthy());
         assert_eq!(node.child.try_wait().unwrap(), None);
         let lines: Vec<_> = node.lines.try_iter().collect();
-        assert!(!lines.iter().any(|line| line.contains("CONFIGURATION") || line.contains("WARN")), "{lines:?}");
+        assert!(!lines.iter().any(|line| line.contains("CONFIGURATION") || line.contains(WARNING)), "{lines:?}");
+    }
+}
+
+/// `run-validator` ends before it listens if its wallet signs for no validator
+/// or for one without stake (`0x24b7920`). The other mode has no wallet.
+#[test]
+fn a_wallet_without_a_validator_that_has_stake_does_not_start() {
+    let not_validator = "running with wallet that is not a validator, address=";
+    for (label, signs, cause) in
+        [("wallet-unknown", false, not_validator), ("wallet-no-stake", true, "validator is not in node_ips: ")]
+    {
+        let dir = state(label, VALIDATOR, &[], &[]);
+        let mut engine = dir.open();
+        if signs {
+            engine.epochs_mut().history.rows = HistoryRows::Ring(Default::default());
+        } else {
+            engine.validators_mut().validators.clear();
+        }
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let node = Command::new(env!("CARGO_BIN_EXE_hl-node"))
+            .current_dir(&dir.0)
+            .env("HOME", &dir.0)
+            .args(["--chain", "Testnet", "run-validator", "--data-dir", "data", "--http-bind", "127.0.0.1:0"])
+            .output()
+            .unwrap();
+        let (out, err) = (String::from_utf8_lossy(&node.stdout), String::from_utf8_lossy(&node.stderr));
+        assert!(!node.status.success());
+        assert!(!out.contains("serving"), "{out}");
+        assert!(err.contains(&format!("CONFIGURATION ERROR: {cause}{}\n", wallet())), "{err}");
+        assert_eq!(err.contains("WARN could not get public ip, not validating"), signs, "{err}");
+        assert!(Running::start_on(&dir, "run-non-validator", &["--http-bind", "127.0.0.1:0"]).healthy());
     }
 }

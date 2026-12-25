@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import functools
 import glob
 import hashlib
 import json
@@ -21,11 +22,14 @@ if str(REPO / "tools") not in sys.path:
     sys.path.insert(0, str(REPO / "tools"))
 
 import byte_progress  # noqa: E402
+from census_evidence import owned_repeat_extents, repeats_owned_window  # noqa: E402
+
+sys.path.append(str(REPO / "research" / "work-items" / "RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402  (windows moved between components since this packet was built)
 
 RECORDS_PATH = HERE / "records.json"
 BODIES_PATH = HERE / "bodies.bin"
 FDE_TSV_PATH = REPO / "work" / "index" / "node-115-fde.tsv"
-BYTE_WINDOWS_PATH = REPO / "research" / "byte-windows.json"
 
 EXPECTED_BINARY_PATH = "artifacts/node/115/hl-node"
 EXPECTED_BINARY_SIZE = 105896032
@@ -859,6 +863,14 @@ def extract_interval(w: dict, fdes: dict[int, int]) -> tuple[int, int] | None:
     return (si, fdes[si]) if si in fdes else None
 
 
+@functools.lru_cache(maxsize=1)
+def live_registry() -> tuple[list[dict], dict[tuple[int, int], str]]:
+    """The #115 rows of every registry shard, and the #115 digest at each extent that exactly one row holds."""
+    windows = byte_progress.load_registry(REPO)["windows"]
+    rows = [w for w in restore(windows) if w.get("target") == "node115"]
+    return rows, owned_repeat_extents(REPO, {"windows": windows}, "node115-")
+
+
 def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
     own: list[tuple[int, int, str, str]] = []
     for w in windows:
@@ -869,8 +881,9 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
                 raise AssertionError(f"internal overlap {w['label']} vs {plabel}")
         own.append((s, e, w["label"], w["component"]))
 
-    bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
-    for ew in bw.get("windows", []):
+    digests = {(int(w["start_va"], 16), int(w["end_va"], 16)): w["target_sha256"] for w in windows}
+    registered, held = live_registry()
+    for ew in registered:
         iv = extract_interval(ew, fdes)
         if not iv:
             continue
@@ -878,12 +891,15 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
         is_dep = "dependency" in ew
         for s, e, label, comp in own:
             if s < ee and es < e:
-                if is_dep or (s, e) != (es, ee) or ew.get("component") != comp:
+                if (is_dep or (s, e) != (es, ee) or ew.get("component") != comp
+                        or ew["target_body_sha256"] != digests[(s, e)]):
                     raise AssertionError(
                         f"overlap with byte-windows.json ({'dep' if is_dep else 'fp'}): "
                         f"{label} 0x{s:x}..0x{e:x} vs 0x{es:x}..0x{ee:x}"
                     )
 
+    # The registry holds the claims: a later packet may measure one of these registered windows again.
+    repeats = {span: digest for span, digest in held.items() if digests.get(span) == digest}
     patterns = [
         "*byte-matches*",
         "*gate-closure*",
@@ -919,7 +935,7 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
                             continue
                         es, ee = iv
                         for s, e, label, _comp in own:
-                            if s < ee and es < e:
+                            if s < ee and es < e and not repeats_owned_window(repeats, ew, es, ee):
                                 raise AssertionError(
                                     f"overlap with sibling packet {p.parent.name}: "
                                     f"{label} 0x{s:x}..0x{e:x} vs 0x{es:x}..0x{ee:x}"
@@ -1108,8 +1124,6 @@ def verify_records(
     verify_location_anchors(data115, sections115, records["location_anchors"])
 
     windows = records["windows"]
-    check_disjointness(windows, fdes)
-
     tot_bytes = tot_raw = raw_wins = 0
     by_comp: dict[str, list[int]] = {"storage": [0, 0], "abci": [0, 0]}
     for w in windows:
@@ -1150,6 +1164,9 @@ def verify_records(
         tot_raw += raw_eq
         by_comp[comp][0] += 1
         by_comp[comp][1] += sz
+
+    # After the per-window checks, so that a wrong FDE end is still refused as such.
+    check_disjointness(windows, fdes)
 
     sm = records["summary"]
     if (
