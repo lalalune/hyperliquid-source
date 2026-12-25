@@ -486,7 +486,20 @@ def lsda_sites(data, sec_rows, start, end, lsda):
 
 def symbol_name(data, sec_rows, index):
     syms = unique_section(sec_rows, '.dynsym', 11)
-    names = unique_section(sec_rows, '.dynstr', 3)
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(sec_rows) if _s is syms), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(sec_rows) or sec_rows[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        names = sec_rows[_sh_link]
+    else:
+        names = unique_section(sec_rows, '.dynstr', 3)
     if syms['size'] % 24 or not 0 <= index < syms['size'] // 24:
         raise ValueError('invalid dynamic symbol index')
     name_offset = struct.unpack_from('<I', data, syms['offset'] + index * 24)[0]

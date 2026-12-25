@@ -488,7 +488,20 @@ def selected_relocations(data, secs, specs=None):
 
 def dynamic_symbol(data, secs, index):
     sym = named_section(secs, '.dynsym')
-    strings = named_section(secs, '.dynstr')
+    if len(data) >= 64 and bytes(data[:4]) == b'\x7fELF':
+        _ds_idx = next((_i for _i, _s in enumerate(secs) if _s is sym), None)
+        if _ds_idx is None:
+            raise ValueError('missing .dynsym section index')
+        _shoff = struct.unpack_from('<Q', data, 40)[0]
+        _entsize = struct.unpack_from('<H', data, 58)[0]
+        if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(data):
+            raise ValueError('invalid ELF section header table')
+        _sh_link = struct.unpack_from('<I', data, _shoff + _ds_idx * _entsize + 40)[0]
+        if _sh_link >= len(secs) or secs[_sh_link]['type'] != 3:
+            raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+        strings = secs[_sh_link]
+    else:
+        strings = named_section(secs, '.dynstr')
     require(sym['size'] % 24 == 0 and 0 <= index < sym['size'] // 24,
             'invalid dynamic symbol index')
     off = sym['offset'] + index * 24
