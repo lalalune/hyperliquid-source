@@ -490,12 +490,16 @@ def decode(read, va):
             reg, rm = modrm(True)
             if reg & 7 not in (2, 4, 6):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish({2: "psrld", 4: "psrad", 6: "pslld"}[reg & 7], rm, ("i", value), 16)
         if two == 0x73 and opsize:
             reg, rm = modrm(True)
             if reg & 7 not in (2, 7):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq" if reg & 7 == 2 else "pslldq", rm, ("i", value), 16)
         if two in (0xA3, 0xAB, 0xB3, 0xBB):
