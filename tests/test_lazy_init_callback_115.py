@@ -230,6 +230,47 @@ def test_packet_checks():
         assert (PACKET_DIR / name).exists(), name
 
 
+def test_refusals_do_not_format_the_rejected_value():
+    # The refusal messages formatted the rejected value with
+    # %r: a raising __repr__ replaced the ValueError with its
+    # own exception, and a lone-surrogate spelling made the
+    # refusal text unencodable as UTF-8.
+    class Evil:
+        def __repr__(self):
+            raise RuntimeError("repr ran on the refusal path")
+
+    class EvilInt(int):
+        def __repr__(self):
+            raise RuntimeError("repr ran on the refusal path")
+
+    inner = {"first": "obj", "field20": 0, "field18": Evil()}
+    try:
+        callback(inner, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("evil field18 accepted")
+    inner = {"first": EvilInt(0), "field20": 0, "field18": 100}
+    try:
+        callback(inner, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("evil first accepted")
+    assert inner["field18"] == 100
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    try:
+        callback(inner, "\ud800")
+    except ValueError as exc:
+        str(exc).encode("utf-8")
+    else:
+        raise AssertionError("surrogate amount accepted")
+    assert inner["field18"] == 100
+    # Exact values are unchanged.
+    callback(inner, 7)
+    assert inner["field18"] == 93
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
