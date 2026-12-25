@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 
 PACKET = ROOT / "research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/vector-branches"
+WAVE4 = ROOT / "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json"
 
 
 class BufferChains(unittest.TestCase):
@@ -23,19 +24,24 @@ class BufferChains(unittest.TestCase):
                 if w["id"].startswith("node115-buffer-chain-")}
         self.assertEqual(sorted(rows), [r["start"] for r in report["records"]])
         self.assertEqual((len(rows), len(archive)), (17, 685))
-        total = raw = fields = signed = 0
+        total = raw = fields = signed = superseded = 0
         for i, r in enumerate(report["records"]):
             s, end = r["start"], r["end"]
             w = rows[s]
             self.assertEqual(w["end"], end)
-            self.assertEqual(ROOT / w["evidence"], PACKET / "records.json")
-            self.assertEqual(w["relocations"], {"path": w["evidence"], "pointer": ["records", i, "relocations"]})
-            self.assertEqual(ROOT / w["source"]["path"], PACKET / "bodies.bin")
-            off = w["source"]["offset"]
-            self.assertEqual(off, r["source_offset"])
+            off = r["source_offset"]
             src = archive[off:off+end-s]
             dst = node[s-4096:end-4096]
-            self.assertEqual(hashlib.sha256(src).hexdigest(), w["source"]["body_sha256"])
+            if ROOT / w["evidence"] == WAVE4:
+                # RE-001-i3906-foundation-relocations-wave4 has since re-registered this window under the same id
+                # with its own comparison; the function and its target body are unchanged.
+                superseded += 1
+            else:
+                self.assertEqual(ROOT / w["evidence"], PACKET / "records.json")
+                self.assertEqual(w["relocations"], {"path": w["evidence"], "pointer": ["records", i, "relocations"]})
+                self.assertEqual(ROOT / w["source"]["path"], PACKET / "bodies.bin")
+                self.assertEqual(w["source"]["offset"], r["source_offset"])
+                self.assertEqual(hashlib.sha256(src).hexdigest(), w["source"]["body_sha256"])
             self.assertEqual(hashlib.sha256(dst).hexdigest(), w["target_body_sha256"])
             rel = r["relocations"]
             result = compare(src, dst, rel)

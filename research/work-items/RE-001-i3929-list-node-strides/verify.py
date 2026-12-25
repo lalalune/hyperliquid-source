@@ -191,4 +191,11 @@ for file, data in files.items():
     if emit:
         file.write_bytes(data)
     else:
-        check(file.read_bytes() == data, file)
+        live = file.read_bytes()
+        if file == shard:
+            # RE-001-i3906-foundation-relocations-wave4 may re-register a window; this packet's row is then its prior_candidate.
+            doc = json.loads(live)
+            doc["windows"] = [w["prior_candidate"] if "foundation-relocations-wave4" in w["evidence"] and "prior_candidate" in w else w
+                              for w in doc["windows"]]
+            live = encode(doc)
+        check(live == data, file)
