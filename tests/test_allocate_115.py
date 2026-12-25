@@ -152,6 +152,37 @@ def test_allocate_refill_direct_and_grow():
     assert alloc.shards[0].remaining == 284
 
 
+def test_refill_post_direct_refreshes_snapshots():
+    # Both direct arms call 0x5f07200 (0x5f12083), whose body
+    # 0x5f07204..0x5f07227 copies +0x930/+0x940/+0x918 into
+    # +0x958/+0x960/+0x968.
+    def build(cur_remaining):
+        alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 10)])
+        alloc.snap_remaining = 100
+        alloc.cur_end = 0x2000
+        alloc.cur_remaining = cur_remaining
+        alloc.member_940 = 22
+        alloc.member_counter = 33
+        return alloc
+
+    alloc = build(40)
+    assert alloc.allocate(32, cpuid=0) == 0x1FE0
+    assert alloc.calls == [("post_direct",)]
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (8, 22, 33)
+    # The refreshed +0x958 (8) no longer covers 32, so 0x5f11eda
+    # takes the grow arm on the next refill.
+    assert alloc.allocate(32, cpuid=0) == 0x10000
+    assert alloc.calls == [("post_direct",), ("arena", 400)]
+
+    # Short current block: 0x605d6c0, then the same callee.
+    alloc = build(5)
+    assert alloc.allocate(16, cpuid=0) == 0x10000
+    assert alloc.calls == [("slow", 16), ("arena", 16), ("post_direct",)]
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (5, 22, 33)
+
+
 def test_allocate_refill_grow_wrap():
     alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 4)])
     alloc.snap_remaining = 0  # 0 < F/2 -> grow = F = 400

@@ -1,0 +1,132 @@
+{
+ "builds": {
+  "table_unit": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=16",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=5",
+    "--features",
+    "cd-mark0,cd-tab0,ca-tab0,ca-commit0,ca-commit1,ca-plain0,ca-plain1,ca-inspect0,ca-inspect1,ca-tab1"
+   ],
+   "flags": []
+  },
+  "one_unit": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=2",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=1",
+    "--features",
+    "cd-mark0,cd-tab0,ca-tab0,ca-mark0,ca-mark1,ca-commit0,ca-commit1,ca-plain0,ca-plain1"
+   ],
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "revm 41.0.0 CREATE and CREATE2 handlers of all five EVM opcode tables, and calculate_caller_fee",
+  "issues": "#11389 #3918",
+  "notes": "## What the node code shows\n\n- The entries 0xf0 and 0xf5 of the node's five opcode tables (0x6441210, 0x6441f00, 0x6485ef8, 0x6486c60, 0x649eea0) are three pairs of functions: one pair for the first two tables,\n  one for the next two and one for the last. They differ in how the drop of the previous interpreter action is inlined, which depends on the codegen unit.\n- All six test the SHANGHAI fork byte (interpreter +0x1a9) with `cmp 9; jbe`. The unmodified crates.io source of revm-interpreter 41.0.0 gives `cmp 10; jb` in every build tried here and\n  in the earlier near misses (RE-002-node115-revm-create-candidates, RE-002-i11389-revm-optional-cfg); nothing else in the body differs because of it.\n- In the pairs 0x299bea0/0x299b760 and 0x4f07ae0/0x4f07460 the block for a failed allocation comes one place earlier than in the pair 0x4338c10/0x4339270.\n\n## Why, and what the harness does\n\n- The compiled test depends on the block order. In the crates.io source the fork test stands in the `if` itself, so the temporary with the fork id dies on both edges and the false\n  edge is a block of its own; it is emitted first, is empty, and disappears, which leaves the true block directly behind the test. Instruction selection then inverts the test. When\n  the condition is bound to a variable (or written `spec_id() as u8 >= SHANGHAI as u8`, or as a block or closure), the false edge leads straight to the common block and the\n  test stays as in the node. The harness therefore holds its own copy of the handler, written after the MIT source, with that one change. Which spelling the node's source has is not\n  known: all of the ones above compile to the same bytes. The dependency tag is kept because the inlined panic locations are those of revm-interpreter 41.0.0 and every other instruction agrees.\n- `Box::new` calls `box_new_uninit(layout)`, which first tests for an empty layout. If some box in the same codegen unit has a zero-sized value, that test survives until jump threading\n  removes it and corrects the branch weights: a failed allocation then has the weight 1717128 : 2145766520 (0.0008) instead of 1 : 2000 (0.0005), which moves its block one place up. The function\n  `boxed_marker` in the harness boxes a zero-sized value; the crate that models the tables 0x6485ef8 and 0x6486c60 is built without it.\n- The rows of 0x4f07460 and 0x4f07ae0 replace the unequal candidates of RE-002-node115-revm-create-candidates and keep their ids and owner (evm).\n- As in RE-002-i11389-revm-shared-call-helper, the crate `base` holds the shared `#[inline(never)]` instance of `resize_memory_cold` (0x45244c0).\n\nBuild devices, which say nothing about the node's own calls: the cargo features that select transaction runs and tables, `boxed_marker`, and the unit counts (`table_unit` and `one_unit`\nin cases.json) were chosen by a search. The host database is a stand-in. ruint is 1.21.1 and alloy-primitives 1.5.2 here; the node's panic locations fit ruint 1.20.0 and\nalloy-primitives 1.6.0 to 1.8.1.\n\n`revm_handler::pre_execution::calculate_caller_fee` (0x2973440) comes from the unmodified crate and was found by comparing the whole build with the open functions.\n\nThe restated handler follows revm-interpreter 41.0.0, MIT licence, Copyright (c) 2021-2026 draganrakita: see REVM-INTERPRETER-LICENSE-MIT."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_mul_overflow(\\.llvm\\.\\d+)?$": "0x1681dc0",
+  "^_ZN4core3ptr71drop_in_place\\$LT\\$revm_context_interface\\.\\.result\\.\\.InvalidTransaction\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29f1150",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.13(\\.llvm\\.\\d+)?$": "0x6441d98",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN5bytes5bytes21PROMOTABLE_ODD_VTABLE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64040c0",
+  "^_ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64040e8",
+  "^_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x45244c0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const23panic_const_div_by_zero(\\.llvm\\.\\d+)?$": "0x1681d60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN125_\\$LT\\$revm_interpreter\\.\\.interpreter\\.\\.ext_bytecode\\.\\.ExtBytecode\\$u20\\$as\\$u20\\$revm_interpreter\\.\\.interpreter_types\\.\\.LoopControl\\$GT\\$10set_action17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4f00920"
+ },
+ "cases": [
+  {
+   "address": "0x2973440",
+   "build": "one_unit",
+   "symbol": "^_ZN12revm_handler13pre_execution20calculate_caller_fee17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-handler 41.0.0 pre_execution::calculate_caller_fee",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x299b760",
+   "build": "one_unit",
+   "symbol": "^_ZN10opcode_ops6create6create17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::create::<true> (CREATE2), entry 0xf5 of the tables 0x6441210 and 0x6441f00 [handler restated in the harness, stand-in host database]",
+   "bindings": {
+    "^_ZN4core3ptr107drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInputs\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29e15d0"
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x299bea0",
+   "build": "one_unit",
+   "symbol": "^_ZN10opcode_ops6create6create17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::create::<false> (CREATE), entry 0xf0 of the tables 0x6441210 and 0x6441f00 [handler restated in the harness, stand-in host database]",
+   "bindings": {
+    "^_ZN4core3ptr107drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInputs\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29e15d0"
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4338c10",
+   "build": "table_unit",
+   "symbol": "^_ZN10opcode_ops6create6create17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::create::<false> (CREATE), entry 0xf0 of the tables 0x6485ef8 and 0x6486c60 [handler restated in the harness, stand-in host database]",
+   "bindings": {
+    "^_ZN4core3ptr107drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInputs\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4354780",
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.1(\\.llvm\\.\\d+)?$": "0x6485430"
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4339270",
+   "build": "table_unit",
+   "symbol": "^_ZN10opcode_ops6create6create17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::create::<true> (CREATE2), entry 0xf5 of the tables 0x6485ef8 and 0x6486c60 [handler restated in the harness, stand-in host database]",
+   "bindings": {
+    "^_ZN4core3ptr107drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInputs\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4354780",
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.1(\\.llvm\\.\\d+)?$": "0x6485430"
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4f07460",
+   "build": "one_unit",
+   "symbol": "^_ZN10opcode_ops6create6create17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "revm-interpreter 41.0.0 instructions::contract::create::<true> (CREATE2), entry 0xf5 of the table 0x649eea0 [handler restated in the harness, stand-in host database]",
+   "bindings": {
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.1(\\.llvm\\.\\d+)?$": "0x649f6b8"
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4f07ae0",
+   "build": "one_unit",
+   "symbol": "^_ZN10opcode_ops6create6create17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "evm",
+   "label": "revm-interpreter 41.0.0 instructions::contract::create::<false> (CREATE), entry 0xf0 of the table 0x649eea0 [handler restated in the harness, stand-in host database]",
+   "bindings": {
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.1(\\.llvm\\.\\d+)?$": "0x649f6b8"
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}
