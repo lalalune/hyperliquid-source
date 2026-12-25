@@ -329,8 +329,6 @@ pub enum ResolvedBlock {
 #[derive(Clone, Debug)]
 pub struct InMemoryEvmRpcBackend {
     pub chain: ChainName,
-    pub syncing: bool,
-    pub priority_fee_wei: u64,
     pub state: EvmStateAdapter,
     /// Height from the live state read shared by eth_blockNumber, eth_feeHistory and
     /// eth_getLogs (#115 callback 0x2a3eb60). This can differ from the archive tip.
@@ -380,8 +378,6 @@ impl InMemoryEvmRpcBackend {
     pub fn new(chain: ChainName) -> Self {
         Self {
             chain,
-            syncing: false,
-            priority_fee_wei: 0,
             state: EvmStateAdapter::new(),
             state_block_number: None,
             blocks_by_number: BTreeMap::new(),
@@ -1002,11 +998,9 @@ impl EvmRpcServer {
                 "hyperliquid evm {:?}",
                 self.backend.chain
             ))),
-            "eth_syncing" => Ok(if self.backend.syncing {
-                "true".to_string()
-            } else {
-                "false".to_string()
-            }),
+            // Constant on #115: `0x2d00f80` stores the payload `Ok(false)` at `0x2d00fd2`
+            // and never reads the server.
+            "eth_syncing" => Ok("false".to_string()),
             "eth_gasPrice" => {
                 let quote = gas_price_quote(self.backend.latest_parent_gas(false))
                     .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
@@ -1017,7 +1011,8 @@ impl EvmRpcServer {
                     .ok_or_else(|| RpcError::new(JSONRPC_INTERNAL_ERROR, MSG_INTERNAL_ERROR))?;
                 Ok(format!(r#""{quote:#x}""#))
             }
-            "eth_maxPriorityFeePerGas" => Ok(format!(r#""{:#x}""#, self.backend.priority_fee_wei)),
+            // Constant on #115: `0x2d01090` stores `Ok(U256::ZERO)` at `0x2d010e2..0x2d010f3`.
+            "eth_maxPriorityFeePerGas" => Ok(r#""0x0""#.to_string()),
             "eth_usingBigBlocks" => {
                 let addr = parse_address_param(params.first())?;
                 Ok(if self.backend.big_block_users.contains(&addr) {
