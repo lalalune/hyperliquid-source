@@ -8,6 +8,16 @@
 - Scope: `serde_json`, `memchr`, `itoa`, the five affected manifests/locks, and release-build non-regression.
   The complete 131-crate graph, private forks, system-library closure and whole-ELF identity remain open.
 
+## Live locks after the integrated node update
+
+The table and linked-body measurements below describe the original review.
+[53fe4056ce](https://github.com/lalalune/hyperliquid-source/commit/53fe4056ce5bd5fcf09a548577fa1600bcb3827f)
+subsequently changed only the integrated `hl-node` memchr pin to 2.7.4
+at `src/hl-node/vendor/memchr-2.7.4`. The other four locks retain 2.8.2.
+The verifier checks each lock, its Cargo patch path, the vendored package
+and its license files separately from the historical record. The recorded
+linked-body results do not measure the later 2.7.4 build.
+
 ## Target evidence and source provenance
 
 The existing [JSON reader packet](../RE-002-node115-json-read-positions-link/README.md) builds unmodified

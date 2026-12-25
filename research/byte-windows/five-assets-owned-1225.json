@@ -284,6 +284,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3908-name-rows-2348510",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: name, token and amount for each balance of an L1Map (0x2348510)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 36996368,
+      "end": 36997609,
+      "target_body_sha256": "2d842da4d4b8f251a81714fb524656a72ba3067db475e7432a6cf67a9e8f9b0c",
+      "evidence": "research/work-items/RE-004-node115-token-balance-rows/census.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-token-balance-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1241,
+        "body_sha256": "7392ab12b51e6ab15253d079491f4c93be6f957f09123c9205e8f64930bc8849"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-token-balance-rows/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3908-dated-rows-23646e0",
+      "target": "node115",
+      "component": "assets",
+      "label": "Vec collector: token amount, time and user for each dated amount of an L1Map (0x23646e0)",
+      "source_kind": "first-party clean-room rebuild",
+      "start": 37111520,
+      "end": 37113004,
+      "target_body_sha256": "22d37343773394f98bfd8624264a3c3d8711a8f9b828bce921608a254ead5d69",
+      "evidence": "research/work-items/RE-004-node115-dated-amount-rows/census.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "source": {
+        "path": "research/work-items/RE-004-node115-dated-amount-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1484,
+        "body_sha256": "5584134811596f8d8caf0bd7d74a471d2cdae521d34934e88f8827b0acb49bc5"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-dated-amount-rows/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

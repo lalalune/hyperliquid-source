@@ -1,0 +1,42 @@
+$ python3 instances.py --check
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": 44,
+ "decisions": {
+  "right type": 34,
+  "wrong instance": 10
+ },
+ "rows": {
+  "new body": 19,
+  "unchanged": 25
+ },
+ "evidence": {
+  "callee confirmed": 3,
+  "confirmed": 29,
+  "read from #115 only": 12
+ },
+ "with a compiled function": 37,
+ "of these with an equal unwind record": 37,
+ "places": {
+  "another compiled form of the same function": 4,
+  "equal": 49,
+  "no compiled function": 13,
+  "open": 46,
+  "outside the compiled object": 18
+ },
+ "operands": {
+  "equal": 399,
+  "name only": 79,
+  "other function body": 85,
+  "same file, line and column, other folder": 1
+ },
+ "fields of the new bodies": {
+  "equal": 245,
+  "name only": 46,
+  "other function body": 54,
+  "same file, line and column, other folder": 1
+ }
+}
+19 new bodies, 12116 bytes
+$ python3 instances.py --self-test
+self-test: {"moved operand refused": 36, "changed callee noticed": 36, "function of the right type refused at the source window": 10, "function of the old type refused": 14, "changed text below a callee noticed by all its callers": 19, "changed instruction refused": 6}

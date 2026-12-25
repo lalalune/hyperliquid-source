@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-004-node115-dated-amount-rows/verify.py
+tests dated_rows test result: ok. 5 passed
+1 builds, each made twice: 8 identical objects
+0x23646e0 dated_rows: 1484 bytes, raw-equal 1418, outside fields 1416/1416, 17 operands, exception table 28 bytes equal, 1416 bit flips rejected
+  +0x07b -> 0x23876e0 callee 538/538 bytes, equal outside fields
+  +0x0b3 -> 0x7cab68 constant, 2048 bytes equal
+  +0x1f7 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x21a -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x23a -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x250 -> 0x451210 constant, 16 bytes equal
+  +0x258 -> 0x450170 constant, 16 bytes equal
+  +0x343 -> 0x231e050 callee 127/142 bytes, different
+  +0x3f6 -> 0x23876e0 callee 538/538 bytes, equal outside fields
+  +0x47f -> 0x451210 constant, 16 bytes equal
+  +0x487 -> 0x450170 constant, 16 bytes equal
+  +0x587 -> 0x64768d8 panic location, not compared
+  +0x58d -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x596 -> 0x64768d8 panic location, not compared
+  +0x59c -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x5c0 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x5c8 -> 0x63f0a50 external callee, not compared
+packet reproduced
