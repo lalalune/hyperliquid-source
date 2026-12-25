@@ -27,6 +27,12 @@ def need(ok,msg):
  if not ok:raise ValueError(msg)
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def read(data,secs,va,n):
+ # Negative n passed containment and the slice end wrapped
+ # from the image end, returning unrequested bytes; bool
+ # spellings aliased an address/length. Refuse both, as the
+ # sibling qword readers do.
+ if type(va) is not int or type(n) is not int or va<0 or n<0:
+     raise ValueError('read va/n must be exact non-negative ints')
  hits=[s for s in secs if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
  need(len(hits)==1,'ambiguous/unmapped image VA');s=hits[0];off=s['offset']+va-s['address'];return off,data[off:off+n]
 def analyze(data):
