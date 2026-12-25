@@ -7,8 +7,8 @@ and #18472. Status: every line of `target.txt` is an observation from such a run
 
 ## Question
 
-`hl-node` refused a block in which a `scheduleCancel` came due for a user with spot orders or linked orders.
-What does #115 do with them?
+`hl-node` refused a block in which a `scheduleCancel` came due for a user with linked orders. Commit `3afc9111b0`
+made it cancel spot orders without links, from a reading of the code. What does the whole call do with both?
 
 ## Findings
 
@@ -29,12 +29,12 @@ It cancels all of them, and the links make no difference.
 
 ## In `hl-node`
 
-- `schedule_cancel::expire` cancels resting orders with any links and then the orders in the spot books.
-- `spot_orders::cancel` (new) cancels one spot order with `Exchange::cancel_spot_order`. It gets the pair from the
-  stored spot market (#3920), so it knows which token the order holds.
-- A normal cancel of a spot order goes the same way when the pairs are known. Until now it left the hold and the
-  count as they were. Evidence for that path (`0x2c31ae0`):
+- `schedule_cancel::expire` no longer refuses linked orders. It cancels them like the others. A child that went with
+  its parent is skipped.
+- A normal cancel of a spot order releases its hold and lowers the count when the pairs of the market are known.
+  Until now it left both as they were. Evidence for that path (`0x2c31ae0`):
   [`RE-010-node115-exchange-spot-removal`](../RE-010-node115-exchange-spot-removal/README.md).
+- Both use `spot_orders::cancel` (new, from the code of `3afc9111b0`).
 
 The test `a_scheduled_cancel_takes_spot_orders_and_linked_orders` uses the spot orders and balances of `target.txt`.
 
@@ -63,6 +63,7 @@ event vectors (`0x2419810`, `0x241a3c0`) and the TWAP cancels (`0x2d34fc0`, `0x2
 - The contents of the events are not compared, only their number.
 - `hl-node` still refuses the block if the user has spot orders and the state has no spot pairs. A normal cancel of
   a spot order in such a state still leaves the hold as it is.
+- `hl-node` still refuses a normal cancel of a linked order (`3afc9111b0`).
 - `hl-node` does not place spot orders in a block yet. They come from a stored state. No gate changes.
 
 ## Reproduce

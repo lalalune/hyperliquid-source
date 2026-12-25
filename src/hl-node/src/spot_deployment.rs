@@ -227,7 +227,7 @@ impl SpotMarketInputs {
 }
 
 // 0x46aae30: ordinary spot assets use pair + 10_000.
-pub(crate) fn book(books: &Books<u32>, index: usize) -> Result<Option<&Book>, String> {
+fn book(books: &Books<u32>, index: usize) -> Result<Option<&Book>, String> {
     if index >= 100_000 {
         return Err("spot pair outside ordinary asset range".into());
     }
