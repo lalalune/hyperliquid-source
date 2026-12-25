@@ -725,6 +725,48 @@ impl LiteralBuffer {
         self.length -= cut;
         self.capacity -= cut;
         self.cursor = 0;
-        Some(RawSplit { descriptor, promotion })
+        Some(RawSplit {
+            descriptor,
+            promotion,
+        })
+    }
+}
+
+impl LiteralBuffer {
+    /// Project the two materializations leading to 0x177bde5. Input spans
+    /// the entire current buffer, including any bytes before the cursor.
+    /// Only commit on a complete raw pair. For scan errors or other routes
+    /// use literal_input directly to inspect the intermediate scan state.
+    pub fn raw_pair(
+        &mut self,
+        input: &[u8],
+        incremental: bool,
+        control: u64,
+    ) -> Option<[RawSplit; 2]> {
+        if input.len() as u64 != self.length {
+            return None;
+        }
+        let mut scan = usize::try_from(self.cursor).ok()?;
+        let LiteralInput::Raw { name, value } =
+            literal_input(input, &mut scan, incremental).ok()?
+        else {
+            return None;
+        };
+        // A zero name index occupies one byte for either prefix width.
+        // Slice positions retain the actual lengths of nonminimal encodings.
+        let mut buffer = *self;
+        buffer.cursor += 1;
+        let name_start = name.as_ptr() as usize - input.as_ptr() as usize;
+        let name_end = name_start + name.len();
+        let value_start = scan - value.len();
+        let first = buffer.split_raw(
+            name_start as u64 - buffer.cursor,
+            name.len() as u64,
+            control,
+        )?;
+        let second =
+            buffer.split_raw((value_start - name_end) as u64, value.len() as u64, control)?;
+        *self = buffer;
+        Some([first, second])
     }
 }
