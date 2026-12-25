@@ -281,3 +281,22 @@ def test_exact_stored_fields_required():
     obj = empty_obj()
     obj["str_c8"] = heap(0x1000, 3)
     assert object_teardown(obj) == [("delete", 0x1000, 4)]
+
+
+def test_zero_qword_chain_pointers_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        obj = empty_obj()
+        obj["chain_288"] = null_ptr
+        obj["chain_258"] = null_ptr
+        assert object_teardown(obj) == []
+        obj2 = empty_obj()
+        obj2["chain_288"] = Node(0x8000, "arg", short(), short(), nxt=null_ptr)
+        assert object_teardown(obj2) == [("call", "arg"), ("delete", 0x8000, 0x60)]
+    obj_bool = empty_obj()
+    obj_bool["chain_288"] = False
+    try:
+        object_teardown(obj_bool)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool chain pointer accepted")
