@@ -567,6 +567,9 @@ def decode(read, va):
         if two == 0xBC and not rep:
             reg, rm = modrm()
             return finish("bsf", ("r", reg), rm, width)
+        if two == 0xBC and rep:
+            reg, rm = modrm()
+            return finish("tzcnt", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -977,6 +980,12 @@ class Machine:
             self.zf = source == 0
             if source:
                 self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "tzcnt":
+            source = self.get(row.b, width)
+            count = (source & -source).bit_length() - 1 if source else width * 8
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
