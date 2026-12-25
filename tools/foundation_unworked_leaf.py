@@ -180,7 +180,8 @@ def _read_stored(data, pos, encoding, field_va):
     _check_encoding(encoding, "DW_EH_PE", allow_indirect=True,
                     applications=(0x00, 0x10))
     value, pos = _read_raw(data, pos, encoding & 0x0F)
-    if encoding & 0x70 == 0x10:
+    # A stored zero is the null pointer: the unwinder never rebases it.
+    if value != 0 and encoding & 0x70 == 0x10:
         value += field_va
     if not 0 <= value <= _MASK64:
         raise ValueError("stored pointer outside the address space")
@@ -503,6 +504,7 @@ def parse_eh_frame(data, eh_off, eh_addr, eh_size):
                     lsda, used = _read_stored(
                         data, cursor, cie["lsda_encoding"],
                         eh_addr + (cursor - eh_off))
+                    lsda = lsda or None  # null pointer: no LSDA
                     if used != aug_end:
                         raise ValueError(
                             "FDE augmentation data is not exactly the LSDA pointer")
