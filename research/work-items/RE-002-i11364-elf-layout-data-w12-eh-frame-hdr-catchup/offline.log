@@ -1,0 +1,29 @@
+# 2026-12-25T09:37:11Z base 5ca1327c608, Linux x86-64, python 3.12.3
+# input: committed source bytes of every registered .eh_frame window; no build
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/register.py  # import run 1, from scratch
+515595142c9f35342ef87eb314e8aaec5e52bf097818202f9f6639165c6d9ca9  research/data-windows/elf-layout-data-w12-eh-frame-hdr.json
+b8e04e5a7e03e5fb7e817edf5a77d7a43d8ca65407ebd275c99433445a091315  research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/entries.tsv
+5986ae061148da47e0abe7e72ea93b139bab89025d2c0b9541e77578734e0ffa  research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/hdr.bin
+37e5a1f6be22d4de142cae67c0dffabc011ae9f2c7803af5064aeac60718e900  research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/register.py  # import run 2, from scratch
+515595142c9f35342ef87eb314e8aaec5e52bf097818202f9f6639165c6d9ca9  research/data-windows/elf-layout-data-w12-eh-frame-hdr.json
+b8e04e5a7e03e5fb7e817edf5a77d7a43d8ca65407ebd275c99433445a091315  research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/entries.tsv
+5986ae061148da47e0abe7e72ea93b139bab89025d2c0b9541e77578734e0ffa  research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/hdr.bin
+37e5a1f6be22d4de142cae67c0dffabc011ae9f2c7803af5064aeac60718e900  research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/register.py --check
+210 committed entries verified against the node; files, shard and pins reproduce
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w12-eh-frame-hdr-catchup/register.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w12_eh_frame_hdr
+Ran 3 tests in 14.540s
+
+OK
