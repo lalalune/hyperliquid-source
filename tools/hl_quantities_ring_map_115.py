@@ -323,7 +323,7 @@ def decode(read, va):
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
-        return finish("pushi", ("i", value), w=8)
+        return finish("pushi", ("i", value), w=2 if opsize and not wide else 8)
     if byte == 0x98:
         return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0x99:
@@ -966,7 +966,7 @@ class Machine:
         elif op == "pushm":
             self.push(self.get(row.a, 8))
         elif op == "pushi":
-            self.push(row.a[1] & MASK[8])
+            self.push(row.a[1] & MASK[width], width)
         elif op in ("btr", "btsr") and row.a[0] == "m" and row.b[0] == "r":
             # A register index into memory is a signed bit offset from the base
             # address; it is not masked to the operand width.
@@ -1049,8 +1049,10 @@ class Machine:
         elif op == "set":
             self.put(row.a, 1, int(self.condition(row.cc)))
         elif op == "cmov":
-            value = self.get(row.b, width)
-            self.put(row.a, width, value if self.condition(row.cc) else self.get(row.a, width))
+            # A not-taken CMOV writes nothing: a 32-bit destination
+            # keeps bits 63:32 instead of being zero-extended.
+            if self.condition(row.cc):
+                self.put(row.a, width, self.get(row.b, width))
         elif op in ("inc", "dec"):
             carry = self.cf
             value = self.add_sub(self.get(row.a, width), 1, 0, width, op == "dec")
