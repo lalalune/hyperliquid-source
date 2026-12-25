@@ -1423,15 +1423,18 @@ impl EvmRpcServer {
         }
     }
 
-    /// `nonce`, `chainId` and `type` of the call request are typed
-    /// `Option<String>` in the hl-node `RawCallRequest`
-    /// (`http_server/evm_call.rs`), whose `parse_sim_params` parses
-    /// `nonce`/`chainId` with `parse_hex_u64` (`0x` plus 1..=16 hex
-    /// digits) and `type` the same way capped at `0xff`; direct struct
+    /// `nonce` and `chainId` of the call request are 64-bit optional
+    /// quantities in #115 `TransactionRequest`: its reader accepts a
+    /// JSON number, a decimal or `0x` string, an empty/`0x` string as
+    /// zero and over-padded values, and rejects bad hex and values
+    /// over 64 bits -- the wider rule `validate_quantity(value, 64)`
+    /// already implements (maintainer vectors on this PR). `type`
+    /// keeps the hl-node `parse_hex_u64` form capped at `0xff` until
+    /// its #115 reader is checked separately. Direct struct
     /// deserialization also rejects a repeated known field, even a
     /// `null` copy. These handlers never read the three fields, so a
-    /// malformed, non-string or repeated value silently succeeded
-    /// instead of invalid params. `null` stays absent.
+    /// malformed or repeated value silently succeeded instead of
+    /// invalid params. `null` stays absent.
     fn validate_call_request_tx_fields(obj: &JsonVal) -> Result<(), RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
         let JsonVal::Object(entries) = obj else {
@@ -1448,10 +1451,15 @@ impl EvmRpcServer {
             if seen.next().is_some() {
                 return Err(invalid());
             }
-            let text = match value {
-                JsonVal::Null => continue,
-                JsonVal::Str(text) => text,
-                _ => return Err(invalid()),
+            if matches!(value, JsonVal::Null) {
+                continue;
+            }
+            if field != "type" {
+                Self::validate_quantity(value, 64)?;
+                continue;
+            }
+            let JsonVal::Str(text) = value else {
+                return Err(invalid());
             };
             let digits = text.strip_prefix("0x").ok_or_else(invalid)?;
             if digits.is_empty()
