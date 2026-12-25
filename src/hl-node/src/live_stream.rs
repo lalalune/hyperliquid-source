@@ -36,6 +36,7 @@ use node_runtime::peer_sync::{
     ReplayInbox, ReplaySender,
 };
 use node_runtime::{Chain, NodeError, SharedStreamMsg};
+use node115_base::scheduled::Task;
 use node115_base::time::{NaiveDateTime, utc_now};
 use node115_base::worker::{Observers, SchedulingObserver, handoff};
 use node115_client_block_success::Client;
@@ -409,25 +410,33 @@ impl SchedulingObserver for NoSamples {
     fn record(&mut self, _: u64, _: f64) {}
 }
 
-/// Stands for the stream in the #115 launcher of named tasks (`0x15d6730`).
-/// The task ends when the sender does, and panics with the text that it gets.
-/// After either end comes a warning, 20 s in which the rest of the node goes on,
-/// and exit status 1.
-fn watched_task() -> oneshot::Sender<String> {
+/// The #115 launcher of named tasks (`0x15d6730`). After the end of the task or
+/// a panic in it comes a warning, 20 s in which the rest of the node goes on, and
+/// exit status 1.
+pub(crate) fn spawn_forever(name: &str, task: Task) {
     static OBSERVERS: Observers<NoSamples> = Observers::new();
-    let (end, ended) = oneshot::channel();
     handoff(
-        "nv_stream_forward_client_blocks",
+        name,
         true,
+        task,
+        || &OBSERVERS,
+        |message| eprintln!("WARN {message}"),
+        |code| std::process::exit(code),
+    );
+}
+
+/// Stands for the stream in that launcher. The task ends when the sender does,
+/// and panics with the text that it gets.
+fn watched_task() -> oneshot::Sender<String> {
+    let (end, ended) = oneshot::channel();
+    spawn_forever(
+        "nv_stream_forward_client_blocks",
         Box::pin(async move {
             if let Ok(text) = ended.await {
                 // The text was printed by the thread of the stream.
                 std::panic::resume_unwind(Box::<String>::new(text));
             }
         }),
-        || &OBSERVERS,
-        |message| eprintln!("WARN {message}"),
-        |code| std::process::exit(code),
     );
     end
 }

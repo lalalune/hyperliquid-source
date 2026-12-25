@@ -568,7 +568,7 @@ fn all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower() {
     assert_eq!(expected_all.len(), EVM_RPC_ALL_METHOD_COUNT);
     assert_eq!(covered_methods, expected_all, "must exercise all 29/29 #115 EVM RPC methods");
 
-    // Verify MAX_CONNECTIONS matches #115 `0x5ca48cf` `listen(fd, 0x80)` = 128.
+    // The connection limit of this server; #115 has none (RE-012-i11361-evm-request-limits).
     assert_eq!(MAX_CONNECTIONS, 128);
     let health = http_get(addr, "/health").unwrap();
     assert_eq!(health.status_code, 200);

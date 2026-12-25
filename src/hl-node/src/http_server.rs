@@ -10,6 +10,8 @@ mod evm_rpc_views;
 mod gas_search;
 mod fee_history;
 #[cfg(test)]
+mod evm_request_tests;
+#[cfg(test)]
 mod fee_history_rpc_tests;
 #[cfg(test)]
 mod perp_dex_limits_tests;
@@ -29,7 +31,8 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use clearinghouse::margin_user_state::BUILTIN_MARGIN_TABLE_ID_LIMIT;
-use evm_rpc::request_admission::{Member, admit, invalid_request, refused_batch};
+use evm_rpc::handlers::{OVERSIZED_RESPONSE_CODE, OVERSIZED_RESPONSE_MESSAGE};
+use evm_rpc::request_admission::{Member, admit, refused_batch};
 use evm_rpc::{
     EVM_RPC_CORE_METHODS, EVM_RPC_EXTRA_METHODS, EVM_RPC_MAX_BODY_BYTES,
     EVM_RPC_WRITE_FORWARD_METHOD, ExpensiveCallLimiter, FeeHistoryResult,
@@ -58,15 +61,17 @@ use info_api::router::{
 };
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
+use serde::de::IgnoredAny;
 
 use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, FileSnapshot, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
+/// Of both `/info` and `/evm` (`0x2a5f03b`).
 pub const MAX_HTTP_BODY_BYTES: usize = EVM_RPC_MAX_BODY_BYTES;
-/// Connections served at once. Matches `#115`'s HTTP `TcpListener` backlog (`0x5ca48cf`:
-/// `listen(fd, 0x80)` = 128 under `node_evm_request_handler` `0x2ae1360` -> `0x2a1d950`).
-/// Later connections get a 503 until capacity returns.
+/// Connections served at once; later ones get a 503 until capacity returns. This is a rule of this
+/// server, which has a thread for each connection. #115 has none: its accept loop (`0x2a1d950`)
+/// starts a task for every connection. See RE-012-i11361-evm-request-limits.
 pub const MAX_CONNECTIONS: usize = 128;
 const JSON: &str = "application/json";
 const TEXT: &str = "text/plain; charset=utf-8";
@@ -339,13 +344,13 @@ struct Request {
     path: String,
     /// The first `Content-Type`, if there is one.
     content_type: Option<String>,
-    body: Vec<u8>,
+    /// Not read if it is longer than `MAX_HTTP_BODY_BYTES`.
+    body: Option<Vec<u8>>,
 }
 
 #[derive(Debug)]
 enum HttpError {
     BadRequest(&'static str),
-    BodyTooLarge,
     HeadTooLarge,
     Timeout,
     Busy,
@@ -357,17 +362,12 @@ impl HttpError {
     fn response(&self) -> Response {
         let (status, reason, detail) = match self {
             Self::BadRequest(detail) => (400, "Bad Request", *detail),
-            Self::BodyTooLarge => (413, "Payload Too Large", "request body too large"),
             Self::HeadTooLarge => (431, "Request Header Fields Too Large", "request head too large"),
             Self::Timeout => (408, "Request Timeout", "request incomplete"),
             Self::Busy => (503, "Service Unavailable", "too many connections"),
             Self::Closed => (400, "Bad Request", "no request"),
         };
-        let limit = match self {
-            Self::BodyTooLarge => format!(",\"maxBytes\":{MAX_HTTP_BODY_BYTES}"),
-            _ => String::new(),
-        };
-        (status, reason, format!("{{\"error\":\"{detail}\"{limit}}}"))
+        (status, reason, format!("{{\"error\":\"{detail}\"}}"))
     }
 }
 
@@ -382,7 +382,7 @@ fn handle_connection(
             Ok(response) => (response, JSON),
             Err(rejection) => {
                 let (status, reason) = rejection.status();
-                ((status, reason, rejection.text().to_owned()), TEXT)
+                ((status, reason, rejection.text()), TEXT)
             }
         },
         Err(HttpError::Closed) => return Ok(()),
@@ -397,10 +397,6 @@ fn write_response(
     content_type: &str,
 ) -> io::Result<()> {
     let (status, reason, body) = response;
-    if *status == 204 {
-        write!(stream, "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")?;
-        return stream.flush();
-    }
     let reply = format!(
         "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
         body.len()
@@ -499,7 +495,7 @@ fn read_http_request(
     }
     let length = length.unwrap_or(0);
     if length > MAX_HTTP_BODY_BYTES {
-        return Err(HttpError::BodyTooLarge);
+        return Ok(Request { method, path, content_type, body: None });
     }
 
     let body_start = header_end + 4;
@@ -510,7 +506,7 @@ fn read_http_request(
         read_more(stream, &mut buf, deadline, stop)?;
     }
     buf.truncate(body_start + length);
-    Ok(Request { method, path, content_type, body: buf.split_off(body_start) })
+    Ok(Request { method, path, content_type, body: Some(buf.split_off(body_start)) })
 }
 
 fn find_header_end(buf: &[u8]) -> Option<usize> {
@@ -563,7 +559,9 @@ fn dispatch_request(
             ));
         }
         let t0 = Instant::now();
-        let request = info_request::read(content_type.as_deref(), body)?;
+        let content_type = content_type.as_deref();
+        let body = body.as_deref().ok_or_else(|| info_request::refuse_long(content_type))?;
+        let request = info_request::read(content_type, body)?;
         let user_ip = UserIp::from_peer(peer_ip);
         let now_ms = state.started_at.elapsed().as_millis() as u64;
         let elapsed_secs = t0.elapsed().as_secs_f64();
@@ -593,6 +591,8 @@ fn dispatch_request(
                 "{\"error\":\"evm rpc disabled\"}".to_string(),
             ));
         }
+        let body = body.as_deref().ok_or(Rejection::EvmBodyTooLarge)?;
+        std::str::from_utf8(body).map_err(Rejection::EvmBodyNotUtf8)?;
         return Ok(handle_evm_rpc(body, state));
     }
 
@@ -902,76 +902,94 @@ fn handle_info_request(
     (200, "OK", payload)
 }
 
-fn handle_evm_rpc(body: &[u8], state: &ServerState) -> (u16, &'static str, String) {
-    let trimmed = body.trim_ascii_start();
-    if trimmed.first() == Some(&b'[') {
-        let items: Vec<serde_json::Value> = match serde_json::from_slice(trimmed) {
-            Ok(v) => v,
-            Err(_) => {
-                return (
-                    200,
-                    "OK",
-                    format!(
-                        "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-                    ),
-                );
-            }
-        };
-        if let Some(reply) = refused_batch(items.len()) {
-            return (200, "OK", reply);
-        }
-        let Some(raw_items) = split_json_array_elements(trimmed) else {
-            return (
-                200,
-                "OK",
-                format!(
-                    "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-                ),
-            );
-        };
-        // Every element has a reply (`0x2e3e745`).
-        let reply = |(item, raw): (&serde_json::Value, &[u8])| {
-            if item.is_object() { handle_evm_rpc_single(raw, state) } else { invalid_request("null") }
-        };
-        let replies: Vec<_> = items.iter().zip(raw_items).map(reply).collect();
-        return (200, "OK", format!("[{}]", replies.join(",")));
-    }
-    match serde_json::from_slice::<serde_json::Value>(body) {
-        Ok(serde_json::Value::Object(_)) => (200, "OK", handle_evm_rpc_single(body, state)),
-        Ok(_) => (200, "OK", invalid_request("null")),
-        Err(_) => (
-            200,
-            "OK",
-            format!(
-                "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
-            ),
-        ),
-    }
+/// Bytes of one reply (`0x2e3903e`) and of all replies of a batch (`0x2e3da67`).
+const MAX_RESPONSE_BYTES: usize = 0x10_0000;
+
+fn handle_evm_rpc(body: &[u8], state: &ServerState) -> Response {
+    let single = |call: &[u8]| handle_evm_rpc_single(call, state);
+    // Only a body whose first byte is `[` is a batch (`0x2e3d209`).
+    let reply = if body.first() != Some(&b'[') {
+        single(body)
+    } else if serde_json::from_slice::<IgnoredAny>(body).is_err() {
+        parse_error()
+    } else {
+        let calls = split_json_array_elements(body).expect("a checked array");
+        refused_batch(calls.len()).unwrap_or_else(|| batch_reply(&calls, single))
+    };
+    (200, "OK", reply)
 }
 
-/// `body` is a JSON object.
+fn parse_error() -> String {
+    format!(
+        "{{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{{\"code\":{JSONRPC_PARSE_ERROR},\"message\":\"Parse error\"}}}}"
+    )
+}
+
+/// Every element has a reply (`0x2e3e745`). One that does not fit ends the batch with an error
+/// (`0x2f1cf05`), and the calls after it are not made.
+fn batch_reply(calls: &[&[u8]], mut single: impl FnMut(&[u8]) -> String) -> String {
+    let mut replies = String::from("[");
+    for call in calls {
+        let reply = single(call);
+        if replies.len() + reply.len() + 1 > MAX_RESPONSE_BYTES {
+            return format!(
+                r#"{{"jsonrpc":"2.0","id":null,"error":{{"code":-32011,"message":"The batch response was too large","data":"Exceeded max limit of {MAX_RESPONSE_BYTES}"}}}}"#
+            );
+        }
+        replies.push_str(&reply);
+        replies.push(',');
+    }
+    replies.pop();
+    replies.push(']');
+    replies
+}
+
+/// The writer of a reply stops at the limit (`0x22d16f0`).
+fn limited_reply(reply: String, id_json: &str) -> String {
+    if reply.len() <= MAX_RESPONSE_BYTES {
+        return reply;
+    }
+    format!(
+        r#"{{"jsonrpc":"2.0","id":{id_json},"error":{{"code":{OVERSIZED_RESPONSE_CODE},"message":"{OVERSIZED_RESPONSE_MESSAGE}","data":"Exceeded max limit of {MAX_RESPONSE_BYTES}"}}}}"#
+    )
+}
+
 fn handle_evm_rpc_single(body: &[u8], state: &ServerState) -> String {
-    let mut members = Vec::new();
-    json_fields(body, |key, raw| {
-        members.push(match key {
-            b"jsonrpc" => Member::Version(json_string(raw).as_deref() == Some("2.0")),
-            b"id" => Member::Id(response_id(raw).map(str::to_owned)),
-            b"method" => Member::Method(json_string(raw).is_some()),
-            b"params" => Member::Params,
-            _ => return true,
-        });
-        true
+    if serde_json::from_slice::<IgnoredAny>(body).is_err() {
+        return parse_error();
+    }
+    let mut fields: Vec<(Vec<u8>, &[u8])> = Vec::new();
+    // A request can also be an array of its members in this order, and the reader for an invalid
+    // request takes the ID from an array of one.
+    match split_json_array_elements(body).as_deref() {
+        Some(&[version, id, method, params]) => {
+            let names = ["jsonrpc", "id", "method", "params"].map(|name| name.as_bytes().to_vec());
+            fields.extend(names.into_iter().zip([version, id, method, params]));
+        }
+        Some(&[id]) => fields.push((b"id".to_vec(), id)),
+        Some(_) => {}
+        None => {
+            json_fields(body, |key, raw| fields.push((key.to_vec(), raw)));
+        }
+    }
+    let members = fields.iter().filter_map(|(key, raw)| match key.as_slice() {
+        b"jsonrpc" => Some(Member::Version(json_string(raw).as_deref() == Some("2.0"))),
+        b"id" => Some(Member::Id(response_id(raw))),
+        b"method" => Some(Member::Method(json_string(raw).is_some())),
+        b"params" => Some(Member::Params),
+        _ => None,
     });
     if let Err(reply) = admit(members) {
         return reply;
     }
-    let id = json_field(body, b"id").and_then(response_id).expect("an admitted request has an id");
-    let method_name = extract_json_string_field(body, b"method").expect("and a method");
-    dispatch_evm_call(body, state, &method_name, id)
+    let field = |name: &[u8]| fields.iter().find(|(key, _)| key == name).map(|(_, raw)| *raw);
+    let id = field(b"id").and_then(response_id).expect("an admitted request has an id");
+    let method_name = field(b"method").and_then(json_string).expect("and a method");
+    limited_reply(dispatch_evm_call(field(b"params"), state, &method_name, &id), &id)
 }
 
 fn dispatch_evm_call(
-    body: &[u8],
+    params: Option<&[u8]>,
     state: &ServerState,
     method_name: &str,
     id_json: &str,
@@ -982,7 +1000,6 @@ fn dispatch_evm_call(
         );
     };
 
-    let params = json_field(body, b"params");
     if canonical_method == "eth_feeHistory" {
         fee_history_response(params, state, id_json)
     } else {
@@ -1259,18 +1276,8 @@ fn fee_history_response(params: Option<&[u8]>, state: &ServerState, id_json: &st
     format!("{{\"jsonrpc\":\"2.0\",\"id\":{id_json},\"result\":{history}}}")
 }
 
-/// Locate an immediate member of an object, preserving the encoded value for reply IDs.
-fn json_field<'a>(body: &'a [u8], target_key: &[u8]) -> Option<&'a [u8]> {
-    let mut found = None;
-    json_fields(body, |key, raw| {
-        found = (key == target_key).then_some(raw);
-        found.is_none()
-    });
-    found
-}
-
-/// Give each top-level member of an object to `visit` until it returns false.
-fn json_fields<'a>(body: &'a [u8], mut visit: impl FnMut(&[u8], &'a [u8]) -> bool) -> Option<()> {
+/// Give each top-level member of an object to `visit`.
+fn json_fields<'a>(body: &'a [u8], mut visit: impl FnMut(&[u8], &'a [u8])) -> Option<()> {
     let mut cursor = 0;
     skip_ws(body, &mut cursor);
     if body.get(cursor) != Some(&b'{') {
@@ -1320,11 +1327,9 @@ fn json_fields<'a>(body: &'a [u8], mut visit: impl FnMut(&[u8], &'a [u8]) -> boo
         if !nesting.is_empty() || cursor == start || !matches!(body.get(cursor), Some(b',' | b'}')) {
             return None;
         }
-        if !visit(&key, body[start..cursor].trim_ascii_end()) {
-            return Some(());
-        }
+        visit(&key, body[start..cursor].trim_ascii_end());
         if body.get(cursor) != Some(&b',') {
-            return None;
+            return Some(());
         }
         cursor += 1;
     }
@@ -1381,22 +1386,13 @@ fn split_json_array_elements(body: &[u8]) -> Option<Vec<&[u8]>> {
     }
 }
 
-fn response_id(raw: &[u8]) -> Option<&str> {
-    let text = std::str::from_utf8(raw).ok()?;
+/// The ID as a reply has it: a string is decoded and written again.
+fn response_id(raw: &[u8]) -> Option<String> {
     match raw {
-        b"null" | b"0" => Some(text),
-        [b'1'..=b'9', ..] => text.parse::<u64>().ok().map(|_| text),
-        [b'"', ..] => {
-            let mut cursor = 1;
-            scan_json_string(raw, &mut cursor, &mut Vec::new()).ok()?;
-            (cursor == raw.len()).then_some(text)
-        }
-        _ => None,
+        b"null" => Some("null".to_owned()),
+        [b'0'..=b'9', ..] => Some(std::str::from_utf8(raw).ok()?.parse::<u64>().ok()?.to_string()),
+        _ => serde_json::to_string(&json_string(raw)?).ok(),
     }
-}
-
-fn extract_json_string_field(body: &[u8], key: &[u8]) -> Option<String> {
-    json_string(json_field(body, key)?)
 }
 
 fn json_string(raw: &[u8]) -> Option<String> {
@@ -2123,7 +2119,7 @@ mod spot_meta_tests {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            body: body.as_bytes().to_vec(),
+            body: Some(body.as_bytes().to_vec()),
         };
         let ip = |s: &str| s.parse::<IpAddr>().unwrap();
         // Weight 60 (`perpDexs`) consumes client A's 60-unit budget; second call returns 429.
@@ -2177,7 +2173,7 @@ mod spot_meta_tests {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            body: body.as_bytes().to_vec(),
+            body: Some(body.as_bytes().to_vec()),
         };
         let ip = |s: &str| s.parse::<IpAddr>().unwrap();
         // Non-local `fileSnapshot` (`l4Snapshots`) must return 200 "null" without writing
