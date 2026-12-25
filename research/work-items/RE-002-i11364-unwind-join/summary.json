@@ -1,12 +1,12 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "catalogue_sha256": "ef3c52ec5139848bf3c2180f32590f887b64126a17d2d1f2f4635551b510bc21",
+ "catalogue_sha256": "c95b2f60be12ae2a5a42c68957af21ec40c9feb86a145f788a4d680e3cd1efa1",
  "all": {
   "equal-bytes": {
-   "functions": 127497,
-   "fde_bytes": 7166284,
-   "tables": 47188,
-   "table_bytes": 2183760
+   "functions": 127523,
+   "fde_bytes": 7168312,
+   "tables": 47209,
+   "table_bytes": 2186336
   },
   "equal-record": {
    "functions": 1217,
@@ -32,21 +32,27 @@
    "tables": 4,
    "table_bytes": 110
   },
+  "program-only": {
+   "functions": 382,
+   "fde_bytes": 31436,
+   "tables": 284,
+   "table_bytes": 32698
+  },
   "no-result": {
-   "functions": 4805,
-   "fde_bytes": 385316,
-   "tables": 3299,
-   "table_bytes": 235479
+   "functions": 4424,
+   "fde_bytes": 354068,
+   "tables": 3017,
+   "table_bytes": 201647
   },
   "not-compared": {
-   "functions": 1513,
-   "fde_bytes": 143624,
-   "tables": 1281,
-   "table_bytes": 186625
+   "functions": 1486,
+   "fde_bytes": 141408,
+   "tables": 1258,
+   "table_bytes": 185183
   }
  },
  "not_compared_by_code": {
-  "no-window": 1472,
+  "no-window": 1445,
   "not-qualified": 41
  },
  "by_owner": {
@@ -54,7 +60,8 @@
    "equal-bytes": 2269,
    "equal-record": 15,
    "padding": 13,
-   "no-result": 202,
+   "program-only": 16,
+   "no-result": 186,
    "not-compared": 22
   },
   "component:action-dispatch": {
@@ -63,33 +70,38 @@
    "padding": 29,
    "table-differs": 4,
    "frame-differs": 2,
-   "no-result": 89,
-   "not-compared": 23
+   "program-only": 7,
+   "no-result": 83,
+   "not-compared": 22
   },
   "component:action-wire": {
    "equal-bytes": 5113,
    "equal-record": 8,
    "padding": 5,
-   "no-result": 445,
-   "not-compared": 15
+   "program-only": 18,
+   "no-result": 429,
+   "not-compared": 13
   },
   "component:assets": {
    "equal-bytes": 761,
    "equal-record": 77,
    "padding": 34,
-   "no-result": 119,
-   "not-compared": 241
+   "program-only": 20,
+   "no-result": 101,
+   "not-compared": 239
   },
   "component:bridge": {
    "equal-bytes": 367,
    "equal-record": 30,
-   "no-result": 18
+   "program-only": 2,
+   "no-result": 16
   },
   "component:consensus": {
    "equal-bytes": 510,
    "equal-record": 37,
    "padding": 5,
-   "no-result": 213,
+   "program-only": 7,
+   "no-result": 206,
    "not-compared": 42
   },
   "component:constants": {
@@ -99,14 +111,16 @@
    "equal-bytes": 710,
    "equal-record": 7,
    "padding": 6,
-   "no-result": 124,
+   "program-only": 14,
+   "no-result": 110,
    "not-compared": 156
   },
   "component:evm": {
    "equal-bytes": 609,
    "equal-record": 3,
    "padding": 2,
-   "no-result": 46,
+   "program-only": 4,
+   "no-result": 42,
    "not-compared": 27
   },
   "component:evm-rpc": {
@@ -120,8 +134,9 @@
    "equal-bytes": 860,
    "equal-record": 13,
    "padding": 6,
-   "no-result": 138,
-   "not-compared": 107
+   "program-only": 20,
+   "no-result": 121,
+   "not-compared": 104
   },
   "component:fees": {
    "equal-bytes": 391,
@@ -133,8 +148,9 @@
    "equal-bytes": 6275,
    "equal-record": 21,
    "padding": 10,
-   "no-result": 617,
-   "not-compared": 90
+   "program-only": 21,
+   "no-result": 600,
+   "not-compared": 86
   },
   "component:info-api": {
    "equal-bytes": 494,
@@ -147,22 +163,24 @@
    "equal-bytes": 599,
    "equal-record": 10,
    "padding": 2,
-   "no-result": 47,
-   "not-compared": 9
+   "no-result": 48,
+   "not-compared": 8
   },
   "component:node-runtime": {
    "equal-bytes": 670,
    "equal-record": 36,
    "padding": 24,
    "table-differs": 2,
-   "no-result": 116,
+   "program-only": 4,
+   "no-result": 112,
    "not-compared": 73
   },
   "component:orderbook": {
    "equal-bytes": 1170,
    "equal-record": 5,
    "padding": 4,
-   "no-result": 94,
+   "program-only": 16,
+   "no-result": 78,
    "not-compared": 37
   },
   "component:risk": {
@@ -170,8 +188,9 @@
    "equal-record": 79,
    "padding": 3,
    "frame-differs": 1,
-   "no-result": 66,
-   "not-compared": 41
+   "program-only": 13,
+   "no-result": 54,
+   "not-compared": 40
   },
   "component:serialization": {
    "equal-bytes": 95,
@@ -182,8 +201,8 @@
    "equal-bytes": 651,
    "equal-record": 57,
    "padding": 21,
-   "no-result": 29,
-   "not-compared": 1
+   "program-only": 1,
+   "no-result": 29
   },
   "component:storage": {
    "equal-bytes": 63,
@@ -230,7 +249,8 @@
   },
   "crate:alloy_primitives": {
    "equal-bytes": 157,
-   "no-result": 3,
+   "program-only": 1,
+   "no-result": 2,
    "not-compared": 3
   },
   "crate:alloy_rlp": {
@@ -308,7 +328,7 @@
   },
   "crate:bs58": {
    "equal-record": 1,
-   "no-result": 1
+   "program-only": 1
   },
   "crate:btree": {
    "equal-bytes": 4
@@ -395,7 +415,7 @@
    "not-compared": 1
   },
   "crate:futures_core": {
-   "not-compared": 2
+   "no-result": 2
   },
   "crate:futures_util": {
    "equal-bytes": 95,
@@ -408,14 +428,16 @@
   },
   "crate:h2": {
    "equal-bytes": 535,
-   "no-result": 18,
+   "program-only": 2,
+   "no-result": 16,
    "not-compared": 2
   },
   "crate:hashbrown": {
    "equal-bytes": 512,
    "equal-record": 5,
    "padding": 2,
-   "no-result": 55,
+   "program-only": 13,
+   "no-result": 42,
    "not-compared": 8
   },
   "crate:hex": {
@@ -427,7 +449,8 @@
   },
   "crate:http": {
    "equal-bytes": 257,
-   "no-result": 8,
+   "program-only": 1,
+   "no-result": 7,
    "not-compared": 7
   },
   "crate:http_body": {
@@ -445,7 +468,8 @@
   "crate:hyper": {
    "equal-bytes": 394,
    "padding": 1,
-   "no-result": 41,
+   "program-only": 3,
+   "no-result": 38,
    "not-compared": 10
   },
   "crate:hyper_tls": {
@@ -474,7 +498,8 @@
    "equal-bytes": 285,
    "equal-record": 6,
    "padding": 1,
-   "no-result": 29,
+   "program-only": 2,
+   "no-result": 27,
    "not-compared": 17
   },
   "crate:itoa": {
@@ -482,13 +507,13 @@
    "not-compared": 1
   },
   "crate:jsonrpsee_core": {
-   "equal-bytes": 76,
-   "no-result": 20
+   "equal-bytes": 94,
+   "no-result": 2
   },
   "crate:jsonrpsee_types": {
    "equal-bytes": 24,
    "equal-record": 1,
-   "no-result": 1
+   "program-only": 1
   },
   "crate:k256": {
    "equal-bytes": 25
@@ -587,14 +612,16 @@
   },
   "crate:rayon": {
    "equal-bytes": 66,
-   "no-result": 44,
+   "program-only": 16,
+   "no-result": 28,
    "not-compared": 15
   },
   "crate:rayon_core": {
    "equal-bytes": 682,
    "equal-record": 7,
    "padding": 1,
-   "no-result": 48,
+   "program-only": 7,
+   "no-result": 41,
    "not-compared": 9
   },
   "crate:reth_ethereum_primitives": {
@@ -614,11 +641,13 @@
   },
   "crate:revm_context": {
    "equal-bytes": 20,
-   "no-result": 5
+   "program-only": 1,
+   "no-result": 4
   },
   "crate:revm_context_interface": {
-   "equal-bytes": 23,
-   "no-result": 6,
+   "equal-bytes": 25,
+   "program-only": 3,
+   "no-result": 1,
    "not-compared": 5
   },
   "crate:revm_handler": {
@@ -629,8 +658,9 @@
    "equal-bytes": 3
   },
   "crate:revm_interpreter": {
-   "equal-bytes": 400,
-   "no-result": 14,
+   "equal-bytes": 401,
+   "program-only": 4,
+   "no-result": 9,
    "not-compared": 1
   },
   "crate:revm_precompile": {
@@ -638,8 +668,7 @@
    "no-result": 2
   },
   "crate:revm_state": {
-   "equal-bytes": 7,
-   "no-result": 1
+   "equal-bytes": 8
   },
   "crate:rfc6979": {
    "equal-bytes": 3
@@ -655,13 +684,14 @@
    "equal-bytes": 7024,
    "equal-record": 59,
    "padding": 3,
-   "no-result": 275,
-   "not-compared": 53
+   "program-only": 41,
+   "no-result": 236,
+   "not-compared": 51
   },
   "crate:rocksdb": {
    "equal-bytes": 14,
    "equal-record": 17,
-   "not-compared": 1
+   "no-result": 1
   },
   "crate:ruint": {
    "equal-bytes": 149,
@@ -685,7 +715,8 @@
   "crate:serde": {
    "equal-bytes": 2974,
    "equal-record": 1,
-   "no-result": 35,
+   "program-only": 1,
+   "no-result": 34,
    "not-compared": 11
   },
   "crate:serde_bytes": {
@@ -694,15 +725,17 @@
   "crate:serde_core": {
    "equal-bytes": 34507,
    "equal-record": 9,
-   "no-result": 75,
-   "not-compared": 9
+   "program-only": 10,
+   "no-result": 66,
+   "not-compared": 8
   },
   "crate:serde_json": {
    "equal-bytes": 3962,
    "equal-record": 42,
    "padding": 9,
-   "no-result": 281,
-   "not-compared": 52
+   "program-only": 31,
+   "no-result": 252,
+   "not-compared": 50
   },
   "crate:serde_path_to_error": {
    "equal-bytes": 10
@@ -731,7 +764,7 @@
   },
   "crate:subtle": {
    "equal-bytes": 1,
-   "no-result": 1
+   "program-only": 1
   },
   "crate:subtle_ng": {
    "equal-bytes": 1
@@ -754,7 +787,8 @@
   "crate:tokio": {
    "equal-bytes": 1504,
    "equal-record": 53,
-   "no-result": 72,
+   "program-only": 4,
+   "no-result": 68,
    "not-compared": 8
   },
   "crate:tokio_metrics": {
@@ -835,8 +869,9 @@
    "equal-record": 50,
    "padding": 14,
    "table-differs": 3,
-   "no-result": 291,
-   "not-compared": 85
+   "program-only": 19,
+   "no-result": 273,
+   "not-compared": 84
   },
   "sysroot:compiler_builtins": {
    "equal-bytes": 17
@@ -845,7 +880,8 @@
    "equal-bytes": 21959,
    "equal-record": 35,
    "padding": 15,
-   "no-result": 221,
+   "program-only": 4,
+   "no-result": 217,
    "not-compared": 31
   },
   "sysroot:gimli": {
@@ -868,19 +904,21 @@
    "equal-bytes": 1116,
    "equal-record": 12,
    "padding": 8,
-   "no-result": 71,
-   "not-compared": 34
+   "program-only": 5,
+   "no-result": 67,
+   "not-compared": 33
   },
   "sysroot:std_detect": {
    "equal-bytes": 1
   },
   "unknown": {
-   "equal-bytes": 1546,
+   "equal-bytes": 1550,
    "equal-record": 58,
    "padding": 27,
    "frame-differs": 1,
-   "no-result": 514,
-   "not-compared": 204
+   "program-only": 48,
+   "no-result": 464,
+   "not-compared": 202
   }
  }
 }

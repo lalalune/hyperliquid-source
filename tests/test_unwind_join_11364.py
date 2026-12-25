@@ -34,6 +34,7 @@ class UnwindJoin(unittest.TestCase):
         control = run('--self-test')
         self.assertEqual(control.returncode, 0, control.stdout + control.stderr)
         self.assertEqual(control.stdout.count(': rejected as'), 6)
+        self.assertEqual(control.stdout.count('one bit changed: rejected'), 2)
 
 
 if __name__ == '__main__':

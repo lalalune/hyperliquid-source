@@ -14,6 +14,9 @@ States, in this order:
   padding         only the padding at the end of the object differs
   table-differs   call-site ranges of the exception table differ
   frame-differs   call-frame program and table differ
+  program-only    code compared; no ledger has the record, but a packet committed the call-frame program, augmentation and
+                  table of its compiled object and they equal the node. The padding at the end of the FDE and the other
+                  CIE fields are not in such a record, so the function stays on the open list
   no-result       code compared; no rebuild gave a record
   not-compared    no relocation-qualified window spans the FDE
 
@@ -43,11 +46,39 @@ import unwind_registry as registry  # noqa: E402
 
 CATALOGUE = 'research/catalogue/byte-coverage.json'
 OWNERS = 'research/work-items/RE-001-node115-function-owners'
-STATES = ('equal-bytes', 'equal-record', 'padding', 'table-differs', 'frame-differs', 'no-result', 'not-compared')
+STATES = ('equal-bytes', 'equal-record', 'padding', 'table-differs', 'frame-differs', 'program-only', 'no-result', 'not-compared')
 EQUAL = STATES[:2]
 VERDICT = {'equal': 'equal-record', 'padding': 'padding', 'call-site-ranges': 'table-differs', 'cfa-and-table': 'frame-differs'}
 HEADER = ('start', 'end', 'state', 'fde_bytes', 'table_bytes', 'owner', 'code')
 require = unwind.require
+
+
+# verify.py packets take these three values from the compiled object (--write) and require them to equal the node.
+FROM_OBJECT = 'cfi=prog, lsda=table, augmentation=aug)'
+AGAINST_NODE = "need((cfi, aug) == (f['cfi'], f['augmentation'])"
+
+
+def program_equal(target, start, model):
+    """Whether a committed compiled program, augmentation and table are those of the node."""
+    cfa, lsda = target.frame(start)['cfa'], target.frame(start)['lsda'] or b''
+    table = bytes.fromhex(model['lsda'])
+    cie = target.cies[target.fdes[start]['cie']]
+    return (bytes.fromhex(model['cfi']) == cfa[1 + cfa[0]:].rstrip(b'\0') and model['augmentation'] == cie['augmentation']
+            and table[:len(lsda)] == lsda and len(table) - len(lsda) < 4 and not any(table[len(lsda):]))
+
+
+def committed_programs(target):
+    """Functions whose program and table a verify.py packet committed; one that differs from the node is an error."""
+    out = set()
+    for script in sorted((ROOT / 'research/work-items').glob('*/verify.py')):
+        text, records = script.read_text(errors='replace'), script.parent / 'records.json'
+        if FROM_OBJECT not in text or AGAINST_NODE not in text or not records.is_file():
+            continue
+        for model in json.loads(records.read_text()).get('models', []):
+            start = int(model['address'], 16)
+            require(program_equal(target, start, model), f'{script.parent.name} {start:#x}: committed program or table differs')
+            out.add(start)
+    return out
 
 
 class Registered:
@@ -117,12 +148,12 @@ def record(target, start, tables):
     return parts
 
 
-def state(code, verdict, registered):
+def state(code, verdict, registered, program=False):
     if code != 'qualified':
         return 'not-compared'
     if registered:
         return 'equal-bytes'
-    return VERDICT[verdict] if verdict else 'no-result'
+    return VERDICT[verdict] if verdict else 'program-only' if program else 'no-result'
 
 
 class Join:
@@ -134,6 +165,7 @@ class Join:
         self.verdicts = registry.import_ledgers(target, ROOT) if verdicts is None else verdicts
         self.data = data or {s: Registered(s) for s in ('.eh_frame', '.gcc_except_table')}
         self.owner = owners()
+        self.programs = committed_programs(target)
         self.tables = {}
         self.rows = []
         section = target.secs['.gcc_except_table']
@@ -149,7 +181,7 @@ class Join:
                 whole = whole and got is not None
             code = self.code.get(start, 'no-window')
             verdict = self.verdicts.get(start, {}).get('result')
-            self.rows.append((start, fde['end'], state(code, verdict, whole), len(parts[0][2]), self.tables.get(start, 0),
+            self.rows.append((start, fde['end'], state(code, verdict, whole, start in self.programs), len(parts[0][2]), self.tables.get(start, 0),
                               self.owner.get(start, 'unknown'), code))
         require(len(self.rows) == len(target.fdes) == 135313, 'every FDE has one row')
 
@@ -205,6 +237,16 @@ def self_test(join):
     bad[8] ^= 1
     require(bytes(bad) != target._record_bytes(va), 'control 6')
     print('function start one byte off: rejected as equal')
+    start = next(r[0] for r in join.rows if r[2] == 'program-only' and r[4])
+    frame = target.frame(start)
+    good = dict(cfi=frame['cfa'][1 + frame['cfa'][0]:].rstrip(b'\0').hex(), lsda=frame['lsda'].hex(),
+                augmentation=target.cies[target.fdes[start]['cie']]['augmentation'])
+    require(program_equal(target, start, good), 'control 7')
+    for name in ('cfi', 'lsda'):
+        flipped = bytearray.fromhex(good[name])
+        flipped[len(flipped) // 2] ^= 1
+        require(not program_equal(target, start, dict(good, **{name: flipped.hex()})), f'control 7: {name}')
+        print(f'committed {name} with one bit changed: rejected')
 
 
 def main():
