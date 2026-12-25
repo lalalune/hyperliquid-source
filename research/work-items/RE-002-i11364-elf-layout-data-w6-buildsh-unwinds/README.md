@@ -32,3 +32,9 @@ Cumulative totals: **2,730 FDEs (135,816 B, 1,664 windows)** + **1,141 LSDAs (65
 Re-deduped cleanly against `w3` wave 6 (`0` overlaps) and folded in the next batch of unswept `Cargo.toml` / `build.sh` packets.
 
 Cumulative totals: **3,476 FDEs (191,648 B, 2,321 windows)** + **1,658 LSDAs (102,421 B, 1,631 windows)** + **3,476 `.eh_frame_hdr` entries (27,808 B, 2,358 windows)** = **321,877 B across 6,310 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` overlaps).
+
+## Wave 7b expansion
+
+Completed the 350-packet unswept `Cargo.toml` / `build.sh` sweep plus exact-version vendored/revm `.rlib` harvest (**+28,933 B net-new raw-equal** over Wave 7a).
+
+Cumulative totals: **3,723 FDEs (210,352 B, 2,518 windows)** + **1,753 LSDAs (110,674 B, 1,726 windows)** + **3,723 `.eh_frame_hdr` entries (29,784 B, 2,559 windows)** = **350,810 B across 6,803 raw-equal windows** (`0` stale owners, `6/6` + `7/7` corruption controls rejected, `0` data-window overlaps).
