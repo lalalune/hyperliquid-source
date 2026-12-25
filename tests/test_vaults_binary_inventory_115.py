@@ -103,6 +103,38 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
             next(r for r in changed if counted(r))[key] = value
             self.assertNotEqual(totals(changed), self.summary["owned"], key)
 
+    def test_one_fixstr_header_introduces_one_written_key(self) -> None:
+        """A 0xa1 header is a one-character MessagePack string: it cannot also introduce later letter stores."""
+        import types
+
+        sys.path.insert(0, str(PKT))
+        old_modules = {n: sys.modules.pop(n) for n in ("bodykeys", "capstone", "capstone.x86") if n in sys.modules}
+        try:
+            import bodykeys
+
+            x86 = types.SimpleNamespace(X86_INS_MOV=1, X86_INS_PUSH=2, X86_INS_LEA=3,
+                                        X86_OP_MEM=4, X86_OP_IMM=5, X86_OP_REG=6, X86_REG_RIP=7)
+            sys.modules["capstone"] = types.SimpleNamespace(x86=x86)
+            sys.modules["capstone.x86"] = x86
+
+            def store(byte):
+                mem = types.SimpleNamespace(type=x86.X86_OP_MEM, size=1)
+                imm = types.SimpleNamespace(type=x86.X86_OP_IMM, imm=byte)
+                return types.SimpleNamespace(id=x86.X86_INS_MOV, operands=[mem, imm])
+
+            for stored, want in (([0xA1, ord("n"), ord("s"), ord("x")], {"n"}),
+                                 ([0xA1, ord("n"), 0xA1, ord("s")], {"n", "s"}),
+                                 ([0xA1, 0xA1, ord("n"), ord("s")], {"n", "s"}),
+                                 ([0xA1, ord("1"), ord("n")], set()),
+                                 ([0xA1, 0x00, ord("n")], set())):
+                bodykeys.decode = lambda b, a, stored=stored: [store(byte) for byte in stored]
+                self.assertEqual(bodykeys.written(None, 0), want, stored)
+        finally:
+            sys.path.remove(str(PKT))
+            for n in ("bodykeys", "capstone", "capstone.x86"):
+                sys.modules.pop(n, None)
+            sys.modules.update(old_modules)
+
     def test_hand_decision_needs_its_call_graph(self) -> None:
         """A decision made by reading is refused when the call graph no longer shows what decisions.tsv states."""
         sys.path.insert(0, str(PKT))
