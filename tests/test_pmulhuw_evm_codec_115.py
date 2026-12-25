@@ -66,14 +66,23 @@ class PmulhuwTest(unittest.TestCase):
             self.assertEqual(m.xmm[1], lanes(want), mod.__name__)
             self.assertTrue(m.zf and m.cf, mod.__name__)  # flags untouched
 
-    def test_memory_source_unaligned(self):
-        # pmulhuw xmm2, [rax+3] ; ret  (66 0f e4 50 03)
+    def test_memory_source_aligned(self):
+        # pmulhuw xmm2, [rax] ; ret  (66 0f e4 10)
         addr = 0x1000_0000
         for mod in MODULES:
-            m = run(mod, bytes.fromhex('660fe45003c3'),
+            m = run(mod, bytes.fromhex('660fe410c3'),
+                    xmm={2: lanes([0xffff] * 8)}, regs={0: addr},
+                    mem={addr: lanes([0x8000] * 8)})
+            self.assertEqual(m.xmm[2], lanes([0x7fff] * 8), mod.__name__)
+
+    def test_memory_source_unaligned_rejected(self):
+        # pmulhuw xmm2, [rax+3] ; ret  (66 0f e4 50 03) -- #GP on hardware
+        addr = 0x1000_0000
+        for mod in MODULES:
+            with self.assertRaises(mod.Reject, msg=mod.__name__):
+                run(mod, bytes.fromhex('660fe45003c3'),
                     xmm={2: lanes([0xffff] * 8)}, regs={0: addr},
                     mem={addr + 3: lanes([0x8000] * 8)})
-            self.assertEqual(m.xmm[2], lanes([0x7fff] * 8), mod.__name__)
 
     def test_rex_extended_registers(self):
         # pmulhuw xmm9, xmm11 ; ret  (66 45 0f e4 cb)

@@ -542,6 +542,8 @@ class Machine:
             elif op == 'pand':
                 self.xmm[ins.reg] &= self.xget(ins.rm)
             elif op == 'pmulhuw':
+                if ins.rm[0] != 'reg' and self.ea(ins.rm) % 16:
+                    raise Reject('pmulhuw misaligned m128 source at 0x%x' % pc)
                 a, b = self.xmm[ins.reg], self.xget(ins.rm)
                 r = 0
                 for k in range(8):
