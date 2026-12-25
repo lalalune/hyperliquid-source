@@ -1,0 +1,10 @@
+#[inline(always)]
+fn visit_u8<__E>(self, byte: u8) -> _serde::#private::Result<Self::Value, __E>
+where
+    __E: _serde::de::Error,
+{
+    _serde::#private::Err(__E::invalid_type(
+        _serde::de::Unexpected::Unsigned(byte as u64),
+        &self,
+    ))
+}

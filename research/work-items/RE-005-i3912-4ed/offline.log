@@ -1,0 +1,30 @@
+Python 3.12.3
+Capstone 5.0.7
+Independent clean builds A and B, full sha256sum lists identical
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+515c5eb16e5be1967e987a1a53ef29b87ada0d9f6484407ec34e60461850015e  main.pairs.pairs.9952f7ef80a5bcea-cgu.0.rcgu.o.rcgu.o
+eab82e17c79286601cb9c6d0b23ef099dc00a659752b5e895d84dc00797bc21a  main.pairs.pairs.9952f7ef80a5bcea-cgu.1.rcgu.o.rcgu.o
+c0a7d7f29b8e662fd8736fb9486d5df9d48555da34f6e8a25dad4f093203e48c  main.pairs.pairs.9952f7ef80a5bcea-cgu.2.rcgu.o.rcgu.o
+24810fc934372a32552f808e9f1ff0fca431e057f964e53196d57a06eab9842c  main.pairs.pairs.9952f7ef80a5bcea-cgu.3.rcgu.o.rcgu.o
+85d738756e62ebd294a4899dd08b120d69301f8843785252f81459694346bcb0  main.pairs.pairs.9952f7ef80a5bcea-cgu.4.rcgu.o.rcgu.o
+78b55ae7baaf926601edb7e64e258800d8eb2d9cc4c8d2d0a44c60ddc1be22b9  main.pairs.pairs.9952f7ef80a5bcea-cgu.0.rcgu.o.rcgu.o
+47871535535faf2894fb6a1ab55704bf343c67d7dd7256e00815a01e21e216f6  main.pairs.pairs.9952f7ef80a5bcea-cgu.1.rcgu.o.rcgu.o
+e7fa19c4e508a3c499c62d85db8b873a762b2abe3863f1ee431f32d0baccdbb7  main.pairs.pairs.9952f7ef80a5bcea-cgu.2.rcgu.o.rcgu.o
+d2ea54868a7121432cc38c41c253f755b252ee6a640e17e71abe05da553dc0b6  main.pairs.pairs.9952f7ef80a5bcea-cgu.3.rcgu.o.rcgu.o
+71da455b68adaa78c7a8893e318114cf1be1b1e9b16c61dd829dce752c616b63  main.pairs.pairs.9952f7ef80a5bcea-cgu.4.rcgu.o.rcgu.o
+Independent build agrees on selected objects, symbols, unwind, fields and bodies
+0x4ed74f0 simple length 910 raw 827 fixed 824 rela 20 tls 2 changed opcode/modrm bytes 5 CFI and LSDA agree
+0x4ed87c0 explicit length 1413 raw 1311 fixed 1307 rela 25 tls 2 changed opcode/modrm bytes 5 CFI and LSDA agree
+0x4ed9090 explicit length 673 raw 604 fixed 601 rela 18 tls 0 changed opcode/modrm bytes 0 CFI and LSDA agree
+0x4edcf20 explicit length 693 raw 624 fixed 621 rela 18 tls 0 changed opcode/modrm bytes 0 CFI and LSDA agree
+0x4ee08d0 explicit length 988 raw 900 fixed 894 rela 22 tls 2 changed opcode/modrm bytes 4 CFI and LSDA agree
+0x4ee1950 explicit length 1186 raw 1097 fixed 1092 rela 22 tls 2 changed opcode/modrm bytes 5 CFI and LSDA agree
+0x4ee2410 explicit length 1127 raw 1034 fixed 1029 rela 23 tls 2 changed opcode/modrm bytes 5 CFI and LSDA agree
+Totals {'raw': 6397, 'bytes': 6990, 'fixed': 6368, 'rela': 148, 'tls': 10, 'opcode_changes': 24}

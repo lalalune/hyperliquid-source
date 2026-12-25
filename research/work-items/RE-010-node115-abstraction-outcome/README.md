@@ -21,7 +21,7 @@ What the node code shows of the action:
 1. The counter at +0x58 of the state is incremented before and decremented after it, both saturating.
 2. `0x3c00da0(ret, state+0xd8, &copy of the 20-byte user, id, amount, state+0x80)` returns 24 bytes or a status byte. A status becomes the error with tag 0x193.
 3. `0x3c025e0(ret, state+0xd8, &24 bytes)` returns a plan of 0xe0 bytes; first word 3 means no plan, 4 means a refusal with a status byte.
-4. A plan is applied by 0x2c25160. The step is 0x28fbb90, called at the two places behind the DEX transfer and inlined at the other two. The result has tag 0x1a2 and the status byte, 0x25 for success.
+4. A plan is applied by 0x2c25160. The step is 0x28fbb90, called at the two places of the from-main route (+0x7dc for DEX 0, where nothing is transferred, and +0x827 after the transfer 0x2a83ef0) and inlined at the other two (the shared account, whose action starts at +0x166, and the direct route, from +0x207). The result has tag 0x1a2 and the status byte, 0x25 for success.
 
 Inferred: all names, and the reading of the three steps as request, plan and settlement.
 

@@ -1,0 +1,19 @@
+Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Build 1 unlinked ET_REL 9cda3474effbd675182c32b45e91284973bb58441d5655ba1a19f9a159a396cc
+PASS 138 reference cases x 2 layouts and 2 synthetic unwind resumes
+Build 2 unlinked ET_REL 9cda3474effbd675182c32b45e91284973bb58441d5655ba1a19f9a159a396cc
+PASS 138 reference cases x 2 layouts and 2 synthetic unwind resumes
+Rejected 13 Rust source mutations on each layout
+Matched 5 direct helpers and their frames. Admission profile separately matches 4 admission/known-user bodies.
+Admission profile prechecks are 1785 bytes each and excluded.
+Rejected mutations: 3390 fixed bytes, 112 object call bytes, 112 target call bytes, 112 RELA changes, 12 unwind changes
+precheck_narrow [0x4d90ee0,0x4d915b7) raw 1699/1751, fixed 1695/1695, 14 calls, 42 branches, CIE/CFA/LSDA equal
+precheck_wide [0x4d915c0,0x4d91c97) raw 1700/1751, fixed 1695/1695, 14 calls, 42 branches, CIE/CFA/LSDA equal
+PASS two unlinked prechecks. Helper gaps and whole-ELF placement remain open.

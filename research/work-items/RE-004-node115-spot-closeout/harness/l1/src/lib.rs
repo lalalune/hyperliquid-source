@@ -3,7 +3,7 @@
 pub mod ledger;
 pub mod names;
 pub mod qtys;
-pub mod removal;
+pub mod release;
 pub mod spot_meta;
 pub mod totals;
 
@@ -12,6 +12,6 @@ pub mod totals;
 pub fn keep() {
     ledger::keep();
     totals::keep();
-    std::hint::black_box(removal::close_short as fn(_, _));
-    std::hint::black_box(removal::close_long as fn(_, _));
+    std::hint::black_box(release::release_short as fn(_, _));
+    std::hint::black_box(release::release_long as fn(_, _));
 }

@@ -17,12 +17,12 @@ This completes [RE-015-node115-base-latency-observer-record](../RE-015-node115-b
 Filling each compiler relocation with its #115 destination reproduces the #115 bytes exactly. The FDE instructions and
 exception table agree (`check_unwind` on `--rebuild`).
 
-## Registration is open
+## Registration
 
-**This window is not registered and not counted yet.** `research/byte-windows/fp-foundation.json` still holds the unmatched
-candidate `node115-foundation-latency-observer-record-1547530` for the same range, and the registry refuses overlaps. That
-shard belongs to another worker, so this change leaves it alone. To register: remove that one candidate and add
-[window.json](window.json) as a shard, with `records.json` and `rebuilt.hex` pinned in `evidence_sha256`.
+Registered on 2026-12-25 under the id `node115-foundation-latency-observer-record-1547530` in
+`research/byte-windows/fp-foundation.json`. It replaces the unmatched 4,887 B candidate of RE-015. [window.json](window.json) is
+the row as prepared here, before it took over that id. The match depends on the constructs in "Constructs that only steer the
+compiler" below; the original spelling is not established.
 
 ## What the source shows
 

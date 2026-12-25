@@ -1,8 +1,8 @@
 # RE-015 node #115 base latency observer record 0x1547530 (partial)
 
-Status: **partial, not matched.** Registered as the unmatched extent-mismatch candidate
-node115-foundation-latency-observer-record-1547530 (research/byte-windows/fp-foundation.json). The source of the window
-is the committed linked body ours.bin (4887 B) of the default probe build, checked by extract.py --check.
+Status: **partial, not matched, superseded.** Since 2026-12-25 the window node115-foundation-latency-observer-record-1547530
+(research/byte-windows/fp-foundation.json) uses the exact rebuild of RE-006-i3911-transport-dec24-observer-record. This packet
+keeps the earlier linked body ours.bin (4887 B) of the default probe build, checked by extract.py --check.
 
 Target: node #115 0x1547530..0x1548ba3 (5,747 B, 1,172 instructions, frame 0x238). It is reached only through the GOT slot
 0x64e1010; callers.py finds 68 indirect call sites across the node and no direct call (offline.log), so it is shared base

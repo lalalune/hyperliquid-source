@@ -181,8 +181,14 @@ src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
 Supply a matching working-directory override as above. The dry run inspects
 the checkpoint without opening a writer or connecting. Remove `--dry-run`
 only to connect and advance that copy. A positive number counts complete,
-verified batches. `follow` reconnects after a lost stream and discards
-pending rows. Both forms can use `--gossip-bind` for return checks. Neither
+verified batches. The [inferred reconnect path](../../research/work-items/RE-012-peer-ingress/follow.md)
+in `follow` retries a lost stream, rejected block proof or failed gap
+request after 100 ms. It drops the failed peer's pending rows and split
+transactions. The next connection starts at the last saved batch, even
+if it ended partway through a page. A live fork mismatch, excessive
+replay span or local execution or storage failure still stops the process.
+Bounded runs report the first replay failure. Both forms can use
+`--gossip-bind` for return checks. Neither
 starts an API server or relays transactions.
 
 Each output line identifies the saved height, round, fork and local ABCI
@@ -214,9 +220,14 @@ src/hl-node/target/debug/hl-node --chain Mainnet run-non-validator \
 
 After the fork boundary, supply the trusted block digest, the independently
 trusted state root, or both. Each is 32 bytes in hexadecimal. When both are
-given, both must match. A state root requires the matching EVM
-`lt_hashes.json` next to the file. It checks all 59 Exchange inputs and
-16 Locus inputs before dialing. Without a root the operator must already
+given, both must match. For a state root, place `lt_hashes.json`, the
+native `EvmState/` RocksDB shard, or both next to the file. The
+[inferred file verifier](../../research/work-items/RE-012-peer-ingress/native.md)
+reads the shard read-only and requires agreement when both are present.
+Use a private, stable copy with no concurrent writers. Offline
+`check-reachability` still prefers the cache when present. Gossip admission
+checks all 59 Exchange inputs and 16 Locus inputs before dialing.
+Without a root the operator must already
 trust the file. Only the exact initial fork height and round allow a zero
 parent digest.
 
@@ -239,9 +250,8 @@ explicit pins. It ignores `receipt.json`. The inferred
 requires the completion marker and opens the saved EVM shard read-only.
 It checks every visible row and compares all three rebuilt records with
 the exact records used to verify the paired root. Keep this directory
-private and free of concurrent writers. This extra check applies only to
-a startup directory. File mode still relies on the supplied EVM records.
-When no block digest
+private and free of concurrent writers. Only startup directories require
+both the completion marker and the saved database. When no block digest
 is pinned after the fork, the first block must extend the checkpoint round
 with a valid quorum certificate for a nonzero parent digest. The verifier
 still requires the complete commit proof. An optional block digest adds an

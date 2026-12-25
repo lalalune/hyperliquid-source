@@ -203,13 +203,18 @@ impl NamedVerifier {
             }
         };
         // This pin is either supplied independently or covered by the
-        // verified linked state hash. The adjacent sidecar is only input
+        // verified linked state hash. The adjacent EVM data is only input
         // to the calculation, never the authority for its result.
         let matched = if let Some(expected) = expected_root {
             let frame = node115_abci::state::state_file::read_state_file(&bytes)
                 .map_err(|e| io::Error::other(e.to_string()))?;
-            let (report, hashes) = crate::abci_state_file::paired_report(dir, &frame, ctx.height)
-                .map_err(io::Error::other)?;
+            let (report, hashes) = crate::abci_state_file::paired_report(
+                dir,
+                &frame,
+                ctx.height,
+                signed_height.is_some(),
+            )
+            .map_err(io::Error::other)?;
             let computed = report.compute_state_root().map_err(io::Error::other)?;
             if computed != expected {
                 return Err(io::Error::other("checkpoint root mismatch"));

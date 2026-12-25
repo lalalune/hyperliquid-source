@@ -415,7 +415,7 @@ class Machine:
 
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
-        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, False
         return res
 
     def flags_add(self, a, b, size):
@@ -647,6 +647,11 @@ class Machine:
                     self.flags_logic(res, size)
                     self.cf = bool((a >> (size - count)) & 1) if kind == 4 and count <= size else \
                         bool(((a if kind == 5 else signed) >> (count - 1)) & 1) if kind != 4 else False
+                    self.of = (
+                        (bool(res >> (size - 1)) != self.cf if kind == 4
+                         else bool(a >> (size - 1)) if kind == 5 else False)
+                        if count == 1 else None  # undefined above count 1
+                    )
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -823,6 +828,11 @@ class Machine:
                 self.flags_logic(res, size)
                 self.cf = bool((a >> (size - count)) & 1) if kind == 4 and count <= size else \
                     bool(((a if kind == 5 else signed) >> (count - 1)) & 1) if kind != 4 else False
+                self.of = (
+                    (bool(res >> (size - 1)) != self.cf if kind == 4
+                     else bool(a >> (size - 1)) if kind == 5 else False)
+                    if count == 1 else None
+                )
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)
@@ -915,6 +925,7 @@ class Machine:
             if count:
                 self.flags_logic(res, 64)
                 self.cf = bool((a >> (64 - count)) & 1)  # last bit shifted out of the destination
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
@@ -928,6 +939,7 @@ class Machine:
             if count:
                 self.flags_logic(res, 64)
                 self.cf = bool((a >> (64 - count)) & 1) if op == 0x0fa4 else bool((a >> (count - 1)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
             if f["rep"]:

@@ -16,7 +16,7 @@
 
 Builds: `main` is `harness/Cargo.toml`, 4 units, flags `['--cfg=ue', '--cfg=uf', '--cfg=ui', '--cfg=ur', '--cfg=us', '--cfg=ut', '--cfg=wbld', '--cfg=werr', '--cfg=wmap', '--cfg=wopt', '--cfg=wset', '--cfg=wusr']`; `inl` is `harness/Cargo.toml`, 3 units, flags `['--cfg=ue', '--cfg=uf', '--cfg=ui', '--cfg=ur', '--cfg=us', '--cfg=ut', '--cfg=wopt', '--cfg=wusr']`.
 
-The three functions check the list of further builders of one order. They continue the reading of RE-010-node115-exchange-builder-fees, which found the rules and the callers (0x59316a0, 0x59308b0, 0x5932490, 0x2d40ae0, 0x2d417c0).
+The three functions check the list of further builders of one order. They continue the reading of RE-010-node115-exchange-builder-fees, which found the rules and the callers 0x2d417c0, 0x59308b0 and 0x59316a0. Callers of the three functions: 0x2d44b30 from 0x2d40ae0 and 0x2d417c0; 0x59352a0 from 0x59316a0 and 0x5932490; 0x5935530 from 0x59308b0 and 0x592fd30.
 
 Observed in the node code:
 

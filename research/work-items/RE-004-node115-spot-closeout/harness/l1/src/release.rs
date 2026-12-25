@@ -1,4 +1,4 @@
-//! Closing a user's spot balances: remove the user's token rows and credit each row's value. One function per state layout.
+//! Release of a user's pending spot balances: remove the rows that wait for the user and credit each one. One function per state layout.
 use crate::ledger::{record, token_px, User};
 use crate::qtys::SignedNtl;
 use crate::totals::{token_ntl, State};
@@ -34,13 +34,13 @@ fn into_rows<K, V>(map: L1Map<K, V>) -> IntoIter<K, V> {
     }
 }
 
-macro_rules! close {
+macro_rules! release {
     ($name:ident, $books:ident, $rows:ident) => {
         #[inline(never)]
         pub fn $name(state: &mut State, user: User) {
-            if let Some(balances) = state.ledger.balances.remove(&user) {
+            if let Some(pending) = state.ledger.pending.remove(&user) {
                 let _ = base::cached_arguments();
-                for (token, amount) in into_rows(balances) {
+                for (token, amount) in into_rows(pending) {
                     let px = token_px(&state.ledger, token, &state.$books);
                     record(&mut state.ledger, user, token, 0, amount, px);
                     let ntl = SignedNtl::from_unsigned(token_ntl(&state.ledger, &state.$books, token, amount));
@@ -50,5 +50,5 @@ macro_rules! close {
         }
     };
 }
-close!(close_short, books, rows);
-close!(close_long, other_books, other_rows);
+release!(release_short, books, rows);
+release!(release_long, other_books, other_rows);

@@ -1,8 +1,8 @@
 # RE-012 #3927: A counted profiled write on a rayon pool and a map collection under the read lock (0x4fcac10, 0x4fc6ad0)
 
-- Component: node-runtime; dependencies: none. Issues: #3927.
+- Component: consensus, node-runtime; dependencies: none. Issues: #3927.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `5ee850b367`.
+- Base: `origin/main` `3d8b6f3c93`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
