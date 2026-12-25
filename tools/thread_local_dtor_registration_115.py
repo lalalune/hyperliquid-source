@@ -8,7 +8,7 @@ upstream reconstruction.
 
 Layout (TLS slots, relative to %fs:0x0)
 ----------------------------------------
-  -0x1150 guard      0 = active, -1 = registering, 1 = drained
+  -0x1150 guard      0 = idle (also after a drain), -1 = borrowed
   -0x1148 capacity   fallback vector capacity
   -0x1140 vec_ptr    entry array pointer (8 = Vec::new() dangling pointer)
   -0x1138 count      entry count; entries are 16-byte (t, dtor) pairs
@@ -29,9 +29,12 @@ CAS-installs it (the race loser deletes its spare key), then
 pthread_setspecific(key, 1) on every call.
 
 dtor_runner 0x5ca53f0 (pthread-key destructor callback): panics if the
-guard is non-zero at entry; drains the vector LIFO (count -= 1; call
-vec[count].dtor(vec[count].t)); frees the array and resets
-(capacity, vec_ptr, count) to (0, 8, 0); guard += 1; then handles the
+guard is non-zero at entry or after any destructor call (0x5ca545c).
+Each pass sets guard = -1 (0x5ca5410), pops LIFO (count -= 1), then sets
+guard = 0 (0x5ca544d) before calling vec[count].dtor(vec[count].t).  With
+count 0 it frees the array only when capacity != 0 (0x5ca5477), resets
+(capacity, vec_ptr, count) to (0, 8, 0) and stores guard = 0 (-1 + 1 at
+0x5ca549b, or xor at 0x5ca54a0; store at 0x5ca54c9).  It then handles the
 guard object at %fs:-0x428 (guard dtor via GOT 0x64dfe58 -> 0x5c98b40
 when its refcount hits 0).
 
@@ -163,11 +166,12 @@ TLS_OBJECTS = {
 
 class RegistrationPanic(Exception):
     """Raised when register_dtor is called while the guard is non-zero
-    (re-entrant registration, or registration after the dtors drained)."""
+    (re-entrant registration)."""
 
 
 class RunnerPanic(Exception):
-    """Raised when the dtor runner is entered while the guard is non-zero."""
+    """Raised when the guard is non-zero at dtor runner entry or after a
+    destructor call."""
 
 
 def grow_capacity(old_cap):
@@ -262,8 +266,9 @@ class DtorRegistry:
         return ("slow-path", dtor, t, DSO_HANDLE_SLOT)
 
     def run_dtors(self):
-        """dtor_runner 0x5ca53f0: drain LIFO, free the array, reset the
-        slots. Returns the list of (dtor, t) calls in the order made."""
+        """dtor_runner 0x5ca53f0: drain LIFO, free the array if one was
+        allocated, reset the slots and leave the guard at 0. Returns the
+        list of (dtor, t) calls in the order made."""
         guard = _signed(_field(self, "guard", "registry"), "guard")
         if guard != 0:
             raise RunnerPanic(f"guard is {guard} at runner entry")
@@ -276,15 +281,24 @@ class DtorRegistry:
             if type(entry) is not tuple or len(entry) != 2 \
                     or not callable(entry[1]):
                 raise ValueError("entry must be a (t, dtor) pair")
+        _exact(_field(self, "capacity", "registry"), "capacity")
         calls = []
         while entries:
             t, dtor = entries.pop()
             calls.append((dtor, t))
             dtor(t)
-        self.freed = True
+            # 0x5ca545c re-checks the guard before the next pass.
+            guard = _signed(_field(self, "guard", "registry"), "guard")
+            if guard != 0:
+                raise RunnerPanic(f"guard is {guard} after a dtor call")
+        # 0x5ca5477: free only a non-zero capacity. A dtor may have
+        # registered (and grown the array), so read it after the drain.
+        if _exact(_field(self, "capacity", "registry"), "capacity") != 0:
+            self.freed = True
         self.capacity = 0
         self.vec_ptr = DANGLING_PTR
-        self.guard = _signed(guard + 1, "guard")
+        # The guard is -1 here (0x5ca5410); 0x5ca54c9 stores -1 + 1.
+        self.guard = 0
         return calls
 
 
