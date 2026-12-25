@@ -2,7 +2,7 @@
 
 - Component: orderbook; dependencies: none. Issues: #3915 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `9ba8014727`.
+- Base: `origin/main` `ffb93d8c1c`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -12,10 +12,10 @@
 | --- | ---: | --- | --- |
 | `0x23e6740` | 1,434 | main | `Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, spot, third copy` |
 | `0x23e6ce0` | 1,434 | main | `Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, perp, third copy` |
-| `0x58edb20` | 2,033 | book | `Book: add child orders to an order and set their parent link, spot, second copy` |
-| `0x58ee320` | 2,033 | book | `Book: add child orders to an order and set their parent link, perp, second copy` |
-| `0x58f87f0` | 1,342 | book | `Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, spot, second copy` |
-| `0x58f8d30` | 1,342 | book | `Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, perp, second copy` |
+| `0x58edb20` | 2,033 | book | `Book: add child orders to an order and set their parent link, perp, second copy` |
+| `0x58ee320` | 2,033 | book | `Book: add child orders to an order and set their parent link, spot, second copy` |
+| `0x58f87f0` | 1,342 | book | `Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, perp, second copy` |
+| `0x58f8d30` | 1,342 | book | `Book: take over the links of an earlier order's terms: keep the child ids that still exist, then link parent, peer and children, spot, second copy` |
 
 Builds: `main` is `harness/Cargo.toml`, target `node115_book_links_relink`, 16 units; `book` is `harness/Cargo.toml`, target `node115_book_links_relink`, 5 units.
 
@@ -26,11 +26,16 @@ Observed in the code of node #115 (names are inferred):
 | Function | Bytes | Effect |
 |---|---:|---|
 | 0x23e6740 (spot), 0x23e6ce0 (perp) | 1,434 | Arguments: book, user (20 bytes by pointer), id, terms (0xb8 bytes by pointer, owned). Read the links at terms +0x10 to +0x47. Walk the child ids and keep those for which the lookup 0x23dd990 / 0x23dd660 finds an order of the user; the list is compacted in place. If the parent word at +0x10 is 1, call 0x23df180 / 0x23dfa20 (add child orders) with the parent id and a new list that holds the id of the order. If the peer word at +0x20 is 1 and the order at +0x28 exists for the user, call 0x23d2e50 / 0x23d2790 (make two orders peers). Then call the add function with the order itself and the kept child ids, and free the list at terms +0x58. |
-| 0x58f87f0 (spot), 0x58f8d30 (perp) | 1,342 | The same function in the second copy of the book. Callees 0x58ec190 / 0x58ebea0, 0x58edb20 / 0x58ee320 and 0x58e48e0 / 0x58e4300. |
-| 0x58edb20 (spot), 0x58ee320 (perp) | 2,033 | Take a list of ids by value. Append each id to the child list of an order unless it is there already, then store 1 and the id of that order at terms +0x10 / +0x18 of each child. The third copy of this function is 0x23df180 / 0x23dfa20 (RE-006-node115-book-links-exchange-copy). |
+| 0x58f87f0 (perp), 0x58f8d30 (spot) | 1,342 | The same function in the second copy of the book. Callees 0x58ec190 / 0x58ebea0, 0x58edb20 / 0x58ee320 and 0x58e48e0 / 0x58e4300. |
+| 0x58edb20 (perp), 0x58ee320 (spot) | 2,033 | Take a list of ids by value. Append each id to the child list of an order unless it is there already, then store 1 and the id of that order at terms +0x10 / +0x18 of each child. The third copy of this function is 0x23dfa20 (perp) / 0x23df180 (spot) (RE-006-node115-book-links-exchange-copy). |
 
-The kind of market follows from the callees, whose kind RE-006-node115-book-links-exchange-copy and
-RE-006-node115-orderbook-p03-lifecycle give.
+The kind of market comes from the callers, since both functions of a pair have the same bytes. 0x2c26ca0 (third copy) and 0x555d440 (second copy)
+resolve the asset with 0x46aac00, which stores 1 beside the index when the number belongs to a spot pair, and test that word (+0x4c, +0x51). The
+path for any other value looks up the book through 0x2c68a80 / 0x55e9f00, which divides the asset by 10,000 to find the perp dex, and later calls
+0x23e6ce0 (+0xce2) / 0x58f87f0 (+0xc99). The path for the value 1 takes the book from 0x22e7590 / 0x5af06d0, which index one list with the pair number, and
+calls 0x23e6740 (+0x150f) / 0x58f8d30 (+0x14c8). The kinds of the callees 0x58ec190, 0x58edb20, 0x58e48e0 (perp) and 0x58ebea0, 0x58ee320, 0x58e4300
+(spot) follow from that. An earlier version of this packet had the second copy the other way round, after the labels "kind inferred" of 0x58e48e0 and 0x58e4300 in
+RE-006-node115-orderbook-p03-lifecycle.
 
 The four rows of the second copy replace the unequal rows of RE-006-node115-orderbook-p03-link-adopt-58edb20. That packet had the add function
 at the right length with ten bytes different, and the other one 13 bytes too short.
