@@ -16,17 +16,25 @@ macro_rules! preparation {
                 pub last: u64,
             }
 
+            #[derive(Clone, Copy)]
+            pub struct Context<'a>(&'a State);
+
             unsafe extern "Rust" {
-                fn $external(state: &State, action: &Action, prior: Prior) -> Prior;
+                fn $external(action: &Action, state: &State, a: u64, b: u64, c: u32) -> Check;
+            }
+
+            /// Stand-in for the real check. It only reads the user, which is what the caller's code depends on.
+            #[inline(never)]
+            pub fn check(action: &Action, context: Context<'_>, user: User) -> Check {
+                let word = |i: usize| {
+                    user[i] as u64 | (user[i + 1] as u64) << 8 | (user[i + 2] as u64) << 16 | (user[i + 3] as u64) << 24
+                };
+                let (a, b) = (word(0) | word(4) << 32, word(8) | word(12) << 32);
+                unsafe { $external(action, context.0, a, b, word(16) as u32) }
             }
 
             #[inline(never)]
-            pub fn check(state: &State, action: &Action, prior: Prior) -> Prior {
-                unsafe { $external(state, action, prior) }
-            }
-
-            #[inline(never)]
-            pub fn prepare<'a>(state: &State, groups: Vec<Group<'a>>) -> Vec<Prepared<'a>> {
+            pub fn prepare<'a>(context: Context<'_>, groups: Vec<Group<'a>>) -> Vec<Prepared<'a>> {
                 groups
                     .into_par_iter()
                     .map(|(batch, rows)| {
@@ -36,7 +44,13 @@ macro_rules! preparation {
                             .par_iter()
                             .zip(rows)
                             .enumerate()
-                            .map(|(index, (action, prior))| Checked { action, index, check: check(state, action, prior) })
+                            .map(|(index, (action, prior))| {
+                                let check = match prior {
+                                    Ok(user) => check(action, context, user),
+                                    Err(status) => Err(status),
+                                };
+                                Checked { action, outcome: Outcome { index, check } }
+                            })
                             .collect();
                         (batch, checked)
                     })
@@ -73,7 +87,7 @@ macro_rules! updating {
 }
 
 collecting!(collect3 3, collect4 4, collect5 5, collect6 6);
-updating!(update3 3, update4 4, update5 5, update6 6, update7 7);
+updating!(update3 3, update4 4, update5 5, update6 6);
 
 #[no_mangle]
 pub fn roots() {
@@ -88,5 +102,4 @@ pub fn roots() {
     black_box(update4::run as fn(_));
     black_box(update5::run as fn(_));
     black_box(update6::run as fn(_));
-    black_box(update7::run as fn(_));
 }
