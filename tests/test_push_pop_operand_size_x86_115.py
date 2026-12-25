@@ -50,6 +50,7 @@ class PushPopOperandSizeTests(unittest.TestCase):
     def test_push_pop_r16_moves_rsp_by_two(self):
         m = machine()
         m.regs[x86_115.RAX] = 0x1122334455667788
+        m.memory.write(TOP, 1, 0xA5)
         step(m, [0x66, 0x50])                    # push ax
         self.assertEqual(m.regs[x86_115.RSP], TOP - 2)
         self.assertEqual(m.memory.read(TOP - 2, 2), 0x7788)

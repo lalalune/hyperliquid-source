@@ -574,7 +574,7 @@ MUTATIONS = (
     ("width-div-dividend", "width", "<< (8 * width) | (self.regs[RAX]", "<< (4 * width) | (self.regs[RAX]"),
     ("sign-movsx-dropped", "sign", "self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)",
      "self.put(row.a, width, value)"),
-    ("sign-movsxd-dropped", "sign", "self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)", "self.put(row.a, 8, value)"),
+    ("sign-movsxd-dropped", "sign", "value - (1 << (8 * source)) if value & SIGN[source] else value)", "value)"),
     ("sign-sar-logical", "sign", "(value - (1 << (8 * width)) if value & SIGN[width] else value) >> count", "value >> count"),
     ("sign-cdqe-upper", "sign", "(MASK[8] ^ MASK[4] if self.regs[RAX] & SIGN[4] else 0)", "0"),
     ("sign-cwde-bias", "sign", "^ 0x8000) - 0x8000 & MASK[4]", "^ 0x8000) - 0x80 & MASK[4]"),
