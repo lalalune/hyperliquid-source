@@ -1,0 +1,21 @@
+[package]
+name = "linked_digest"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+allocator = { path = "allocator" }
+base = { path = "base" }
+blake3 = "=1.7.0"
+digest = { path = "digest" }
+
+[workspace]
+members = ["base", "allocator", "digest"]
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true

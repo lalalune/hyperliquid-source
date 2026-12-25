@@ -191,7 +191,8 @@ fn other_nodes_go_on() {
 }
 
 /// `run-validator` ends before it listens if its wallet signs for no validator
-/// or for one without stake (`0x24b7920`). The other mode has no wallet.
+/// or for one without stake (`0x24b7920`), with the status of a panic in main.
+/// The other mode has no wallet.
 #[test]
 fn a_wallet_without_a_validator_that_has_stake_does_not_start() {
     let not_validator = "running with wallet that is not a validator, address=";
@@ -214,7 +215,7 @@ fn a_wallet_without_a_validator_that_has_stake_does_not_start() {
             .output()
             .unwrap();
         let (out, err) = (String::from_utf8_lossy(&node.stdout), String::from_utf8_lossy(&node.stderr));
-        assert!(!node.status.success());
+        assert_eq!(node.status.code(), Some(101), "{err}");
         assert!(!out.contains("serving"), "{out}");
         assert!(err.contains(&format!("CONFIGURATION ERROR: {cause}{}\n", wallet())), "{err}");
         assert_eq!(err.contains("WARN could not get public ip, not validating"), signs, "{err}");

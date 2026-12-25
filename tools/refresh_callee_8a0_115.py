@@ -147,8 +147,13 @@ def format_name(name, ptr, pid):
     """The filler's ostringstream format: name@0x<ptr>#<pid>."""
     if type(name) is not str:
         raise ValueError("name must be an exact string")
-    return "%s@0x%x#%d" % (name, _exact(ptr, "pointer"),
-                           _exact(pid, "pid", 0xFFFFFFFF))
+    ptr = _exact(ptr, "pointer")
+    # cltq at 0x60d5e91 sign-extends the getpid dword and 0x5eef579
+    # prints it as a signed long.
+    pid = _exact(pid, "pid", 0xFFFFFFFF)
+    if pid >= 1 << 31:
+        pid -= 1 << 32
+    return "%s@0x%x#%d" % (name, ptr, pid)
 
 
 def move_string(src):

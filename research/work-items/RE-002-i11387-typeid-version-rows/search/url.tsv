@@ -1,0 +1,45 @@
+serde-cb	serde	1.0.229	alloc,default,derive,rc,serde_derive,std	host	build	obj	cb	build-script-build	
+serde-cb-run	serde	1.0.229	alloc,default,derive,rc,serde_derive,std	run	run	obj	cb	build-script-build	serde-cb
+serde_core-cb	serde_core	1.0.229	alloc,rc,result,std	host	build	obj	cb	build-script-build	
+serde_core-cb-run	serde_core	1.0.229	alloc,rc,result,std	run	run	obj	cb	build-script-build	serde_core-cb
+serde_core	serde_core	1.0.229	alloc,rc,result,std	rel	build	bc	lib	serde_core	serde_core-cb-run
+proc-macro2-cb	proc-macro2	1.0.101	default,proc-macro	host	build	obj	cb	build-script-build	
+proc-macro2-cb-run	proc-macro2	1.0.101	default,proc-macro	runhost	run	obj	cb	build-script-build	proc-macro2-cb
+unicode-ident	unicode-ident	1.0.12		host	build	obj	lib	unicode_ident	
+proc-macro2	proc-macro2	1.0.101	default,proc-macro	host	build	obj	lib	proc_macro2	proc-macro2-cb-run,unicode-ident
+quote	quote	1.0.36	default,proc-macro	host	build	obj	lib	quote	proc-macro2
+syn3	syn	3.0.3	clone-impls,default,derive,full,parsing,printing,proc-macro	host	build	obj	lib	syn	proc-macro2,quote,unicode-ident
+serde_derive	serde_derive	1.0.229	default	host	build	obj	proc	serde_derive	proc-macro2,quote,syn3
+serde	serde	1.0.229	alloc,default,derive,rc,serde_derive,std	rel	build	bc	lib	serde	serde-cb-run,serde_core,serde_derive
+smallvec	smallvec	1.13.2	const_generics,const_new,serde,union	rel	build	bc	lib	smallvec	serde
+percent-encoding	percent-encoding	$V_percent-encoding	$F_percent-encoding	rel	build	bc	lib	percent_encoding	
+form_urlencoded	form_urlencoded	$V_form_urlencoded	$F_form_urlencoded	rel	build	bc	lib	form_urlencoded	percent-encoding
+syn2	syn	2.0.106	clone-impls,default,derive,extra-traits,fold,full,parsing,printing,proc-macro,visit,visit-mut	host	build	obj	lib	syn	proc-macro2,quote,unicode-ident
+displaydoc	displaydoc	$V_displaydoc	$F_displaydoc	host	build	obj	proc	displaydoc	proc-macro2,quote,syn2
+stable_deref_trait	stable_deref_trait	$V_stable_deref_trait	$F_stable_deref_trait	rel	build	bc	lib	stable_deref_trait	
+synstructure	synstructure	$V_synstructure	$F_synstructure	host	build	obj	lib	synstructure	proc-macro2,quote,syn2
+yoke-derive	yoke-derive	$V_yoke-derive	$F_yoke-derive	host	build	obj	proc	yoke_derive	proc-macro2,quote,syn2,synstructure
+zerofrom-derive	zerofrom-derive	$V_zerofrom-derive	$F_zerofrom-derive	host	build	obj	proc	zerofrom_derive	proc-macro2,quote,syn2,synstructure
+zerofrom	zerofrom	$V_zerofrom	$F_zerofrom	rel	build	bc	lib	zerofrom	zerofrom-derive
+yoke	yoke	$V_yoke	$F_yoke	rel	build	bc	lib	yoke	stable_deref_trait,yoke-derive,zerofrom
+zerovec-derive	zerovec-derive	$V_zerovec-derive	$F_zerovec-derive	host	build	obj	proc	zerovec_derive	proc-macro2,quote,syn2
+zerovec	zerovec	$V_zerovec	$F_zerovec	rel	build	bc	lib	zerovec	yoke,zerofrom,zerovec-derive
+icu_collections	icu_collections	$V_icu_collections	$F_icu_collections	rel	build	bc	lib	icu_collections	displaydoc,yoke,zerofrom,zerovec
+icu_normalizer_data	icu_normalizer_data	$V_icu_normalizer_data	$F_icu_normalizer_data	rel	build	bc	lib	icu_normalizer_data	
+litemap	litemap	$V_litemap	$F_litemap	rel	build	bc	lib	litemap	
+tinystr	tinystr	$V_tinystr	$F_tinystr	rel	build	bc	lib	tinystr	displaydoc,zerovec
+writeable	writeable	$V_writeable	$F_writeable	rel	build	bc	lib	writeable	
+icu_locid	icu_locid	$V_icu_locid	$F_icu_locid	rel	build	bc	lib	icu_locid	displaydoc,litemap,tinystr,writeable,zerovec
+icu_locid_transform_data	icu_locid_transform_data	$V_icu_locid_transform_data	$F_icu_locid_transform_data	rel	build	bc	lib	icu_locid_transform_data	
+icu_provider_macros	icu_provider_macros	$V_icu_provider_macros	$F_icu_provider_macros	host	build	obj	proc	icu_provider_macros	proc-macro2,quote,syn2
+icu_provider	icu_provider	$V_icu_provider	$F_icu_provider	rel	build	bc	lib	icu_provider	displaydoc,icu_locid,icu_provider_macros,stable_deref_trait,tinystr,writeable,yoke,zerofrom,zerovec
+icu_locid_transform	icu_locid_transform	$V_icu_locid_transform	$F_icu_locid_transform	rel	build	bc	lib	icu_locid_transform	displaydoc,icu_locid,icu_locid_transform_data,icu_provider,tinystr,zerovec
+icu_properties_data	icu_properties_data	$V_icu_properties_data	$F_icu_properties_data	rel	build	bc	lib	icu_properties_data	
+icu_properties	icu_properties	$V_icu_properties	$F_icu_properties	rel	build	bc	lib	icu_properties	displaydoc,icu_collections,icu_locid_transform,icu_properties_data,icu_provider,tinystr,zerovec
+utf16_iter	utf16_iter	$V_utf16_iter	$F_utf16_iter	rel	build	bc	lib	utf16_iter	
+utf8_iter	utf8_iter	$V_utf8_iter	$F_utf8_iter	rel	build	bc	lib	utf8_iter	
+write16	write16	$V_write16	$F_write16	rel	build	bc	lib	write16	
+icu_normalizer	icu_normalizer	$V_icu_normalizer	$F_icu_normalizer	rel	build	bc	lib	icu_normalizer	displaydoc,icu_collections,icu_normalizer_data,icu_properties,icu_provider,smallvec,utf16_iter,utf8_iter,write16,zerovec
+idna_adapter	idna_adapter	$V_idna_adapter	$F_idna_adapter	rel	build	bc	lib	idna_adapter	icu_normalizer,icu_properties
+idna	idna	$V_idna	$F_idna	rel	build	bc	lib	idna	idna_adapter,smallvec,utf8_iter
+url	url	$V_url	$F_url	rel	build	bc	lib	url	form_urlencoded,idna,percent-encoding,serde?serde

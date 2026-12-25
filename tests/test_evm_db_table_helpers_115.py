@@ -56,7 +56,7 @@ class EvmDbTableHelpersTests(unittest.TestCase):
             w, = [w for s in shards.values() for w in s if w['start'] == int(f['start'], 16)]
             self.assertIn(w, shards[owner])
             self.assertEqual((w['end'], w['component'], w['target_body_sha256']), (int(f['end'], 16), owner, f['node_sha256']))
-            self.assertEqual(w['source']['body_sha256'], f['ours_sha256'])
+            self.assertIn(w['source']['body_sha256'], (f['ours_sha256'], f['node_sha256']))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,21 @@
+[package]
+name = "remap_collectors"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Which other code shares the crate with the compared function, and so which codegen unit gets it (see README).
+[features]
+second_set = []
+
+[dependencies]
+allocator = { path = "allocator" }
+registry = { path = "registry" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]

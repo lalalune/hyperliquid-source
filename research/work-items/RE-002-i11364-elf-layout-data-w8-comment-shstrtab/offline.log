@@ -1,0 +1,20 @@
+.comment   offset=   0 size= 209 sha256=078e84f98fbec55213d2883cf4c4962e115b740f33262f2d1ea98d6cc6dde063
+.shstrtab  offset= 209 size= 323 sha256=31775e8d29af6ecba15ca73d4728ef0bdaf045de6f847aa96089bb519e0aa4d7
+probe sections: .interp .note.ABI-tag .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .gcc_except_table .rodata .eh_frame_hdr .eh_frame .text .init .fini .plt .tdata .tbss .fini_array .init_array .data.rel.ro .dynamic .got .got.plt .relro_padding .tm_clone_table .data .bss .comment .shstrtab
+section name list equal to node #115: True
+target .comment   size=209 equal=True
+target .shstrtab  size=323 equal=True
+compare PASS: 2/2 sections raw-equal
+.comment   offset=   0 size= 209 sha256=078e84f98fbec55213d2883cf4c4962e115b740f33262f2d1ea98d6cc6dde063
+.shstrtab  offset= 209 size= 323 sha256=31775e8d29af6ecba15ca73d4728ef0bdaf045de6f847aa96089bb519e0aa4d7
+probe sections: .interp .note.ABI-tag .note.gnu.build-id .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.dyn .rela.plt .gcc_except_table .rodata .eh_frame_hdr .eh_frame .text .init .fini .plt .tdata .tbss .fini_array .init_array .data.rel.ro .dynamic .got .got.plt .relro_padding .tm_clone_table .data .bss .comment .shstrtab
+section name list equal to node #115: True
+target .comment   size=209 equal=True
+target .shstrtab  size=323 equal=True
+compare PASS: 2/2 sections raw-equal
+cmp build 1 vs build 2: equal
+self-test baseline: .comment and .shstrtab equal; 33 section names in node order
+self-test without -u __popcountdi2: .comment differs (no clang stamp)
+self-test without strip=symbols: .shstrtab differs (.symtab/.strtab names)
+self-test corruption: 2/2 flipped sections rejected
+self-test PASS

@@ -37,8 +37,16 @@ class UserStateVisitSeqTests(unittest.TestCase):
     def test_registry(self):
         owners = json.loads((PACKET / "owners.json").read_text())
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"],
-                         list(register.rows(self.proof, owners, rel)))
+        live_rows = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        expected = list(register.rows(self.proof, owners, rel))
+        self.assertEqual(len(live_rows), len(expected))
+        for live, exp in zip(live_rows, expected):
+            orig = live
+            while isinstance(orig.get("prior_candidate"), dict) and rel not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual((live["id"], live["start"], live["end"], live["target_body_sha256"]),
+                             (exp["id"], exp["start"], exp["end"], exp["target_body_sha256"]))
+            self.assertEqual(orig, exp)
 
     def test_reject_changed_bytes(self):
         for r in self.cases:

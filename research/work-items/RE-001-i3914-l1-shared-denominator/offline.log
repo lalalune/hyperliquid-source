@@ -1165,3 +1165,67 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
     "bytes": 71413
   }
 }
+
+# 2026-12-25, eighth pass; owner columns from the committed inventory (README, refresh of 2026-12-25)
+rows where the rebuild differs from the committed inventory 4 [('0x2d4a750', 'component:consensus', 'component:l1-shared', 'proved', 'proved'), ('0x452a1c0', 'component:consensus', 'component:l1-shared', 'proved', 'proved'), ('0x51d37f0', 'sysroot:alloc', 'sysroot:alloc', 'lead', 'proved'), ('0x53d64d0', 'component:consensus', 'component:l1-shared', 'proved', 'proved')]
+rebuild gives l1-shared, inventory lacks []
+new rows ['0x3f0ed80\t1376\tregistered-here-owned-elsewhere\tlead\tcomponent:foundation\tcallers-first-party\tnode115-i3917-l1-tracker-signed-check-3f0ed80\tl1-shared\t\t']
+gone []
+Counter({('lead-compared', 'packet-proved-compared'): 39, ('lead-compared', 'reviewed-owned-elsewhere'): 18, ('owned-here-registered-elsewhere', 'reviewed-owned-elsewhere'): 5, ('proved-uncompared', 'proved-compared'): 3, ('registered-here-owned-elsewhere', 'packet-proved-compared'): 1})
+open ['0x1efc350', '0x27740d0', '0x28ae260', '0x28ae690', '0x38d3490', '0x3c4d070', '0x3dbb170', '0x3dc9ec0', '0x4049cb0', '0x421a3c0', '0x421a520', '0x421e9d0', '0x4229240', '0x43099f0', '0x44db400', '0x451d7f0', '0x454f450', '0x46aa250', '0x46e7ec0', '0x53779c0', '0x5377df0', '0x57d5580', '0x5941cf0', '0x5b08b00']
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 18,
+      "bytes": 13544
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 6,
+      "bytes": 4753
+    },
+    "packet-proved-compared": {
+      "functions": 268,
+      "bytes": 197130
+    },
+    "proved-compared": {
+      "functions": 238,
+      "bytes": 614682
+    },
+    "proved-uncompared": {
+      "functions": 10,
+      "bytes": 64062
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 40690
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 38,
+      "bytes": 27071
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 516,
+    "bytes": 875874
+  },
+  "first_party_upper_bound": {
+    "functions": 540,
+    "bytes": 894171
+  },
+  "open_leads": {
+    "functions": 24,
+    "bytes": 18297
+  }
+}
+

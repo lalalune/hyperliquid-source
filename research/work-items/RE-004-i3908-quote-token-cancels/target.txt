@@ -1,0 +1,3473 @@
+> 1 trigger A 1 50000 20000 48000/0/1 -
+reply trigger 0x104
+> 1 trigger C 0 50000 20000 49000/1/0 -
+reply trigger 0x104
+> rest, disable: disable 1
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 6 4
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 0
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 5000000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> linked, disable: disable 1
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 1 links 102 - 105 105
+before pair 1 links 105 102 102 -
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 6 4
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 0
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 5000000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> no orders, disable: disable 1
+before pair 0 book 100 0 0
+before pair 0 owners -
+before pair 1 book 100 0 0
+before pair 1 owners -
+before pair 2 book 100 0 0
+before pair 2 owners -
+before pair 3 book 100 0 0
+before pair 3 owners -
+before status 0=0 1=0
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 0 0
+after pair 0 book 100 0 0
+after pair 0 owners -
+after pair 1 book 100 0 0
+after pair 1 owners -
+after pair 2 book 100 0 0
+after pair 2 owners -
+after pair 3 book 100 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> twice, disable: disable 1
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 0
+before pair 1 owners -
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 0
+before pair 3 owners -
+before status 0=0 1=1
+before orders B 0
+before orders C 0
+before orders A 3
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 5000000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0xee events -
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 0
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 5000000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> not a quote token, disable: disable 2
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0xee events -
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 110000
+after pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+after pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070701 102
+after pair 1 client A 07070707070707070707070707070702 105
+after pair 1 owners B,A
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 120000
+after pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B,C
+after status 0=0 1=0
+after orders B 2
+after orders C 1
+after orders A 5
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 2820000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 8400000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> usdc, disable: disable 0
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x101 events -
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 110000
+after pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+after pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070701 102
+after pair 1 client A 07070707070707070707070707070702 105
+after pair 1 owners B,A
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 120000
+after pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B,C
+after status 0=0 1=0
+after orders B 2
+after orders C 1
+after orders A 5
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 2820000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 8400000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> rest, freeze A of 2: freeze 2 A
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 4 2
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 40000
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 owners B
+after pair 2 book 109 0 0
+after pair 2 owners -
+after pair 3 book 109 0 120000
+after pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B,C
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 A
+after frozen 3 -
+after orders B 2
+after orders C 1
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 2820000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 5000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> linked, freeze A of 2: freeze 2 A
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 1 links 102 - 105 105
+before pair 1 links 105 102 102 -
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 4 2
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 40000
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 owners B
+after pair 2 book 109 0 0
+after pair 2 owners -
+after pair 3 book 109 0 120000
+after pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B,C
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 A
+after frozen 3 -
+after orders B 2
+after orders C 1
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 2820000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 5000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> rest, freeze B of 1: freeze 1 B
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 110000
+after pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+after pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070701 102
+after pair 1 client A 07070707070707070707070707070702 105
+after pair 1 owners B,A
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 120000
+after pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B,C
+after status 0=0 1=0
+after frozen 1 B
+after frozen 2 -
+after frozen 3 -
+after orders B 2
+after orders C 1
+after orders A 5
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 2820000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 8400000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> rest, freeze A of 1: freeze 1 A
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 4
+after pair 0 book 109 0 0
+after pair 0 owners -
+after pair 1 book 109 0 110000
+after pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+after pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070701 102
+after pair 1 client A 07070707070707070707070707070702 105
+after pair 1 owners B,A
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 120000
+after pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B,C
+after status 0=0 1=0
+after frozen 1 A
+after frozen 2 -
+after frozen 3 -
+after orders B 2
+after orders C 1
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 2820000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 3400000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> rest, freeze C of 3: freeze 3 C
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 110000
+before pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+before pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070701 102
+before pair 1 client A 07070707070707070707070707070702 105
+before pair 1 owners B,A
+before pair 2 book 109 0 40000
+before pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 8400000000 0
+before balance A 2 10000000000000 40000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 110000
+after pair 1 level 0 49000 40000 1 102,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070701,0
+after pair 1 level 0 48000 30000 1 105,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070702,0
+after pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070701 102
+after pair 1 client A 07070707070707070707070707070702 105
+after pair 1 owners B,A
+after pair 2 book 109 0 40000
+after pair 2 level 1 48000 40000 1 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 109 0 60000
+after pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 C
+after orders B 2
+after orders C 0
+after orders A 5
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 40000000000 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 8400000000 0
+after balance A 2 10000000000000 40000000000 0
+after balance A 3 10000000000000 0 0
+> freeze, disable: disable 1
+before pair 0 book 109 0 9000
+before pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 109 0 40000
+before pair 1 level 1 51000 40000 1 104,B,40000,40000,0,-,2,0,25000,-,0
+before pair 1 owners B
+before pair 2 book 109 0 0
+before pair 2 owners -
+before pair 3 book 109 0 120000
+before pair 3 level 0 47000 60000 1 107,C,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 52000 60000 1 108,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 A
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 40000000000 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2820000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 3960000000 0
+before balance A 1 10000000000000 5000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 2 4
+after pair 0 book 109 0 9000
+after pair 0 level 0 990000 4000 1 100,A,4000,4000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 0
+after pair 2 owners -
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after frozen 1 -
+after frozen 2 A
+after frozen 3 -
+after orders B 0
+after orders C 0
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 3960000000 0
+after balance A 1 10000000000000 5000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 0: freeze 3 C
+before pair 0 book 108 0 35000
+before pair 0 level 0 990000 15000 1 106,C,15000,15000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 0 level 1 1000000 20000 1 101,B,20000,20000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 0 client B 07070707070707070707070707070765 101
+before pair 0 client C 0707070707070707070707070707076a 106
+before pair 0 owners B,C
+before pair 1 book 108 49500 180000
+before pair 1 level 0 49500 90000 1 107,A,90000,150000,0,-,2,0,25000,-,0
+before pair 1 level 0 48500 90000 1 100,A,90000,90000,0,-,2,0,25000,-,0
+before pair 1 owners C,A
+before pair 1 links 100 - 107 -
+before pair 1 links 107 - 100 -
+before pair 2 book 108 0 30000
+before pair 2 level 1 49500 30000 1 102,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 2 client A 07070707070707070707070707070766 102
+before pair 2 owners A
+before pair 3 book 108 0 270000
+before pair 3 level 0 48000 270000 2 103,B,210000,210000,0,-,2,0,25000,-,0 104,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 owners B
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 3
+before orders C 1
+before orders A 3
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 32960000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 14850000000 0
+before balance C 1 10002970000000 0 0
+before balance C 2 9940000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 9997030000000 8820000000 0
+before balance A 2 10060000000000 30000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0
+after pair 0 book 108 0 35000
+after pair 0 level 0 990000 15000 1 106,C,15000,15000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 0 level 1 1000000 20000 1 101,B,20000,20000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 0 client B 07070707070707070707070707070765 101
+after pair 0 client C 0707070707070707070707070707076a 106
+after pair 0 owners B,C
+after pair 1 book 108 49500 180000
+after pair 1 level 0 49500 90000 1 107,A,90000,150000,0,-,2,0,25000,-,0
+after pair 1 level 0 48500 90000 1 100,A,90000,90000,0,-,2,0,25000,-,0
+after pair 1 owners C,A
+after pair 1 links 100 - 107 -
+after pair 1 links 107 - 100 -
+after pair 2 book 108 0 30000
+after pair 2 level 1 49500 30000 1 102,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 2 client A 07070707070707070707070707070766 102
+after pair 2 owners A
+after pair 3 book 108 0 270000
+after pair 3 level 0 48000 270000 2 103,B,210000,210000,0,-,2,0,25000,-,0 104,B,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners B
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 C
+after orders B 3
+after orders C 1
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 32960000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 14850000000 0
+after balance C 1 10002970000000 0 0
+after balance C 2 9940000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 9997030000000 8820000000 0
+after balance A 2 10060000000000 30000000000 0
+after balance A 3 10000000000000 0 0
+> random 1: disable 1
+before pair 0 book 108 0 45000
+before pair 0 level 0 990000 20000 1 102,C,20000,20000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 0 level 1 1000000 25000 2 103,A,20000,20000,0,-,2,0,25000,07070707070707070707070707070767,0 104,B,5000,5000,0,-,2,0,25000,-,0
+before pair 0 client C 07070707070707070707070707070766 102
+before pair 0 client A 07070707070707070707070707070767 103
+before pair 0 owners B,C,A
+before pair 1 book 108 0 30000
+before pair 1 level 0 49500 30000 1 100,C,30000,30000,0,-,2,0,25000,-,0
+before pair 1 owners C
+before pair 2 book 108 0 30000
+before pair 2 level 0 49500 30000 1 106,C,30000,30000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 2 client C 0707070707070707070707070707076a 106
+before pair 2 owners C
+before pair 3 book 108 49500 210000
+before pair 3 level 1 49500 90000 1 105,B,90000,210000,0,-,2,0,25000,-,0
+before pair 3 level 1 50000 120000 1 107,B,120000,120000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 3
+before orders C 3
+before orders A 1
+before balance B 0 10000000000000 0 0
+before balance B 1 10005940000000 5000000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 9988000000000 21000000000 0
+before balance C 0 10000000000000 21285000000 0
+before balance C 1 9994060000000 1485000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10012000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 20000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 2 4
+after pair 0 book 108 0 45000
+after pair 0 level 0 990000 20000 1 102,C,20000,20000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 0 level 1 1000000 25000 2 103,A,20000,20000,0,-,2,0,25000,07070707070707070707070707070767,0 104,B,5000,5000,0,-,2,0,25000,-,0
+after pair 0 client C 07070707070707070707070707070766 102
+after pair 0 client A 07070707070707070707070707070767 103
+after pair 0 owners B,C,A
+after pair 1 book 108 0 0
+after pair 1 owners -
+after pair 2 book 108 0 30000
+after pair 2 level 0 49500 30000 1 106,C,30000,30000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 2 client C 0707070707070707070707070707076a 106
+after pair 2 owners C
+after pair 3 book 108 49500 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 2
+after orders A 1
+after balance B 0 10000000000000 0 0
+after balance B 1 10005940000000 5000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 9988000000000 0 0
+after balance C 0 10000000000000 21285000000 0
+after balance C 1 9994060000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10012000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 20000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 2: disable 1
+before pair 0 book 106 0 95000
+before pair 0 level 0 990000 50000 2 100,A,10000,10000,0,-,2,0,25000,-,0 105,B,40000,40000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 0 level 1 1010000 45000 2 103,B,25000,25000,0,-,2,0,25000,07070707070707070707070707070767,0 104,A,20000,20000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 0 client B 07070707070707070707070707070767 103
+before pair 0 client B 07070707070707070707070707070769 105
+before pair 0 client A 07070707070707070707070707070768 104
+before pair 0 owners B,A
+before pair 0 links 100 - 104 -
+before pair 0 links 103 105 105 -
+before pair 0 links 104 - 100 -
+before pair 0 links 105 - 103 103
+before pair 1 book 106 0 0
+before pair 1 owners -
+before pair 2 book 106 0 0
+before pair 2 owners -
+before pair 3 book 106 0 210000
+before pair 3 level 1 51000 210000 2 101,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070765,0 102,A,180000,180000,0,-,2,0,25000,-,0
+before pair 3 client A 07070707070707070707070707070765 101
+before pair 3 owners A
+before pair 3 links 101 - 102 -
+before pair 3 links 102 - 101 -
+before status 0=0 1=0
+before orders B 2
+before orders A 4
+before balance B 0 10000000000000 39600000000 0
+before balance B 1 10000000000000 25000000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 9900000000 0
+before balance A 1 10000000000000 20000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 21000000000 0
+reply disable 0x1a2 events 0 4
+after pair 0 book 106 0 95000
+after pair 0 level 0 990000 50000 2 100,A,10000,10000,0,-,2,0,25000,-,0 105,B,40000,40000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 0 level 1 1010000 45000 2 103,B,25000,25000,0,-,2,0,25000,07070707070707070707070707070767,0 104,A,20000,20000,0,-,2,0,25000,07070707070707070707070707070768,0
+after pair 0 client B 07070707070707070707070707070767 103
+after pair 0 client B 07070707070707070707070707070769 105
+after pair 0 client A 07070707070707070707070707070768 104
+after pair 0 owners B,A
+after pair 0 links 100 - 104 -
+after pair 0 links 103 105 105 -
+after pair 0 links 104 - 100 -
+after pair 0 links 105 - 103 103
+after pair 1 book 106 0 0
+after pair 1 owners -
+after pair 2 book 106 0 0
+after pair 2 owners -
+after pair 3 book 106 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 2
+after orders A 2
+after balance B 0 10000000000000 39600000000 0
+after balance B 1 10000000000000 25000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 9900000000 0
+after balance A 1 10000000000000 20000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 3: freeze 1 C
+before pair 0 book 104 0 50000
+before pair 0 level 0 990000 30000 1 100,C,30000,30000,0,-,2,0,25000,-,0
+before pair 0 level 1 1000000 20000 1 102,B,20000,20000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 0 client B 07070707070707070707070707070766 102
+before pair 0 owners B,C
+before pair 1 book 104 0 0
+before pair 1 owners -
+before pair 2 book 104 0 450000
+before pair 2 level 0 49500 240000 1 103,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 2 level 0 48500 210000 1 101,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 2 client B 07070707070707070707070707070767 103
+before pair 2 client A 07070707070707070707070707070765 101
+before pair 2 owners B,A
+before pair 3 book 104 0 0
+before pair 3 owners -
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before orders A 1
+before balance B 0 10000000000000 11880000000 0
+before balance B 1 10000000000000 20000000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 29700000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 10185000000 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 104 0 20000
+after pair 0 level 1 1000000 20000 1 102,B,20000,20000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 0 client B 07070707070707070707070707070766 102
+after pair 0 owners B
+after pair 1 book 104 0 0
+after pair 1 owners -
+after pair 2 book 104 0 450000
+after pair 2 level 0 49500 240000 1 103,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 2 level 0 48500 210000 1 101,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 2 client B 07070707070707070707070707070767 103
+after pair 2 client A 07070707070707070707070707070765 101
+after pair 2 owners B,A
+after pair 3 book 104 0 0
+after pair 3 owners -
+after status 0=0 1=0
+after frozen 1 C
+after frozen 2 -
+after frozen 3 -
+after orders B 2
+after orders C 0
+after orders A 1
+after balance B 0 10000000000000 11880000000 0
+after balance B 1 10000000000000 20000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 10185000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 4: freeze 1 B
+before pair 0 book 107 0 50000
+before pair 0 level 0 980000 20000 1 105,C,20000,20000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 0 level 1 1000000 10000 1 106,A,10000,10000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 20000 1 101,B,20000,20000,0,-,2,0,25000,-,0
+before pair 0 client C 07070707070707070707070707070769 105
+before pair 0 owners B,C,A
+before pair 1 book 107 0 330000
+before pair 1 level 0 48000 120000 1 100,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 1 level 1 51000 210000 1 102,B,210000,210000,0,-,2,0,25000,-,0
+before pair 1 client C 07070707070707070707070707070764 100
+before pair 1 owners B,C
+before pair 2 book 107 0 0
+before pair 2 owners -
+before pair 3 book 107 0 360000
+before pair 3 level 0 48000 240000 1 103,B,240000,240000,0,-,2,0,25000,-,0
+before pair 3 level 1 49500 120000 1 104,A,120000,120000,0,-,2,0,25000,-,0
+before pair 3 owners B,A
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 3
+before orders C 2
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 31520000000 0
+before balance B 2 10000000000000 210000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 19600000000 0
+before balance C 1 10000000000000 5760000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 10000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 12000000000 0
+reply freeze 0x1a2 events 2
+after pair 0 book 107 0 30000
+after pair 0 level 0 980000 20000 1 105,C,20000,20000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 0 level 1 1000000 10000 1 106,A,10000,10000,0,-,2,0,25000,-,0
+after pair 0 client C 07070707070707070707070707070769 105
+after pair 0 owners C,A
+after pair 1 book 107 0 330000
+after pair 1 level 0 48000 120000 1 100,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 1 level 1 51000 210000 1 102,B,210000,210000,0,-,2,0,25000,-,0
+after pair 1 client C 07070707070707070707070707070764 100
+after pair 1 owners B,C
+after pair 2 book 107 0 0
+after pair 2 owners -
+after pair 3 book 107 0 360000
+after pair 3 level 0 48000 240000 1 103,B,240000,240000,0,-,2,0,25000,-,0
+after pair 3 level 1 49500 120000 1 104,A,120000,120000,0,-,2,0,25000,-,0
+after pair 3 owners B,A
+after status 0=0 1=0
+after frozen 1 B
+after frozen 2 -
+after frozen 3 -
+after orders B 2
+after orders C 2
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 11520000000 0
+after balance B 2 10000000000000 210000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 19600000000 0
+after balance C 1 10000000000000 5760000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 10000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 12000000000 0
+> random 5: freeze 3 B
+before pair 0 book 107 0 15000
+before pair 0 level 0 990000 15000 1 105,B,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 0 client B 07070707070707070707070707070769 105
+before pair 0 owners B
+before pair 1 book 107 0 420000
+before pair 1 level 0 48500 210000 1 106,A,210000,210000,0,-,2,0,25000,-,0
+before pair 1 level 0 48000 30000 1 103,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 1 level 1 50500 180000 1 104,A,180000,180000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070767 103
+before pair 1 owners A
+before pair 1 links 103 - 104 -
+before pair 1 links 104 - 103 -
+before pair 2 book 107 0 150000
+before pair 2 level 0 48500 150000 1 100,C,150000,150000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 2 client C 07070707070707070707070707070764 100
+before pair 2 owners C
+before pair 3 book 107 0 300000
+before pair 3 level 0 49500 180000 1 102,C,180000,180000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 3 level 0 49000 120000 1 101,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 3 client B 07070707070707070707070707070765 101
+before pair 3 client C 07070707070707070707070707070766 102
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 2
+before orders A 3
+before balance B 0 10000000000000 14850000000 0
+before balance B 1 10000000000000 5880000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 7275000000 0
+before balance C 1 10000000000000 8910000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 11625000000 0
+before balance A 2 10000000000000 180000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 107 0 15000
+after pair 0 level 0 990000 15000 1 105,B,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 0 client B 07070707070707070707070707070769 105
+after pair 0 owners B
+after pair 1 book 107 0 420000
+after pair 1 level 0 48500 210000 1 106,A,210000,210000,0,-,2,0,25000,-,0
+after pair 1 level 0 48000 30000 1 103,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 1 level 1 50500 180000 1 104,A,180000,180000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070767 103
+after pair 1 owners A
+after pair 1 links 103 - 104 -
+after pair 1 links 104 - 103 -
+after pair 2 book 107 0 150000
+after pair 2 level 0 48500 150000 1 100,C,150000,150000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 2 client C 07070707070707070707070707070764 100
+after pair 2 owners C
+after pair 3 book 107 0 180000
+after pair 3 level 0 49500 180000 1 102,C,180000,180000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 3 client C 07070707070707070707070707070766 102
+after pair 3 owners C
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 B
+after orders B 1
+after orders C 2
+after orders A 3
+after balance B 0 10000000000000 14850000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 7275000000 0
+after balance C 1 10000000000000 8910000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 11625000000 0
+after balance A 2 10000000000000 180000000000 0
+after balance A 3 10000000000000 0 0
+> random 6: freeze 3 C
+before pair 0 book 111 0 40000
+before pair 0 level 0 980000 5000 1 106,B,5000,5000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 0 level 1 1000000 35000 1 107,C,35000,35000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 0 client B 0707070707070707070707070707076a 106
+before pair 0 client C 0707070707070707070707070707076b 107
+before pair 0 owners B,C
+before pair 1 book 111 0 330000
+before pair 1 level 0 48500 90000 1 105,B,90000,90000,0,-,2,0,25000,-,0
+before pair 1 level 1 49500 240000 1 102,A,240000,240000,0,-,2,0,25000,-,0
+before pair 1 owners B,A
+before pair 2 book 111 0 600000
+before pair 2 level 0 49000 60000 1 109,A,60000,60000,0,-,2,0,25000,-,0
+before pair 2 level 0 48500 150000 1 104,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 2 level 1 49500 150000 1 110,C,150000,150000,0,-,2,0,25000,0707070707070707070707070707076e,0
+before pair 2 level 1 50000 240000 1 100,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 2 client B 07070707070707070707070707070764 100
+before pair 2 client B 07070707070707070707070707070768 104
+before pair 2 client C 0707070707070707070707070707076e 110
+before pair 2 owners B,C,A
+before pair 2 links 100 104 - -
+before pair 2 links 104 - - 100
+before pair 3 book 111 0 420000
+before pair 3 level 0 48500 240000 1 101,A,240000,240000,0,-,2,0,25000,-,0
+before pair 3 level 1 50500 180000 2 103,C,30000,30000,0,-,2,0,25000,-,0 108,C,150000,150000,0,-,2,0,25000,-,0
+before pair 3 owners C,A
+before pair 3 links 103 108 - -
+before pair 3 links 108 - - 103
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 4
+before orders C 4
+before orders A 3
+before balance B 0 10000000000000 12175000000 0
+before balance B 1 10000000000000 4365000000 0
+before balance B 2 10000000000000 240000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 35000000000 0
+before balance C 2 10000000000000 150000000000 0
+before balance C 3 10000000000000 18000000000 0
+before balance A 0 10000000000000 2940000000 0
+before balance A 1 10000000000000 11640000000 0
+before balance A 2 10000000000000 240000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 4
+after pair 0 book 111 0 40000
+after pair 0 level 0 980000 5000 1 106,B,5000,5000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 0 level 1 1000000 35000 1 107,C,35000,35000,0,-,2,0,25000,0707070707070707070707070707076b,0
+after pair 0 client B 0707070707070707070707070707076a 106
+after pair 0 client C 0707070707070707070707070707076b 107
+after pair 0 owners B,C
+after pair 1 book 111 0 330000
+after pair 1 level 0 48500 90000 1 105,B,90000,90000,0,-,2,0,25000,-,0
+after pair 1 level 1 49500 240000 1 102,A,240000,240000,0,-,2,0,25000,-,0
+after pair 1 owners B,A
+after pair 2 book 111 0 600000
+after pair 2 level 0 49000 60000 1 109,A,60000,60000,0,-,2,0,25000,-,0
+after pair 2 level 0 48500 150000 1 104,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070768,0
+after pair 2 level 1 49500 150000 1 110,C,150000,150000,0,-,2,0,25000,0707070707070707070707070707076e,0
+after pair 2 level 1 50000 240000 1 100,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 2 client B 07070707070707070707070707070764 100
+after pair 2 client B 07070707070707070707070707070768 104
+after pair 2 client C 0707070707070707070707070707076e 110
+after pair 2 owners B,C,A
+after pair 2 links 100 104 - -
+after pair 2 links 104 - - 100
+after pair 3 book 111 0 240000
+after pair 3 level 0 48500 240000 1 101,A,240000,240000,0,-,2,0,25000,-,0
+after pair 3 owners A
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 C
+after orders B 4
+after orders C 2
+after orders A 3
+after balance B 0 10000000000000 12175000000 0
+after balance B 1 10000000000000 4365000000 0
+after balance B 2 10000000000000 240000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 35000000000 0
+after balance C 2 10000000000000 150000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 2940000000 0
+after balance A 1 10000000000000 11640000000 0
+after balance A 2 10000000000000 240000000000 0
+after balance A 3 10000000000000 0 0
+> random 7: disable 1
+before pair 0 book 107 0 15000
+before pair 0 level 1 1000000 10000 1 103,A,10000,10000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 5000 1 101,C,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners C,A
+before pair 1 book 107 0 240000
+before pair 1 level 0 48500 90000 1 104,B,90000,90000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 1 level 1 49500 150000 1 106,B,150000,150000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 1 client B 07070707070707070707070707070768 104
+before pair 1 client B 0707070707070707070707070707076a 106
+before pair 1 owners B
+before pair 1 links 104 106 106 -
+before pair 1 links 106 - 104 104
+before pair 2 book 107 0 0
+before pair 2 owners -
+before pair 3 book 107 0 330000
+before pair 3 level 0 48500 150000 1 105,C,150000,150000,0,-,2,0,25000,-,0
+before pair 3 level 1 49500 180000 2 100,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070764,0 102,A,30000,30000,0,-,2,0,25000,-,0
+before pair 3 client A 07070707070707070707070707070764 100
+before pair 3 owners C,A
+before pair 3 links 100 102 - -
+before pair 3 links 102 - - 100
+before status 0=0 1=0
+before orders B 2
+before orders C 2
+before orders A 3
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 4365000000 0
+before balance B 2 10000000000000 150000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 12275000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 10000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 18000000000 0
+reply disable 0x1a2 events 4 6
+after pair 0 book 107 0 15000
+after pair 0 level 1 1000000 10000 1 103,A,10000,10000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 5000 1 101,C,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners C,A
+after pair 1 book 107 0 0
+after pair 1 owners -
+after pair 2 book 107 0 0
+after pair 2 owners -
+after pair 3 book 107 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 1
+after orders A 1
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 5000000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 10000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 8: freeze 1 B
+before pair 0 book 107 0 15000
+before pair 0 level 0 990000 15000 1 105,A,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 0 client A 07070707070707070707070707070769 105
+before pair 0 owners A
+before pair 1 book 107 0 600000
+before pair 1 level 0 48500 240000 1 100,C,240000,240000,0,-,2,0,25000,-,0
+before pair 1 level 1 50500 360000 2 102,B,120000,120000,0,-,2,0,25000,-,0 104,A,240000,240000,0,-,2,0,25000,-,0
+before pair 1 owners B,C,A
+before pair 2 book 107 0 300000
+before pair 2 level 0 48000 240000 1 103,C,240000,240000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 2 level 1 50500 60000 1 101,C,60000,60000,0,-,2,0,25000,-,0
+before pair 2 client C 07070707070707070707070707070767 103
+before pair 2 owners C
+before pair 2 links 101 - 103 103
+before pair 2 links 103 101 101 -
+before pair 3 book 107 0 90000
+before pair 3 level 0 48500 90000 1 106,B,90000,90000,0,-,2,0,25000,-,0
+before pair 3 owners B
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 3
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 4365000000 0
+before balance B 2 10000000000000 120000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 11520000000 0
+before balance C 1 10000000000000 11640000000 0
+before balance C 2 10000000000000 60000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 14850000000 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 240000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0
+after pair 0 book 107 0 15000
+after pair 0 level 0 990000 15000 1 105,A,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 0 client A 07070707070707070707070707070769 105
+after pair 0 owners A
+after pair 1 book 107 0 600000
+after pair 1 level 0 48500 240000 1 100,C,240000,240000,0,-,2,0,25000,-,0
+after pair 1 level 1 50500 360000 2 102,B,120000,120000,0,-,2,0,25000,-,0 104,A,240000,240000,0,-,2,0,25000,-,0
+after pair 1 owners B,C,A
+after pair 2 book 107 0 300000
+after pair 2 level 0 48000 240000 1 103,C,240000,240000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 2 level 1 50500 60000 1 101,C,60000,60000,0,-,2,0,25000,-,0
+after pair 2 client C 07070707070707070707070707070767 103
+after pair 2 owners C
+after pair 2 links 101 - 103 103
+after pair 2 links 103 101 101 -
+after pair 3 book 107 0 90000
+after pair 3 level 0 48500 90000 1 106,B,90000,90000,0,-,2,0,25000,-,0
+after pair 3 owners B
+after status 0=0 1=0
+after frozen 1 B
+after frozen 2 -
+after frozen 3 -
+after orders B 2
+after orders C 3
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 4365000000 0
+after balance B 2 10000000000000 120000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 11520000000 0
+after balance C 1 10000000000000 11640000000 0
+after balance C 2 10000000000000 60000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 14850000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 240000000000 0
+after balance A 3 10000000000000 0 0
+> random 9: freeze 3 A
+before pair 0 book 109 0 35000
+before pair 0 level 1 1010000 35000 1 100,B,35000,35000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 0 client B 07070707070707070707070707070764 100
+before pair 0 owners B
+before pair 1 book 109 49500 480000
+before pair 1 level 0 49500 180000 1 103,B,180000,210000,0,-,2,0,25000,-,0
+before pair 1 level 0 49000 150000 2 104,C,30000,30000,0,-,2,0,25000,-,0 106,C,120000,120000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 1 level 0 48000 150000 1 101,C,150000,150000,0,-,2,0,25000,-,0
+before pair 1 client C 0707070707070707070707070707076a 106
+before pair 1 owners B,C,A
+before pair 1 links 101 - - 106,104
+before pair 1 links 104 101 106 -
+before pair 1 links 106 101 104 -
+before pair 2 book 109 0 180000
+before pair 2 level 0 49000 180000 1 105,A,180000,180000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 2 client A 07070707070707070707070707070769 105
+before pair 2 owners A
+before pair 3 book 109 0 240000
+before pair 3 level 0 48000 180000 1 108,A,180000,180000,0,-,2,0,25000,-,0
+before pair 3 level 1 51000 60000 1 107,B,60000,60000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 3 client B 0707070707070707070707070707076b 107
+before pair 3 owners B,A
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 3
+before orders C 3
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 9998515000000 43910000000 0
+before balance B 2 10030000000000 0 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 14550000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 8820000000 0
+before balance A 1 10001485000000 8640000000 0
+before balance A 2 9970000000000 0 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 109 0 35000
+after pair 0 level 1 1010000 35000 1 100,B,35000,35000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 0 client B 07070707070707070707070707070764 100
+after pair 0 owners B
+after pair 1 book 109 49500 480000
+after pair 1 level 0 49500 180000 1 103,B,180000,210000,0,-,2,0,25000,-,0
+after pair 1 level 0 49000 150000 2 104,C,30000,30000,0,-,2,0,25000,-,0 106,C,120000,120000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 1 level 0 48000 150000 1 101,C,150000,150000,0,-,2,0,25000,-,0
+after pair 1 client C 0707070707070707070707070707076a 106
+after pair 1 owners B,C,A
+after pair 1 links 101 - - 106,104
+after pair 1 links 104 101 106 -
+after pair 1 links 106 101 104 -
+after pair 2 book 109 0 180000
+after pair 2 level 0 49000 180000 1 105,A,180000,180000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 2 client A 07070707070707070707070707070769 105
+after pair 2 owners A
+after pair 3 book 109 0 60000
+after pair 3 level 1 51000 60000 1 107,B,60000,60000,0,-,2,0,25000,0707070707070707070707070707076b,0
+after pair 3 client B 0707070707070707070707070707076b 107
+after pair 3 owners B
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 A
+after orders B 3
+after orders C 3
+after orders A 1
+after balance B 0 10000000000000 0 0
+after balance B 1 9998515000000 43910000000 0
+after balance B 2 10030000000000 0 0
+after balance B 3 10000000000000 6000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 14550000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 8820000000 0
+after balance A 1 10001485000000 0 0
+after balance A 2 9970000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 10: freeze 3 C
+before pair 0 book 110 0 30000
+before pair 0 level 1 1010000 30000 2 101,B,10000,10000,0,-,2,0,25000,-,0 108,A,20000,20000,0,-,2,0,25000,0707070707070707070707070707076c,0
+before pair 0 client A 0707070707070707070707070707076c 108
+before pair 0 owners B,A
+before pair 1 book 110 0 360000
+before pair 1 level 0 48500 180000 1 102,B,180000,180000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 1 level 1 49500 180000 1 109,C,180000,180000,0,-,2,0,25000,-,0
+before pair 1 client B 07070707070707070707070707070766 102
+before pair 1 owners B,C
+before pair 2 book 110 0 420000
+before pair 2 level 0 48000 210000 1 104,B,210000,210000,0,-,2,0,25000,-,0
+before pair 2 level 1 49500 210000 1 103,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 2 client A 07070707070707070707070707070767 103
+before pair 2 owners B,A
+before pair 3 book 110 0 540000
+before pair 3 level 0 49000 150000 1 100,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 3 level 0 48500 90000 1 106,C,90000,90000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 3 level 1 49500 150000 1 107,B,150000,150000,0,-,2,0,25000,-,0
+before pair 3 level 1 50500 150000 1 105,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 3 client B 07070707070707070707070707070764 100
+before pair 3 client B 07070707070707070707070707070769 105
+before pair 3 client C 0707070707070707070707070707076a 106
+before pair 3 owners B,C
+before pair 3 links 100 - 105 -
+before pair 3 links 105 - 100 -
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 6
+before orders C 2
+before orders A 2
+before balance B 0 10000000000000 10080000000 0
+before balance B 1 10000000000000 26080000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 30000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 4365000000 0
+before balance C 2 10000000000000 180000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 20000000000 0
+before balance A 2 10000000000000 210000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 110 0 30000
+after pair 0 level 1 1010000 30000 2 101,B,10000,10000,0,-,2,0,25000,-,0 108,A,20000,20000,0,-,2,0,25000,0707070707070707070707070707076c,0
+after pair 0 client A 0707070707070707070707070707076c 108
+after pair 0 owners B,A
+after pair 1 book 110 0 360000
+after pair 1 level 0 48500 180000 1 102,B,180000,180000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 1 level 1 49500 180000 1 109,C,180000,180000,0,-,2,0,25000,-,0
+after pair 1 client B 07070707070707070707070707070766 102
+after pair 1 owners B,C
+after pair 2 book 110 0 420000
+after pair 2 level 0 48000 210000 1 104,B,210000,210000,0,-,2,0,25000,-,0
+after pair 2 level 1 49500 210000 1 103,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 2 client A 07070707070707070707070707070767 103
+after pair 2 owners B,A
+after pair 3 book 110 0 450000
+after pair 3 level 0 49000 150000 1 100,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 3 level 1 49500 150000 1 107,B,150000,150000,0,-,2,0,25000,-,0
+after pair 3 level 1 50500 150000 1 105,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 3 client B 07070707070707070707070707070764 100
+after pair 3 client B 07070707070707070707070707070769 105
+after pair 3 owners B
+after pair 3 links 100 - 105 -
+after pair 3 links 105 - 100 -
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 C
+after orders B 6
+after orders C 1
+after orders A 2
+after balance B 0 10000000000000 10080000000 0
+after balance B 1 10000000000000 26080000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 30000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 180000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 20000000000 0
+after balance A 2 10000000000000 210000000000 0
+after balance A 3 10000000000000 0 0
+> random 11: disable 1
+before pair 0 book 107 0 10000
+before pair 0 level 1 1000000 10000 1 104,B,10000,10000,0,-,2,0,25000,-,0
+before pair 0 owners B
+before pair 1 book 107 0 90000
+before pair 1 level 1 50000 90000 1 103,B,90000,90000,0,-,2,0,25000,-,0
+before pair 1 owners B
+before pair 2 book 107 0 180000
+before pair 2 level 1 49500 60000 1 105,B,60000,60000,0,-,2,0,25000,-,0
+before pair 2 level 1 50500 120000 1 102,B,120000,120000,0,-,2,0,25000,-,0
+before pair 2 owners B
+before pair 2 links 102 105 - -
+before pair 2 links 105 - - 102
+before pair 3 book 107 0 330000
+before pair 3 level 0 49000 240000 1 101,C,240000,240000,0,-,2,0,25000,-,0
+before pair 3 level 0 48000 60000 1 100,B,60000,60000,0,-,2,0,25000,-,0
+before pair 3 level 1 50000 30000 1 106,C,30000,30000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 3 client C 0707070707070707070707070707076a 106
+before pair 3 owners B,C
+before pair 3 links 101 106 106 -
+before pair 3 links 106 - 101 101
+before status 0=0 1=0
+before orders B 5
+before orders C 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 12880000000 0
+before balance B 2 10000000000000 270000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 11760000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 3000000000 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 2 6
+after pair 0 book 107 0 10000
+after pair 0 level 1 1000000 10000 1 104,B,10000,10000,0,-,2,0,25000,-,0
+after pair 0 owners B
+after pair 1 book 107 0 0
+after pair 1 owners -
+after pair 2 book 107 0 180000
+after pair 2 level 1 49500 60000 1 105,B,60000,60000,0,-,2,0,25000,-,0
+after pair 2 level 1 50500 120000 1 102,B,120000,120000,0,-,2,0,25000,-,0
+after pair 2 owners B
+after pair 2 links 102 105 - -
+after pair 2 links 105 - - 102
+after pair 3 book 107 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 3
+after orders C 0
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 10000000000 0
+after balance B 2 10000000000000 180000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 12: disable 1
+before pair 0 book 109 0 70000
+before pair 0 level 0 980000 30000 1 106,A,30000,30000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 40000 1 103,B,40000,40000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 0 client B 07070707070707070707070707070767 103
+before pair 0 owners B,A
+before pair 1 book 109 0 240000
+before pair 1 level 0 49500 240000 1 107,A,240000,240000,0,-,2,0,25000,-,0
+before pair 1 owners A
+before pair 2 book 109 0 540000
+before pair 2 level 0 48500 240000 2 104,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070768,0 108,C,30000,30000,0,-,2,0,25000,0707070707070707070707070707076c,0
+before pair 2 level 1 50000 240000 1 100,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 2 level 1 51000 60000 1 102,C,60000,60000,0,-,2,0,25000,-,0
+before pair 2 client B 07070707070707070707070707070764 100
+before pair 2 client C 0707070707070707070707070707076c 108
+before pair 2 client A 07070707070707070707070707070768 104
+before pair 2 owners B,C,A
+before pair 2 links 102 108 - -
+before pair 2 links 108 - - 102
+before pair 3 book 109 0 300000
+before pair 3 level 0 48000 120000 1 105,A,120000,120000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 3 level 1 51000 180000 1 101,A,180000,180000,0,-,2,0,25000,-,0
+before pair 3 client A 07070707070707070707070707070769 105
+before pair 3 owners A
+before pair 3 links 101 - - 105
+before pair 3 links 105 101 - -
+before status 0=0 1=0
+before orders B 2
+before orders C 2
+before orders A 5
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 40000000000 0
+before balance B 2 10000000000000 240000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 1455000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 60000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 39585000000 0
+before balance A 1 10000000000000 17640000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 18000000000 0
+reply disable 0x1a2 events 2 4
+after pair 0 book 109 0 70000
+after pair 0 level 0 980000 30000 1 106,A,30000,30000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 40000 1 103,B,40000,40000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 0 client B 07070707070707070707070707070767 103
+after pair 0 owners B,A
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 540000
+after pair 2 level 0 48500 240000 2 104,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070768,0 108,C,30000,30000,0,-,2,0,25000,0707070707070707070707070707076c,0
+after pair 2 level 1 50000 240000 1 100,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 2 level 1 51000 60000 1 102,C,60000,60000,0,-,2,0,25000,-,0
+after pair 2 client B 07070707070707070707070707070764 100
+after pair 2 client C 0707070707070707070707070707076c 108
+after pair 2 client A 07070707070707070707070707070768 104
+after pair 2 owners B,C,A
+after pair 2 links 102 108 - -
+after pair 2 links 108 - - 102
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 2
+after orders C 2
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 40000000000 0
+after balance B 2 10000000000000 240000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 1455000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 60000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 39585000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 13: freeze 3 B
+before pair 0 book 108 0 45000
+before pair 0 level 0 990000 20000 1 106,C,20000,20000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 0 level 0 980000 25000 1 100,B,25000,25000,0,-,2,0,25000,-,0
+before pair 0 client C 0707070707070707070707070707076a 106
+before pair 0 owners B,C
+before pair 1 book 108 0 510000
+before pair 1 level 0 48500 120000 1 101,A,120000,120000,0,-,2,0,25000,-,0
+before pair 1 level 1 49500 300000 2 102,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070766,0 107,C,180000,180000,0,-,2,0,25000,-,0
+before pair 1 level 1 50500 90000 1 104,A,90000,90000,0,-,2,0,25000,-,0
+before pair 1 client B 07070707070707070707070707070766 102
+before pair 1 owners B,C,A
+before pair 1 links 101 - 104 104
+before pair 1 links 104 101 101 -
+before pair 2 book 108 0 90000
+before pair 2 level 0 48000 90000 1 105,C,90000,90000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 2 client C 07070707070707070707070707070769 105
+before pair 2 owners C
+before pair 3 book 108 0 30000
+before pair 3 level 0 48000 30000 1 103,B,30000,30000,0,-,2,0,25000,-,0
+before pair 3 owners B
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 3
+before orders C 3
+before orders A 2
+before balance B 0 10000000000000 24500000000 0
+before balance B 1 10000000000000 1440000000 0
+before balance B 2 10000000000000 120000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 24120000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 180000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 5820000000 0
+before balance A 2 10000000000000 90000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 108 0 45000
+after pair 0 level 0 990000 20000 1 106,C,20000,20000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 0 level 0 980000 25000 1 100,B,25000,25000,0,-,2,0,25000,-,0
+after pair 0 client C 0707070707070707070707070707076a 106
+after pair 0 owners B,C
+after pair 1 book 108 0 510000
+after pair 1 level 0 48500 120000 1 101,A,120000,120000,0,-,2,0,25000,-,0
+after pair 1 level 1 49500 300000 2 102,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070766,0 107,C,180000,180000,0,-,2,0,25000,-,0
+after pair 1 level 1 50500 90000 1 104,A,90000,90000,0,-,2,0,25000,-,0
+after pair 1 client B 07070707070707070707070707070766 102
+after pair 1 owners B,C,A
+after pair 1 links 101 - 104 104
+after pair 1 links 104 101 101 -
+after pair 2 book 108 0 90000
+after pair 2 level 0 48000 90000 1 105,C,90000,90000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 2 client C 07070707070707070707070707070769 105
+after pair 2 owners C
+after pair 3 book 108 0 0
+after pair 3 owners -
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 B
+after orders B 2
+after orders C 3
+after orders A 2
+after balance B 0 10000000000000 24500000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 120000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 24120000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 180000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 5820000000 0
+after balance A 2 10000000000000 90000000000 0
+after balance A 3 10000000000000 0 0
+> random 14: disable 1
+before pair 0 book 111 0 80000
+before pair 0 level 1 1000000 80000 2 100,B,40000,40000,0,-,2,0,25000,07070707070707070707070707070764,0 109,C,40000,40000,0,-,2,0,25000,-,0
+before pair 0 client B 07070707070707070707070707070764 100
+before pair 0 owners B,C
+before pair 1 book 111 0 510000
+before pair 1 level 0 49500 180000 1 106,A,180000,180000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 1 level 0 49000 120000 1 103,B,120000,120000,0,-,2,0,25000,-,0
+before pair 1 level 0 48000 150000 1 110,B,150000,150000,0,-,2,0,25000,0707070707070707070707070707076e,0
+before pair 1 level 1 50500 60000 1 102,A,60000,60000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 1 client B 0707070707070707070707070707076e 110
+before pair 1 client A 07070707070707070707070707070766 102
+before pair 1 client A 0707070707070707070707070707076a 106
+before pair 1 owners B,A
+before pair 1 links 102 106 106 -
+before pair 1 links 103 - - 110
+before pair 1 links 106 - 102 102
+before pair 1 links 110 103 - -
+before pair 2 book 111 0 720000
+before pair 2 level 0 48500 240000 1 108,A,240000,240000,0,-,2,0,25000,0707070707070707070707070707076c,0
+before pair 2 level 1 50500 240000 1 107,B,240000,240000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 2 level 1 51000 240000 1 101,B,240000,240000,0,-,2,0,25000,-,0
+before pair 2 client B 0707070707070707070707070707076b 107
+before pair 2 client A 0707070707070707070707070707076c 108
+before pair 2 owners B,A
+before pair 2 links 101 - - 107
+before pair 2 links 107 101 - -
+before pair 3 book 111 0 360000
+before pair 3 level 1 49500 360000 2 104,C,210000,210000,0,-,2,0,25000,-,0 105,B,150000,150000,0,-,2,0,25000,-,0
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 6
+before orders C 2
+before orders A 3
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 53080000000 0
+before balance B 2 10000000000000 480000000000 0
+before balance B 3 10000000000000 15000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 40000000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 21000000000 0
+before balance A 0 10000000000000 11640000000 0
+before balance A 1 10000000000000 8910000000 0
+before balance A 2 10000000000000 60000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 8 4
+after pair 0 book 111 0 80000
+after pair 0 level 1 1000000 80000 2 100,B,40000,40000,0,-,2,0,25000,07070707070707070707070707070764,0 109,C,40000,40000,0,-,2,0,25000,-,0
+after pair 0 client B 07070707070707070707070707070764 100
+after pair 0 owners B,C
+after pair 1 book 111 0 0
+after pair 1 owners -
+after pair 2 book 111 0 720000
+after pair 2 level 0 48500 240000 1 108,A,240000,240000,0,-,2,0,25000,0707070707070707070707070707076c,0
+after pair 2 level 1 50500 240000 1 107,B,240000,240000,0,-,2,0,25000,0707070707070707070707070707076b,0
+after pair 2 level 1 51000 240000 1 101,B,240000,240000,0,-,2,0,25000,-,0
+after pair 2 client B 0707070707070707070707070707076b 107
+after pair 2 client A 0707070707070707070707070707076c 108
+after pair 2 owners B,A
+after pair 2 links 101 - - 107
+after pair 2 links 107 101 - -
+after pair 3 book 111 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 3
+after orders C 1
+after orders A 1
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 40000000000 0
+after balance B 2 10000000000000 480000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 40000000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 11640000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 15: disable 1
+before pair 0 book 113 0 75000
+before pair 0 level 0 980000 40000 1 109,A,40000,40000,0,-,2,0,25000,0707070707070707070707070707076d,0
+before pair 0 level 1 1000000 35000 1 105,C,35000,35000,0,-,2,0,25000,-,0
+before pair 0 client A 0707070707070707070707070707076d 109
+before pair 0 owners C,A
+before pair 1 book 113 0 210000
+before pair 1 level 0 49500 60000 1 110,A,60000,60000,0,-,2,0,25000,0707070707070707070707070707076e,0
+before pair 1 level 1 51000 150000 2 104,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070768,0 108,A,30000,30000,0,-,2,0,25000,0707070707070707070707070707076c,0
+before pair 1 client B 07070707070707070707070707070768 104
+before pair 1 client A 0707070707070707070707070707076c 108
+before pair 1 client A 0707070707070707070707070707076e 110
+before pair 1 owners B,A
+before pair 1 links 108 - - 110
+before pair 1 links 110 108 - -
+before pair 2 book 113 0 180000
+before pair 2 level 1 50000 180000 1 102,A,180000,180000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 113 0 630000
+before pair 3 level 0 48500 60000 1 112,A,60000,60000,0,-,2,0,25000,07070707070707070707070707070770,0
+before pair 3 level 0 48000 210000 1 107,A,210000,210000,0,-,2,0,25000,-,0
+before pair 3 level 1 49500 150000 1 106,C,150000,150000,0,-,2,0,25000,-,0
+before pair 3 level 1 50000 30000 1 100,B,30000,30000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 3 level 1 51000 180000 2 101,B,120000,120000,0,-,2,0,25000,-,0 111,C,60000,60000,0,-,2,0,25000,0707070707070707070707070707076f,0
+before pair 3 client B 07070707070707070707070707070764 100
+before pair 3 client C 0707070707070707070707070707076f 111
+before pair 3 client A 07070707070707070707070707070770 112
+before pair 3 owners B,C,A
+before pair 3 links 100 - 101 101
+before pair 3 links 101 100 100 -
+before pair 3 links 106 - 111 -
+before pair 3 links 107 - 112 -
+before pair 3 links 111 - 106 -
+before pair 3 links 112 - 107 -
+before status 0=0 1=0
+before orders B 3
+before orders C 3
+before orders A 6
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 120000000000 0
+before balance B 3 10000000000000 15000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 35000000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 21000000000 0
+before balance A 0 10000000000000 39200000000 0
+before balance A 1 10000000000000 15960000000 0
+before balance A 2 10000000000000 210000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 6 12
+after pair 0 book 113 0 75000
+after pair 0 level 0 980000 40000 1 109,A,40000,40000,0,-,2,0,25000,0707070707070707070707070707076d,0
+after pair 0 level 1 1000000 35000 1 105,C,35000,35000,0,-,2,0,25000,-,0
+after pair 0 client A 0707070707070707070707070707076d 109
+after pair 0 owners C,A
+after pair 1 book 113 0 0
+after pair 1 owners -
+after pair 2 book 113 0 180000
+after pair 2 level 1 50000 180000 1 102,A,180000,180000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 113 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 1
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 35000000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 39200000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 180000000000 0
+after balance A 3 10000000000000 0 0
+> random 16: disable 1
+before pair 0 book 109 0 40000
+before pair 0 level 0 980000 15000 1 105,A,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 0 level 1 1010000 25000 1 104,B,25000,25000,0,-,2,0,25000,-,0
+before pair 0 client A 07070707070707070707070707070769 105
+before pair 0 owners B,A
+before pair 1 book 109 0 330000
+before pair 1 level 0 49000 210000 1 103,A,210000,210000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 1 level 1 49500 120000 1 100,C,120000,120000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070767 103
+before pair 1 owners C,A
+before pair 2 book 109 0 360000
+before pair 2 level 0 49000 180000 1 106,C,180000,180000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 2 level 1 50500 120000 1 107,A,120000,120000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 2 level 1 51000 60000 1 108,A,60000,60000,0,-,2,0,25000,-,0
+before pair 2 client C 0707070707070707070707070707076a 106
+before pair 2 client A 0707070707070707070707070707076b 107
+before pair 2 owners C,A
+before pair 3 book 109 0 210000
+before pair 3 level 1 49500 120000 1 101,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 3 level 1 50500 90000 1 102,B,90000,90000,0,-,2,0,25000,-,0
+before pair 3 client C 07070707070707070707070707070765 101
+before pair 3 owners B,C
+before status 0=0 1=0
+before orders B 2
+before orders C 3
+before orders A 4
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 25000000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 9000000000 0
+before balance C 0 10000000000000 8820000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 120000000000 0
+before balance C 3 10000000000000 12000000000 0
+before balance A 0 10000000000000 14700000000 0
+before balance A 1 10000000000000 10290000000 0
+before balance A 2 10000000000000 180000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 4 4
+after pair 0 book 109 0 40000
+after pair 0 level 0 980000 15000 1 105,A,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 0 level 1 1010000 25000 1 104,B,25000,25000,0,-,2,0,25000,-,0
+after pair 0 client A 07070707070707070707070707070769 105
+after pair 0 owners B,A
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 360000
+after pair 2 level 0 49000 180000 1 106,C,180000,180000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 2 level 1 50500 120000 1 107,A,120000,120000,0,-,2,0,25000,0707070707070707070707070707076b,0
+after pair 2 level 1 51000 60000 1 108,A,60000,60000,0,-,2,0,25000,-,0
+after pair 2 client C 0707070707070707070707070707076a 106
+after pair 2 client A 0707070707070707070707070707076b 107
+after pair 2 owners C,A
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 1
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 25000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 8820000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 14700000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 180000000000 0
+after balance A 3 10000000000000 0 0
+> random 17: freeze 2 B
+before pair 0 book 106 0 95000
+before pair 0 level 0 990000 25000 1 104,C,25000,25000,0,-,2,0,25000,-,0
+before pair 0 level 1 1000000 40000 1 100,C,40000,40000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 0 level 1 1010000 30000 1 102,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 0 client C 07070707070707070707070707070764 100
+before pair 0 client C 07070707070707070707070707070766 102
+before pair 0 owners C
+before pair 0 links 100 102 - -
+before pair 0 links 102 - - 104,100
+before pair 0 links 104 102 - -
+before pair 1 book 106 0 0
+before pair 1 owners -
+before pair 2 book 106 0 150000
+before pair 2 level 0 49500 150000 1 103,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 2 client B 07070707070707070707070707070767 103
+before pair 2 owners B
+before pair 3 book 106 0 90000
+before pair 3 level 0 49500 30000 1 101,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 3 level 0 49000 60000 1 105,A,60000,60000,0,-,2,0,25000,-,0
+before pair 3 client C 07070707070707070707070707070765 101
+before pair 3 owners C,A
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 1
+before orders C 4
+before orders A 1
+before balance B 0 10000000000000 7425000000 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 24750000000 0
+before balance C 1 10000000000000 71485000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 2940000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0 2
+after pair 0 book 106 0 95000
+after pair 0 level 0 990000 25000 1 104,C,25000,25000,0,-,2,0,25000,-,0
+after pair 0 level 1 1000000 40000 1 100,C,40000,40000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 0 level 1 1010000 30000 1 102,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 0 client C 07070707070707070707070707070764 100
+after pair 0 client C 07070707070707070707070707070766 102
+after pair 0 owners C
+after pair 0 links 100 102 - -
+after pair 0 links 102 - - 104,100
+after pair 0 links 104 102 - -
+after pair 1 book 106 0 0
+after pair 1 owners -
+after pair 2 book 106 0 0
+after pair 2 owners -
+after pair 3 book 106 0 90000
+after pair 3 level 0 49500 30000 1 101,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 3 level 0 49000 60000 1 105,A,60000,60000,0,-,2,0,25000,-,0
+after pair 3 client C 07070707070707070707070707070765 101
+after pair 3 owners C,A
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 B
+after frozen 3 -
+after orders B 0
+after orders C 4
+after orders A 1
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 24750000000 0
+after balance C 1 10000000000000 71485000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 2940000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 18: disable 1
+before pair 0 book 109 0 175000
+before pair 0 level 1 1000000 75000 3 105,C,15000,15000,0,-,2,0,25000,-,0 107,B,40000,40000,0,-,2,0,25000,0707070707070707070707070707076b,0 108,B,20000,20000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 100000 3 100,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070764,0 104,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070768,0 106,A,40000,40000,0,-,2,0,25000,-,0
+before pair 0 client B 0707070707070707070707070707076b 107
+before pair 0 client C 07070707070707070707070707070768 104
+before pair 0 client A 07070707070707070707070707070764 100
+before pair 0 owners B,C,A
+before pair 0 links 100 106 - -
+before pair 0 links 104 105 - -
+before pair 0 links 105 - - 104
+before pair 0 links 106 - - 100
+before pair 0 links 107 - 108 -
+before pair 0 links 108 - 107 -
+before pair 1 book 109 0 0
+before pair 1 owners -
+before pair 2 book 109 0 0
+before pair 2 owners -
+before pair 3 book 109 49500 30000
+before pair 3 level 0 49500 30000 1 102,C,30000,210000,0,-,2,0,25000,-,0
+before pair 3 owners C,A
+before status 0=0 1=0
+before orders B 2
+before orders C 3
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10010395000000 60000000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 9979000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 9991090000000 46485000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10018000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 9998515000000 70000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10003000000000 0 0
+reply disable 0x1a2 events 0 2
+after pair 0 book 109 0 175000
+after pair 0 level 1 1000000 75000 3 105,C,15000,15000,0,-,2,0,25000,-,0 107,B,40000,40000,0,-,2,0,25000,0707070707070707070707070707076b,0 108,B,20000,20000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 100000 3 100,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070764,0 104,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070768,0 106,A,40000,40000,0,-,2,0,25000,-,0
+after pair 0 client B 0707070707070707070707070707076b 107
+after pair 0 client C 07070707070707070707070707070768 104
+after pair 0 client A 07070707070707070707070707070764 100
+after pair 0 owners B,C,A
+after pair 0 links 100 106 - -
+after pair 0 links 104 105 - -
+after pair 0 links 105 - - 104
+after pair 0 links 106 - - 100
+after pair 0 links 107 - 108 -
+after pair 0 links 108 - 107 -
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 0
+after pair 2 owners -
+after pair 3 book 109 49500 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 2
+after orders C 2
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10010395000000 60000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 9979000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 9991090000000 45000000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10018000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 9998515000000 70000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10003000000000 0 0
+> random 19: freeze 3 B
+before pair 0 book 106 0 35000
+before pair 0 level 1 1010000 35000 1 101,B,35000,35000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 0 client B 07070707070707070707070707070765 101
+before pair 0 owners B
+before pair 1 book 106 0 330000
+before pair 1 level 1 51000 330000 2 104,B,180000,180000,0,-,2,0,25000,07070707070707070707070707070768,0 105,A,150000,150000,0,-,2,0,25000,-,0
+before pair 1 client B 07070707070707070707070707070768 104
+before pair 1 owners B,A
+before pair 2 book 106 0 240000
+before pair 2 level 0 48500 30000 1 102,A,30000,30000,0,-,2,0,25000,-,0
+before pair 2 level 1 50500 210000 1 100,C,210000,210000,0,-,2,0,25000,-,0
+before pair 2 owners C,A
+before pair 3 book 106 0 90000
+before pair 3 level 0 49000 90000 1 103,C,90000,90000,0,-,2,0,25000,-,0
+before pair 3 owners C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 2
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 35000000000 0
+before balance B 2 10000000000000 180000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 4410000000 0
+before balance C 2 10000000000000 210000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 1455000000 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 150000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0
+after pair 0 book 106 0 35000
+after pair 0 level 1 1010000 35000 1 101,B,35000,35000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 0 client B 07070707070707070707070707070765 101
+after pair 0 owners B
+after pair 1 book 106 0 330000
+after pair 1 level 1 51000 330000 2 104,B,180000,180000,0,-,2,0,25000,07070707070707070707070707070768,0 105,A,150000,150000,0,-,2,0,25000,-,0
+after pair 1 client B 07070707070707070707070707070768 104
+after pair 1 owners B,A
+after pair 2 book 106 0 240000
+after pair 2 level 0 48500 30000 1 102,A,30000,30000,0,-,2,0,25000,-,0
+after pair 2 level 1 50500 210000 1 100,C,210000,210000,0,-,2,0,25000,-,0
+after pair 2 owners C,A
+after pair 3 book 106 0 90000
+after pair 3 level 0 49000 90000 1 103,C,90000,90000,0,-,2,0,25000,-,0
+after pair 3 owners C
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 B
+after orders B 2
+after orders C 2
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 35000000000 0
+after balance B 2 10000000000000 180000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 4410000000 0
+after balance C 2 10000000000000 210000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 1455000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 150000000000 0
+after balance A 3 10000000000000 0 0
+> random 20: freeze 2 C
+before pair 0 book 104 0 0
+before pair 0 owners -
+before pair 1 book 104 0 90000
+before pair 1 level 1 51000 90000 1 103,C,90000,90000,0,-,2,0,25000,-,0
+before pair 1 owners C
+before pair 2 book 104 0 420000
+before pair 2 level 0 48500 360000 2 100,C,180000,180000,0,-,2,0,25000,-,0 101,B,180000,180000,0,-,2,0,25000,-,0
+before pair 2 level 0 48000 60000 1 102,B,60000,60000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 2 client B 07070707070707070707070707070766 102
+before pair 2 owners B,C
+before pair 2 links 101 102 102 -
+before pair 2 links 102 - 101 101
+before pair 3 book 104 0 0
+before pair 3 owners -
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 2
+before balance B 0 10000000000000 11610000000 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 8730000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 90000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2 2
+after pair 0 book 104 0 0
+after pair 0 owners -
+after pair 1 book 104 0 0
+after pair 1 owners -
+after pair 2 book 104 0 240000
+after pair 2 level 0 48500 180000 1 101,B,180000,180000,0,-,2,0,25000,-,0
+after pair 2 level 0 48000 60000 1 102,B,60000,60000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 2 client B 07070707070707070707070707070766 102
+after pair 2 owners B
+after pair 2 links 101 102 102 -
+after pair 2 links 102 - 101 101
+after pair 3 book 104 0 0
+after pair 3 owners -
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 C
+after frozen 3 -
+after orders B 2
+after orders C 0
+after balance B 0 10000000000000 11610000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 21: disable 1
+before pair 0 book 110 0 80000
+before pair 0 level 0 990000 5000 1 107,C,5000,5000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 0 level 0 980000 40000 1 104,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 0 level 1 1010000 35000 2 106,B,20000,20000,0,-,2,0,25000,0707070707070707070707070707076a,0 108,A,15000,15000,0,-,2,0,25000,-,0
+before pair 0 client B 0707070707070707070707070707076a 106
+before pair 0 client C 0707070707070707070707070707076b 107
+before pair 0 client A 07070707070707070707070707070768 104
+before pair 0 owners B,C,A
+before pair 0 links 104 - 108 -
+before pair 0 links 108 - 104 -
+before pair 1 book 110 0 330000
+before pair 1 level 0 48500 240000 1 100,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 1 level 1 51000 90000 1 101,A,90000,90000,0,-,2,0,25000,-,0
+before pair 1 client B 07070707070707070707070707070764 100
+before pair 1 owners B,A
+before pair 2 book 110 0 0
+before pair 2 owners -
+before pair 3 book 110 49500 90000
+before pair 3 level 1 49500 90000 1 109,A,90000,210000,0,-,2,0,25000,-,0
+before pair 3 owners B,A
+before status 0=0 1=0
+before orders B 2
+before orders C 1
+before orders A 4
+before balance B 0 10000000000000 0 0
+before balance B 1 9998515000000 31640000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10003000000000 0 0
+before balance C 0 10000000000000 4950000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 39200000000 0
+before balance A 1 10001485000000 15000000000 0
+before balance A 2 10000000000000 90000000000 0
+before balance A 3 9997000000000 9000000000 0
+reply disable 0x1a2 events 4 2
+after pair 0 book 110 0 80000
+after pair 0 level 0 990000 5000 1 107,C,5000,5000,0,-,2,0,25000,0707070707070707070707070707076b,0
+after pair 0 level 0 980000 40000 1 104,A,40000,40000,0,-,2,0,25000,07070707070707070707070707070768,0
+after pair 0 level 1 1010000 35000 2 106,B,20000,20000,0,-,2,0,25000,0707070707070707070707070707076a,0 108,A,15000,15000,0,-,2,0,25000,-,0
+after pair 0 client B 0707070707070707070707070707076a 106
+after pair 0 client C 0707070707070707070707070707076b 107
+after pair 0 client A 07070707070707070707070707070768 104
+after pair 0 owners B,C,A
+after pair 0 links 104 - 108 -
+after pair 0 links 108 - 104 -
+after pair 1 book 110 0 0
+after pair 1 owners -
+after pair 2 book 110 0 0
+after pair 2 owners -
+after pair 3 book 110 49500 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 1
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 9998515000000 20000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10003000000000 0 0
+after balance C 0 10000000000000 4950000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 39200000000 0
+after balance A 1 10001485000000 15000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 9997000000000 0 0
+> random 22: disable 1
+before pair 0 book 109 0 25000
+before pair 0 level 1 1000000 20000 2 104,A,5000,5000,0,-,2,0,25000,-,0 108,A,15000,15000,0,-,2,0,25000,0707070707070707070707070707076c,0
+before pair 0 level 1 1010000 5000 1 102,B,5000,5000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 0 client B 07070707070707070707070707070766 102
+before pair 0 client A 0707070707070707070707070707076c 108
+before pair 0 owners B,A
+before pair 0 links 104 108 108 -
+before pair 0 links 108 - 104 104
+before pair 1 book 109 0 30000
+before pair 1 level 1 51000 30000 1 105,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 1 client C 07070707070707070707070707070769 105
+before pair 1 owners C
+before pair 2 book 109 0 390000
+before pair 2 level 0 49500 150000 1 103,C,150000,150000,0,-,2,0,25000,-,0
+before pair 2 level 1 51000 240000 1 100,A,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 2 client A 07070707070707070707070707070764 100
+before pair 2 owners C,A
+before pair 3 book 109 0 480000
+before pair 3 level 1 50000 240000 2 101,B,90000,90000,0,-,2,0,25000,-,0 106,C,150000,150000,0,-,2,0,25000,-,0
+before pair 3 level 1 50500 240000 1 107,A,240000,240000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 3 client A 0707070707070707070707070707076b 107
+before pair 3 owners B,C,A
+before status 0=0 1=0
+before orders B 2
+before orders C 3
+before orders A 4
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 5000000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 9000000000 0
+before balance C 0 10000000000000 7425000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 30000000000 0
+before balance C 3 10000000000000 15000000000 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 20000000000 0
+before balance A 2 10000000000000 240000000000 0
+before balance A 3 10000000000000 24000000000 0
+reply disable 0x1a2 events 2 6
+after pair 0 book 109 0 25000
+after pair 0 level 1 1000000 20000 2 104,A,5000,5000,0,-,2,0,25000,-,0 108,A,15000,15000,0,-,2,0,25000,0707070707070707070707070707076c,0
+after pair 0 level 1 1010000 5000 1 102,B,5000,5000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 0 client B 07070707070707070707070707070766 102
+after pair 0 client A 0707070707070707070707070707076c 108
+after pair 0 owners B,A
+after pair 0 links 104 108 108 -
+after pair 0 links 108 - 104 104
+after pair 1 book 109 0 0
+after pair 1 owners -
+after pair 2 book 109 0 390000
+after pair 2 level 0 49500 150000 1 103,C,150000,150000,0,-,2,0,25000,-,0
+after pair 2 level 1 51000 240000 1 100,A,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 2 client A 07070707070707070707070707070764 100
+after pair 2 owners C,A
+after pair 3 book 109 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 1
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 5000000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 7425000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 20000000000 0
+after balance A 2 10000000000000 240000000000 0
+after balance A 3 10000000000000 0 0
+> random 23: disable 1
+before pair 0 book 113 0 95000
+before pair 0 level 0 980000 35000 1 103,C,35000,35000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 60000 3 100,C,20000,20000,0,-,2,0,25000,-,0 102,C,5000,5000,0,-,2,0,25000,-,0 107,B,35000,35000,0,-,2,0,25000,-,0
+before pair 0 owners B,C
+before pair 0 links 100 - 102 -
+before pair 0 links 102 - 100 -
+before pair 1 book 113 49500 660000
+before pair 1 level 0 49500 180000 1 108,B,180000,210000,0,-,2,0,25000,-,0
+before pair 1 level 0 48500 240000 1 112,C,240000,240000,0,-,2,0,25000,07070707070707070707070707070770,0
+before pair 1 level 1 50000 240000 1 111,A,240000,240000,0,-,2,0,25000,-,0
+before pair 1 client C 07070707070707070707070707070770 112
+before pair 1 owners B,C,A
+before pair 2 book 113 0 390000
+before pair 2 level 1 50500 180000 1 104,C,180000,180000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 2 level 1 51000 210000 1 109,C,210000,210000,0,-,2,0,25000,-,0
+before pair 2 client C 07070707070707070707070707070768 104
+before pair 2 owners C
+before pair 3 book 113 0 390000
+before pair 3 level 0 49500 120000 1 101,B,120000,120000,0,-,2,0,25000,-,0
+before pair 3 level 0 48500 90000 1 105,C,90000,90000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 3 level 0 48000 180000 1 110,A,180000,180000,0,-,2,0,25000,0707070707070707070707070707076e,0
+before pair 3 client C 07070707070707070707070707070769 105
+before pair 3 client A 0707070707070707070707070707076e 110
+before pair 3 owners B,C,A
+before status 0=0 1=0
+before orders B 3
+before orders C 7
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 9998515000000 49850000000 0
+before balance B 2 10030000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 34300000000 0
+before balance C 1 10001485000000 41005000000 0
+before balance C 2 9970000000000 390000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 8640000000 0
+before balance A 2 10000000000000 240000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 6 6
+after pair 0 book 113 0 95000
+after pair 0 level 0 980000 35000 1 103,C,35000,35000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 60000 3 100,C,20000,20000,0,-,2,0,25000,-,0 102,C,5000,5000,0,-,2,0,25000,-,0 107,B,35000,35000,0,-,2,0,25000,-,0
+after pair 0 owners B,C
+after pair 0 links 100 - 102 -
+after pair 0 links 102 - 100 -
+after pair 1 book 113 49500 0
+after pair 1 owners -
+after pair 2 book 113 0 390000
+after pair 2 level 1 50500 180000 1 104,C,180000,180000,0,-,2,0,25000,07070707070707070707070707070768,0
+after pair 2 level 1 51000 210000 1 109,C,210000,210000,0,-,2,0,25000,-,0
+after pair 2 client C 07070707070707070707070707070768 104
+after pair 2 owners C
+after pair 3 book 113 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 5
+after orders A 0
+after balance B 0 10000000000000 0 0
+after balance B 1 9998515000000 35000000000 0
+after balance B 2 10030000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 34300000000 0
+after balance C 1 10001485000000 25000000000 0
+after balance C 2 9970000000000 390000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 24: freeze 3 B
+before pair 0 book 104 0 35000
+before pair 0 level 0 980000 35000 1 100,B,35000,35000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 0 client B 07070707070707070707070707070764 100
+before pair 0 owners B
+before pair 1 book 104 0 120000
+before pair 1 level 0 48000 120000 1 102,C,120000,120000,0,-,2,0,25000,-,0
+before pair 1 owners C
+before pair 2 book 104 0 0
+before pair 2 owners -
+before pair 3 book 104 0 120000
+before pair 3 level 1 50500 120000 2 101,C,60000,60000,0,-,2,0,25000,-,0 103,B,60000,60000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 3 client B 07070707070707070707070707070767 103
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 2
+before balance B 0 10000000000000 34300000000 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 6000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 5760000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 6000000000 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2
+after pair 0 book 104 0 35000
+after pair 0 level 0 980000 35000 1 100,B,35000,35000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 0 client B 07070707070707070707070707070764 100
+after pair 0 owners B
+after pair 1 book 104 0 120000
+after pair 1 level 0 48000 120000 1 102,C,120000,120000,0,-,2,0,25000,-,0
+after pair 1 owners C
+after pair 2 book 104 0 0
+after pair 2 owners -
+after pair 3 book 104 0 60000
+after pair 3 level 1 50500 60000 1 101,C,60000,60000,0,-,2,0,25000,-,0
+after pair 3 owners C
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 -
+after frozen 3 B
+after orders B 1
+after orders C 2
+after balance B 0 10000000000000 34300000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 5760000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 6000000000 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 25: disable 1
+before pair 0 book 110 0 30000
+before pair 0 level 0 980000 30000 1 103,B,30000,30000,0,-,2,0,25000,-,0
+before pair 0 owners B
+before pair 1 book 110 0 420000
+before pair 1 level 0 48000 90000 1 100,A,90000,90000,0,-,2,0,25000,-,0
+before pair 1 level 1 50500 330000 2 104,A,120000,120000,0,-,2,0,25000,07070707070707070707070707070768,0 107,C,210000,210000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070768 104
+before pair 1 owners C,A
+before pair 2 book 110 0 180000
+before pair 2 level 0 48500 90000 2 106,C,60000,60000,0,-,2,0,25000,-,0 108,A,30000,30000,0,-,2,0,25000,0707070707070707070707070707076c,0
+before pair 2 level 1 49500 60000 1 101,C,60000,60000,0,-,2,0,25000,-,0
+before pair 2 level 1 51000 30000 1 105,A,30000,30000,0,-,2,0,25000,-,0
+before pair 2 client A 0707070707070707070707070707076c 108
+before pair 2 owners C,A
+before pair 2 links 101 106 106 -
+before pair 2 links 105 108 - -
+before pair 2 links 106 - 101 101
+before pair 2 links 108 - - 105
+before pair 3 book 110 0 450000
+before pair 3 level 0 48000 210000 1 109,B,210000,210000,0,-,2,0,25000,-,0
+before pair 3 level 1 50500 240000 1 102,A,240000,240000,0,-,2,0,25000,-,0
+before pair 3 owners B,A
+before status 0=0 1=0
+before orders B 2
+before orders C 3
+before orders A 5
+before balance B 0 10000000000000 29400000000 0
+before balance B 1 10000000000000 10080000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 2910000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 270000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 1455000000 0
+before balance A 1 10000000000000 4320000000 0
+before balance A 2 10000000000000 150000000000 0
+before balance A 3 10000000000000 24000000000 0
+reply disable 0x1a2 events 6 4
+after pair 0 book 110 0 30000
+after pair 0 level 0 980000 30000 1 103,B,30000,30000,0,-,2,0,25000,-,0
+after pair 0 owners B
+after pair 1 book 110 0 0
+after pair 1 owners -
+after pair 2 book 110 0 180000
+after pair 2 level 0 48500 90000 2 106,C,60000,60000,0,-,2,0,25000,-,0 108,A,30000,30000,0,-,2,0,25000,0707070707070707070707070707076c,0
+after pair 2 level 1 49500 60000 1 101,C,60000,60000,0,-,2,0,25000,-,0
+after pair 2 level 1 51000 30000 1 105,A,30000,30000,0,-,2,0,25000,-,0
+after pair 2 client A 0707070707070707070707070707076c 108
+after pair 2 owners C,A
+after pair 2 links 101 106 106 -
+after pair 2 links 105 108 - -
+after pair 2 links 106 - 101 101
+after pair 2 links 108 - - 105
+after pair 3 book 110 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 2
+after orders A 2
+after balance B 0 10000000000000 29400000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 2910000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 60000000000 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 1455000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 30000000000 0
+after balance A 3 10000000000000 0 0
+> random 26: freeze 2 B
+before pair 0 book 104 0 0
+before pair 0 owners -
+before pair 1 book 104 0 150000
+before pair 1 level 1 49500 150000 1 102,B,150000,150000,0,-,2,0,25000,-,0
+before pair 1 owners B
+before pair 2 book 104 0 0
+before pair 2 owners -
+before pair 3 book 104 0 300000
+before pair 3 level 0 49000 180000 1 100,B,180000,180000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 3 level 1 51000 120000 1 103,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 3 client B 07070707070707070707070707070764 100
+before pair 3 client C 07070707070707070707070707070767 103
+before pair 3 owners B,C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 2
+before orders C 1
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 8820000000 0
+before balance B 2 10000000000000 150000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 12000000000 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 2 0
+after pair 0 book 104 0 0
+after pair 0 owners -
+after pair 1 book 104 0 0
+after pair 1 owners -
+after pair 2 book 104 0 0
+after pair 2 owners -
+after pair 3 book 104 0 300000
+after pair 3 level 0 49000 180000 1 100,B,180000,180000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 3 level 1 51000 120000 1 103,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 3 client B 07070707070707070707070707070764 100
+after pair 3 client C 07070707070707070707070707070767 103
+after pair 3 owners B,C
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 B
+after frozen 3 -
+after orders B 1
+after orders C 1
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 8820000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 12000000000 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 27: freeze 2 C
+before pair 0 book 107 0 25000
+before pair 0 level 1 1000000 15000 1 103,A,15000,15000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 10000 1 104,B,10000,10000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 0 client B 07070707070707070707070707070768 104
+before pair 0 owners B,A
+before pair 1 book 107 0 60000
+before pair 1 level 0 48500 60000 1 101,C,60000,60000,0,-,2,0,25000,-,0
+before pair 1 owners C
+before pair 2 book 107 0 180000
+before pair 2 level 1 50500 180000 1 100,A,180000,180000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 107 0 510000
+before pair 3 level 0 48500 180000 1 102,B,180000,180000,0,-,2,0,25000,-,0
+before pair 3 level 1 50500 180000 1 106,A,180000,180000,0,-,2,0,25000,-,0
+before pair 3 level 1 51000 150000 1 105,B,150000,150000,0,-,2,0,25000,-,0
+before pair 3 owners B,A
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 3
+before orders C 1
+before orders A 3
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 18730000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 15000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 2910000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 15000000000 0
+before balance A 2 10000000000000 180000000000 0
+before balance A 3 10000000000000 18000000000 0
+reply freeze 0x1a2 events 2 0
+after pair 0 book 107 0 25000
+after pair 0 level 1 1000000 15000 1 103,A,15000,15000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 10000 1 104,B,10000,10000,0,-,2,0,25000,07070707070707070707070707070768,0
+after pair 0 client B 07070707070707070707070707070768 104
+after pair 0 owners B,A
+after pair 1 book 107 0 0
+after pair 1 owners -
+after pair 2 book 107 0 180000
+after pair 2 level 1 50500 180000 1 100,A,180000,180000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 107 0 510000
+after pair 3 level 0 48500 180000 1 102,B,180000,180000,0,-,2,0,25000,-,0
+after pair 3 level 1 50500 180000 1 106,A,180000,180000,0,-,2,0,25000,-,0
+after pair 3 level 1 51000 150000 1 105,B,150000,150000,0,-,2,0,25000,-,0
+after pair 3 owners B,A
+after status 0=0 1=0
+after frozen 1 -
+after frozen 2 C
+after frozen 3 -
+after orders B 3
+after orders C 0
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 18730000000 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 15000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 15000000000 0
+after balance A 2 10000000000000 180000000000 0
+after balance A 3 10000000000000 18000000000 0
+> random 28: freeze 1 B
+before pair 0 book 105 0 5000
+before pair 0 level 1 1010000 5000 1 100,A,5000,5000,0,-,2,0,25000,-,0
+before pair 0 owners A
+before pair 1 book 105 0 390000
+before pair 1 level 0 49000 150000 1 103,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 1 level 1 50000 240000 2 101,A,120000,120000,0,-,2,0,25000,-,0 102,A,120000,120000,0,-,2,0,25000,-,0
+before pair 1 client A 07070707070707070707070707070767 103
+before pair 1 owners A
+before pair 1 links 101 - 103 -
+before pair 1 links 103 - 101 -
+before pair 2 book 105 0 0
+before pair 2 owners -
+before pair 3 book 105 0 120000
+before pair 3 level 1 51000 120000 1 104,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 3 client B 07070707070707070707070707070768 104
+before pair 3 owners B
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 1
+before orders A 4
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 12000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 12350000000 0
+before balance A 2 10000000000000 240000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0
+after pair 0 book 105 0 5000
+after pair 0 level 1 1010000 5000 1 100,A,5000,5000,0,-,2,0,25000,-,0
+after pair 0 owners A
+after pair 1 book 105 0 390000
+after pair 1 level 0 49000 150000 1 103,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 1 level 1 50000 240000 2 101,A,120000,120000,0,-,2,0,25000,-,0 102,A,120000,120000,0,-,2,0,25000,-,0
+after pair 1 client A 07070707070707070707070707070767 103
+after pair 1 owners A
+after pair 1 links 101 - 103 -
+after pair 1 links 103 - 101 -
+after pair 2 book 105 0 0
+after pair 2 owners -
+after pair 3 book 105 0 120000
+after pair 3 level 1 51000 120000 1 104,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070768,0
+after pair 3 client B 07070707070707070707070707070768 104
+after pair 3 owners B
+after status 0=0 1=0
+after frozen 1 B
+after frozen 2 -
+after frozen 3 -
+after orders B 1
+after orders A 4
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 12000000000 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 12350000000 0
+after balance A 2 10000000000000 240000000000 0
+after balance A 3 10000000000000 0 0
+> random 29: disable 1
+before pair 0 book 108 0 90000
+before pair 0 level 0 990000 20000 2 100,A,5000,5000,0,-,2,0,25000,07070707070707070707070707070764,0 107,A,15000,15000,0,-,2,0,25000,-,0
+before pair 0 level 0 980000 30000 1 103,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 0 level 1 1000000 30000 1 102,C,30000,30000,0,-,2,0,25000,-,0
+before pair 0 level 1 1010000 10000 1 101,C,10000,10000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 0 client C 07070707070707070707070707070765 101
+before pair 0 client C 07070707070707070707070707070767 103
+before pair 0 client A 07070707070707070707070707070764 100
+before pair 0 owners C,A
+before pair 0 links 100 107 107 -
+before pair 0 links 101 103 102 -
+before pair 0 links 102 103 101 -
+before pair 0 links 103 - - 102,101
+before pair 0 links 107 - 100 100
+before pair 1 book 108 0 180000
+before pair 1 level 1 49500 180000 1 105,B,180000,180000,0,-,2,0,25000,-,0
+before pair 1 owners B
+before pair 2 book 108 0 0
+before pair 2 owners -
+before pair 3 book 108 0 240000
+before pair 3 level 0 49000 120000 1 106,C,120000,120000,0,-,2,0,25000,-,0
+before pair 3 level 0 48500 120000 1 104,C,120000,120000,0,-,2,0,25000,-,0
+before pair 3 owners C
+before pair 3 links 104 - - 106
+before pair 3 links 106 104 - -
+before status 0=0 1=0
+before orders B 1
+before orders C 5
+before orders A 2
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 180000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 29400000000 0
+before balance C 1 10000000000000 51700000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 19800000000 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 2 4
+after pair 0 book 108 0 90000
+after pair 0 level 0 990000 20000 2 100,A,5000,5000,0,-,2,0,25000,07070707070707070707070707070764,0 107,A,15000,15000,0,-,2,0,25000,-,0
+after pair 0 level 0 980000 30000 1 103,C,30000,30000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 0 level 1 1000000 30000 1 102,C,30000,30000,0,-,2,0,25000,-,0
+after pair 0 level 1 1010000 10000 1 101,C,10000,10000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 0 client C 07070707070707070707070707070765 101
+after pair 0 client C 07070707070707070707070707070767 103
+after pair 0 client A 07070707070707070707070707070764 100
+after pair 0 owners C,A
+after pair 0 links 100 107 107 -
+after pair 0 links 101 103 102 -
+after pair 0 links 102 103 101 -
+after pair 0 links 103 - - 102,101
+after pair 0 links 107 - 100 100
+after pair 1 book 108 0 0
+after pair 1 owners -
+after pair 2 book 108 0 0
+after pair 2 owners -
+after pair 3 book 108 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 3
+after orders A 2
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 29400000000 0
+after balance C 1 10000000000000 40000000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 19800000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 30: disable 1
+before pair 0 book 108 0 25000
+before pair 0 level 0 990000 25000 1 100,C,25000,25000,0,-,2,0,25000,-,0
+before pair 0 owners C
+before pair 1 book 108 0 240000
+before pair 1 level 1 49500 210000 1 107,B,210000,210000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 1 level 1 51000 30000 1 101,A,30000,30000,0,-,2,0,25000,-,0
+before pair 1 client B 0707070707070707070707070707076b 107
+before pair 1 owners B,A
+before pair 2 book 108 0 420000
+before pair 2 level 0 48000 90000 1 105,B,90000,90000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 2 level 1 50000 210000 1 106,A,210000,210000,0,-,2,0,25000,-,0
+before pair 2 level 1 51000 120000 1 103,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 2 client B 07070707070707070707070707070767 103
+before pair 2 client B 07070707070707070707070707070769 105
+before pair 2 owners B,A
+before pair 2 links 103 - 105 -
+before pair 2 links 105 - 103 -
+before pair 3 book 108 0 210000
+before pair 3 level 0 48000 180000 1 102,A,180000,180000,0,-,2,0,25000,-,0
+before pair 3 level 1 49500 30000 1 104,A,30000,30000,0,-,2,0,25000,-,0
+before pair 3 owners A
+before pair 3 links 102 - 104 -
+before pair 3 links 104 - 102 -
+before status 0=0 1=0
+before orders B 3
+before orders C 1
+before orders A 4
+before balance B 0 10000000000000 4320000000 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 330000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 24750000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 0 0
+before balance A 1 10000000000000 8640000000 0
+before balance A 2 10000000000000 240000000000 0
+before balance A 3 10000000000000 3000000000 0
+reply disable 0x1a2 events 4 4
+after pair 0 book 108 0 25000
+after pair 0 level 0 990000 25000 1 100,C,25000,25000,0,-,2,0,25000,-,0
+after pair 0 owners C
+after pair 1 book 108 0 0
+after pair 1 owners -
+after pair 2 book 108 0 420000
+after pair 2 level 0 48000 90000 1 105,B,90000,90000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 2 level 1 50000 210000 1 106,A,210000,210000,0,-,2,0,25000,-,0
+after pair 2 level 1 51000 120000 1 103,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 2 client B 07070707070707070707070707070767 103
+after pair 2 client B 07070707070707070707070707070769 105
+after pair 2 owners B,A
+after pair 2 links 103 - 105 -
+after pair 2 links 105 - 103 -
+after pair 3 book 108 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 2
+after orders C 1
+after orders A 1
+after balance B 0 10000000000000 4320000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 120000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 24750000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 0 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 210000000000 0
+after balance A 3 10000000000000 0 0
+> random 31: disable 1
+before pair 0 book 110 0 65000
+before pair 0 level 0 980000 65000 3 106,C,25000,25000,0,-,2,0,25000,0707070707070707070707070707076a,0 107,C,20000,20000,0,-,2,0,25000,-,0 108,B,20000,20000,0,-,2,0,25000,-,0
+before pair 0 client C 0707070707070707070707070707076a 106
+before pair 0 owners B,C
+before pair 0 links 106 107 - -
+before pair 0 links 107 - - 106
+before pair 1 book 110 0 240000
+before pair 1 level 1 49500 240000 1 104,A,240000,240000,0,-,2,0,25000,-,0
+before pair 1 owners A
+before pair 2 book 110 0 570000
+before pair 2 level 0 49000 330000 2 101,C,180000,180000,0,-,2,0,25000,-,0 103,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 2 level 1 51000 240000 1 100,A,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 2 client A 07070707070707070707070707070764 100
+before pair 2 client A 07070707070707070707070707070767 103
+before pair 2 owners C,A
+before pair 2 links 100 103 - -
+before pair 2 links 103 - - 100
+before pair 3 book 110 0 510000
+before pair 3 level 0 48000 150000 1 105,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 3 level 1 49500 150000 1 102,B,150000,150000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 3 level 1 50500 210000 1 109,C,210000,210000,0,-,2,0,25000,0707070707070707070707070707076d,0
+before pair 3 client B 07070707070707070707070707070766 102
+before pair 3 client C 0707070707070707070707070707076d 109
+before pair 3 client A 07070707070707070707070707070769 105
+before pair 3 owners B,C,A
+before status 0=0 1=0
+before orders B 2
+before orders C 4
+before orders A 4
+before balance B 0 10000000000000 19600000000 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 15000000000 0
+before balance C 0 10000000000000 52920000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 21000000000 0
+before balance A 0 10000000000000 7350000000 0
+before balance A 1 10000000000000 7200000000 0
+before balance A 2 10000000000000 480000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 2 6
+after pair 0 book 110 0 65000
+after pair 0 level 0 980000 65000 3 106,C,25000,25000,0,-,2,0,25000,0707070707070707070707070707076a,0 107,C,20000,20000,0,-,2,0,25000,-,0 108,B,20000,20000,0,-,2,0,25000,-,0
+after pair 0 client C 0707070707070707070707070707076a 106
+after pair 0 owners B,C
+after pair 0 links 106 107 - -
+after pair 0 links 107 - - 106
+after pair 1 book 110 0 0
+after pair 1 owners -
+after pair 2 book 110 0 570000
+after pair 2 level 0 49000 330000 2 101,C,180000,180000,0,-,2,0,25000,-,0 103,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 2 level 1 51000 240000 1 100,A,240000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+after pair 2 client A 07070707070707070707070707070764 100
+after pair 2 client A 07070707070707070707070707070767 103
+after pair 2 owners C,A
+after pair 2 links 100 103 - -
+after pair 2 links 103 - - 100
+after pair 3 book 110 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 3
+after orders A 2
+after balance B 0 10000000000000 19600000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 52920000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 7350000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 240000000000 0
+after balance A 3 10000000000000 0 0
+> random 32: disable 1
+before pair 0 book 106 0 55000
+before pair 0 level 1 1000000 55000 2 103,A,40000,40000,0,-,2,0,25000,-,0 105,A,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 0 client A 07070707070707070707070707070769 105
+before pair 0 owners A
+before pair 0 links 103 105 105 -
+before pair 0 links 105 - 103 103
+before pair 1 book 106 0 360000
+before pair 1 level 0 49000 120000 1 100,C,120000,120000,0,-,2,0,25000,-,0
+before pair 1 level 0 48000 240000 1 101,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 1 client B 07070707070707070707070707070765 101
+before pair 1 owners B,C
+before pair 2 book 106 0 150000
+before pair 2 level 0 48000 150000 1 102,A,150000,150000,0,-,2,0,25000,-,0
+before pair 2 owners A
+before pair 3 book 106 0 90000
+before pair 3 level 1 49500 90000 1 104,B,90000,90000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 3 client B 07070707070707070707070707070768 104
+before pair 3 owners B
+before status 0=0 1=0
+before orders B 2
+before orders C 1
+before orders A 3
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 11520000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 9000000000 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 5880000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 7200000000 0
+before balance A 1 10000000000000 55000000000 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 4 2
+after pair 0 book 106 0 55000
+after pair 0 level 1 1000000 55000 2 103,A,40000,40000,0,-,2,0,25000,-,0 105,A,15000,15000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 0 client A 07070707070707070707070707070769 105
+after pair 0 owners A
+after pair 0 links 103 105 105 -
+after pair 0 links 105 - 103 103
+after pair 1 book 106 0 0
+after pair 1 owners -
+after pair 2 book 106 0 150000
+after pair 2 level 0 48000 150000 1 102,A,150000,150000,0,-,2,0,25000,-,0
+after pair 2 owners A
+after pair 3 book 106 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 0
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 7200000000 0
+after balance A 1 10000000000000 55000000000 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 33: disable 1
+before pair 0 book 111 0 50000
+before pair 0 level 0 990000 10000 1 102,C,10000,10000,0,-,2,0,25000,-,0
+before pair 0 level 0 980000 40000 2 103,C,20000,20000,0,-,2,0,25000,07070707070707070707070707070767,0 110,A,20000,20000,0,-,2,0,25000,-,0
+before pair 0 client C 07070707070707070707070707070767 103
+before pair 0 owners C,A
+before pair 0 links 102 - 103 103
+before pair 0 links 103 102 102 -
+before pair 1 book 111 49500 420000
+before pair 1 level 0 49500 30000 1 100,B,30000,240000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 1 level 0 49000 180000 1 109,A,180000,180000,0,-,2,0,25000,0707070707070707070707070707076d,0
+before pair 1 level 1 50000 210000 1 108,B,210000,210000,0,-,2,0,25000,-,0
+before pair 1 client B 07070707070707070707070707070764 100
+before pair 1 client A 0707070707070707070707070707076d 109
+before pair 1 owners B,A
+before pair 1 links 100 - 108 108
+before pair 1 links 108 100 100 -
+before pair 2 book 111 0 540000
+before pair 2 level 0 49000 180000 1 106,A,180000,180000,0,-,2,0,25000,-,0
+before pair 2 level 1 51000 360000 2 101,A,210000,210000,0,-,2,0,25000,-,0 107,B,150000,150000,0,-,2,0,25000,-,0
+before pair 2 owners B,A
+before pair 2 links 101 106 - -
+before pair 2 links 106 - - 101
+before pair 3 book 111 0 150000
+before pair 3 level 0 48500 150000 1 104,C,150000,150000,0,-,2,0,25000,07070707070707070707070707070768,0
+before pair 3 client C 07070707070707070707070707070768 104
+before pair 3 owners C
+before status 0=0 1=0
+before orders B 3
+before orders C 3
+before orders A 4
+before balance B 0 10000000000000 0 0
+before balance B 1 9989605000000 1485000000 0
+before balance B 2 10210000000000 360000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 29500000000 0
+before balance C 1 10000000000000 7275000000 0
+before balance C 2 10000000000000 0 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 28420000000 0
+before balance A 1 10010395000000 8820000000 0
+before balance A 2 9790000000000 210000000000 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 6 2
+after pair 0 book 111 0 50000
+after pair 0 level 0 990000 10000 1 102,C,10000,10000,0,-,2,0,25000,-,0
+after pair 0 level 0 980000 40000 2 103,C,20000,20000,0,-,2,0,25000,07070707070707070707070707070767,0 110,A,20000,20000,0,-,2,0,25000,-,0
+after pair 0 client C 07070707070707070707070707070767 103
+after pair 0 owners C,A
+after pair 0 links 102 - 103 103
+after pair 0 links 103 102 102 -
+after pair 1 book 111 49500 0
+after pair 1 owners -
+after pair 2 book 111 0 540000
+after pair 2 level 0 49000 180000 1 106,A,180000,180000,0,-,2,0,25000,-,0
+after pair 2 level 1 51000 360000 2 101,A,210000,210000,0,-,2,0,25000,-,0 107,B,150000,150000,0,-,2,0,25000,-,0
+after pair 2 owners B,A
+after pair 2 links 101 106 - -
+after pair 2 links 106 - - 101
+after pair 3 book 111 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 1
+after orders C 2
+after orders A 3
+after balance B 0 10000000000000 0 0
+after balance B 1 9989605000000 0 0
+after balance B 2 10210000000000 150000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 29500000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 28420000000 0
+after balance A 1 10010395000000 0 0
+after balance A 2 9790000000000 210000000000 0
+after balance A 3 10000000000000 0 0
+> random 34: disable 1
+before pair 0 book 104 0 40000
+before pair 0 level 1 1000000 40000 1 101,C,40000,40000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 0 client C 07070707070707070707070707070765 101
+before pair 0 owners C
+before pair 1 book 104 0 300000
+before pair 1 level 0 49500 150000 1 103,B,150000,150000,0,-,2,0,25000,-,0
+before pair 1 level 1 50000 150000 1 100,C,150000,150000,0,-,2,0,25000,07070707070707070707070707070764,0
+before pair 1 client C 07070707070707070707070707070764 100
+before pair 1 owners B,C
+before pair 2 book 104 0 150000
+before pair 2 level 0 49000 150000 1 102,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070766,0
+before pair 2 client A 07070707070707070707070707070766 102
+before pair 2 owners A
+before pair 3 book 104 0 0
+before pair 3 owners -
+before status 0=0 1=0
+before orders B 1
+before orders C 2
+before orders A 1
+before balance B 0 10000000000000 0 0
+before balance B 1 10000000000000 7425000000 0
+before balance B 2 10000000000000 0 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 0 0
+before balance C 1 10000000000000 40000000000 0
+before balance C 2 10000000000000 150000000000 0
+before balance C 3 10000000000000 0 0
+before balance A 0 10000000000000 7350000000 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 0 0
+before balance A 3 10000000000000 0 0
+reply disable 0x1a2 events 4 0
+after pair 0 book 104 0 40000
+after pair 0 level 1 1000000 40000 1 101,C,40000,40000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 0 client C 07070707070707070707070707070765 101
+after pair 0 owners C
+after pair 1 book 104 0 0
+after pair 1 owners -
+after pair 2 book 104 0 150000
+after pair 2 level 0 49000 150000 1 102,A,150000,150000,0,-,2,0,25000,07070707070707070707070707070766,0
+after pair 2 client A 07070707070707070707070707070766 102
+after pair 2 owners A
+after pair 3 book 104 0 0
+after pair 3 owners -
+after status 0=0 1=1
+after orders B 0
+after orders C 1
+after orders A 1
+after balance B 0 10000000000000 0 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 0 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 0 0
+after balance C 1 10000000000000 40000000000 0
+after balance C 2 10000000000000 0 0
+after balance C 3 10000000000000 0 0
+after balance A 0 10000000000000 7350000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 0 0
+after balance A 3 10000000000000 0 0
+> random 35: freeze 1 A
+before pair 0 book 111 0 30000
+before pair 0 level 0 990000 20000 1 104,C,20000,20000,0,-,2,0,25000,-,0
+before pair 0 level 0 980000 10000 1 106,C,10000,10000,0,-,2,0,25000,0707070707070707070707070707076a,0
+before pair 0 client C 0707070707070707070707070707076a 106
+before pair 0 owners C
+before pair 0 links 104 - - 106
+before pair 0 links 106 104 - -
+before pair 1 book 111 0 360000
+before pair 1 level 1 50500 240000 1 105,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070769,0
+before pair 1 level 1 51000 120000 1 103,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070767,0
+before pair 1 client B 07070707070707070707070707070767 103
+before pair 1 client B 07070707070707070707070707070769 105
+before pair 1 owners B
+before pair 1 links 103 - 105 105
+before pair 1 links 105 103 103 -
+before pair 2 book 111 0 660000
+before pair 2 level 0 48000 330000 3 102,C,60000,60000,0,-,2,0,25000,07070707070707070707070707070766,0 108,B,30000,30000,0,-,2,0,25000,-,0 109,A,240000,240000,0,-,2,0,25000,0707070707070707070707070707076d,0
+before pair 2 level 1 50000 300000 2 100,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070764,0 110,A,180000,180000,0,-,2,0,25000,-,0
+before pair 2 level 1 50500 30000 1 101,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070765,0
+before pair 2 client C 07070707070707070707070707070764 100
+before pair 2 client C 07070707070707070707070707070766 102
+before pair 2 client A 07070707070707070707070707070765 101
+before pair 2 client A 0707070707070707070707070707076d 109
+before pair 2 owners B,C,A
+before pair 2 links 101 - - 109
+before pair 2 links 109 101 - -
+before pair 3 book 111 0 150000
+before pair 3 level 1 50500 150000 1 107,C,150000,150000,0,-,2,0,25000,0707070707070707070707070707076b,0
+before pair 3 client C 0707070707070707070707070707076b 107
+before pair 3 owners C
+before status 0=0 1=0
+before frozen 1 -
+before frozen 2 -
+before frozen 3 -
+before orders B 3
+before orders C 5
+before orders A 3
+before balance B 0 10000000000000 1440000000 0
+before balance B 1 10000000000000 0 0
+before balance B 2 10000000000000 360000000000 0
+before balance B 3 10000000000000 0 0
+before balance C 0 10000000000000 32480000000 0
+before balance C 1 10000000000000 0 0
+before balance C 2 10000000000000 120000000000 0
+before balance C 3 10000000000000 15000000000 0
+before balance A 0 10000000000000 11520000000 0
+before balance A 1 10000000000000 0 0
+before balance A 2 10000000000000 210000000000 0
+before balance A 3 10000000000000 0 0
+reply freeze 0x1a2 events 0
+after pair 0 book 111 0 30000
+after pair 0 level 0 990000 20000 1 104,C,20000,20000,0,-,2,0,25000,-,0
+after pair 0 level 0 980000 10000 1 106,C,10000,10000,0,-,2,0,25000,0707070707070707070707070707076a,0
+after pair 0 client C 0707070707070707070707070707076a 106
+after pair 0 owners C
+after pair 0 links 104 - - 106
+after pair 0 links 106 104 - -
+after pair 1 book 111 0 360000
+after pair 1 level 1 50500 240000 1 105,B,240000,240000,0,-,2,0,25000,07070707070707070707070707070769,0
+after pair 1 level 1 51000 120000 1 103,B,120000,120000,0,-,2,0,25000,07070707070707070707070707070767,0
+after pair 1 client B 07070707070707070707070707070767 103
+after pair 1 client B 07070707070707070707070707070769 105
+after pair 1 owners B
+after pair 1 links 103 - 105 105
+after pair 1 links 105 103 103 -
+after pair 2 book 111 0 660000
+after pair 2 level 0 48000 330000 3 102,C,60000,60000,0,-,2,0,25000,07070707070707070707070707070766,0 108,B,30000,30000,0,-,2,0,25000,-,0 109,A,240000,240000,0,-,2,0,25000,0707070707070707070707070707076d,0
+after pair 2 level 1 50000 300000 2 100,C,120000,120000,0,-,2,0,25000,07070707070707070707070707070764,0 110,A,180000,180000,0,-,2,0,25000,-,0
+after pair 2 level 1 50500 30000 1 101,A,30000,30000,0,-,2,0,25000,07070707070707070707070707070765,0
+after pair 2 client C 07070707070707070707070707070764 100
+after pair 2 client C 07070707070707070707070707070766 102
+after pair 2 client A 07070707070707070707070707070765 101
+after pair 2 client A 0707070707070707070707070707076d 109
+after pair 2 owners B,C,A
+after pair 2 links 101 - - 109
+after pair 2 links 109 101 - -
+after pair 3 book 111 0 150000
+after pair 3 level 1 50500 150000 1 107,C,150000,150000,0,-,2,0,25000,0707070707070707070707070707076b,0
+after pair 3 client C 0707070707070707070707070707076b 107
+after pair 3 owners C
+after status 0=0 1=0
+after frozen 1 A
+after frozen 2 -
+after frozen 3 -
+after orders B 3
+after orders C 5
+after orders A 3
+after balance B 0 10000000000000 1440000000 0
+after balance B 1 10000000000000 0 0
+after balance B 2 10000000000000 360000000000 0
+after balance B 3 10000000000000 0 0
+after balance C 0 10000000000000 32480000000 0
+after balance C 1 10000000000000 0 0
+after balance C 2 10000000000000 120000000000 0
+after balance C 3 10000000000000 15000000000 0
+after balance A 0 10000000000000 11520000000 0
+after balance A 1 10000000000000 0 0
+after balance A 2 10000000000000 210000000000 0
+after balance A 3 10000000000000 0 0
