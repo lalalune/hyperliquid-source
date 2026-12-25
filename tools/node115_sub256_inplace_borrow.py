@@ -44,7 +44,7 @@ def authenticate(data):
 
 
 def offset(secs, va, size=1):
-    matches = [s for s in secs if s['type'] != 8 and s['address'] <= va
+    matches = [s for s in secs if s['type'] != 8 and (s.get('flags', 2) & 2) and s['address'] <= va
                and va + size <= s['address'] + s['size']]
     demand(len(matches) == 1, 'ambiguous or absent VA mapping')
     return matches[0]['offset'] + va - matches[0]['address']
