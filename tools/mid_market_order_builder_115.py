@@ -507,6 +507,12 @@ def decode(read, va):
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
+        if two == 0xBC and not repne:
+            reg, rm = modrm()
+            return finish("tzcnt" if rep else "bsf", ("r", reg), rm, width)
+        if two == 0xBD and not repne:
+            reg, rm = modrm()
+            return finish("lzcnt" if rep else "bsr", ("r", reg), rm, width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             if two == 0xB6 and not rex and rm[0] == "r" and 4 <= rm[1] <= 7:
@@ -918,6 +924,30 @@ class Machine:
                     "prefetchnta", "prefetcht0",
                     "prefetcht1", "prefetcht2"):
             pass
+        elif op == "bsf":
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source == 0:
+                raise Halt("bsf of zero at %#x" % row.va)
+            self.put(row.a, width, (source & -source).bit_length() - 1)
+        elif op == "bsr":
+            source = self.get(row.b, width)
+            self.zf = source == 0
+            if source == 0:
+                raise Halt("bsr of zero at %#x" % row.va)
+            self.put(row.a, width, source.bit_length() - 1)
+        elif op == "tzcnt":
+            source = self.get(row.b, width)
+            count = (source & -source).bit_length() - 1 if source else width * 8
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
+        elif op == "lzcnt":
+            source = self.get(row.b, width)
+            count = 8 * width - source.bit_length() if source else 8 * width
+            self.cf = source == 0
+            self.zf = count == 0
+            self.put(row.a, width, count)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
