@@ -135,6 +135,12 @@ def validate_binary_session(state, expected_version):
         if type(provider) is not dict or type(provider.get('id')) is not str:
             raise RuntimeError('analysis provider candidate is malformed')
         if provider['id'] == 'ghidra':
+            if ghidra is not None:
+                # The verdict rests on the one ghidra candidate; with two,
+                # the later silently replaced the earlier, so availability
+                # depended on list order instead of failing closed.
+                raise RuntimeError(
+                    'binary_session state carries duplicate ghidra providers')
             ghidra = candidate
     if ghidra is None:
         raise RuntimeError('REA server reported no ghidra analysis provider')
