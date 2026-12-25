@@ -30,7 +30,8 @@ class StubImage:
 
 
 def run(mod, code, regs=None, cf=False, mem=None):
-    machine = mod.Machine(StubImage(bytes(code) + b'\xc3'), {})
+    image = type('Stub', (StubImage, mod.Image), {})  # Machine accepts only its own module's Image
+    machine = mod.Machine(image(bytes(code) + b'\xc3'), {})
     for reg, value in (regs or {}).items():
         machine.regs[reg] = value
     for addr, value in (mem or {}).items():
