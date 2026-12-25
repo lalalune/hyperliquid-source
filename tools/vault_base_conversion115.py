@@ -300,7 +300,7 @@ def decode(read, va):
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
     if byte == 0x69:
         reg, rm = modrm()
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("imul3", ("r", reg), rm, width, target=value)
     if byte == 0x6B:
         reg, rm = modrm()
@@ -345,7 +345,7 @@ def decode(read, va):
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
         if kind == 0:
-            value = immediate(1 if w == 1 else 4)
+            value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 6: "div"}[kind], rm, w=w)
@@ -387,6 +387,9 @@ def decode(read, va):
                 raise EvidenceError("unsupported vector shift at %#x" % va)
             value = immediate(1) & 0xFF
             return finish("psrlq", rm, ("i", value), 16)
+        if two in (0xA3, 0xB3):
+            reg, rm = modrm()
+            return finish("bt" if two == 0xA3 else "btr", rm, ("r", reg), width)
         if two == 0xBA:
             reg, rm = modrm()
             if reg & 7 != 4:
@@ -747,8 +750,17 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
+        elif op == "btr":
+            bit = self.get(row.b, width) & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            self.put(row.a, width, value & ~(1 << bit))
         elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
+            # BT copies the selected bit to CF without modifying the
+            # destination; the index is an immediate (0f ba /4) or a
+            # register (0f a3).
+            bit = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+            self.cf = bool(self.get(row.a, width) >> (bit & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:

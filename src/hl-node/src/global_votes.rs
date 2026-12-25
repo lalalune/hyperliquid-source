@@ -1,17 +1,19 @@
 //! `VoteGlobalAction` (action arm 20) for its choices `G`, the last height of
 //! the chain, `Z`, a validator that is disabled or enabled again, `aa`, the
-//! same for the IP of a node, and those on the bridge: `ccc`, `fff`, `BB(L)`
+//! same for the IP of a node, `l`, the markets of the main DEX at their open
+//! interest cap (`0x28cf7b7`), and the bridge choices `ccc`, `fff`, `BB(L)`
 //! and `BB(o)`. Every other choice still refuses the block.
 //!
 //! The voters are the signers of the selected epoch, and an address of the list
 //! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. All but
-//! `G` also need the vote of one address of the list (`0x2bf03e3`). The vote
+//! `G` and `l` also need the vote of one address of the list (`0x2bf03e3`). The vote
 //! that decides removes every open proposal and stores the height (`0x28cf27a`,
 //! `0x2bee670`) or the value for the bridge (`0x28cd7a0`), also if the store
 //! then refuses it, or the member of the set (`0x28cea5c`, `0x28cebcf`). The
 //! evidence is in `research/work-items/RE-010-node115-exchange-global-vote`,
 //! `RE-012-i11360-scheduled-freeze`, `RE-012-i3927-node-disabler-votes`,
-//! `RE-011-i3917-bridge-switch-votes` and `RE-011-i3917-bridge-reserve-vote`.
+//! `RE-011-i3917-bridge-switch-votes`, `RE-011-i3917-bridge-reserve-vote`
+//! and `RE-010-i3919-cap-markets-vote`.
 
 use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
@@ -47,6 +49,8 @@ pub(crate) enum Choice {
     DisableValidator(Address, bool),
     /// `aa`: the same for the IP of a node.
     DisableNodeIp(Ipv4Addr, bool),
+    /// Asset IDs of the wire. A set also in #115.
+    MarketsAtCap(BTreeSet<u32>),
 }
 
 impl Choice {
@@ -54,6 +58,7 @@ impl Choice {
     pub fn decode(action: &[u8]) -> Option<Self> {
         Some(match GlobalVote::decode(action)? {
             GlobalVote::G(height) => Self::Freeze(height),
+            GlobalVote::l(assets) => Self::MarketsAtCap(assets.into_iter().collect()),
             GlobalVote::ccc(vote) => Self::DepositWait(vote.t.to_owned()),
             GlobalVote::fff(VoteFff::B) => Self::Reserve(StateR::B),
             GlobalVote::fff(VoteFff::C(FffC { i, a })) => Self::Reserve(StateR::C { i, a }),
@@ -68,6 +73,7 @@ impl Choice {
     fn as_vote(&self) -> GlobalVote<'_> {
         match self {
             Self::Freeze(height) => GlobalVote::G(*height),
+            Self::MarketsAtCap(assets) => GlobalVote::l(assets.iter().copied().collect()),
             Self::DepositWait(t) => GlobalVote::ccc(VoteBbb { t }),
             Self::Reserve(StateR::B) => GlobalVote::fff(VoteFff::B),
             Self::Reserve(StateR::C { i, a }) => GlobalVote::fff(VoteFff::C(FffC { i: *i, a: *a })),
@@ -155,7 +161,9 @@ impl Freeze {
     }
 
     /// `Err` is a #115 tag. A success does not say whether the vote decided.
-    /// `height` is that of the block with the vote.
+    /// `height` is that of the block with the vote. `set_at_cap` stores the
+    /// markets of `l`.
+    #[allow(clippy::too_many_arguments)]
     pub fn vote(
         &mut self,
         disabled: &mut DisabledNodes,
@@ -165,6 +173,7 @@ impl Freeze {
         height: u64,
         signer: Address,
         choice: &Choice,
+        set_at_cap: impl FnOnce(&BTreeSet<u32>) -> Result<(), u16>,
     ) -> Result<(), u16> {
         let epoch = validators.epoch();
         let mut snapshots = SnapshotStore::new(epoch.as_ref().map_or(0, |epoch| epoch.epoch));
@@ -176,6 +185,7 @@ impl Freeze {
             return Ok(());
         }
         let applied = match *choice {
+            Choice::MarketsAtCap(ref assets) => return set_at_cap(assets),
             Choice::Freeze(freeze) => schedule_freeze(&mut self.height, height, freeze),
             Choice::DisableValidator(validator, on) => Ok(membership(&mut disabled.validators, validator, on)),
             Choice::DisableNodeIp(ip, on) => Ok(membership(&mut disabled.ips, ip, on)),
@@ -226,7 +236,7 @@ mod tests {
         let action = choice.as_vote().encode(ContainerMode::Map).unwrap();
         assert_eq!(Choice::decode(&action).as_ref(), Some(&choice));
         let mut bridge = Bridge2State::new(CHAIN, [0; 20]);
-        state.0.vote(&mut state.1, &validators(), &mut bridge, CHAIN, 5, signer, &choice)
+        state.0.vote(&mut state.1, &validators(), &mut bridge, CHAIN, 5, signer, &choice, |_| panic!("no vote on markets"))
     }
 
     #[test]

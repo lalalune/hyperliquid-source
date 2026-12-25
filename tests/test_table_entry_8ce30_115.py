@@ -85,6 +85,23 @@ def main():
         (1 << 64) + 1)
     check("index read at qword width", result == "e1")
 
+    # 0x5d8ce44 is shl $0x4,%rsi: the top four index bits leave the
+    # qword byte offset, so they never select a different entry.
+    other = {"table_begin_0x988": shared, "table_end_0x990": ["other"]}
+    for high in (1 << 60, 1 << 61, 1 << 63, 0xF << 60,
+                 (1 << 64) + (1 << 60)):
+        for low, expected in enumerate(shared):
+            check("index bits 60..63 shifted out",
+                  table_entry(other, high + low) == expected)
+    # Bit 59 survives the shift, and so does -1 (offset -16).
+    for index in (1 << 59, (1 << 60) - 1, (1 << 60) + 3, -1):
+        try:
+            table_entry(other, index)
+        except ValueError:
+            check("wrapped offset outside the table raises", True)
+        else:
+            check("wrapped offset outside the table raises", False)
+
     # Native-width entry/owner spellings: the entry load is one
     # qword, opaque tokens pass through, qword-zero owner is null.
     wide = [(1 << 64) + 7, "token"]

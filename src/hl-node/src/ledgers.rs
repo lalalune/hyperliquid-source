@@ -40,13 +40,14 @@ use node115_staking::withdrawal_queue::{
 use crate::block_actions::ReplayLedger;
 use crate::agents::Agents;
 use crate::bridge_ledger;
+use crate::cum_ledger::Coverage;
 use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::global_votes::{DisabledNodes, Freeze};
 use crate::hardfork::HardforkStart;
 use crate::l1_validators::L1Validators;
 use crate::l1_votes::L1Votes;
-use crate::perp_ledger::PerpLedger;
+use crate::perp_ledger::{OiCaps, PerpLedger};
 use crate::fee_tiers::FeeTiers;
 use crate::funding::Funding;
 use crate::schedule_cancel::{self, Tracker};
@@ -121,6 +122,7 @@ pub(crate) struct Ledgers {
     pub referrals: referral_code::State,
     pub referral_links: ReferralLinks,
     pub claims: crate::block_actions::Claims,
+    pub coverage: Coverage,
     pub staking_links: BTreeMap<Address, Link>,
     /// Exchange +0xb78. Disabling trading leaves the relationship intact.
     pub restricted: BTreeSet<Address>,
@@ -458,6 +460,7 @@ impl Ledgers {
             referrals: referral_code::State::default(),
             referral_links: ReferralLinks::default(),
             claims: Default::default(),
+            coverage: Coverage::genesis(),
             staking_links: BTreeMap::new(),
             restricted: BTreeSet::new(),
             agents: Agents::new(),
@@ -624,8 +627,14 @@ impl Ledgers {
                 out
             },
             self.hardfork.encode(),
+            self.perps.oi_caps.encode(),
         ];
-        while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
+        let zeros = |bytes: &Vec<u8>| bytes.iter().all(|&byte| byte == 0);
+        // No file at all is the state before the first block, which counts every move.
+        if !sections.iter().all(zeros) {
+            sections.push(self.coverage.encode());
+        }
+        while sections.last().is_some_and(zeros) {
             sections.pop();
         }
         sections.concat()
@@ -636,7 +645,7 @@ impl Ledgers {
             return Ok(Self::new(chain));
         }
         let mut input = bytes;
-        let mut out = Self::new(chain);
+        let mut out = Self { coverage: Coverage::default(), ..Self::new(chain) };
         let input = &mut input;
         let queue = &mut out.withdrawals;
         queue.user_balances = take::<Amounts>(input)?.into_iter().collect();
@@ -855,6 +864,12 @@ impl Ledgers {
         if !input.is_empty() {
             out.hardfork = HardforkStart::decode(input)?;
         }
+        if !input.is_empty() {
+            out.perps.oi_caps = OiCaps::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.coverage = Coverage::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -1005,6 +1020,7 @@ mod tests {
         });
         l.freeze = Freeze::sample();
         l.hardfork = HardforkStart { freezes: 172, height: 173 };
+        l.coverage.unpriced = [[98; 20]].into();
         l.disabled_nodes.validators = [[93; 20]].into();
         l.disabled_nodes.ips = [[94, 95, 96, 97].into(), [94, 95, 96, 98].into()].into();
         l.l1_votes = Some(L1Votes::sample());
@@ -1137,12 +1153,24 @@ mod tests {
 
     /// The state before the start of a hardfork was stored.
     fn without_hardforks() -> Ledgers {
-        Ledgers { hardfork: HardforkStart::default(), ..full() }
+        Ledgers { hardfork: HardforkStart::default(), ..without_oi_caps() }
+    }
+
+    /// The state before it was stored for whom `cumLedger` is right.
+    fn without_coverage() -> Ledgers {
+        Ledgers { coverage: Coverage::default(), ..full() }
     }
 
     /// The state before votes of the L1 were stored.
     fn without_l1_votes() -> Ledgers {
         Ledgers { l1_votes: None, ..without_withdrawal_votes() }
+    }
+
+    /// The state before markets at their open interest cap were stored.
+    fn without_oi_caps() -> Ledgers {
+        let mut ledgers = without_coverage();
+        ledgers.perps.oi_caps = OiCaps::default();
+        ledgers
     }
 
     /// The state before disabled nodes were stored.
@@ -1258,7 +1286,7 @@ mod tests {
             Book::from_open_orders(BookKind::Perp, None, rows, &mut NoopOverflowSink).unwrap()
         };
         let entry = |l: &Ledgers| l.books.get(&0).unwrap().get_order_by_cloid(&user, [7; 16]).map(|o| o.oid);
-        let mut l = Ledgers::new(CHAIN);
+        let mut l = Ledgers { coverage: Coverage::default(), ..Ledgers::new(CHAIN) };
         *l.books.entry_or_default(0) = placed();
         assert_eq!(entry(&l), Some(101));
         // Rows are stored best bid first (101, 100), so they alone imply 100.
@@ -1367,6 +1395,7 @@ mod tests {
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
         assert_eq!(after.agents, before.agents);
+        assert_eq!(after.coverage, before.coverage);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -1417,6 +1446,8 @@ mod tests {
             without_l1_votes(),
             without_withdrawal_votes(),
             without_hardforks(),
+            without_oi_caps(),
+            without_coverage(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

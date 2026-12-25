@@ -111,8 +111,14 @@ mod deployment_tests;
 
 #[cfg(test)]
 mod user_role_tests;
+mod evm_l1_effects;
 pub(crate) mod read_precompiles;
 mod referrer_states;
+
+pub use evm_l1_effects::{
+    EvmBlockWithL1EffectsOutput, EvmL1EffectKind, EvmL1EffectOutcome, EvmL1EffectReport,
+    EvmL1EffectsError,
+};
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
 pub(crate) enum UserRole {
@@ -1271,6 +1277,24 @@ impl NodeEngine {
         user: &[u8; 20],
     ) -> Result<Vec<info_api::response::extended::UserVaultEquityEntry>, &'static str> {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
+    }
+
+    /// Cents of `cumLedger`, or `None` if a move of this user may be missing.
+    pub fn cum_ledger_cents(&self, user: &[u8; 20]) -> Option<i64> {
+        self.ledgers.coverage.cents(&self.ledgers.claims, user)
+    }
+
+    pub(crate) fn main_agent(&self, user: &[u8; 20]) -> Option<([u8; 20], Option<i64>)> {
+        self.ledgers.agents.main(user)
+    }
+
+    pub(crate) fn has_twaps(&self) -> bool {
+        let twaps = &self.ledgers.twaps;
+        !twaps.tracker.queue.is_empty() || !twaps.tracker.users.is_empty() || !twaps.meta.is_empty()
+    }
+
+    pub(crate) fn is_vault(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.vaults.get(user).is_some()
     }
 
     /// The vault count that decides whether the vaultSummaries cache is rebuilt.
