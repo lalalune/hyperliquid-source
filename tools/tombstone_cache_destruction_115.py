@@ -385,15 +385,24 @@ def rb_erase(nodes, node_size):
         stack.append(node.get("right"))
         stack.append(node.get("left"))
     freed = []
-
-    def erase(node):
+    # Explicit stack instead of recursion: validation above
+    # already walks iteratively, but the erase itself recursed
+    # once per level, so a degenerate right (or left) chain a
+    # few hundred nodes deep -- a shape validation accepts --
+    # died with RecursionError after freeing only a prefix.
+    # (node, expanded) keeps the order right subtree, node,
+    # left subtree at any depth.
+    stack = [(nodes, False)]
+    while stack:
+        node, expanded = stack.pop()
         if node is None:
-            return
-        erase(node.get("right"))
-        freed.append(node["id"])
-        erase(node.get("left"))
-
-    erase(nodes)
+            continue
+        if expanded:
+            freed.append(node["id"])
+            stack.append((node.get("left"), False))
+        else:
+            stack.append((node, True))
+            stack.append((node.get("right"), False))
     return freed
 
 

@@ -366,3 +366,37 @@ def test_vtable_slot_exact_stored_keys():
         target=m.PosixClock()), "slot_fn").call_slot(15) == "DefaultClock"
     assert respell(m.SystemClockWrapper(
         target=m.PosixClock()), "vtable").slot_ptr(15) == 0x5D32A30
+
+
+def test_get_option_virtual_slot15_are_equivalent_order_and_cstr_nul():
+    # 0x609d7c0: GetOption("id") dispatches virtually through slot 15 (*0x78).
+    wrap = m.SystemClockWrapper(target=m.PosixClock())
+    wrap.vtable[15] = lambda: "CustomId"
+    val, st = wrap.call_slot(2, "id")
+    assert st.ok and val == "CustomId"
+
+    # 0x609dc98 / 0x609dca7: AreEquivalent calls other->GetId() before this->GetId().
+    order = []
+    a = m.SystemClockWrapper(target=m.PosixClock())
+    b = m.SystemClockWrapper(target=m.PosixClock())
+    a.config_flag = 2
+    a.vtable[15] = lambda: (order.append("this"), "Same")[1]
+    b.vtable[15] = lambda: (order.append("other"), "Same")[1]
+    eq, mis = a.call_slot(3, b)
+    assert eq == 1 and mis == "" and order == ["other", "this"]
+
+    # 0x5d2e770 & 0x5d32a30->0x5d32940: const char* Name()/NickName() stop at NUL.
+    leaf = m.PosixClock()
+    leaf.name = "DefaultClock\x00tail"
+    leaf.secondary_name = "PosixClock\x00tail"
+    assert leaf.call_slot(15) == "DefaultClock"
+    assert leaf.call_slot(16, "DefaultClock") is True
+    assert leaf.call_slot(16, "DefaultClock\x00tail") is False
+    assert leaf.call_slot(16, "PosixClock") is True
+    assert leaf.call_slot(16, "PosixClock\x00tail") is False
+
+    emu = m.EmulatedSystemClock(target=m.PosixClock())
+    emu.name = "TimeEmulatedSystemClock\x00tail"
+    assert emu.call_slot(15) == "TimeEmulatedSystemClock"
+    assert emu.call_slot(16, "TimeEmulatedSystemClock") is True
+    assert emu.call_slot(16, "TimeEmulatedSystemClock\x00tail") is False

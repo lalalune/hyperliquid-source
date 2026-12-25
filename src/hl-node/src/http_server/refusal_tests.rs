@@ -32,7 +32,7 @@ fn post(state: &ServerState, peer: &str, body: Value) -> Response {
         method: "POST".into(),
         path: INFO_HTTP_PATH.into(),
         content_type: Some("application/json".into()),
-        body: serde_json::to_vec(&body).unwrap(),
+        body: Some(serde_json::to_vec(&body).unwrap()),
     };
     dispatch_request(&req, peer.parse().unwrap(), state).unwrap()
 }

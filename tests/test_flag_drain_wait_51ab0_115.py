@@ -442,3 +442,29 @@ def test_falsy_hooks_are_not_swallowed_by_defaults():
                 raise AssertionError(
                     "falsy non-callable %s=%r accepted" % (name, bad))
             assert routine.trace == []
+
+
+def test_base_exception_wait_unlocks_mutex_and_propagates():
+    # The wait landing pad unlocks on every unwind out of the
+    # wait; catching only Exception let a
+    # KeyboardInterrupt/SystemExit skip the unlock.
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        unlocks = []
+
+        def bad_wait(failure=failure):
+            raise failure
+
+        routine = DrainWait(
+            on_wait=bad_wait,
+            on_mutex_unlock=lambda: unlocks.append(1))
+        try:
+            routine.run(Holder(flag_wait=True, watched=object()))
+        except BaseException as caught:
+            assert caught is failure
+        else:
+            raise AssertionError("base exception must propagate")
+        assert unlocks == [1]
+        assert routine.trace == [("entry_noop", LOCK_SLOT),
+                                 ("mutex_lock", MUTEX_OFFSET, 0),
+                                 ("condvar_wait", CONDVAR_OFFSET),
+                                 ("mutex_unlock", MUTEX_OFFSET)]
