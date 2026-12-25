@@ -26,7 +26,7 @@ Builds: `main` is `harness/Cargo.toml`, 5 units, flags `['--cfg', 'f0', '--cfg',
 
 Every checked addition reports an overflow through `0x4524e40` and then saturates.
 
-The registry labels of the two volume readers in RE-004-node115-rolling-window-twins are swapped: `0x5b012a0` (labelled perp) is called with the spot state, `0x5b015a0` (labelled spot) with the rows of the perp dexes. `src/node115-fees/src/selection.rs` and RE-004-node115-volume-maker-lane-115 read them the same way as this packet.
+The rows and the source names of the two volume readers in RE-004-node115-rolling-window-twins were swapped until 2026-12-25 and are corrected: `0x5b012a0` is called with the spot state, `0x5b015a0` with the rows of the perp dexes. `src/node115-fees/src/selection.rs` and RE-004-node115-volume-maker-lane-115 read them the same way as this packet.
 
 **Inferred.** All names, the meaning of "credited", "pending" and "settle", and the element types behind the four stubs (`rolling_vlm` twice, `collect_rows`, `into_map`). The stubs have the node's call signature, not its body; their call targets are bound to the addresses above.
 
@@ -45,11 +45,11 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<indexmap::map::IndexMap<fees_reassess::reassess::Address, fees_reassess::reassess::UserRo` | `0x4ef4560` | indexmap (1.9.3,2.5.0) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h7e1814 (RE-002-node115-indexmap-hash-calls-link) | different body: 388 bytes built, 363 in the node |
 | `fees_reassess::reassess::collect_rows::<fees_reassess::reassess::Plain>` | `0x5b33240` | ReassessFees Rayon collect_extended (RE-010-node115-reassess-collect) | different body: 46 bytes built, 929 in the node |
 | `fees_reassess::reassess::collect_rows::<fees_reassess::reassess::Plain>` | `0x5b33d50` | ReassessFees Rayon collect_extended (RE-001-i3906-foundation-relocations-wave6) | different body: 46 bytes built, 929 in the node |
-| `<fees_reassess::reassess::Dex>::rolling_vlm` | `0x5b015a0` | SpotUserState::rolling_vlm_window (RE-004-node115-rolling-window-twins) | different body: 33 bytes built, 753 in the node |
+| `<fees_reassess::reassess::Dex>::rolling_vlm` | `0x5b015a0` | rolling_vlm_window of a perpetual dex row, 0x510 bytes (RE-004-node115-rolling-window-twins) | different body: 33 bytes built, 753 in the node |
 | `<indexmap::map::core::RefMut<fees_reassess::reassess::Address, fees_reassess::reassess::Us` | `0x4ef4ce0` | indexmap (2.7.1) _ZN8indexmap3map4core19RefMut$LT$K$C$V$GT$13insert_unique17hdbd (RE-002-node115-indexmap-wave21-unique-link) | different body: 1047 bytes built, 1048 in the node |
 | `<node115_base::l1_map::Entry<u64, fees_reassess::wei::Wei>>::or_default` | `0x4da6840` | foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0d1f1420ff9a (RE-001-node115-l1map-dispatch-references) | different body: 225 bytes built, 206 in the node |
 | `<node115_base::l1_map::Entry<u64, fees_reassess::reassess::Credits>>::or_default` | `0x3f14bc0` | foundation _ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0a257cb6eec7 (RE-001-node115-l1map-dispatch-references) | different body: 275 bytes built, 265 in the node |
-| `<fees_reassess::reassess::Spot>::rolling_vlm` | `0x5b012a0` | PerpUserState::rolling_vlm_window (RE-004-node115-rolling-window-twins) | different body: 33 bytes built, 753 in the node |
+| `<fees_reassess::reassess::Spot>::rolling_vlm` | `0x5b012a0` | rolling_vlm_window of the spot state, Exchange +0x80 (RE-004-node115-rolling-window-twins) | different body: 33 bytes built, 753 in the node |
 | `<node115_base::l1_map::L1Map<u64, fees_reassess::wei::Wei>>::entry` | `0x4dc0cd0` | foundation L1Map entry (RE-001-node115-foundation-map-lookup) | different body: 919 bytes built, 995 in the node |
 | `<node115_base::l1_map::L1Map<u64, fees_reassess::reassess::Credits>>::entry` | `0x3cd7aa0` | foundation L1Map<u64, [u64; 6]>::entry [src/node115-base/src/l1_map.rs verbatim; (RE-008-node115-l1map-entry-layouts) | different body: 919 bytes built, 985 in the node |
 | `fees_reassess::reassess::into_map` | `0x4dbfd70` | ReassessFees upper for 48-byte rows (RE-010-i3924-action-dispatch-relocations-wave2) | different body: 118 bytes built, 275 in the node |

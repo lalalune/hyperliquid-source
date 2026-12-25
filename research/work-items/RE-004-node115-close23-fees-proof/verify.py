@@ -224,7 +224,7 @@ def cfg(code, a):
     return len(seen)
 
 
-for a, name in zip(readers, ("rolling_perp_5b012a0", "rolling_spot_5b015a0"), strict=True):
+for a, name in zip(readers, ("rolling_spot_5b012a0", "rolling_perp_5b015a0"), strict=True):
     code, fields, rows = objects[name]
     assert len(code) == 753 and len(fields) == 11
     print(name, code.hex())
