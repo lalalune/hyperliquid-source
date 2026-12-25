@@ -226,8 +226,9 @@ def decode(code, va):
         p += 1
     elif op in (0x81, 0xc7):
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        n = 2 if opsize == 16 else 4
+        form["imm"] = int.from_bytes(code[p:p + n], "little", signed=True)
+        p += n
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
@@ -238,7 +239,7 @@ def decode(code, va):
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
