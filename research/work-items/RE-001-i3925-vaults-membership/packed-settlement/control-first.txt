@@ -1,0 +1,27 @@
+events [((0, 0, 0), 168), ((1, 0, 0), 16), ((1, 2, 0), 16), ((1, 2, 3), 8), ((1, 3, 0), 8), ((2, 0, 0), 88), ((2, 3, 0), 8), ((3, 0, 0), 8)]
+inputs 320 857600 9d4234d0c8d0b2821a426ba6912452a3b15047e5a83e4edcdd6510989e0328fd
+static 320 843200 cd74546bab8820b6b646aaf35b8c20b22892988bdcc93eca757539a1ccd4860d
+masked 320 843200 61f7d33508ca4571f8b8dd608becdc268ed3e5a072d398f167552231f44f7c3b
+Rust 320 843200 61f7d33508ca4571f8b8dd608becdc268ed3e5a072d398f167552231f44f7c3b
+raw differences 1536
+Traceback (most recent call last):
+  File "research/work-items/RE-001-i3925-vaults-membership/packed-settlement/caller.py", line 93, in <module>
+    changed = sum(x!=y for x,y in zip(raw,analyze(inputs,{va:160}),strict=True))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-001-i3925-vaults-membership/packed-settlement/caller.py", line 93, in <genexpr>
+    changed = sum(x!=y for x,y in zip(raw,analyze(inputs,{va:160}),strict=True))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-001-i3925-vaults-membership/packed-settlement/caller.py", line 67, in analyze
+    pc = vm.step(vm.cache[pc])
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-001-i3925-vaults-membership/sparse-reserve/sparse.py", line 20, in run
+    return step(row)
+           ^^^^^^^^^
+  File "tools/risk_position_update115.py", line 889, in step
+    self.stub(hook)
+  File "tools/risk_position_update115.py", line 760, in stub
+    hook(self)
+  File "research/work-items/RE-001-i3925-vaults-membership/packed-settlement/caller.py", line 35, in report
+    kind = {0x447df09:1,0x44af15f:2,0x4473267:3}[pc]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+KeyError: 72020366

@@ -1,0 +1,30 @@
+RE-006 #3915 RE-006-i3915-callmore node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+python3 -B research/work-items/RE-006-i3915-callmore/proof.py (check mode)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+inline_tree ['test record::tests::clear_reuses_vector ... ok', 'test record::tests::dispatch_words ... ok', 'test record::tests::zero_negative_and_positive_storage ... ok', 'test tests::empty_still_appends ... ok', 'test tests::layout ... ok', 'test tests::multi_node_trees_and_growth ... ok', 'test tests::wraps_alternate_status_duplicate_and_mutation ... ok']
+two clean builds agree 0x23fd480 1745 5ac1621f30fa72884bce94a3bae7adb4889c1d3d0755dd711ed7ea45cf133189
+raw differences 771 placed differences 712 no registration
+same linked CIE and FDE, LSDA offset 5 differs, all 10 actions checked
+paired instructions [{'decoded': 397, 'reached': 389, 'unreachable_nops': 8, 'reached_bytes': 1658}, {'decoded': 398, 'reached': 390, 'unreachable_nops': 8, 'reached_bytes': 1660}] calls 13
+inverted unsigned conditions [[457, 457], [473, 1129]] independent pair [[461, 542, 530, 532]]
+operand controls 32 single-bit controls 3634 rejected 3419 accepted NOP bytes 215 extra substitutions and malformed inputs 10
+spot ['test tests::absent_empty_and_owned_error_storage ... ok', 'test tests::copies_and_moves_the_placement ... ok', 'test tests::projected_layout ... ok', 'test tests::propagates_engine_unwind - should panic ... ok']
+two identical ThinLTO builds 32 units 1147 680fa9a41e0b2508f1c41d87e19526d7e031f95784a4f6730c9bea5a55272aaf
+two identical ThinLTO builds 1 units 1027 9ccda3821c98d09723446a02f22659d596e3de3a9a9d89e76e69604f3b0bef32
+0x5187640 1147/1144 bytes, 240/240 instructions extent mismatch, no aligned credit, 15 ordered calls, 88 moved bytes, 38 controls
+  order drop 0x51c7af0 62 / 62 placed
+0x5187640 {'entry': 370, 'pad0': 2, 'pad1': 1} projected traces match, 15 LSDA roles
+0x5187ac0 1147/1144 bytes, 240/240 instructions extent mismatch, no aligned credit, 15 ordered calls, 88 moved bytes, 38 controls
+  order drop 0x51c7af0 62 / 62 placed
+0x5187ac0 {'entry': 370, 'pad0': 2, 'pad1': 1} projected traces match, 15 LSDA roles
+0x2d1ea60 1027/1013 bytes, 210/208 instructions extent mismatch, no aligned credit, 15 ordered calls, 88 moved bytes, 38 controls
+  order drop 0x2e02220 57 / 62 extent mismatch, other build places exactly
+0x2d1ea60 {'entry': 75, 'pad0': 2, 'pad1': 1} projected traces match, 15 LSDA roles
+new spot controls 105 prior spot controls 114
+paths.json 14d0feb9c124b9bd5967891b6716050c8cb2190a88db09005814a81ce9aa0d2e static comparison only, no byte or gate claim

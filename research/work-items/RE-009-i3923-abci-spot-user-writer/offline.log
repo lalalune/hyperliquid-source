@@ -1,0 +1,69 @@
+RE-009 #3923 SpotUserState owned-buffer writer
+$ git rev-parse HEAD (analysis base)
+3ec973d625a1aced38545d4d46000651ed099323
+$ uname -sm
+Linux x86_64
+$ python3 --version
+Python 3.12.3
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-009-i3923-abci-spot-user-writer/build.sh work/spot-proof-1
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ bash research/work-items/RE-009-i3923-abci-spot-user-writer/build.sh work/spot-proof-2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ python3 -O -B research/work-items/RE-009-i3923-abci-spot-user-writer/verify.py --builds work/spot-proof-1 work/spot-proof-2
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two builds agree including helpers, symbols, call fields, baseline and unwind
+Capstone 5.0.7 full decode of 13 FDEs, 24 writer calls
+writer 0x3bff1d0..0x3bff708 (1336 bytes) 8022c3c556e220a2f6335314213c5371972d15d4720e20d9f9c7f3058be5cabf
+baseline non-relocation differences ['0x296', '0x297']
+1258 raw, 1240 equal outside 96 bytes in 24 checked call fields
+unwind [('.eh_frame', 84), ('.gcc_except_table', 77), ('.eh_frame_hdr', 8)] landing pads 8
+helper 0x3d23830 source 806 target 399 differences extent
+helper 0x3d22800 source 791 target 407 differences extent
+helper 0x3d4f9a0 source 488 target 291 differences extent
+helper 0x3d50540 source 488 target 291 differences extent
+helper 0x4194940 source 815 target 799 differences extent
+helper 0x414df50 source 831 target 831 differences 452
+helper 0x3675580 source 477 target 477 differences 0
+helper 0x43bd910 source 142 target 142 differences 0
+helper 0x45345b0 source 30 target 171 differences extent
+helper 0x452caf0 source 30 target 155 differences extent
+rejected one-bit mutations (fixed bytes, redirected operands, unwind) (1240, 96, 177)
+$ python3 -O -B tests/test_abci_i3923_spot_user_writer_115.py -v
+test_all_call_displacements_and_fixed_bytes (__main__.SpotUserWriter115.test_all_call_displacements_and_fixed_bytes) ... ok
+test_cleanup_landing_order_and_short_frames (__main__.SpotUserWriter115.test_cleanup_landing_order_and_short_frames) ... ok
+test_duplicate_collector_and_wrong_relocation (__main__.SpotUserWriter115.test_duplicate_collector_and_wrong_relocation) ... ok
+test_helper_gaps_stay_visible (__main__.SpotUserWriter115.test_helper_gaps_stay_visible) ... ok
+test_same_extent_baseline_fails_at_d_load (__main__.SpotUserWriter115.test_same_extent_baseline_fails_at_d_load) ... ok
+test_static_replay_and_manifest (__main__.SpotUserWriter115.test_static_replay_and_manifest) ... ok
+test_writer_caller_and_date_route (__main__.SpotUserWriter115.test_writer_caller_and_date_route) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.908s
+
+OK

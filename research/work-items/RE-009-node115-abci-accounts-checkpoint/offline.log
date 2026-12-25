@@ -1,0 +1,60 @@
+RE-009-node115-abci-accounts-checkpoint | #3923 | static Linux node #115
+Reference 3ec973d625a1aced38545d4d46000651ed099323
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+48b859cdb6bb80363871129d196ed77d3eb236ae134c0a27d40df71356c0657b  research/work-items/RE-009-node115-abci-accounts-checkpoint/verify.py
+778bfece961a95fe81fde932ec5620ab9ee51ec63e615f96aae29565f16be6d1  research/work-items/RE-009-node115-abci-accounts-checkpoint/boundaries.tsv
+python3 -B research/work-items/RE-009-node115-abci-accounts-checkpoint/verify.py
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated-locus-4.rmp 277 bytes 256777fb30ce565a3e6e22ab30cecedef41b5134d64ad2149f1ae569e3a86ad4
+alternate-locus-4.rmp 148 bytes 38f15c2bb970f600f7abf3e5c5216155ec96077b5c09edd6d988adef685daf43
+populated-locus-12.rmp 1086 bytes 3642441cbab343fa7a601c633085e2ee05856a59f1deb1e60ab78909a979c0b6
+alternate-locus-12.rmp 366 bytes ee2930d6c7f67083ecaea89361341d4e4fbb614f0bfc476efbe3ee0c4a952c25
+4 two-field reads in both key orders and 4 duplicate-field refusals
+4 normalized fixtures, 4 wrong-type refusals, 8 positive and 19 negative boundaries
+Both named writers agree on each value before and after re-reading. No byte masks.
+ee2ee3e44e90768b164cdab565362780c6732222fb02832d07f742cd8628cdd7  src/node115-abci/src/state/named_checkpoint_typed/accounts.rs
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+rustfmt --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/accounts.rs
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 CARGO_PROFILE_TEST_DEBUG=0
+cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --lib named_checkpoint_typed::accounts
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+running 5 tests
+test state::named_checkpoint_typed::accounts::tests::interpreted_boundaries_and_nested_refusals ... ok
+test state::named_checkpoint_typed::accounts::tests::interpreted_inputs_normalize_to_both_writers ... ok
+test state::named_checkpoint_typed::accounts::tests::invalid_clock_edits_fail_before_emitting_an_unreadable_checkpoint ... ok
+test state::named_checkpoint_typed::accounts::tests::ust_keeps_insertion_order_and_suppresses_only_defaults ... ok
+test state::named_checkpoint_typed::accounts::tests::vaults_sort_outer_keys_and_preserve_relationships_and_follower_bits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.03s
+
+cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test named_checkpoint_typed
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+warning: `node115-abci` (lib) generated 7 warnings
+running 13 tests
+test accounts_refuse_other_representations_and_bad_edits ... ok
+test all_known_groups_reencoded_after_replacement ... ok
+test every_truncation_and_corrupt_nested_values_fail ... ok
+test insertion_order_sparse_agent_records_and_nested_sets ... ok
+test interpreted_field_values_wrong_types_and_normalized_inputs ... ok
+test invalid_updated_maps_heaps_and_ordered_sets_fail_closed ... ok
+test mutable_values_obey_type_and_duration_constraints ... ok
+test nested_exchange_boundaries_match_both_writers_and_stay_scoped ... ok
+test nested_rate_stream_and_the_other_misc_record ... ok
+test strict_frame_order_aliases_aux_and_no_trailing_bytes ... ok
+test twap_heap_order_and_all_four_combinations_of_sparse_flags ... ok
+test values_keep_clock_width_nan_payload_set_order_and_sparse_defaults ... ok
+test writer_frames_and_explicit_boundary ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
