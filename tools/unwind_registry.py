@@ -57,6 +57,14 @@ UNWIND_DATA_WINDOW_LEDGERS = (
     "research/work-items/RE-007-i3920-dex-registry-unwind-data-windows/records.tsv",
     "research/work-items/RE-011-i3918-evm-unwind-data-windows/records.tsv",
     "research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv",
+    "research/work-items/RE-002-i11364-unwind-data-s1/records.tsv",
+)
+EXTRA_COMPONENT_EQUAL_LEDGERS = (
+    ("research/work-items/RE-007-i3916-risk-unwind-records/results.tsv", "tsv", "start", ("result", "equal")),
+    ("research/work-items/RE-005-i3907-codec-unwind-replay/scope.tsv", "tsv", "start", None),
+    ("research/work-items/RE-011-i3917-bridge-unwind-objects/records.json", "json", "start", None),
+    ("research/work-items/RE-001-i3914-l1-shared-unwind-objects/records.json", "json", "start", None),
+    ("research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/records.json", "json", "start", None),
 )
 
 
@@ -312,6 +320,31 @@ def import_ledgers(target, root=ROOT, exclude=()):
             fde_b, lsda_b = frame_sizes(fr)
             if int(parts[i_bytes]) != fde_b:
                 continue
+            put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
+                     "lsda_bytes": lsda_b, "evidence": rel})
+
+    # 11. Additional verified component unwind ledgers (risk, serialization replay, bridge, l1-shared)
+    for rel, kind, col, want in EXTRA_COMPONENT_EQUAL_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        if kind == "json":
+            doc = json.loads(p.read_text())
+            vas = [int(r[col], 16) for r in doc.get("records", [])
+                   if isinstance(r.get("equal"), dict) and len(r["equal"]) == 3
+                   and all(v is True for v in r["equal"].values())]
+        else:
+            lines = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+            if len(lines) < 2:
+                continue
+            hdr = lines[0]
+            rows_d = [dict(zip(hdr, r)) for r in lines[1:]]
+            vas = [int(r[col], 16) for r in rows_d if want is None or r.get(want[0]) == want[1]]
+        for va in vas:
+            if va not in target.fdes:
+                continue
+            fr = target.frame(va)
+            fde_b, lsda_b = frame_sizes(fr)
             put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
                      "lsda_bytes": lsda_b, "evidence": rel})
 
