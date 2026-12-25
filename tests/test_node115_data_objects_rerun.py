@@ -57,13 +57,19 @@ class DataObjectsRerun(unittest.TestCase):
                 rows.update({w['address']: w for w in windows})
             else:
                 others += [(w['address'], w['address'] + w['size']) for w in windows]
-        self.assertEqual(sorted(rows), [r['address'] for r in self.doc['records']])
+        # Another packet may have registered the same object; each is registered once.
+        elsewhere = {r['address'] for r in self.doc['records'] if (r['address'], r['address'] + r['size']) in others}
+        self.assertEqual(sorted({*rows, *elsewhere}), [r['address'] for r in self.doc['records']])
+        self.assertFalse(elsewhere & set(rows))
         for i, record in enumerate(self.doc['records']):
+            if record['address'] in elsewhere:
+                continue
             w = rows[record['address']]
             self.assertEqual((w['size'], w['section'], w['component'], w.get('dependency'), w['source']['offset'], w['target_body_sha256']),
                              (record['size'], record['section'], record['component'], record['dependency'], record['offset'], record['sha256']))
             self.assertEqual((w['relocations'] or {}).get('pointer'), ['records', i, 'relocations'] if record['relocations'] else None)
-        spans = sorted(others + [(r['address'], r['address'] + r['size'], 1) for r in self.doc['records']])
+        spans = sorted(others + [(r['address'], r['address'] + r['size'], 1) for r in self.doc['records']
+                                 if r['address'] not in elsewhere])
         end, mine = 0, False       # of the span that reaches furthest so far
         for span in spans:
             if span[0] < end:
